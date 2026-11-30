@@ -9,4 +9,7 @@ const raw = readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8")
 const { vars = {} } = JSON.parse(raw);
 const env = { ...vars, ...process.env };
 
-execSync("node scripts/copy-pdfjs-assets.mjs && opennextjs-cloudflare build", { stdio: "inherit", env });
+execSync("node scripts/copy-pdfjs-assets.mjs && opennextjs-cloudflare build", {
+  stdio: "inherit",
+  env,
+});
