@@ -37,6 +37,8 @@
 			"bucket_name": "darslik365-opennext-cache"
 		}
 	],
+	// revalidateTag uchun tag kesh; id'siz — wrangler deploy o'zi yaratadi
+	"kv_namespaces": [{ "binding": "NEXT_TAG_CACHE_KV" }],
 	"images": {
 		// Enable image optimization
 		// see https://opennext.js.org/cloudflare/howtos/image
