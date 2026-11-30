@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
-import createNextIntlPlugin from "next-intl/plugin";
-
-const withNextIntl = createNextIntlPlugin("./src/lib/i18n/request.ts");
+/**
+ * `next-intl/config` → so'rov konfiguratsiyasi. `next-intl/plugin` ishlatilmaydi: u yuklanganda `@swc/core`
+ * native binarini talab qiladi (faqat xabar ekstraktsiyasi uchun, bizda yo'q), Cloudflare build muhitida esa
+ * u kesh papkasi tekshiruvidan o'tmay build'ni yiqitadi. Plagin bizga qiladigan yagona ish — shu alias.
+ */
+const NEXT_INTL_REQUEST_CONFIG = "./src/lib/i18n/request.ts";
 
 /** `lib/i18n/config.ts` dagi tillar (u yerdan import qilib bo'lmaydi: config fayli alohida yuklanadi). */
 const LOCALE = ":locale(uz|uz-Cyrl|ru|en)";
@@ -82,6 +85,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
+    resolveAlias: { "next-intl/config": NEXT_INTL_REQUEST_CONFIG },
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
@@ -109,4 +113,4 @@ const nextConfig: NextConfig = {
   ],
 };
 
-export default withNextIntl(nextConfig);
+export default nextConfig;
