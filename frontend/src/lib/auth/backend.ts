@@ -30,7 +30,11 @@ export function clientInfoFrom(
     .split(",")
     .map((part) => part.trim())
     .filter(Boolean);
-  const ip = (hops > 0 ? chain[chain.length - hops] : undefined) ?? headers.get("x-real-ip");
+  // Cloudflare Workers: `cf-connecting-ip` ni Cloudflare o'zi yozadi (mijoz soxtalashtira olmaydi).
+  const ip =
+    headers.get("cf-connecting-ip") ??
+    (hops > 0 ? chain[chain.length - hops] : undefined) ??
+    headers.get("x-real-ip");
   return { ip: ip || undefined, userAgent: headers.get("user-agent") ?? undefined };
 }
 

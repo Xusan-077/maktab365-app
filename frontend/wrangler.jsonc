@@ -3,6 +3,16 @@
 	"main": ".open-next/worker.js",
 	"name": "darslik365",
 	"compatibility_date": "2026-11-30",
+	// Dashboard'dagi secret'lar (AUTH_SECRET, BACKEND_FORWARD_SECRET, GOOGLE_CLIENT_SECRET) deploy'da o'chmasin
+	"keep_vars": true,
+	// Runtime (server) o'zgaruvchilari. Build'dagi NEXT_PUBLIC_* — Workers Builds → Build variables.
+	"vars": {
+		"NEXT_PUBLIC_API_MODE": "http",
+		"API_URL": "https://maktab365-app-production.up.railway.app",
+		"NEXT_PUBLIC_API_URL": "https://maktab365-app-production.up.railway.app",
+		"NEXT_PUBLIC_SITE_URL": "https://www.darslik365.uz",
+		"TRUSTED_PROXY_HOPS": "1"
+	},
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
 	"assets": {
 		"directory": ".open-next/assets",
