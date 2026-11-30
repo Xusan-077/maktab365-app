@@ -17,7 +17,7 @@
     "test": "vitest run",
     "api:types": "openapi-typescript ../backend/openapi.yaml -o src/lib/api/schema.ts",
     "smoke": "tsx scripts/smoke.ts",
-    "cf:build": "node scripts/copy-pdfjs-assets.mjs && opennextjs-cloudflare build",
+    "cf:build": "node scripts/cf-build.mjs",
     "cf:preview": "npm run cf:build && opennextjs-cloudflare preview",
     "cf:deploy": "npm run cf:build && opennextjs-cloudflare deploy"
   },
