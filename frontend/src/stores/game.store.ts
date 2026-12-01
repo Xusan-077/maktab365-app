@@ -31,6 +31,8 @@ export interface RopeState {
   cursor: [number, number];
   /** Umumiy taymer tugaydigan vaqt (ms) — sahifa yangilansa ham davom etadi. */
   endsAt: number;
+  /** Savol rasmi kattalashtirilganda taymer to'xtaydi (ms); `null` — yuryapti. */
+  pausedAt: number | null;
 }
 
 interface GameState {
@@ -73,9 +75,19 @@ interface GameState {
   next: (consumed?: boolean) => void;
   /** Arqon tortish: jamoa javobi — to'g'ri bo'lsa arqon tortiladi, jamoaga yangi savol. */
   ropeAnswer: (team: 0 | 1, correct: boolean) => void;
+  /** Arqon taymerini to'xtatadi (rasm oynasi ochildi); takroriy chaqiruv e'tiborsiz. */
+  pauseRope: () => void;
+  /** Pauza davomiyligini `endsAt` ga qo'shib taymerni davom ettiradi. */
+  resumeRope: () => void;
   finish: () => void;
   reset: () => void;
 }
+
+/** Pauzadan chiqish: to'xtab turgan vaqt tugash vaqtiga qo'shiladi. */
+const resumed = (rope: RopeState): RopeState =>
+  rope.pausedAt == null
+    ? { ...rope, pausedAt: null }
+    : { ...rope, endsAt: rope.endsAt + (Date.now() - rope.pausedAt), pausedAt: null };
 
 const EMPTY = {
   game: null,
@@ -115,7 +127,12 @@ export const useGameStore = create<GameState>()(
           rotation: 0,
           rope:
             setup.game === "arqon-tortish"
-              ? { position: 0, cursor: [0, 0], endsAt: Date.now() + ROPE_SECONDS * 1000 }
+              ? {
+                  position: 0,
+                  cursor: [0, 0],
+                  endsAt: Date.now() + ROPE_SECONDS * 1000,
+                  pausedAt: null,
+                }
               : null,
           fastest: null,
           session: setup.sessionId,
@@ -153,6 +170,16 @@ export const useGameStore = create<GameState>()(
           rope: { ...rope, position, cursor },
         }));
         if (ropeWinner(position) !== null) get().finish();
+      },
+      pauseRope: () => {
+        const { rope } = get();
+        if (!rope || rope.pausedAt != null) return;
+        set({ rope: { ...rope, pausedAt: Date.now() } });
+      },
+      resumeRope: () => {
+        const { rope } = get();
+        if (!rope || rope.pausedAt == null) return;
+        set({ rope: resumed(rope) });
       },
       finish: () => set((state) => ({ finishedAt: state.finishedAt ?? Date.now() })),
       reset: () => set({ ...EMPTY }),
@@ -196,7 +223,9 @@ export const useGameStore = create<GameState>()(
         if (!saved || !isGameId(saved.game) || !saved.topic || !Array.isArray(saved.questions)) {
           return current;
         }
-        return { ...current, ...saved };
+        // Rasm oynasi ochiq paytda sahifa yangilangan bo'lsa — oyna yo'q, taymer davom etsin.
+        const rope = saved.rope ? resumed(saved.rope) : saved.rope;
+        return { ...current, ...saved, ...(rope !== undefined && { rope }) };
       },
       // SSR'da sessionStorage yo'q: sahifa mount bo'lgach `useGameHydrated` tiklaydi.
       skipHydration: true,

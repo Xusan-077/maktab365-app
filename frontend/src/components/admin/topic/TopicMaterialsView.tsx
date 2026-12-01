@@ -18,10 +18,9 @@ import { Link } from "@/lib/i18n/navigation";
 import { readerPath } from "@/lib/utils/routes";
 import { QueryError } from "../QueryError";
 import { PresentationEditor } from "./PresentationEditor";
-import { QuestionsEditor } from "./QuestionsEditor";
-import { SummaryEditor } from "./SummaryEditor";
+import { GameTestsTab } from "./GameTestsTab";
 
-export const TOPIC_EDITOR_TABS = ["main", "summary", "slides", "notes", "test"] as const;
+export const TOPIC_EDITOR_TABS = ["main", "slides", "games"] as const;
 export type TopicEditorTab = (typeof TOPIC_EDITOR_TABS)[number];
 
 interface FoundTopic {
@@ -87,13 +86,14 @@ function MainTab({ topic, readerHref }: { topic: FoundTopic; readerHref: string 
 }
 
 /**
- * Admin: mavzu (mundarija bo'limi) materiallari — Asosiy | Xulosa | Taqdimot | Konspekt | Testlar.
+ * Admin: mavzu (mundarija bo'limi) materiallari — Asosiy | Taqdimot | O'yin testlari
+ * (savollar O'yinlar sahifasida tahrirlanadi — tab faqat holat va havola).
  * Mavzu id'si = bo'lim id'si (`chapters[].id`); nomi va beti kitob mundarijasida tahrirlanadi.
  */
 export function TopicMaterialsView({ bookId, topicId }: { bookId: string; topicId: string }) {
   const t = useTranslations("admin.topic");
   const locale = useLocale() as Locale;
-  const [tab, setTab] = useState<TopicEditorTab>("summary");
+  const [tab, setTab] = useState<TopicEditorTab>("slides");
   const { data: book, error, isPending, refetch } = useQuery(adminQueries.pdfBook(bookId));
 
   if (error) return <QueryError error={error} onRetry={() => void refetch()} />;
@@ -137,11 +137,6 @@ export function TopicMaterialsView({ bookId, topicId }: { bookId: string; topicI
             content: <MainTab topic={topic} readerHref={readerHref} />,
           },
           {
-            id: "summary",
-            label: t("tabs.summary"),
-            content: <SummaryEditor topicId={topicId} />,
-          },
-          {
             id: "slides",
             label: t("tabs.slides"),
             content: (
@@ -154,14 +149,9 @@ export function TopicMaterialsView({ bookId, topicId }: { bookId: string; topicI
             ),
           },
           {
-            id: "notes",
-            label: t("tabs.notes"),
-            content: <EmptyState icon={NotebookPen}>{t("soon.notes")}</EmptyState>,
-          },
-          {
-            id: "test",
-            label: t("tabs.test"),
-            content: <QuestionsEditor topicId={topicId} />,
+            id: "games",
+            label: t("tabs.games"),
+            content: <GameTestsTab topicId={topicId} />,
           },
         ]}
       />

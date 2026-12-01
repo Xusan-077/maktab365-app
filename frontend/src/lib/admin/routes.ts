@@ -13,6 +13,7 @@ export const ADMIN_ROUTES = {
   stats: `${ROUTES.admin}/statistika`,
   users: `${ROUTES.admin}/foydalanuvchilar`,
   messages: `${ROUTES.admin}/xabarlar`,
+  games: `${ROUTES.admin}/oyinlar`,
 } as const;
 
 export const adminPdfBookPath = (id: string) => `${ADMIN_ROUTES.pdfBooks}/${id}`;
@@ -24,3 +25,7 @@ export const adminTopicPath = (bookId: string, topicId: string) =>
 
 /** Kutubxona (kitoblar bo'limi) kitobi: `/admin/kutubxona/<id>`. */
 export const adminLibraryBookPath = (id: string) => `${ADMIN_ROUTES.library}/${id}`;
+
+/** O'yin mavzusi: `/admin/oyinlar/<id>`; `returnTo` — "Orqaga" manzili (`?qaytish=`). */
+export const adminGameTopicPath = (id: string, returnTo?: string) =>
+  `${ADMIN_ROUTES.games}/${id}${returnTo ? `?qaytish=${encodeURIComponent(returnTo)}` : ""}`;

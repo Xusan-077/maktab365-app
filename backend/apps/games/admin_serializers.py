@@ -1,8 +1,11 @@
 from django.db import transaction
 from django.db.models import Max
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.content.admin_serializers import LocalizedInput, StoredPathField
+from apps.content.models import PdfBookChapter, Subject
+from apps.content.serializers import LocalizedField
 from apps.content.storage import covers_storage
 from apps.core.fields import validate_localized_text
 
@@ -10,9 +13,11 @@ from .models import (
     OPTION_TEXT_MAX,
     OPTIONS_PER_QUESTION,
     QUESTION_TEXT_MAX,
+    TOPIC_TITLE_MAX,
     Difficulty,
     Option,
     Question,
+    TopicKind,
     option_set_errors,
 )
 
@@ -132,3 +137,103 @@ class QuestionImportResultSerializer(serializers.Serializer):
 
 class QuestionReorderRequestSerializer(serializers.Serializer):
     ids = serializers.ListField(child=serializers.UUIDField(), allow_empty=True)
+
+
+# --- O'yin mavzulari ---
+
+
+def chapter_position(chapter: PdfBookChapter) -> str:
+    """Mundarijadagi tartib raqami: "2" (bob) yoki "2.1" (bob ichidagi bo'lim)."""
+    siblings = PdfBookChapter.objects.filter(book_id=chapter.book_id)
+    top = list(siblings.filter(parent=None).order_by("order", "page").values_list("pk", flat=True))
+    if chapter.parent_id is None:
+        return str(top.index(chapter.pk) + 1) if chapter.pk in top else ""
+    children = list(
+        siblings.filter(parent_id=chapter.parent_id)
+        .order_by("order", "page")
+        .values_list("pk", flat=True)
+    )
+    if chapter.parent_id not in top:
+        return ""
+    return f"{top.index(chapter.parent_id) + 1}.{children.index(chapter.pk) + 1}"
+
+
+class AdminSubjectRefSerializer(serializers.Serializer):
+    slug = serializers.SlugField()
+    title = LocalizedField()
+
+
+class AdminTextbookRefSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    title = LocalizedField()
+
+
+class GameTopicAdminSerializer(serializers.Serializer):
+    """Javob shakli. Darslik mavzusida nom, sinf, fan — darslikdan (faqat o'qish)."""
+
+    id = serializers.UUIDField()
+    kind = serializers.ChoiceField(choices=TopicKind.choices)
+    title = serializers.CharField(source="display_title")
+    grade = serializers.IntegerField(source="display_grade")
+    subject = serializers.SerializerMethodField()
+    textbook = serializers.SerializerMethodField()
+    chapter_id = serializers.UUIDField(allow_null=True)
+    chapter_position = serializers.SerializerMethodField()
+    page = serializers.SerializerMethodField()
+    is_active = serializers.BooleanField()
+    question_count = serializers.IntegerField()
+    active_question_count = serializers.IntegerField()
+    playable = serializers.BooleanField()
+    created_at = serializers.DateTimeField()
+    updated_at = serializers.DateTimeField()
+
+    @extend_schema_field(AdminSubjectRefSerializer(allow_null=True))
+    def get_subject(self, topic):
+        subject = topic.display_subject
+        return {"slug": subject.slug, "title": subject.title} if subject else None
+
+    @extend_schema_field(AdminTextbookRefSerializer(allow_null=True))
+    def get_textbook(self, topic):
+        book = topic.book
+        return {"id": book.pk, "title": book.title} if book else None
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_chapter_position(self, topic):
+        return chapter_position(topic.chapter) if topic.chapter_id else None
+
+    @extend_schema_field(serializers.IntegerField(allow_null=True))
+    def get_page(self, topic):
+        return topic.chapter.page if topic.chapter_id else None
+
+
+class FreeTopicFields(serializers.Serializer):
+    title = serializers.CharField(max_length=TOPIC_TITLE_MAX, required=False)
+    grade = serializers.IntegerField(min_value=1, max_value=11, required=False)
+    subject = serializers.SlugRelatedField(
+        slug_field="slug",
+        queryset=Subject.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+
+
+class GameTopicCreateSerializer(FreeTopicFields):
+    """Erkin mavzu: `{title, grade, subject?}`; darslik mavzusi: `{chapter_id}`."""
+
+    chapter_id = serializers.PrimaryKeyRelatedField(
+        queryset=PdfBookChapter.objects.all(), required=False, source="chapter"
+    )
+
+    def validate(self, attrs):
+        if attrs.get("chapter"):
+            return {"chapter": attrs["chapter"]}
+        errors = {
+            field: ["required"] for field in ("title", "grade") if attrs.get(field) in (None, "")
+        }
+        if errors:
+            raise serializers.ValidationError(errors)
+        return attrs
+
+
+class GameTopicUpdateSerializer(FreeTopicFields):
+    is_active = serializers.BooleanField(required=False)

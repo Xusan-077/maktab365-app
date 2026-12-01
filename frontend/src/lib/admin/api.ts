@@ -1,8 +1,12 @@
 import { createHttpClient, unwrap, type HttpClient } from "@/lib/api/http-client";
+import type { GameTopicListParams } from "./game-topics";
 import {
   PAGE_SIZE,
   type AdminDashboard,
+  type AdminGameTopic,
   type AdminQuestion,
+  type GameTopicCreateInput,
+  type GameTopicPatch,
   type AdminQuestionInput,
   type AdminQuestionPatch,
   type QuestionImportItem,
@@ -282,6 +286,46 @@ export class AdminApi {
   async deleteUser(id: string): Promise<void> {
     this.assertDeleted(
       await this.client.DELETE("/api/v1/admin/users/{id}/", { params: { path: { id } } }),
+    );
+  }
+
+  /** O'yin mavzulari (darslik va erkin), filtrlar bilan. */
+  async gameTopics(
+    params: GameTopicListParams & { book?: string; pageSize?: number } = {},
+  ): Promise<Page<AdminGameTopic>> {
+    const { page, search, grade, kind, book, pageSize = PAGE_SIZE } = params;
+    const result = await this.client.GET("/api/v1/admin/game-topics/", {
+      params: {
+        query: { page, page_size: pageSize, q: search || undefined, grade, kind, book },
+      },
+    });
+    return unwrap(result);
+  }
+
+  async gameTopic(id: string): Promise<AdminGameTopic> {
+    const result = await this.client.GET("/api/v1/admin/game-topics/{id}/", {
+      params: { path: { id } },
+    });
+    return unwrap(result);
+  }
+
+  /** Erkin mavzu yoki darslik bo'limi uchun mavzu (bo'lim uchun mavjud bo'lsa — o'sha). */
+  async createGameTopic(input: GameTopicCreateInput): Promise<AdminGameTopic> {
+    const result = await this.client.POST("/api/v1/admin/game-topics/", { body: input });
+    return unwrap(result);
+  }
+
+  async updateGameTopic(id: string, patch: GameTopicPatch): Promise<AdminGameTopic> {
+    const result = await this.client.PATCH("/api/v1/admin/game-topics/{id}/", {
+      params: { path: { id } },
+      body: patch,
+    });
+    return unwrap(result);
+  }
+
+  async deleteGameTopic(id: string): Promise<void> {
+    this.assertDeleted(
+      await this.client.DELETE("/api/v1/admin/game-topics/{id}/", { params: { path: { id } } }),
     );
   }
 

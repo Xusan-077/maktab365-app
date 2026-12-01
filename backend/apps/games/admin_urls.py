@@ -6,7 +6,14 @@ question = views.QuestionAdminViewSet.as_view(
     {"get": "retrieve", "patch": "partial_update", "delete": "destroy"}
 )
 
+game_topics = views.GameTopicAdminViewSet.as_view({"get": "list", "post": "create"})
+game_topic = views.GameTopicAdminViewSet.as_view(
+    {"get": "retrieve", "patch": "partial_update", "delete": "destroy"}
+)
+
 urlpatterns = [
+    path("game-topics/", game_topics, name="admin-game-topics"),
+    path("game-topics/<uuid:pk>/", game_topic, name="admin-game-topic"),
     path(
         "topics/<uuid:topic_id>/questions/",
         views.TopicQuestionsView.as_view(),

@@ -1773,9 +1773,173 @@ paths:
               schema:
                 $ref: '#/components/schemas/SupportAdmin'
           description: ''
+  /api/v1/admin/game-topics/:
+    get:
+      operationId: admin_game_topics_list
+      description: 'O''yin mavzulari: darslik bo''limiga bog''liq yoki erkin. O''chirish
+        savollarni ham o''chiradi.'
+      parameters:
+      - in: query
+        name: book
+        schema:
+          type: string
+          format: uuid
+        description: Darslik id'si
+      - in: query
+        name: grade
+        schema:
+          type: integer
+        description: Sinf (1..11)
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - free
+          - textbook
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Mavzu yoki darslik nomi
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedGameTopicAdminList'
+          description: ''
+    post:
+      operationId: admin_game_topics_create
+      description: 'O''yin mavzulari: darslik bo''limiga bog''liq yoki erkin. O''chirish
+        savollarni ham o''chiradi.'
+      summary: Erkin mavzu {title, grade, subject?} yoki darslik mavzusi {chapter_id}
+        (bo'lim uchun mavjud bo'lsa — o'sha, 200)
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GameTopicCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GameTopicCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GameTopicCreateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameTopicAdmin'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameTopicAdmin'
+          description: ''
+  /api/v1/admin/game-topics/{id}/:
+    get:
+      operationId: admin_game_topics_retrieve
+      description: 'O''yin mavzulari: darslik bo''limiga bog''liq yoki erkin. O''chirish
+        savollarni ham o''chiradi.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameTopicAdmin'
+          description: ''
+    patch:
+      operationId: admin_game_topics_update
+      description: 'O''yin mavzulari: darslik bo''limiga bog''liq yoki erkin. O''chirish
+        savollarni ham o''chiradi.'
+      summary: Faqat erkin mavzu (darslik mavzusi — 400 textbook_topic_readonly)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGameTopicUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedGameTopicUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedGameTopicUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameTopicAdmin'
+          description: ''
+    delete:
+      operationId: admin_game_topics_delete
+      description: 'O''yin mavzulari: darslik bo''limiga bog''liq yoki erkin. O''chirish
+        savollarni ham o''chiradi.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/admin/topics/{topic_id}/questions/:
     get:
       operationId: admin_topic_questions_list
+      description: |-
+        `topic_id` — `GameTopic` id'si. Darslik bo'limi id'si ham qabul qilinadi (pk'lar bir xil):
+        mavzu hali bo'lmasa o'qishda bo'sh, yozishda (`create=True`) avtomatik yaratiladi.
       summary: Mavzu savollari (hammasi, nofaollari ham), tartib bo'yicha
       parameters:
       - in: path
@@ -1799,6 +1963,9 @@ paths:
           description: ''
     post:
       operationId: admin_topic_questions_create
+      description: |-
+        `topic_id` — `GameTopic` id'si. Darslik bo'limi id'si ham qabul qilinadi (pk'lar bir xil):
+        mavzu hali bo'lmasa o'qishda bo'sh, yozishda (`create=True`) avtomatik yaratiladi.
       parameters:
       - in: path
         name: topic_id
@@ -1832,6 +1999,9 @@ paths:
   /api/v1/admin/topics/{topic_id}/questions/reorder/:
     post:
       operationId: admin_topic_questions_reorder
+      description: |-
+        `topic_id` — `GameTopic` id'si. Darslik bo'limi id'si ham qabul qilinadi (pk'lar bir xil):
+        mavzu hali bo'lmasa o'qishda bo'sh, yozishda (`create=True`) avtomatik yaratiladi.
       summary: 'Tartib: mavzuning barcha savollari aynan bir martadan, yangi tartibda'
       parameters:
       - in: path
@@ -1868,6 +2038,9 @@ paths:
   /api/v1/admin/topics/{topic_id}/questions/import/:
     post:
       operationId: admin_topic_questions_import
+      description: |-
+        `topic_id` — `GameTopic` id'si. Darslik bo'limi id'si ham qabul qilinadi (pk'lar bir xil):
+        mavzu hali bo'lmasa o'qishda bo'sh, yozishda (`create=True`) avtomatik yaratiladi.
       summary: Ommaviy import (hammasi yoki hech biri); `dry_run` — faqat tekshirish
       parameters:
       - in: path
@@ -4171,6 +4344,28 @@ components:
       - recent_activity
       - recent_messages
       - subjects_count
+    AdminSubjectRef:
+      type: object
+      properties:
+        slug:
+          type: string
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+      required:
+      - slug
+      - title
+    AdminTextbookRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+      required:
+      - id
+      - title
     Attempt:
       type: object
       properties:
@@ -5513,8 +5708,9 @@ components:
       - title
     GameTopic:
       type: object
-      description: 'O''yin uchun mavzu (mundarija bo''limi): nom — bo''lim nomi, kitob
-        tilida (tarjimasiz).'
+      description: |-
+        O'yin mavzusi. Darslik mavzusida nom — bo'lim nomi (kitob tilida, tarjimasiz);
+        erkin mavzuda `textbook` va (fan tanlanmagan bo'lsa) `subject` — null.
       properties:
         id:
           type: string
@@ -5522,28 +5718,126 @@ components:
         slug:
           type: string
           readOnly: true
+        kind:
+          $ref: '#/components/schemas/GameTopicKindEnum'
         title:
           type: string
         subject:
           allOf:
           - $ref: '#/components/schemas/GameSubject'
+          nullable: true
           readOnly: true
         grade:
           type: integer
         textbook:
           allOf:
           - $ref: '#/components/schemas/GameTextbook'
+          nullable: true
           readOnly: true
         question_count:
           type: integer
       required:
       - grade
       - id
+      - kind
       - question_count
       - slug
       - subject
       - textbook
       - title
+    GameTopicAdmin:
+      type: object
+      description: Javob shakli. Darslik mavzusida nom, sinf, fan — darslikdan (faqat
+        o'qish).
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/GameTopicKindEnum'
+        title:
+          type: string
+        grade:
+          type: integer
+        subject:
+          allOf:
+          - $ref: '#/components/schemas/AdminSubjectRef'
+          nullable: true
+          readOnly: true
+        textbook:
+          allOf:
+          - $ref: '#/components/schemas/AdminTextbookRef'
+          nullable: true
+          readOnly: true
+        chapter_id:
+          type: string
+          format: uuid
+          nullable: true
+        chapter_position:
+          type: string
+          nullable: true
+          readOnly: true
+        page:
+          type: integer
+          nullable: true
+          readOnly: true
+        is_active:
+          type: boolean
+        question_count:
+          type: integer
+        active_question_count:
+          type: integer
+        playable:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - active_question_count
+      - chapter_id
+      - chapter_position
+      - created_at
+      - grade
+      - id
+      - is_active
+      - kind
+      - page
+      - playable
+      - question_count
+      - subject
+      - textbook
+      - title
+      - updated_at
+    GameTopicCreateRequest:
+      type: object
+      description: 'Erkin mavzu: `{title, grade, subject?}`; darslik mavzusi: `{chapter_id}`.'
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        grade:
+          type: integer
+          maximum: 11
+          minimum: 1
+        subject:
+          type: string
+          minLength: 1
+          nullable: true
+        chapter_id:
+          type: string
+          format: uuid
+    GameTopicKindEnum:
+      enum:
+      - textbook
+      - free
+      type: string
+      description: |-
+        * `textbook` - Textbook
+        * `free` - Free
     Goal:
       type: object
       properties:
@@ -6073,6 +6367,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Book'
+    PaginatedGameTopicAdminList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/GameTopicAdmin'
     PaginatedGameTopicList:
       type: object
       required:
@@ -6320,6 +6637,23 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+        is_active:
+          type: boolean
+    PatchedGameTopicUpdateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        grade:
+          type: integer
+          maximum: 11
+          minimum: 1
+        subject:
+          type: string
+          minLength: 1
+          nullable: true
         is_active:
           type: boolean
     PatchedGoalWriteRequest:

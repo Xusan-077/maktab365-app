@@ -1,0 +1,74 @@
+import type { GameTopicKind } from "./types";
+
+type Raw = { get(name: string): string | null };
+
+/** `/admin/oyinlar` filtrlari: URL'da `?q=&sinf=&tur=darslik|erkin&sahifa=`. */
+export interface GameTopicListParams {
+  search?: string;
+  grade?: number;
+  kind?: GameTopicKind;
+  page?: number;
+}
+
+const KIND_TO_URL: Record<GameTopicKind, string> = { textbook: "darslik", free: "erkin" };
+
+function positiveInt(value: string | null): number | undefined {
+  if (!value || !/^\d+$/.test(value)) return undefined;
+  const n = Number(value);
+  return n >= 1 ? n : undefined;
+}
+
+export function parseGameTopicParams(params: Raw): GameTopicListParams {
+  const grade = positiveInt(params.get("sinf"));
+  const kindRaw = params.get("tur");
+  const kind = (Object.keys(KIND_TO_URL) as GameTopicKind[]).find(
+    (key) => KIND_TO_URL[key] === kindRaw,
+  );
+  return {
+    search: params.get("q")?.trim() || undefined,
+    grade: grade !== undefined && grade <= 11 ? grade : undefined,
+    kind,
+    page: positiveInt(params.get("sahifa")),
+  };
+}
+
+/** So'rov → URL query (kanonik tartib; bo'sh qiymatlar va 1-sahifa yozilmaydi). */
+export function serializeGameTopicParams(params: GameTopicListParams): string {
+  const query = new URLSearchParams();
+  if (params.search) query.set("q", params.search);
+  if (params.grade) query.set("sinf", String(params.grade));
+  if (params.kind) query.set("tur", KIND_TO_URL[params.kind]);
+  if (params.page && params.page > 1) query.set("sahifa", String(params.page));
+  return query.toString();
+}
+
+/** Filtr o'zgarganda sahifa 1 ga qaytadi (`patch.page` berilmasa). */
+export function withGameTopicFilter(
+  params: GameTopicListParams,
+  patch: Partial<GameTopicListParams>,
+): GameTopicListParams {
+  return { ...params, ...patch, page: patch.page };
+}
+
+/** O'ynash uchun kerakli faol savollar soni (backend `GAMES_MIN_QUESTIONS`). */
+export const PLAYABLE_MIN = 8;
+
+export type TopicReadinessState = "playable" | "needs" | "hidden" | "unpublished";
+
+/**
+ * Mavzu holati ro'yxat va sahifadagi o'lchagich uchun: `filled` — 0..8 segment,
+ * `missing` — o'ynash uchun yana nechta faol savol kerak.
+ */
+export function topicReadiness(topic: {
+  kind: GameTopicKind;
+  is_active: boolean;
+  active_question_count: number;
+  playable: boolean;
+}): { state: TopicReadinessState; filled: number; missing: number } {
+  const filled = Math.min(topic.active_question_count, PLAYABLE_MIN);
+  const missing = PLAYABLE_MIN - filled;
+  if (topic.playable) return { state: "playable", filled, missing: 0 };
+  if (topic.kind === "free" && !topic.is_active) return { state: "hidden", filled, missing };
+  if (missing > 0) return { state: "needs", filled, missing };
+  return { state: "unpublished", filled, missing };
+}

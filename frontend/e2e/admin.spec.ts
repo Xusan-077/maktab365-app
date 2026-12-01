@@ -105,3 +105,55 @@ test("editor: qobiq, fan qo'shadi va nomini o'zgartiradi (o'chira olmaydi)", asy
   await page.goto("/uz/admin");
   await expect(page.getByTestId("recent-activity")).toContainText(SUBJECT_SLUG);
 });
+
+test("O'yinlar: erkin mavzu yaratiladi, savollar import qilinadi, «Orqaga» filtrni saqlaydi", async ({
+  page,
+  context,
+}) => {
+  const email = `e2e-games-editor-${stamp}@example.com`;
+  const title = `Poytaxtlar ${stamp}`;
+  await registerUser(page, email, password, "E2E Muharrir");
+  promoteToEditor(email);
+  await context.clearCookies();
+  await signIn(page, email);
+
+  // --- Menyu → O'yinlar, 6-sinf filtri (URL'da).
+  await page.goto("/uz/admin");
+  await page
+    .getByRole("navigation", { name: "Admin menyusi" })
+    .getByRole("link", { name: "O'yinlar" })
+    .click();
+  await expect(page).toHaveURL(/\/uz\/admin\/oyinlar$/);
+  await page
+    .getByRole("group", { name: "Sinf bo'yicha" })
+    .getByRole("button", { name: "6", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/uz\/admin\/oyinlar\?sinf=6$/);
+
+  // --- Yangi mavzu → Erkin → nom va sinf.
+  await page.getByRole("button", { name: "Yangi mavzu" }).first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: /Erkin mavzu/ }).click();
+  await dialog.getByLabel("Mavzu nomi").fill(title);
+  await dialog.getByRole("group").getByRole("button", { name: "6", exact: true }).click();
+  await dialog.getByRole("button", { name: "Mavzuni yaratish" }).click();
+  await expect(page).toHaveURL(/\/uz\/admin\/oyinlar\/[0-9a-f-]{36}\?qaytish=/);
+  await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
+  await expect(page.getByRole("button", { name: "O'yinni sinab ko'rish" })).toBeDisabled();
+
+  // --- 8 ta savol CSV import bilan.
+  const csv = Array.from(
+    { length: 8 },
+    (_, i) => `${i + 2} + 2 nechaga teng?;${i + 3};${i + 4};${i + 5};${i + 6};B`,
+  ).join("\n");
+  await page.getByRole("button", { name: "Import (CSV/JSON)" }).click();
+  const importer = page.getByRole("dialog");
+  await importer.getByLabel("Yoki matnni shu yerga joylang").fill(csv);
+  await importer.getByRole("button", { name: "8 ta savolni qo‘shish" }).click();
+  await expect(page.getByRole("link", { name: "O'yinni sinab ko'rish" })).toBeVisible();
+
+  // --- «Orqaga» → ro'yxat 6-sinf filtri bilan, yangi mavzu ro'yxatda.
+  await page.getByRole("link", { name: "Orqaga" }).click();
+  await expect(page).toHaveURL(/\/uz\/admin\/oyinlar\?sinf=6$/);
+  await expect(page.getByRole("link", { name: new RegExp(title) })).toBeVisible();
+});

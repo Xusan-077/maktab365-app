@@ -66,6 +66,12 @@ export interface UserListParams {
 
 export const PAGE_SIZE = 20;
 
+/** O'yin mavzusi (admin): darslik bo'limiga bog'liq yoki erkin. */
+export type AdminGameTopic = Schemas["GameTopicAdmin"];
+export type GameTopicKind = AdminGameTopic["kind"];
+export type GameTopicCreateInput = Schemas["GameTopicCreateRequest"];
+export type GameTopicPatch = Schemas["PatchedGameTopicUpdateRequest"];
+
 /** "Xabarlar" filtrlari (URL'da: `?holat=&tur=&kitob=&bet=`). `status` berilmasa — spam'siz hammasi. */
 export interface SupportListParams {
   page?: number;

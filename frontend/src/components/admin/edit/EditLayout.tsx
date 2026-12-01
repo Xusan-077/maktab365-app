@@ -35,7 +35,7 @@ export function EditLayout({
         {backLabel}
       </Link>
       <PageHeader title={title} action={badge} />
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">{main}</div>
         <aside className="flex flex-col gap-4 lg:sticky lg:top-4" aria-label={asideLabel}>
           {aside}

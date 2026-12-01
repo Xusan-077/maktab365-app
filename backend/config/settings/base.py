@@ -304,6 +304,7 @@ SPECTACULAR_SETTINGS = {
         "RoleEnum": "apps.accounts.models.Role.choices",
         "OnboardingRoleEnum": "apps.accounts.serializers.ONBOARDING_ROLES",
         "LocaleEnum": "apps.accounts.models.Locale.choices",
+        "GameTopicKindEnum": "apps.games.models.TopicKind.choices",
         "SupportKindEnum": "apps.support.models.Kind.choices",
         "SupportStatusEnum": "apps.support.models.Status.choices",
         "ReadingModeEnum": "apps.books.models.ReadingMode.choices",

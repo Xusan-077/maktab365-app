@@ -34,13 +34,6 @@ export type TeamColor = (typeof TEAM_COLORS)[number];
 
 export const QUESTION_COUNTS = [8, 12, 16, 24] as const;
 export const DEFAULT_QUESTION_COUNT = 16;
-export const SECONDS_PER_QUESTION = 30;
-/** Savoldan tashqari vaqt (o'qish, javobni ko'rsatish, navbat almashishi) — taxminiy. */
-const SECONDS_OVERHEAD = 10;
-
-/** "~11 daqiqa": savollar soni bo'yicha o'yin davomiyligi (butun daqiqa, kamida 1). */
-export const estimateMinutes = (questionCount: number) =>
-  Math.max(1, Math.round((questionCount * (SECONDS_PER_QUESTION + SECONDS_OVERHEAD)) / 60));
 
 /** Mavzudagi savollardan ko'p bo'lgan variantlar tanlab bo'lmaydi. */
 export const availableCounts = (questionCount: number) =>

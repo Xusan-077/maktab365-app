@@ -32,7 +32,7 @@ export function ScoreNumber({
   return (
     <span aria-hidden className="relative inline-block">
       <span
-        key={changed ? gain.id : "score"}
+        key={changed ? `score-${gain.id}` : "score"}
         className={cn(
           "inline-block font-extrabold tabular-nums",
           changed && "game-anim-bump",
@@ -45,7 +45,7 @@ export function ScoreNumber({
       </span>
       {changed && (
         <span
-          key={gain.id}
+          key={`gain-${gain.id}`}
           className={cn(
             "game-anim-gain pointer-events-none absolute top-0 -right-9 text-[26px] font-extrabold whitespace-nowrap",
             gain.points > 0 ? "text-game-ok-dark" : "text-game-err-dark",

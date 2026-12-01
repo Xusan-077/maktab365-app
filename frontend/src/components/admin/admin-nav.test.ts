@@ -10,6 +10,7 @@ describe("adminNavFor", () => {
       "dashboard",
       "textbooks",
       "library",
+      "games",
       "messages",
       "subjects",
       "stats",
@@ -19,6 +20,7 @@ describe("adminNavFor", () => {
       "dashboard",
       "textbooks",
       "library",
+      "games",
       "messages",
       "subjects",
       "stats",
@@ -32,6 +34,13 @@ describe("adminNavFor", () => {
     expect(textbooks.isActive("/admin/kitoblar/abc/mavzu/x")).toBe(true);
     expect(textbooks.isActive("/admin/kutubxona")).toBe(false);
     expect(item("library").isActive("/admin/kitoblar")).toBe(false);
+  });
+
+  it("O'yinlar bo'limi o'z sahifalarida faol", () => {
+    const games = item("games");
+    expect(games.href).toBe("/admin/oyinlar");
+    expect(games.isActive("/admin/oyinlar/abc")).toBe(true);
+    expect(games.isActive("/admin/kitoblar")).toBe(false);
   });
 
   it("Kutubxona sahifalari faqat «Kutubxona»ni faol qiladi", () => {

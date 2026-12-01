@@ -2,6 +2,7 @@ import {
   BarChart3,
   BookMarked,
   BookOpen,
+  Gamepad2,
   Inbox,
   LayoutDashboard,
   Library,
@@ -45,6 +46,13 @@ const ITEMS: AdminNavItem[] = [
     href: ADMIN_ROUTES.library,
     icon: BookMarked,
     isActive: within(ADMIN_ROUTES.library),
+    allowed: () => true,
+  },
+  {
+    key: "games",
+    href: ADMIN_ROUTES.games,
+    icon: Gamepad2,
+    isActive: within(ADMIN_ROUTES.games),
     allowed: () => true,
   },
   {

@@ -2,20 +2,18 @@
 
 import { useEffect, useId } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Clock, Loader2, Play } from "lucide-react";
+import { Infinity as InfinityIcon, Loader2, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { useSound } from "@/hooks/useSound";
 import {
   availableCounts,
   defaultTeamCount,
-  estimateMinutes,
   fitQuestionCount,
   DEFAULT_QUESTION_COUNT,
   GAME_KEYS,
   GAME_TEAM_COUNTS,
   QUESTION_COUNTS,
-  SECONDS_PER_QUESTION,
   TEAM_COLORS,
   TEAM_COUNTS,
   type GameId,
@@ -197,20 +195,18 @@ export function GameSetupStep({
                 >
                   <span className="text-[30px] leading-none font-extrabold">{count}</span>
                   <span className="text-xs whitespace-nowrap opacity-80">
-                    {t("minutes", { minutes: estimateMinutes(count) })}
+                    {t("questionsUnit", { count })}
                   </span>
                 </button>
               );
             })}
           </div>
           <div className="border-border bg-surface mt-auto flex items-center gap-3 rounded-[16px] border px-4 py-3.5 text-sm leading-[1.4] text-[var(--game-text-2)]">
-            <Clock className="text-game-indigo size-[22px] flex-none" aria-hidden />
+            <InfinityIcon className="text-game-indigo size-[22px] flex-none" aria-hidden />
             <span data-testid="game-summary" aria-live="polite">
               {t("summary", {
                 teams: teamCount,
                 questions: questionCount,
-                seconds: SECONDS_PER_QUESTION,
-                minutes: estimateMinutes(questionCount),
               })}
             </span>
           </div>

@@ -113,3 +113,12 @@ def test_export_includes_games(student):
     data = student.get("/api/v1/me/export/").json()
     assert "coins" not in data["games"]
     assert len(data["games"]["sessions"]) == 1
+
+
+def test_start_with_free_topic(student, topics):
+    from apps.games.models import GameSession
+
+    topic = topics.free(questions=8)
+    response = start(student, topic=services.topic_slug(topic))
+    assert response.status_code == 201
+    assert GameSession.objects.get(pk=response.json()["session_id"]).topic == topic

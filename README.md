@@ -190,12 +190,28 @@ javob serverda `answer_token` bilan tekshiriladi, klaviatura 1–4/A–D. Mavzu 
 (mavzu ma'lumoti `GET games/topics/<slug>/`). E2E: `frontend/e2e/games.spec.ts` (o'yin API'si mock qilinadi).
 
 **Interaktiv o'yinlar (3-bosqich, o'yin sahnalari):** to'g'ri javob +1 ball.
-- *Sirli quti* — 4 ustunli raqamli qutilar; savol modali (30 s); har 16 qutidan 1 Bonus (+2) va 1 Bomba (−1), joyi tasodifiy;
+- *Sirli quti* — 4 ustunli raqamli qutilar; savol modali (vaqt cheklanmagan); har 16 qutidan 1 Bonus (+2) va 1 Bomba (−1), joyi tasodifiy;
   hamma quti ochilsa natija.
-- *Omad charhi* — 8 sektor (1–6 savol, «×2» — 2 ball, «Bonus» — savolsiz +2), 4 s aylanish; navbat 1→2→3; savollar tugasa natija.
+- *Omad charhi* — 8 sektor (1–6 savol, «×2» — 2 ball, «Bonus» — savolsiz +2), 4 s aylanish; charx to'xtagach savol (yoki bonus)
+  Sirli quti kabi modalda, vaqt cheklanmagan; navbat 1→2→3; savollar tugasa natija.
 - *Arqon tortish* — ikki jamoa bir vaqtda, har biriga o'z savoli (juft/toq), chap 1–4, o'ng 6–9 klavishlari; xato — 1.5 s blok;
   5 qadam yoki 3:00 tugaganda oldindagi jamoa yutadi (teng — durang), g'olib modali. Bolalar rasmi — vaqtinchalik SVG
   (`components/games/RopeScene.tsx`, rasm bilan almashtiriladi).
+
+**Savol rasmi.** Savolda rasm bo'lsa uchala o'yinda kichik ko'rinishda chiqadi; bosilganda butun ekranda ochiladi
+(`components/games/QuestionImage.tsx`, native `<dialog>`; Esc/fon/«Yopish»). Ochiq paytda 1–4/A–D javob bermaydi
+(`ImageZoomContext`), Arqonda umumiy 3:00 taymer to'xtaydi (`game.store` `pauseRope`/`resumeRope`).
+
+**Admin «O'yinlar» (`/admin/oyinlar`).** O'yin testlari faqat shu bo'limda tahrirlanadi. Mavzu ikki xil:
+*darslik mavzusi* (mundarija bo'limi; `GameTopic.pk == bo'lim id`, eski havolalar ishlaydi) va *erkin mavzu* (darslikka
+bog'lanmagan: nom, sinf, ixtiyoriy fan, «O'yinlarda ko'rsatish»). Ro'yxat filtrlari URL'da (`?q=&sinf=&tur=darslik|erkin&sahifa=`),
+har qatorda o'yinga tayyorlik (kamida 8 faol savol). «Yangi mavzu» — tur → darslik uchun sinf → kitob → bo'lim (o'yin mavzusi
+bor bo'limlar belgilangan), erkin uchun forma. Mavzu sahifasi (`/admin/oyinlar/<id>?qaytish=<admin yo'li>`): savollar
+(`QuestionsEditor` — rasm, import), tayyorlik, sozlamalar yoki darslik ma'lumoti, «O'yinni sinab ko'rish», o'chirish (admin).
+«Orqaga» kelgan joyga qaytaradi (faqat `/admin…` yo'llari qabul qilinadi). Darslik mavzu muharriri endi faqat
+Asosiy | Taqdimot | O'yin testlari (Xulosa va Konspekt olib tashlandi); «O'yin testlari» tabidan O'yinlar sahifasiga o'tiladi
+va qaytiladi. O'quvchi Mavzu panelida Xulosa yo'q (Taqdimot | Konspekt | Test). API: `GET/POST /api/v1/admin/game-topics/`,
+`GET/PATCH/DELETE /api/v1/admin/game-topics/<id>/`; ochiq `/games` erkin mavzularni ham ko'rsatadi.
 
 **Interaktiv o'yinlar: dizayn va ovoz.** Tekis ranglar (gradient, nuqtali naqsh, rangli glow yo'q; charx sektorlari — keskin chegarali `conic-gradient`). Animatsiyalar `globals.css` da (`game-*`), `prefers-reduced-motion` da o'chadi, ovoz qoladi. Ovoz — `hooks/useSound.ts` (WebAudio, fayllarsiz): tugma har o'yin ekranida, holat `localStorage` `d365-sound`, `AudioContext` birinchi bosishda ochiladi, balandlik 0.35.
 
@@ -207,6 +223,6 @@ javob serverda `answer_token` bilan tekshiriladi, klaviatura 1–4/A–D. Mavzu 
 | charx ko'rsatkichi urilishi / charx to'xtadi | `tick` / `land` |
 | bonus (+2) / bomba (−1) | `bonus` / `bomb` |
 | arqon tortildi | `pull` |
-| oxirgi 5 s (charx) va 10 s (arqon) | `beep` |
+| oxirgi 10 s (arqon) | `beep` |
 | g'alaba, o'yin tugadi, natija sahifasi | `win` |
 

@@ -5,7 +5,7 @@ from apps.accounts.models import User
 from apps.content.models import PdfBookChapter, Subject
 from apps.content.tests.conftest import Catalog, clear_cache  # noqa: F401 — autouse fixture
 from apps.core.tests.passwords import TEST_PASSWORD
-from apps.games.models import Option, Question
+from apps.games.models import GameTopic, Option, Question
 
 
 def client_as(role=None, email=None):
@@ -21,6 +21,9 @@ def client_as(role=None, email=None):
 
 
 def make_question(topic, n=0, correct=0, active=True, **over):
+    # Qulaylik: darslik bo'limi berilsa — uning o'yin mavzusi (pk bir xil).
+    if isinstance(topic, PdfBookChapter):
+        topic = GameTopic.for_chapter(topic)
     question = Question.objects.create(
         topic=topic,
         text=over.pop("text", {"uz": f"Savol {n}", "ru": f"Вопрос {n}"}),
@@ -69,8 +72,15 @@ class Topics:
             )
         return PdfBookChapter.objects.create(book=book, title=title, page=page, **over)
 
+    def free(self, title="Poytaxtlar", grade=6, questions=0, **over):
+        topic = GameTopic.objects.create(title=title, grade=grade, **over)
+        for n in range(questions):
+            make_question(topic, n, correct=n % 4)
+        return topic
+
     def playable(self, questions=8, **over):
-        topic = self.chapter(**over)
+        """Darslik bo'limi + uning o'yin mavzusi (`GameTopic`, pk = bo'lim pk)."""
+        topic = GameTopic.for_chapter(self.chapter(**over))
         for n in range(questions):
             make_question(topic, n, correct=n % 4)
         return topic
