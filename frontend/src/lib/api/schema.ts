@@ -962,6 +962,49 @@ export interface paths {
         patch: operations["admin_support_update"];
         trace?: never;
     };
+    "/api/v1/admin/game-topics/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description O'yin mavzulari: darslik bo'limiga bog'liq yoki erkin. O'chirish savollarni ham o'chiradi. */
+        get: operations["admin_game_topics_list"];
+        put?: never;
+        /**
+         * Erkin mavzu {title, grade, subject?} yoki darslik mavzusi {chapter_id} (bo'lim uchun mavjud bo'lsa — o'sha, 200)
+         * @description O'yin mavzulari: darslik bo'limiga bog'liq yoki erkin. O'chirish savollarni ham o'chiradi.
+         */
+        post: operations["admin_game_topics_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/game-topics/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description O'yin mavzulari: darslik bo'limiga bog'liq yoki erkin. O'chirish savollarni ham o'chiradi. */
+        get: operations["admin_game_topics_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description O'yin mavzulari: darslik bo'limiga bog'liq yoki erkin. O'chirish savollarni ham o'chiradi. */
+        delete: operations["admin_game_topics_delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Faqat erkin mavzu (darslik mavzusi — 400 textbook_topic_readonly)
+         * @description O'yin mavzulari: darslik bo'limiga bog'liq yoki erkin. O'chirish savollarni ham o'chiradi.
+         */
+        patch: operations["admin_game_topics_update"];
+        trace?: never;
+    };
     "/api/v1/admin/topics/{topic_id}/questions/": {
         parameters: {
             query?: never;
@@ -969,9 +1012,17 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Mavzu savollari (hammasi, nofaollari ham), tartib bo'yicha */
+        /**
+         * Mavzu savollari (hammasi, nofaollari ham), tartib bo'yicha
+         * @description `topic_id` — `GameTopic` id'si. Darslik bo'limi id'si ham qabul qilinadi (pk'lar bir xil):
+         *     mavzu hali bo'lmasa o'qishda bo'sh, yozishda (`create=True`) avtomatik yaratiladi.
+         */
         get: operations["admin_topic_questions_list"];
         put?: never;
+        /**
+         * @description `topic_id` — `GameTopic` id'si. Darslik bo'limi id'si ham qabul qilinadi (pk'lar bir xil):
+         *     mavzu hali bo'lmasa o'qishda bo'sh, yozishda (`create=True`) avtomatik yaratiladi.
+         */
         post: operations["admin_topic_questions_create"];
         delete?: never;
         options?: never;
@@ -988,7 +1039,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Tartib: mavzuning barcha savollari aynan bir martadan, yangi tartibda */
+        /**
+         * Tartib: mavzuning barcha savollari aynan bir martadan, yangi tartibda
+         * @description `topic_id` — `GameTopic` id'si. Darslik bo'limi id'si ham qabul qilinadi (pk'lar bir xil):
+         *     mavzu hali bo'lmasa o'qishda bo'sh, yozishda (`create=True`) avtomatik yaratiladi.
+         */
         post: operations["admin_topic_questions_reorder"];
         delete?: never;
         options?: never;
@@ -1005,7 +1060,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Ommaviy import (hammasi yoki hech biri); `dry_run` — faqat tekshirish */
+        /**
+         * Ommaviy import (hammasi yoki hech biri); `dry_run` — faqat tekshirish
+         * @description `topic_id` — `GameTopic` id'si. Darslik bo'limi id'si ham qabul qilinadi (pk'lar bir xil):
+         *     mavzu hali bo'lmasa o'qishda bo'sh, yozishda (`create=True`) avtomatik yaratiladi.
+         */
         post: operations["admin_topic_questions_import"];
         delete?: never;
         options?: never;
@@ -2147,6 +2206,15 @@ export interface components {
             recent_messages: components["schemas"]["RecentMessage"][];
             recent_activity: components["schemas"]["AuditEntry"][];
         };
+        AdminSubjectRef: {
+            slug: string;
+            title: components["schemas"]["LocalizedText"];
+        };
+        AdminTextbookRef: {
+            /** Format: uuid */
+            id: string;
+            title: components["schemas"]["LocalizedText"];
+        };
         Attempt: {
             /** Format: uuid */
             readonly id: string;
@@ -2660,17 +2728,57 @@ export interface components {
             slug: string;
             title: components["schemas"]["LocalizedText"];
         };
-        /** @description O'yin uchun mavzu (mundarija bo'limi): nom — bo'lim nomi, kitob tilida (tarjimasiz). */
+        /**
+         * @description O'yin mavzusi. Darslik mavzusida nom — bo'lim nomi (kitob tilida, tarjimasiz);
+         *     erkin mavzuda `textbook` va (fan tanlanmagan bo'lsa) `subject` — null.
+         */
         GameTopic: {
             /** Format: uuid */
             id: string;
             readonly slug: string;
+            kind: components["schemas"]["GameTopicKindEnum"];
             title: string;
-            readonly subject: components["schemas"]["GameSubject"];
+            readonly subject: components["schemas"]["GameSubject"] | null;
             grade: number;
-            readonly textbook: components["schemas"]["GameTextbook"];
+            readonly textbook: components["schemas"]["GameTextbook"] | null;
             question_count: number;
         };
+        /** @description Javob shakli. Darslik mavzusida nom, sinf, fan — darslikdan (faqat o'qish). */
+        GameTopicAdmin: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["GameTopicKindEnum"];
+            title: string;
+            grade: number;
+            readonly subject: components["schemas"]["AdminSubjectRef"] | null;
+            readonly textbook: components["schemas"]["AdminTextbookRef"] | null;
+            /** Format: uuid */
+            chapter_id: string | null;
+            readonly chapter_position: string | null;
+            readonly page: number | null;
+            is_active: boolean;
+            question_count: number;
+            active_question_count: number;
+            playable: boolean;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        /** @description Erkin mavzu: `{title, grade, subject?}`; darslik mavzusi: `{chapter_id}`. */
+        GameTopicCreateRequest: {
+            title?: string;
+            grade?: number;
+            subject?: string | null;
+            /** Format: uuid */
+            chapter_id?: string;
+        };
+        /**
+         * @description * `textbook` - Textbook
+         *     * `free` - Free
+         * @enum {string}
+         */
+        GameTopicKindEnum: "textbook" | "free";
         Goal: {
             /** Format: uuid */
             readonly id: string;
@@ -2899,6 +3007,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Book"][];
         };
+        PaginatedGameTopicAdminList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["GameTopicAdmin"][];
+        };
         PaginatedGameTopicList: {
             /** @example 123 */
             count: number;
@@ -3032,6 +3155,12 @@ export interface components {
             slug?: string;
             name?: components["schemas"]["LocalizedTextRequest"];
             order?: number;
+            is_active?: boolean;
+        };
+        PatchedGameTopicUpdateRequest: {
+            title?: string;
+            grade?: number;
+            subject?: string | null;
             is_active?: boolean;
         };
         /** @description POST: title (+ kitob, muddat). PATCH: istalgan maydon; `done` bajarildi/qaytarildi. */
@@ -5413,6 +5542,136 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SupportAdmin"];
+                };
+            };
+        };
+    };
+    admin_game_topics_list: {
+        parameters: {
+            query?: {
+                /** @description Sinf (1..11) */
+                grade?: number;
+                kind?: "free" | "textbook";
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description Mavzu yoki darslik nomi */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedGameTopicAdminList"];
+                };
+            };
+        };
+    };
+    admin_game_topics_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GameTopicCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GameTopicCreateRequest"];
+                "multipart/form-data": components["schemas"]["GameTopicCreateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameTopicAdmin"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameTopicAdmin"];
+                };
+            };
+        };
+    };
+    admin_game_topics_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameTopicAdmin"];
+                };
+            };
+        };
+    };
+    admin_game_topics_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_game_topics_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedGameTopicUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedGameTopicUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedGameTopicUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameTopicAdmin"];
                 };
             };
         };

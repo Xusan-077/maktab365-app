@@ -3,7 +3,7 @@ import uuid
 import pytest
 
 from apps.accounts.models import AuditLog
-from apps.games.models import Question
+from apps.games.models import GameTopic, Question
 
 from .conftest import client_as, make_question, question_payload
 
@@ -170,7 +170,7 @@ def test_import_dry_run_saves_nothing(editor, topics):
 
 
 def test_import_creates_all_after_existing(editor, topics):
-    topic = topics.chapter()
+    topic = GameTopic.for_chapter(topics.chapter())
     make_question(topic, 0)
     body = {"questions": [question_payload(), question_payload(difficulty="hard")]}
     response = editor.post(f"{url(topic)}import/", body, format="json")
