@@ -797,13 +797,14 @@ describe("PdfReader: fokus rejimi, mavzu paneli, suzuvchi panel", () => {
     expect(screen.getAllByTestId("reader-slider-marker")).toHaveLength(2);
   });
 
-  it("«Mavzu» joriy bo'lim xulosasini ochadi; «Test» — Test yorlig'ini", async () => {
+  it("«Mavzu» Taqdimot yorlig'ida ochiladi (Xulosa yo'q); «Test» — Test yorlig'ini", async () => {
     setup("page=12", { chapters: CHAPTERS });
     await currentPage();
     fireEvent.click(screen.getByTestId("pdf-topic-open"));
     const panel = await screen.findByTestId("topic-panel");
-    expect(await within(panel).findByTestId("summary-blocks")).toBeTruthy();
-    expect(await screen.findByTestId("topic-verified")).toBeTruthy();
+    const selected = await within(panel).findByRole("tab", { selected: true });
+    expect(selected.textContent).toBe(uz.topic.tabs.slides);
+    expect(within(panel).queryByRole("tab", { name: "Xulosa" })).toBeNull();
     fireEvent.keyDown(panel, { key: "Escape" });
     cleanup();
 

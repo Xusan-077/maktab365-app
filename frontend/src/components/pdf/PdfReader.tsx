@@ -190,7 +190,7 @@ export function PdfReader({
   const twoPageWide = useMediaQuery(`(min-width: ${BOOK_SPREAD_MIN_WIDTH}px)`);
   const [tocOpen, setTocOpen] = useState(false);
   const [topicOpen, setTopicOpen] = useState(false);
-  const [topicTab, setTopicTab] = useState<TopicTab>("summary");
+  const [topicTab, setTopicTab] = useState<TopicTab>("slides");
   const [pagesSheetOpen, setPagesSheetOpen] = useState(false);
   const [offlineOpen, setOfflineOpen] = useState(false);
   const reloads = useRef(0);
@@ -891,7 +891,7 @@ export function PdfReader({
                 aria-haspopup="dialog"
                 aria-expanded={topicOpen}
                 data-testid="pdf-topic-open"
-                onClick={() => openTopic("summary")}
+                onClick={() => openTopic("slides")}
                 className={cn(
                   READER_ICON_BUTTON,
                   "lg:w-auto lg:gap-1.5 lg:px-3 lg:text-sm lg:font-semibold",
@@ -1062,7 +1062,7 @@ export function PdfReader({
       {textLayer && document.doc && !isLibrary && (
         <SelectionMenu
           areaRef={pageBoxRef}
-          onSolution={() => openTopic("summary")}
+          onSolution={() => openTopic("slides")}
           onNote={onSelectionNote}
           onHighlight={onSelectionHighlight}
         />

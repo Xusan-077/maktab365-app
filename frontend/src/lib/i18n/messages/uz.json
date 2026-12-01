@@ -1311,13 +1311,8 @@
       "tabsLabel": "Mavzu bo‘limlari",
       "tabs": {
         "main": "Asosiy",
-        "summary": "Xulosa",
         "slides": "Taqdimot",
-        "notes": "Konspekt",
-        "test": "Testlar"
-      },
-      "soon": {
-        "notes": "Konspekt shablonlari keyingi bosqichda qo‘shiladi."
+        "games": "O'yin testlari"
       },
       "main": {
         "title": "Nomi",
@@ -1334,98 +1329,6 @@
         "unknownType": "Noma’lum blok turi",
         "invalid": "Qiymat noto‘g‘ri"
       },
-      "summary": {
-        "formLabel": "Xulosa muharriri",
-        "status": "Holat",
-        "statuses": {
-          "draft": "Qoralama",
-          "published": "Nashr qilingan"
-        },
-        "visibleToStudents": "O‘quvchilarga ko‘rinadi",
-        "hiddenFromStudents": "O‘quvchilarga ko‘rinmaydi",
-        "empty": "Hali blok yo‘q. «Blok qo‘shish» yoki «AI bilan to‘ldirish» dan boshlang.",
-        "blocksLabel": "Xulosa bloklari",
-        "addBlock": "Blok qo‘shish",
-        "full": "Ko‘pi bilan {max} ta blok",
-        "drag": "{n}-blokni ({type}) ko‘chirish",
-        "remove": "{n}-blokni o‘chirish",
-        "removeTitle": "Blokni o‘chirish",
-        "removeDescription": "{n}-blok va uning matni o‘chiriladi.",
-        "types": {
-          "idea": {
-            "title": "Asosiy g‘oya",
-            "hint": "Sarlavha va qisqa matn — mavzuning mazmuni"
-          },
-          "bullets": {
-            "title": "Bandlar ro‘yxati",
-            "hint": "Qoidalar, ta’riflar, bosqichlar"
-          },
-          "chips": {
-            "title": "Kalit so‘zlar",
-            "hint": "Qisqa atamalar — teglar ko‘rinishida"
-          },
-          "teacher_note": {
-            "title": "Ustoz eslatmasi",
-            "hint": "Ko‘p uchraydigan xatolar, diqqat qilinadigan joylar"
-          },
-          "example": {
-            "title": "Misol",
-            "hint": "Namunaviy masala va uning yechimi"
-          }
-        },
-        "fields": {
-          "title": "Sarlavha",
-          "text": "Matn",
-          "label": "Sarlavha",
-          "labelHint": "Ixtiyoriy, masalan «Kalit so‘zlar»",
-          "teacher_note": "Eslatma matni",
-          "teacherNoteHint": "O‘quvchilar ham ko‘radi — ustozning maslahati sifatida.",
-          "example": "Misol matni"
-        },
-        "bullets": "Bandlar",
-        "bulletLead": "{n}-band kaliti",
-        "bulletLeadPlaceholder": "Kalit (ixtiyoriy)",
-        "bulletText": "{n}-band matni",
-        "bulletTextPlaceholder": "Band matni",
-        "removeBullet": "{n}-bandni o‘chirish",
-        "addBullet": "Band qo‘shish",
-        "chips": "Kalit so‘zlar",
-        "chipsHint": "Yozib Enter yoki vergul bosing",
-        "chipsFull": "Kalit so‘zlar soni chegarasiga yetdi",
-        "removeChip": "«{chip}» ni olib tashlash",
-        "save": {
-          "savedAt": "Saqlandi · {date}",
-          "empty": "Hali saqlanmagan",
-          "unsaved": "Saqlanmagan o‘zgarishlar",
-          "saving": "Saqlanmoqda…",
-          "invalid": "Nashr uchun maydonlarni to‘ldiring — saqlanmadi",
-          "error": "Saqlab bo‘lmadi",
-          "retry": "Qayta urinish"
-        },
-        "preview": {
-          "title": "Oldindan ko‘rish",
-          "device": "Qurilma",
-          "desktop": "Desktop",
-          "mobile": "Mobil",
-          "empty": "Bloklar to‘ldirilgach shu yerda o‘quvchi ko‘rinishi chiqadi."
-        },
-        "ai": {
-          "button": "AI bilan to‘ldirish",
-          "hint": "AI mavzu matnidan qoralama tuzadi. Natija qoralama sifatida qo‘yiladi — tekshirib, keyin nashr qiling.",
-          "applied": "AI qoralamasi qo‘shildi — tekshirib chiqing",
-          "empty": "AI bu mavzu uchun qoralama tuza olmadi",
-          "replaceTitle": "Bloklarni almashtirish",
-          "replaceDescription": "Joriy bloklar AI qoralamasi bilan almashtiriladi va xulosa qoralama holatiga o‘tadi.",
-          "replace": "Almashtirish"
-        },
-        "dnd": {
-          "instructions": "Ko‘chirish uchun Probel yoki Enter ni bosing, strelkalar bilan joyini tanlang, yana Probel bilan qo‘ying. Bekor qilish — Esc.",
-          "pickedUp": "{n}-element olindi",
-          "over": "{n}-element {to}-o‘rin ustida",
-          "dropped": "{n}-element {to}-o‘ringa qo‘yildi",
-          "cancelled": "Ko‘chirish bekor qilindi, {n}-element joyida"
-        }
-      },
       "slides": {
         "gridTitle": "Slaydlar",
         "select": "{n}-slaydni tanlash",
@@ -1434,6 +1337,14 @@
         "countPdf": "{total} slayd",
         "previewLoading": "Slaydlar yuklanmoqda…",
         "previewError": "Slaydlarni ochib bo‘lmadi."
+      },
+      "games": {
+        "count": "{count, plural, =0 {Hali savol yo'q} other {# ta savol}}",
+        "playable": "Uchala o'yinda o'ynaladi",
+        "needs": "O'yinga chiqishi uchun yana {count} ta faol savol kerak",
+        "edit": "O'yinlar sahifasida tahrirlash",
+        "hint": "Savollar, rasmlar va importni o'sha yerda boshqarasiz; «Orqaga» shu mavzuga qaytaradi.",
+        "failed": "Sahifani ochib bo'lmadi. Qayta urinib ko'ring."
       }
     },
     "questions": {
@@ -2554,22 +2465,14 @@
     "title": "Mavzu",
     "tabsLabel": "Mavzu materiallari",
     "tabs": {
-      "summary": "Xulosa",
       "slides": "Taqdimot",
       "notes": "Konspekt",
       "test": "Test"
     },
-    "verified": "Ustoz tekshirgan",
     "loading": "Yuklanmoqda",
     "loadError": "Ma’lumotni yuklab bo‘lmadi.",
     "retry": "Qayta urinish",
     "testSoon": "Bu mavzu bo‘yicha test tez orada qo‘shiladi.",
-    "summary": {
-      "empty": "Bu mavzu uchun xulosa hali tayyorlanmagan.",
-      "updated": "Yangilangan: {date}",
-      "teacherNote": "Ustoz, diqqat qiling",
-      "example": "Misol"
-    },
     "slides": {
       "empty": "Bu mavzu uchun taqdimot hali yuklanmagan.",
       "card": "Taqdimot · {count} slayd",

@@ -1311,13 +1311,8 @@
       "tabsLabel": "Topic sections",
       "tabs": {
         "main": "General",
-        "summary": "Summary",
         "slides": "Slides",
-        "notes": "Notes",
-        "test": "Tests"
-      },
-      "soon": {
-        "notes": "Note templates are coming in the next stage."
+        "games": "Game tests"
       },
       "main": {
         "title": "Title",
@@ -1334,98 +1329,6 @@
         "unknownType": "Unknown block type",
         "invalid": "Invalid value"
       },
-      "summary": {
-        "formLabel": "Summary editor",
-        "status": "Status",
-        "statuses": {
-          "draft": "Draft",
-          "published": "Published"
-        },
-        "visibleToStudents": "Visible to students",
-        "hiddenFromStudents": "Hidden from students",
-        "empty": "No blocks yet. Start with “Add block” or “Fill with AI”.",
-        "blocksLabel": "Summary blocks",
-        "addBlock": "Add block",
-        "full": "Up to {max} blocks",
-        "drag": "Move block {n} ({type})",
-        "remove": "Delete block {n}",
-        "removeTitle": "Delete block",
-        "removeDescription": "Block {n} and its text will be deleted.",
-        "types": {
-          "idea": {
-            "title": "Key idea",
-            "hint": "Title and short text — the gist of the topic"
-          },
-          "bullets": {
-            "title": "Bullet list",
-            "hint": "Rules, definitions, steps"
-          },
-          "chips": {
-            "title": "Keywords",
-            "hint": "Short terms shown as tags"
-          },
-          "teacher_note": {
-            "title": "Teacher’s note",
-            "hint": "Common mistakes and what to watch for"
-          },
-          "example": {
-            "title": "Example",
-            "hint": "A sample problem and its solution"
-          }
-        },
-        "fields": {
-          "title": "Title",
-          "text": "Text",
-          "label": "Title",
-          "labelHint": "Optional, e.g. “Keywords”",
-          "teacher_note": "Note text",
-          "teacherNoteHint": "Students see it too — as the teacher’s tip.",
-          "example": "Example text"
-        },
-        "bullets": "Bullets",
-        "bulletLead": "Bullet {n} key",
-        "bulletLeadPlaceholder": "Key (optional)",
-        "bulletText": "Bullet {n} text",
-        "bulletTextPlaceholder": "Bullet text",
-        "removeBullet": "Delete bullet {n}",
-        "addBullet": "Add bullet",
-        "chips": "Keywords",
-        "chipsHint": "Type and press Enter or comma",
-        "chipsFull": "Keyword limit reached",
-        "removeChip": "Remove “{chip}”",
-        "save": {
-          "savedAt": "Saved · {date}",
-          "empty": "Not saved yet",
-          "unsaved": "Unsaved changes",
-          "saving": "Saving…",
-          "invalid": "Fill in the fields to publish — not saved",
-          "error": "Couldn’t save",
-          "retry": "Retry"
-        },
-        "preview": {
-          "title": "Preview",
-          "device": "Device",
-          "desktop": "Desktop",
-          "mobile": "Mobile",
-          "empty": "Once blocks are filled in, the student view appears here."
-        },
-        "ai": {
-          "button": "Fill with AI",
-          "hint": "AI drafts a summary from the topic text. It’s added as a draft — review it, then publish.",
-          "applied": "AI draft added — please review it",
-          "empty": "AI couldn’t draft a summary for this topic",
-          "replaceTitle": "Replace blocks",
-          "replaceDescription": "Current blocks will be replaced with the AI draft and the summary becomes a draft.",
-          "replace": "Replace"
-        },
-        "dnd": {
-          "instructions": "To move, press Space or Enter, choose a position with the arrow keys and press Space again. Press Esc to cancel.",
-          "pickedUp": "Picked up item {n}",
-          "over": "Item {n} is over position {to}",
-          "dropped": "Item {n} dropped at position {to}",
-          "cancelled": "Move cancelled, item {n} stays in place"
-        }
-      },
       "slides": {
         "gridTitle": "Slides",
         "select": "Select slide {n}",
@@ -1434,6 +1337,14 @@
         "countPdf": "{total} slides",
         "previewLoading": "Loading slides…",
         "previewError": "Couldn’t open the slides."
+      },
+      "games": {
+        "count": "{count, plural, =0 {No questions yet} one {# question} other {# questions}}",
+        "playable": "Playable in all three games",
+        "needs": "{count} more active questions are needed for games",
+        "edit": "Edit on the Games page",
+        "hint": "Questions, images and import live there; “Back” returns to this topic.",
+        "failed": "Couldn't open the page. Try again."
       }
     },
     "questions": {
@@ -2554,22 +2465,14 @@
     "title": "Topic",
     "tabsLabel": "Topic materials",
     "tabs": {
-      "summary": "Summary",
       "slides": "Slides",
       "notes": "Notes",
       "test": "Test"
     },
-    "verified": "Checked by a teacher",
     "loading": "Loading",
     "loadError": "Could not load the data.",
     "retry": "Try again",
     "testSoon": "A test for this topic is coming soon.",
-    "summary": {
-      "empty": "The summary for this topic is not ready yet.",
-      "updated": "Updated: {date}",
-      "teacherNote": "Teacher, please note",
-      "example": "Example"
-    },
     "slides": {
       "empty": "No slides have been uploaded for this topic yet.",
       "card": "Slides · {count}",

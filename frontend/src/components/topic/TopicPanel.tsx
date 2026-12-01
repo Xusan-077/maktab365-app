@@ -1,28 +1,15 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import {
-  BadgeCheck,
-  ClipboardCheck,
-  FileText,
-  NotebookPen,
-  Presentation,
-  Trash2,
-} from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { ClipboardCheck, NotebookPen, Presentation, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { TopicGamesBlock } from "@/components/games/TopicGamesBlock";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { Tabs } from "@/components/ui/Tabs";
-import type { Locale } from "@/lib/i18n/config";
-import { topicQueries } from "@/lib/topic-materials/queries";
-import { formatDate } from "@/lib/utils/format-date";
 import { useTopicNotesStore } from "@/stores/topic-notes.store";
-import { SummaryBlocks } from "./SummaryBlocks";
 
-export const TOPIC_TABS = ["summary", "slides", "notes", "test"] as const;
+export const TOPIC_TABS = ["slides", "notes", "test"] as const;
 export type TopicTab = (typeof TOPIC_TABS)[number];
 
 export interface TopicRef {
@@ -44,48 +31,6 @@ export interface TopicPanelProps {
   onOpenSlides: () => void;
   /** Desktop — o'ngda 480px panel, aks holda pastki sheet. */
   desktop: boolean;
-}
-
-function LoadError({ onRetry }: { onRetry: () => void }) {
-  const t = useTranslations("topic");
-  return (
-    <div role="alert" className="flex flex-col items-start gap-3">
-      <p className="text-danger text-sm">{t("loadError")}</p>
-      <Button variant="secondary" onClick={onRetry}>
-        {t("retry")}
-      </Button>
-    </div>
-  );
-}
-
-function PanelSkeleton() {
-  const t = useTranslations("topic");
-  return (
-    <div role="status" aria-label={t("loading")} className="flex flex-col gap-3">
-      <Skeleton className="rounded-ds h-24 w-full" />
-      <Skeleton className="h-4 w-3/4" />
-      <Skeleton className="h-4 w-2/3" />
-    </div>
-  );
-}
-
-function SummaryTab({ topicId }: { topicId: string }) {
-  const t = useTranslations("topic.summary");
-  const locale = useLocale() as Locale;
-  const summary = useQuery(topicQueries.summary(topicId));
-  if (summary.isPending) return <PanelSkeleton />;
-  if (summary.error) return <LoadError onRetry={() => void summary.refetch()} />;
-  if (!summary.data || summary.data.blocks.length === 0) {
-    return <EmptyState icon={FileText}>{t("empty")}</EmptyState>;
-  }
-  return (
-    <div className="flex flex-col gap-4">
-      <SummaryBlocks blocks={summary.data.blocks} />
-      <p className="text-ds-muted text-xs">
-        {t("updated", { date: formatDate(summary.data.updated_at, locale, "date") })}
-      </p>
-    </div>
-  );
 }
 
 function SlidesTab({
@@ -153,24 +98,8 @@ function NotesTab({ topicId, bookId }: { topicId: string; bookId: string }) {
   );
 }
 
-/** Sarlavhadagi «Ustoz tekshirgan» belgisi: xulosa nashr qilingan bo'lsa. */
-function VerifiedBadge({ topicId }: { topicId: string }) {
-  const t = useTranslations("topic");
-  const summary = useQuery(topicQueries.summary(topicId));
-  if (summary.data?.status !== "published") return null;
-  return (
-    <span
-      data-testid="topic-verified"
-      className="bg-ds-ok-bg text-ds-ok-ink inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold"
-    >
-      <BadgeCheck className="size-3.5" aria-hidden />
-      {t("verified")}
-    </span>
-  );
-}
-
 /**
- * Mavzu paneli (sarlavhadagi «Mavzu»): joriy bo'lim uchun Xulosa | Taqdimot | Konspekt | Test.
+ * Mavzu paneli (sarlavhadagi «Mavzu»): joriy bo'lim uchun Taqdimot | Konspekt | Test.
  * Desktopda o'ngda 480px, mobilda pastki sheet.
  */
 export function TopicPanel({
@@ -197,7 +126,6 @@ export function TopicPanel({
             {t("title")}
           </span>
           <span className="text-ds-ink text-pretty">{topic.title}</span>
-          {open && <VerifiedBadge topicId={topic.id} />}
         </span>
       }
     >
@@ -208,11 +136,6 @@ export function TopicPanel({
             value={tab}
             onValueChange={(id) => onTabChange(id as TopicTab)}
             items={[
-              {
-                id: "summary",
-                label: t("tabs.summary"),
-                content: <SummaryTab topicId={topic.id} />,
-              },
               {
                 id: "slides",
                 label: t("tabs.slides"),
