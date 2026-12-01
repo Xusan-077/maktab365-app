@@ -1780,6 +1780,12 @@ paths:
         savollarni ham o''chiradi.'
       parameters:
       - in: query
+        name: book
+        schema:
+          type: string
+          format: uuid
+        description: Darslik id'si
+      - in: query
         name: grade
         schema:
           type: integer

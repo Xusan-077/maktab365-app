@@ -1676,6 +1676,71 @@
         "cover": "Cover",
         "details": "Description and contents"
       }
+    },
+    "games": {
+      "metaTitle": "Games",
+      "title": "Games",
+      "description": "Questions for Mystery Box, Wheel of Luck and Tug of War. Add them to a textbook topic or to a standalone topic.",
+      "add": "New topic",
+      "searchLabel": "Topic or textbook name",
+      "filters": {
+        "gradesLabel": "By grade",
+        "allGrades": "All grades",
+        "kind": "Topic type",
+        "all": "All",
+        "textbook": "Textbook",
+        "free": "Standalone",
+        "clear": "Clear filters"
+      },
+      "empty": "No game topics yet. Add the first one — questions are written inside a topic.",
+      "emptyFiltered": "No topics match these filters.",
+      "row": {
+        "free": "Standalone topic",
+        "position": "section {position}, p. {page}",
+        "grade": "Grade {grade}",
+        "questions": "{count} questions",
+        "inactive": "{count} turned off",
+        "open": "Open"
+      },
+      "readiness": {
+        "playable": "Ready to play",
+        "needs": "{count} more questions needed",
+        "hidden": "Hidden from games",
+        "unpublished": "Textbook not published yet",
+        "meter": "{filled} / {total} active questions"
+      },
+      "create": {
+        "title": "New game topic",
+        "description": "Choose where the topic comes from.",
+        "back": "Back",
+        "submit": "Create topic",
+        "creating": "Creating…",
+        "textbook": {
+          "title": "Textbook topic",
+          "hint": "The game is attached to a table-of-contents section. Students also see it in the topic panel.",
+          "grade": "Choose a grade",
+          "books": "Choose a textbook",
+          "noBooks": "No textbooks in this grade.",
+          "chapters": "Choose a section",
+          "noChapters": "This textbook has no table of contents. Add one on the book page first.",
+          "exists": "Exists · {count} questions",
+          "loading": "Loading…"
+        },
+        "free": {
+          "title": "Standalone topic",
+          "hint": "A topic without a textbook: “Capitals”, “Logic puzzles” and so on.",
+          "name": "Topic name",
+          "namePlaceholder": "For example, World capitals",
+          "grade": "Grade",
+          "subject": "Subject",
+          "noSubject": "No subject"
+        },
+        "errors": {
+          "title": "Enter a topic name.",
+          "grade": "Choose a grade.",
+          "failed": "The topic was not created. Try again."
+        }
+      }
     }
   },
   "pdfBooks": {

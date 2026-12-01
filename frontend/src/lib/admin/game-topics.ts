@@ -49,3 +49,26 @@ export function withGameTopicFilter(
 ): GameTopicListParams {
   return { ...params, ...patch, page: patch.page };
 }
+
+/** O'ynash uchun kerakli faol savollar soni (backend `GAMES_MIN_QUESTIONS`). */
+export const PLAYABLE_MIN = 8;
+
+export type TopicReadinessState = "playable" | "needs" | "hidden" | "unpublished";
+
+/**
+ * Mavzu holati ro'yxat va sahifadagi o'lchagich uchun: `filled` — 0..8 segment,
+ * `missing` — o'ynash uchun yana nechta faol savol kerak.
+ */
+export function topicReadiness(topic: {
+  kind: GameTopicKind;
+  is_active: boolean;
+  active_question_count: number;
+  playable: boolean;
+}): { state: TopicReadinessState; filled: number; missing: number } {
+  const filled = Math.min(topic.active_question_count, PLAYABLE_MIN);
+  const missing = PLAYABLE_MIN - filled;
+  if (topic.playable) return { state: "playable", filled, missing: 0 };
+  if (topic.kind === "free" && !topic.is_active) return { state: "hidden", filled, missing };
+  if (missing > 0) return { state: "needs", filled, missing };
+  return { state: "unpublished", filled, missing };
+}

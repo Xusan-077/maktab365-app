@@ -5549,6 +5549,8 @@ export interface operations {
     admin_game_topics_list: {
         parameters: {
             query?: {
+                /** @description Darslik id'si */
+                book?: string;
                 /** @description Sinf (1..11) */
                 grade?: number;
                 kind?: "free" | "textbook";

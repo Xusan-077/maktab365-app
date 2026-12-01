@@ -1,3 +1,6 @@
+import contextlib
+import uuid
+
 from django.conf import settings
 from django.db import transaction
 from django.db.models import Case, Count, Exists, F, IntegerField, Max, OuterRef, Q, When
@@ -221,6 +224,7 @@ def admin_topics():
             OpenApiParameter("q", OpenApiTypes.STR, description="Mavzu yoki darslik nomi"),
             OpenApiParameter("grade", OpenApiTypes.INT, description="Sinf (1..11)"),
             OpenApiParameter("kind", OpenApiTypes.STR, enum=list(TopicKind.values)),
+            OpenApiParameter("book", OpenApiTypes.UUID, description="Darslik id'si"),
         ],
     ),
     retrieve=extend_schema(operation_id="admin_game_topics_retrieve", tags=TAG),
@@ -263,6 +267,8 @@ class GameTopicAdminViewSet(AdminViewSet):
             qs = qs.filter(chapter__isnull=True)
         elif params.get("kind") == TopicKind.TEXTBOOK:
             qs = qs.filter(chapter__isnull=False)
+        with contextlib.suppress(KeyError, ValueError):
+            qs = qs.filter(chapter__book_id=uuid.UUID(params["book"]))
         query = params.get("q", "").strip()[:100]
         if query:
             qs = qs.filter(

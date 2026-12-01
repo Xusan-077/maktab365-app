@@ -1676,6 +1676,71 @@
         "cover": "Muqova",
         "details": "Tavsif va mundarija"
       }
+    },
+    "games": {
+      "metaTitle": "O'yinlar",
+      "title": "O'yinlar",
+      "description": "Sirli quti, Omad charxi va Arqon tortish uchun test savollari. Darslik mavzusiga yoki alohida mavzuga qo'shing.",
+      "add": "Yangi mavzu",
+      "searchLabel": "Mavzu yoki darslik nomi",
+      "filters": {
+        "gradesLabel": "Sinf bo'yicha",
+        "allGrades": "Barcha sinflar",
+        "kind": "Mavzu turi",
+        "all": "Hammasi",
+        "textbook": "Darslik",
+        "free": "Erkin",
+        "clear": "Filtrlarni tozalash"
+      },
+      "empty": "Hali o'yin mavzusi yo'q. Birinchisini qo'shing — savollar shu mavzu ichida yoziladi.",
+      "emptyFiltered": "Bu filtrlarga mos mavzu topilmadi.",
+      "row": {
+        "free": "Erkin mavzu",
+        "position": "{position}-bo'lim, {page}-bet",
+        "grade": "{grade}-sinf",
+        "questions": "{count} ta savol",
+        "inactive": "{count} tasi o'chirilgan",
+        "open": "Ochish"
+      },
+      "readiness": {
+        "playable": "O'ynaladi",
+        "needs": "Yana {count} ta savol kerak",
+        "hidden": "O'yinlarda yashirilgan",
+        "unpublished": "Darslik hali nashr qilinmagan",
+        "meter": "{filled} / {total} faol savol"
+      },
+      "create": {
+        "title": "Yangi o'yin mavzusi",
+        "description": "Mavzu qayerdan olinishini tanlang.",
+        "back": "Orqaga",
+        "submit": "Mavzuni yaratish",
+        "creating": "Yaratilmoqda…",
+        "textbook": {
+          "title": "Darslik mavzusi",
+          "hint": "Mundarijadagi bo'limga o'yin qo'shiladi. O'quvchi uni mavzu panelida ham ko'radi.",
+          "grade": "Sinfni tanlang",
+          "books": "Darslikni tanlang",
+          "noBooks": "Bu sinfda darslik yo'q.",
+          "chapters": "Bo'limni tanlang",
+          "noChapters": "Bu darslikda mundarija yo'q. Avval kitob sahifasida mundarija qo'shing.",
+          "exists": "Bor · {count} ta savol",
+          "loading": "Yuklanmoqda…"
+        },
+        "free": {
+          "title": "Erkin mavzu",
+          "hint": "Darslikka bog'lanmagan mavzu: «Poytaxtlar», «Mantiqiy masalalar» va hokazo.",
+          "name": "Mavzu nomi",
+          "namePlaceholder": "Masalan, Dunyo poytaxtlari",
+          "grade": "Sinf",
+          "subject": "Fan",
+          "noSubject": "Fansiz"
+        },
+        "errors": {
+          "title": "Mavzu nomini yozing.",
+          "grade": "Sinfni tanlang.",
+          "failed": "Mavzu yaratilmadi. Qayta urinib ko'ring."
+        }
+      }
     }
   },
   "pdfBooks": {

@@ -190,3 +190,11 @@ def test_question_create_for_free_topic(editor, topics):
 def test_question_endpoints_unknown_topic_404(editor):
     response = editor.get("/api/v1/admin/topics/00000000-0000-0000-0000-000000000000/questions/")
     assert response.status_code == 404
+
+
+def test_list_filter_by_book(editor, topics):
+    a = topics.playable(title="A")
+    topics.playable(title="B")  # boshqa kitob
+    ids = {row["id"] for row in rows(editor.get(URL, {"book": str(a.chapter.book_id)}))}
+    assert ids == {str(a.pk)}
+    assert len(rows(editor.get(URL, {"book": "not-a-uuid"}))) == 2
