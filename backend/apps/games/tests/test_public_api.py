@@ -192,3 +192,69 @@ def test_check_unknown_option_validation(anon):
     response = anon.post(CHECK, {"answer_token": "x", "option_id": "nope"}, format="json")
     assert response.status_code == 400
     assert response.json()["code"] == "validation_error"
+
+
+# --- GameTopic: eski havolalar va erkin mavzular ---
+
+
+def test_old_chapter_slug_still_resolves(anon, topics):
+    topic = topics.playable(title="Kvadrat tenglamalar")
+    slug = f"kvadrat-tenglamalar-{topic.chapter_id.hex[:12]}"
+    assert anon.get(f"{TOPICS}{slug}/").status_code == 200
+    assert anon.get(f"{TOPICS}{slug}/questions/").status_code == 200
+
+
+def test_free_topic_listed_with_null_textbook(anon, topics):
+    topic = topics.free(title="Poytaxtlar", grade=6, questions=8)
+    rows = results(anon.get(TOPICS, {"grade": 6}))
+    assert [row["id"] for row in rows] == [str(topic.pk)]
+    row = rows[0]
+    assert row["kind"] == "free"
+    assert row["title"] == "Poytaxtlar"
+    assert row["grade"] == 6
+    assert row["textbook"] is None
+    assert row["subject"] is None
+    assert row["slug"].startswith("poytaxtlar-")
+
+
+def test_textbook_topic_kind(anon, topics):
+    topics.playable()
+    assert results(anon.get(TOPICS))[0]["kind"] == "textbook"
+
+
+def test_free_topic_subject_filter(anon, topics, catalog):
+    geo = catalog.subject("geografiya")
+    topic = topics.free(subject=geo, questions=8)
+    topics.free(title="Boshqa", questions=8)
+    assert [r["id"] for r in results(anon.get(TOPICS, {"subject": "geografiya"}))] == [
+        str(topic.pk)
+    ]
+
+
+def test_inactive_free_topic_hidden(anon, topics):
+    topic = topics.free(questions=8, is_active=False)
+    assert results(anon.get(TOPICS)) == []
+    assert anon.get(f"{TOPICS}{services.topic_slug(topic)}/").status_code == 404
+
+
+def test_free_topic_needs_enough_questions(anon, topics):
+    topics.free(questions=7)
+    assert results(anon.get(TOPICS)) == []
+
+
+def test_free_topic_search_by_title(anon, topics):
+    topic = topics.free(title="Poytaxtlar", questions=8)
+    topics.playable(title="Kvadrat tenglamalar")
+    assert [r["id"] for r in results(anon.get(TOPICS, {"q": "poytax"}))] == [str(topic.pk)]
+
+
+def test_free_topic_questions_playable(anon, topics):
+    topic = topics.free(questions=8)
+    data = anon.get(f"{TOPICS}{services.topic_slug(topic)}/questions/", {"count": 8}).json()
+    assert len(data["questions"]) == 8
+
+
+def test_topics_ordered_by_grade_across_kinds(anon, topics):
+    a = topics.playable(grade=9)
+    b = topics.free(grade=5, questions=8)
+    assert [r["id"] for r in results(anon.get(TOPICS))] == [str(b.pk), str(a.pk)]

@@ -79,7 +79,8 @@ class Topics:
         return topic
 
     def playable(self, questions=8, **over):
-        topic = self.chapter(**over)
+        """Darslik bo'limi + uning o'yin mavzusi (`GameTopic`, pk = bo'lim pk)."""
+        topic = GameTopic.for_chapter(self.chapter(**over))
         for n in range(questions):
             make_question(topic, n, correct=n % 4)
         return topic

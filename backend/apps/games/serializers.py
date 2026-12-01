@@ -6,7 +6,7 @@ from rest_framework import serializers
 from apps.content.serializers import LocalizedField
 
 from . import services
-from .models import Difficulty, GameSession
+from .models import Difficulty, GameSession, TopicKind
 
 GAME_TYPE_RE = re.compile(r"^[a-z0-9_-]{1,32}$")
 MAX_TEAMS = 8
@@ -26,28 +26,30 @@ class GameTextbookSerializer(serializers.Serializer):
 
 
 class GameTopicSerializer(serializers.Serializer):
-    """O'yin uchun mavzu (mundarija bo'limi): nom — bo'lim nomi, kitob tilida (tarjimasiz)."""
+    """O'yin mavzusi. Darslik mavzusida nom — bo'lim nomi (kitob tilida, tarjimasiz);
+    erkin mavzuda `textbook` va (fan tanlanmagan bo'lsa) `subject` — null."""
 
     id = serializers.UUIDField()
     slug = serializers.SerializerMethodField()
-    title = serializers.CharField()
+    kind = serializers.ChoiceField(choices=TopicKind.choices)
+    title = serializers.CharField(source="display_title")
     subject = serializers.SerializerMethodField()
-    grade = serializers.IntegerField(source="book.grade")
+    grade = serializers.IntegerField(source="display_grade")
     textbook = serializers.SerializerMethodField()
     question_count = serializers.IntegerField()
 
     def get_slug(self, topic) -> str:
         return services.topic_slug(topic)
 
-    @extend_schema_field(GameSubjectSerializer)
+    @extend_schema_field(GameSubjectSerializer(allow_null=True))
     def get_subject(self, topic):
-        subject = topic.book.subject
-        return {"slug": subject.slug, "title": subject.title}
+        subject = topic.display_subject
+        return {"slug": subject.slug, "title": subject.title} if subject else None
 
-    @extend_schema_field(GameTextbookSerializer)
+    @extend_schema_field(GameTextbookSerializer(allow_null=True))
     def get_textbook(self, topic):
         book = topic.book
-        return {"id": book.pk, "slug": book.slug, "title": book.title}
+        return {"id": book.pk, "slug": book.slug, "title": book.title} if book else None
 
 
 class GameOptionSerializer(serializers.Serializer):
@@ -97,7 +99,7 @@ def validate_game_type(value: str) -> str:
 
 
 class TopicSlugField(serializers.CharField):
-    """Mavzu slug'i → o'ynaladigan bo'lim (404 emas — maydon xatosi `topic_not_found`)."""
+    """Mavzu slug'i → o'ynaladigan mavzu (404 emas — maydon xatosi `topic_not_found`)."""
 
     def to_internal_value(self, data):
         slug = super().to_internal_value(data)

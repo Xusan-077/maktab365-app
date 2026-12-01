@@ -6,16 +6,16 @@ import uuid
 from django.conf import settings
 from django.core import signing
 from django.db import transaction
-from django.db.models import Count, Q, QuerySet
+from django.db.models import Case, Count, F, IntegerField, Q, QuerySet, When
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.text import slugify
 from rest_framework import status
 from rest_framework.exceptions import APIException, NotFound
 
-from apps.content.models import PdfBookChapter
 from apps.content.pdf_services import public_pdf_books
 
-from .models import GameSession, Option, Question
+from .models import GameSession, GameTopic, Option, Question
 
 ANSWER_TOKEN_SALT = "games.answer"  # noqa: S105 — signing salt, sir emas
 # Slug oxiridagi bo'lim id'si qismi (12 hex = 48 bit): nom qismi faqat chiroy uchun.
@@ -46,10 +46,13 @@ class NotEnoughQuestions(APIException):
 # --- Mavzular ---
 
 
-def topic_slug(chapter: PdfBookChapter) -> str:
-    """`kvadrat-tenglamalar-3f2a9c1d0b4e`: nom (ixtiyoriy) + bo'lim id'sining 12 hex boshi."""
-    title = slugify(chapter.title)[:SLUG_TITLE_MAX].strip("-")
-    short = chapter.pk.hex[:SLUG_ID_HEX]
+def topic_slug(topic: GameTopic) -> str:
+    """`kvadrat-tenglamalar-3f2a9c1d0b4e`: nom (ixtiyoriy) + mavzu id'sining 12 hex boshi.
+
+    Darslik mavzusida `topic.pk == chapter.pk` — eski havolalar o'zgarmaydi.
+    """
+    title = slugify(topic.display_title)[:SLUG_TITLE_MAX].strip("-")
+    short = topic.pk.hex[:SLUG_ID_HEX]
     return f"{title}-{short}" if title else short
 
 
@@ -61,22 +64,27 @@ def _slug_id_prefix(slug: str) -> str | None:
     return f"{short[:8]}-{short[8:]}"
 
 
-def playable_topics() -> QuerySet[PdfBookChapter]:
-    """O'yin uchun yetarli faol savoli bor, nashr qilingan kitobdagi bo'limlar."""
+def playable_topics() -> QuerySet[GameTopic]:
+    """O'yin uchun yetarli faol savoli bor mavzular: darslik mavzusi — nashr qilingan kitobda,
+    erkin mavzu — `is_active`."""
     return (
-        PdfBookChapter.objects.filter(book__in=public_pdf_books())
+        GameTopic.objects.filter(
+            Q(chapter__book__in=public_pdf_books()) | Q(chapter__isnull=True, is_active=True)
+        )
         .annotate(question_count=Count("questions", filter=Q(questions__is_active=True)))
         .filter(question_count__gte=settings.GAMES_MIN_QUESTIONS)
-        .select_related("book", "book__subject")
+        .select_related("chapter__book__subject", "subject")
     )
 
 
 def search_topics(query: str = "", grade: int | None = None, subject: str = ""):
     topics = playable_topics()
     if grade is not None:
-        topics = topics.filter(book__grade=grade)
+        topics = topics.filter(Q(chapter__book__grade=grade) | Q(chapter__isnull=True, grade=grade))
     if subject:
-        topics = topics.filter(book__subject__slug=subject)
+        topics = topics.filter(
+            Q(chapter__book__subject__slug=subject) | Q(chapter__isnull=True, subject__slug=subject)
+        )
     query = query.strip()
     if query:
         condition = Q()
@@ -84,18 +92,35 @@ def search_topics(query: str = "", grade: int | None = None, subject: str = ""):
         for term in {query, cyr_to_lat(query)}:
             condition |= (
                 Q(title__icontains=term)
-                | Q(book__title__uz__icontains=term)
-                | Q(book__title__ru__icontains=term)
-                | Q(book__title__en__icontains=term)
-                | Q(book__subject__title__uz__icontains=term)
-                | Q(book__subject__title__ru__icontains=term)
-                | Q(book__subject__title__en__icontains=term)
+                | Q(chapter__title__icontains=term)
+                | Q(chapter__book__title__uz__icontains=term)
+                | Q(chapter__book__title__ru__icontains=term)
+                | Q(chapter__book__title__en__icontains=term)
+                | Q(chapter__book__subject__title__uz__icontains=term)
+                | Q(chapter__book__subject__title__ru__icontains=term)
+                | Q(chapter__book__subject__title__en__icontains=term)
+                | Q(subject__title__uz__icontains=term)
+                | Q(subject__title__ru__icontains=term)
+                | Q(subject__title__en__icontains=term)
             )
         topics = topics.filter(condition)
-    return topics.order_by("book__grade", "book__subject__order", "book_id", "order", "page")
+    return topics.annotate(
+        sort_grade=Coalesce(F("chapter__book__grade"), F("grade")),
+        sort_subject=Coalesce(F("chapter__book__subject__order"), F("subject__order")),
+        # Bir sinf ichida avval darslik mavzulari, keyin erkinlari (nom bo'yicha).
+        sort_kind=Case(When(chapter__isnull=True, then=1), default=0, output_field=IntegerField()),
+    ).order_by(
+        "sort_grade",
+        "sort_kind",
+        "sort_subject",
+        "chapter__book_id",
+        "chapter__order",
+        "chapter__page",
+        "title",
+    )
 
 
-def get_playable_topic(slug: str) -> PdfBookChapter:
+def get_playable_topic(slug: str) -> GameTopic:
     prefix = _slug_id_prefix(slug)
     topic = playable_topics().filter(id__startswith=prefix).first() if prefix else None
     if topic is None:
@@ -106,7 +131,7 @@ def get_playable_topic(slug: str) -> PdfBookChapter:
 # --- Savollar va javob tokeni ---
 
 
-def random_questions(topic: PdfBookChapter, count: int) -> list[Question]:
+def random_questions(topic: GameTopic, count: int) -> list[Question]:
     """Faol savollardan tasodifiy `count` tasi; har birida variantlar ham aralashgan."""
     ids = list(topic.questions.filter(is_active=True).values_list("pk", flat=True))
     picked = random.sample(ids, min(count, len(ids)))
@@ -147,7 +172,7 @@ def check_answer(token: str, option_id: uuid.UUID) -> dict:
 # --- Statistika ---
 
 
-def start_session(user, game_type: str, topic: PdfBookChapter | None) -> GameSession:
+def start_session(user, game_type: str, topic: GameTopic | None) -> GameSession:
     """Faqat statistika uchun yozuv: hech narsa sarflamaydi va hech qachon bloklanmaydi."""
     return GameSession.objects.create(user=user, topic=topic, game_type=game_type)
 
@@ -174,7 +199,7 @@ def delete_user_data(user) -> None:
 
 
 def export_user_data(user) -> dict:
-    return {"sessions": GameSession.objects.filter(user=user).select_related("topic")}
+    return {"sessions": GameSession.objects.filter(user=user).select_related("topic__chapter")}
 
 
 # --- Kirill → lotin (qidiruv uchun) ---
