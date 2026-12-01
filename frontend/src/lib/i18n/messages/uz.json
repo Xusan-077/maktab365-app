@@ -1740,6 +1740,39 @@
           "grade": "Sinfni tanlang.",
           "failed": "Mavzu yaratilmadi. Qayta urinib ko'ring."
         }
+      },
+      "topic": {
+        "metaTitle": "O'yin mavzusi",
+        "breadcrumb": "O'yinlar",
+        "back": "Orqaga",
+        "notFound": "Bu mavzu topilmadi — u o'chirilgan bo'lishi mumkin.",
+        "toList": "O'yinlar ro'yxatiga qaytish",
+        "tryGame": "O'yinni sinab ko'rish",
+        "tryHint": "O'ynash uchun kamida {count} ta faol savol kerak",
+        "questions": "Savollar",
+        "readiness": "O'yinga tayyorlik",
+        "settings": {
+          "title": "Mavzu sozlamalari",
+          "visible": "O'yinlarda ko'rsatish",
+          "visibleHint": "O'chirilsa, mavzu o'quvchilarga ko'rinmaydi, savollar saqlanadi.",
+          "saved": "Mavzu saqlandi",
+          "failed": "Saqlanmadi. Qayta urinib ko'ring."
+        },
+        "source": {
+          "title": "Darslik",
+          "chapter": "Bo'lim",
+          "page": "{page}-bet",
+          "openTopic": "Darslik mavzusini ochish",
+          "readonly": "Nomi va sinfi darslik mundarijasida o'zgartiriladi."
+        },
+        "danger": {
+          "title": "Xavfli zona",
+          "delete": "Mavzuni o'chirish",
+          "confirmTitle": "Mavzu o'chirilsinmi?",
+          "confirmText": "«{title}» va uning {count} ta savoli butunlay o'chiriladi. Buni qaytarib bo'lmaydi.",
+          "deleted": "Mavzu o'chirildi",
+          "failed": "Mavzu o'chirilmadi."
+        }
       }
     }
   },

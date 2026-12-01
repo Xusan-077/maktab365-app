@@ -1740,6 +1740,39 @@
           "grade": "Choose a grade.",
           "failed": "The topic was not created. Try again."
         }
+      },
+      "topic": {
+        "metaTitle": "Game topic",
+        "breadcrumb": "Games",
+        "back": "Back",
+        "notFound": "This topic was not found — it may have been deleted.",
+        "toList": "Back to games",
+        "tryGame": "Try the game",
+        "tryHint": "At least {count} active questions are needed to play",
+        "questions": "Questions",
+        "readiness": "Ready to play",
+        "settings": {
+          "title": "Topic settings",
+          "visible": "Show in games",
+          "visibleHint": "When off, students don't see the topic; questions are kept.",
+          "saved": "Topic saved",
+          "failed": "Not saved. Try again."
+        },
+        "source": {
+          "title": "Textbook",
+          "chapter": "Section",
+          "page": "p. {page}",
+          "openTopic": "Open textbook topic",
+          "readonly": "The name and grade are changed in the textbook's table of contents."
+        },
+        "danger": {
+          "title": "Danger zone",
+          "delete": "Delete topic",
+          "confirmTitle": "Delete this topic?",
+          "confirmText": "“{title}” and its {count} questions will be deleted permanently.",
+          "deleted": "Topic deleted",
+          "failed": "The topic was not deleted."
+        }
       }
     }
   },
