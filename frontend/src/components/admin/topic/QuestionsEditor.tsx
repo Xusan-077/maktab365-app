@@ -247,7 +247,7 @@ export function QuestionsEditor({ topicId }: { topicId: string }) {
             <Badge variant="neutral">{t("notReady", { n: missing })}</Badge>
           )}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>*]:grow">
           <Button variant="secondary" onClick={() => setImporting(true)}>
             <FileUp className="size-4" aria-hidden />
             {t("importButton")}

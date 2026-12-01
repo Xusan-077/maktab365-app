@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpen, Check, Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -13,6 +13,27 @@ import { cn } from "@/lib/utils/cn";
 import { GradeChips } from "./GradeChips";
 
 const STEP_TITLE = "text-foreground text-sm font-semibold";
+
+/** Muqova eskizi; rasm yo'q yoki yuklanmasa — kitob belgisi (buzilgan rasm ko'rinmaydi). */
+function CoverThumb({ src }: { src: string | null | undefined }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  if (!src || failed === src) {
+    return (
+      <span className="bg-primary-soft text-primary-soft-foreground flex h-12 w-9 shrink-0 items-center justify-center rounded">
+        <BookOpen className="size-4" aria-hidden />
+      </span>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- admin muqova eskizi
+    <img
+      src={src}
+      alt=""
+      onError={() => setFailed(src)}
+      className="h-12 w-9 shrink-0 rounded object-cover"
+    />
+  );
+}
 
 /** Darslikdagi mavjud o'yin mavzulari: bo'lim id → savollar soni. */
 function useExistingTopics(bookId: string | null) {
@@ -88,6 +109,11 @@ export function ChapterPicker({
   });
   const book = useQuery({ ...adminQueries.pdfBook(bookId ?? ""), enabled: bookId !== null });
   const existing = useExistingTopics(bookId);
+  // Darslik tanlangach bo'limlar ro'yxati ko'rinadigan joyga keladi.
+  const chaptersRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (bookId) chaptersRef.current?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+  }, [bookId]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -114,7 +140,7 @@ export function ChapterPicker({
           ) : books.data.results.length === 0 ? (
             <p className="text-muted text-sm">{t("noBooks")}</p>
           ) : (
-            <ul className="flex flex-col gap-1.5">
+            <ul className="-mx-1 flex max-h-64 flex-col gap-1.5 overflow-y-auto px-1 py-0.5">
               {books.data.results.map((item) => {
                 const selected = item.id === bookId;
                 return (
@@ -130,18 +156,7 @@ export function ChapterPicker({
                           : "border-border hover:bg-subtle",
                       )}
                     >
-                      {item.cover_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- admin muqova eskizi
-                        <img
-                          src={item.cover_url}
-                          alt=""
-                          className="h-12 w-9 shrink-0 rounded object-cover"
-                        />
-                      ) : (
-                        <span className="bg-primary-soft text-primary-soft-foreground flex h-12 w-9 shrink-0 items-center justify-center rounded">
-                          <BookOpen className="size-4" aria-hidden />
-                        </span>
-                      )}
+                      <CoverThumb src={item.cover_url} />
                       <span className="font-medium">{getLocalized(item.title, locale)}</span>
                     </button>
                   </li>
@@ -153,7 +168,7 @@ export function ChapterPicker({
       )}
 
       {bookId !== null && (
-        <section className="flex flex-col gap-2">
+        <section ref={chaptersRef} className="flex scroll-mt-4 flex-col gap-2">
           <h3 className={STEP_TITLE}>{t("chapters")}</h3>
           {!book.data || existing.isPending ? (
             <p className="text-muted flex items-center gap-2 text-sm">

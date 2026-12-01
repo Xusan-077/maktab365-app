@@ -24,7 +24,11 @@ export function GradeChips({
   invalid?: boolean;
 }) {
   return (
-    <div role="group" aria-label={label} className="-mx-1 overflow-x-auto px-1 pb-1">
+    <div
+      role="group"
+      aria-label={label}
+      className="-mx-1 [scrollbar-width:none] overflow-x-auto px-1 py-0.5 max-sm:[mask-image:linear-gradient(to_right,black_88%,transparent)] [&::-webkit-scrollbar]:hidden"
+    >
       <div className="flex gap-1.5 sm:flex-wrap">
         {allLabel && (
           <button
