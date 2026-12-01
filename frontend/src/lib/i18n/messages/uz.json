@@ -2603,9 +2603,8 @@
       "teamNameLabel": "{n}-jamoa nomi",
       "questions": "Savollar soni",
       "questionsOption": "{count} ta",
-      "minutes": "~{minutes} daqiqa",
       "notEnough": "Mavzuda {count} ta savol bor",
-      "summary": "{teams} jamoa · {questions} ta savol · har biriga {seconds} soniya · taxminan {minutes} daqiqa",
+      "summary": "{teams} jamoa · {questions} ta savol · javob uchun vaqt cheklanmagan",
       "start": "O'yinni boshlash",
       "starting": "Tayyorlanmoqda…",
       "startError": "O'yinni boshlab bo'lmadi. Qayta urinib ko'ring.",
@@ -2619,7 +2618,8 @@
       },
       "teamsNote": "Jamoa nomlarini o'yin davomida ham o'zgartirish mumkin",
       "pickNote": "Savollar shu mavzu testlaridan olinadi",
-      "setupLead": "Jamoalar va savollar sonini tanlang"
+      "setupLead": "Jamoalar va savollar sonini tanlang",
+      "questionsUnit": "{count, plural, other {ta savol}}"
     },
     "topicBlock": {
       "title": "Interaktiv o'yinlar",
@@ -2637,10 +2637,8 @@
       "option": "{letter}: {text}",
       "correct": "To'g'ri!",
       "wrong": "Noto'g'ri",
-      "timeUp": "Vaqt tugadi",
       "next": "Keyingi",
       "finish": "Natijani ko'rish",
-      "timerLabel": "Qolgan vaqt",
       "points": "+{points}",
       "score": "{team}: {score} ball",
       "scoresLabel": "Jamoalar bali",

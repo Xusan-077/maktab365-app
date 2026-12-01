@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useSound } from "@/hooks/useSound";
 import type { GameQuestion } from "@/lib/games/api";
 import { allOpened, specialPoints, type BoxCell } from "@/lib/games/box";
-import { SECONDS_PER_QUESTION, TEAM_COLORS, type TeamColor } from "@/lib/games/config";
+import { TEAM_COLORS, type TeamColor } from "@/lib/games/config";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { Link } from "@/lib/i18n/navigation";
@@ -18,7 +18,6 @@ import { Confetti } from "./Confetti";
 import { GameDialog } from "./GameDialog";
 import { GameShell } from "./GameShell";
 import { ScoreNumber, nextGainId, type ScoreGain } from "./TeamScore";
-import { TimeBar } from "./TimeBar";
 import { useQuestionRound } from "./useQuestionRound";
 
 const COLUMNS = 4;
@@ -270,14 +269,13 @@ function BoxTile({
   );
 }
 
-/** Savol/sovg'a kartasi: yuqori brand chiziq (jamoa, quti raqami, yopish, vaqt). */
+/** Savol/sovg'a kartasi: yuqori brand chiziq (jamoa, quti raqami, yopish) va jamoa rangidagi chiziq. */
 function BoxCard({
   titleId,
   testId,
   number,
   teamName,
   teamColor,
-  bar,
   onDismiss,
   children,
 }: {
@@ -286,7 +284,6 @@ function BoxCard({
   number: number;
   teamName: string;
   teamColor: TeamColor;
-  bar?: ReactNode;
   onDismiss: () => void;
   children: ReactNode;
 }) {
@@ -327,7 +324,11 @@ function BoxCard({
         >
           <X className="size-5" strokeWidth={3} aria-hidden />
         </button>
-        {bar && <div className="absolute bottom-0 left-0 w-full">{bar}</div>}
+        <i
+          aria-hidden
+          data-team={teamColor}
+          className="absolute bottom-0 left-0 h-[5px] w-full bg-[var(--team)]"
+        />
       </div>
       {children}
     </GameDialog>
@@ -354,12 +355,12 @@ function BoxQuestion({
   const t = useTranslations("games.play");
   const locale = useLocale() as Locale;
   const titleId = useId();
-  const round = useQuestionRound({ question, seconds: SECONDS_PER_QUESTION, onResolved });
+  const round = useQuestionRound({ question, onResolved });
   const continueRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (round.outcome) continueRef.current?.focus();
   }, [round.outcome]);
-  const correct = round.outcome?.kind === "answered" && round.outcome.correct;
+  const correct = round.outcome?.correct === true;
 
   return (
     <BoxCard
@@ -368,7 +369,6 @@ function BoxQuestion({
       number={number}
       teamName={teamName}
       teamColor={teamColor}
-      bar={<TimeBar remaining={round.remaining} total={SECONDS_PER_QUESTION} />}
       onDismiss={() => {
         if (round.outcome) onContinue();
         else if (!round.locked) onCancel();

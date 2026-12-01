@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  availableCounts,
-  defaultTeamCount,
-  estimateMinutes,
-  fitQuestionCount,
-  isGameId,
-} from "./config";
+import { availableCounts, defaultTeamCount, fitQuestionCount, isGameId } from "./config";
 import {
   allOpened,
   boxQuestionCount,
@@ -195,9 +189,7 @@ describe("rope", () => {
 });
 
 describe("config", () => {
-  it("estimates duration and limits counts by topic size", () => {
-    expect(estimateMinutes(16)).toBe(11);
-    expect(estimateMinutes(8)).toBe(5);
+  it("limits counts by topic size", () => {
     expect(availableCounts(13)).toEqual([8, 12]);
     expect(fitQuestionCount(16, 13)).toBe(12);
     expect(fitQuestionCount(16, 40)).toBe(16);

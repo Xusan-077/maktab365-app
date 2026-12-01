@@ -291,7 +291,6 @@ function RopeRound({
   const locale = useLocale() as Locale;
   const round = useQuestionRound({
     question,
-    seconds: null,
     onResolved,
     keyMap: KEY_MAPS[side],
     disabled,

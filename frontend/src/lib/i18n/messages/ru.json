@@ -2603,9 +2603,8 @@
       "teamNameLabel": "Название {n}-й команды",
       "questions": "Количество вопросов",
       "questionsOption": "{count}",
-      "minutes": "~{minutes} мин",
       "notEnough": "В теме {count} вопросов",
-      "summary": "Команд: {teams} · вопросов: {questions} · по {seconds} секунд на каждый · примерно {minutes} мин",
+      "summary": "Команд: {teams} · вопросов: {questions} · время на ответ не ограничено",
       "start": "Начать игру",
       "starting": "Подготовка…",
       "startError": "Не удалось начать игру. Попробуйте ещё раз.",
@@ -2619,7 +2618,8 @@
       },
       "teamsNote": "Названия команд можно менять и во время игры",
       "pickNote": "Вопросы берутся из тестов этой темы",
-      "setupLead": "Выберите команды и количество вопросов"
+      "setupLead": "Выберите команды и количество вопросов",
+      "questionsUnit": "{count, plural, one {вопрос} few {вопроса} other {вопросов}}"
     },
     "topicBlock": {
       "title": "Интерактивные игры",
@@ -2637,10 +2637,8 @@
       "option": "{letter}: {text}",
       "correct": "Верно!",
       "wrong": "Неверно",
-      "timeUp": "Время вышло",
       "next": "Дальше",
       "finish": "Посмотреть результаты",
-      "timerLabel": "Осталось времени",
       "points": "+{points}",
       "score": "{team}: {score} очков",
       "scoresLabel": "Очки команд",

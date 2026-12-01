@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useReducedMotion } from "framer-motion";
-import { Clock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSound } from "@/hooks/useSound";
 import type { GameQuestion } from "@/lib/games/api";
-import { SECONDS_PER_QUESTION, TEAM_COLORS } from "@/lib/games/config";
+import { TEAM_COLORS, type TeamColor } from "@/lib/games/config";
 import { replayAnimation } from "@/lib/games/replay-animation";
 import {
   sectorAt,
@@ -21,23 +20,23 @@ import { getLocalized } from "@/lib/i18n/localized";
 import { cn } from "@/lib/utils/cn";
 import { useGameStore } from "@/stores/game.store";
 import { AnswerFeedback, OptionGrid, primaryButton, Sparks, whiteButton } from "./AnswerFeedback";
+import { GameDialog } from "./GameDialog";
 import { GameIcon } from "./GameIcon";
 import { GameShell } from "./GameShell";
 import { TeamScore, nextGainId, type ScoreGain } from "./TeamScore";
-import { formatClock, TimeBar, useCountdownBeep } from "./TimeBar";
 import { useQuestionRound } from "./useQuestionRound";
 import { useSectorLabel, WheelDisc } from "./WheelDisc";
 
 const TICK_MS = 160;
 const TICK_COUNT = 22;
-const LOW_SECONDS = 5;
 
 type Phase =
   { kind: "idle" } | { kind: "spinning"; rotation: number } | { kind: "landed"; sector: number };
 
 /**
  * Omad charhi: navbatdagi jamoa charxni aylantiradi, tushgan sektor savolning ball qiymatini
- * belgilaydi ("×2" — ikki baravar, "Bonus" — savolsiz +2). Savollar tugaganda o'yin tugaydi.
+ * belgilaydi ("×2" — ikki baravar, "Bonus" — savolsiz +2). Charx to'xtagach savol (yoki bonus)
+ * Sirli quti kabi modalda ochiladi; vaqt cheklovi yo'q. Savollar tugaganda o'yin tugaydi.
  */
 export function WheelGame({ title }: { title: string }) {
   const t = useTranslations("games.play");
@@ -46,11 +45,6 @@ export function WheelGame({ title }: { title: string }) {
   const reduced = useReducedMotion() ?? false;
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [gain, setGain] = useState<(ScoreGain & { team: number }) | null>(null);
-  const [left, setLeft] = useState<{ seconds: number; running: boolean }>({
-    seconds: SECONDS_PER_QUESTION,
-    running: false,
-  });
-  const panelRef = useRef<HTMLElement>(null);
   const pointerRef = useRef<HTMLDivElement>(null);
   const finished = state.finishedAt !== null;
   const team = state.scores[state.turn];
@@ -77,11 +71,6 @@ export function WheelGame({ title }: { title: string }) {
           play("land");
         }
         setPhase({ kind: "landed", sector });
-        // Mobil/planshetda panel charx ostida — savol ko'rinsin.
-        panelRef.current?.scrollIntoView({
-          block: "nearest",
-          behavior: reduced ? "auto" : "smooth",
-        });
       },
       reduced ? 150 : WHEEL_SPIN_SECONDS * 1000 + 200,
     );
@@ -123,14 +112,12 @@ export function WheelGame({ title }: { title: string }) {
 
   const next = (consumed: boolean) => {
     setPhase({ kind: "idle" });
-    setLeft({ seconds: SECONDS_PER_QUESTION, running: false });
     state.next(consumed);
   };
 
   const landed = phase.kind === "landed" ? WHEEL_SECTORS[phase.sector] : null;
   const question = state.questions[state.index];
-  const low = left.running && left.seconds <= LOW_SECONDS;
-  useCountdownBeep(left.seconds, LOW_SECONDS, left.running);
+  const turnColor = TEAM_COLORS[state.turn];
 
   return (
     <GameShell
@@ -154,17 +141,6 @@ export function WheelGame({ title }: { title: string }) {
                 })}
               </p>
             </div>
-          </div>
-          <div
-            className={cn(
-              "flex shrink-0 items-center gap-2.5 rounded-full border-2 border-[var(--game-ring)] bg-[var(--game-soft)] px-4 py-1.5 text-xl font-extrabold text-[var(--game-ink)] shadow-[0_4px_0_var(--game-ring)] min-[1101px]:px-[26px] min-[1101px]:py-2 min-[1101px]:text-[26px]",
-              low && "text-game-err-dark game-anim-pop [animation-iteration-count:infinite]",
-            )}
-            data-testid="wheel-timer"
-            data-low={low || undefined}
-          >
-            <Clock className="size-5" strokeWidth={2.4} aria-hidden />
-            <span>{formatClock(left.seconds)}</span>
           </div>
           <div className="flex shrink-0 gap-2.5">{controls}</div>
         </header>
@@ -202,8 +178,7 @@ export function WheelGame({ title }: { title: string }) {
         </section>
 
         <section
-          ref={panelRef}
-          data-team={TEAM_COLORS[state.turn]}
+          data-team={turnColor}
           aria-live="polite"
           data-testid="wheel-panel"
           className="bg-surface relative flex flex-col gap-3.5 overflow-hidden rounded-[26px] border-2 border-[var(--team)] p-6"
@@ -214,43 +189,102 @@ export function WheelGame({ title }: { title: string }) {
           >
             {t("wheel.who", { team: team?.name ?? "" })}
           </p>
-          {landed && phase.kind === "landed" && landed.kind !== "bonus" && question ? (
-            <WheelQuestion
-              key={state.index}
-              question={question}
-              sector={phase.sector}
-              points={sectorPoints(landed)}
-              last={state.index + 1 >= total}
-              onTick={(seconds, running) => setLeft({ seconds, running })}
-              onResolved={(correct, ms) => {
-                const points = sectorPoints(landed);
-                state.answer(correct, points);
-                if (correct) state.noteFastest(state.turn, ms);
-                play(correct ? "correct" : "wrong");
-                setGain({ team: state.turn, id: nextGainId(), points: correct ? points : 0 });
-              }}
-              onNext={() => next(true)}
-            />
-          ) : landed?.kind === "bonus" ? (
-            <BonusCard onNext={() => next(false)} />
-          ) : (
-            <div className="flex flex-1 flex-col items-center justify-center gap-2.5 text-center">
-              <h2
-                className={cn(
-                  "text-2xl font-extrabold",
-                  phase.kind === "spinning" && "text-[var(--game-ink)]",
-                )}
-              >
-                {phase.kind === "spinning" ? t("wheel.spinning") : t("wheel.spinTitle")}
-              </h2>
-              {phase.kind !== "spinning" && (
-                <p className="text-muted text-[15px] leading-normal">{t("wheel.prompt")}</p>
+          <div className="flex flex-1 flex-col items-center justify-center gap-2.5 text-center">
+            <h2
+              className={cn(
+                "text-2xl font-extrabold",
+                phase.kind === "spinning" && "text-[var(--game-ink)]",
               )}
-            </div>
-          )}
+            >
+              {phase.kind === "spinning" ? t("wheel.spinning") : t("wheel.spinTitle")}
+            </h2>
+            {phase.kind !== "spinning" && (
+              <p className="text-muted text-[15px] leading-normal">{t("wheel.prompt")}</p>
+            )}
+          </div>
         </section>
       </div>
+      {landed && phase.kind === "landed" && landed.kind !== "bonus" && question && (
+        <WheelQuestion
+          key={state.index}
+          question={question}
+          sector={phase.sector}
+          points={sectorPoints(landed)}
+          last={state.index + 1 >= total}
+          teamName={team?.name ?? ""}
+          teamColor={turnColor}
+          onResolved={(correct, ms) => {
+            const points = sectorPoints(landed);
+            state.answer(correct, points);
+            if (correct) state.noteFastest(state.turn, ms);
+            play(correct ? "correct" : "wrong");
+            setGain({ team: state.turn, id: nextGainId(), points: correct ? points : 0 });
+          }}
+          onNext={() => next(true)}
+        />
+      )}
+      {landed?.kind === "bonus" && (
+        <BonusCard teamName={team?.name ?? ""} teamColor={turnColor} onNext={() => next(false)} />
+      )}
     </GameShell>
+  );
+}
+
+/**
+ * Charx natijasi oynasi — Sirli quti savoli bilan bir xil: banner ostida (ovoz va chiqish ishlaydi),
+ * tepada o'yin rangidagi chiziq (jamoa, sektor va ball), ostida jamoa rangidagi 5px chiziq.
+ * Javobdan keyin Esc — keyingi navbat.
+ */
+function WheelCard({
+  titleId,
+  teamName,
+  teamColor,
+  chips,
+  onEscape,
+  children,
+}: {
+  titleId: string;
+  teamName: string;
+  teamColor: TeamColor;
+  chips?: ReactNode;
+  onEscape?: () => void;
+  children: ReactNode;
+}) {
+  useEffect(() => {
+    if (!onEscape) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onEscape();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onEscape]);
+
+  return (
+    <GameDialog
+      underBanner
+      labelledBy={titleId}
+      className="max-w-[1100px] rounded-[20px]"
+      testId="wheel-dialog"
+    >
+      <div className="relative flex min-h-[74px] items-center justify-center gap-2 bg-[var(--game)] px-4 pt-3 pb-4 min-[721px]:px-[18px]">
+        <span
+          data-team={teamColor}
+          className="absolute top-1/2 left-[18px] hidden -translate-y-1/2 items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-[15px] font-bold text-white min-[901px]:flex"
+        >
+          <i aria-hidden className="size-3 rounded-full bg-[var(--team)]" />
+          {teamName}
+        </span>
+        <div className="game-anim-pop-in flex flex-wrap justify-center gap-2 [animation-duration:.4s]">
+          {chips}
+        </div>
+        <i
+          aria-hidden
+          data-team={teamColor}
+          className="absolute bottom-0 left-0 h-[5px] w-full bg-[var(--team)]"
+        />
+      </div>
+      {children}
+    </GameDialog>
   );
 }
 
@@ -259,7 +293,8 @@ function WheelQuestion({
   sector,
   points,
   last,
-  onTick,
+  teamName,
+  teamColor,
   onResolved,
   onNext,
 }: {
@@ -267,115 +302,128 @@ function WheelQuestion({
   sector: number;
   points: number;
   last: boolean;
-  onTick: (seconds: number, running: boolean) => void;
+  teamName: string;
+  teamColor: TeamColor;
   onResolved: (correct: boolean, ms: number) => void;
   onNext: () => void;
 }) {
   const t = useTranslations("games.play");
   const locale = useLocale() as Locale;
   const label = useSectorLabel();
-  const round = useQuestionRound({ question, seconds: SECONDS_PER_QUESTION, onResolved });
+  const titleId = useId();
+  const round = useQuestionRound({ question, onResolved });
   const nextRef = useRef<HTMLButtonElement>(null);
   const answered = round.outcome !== null;
   useEffect(() => {
     if (answered) nextRef.current?.focus();
   }, [answered]);
-  const tick = useRef(onTick);
-  useEffect(() => {
-    tick.current = onTick;
-  });
-  useEffect(() => {
-    tick.current(round.remaining, !answered);
-  }, [round.remaining, answered]);
-  const correct = round.outcome?.kind === "answered" && round.outcome.correct;
+  const correct = round.outcome?.correct === true;
 
   return (
-    <div className="game-anim-up flex flex-1 flex-col gap-3.5" data-testid="wheel-question">
-      <div className="absolute top-0 left-0 w-full">
-        <TimeBar
-          remaining={round.remaining}
-          total={SECONDS_PER_QUESTION}
-          className="h-[5px] bg-[var(--team)]"
-        />
-      </div>
-      {correct && <Sparks />}
-      <div className="game-anim-pop-in flex flex-wrap gap-2 [animation-duration:.4s]">
-        <span
-          className="rounded-full bg-[var(--game-soft)] px-3 py-[5px] text-[13px] font-bold text-[var(--game-ink)]"
-          data-testid="wheel-sector"
-        >
-          {t("wheel.sector", { label: label(WHEEL_SECTORS[sector]) })}
-        </span>
-        <span
-          className="border-game-gold-ring bg-game-gold-soft text-game-gold-ink rounded-full border px-3 py-[5px] text-[13px] font-bold"
-          data-testid="wheel-points"
-        >
-          {t("wheel.points", { points })}
-        </span>
-      </div>
-      {question.image && (
-        // eslint-disable-next-line @next/next/no-img-element -- savol rasmi (R2), o'lchami noma'lum
-        <img
-          src={question.image}
-          alt=""
-          className="max-h-[22vh] w-auto self-center rounded-[16px] object-contain"
-        />
-      )}
-      <h2 className="text-[21px] leading-[1.4] font-bold">{getLocalized(question.text, locale)}</h2>
-      <OptionGrid question={question} round={round} className="mt-auto" />
-      {round.outcome ? (
-        <AnswerFeedback
-          short
-          outcome={round.outcome}
-          question={question}
-          correctIndex={round.correctIndex}
-          points={points}
-        >
-          <button
-            ref={nextRef}
-            type="button"
-            onClick={onNext}
-            className={cn(whiteButton, "h-[42px] px-4 text-sm")}
-            data-testid="game-next"
+    <WheelCard
+      titleId={titleId}
+      teamName={teamName}
+      teamColor={teamColor}
+      onEscape={answered ? onNext : undefined}
+      chips={
+        <>
+          <span
+            className="rounded-full bg-white px-3.5 py-1.5 text-[15px] font-bold text-[var(--game-ink)]"
+            data-testid="wheel-sector"
           >
-            {last ? t("finish") : t("next")}
-          </button>
-        </AnswerFeedback>
-      ) : (
-        round.error && (
-          <p role="alert" className="text-game-err-dark text-sm font-semibold">
-            {t("checkError")}
-          </p>
-        )
-      )}
-    </div>
+            {t("wheel.sector", { label: label(WHEEL_SECTORS[sector]) })}
+          </span>
+          <span
+            className="border-game-gold-ring bg-game-gold-soft text-game-gold-ink rounded-full border px-3.5 py-1.5 text-[15px] font-bold"
+            data-testid="wheel-points"
+          >
+            {t("wheel.points", { points })}
+          </span>
+        </>
+      }
+    >
+      {correct && <Sparks />}
+      <div
+        className="flex flex-col gap-[22px] p-[18px] min-[721px]:px-8 min-[721px]:pt-[26px] min-[721px]:pb-7"
+        data-testid="wheel-question"
+      >
+        {question.image && (
+          // eslint-disable-next-line @next/next/no-img-element -- savol rasmi (R2), o'lchami noma'lum
+          <img src={question.image} alt="" className="max-h-[220px] self-center rounded-[16px]" />
+        )}
+        <h2
+          id={titleId}
+          className="text-center text-[clamp(24px,3vw,38px)] leading-[1.25] font-bold"
+        >
+          {getLocalized(question.text, locale)}
+        </h2>
+        <OptionGrid question={question} round={round} large />
+        {round.outcome ? (
+          <AnswerFeedback
+            outcome={round.outcome}
+            question={question}
+            correctIndex={round.correctIndex}
+            points={points}
+          >
+            <button
+              ref={nextRef}
+              type="button"
+              onClick={onNext}
+              className={whiteButton}
+              data-testid="game-next"
+            >
+              {last ? t("finish") : t("next")}
+            </button>
+          </AnswerFeedback>
+        ) : (
+          round.error && (
+            <p role="alert" className="text-game-err-dark text-center text-lg font-semibold">
+              {t("checkError")}
+            </p>
+          )
+        )}
+      </div>
+    </WheelCard>
   );
 }
 
-function BonusCard({ onNext }: { onNext: () => void }) {
+function BonusCard({
+  teamName,
+  teamColor,
+  onNext,
+}: {
+  teamName: string;
+  teamColor: TeamColor;
+  onNext: () => void;
+}) {
   const t = useTranslations("games.play");
+  const titleId = useId();
   const nextRef = useRef<HTMLButtonElement>(null);
   useEffect(() => nextRef.current?.focus(), []);
   return (
-    <div
-      className="flex flex-1 flex-col items-center justify-center gap-2.5 text-center"
-      data-testid="wheel-bonus"
-    >
-      <Sparks />
-      <div className="text-game-gold-ink game-anim-pop-in text-[80px] leading-none font-extrabold [animation-duration:.6s]">
-        {t("points", { points: WHEEL_BONUS_POINTS })}
-      </div>
-      <h2 className="text-2xl font-extrabold">{t("wheel.bonusTitle")}</h2>
-      <p className="text-muted text-[15px] leading-normal">{t("wheel.bonusText")}</p>
-      <button
-        ref={nextRef}
-        type="button"
-        onClick={onNext}
-        className={cn(primaryButton, "mt-2.5")}
-        data-testid="game-next"
+    <WheelCard titleId={titleId} teamName={teamName} teamColor={teamColor} onEscape={onNext}>
+      <div
+        className="flex flex-col items-center justify-center gap-2.5 px-6 py-10 text-center"
+        data-testid="wheel-bonus"
       >
-        {t("continue")}
-      </button>
-    </div>
+        <Sparks />
+        <div className="text-game-gold-ink game-anim-pop-in text-[80px] leading-none font-extrabold [animation-duration:.6s]">
+          {t("points", { points: WHEEL_BONUS_POINTS })}
+        </div>
+        <h2 id={titleId} className="text-2xl font-extrabold">
+          {t("wheel.bonusTitle")}
+        </h2>
+        <p className="text-muted text-[15px] leading-normal">{t("wheel.bonusText")}</p>
+        <button
+          ref={nextRef}
+          type="button"
+          onClick={onNext}
+          className={cn(primaryButton, "mt-2.5")}
+          data-testid="game-next"
+        >
+          {t("continue")}
+        </button>
+      </div>
+    </WheelCard>
   );
 }

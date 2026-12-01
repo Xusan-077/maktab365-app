@@ -2603,9 +2603,8 @@
       "teamNameLabel": "{n}-жамоа номи",
       "questions": "Саволлар сони",
       "questionsOption": "{count} та",
-      "minutes": "~{minutes} дақиқа",
       "notEnough": "Мавзуда {count} та савол бор",
-      "summary": "{teams} жамоа · {questions} та савол · ҳар бирига {seconds} сония · тахминан {minutes} дақиқа",
+      "summary": "{teams} жамоа · {questions} та савол · жавоб учун вақт чекланмаган",
       "start": "Ўйинни бошлаш",
       "starting": "Тайёрланмоқда…",
       "startError": "Ўйинни бошлаб бўлмади. Қайта уриниб кўринг.",
@@ -2619,7 +2618,8 @@
       },
       "teamsNote": "Жамоа номларини ўйин давомида ҳам ўзгартириш мумкин",
       "pickNote": "Саволлар шу мавзу тестларидан олинади",
-      "setupLead": "Жамоалар ва саволлар сонини танланг"
+      "setupLead": "Жамоалар ва саволлар сонини танланг",
+      "questionsUnit": "{count, plural, other {та савол}}"
     },
     "topicBlock": {
       "title": "Интерактив ўйинлар",
@@ -2637,10 +2637,8 @@
       "option": "{letter}: {text}",
       "correct": "Тўғри!",
       "wrong": "Нотўғри",
-      "timeUp": "Вақт тугади",
       "next": "Кейинги",
       "finish": "Натижани кўриш",
-      "timerLabel": "Қолган вақт",
       "points": "+{points}",
       "score": "{team}: {score} балл",
       "scoresLabel": "Жамоалар бали",

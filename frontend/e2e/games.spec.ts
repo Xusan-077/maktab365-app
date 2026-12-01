@@ -126,7 +126,7 @@ test.describe("Interaktiv o'yinlar", () => {
     await modal.getByTestId("teams-2").click();
     await modal.getByTestId("questions-8").click();
     await expect(modal.getByTestId("game-summary")).toHaveText(
-      "2 jamoa · 8 ta savol · har biriga 30 soniya · taxminan 5 daqiqa",
+      "2 jamoa · 8 ta savol · javob uchun vaqt cheklanmagan",
     );
     await modal.getByTestId("game-start").click();
     await expect(page).toHaveURL(new RegExp(`/uz/games/${SLUG}/sirli-quti$`));
@@ -192,7 +192,8 @@ test.describe("Interaktiv o'yinlar", () => {
     await expect(page.getByTestId("game-turn")).toHaveText("Ko'k jamoa navbati");
 
     await page.getByTestId("wheel-spin").click();
-    await expect(page.getByTestId("wheel-bonus")).toContainText("Bonus sektori!");
+    const bonus = page.getByRole("dialog").filter({ has: page.getByTestId("wheel-bonus") });
+    await expect(bonus).toContainText("Bonus sektori!");
     await expect(page.getByTestId("team-score").first()).toContainText("2");
     await page.getByTestId("game-next").click();
     await expect(page.getByTestId("game-turn")).toHaveText("Qizil jamoa navbati");
@@ -204,9 +205,12 @@ test.describe("Interaktiv o'yinlar", () => {
     });
     for (let round = 0; round < 8; round++) {
       await page.getByTestId("wheel-spin").click();
-      const panel = page.getByTestId("wheel-question");
+      // Charx to'xtagach savol modalda ochiladi; taymer yo'q — javob kutib turadi.
+      const panel = page.getByRole("dialog").filter({ has: page.getByTestId("wheel-question") });
+      await expect(panel).toBeVisible();
       await expect(panel.getByTestId("wheel-sector")).toHaveText("Sektor 1");
       await expect(panel.getByTestId("wheel-points")).toHaveText("1 ball");
+      await expect(panel.getByTestId("question-timer")).toHaveCount(0);
       await page.keyboard.press("b");
       await expect(panel.getByTestId("game-outcome")).toHaveText("To'g'ri! +1 ball");
       await panel.getByTestId("game-next").click();

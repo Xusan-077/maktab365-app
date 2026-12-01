@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Check, Clock, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { GameQuestion } from "@/lib/games/api";
 import type { Locale } from "@/lib/i18n/config";
@@ -69,8 +69,8 @@ export function AnswerFeedback({
 }) {
   const t = useTranslations("games.play");
   const locale = useLocale() as Locale;
-  const correct = outcome.kind === "answered" && outcome.correct;
-  const Icon = correct ? Check : outcome.kind === "timeout" ? Clock : X;
+  const correct = outcome.correct;
+  const Icon = correct ? Check : X;
   const answer = question.options[correctIndex];
 
   return (
@@ -94,15 +94,13 @@ export function AnswerFeedback({
           <Icon className={short ? "size-[18px]" : "size-[22px]"} strokeWidth={3} />
         </span>
         <span>
-          {outcome.kind === "timeout"
-            ? t("timeUp")
-            : correct
-              ? t("correctPoints", { points })
-              : answer
-                ? t(short ? "wrongShort" : "wrongAnswer", {
-                    answer: getLocalized(answer.text, locale),
-                  })
-                : t("wrong")}
+          {correct
+            ? t("correctPoints", { points })
+            : answer
+              ? t(short ? "wrongShort" : "wrongAnswer", {
+                  answer: getLocalized(answer.text, locale),
+                })
+              : t("wrong")}
         </span>
       </p>
       {children}

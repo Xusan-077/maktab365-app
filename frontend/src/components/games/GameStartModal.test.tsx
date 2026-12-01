@@ -91,8 +91,9 @@ describe("GameStartModal", () => {
     const form = await pickAndContinue("sirli-quti");
     expect(screen.getByTestId("game-modal-step").textContent).toBe("2-qadam / 2");
     expect(within(form).getByTestId("game-summary").textContent).toBe(
-      "2 jamoa · 16 ta savol · har biriga 30 soniya · taxminan 11 daqiqa",
+      "2 jamoa · 16 ta savol · javob uchun vaqt cheklanmagan",
     );
+    expect(form.textContent).not.toMatch(/daqiqa|soniya/);
   });
 
   it("allows only 2 teams in tug of war", async () => {

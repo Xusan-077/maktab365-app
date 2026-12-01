@@ -2603,9 +2603,8 @@
       "teamNameLabel": "Team {n} name",
       "questions": "Number of questions",
       "questionsOption": "{count}",
-      "minutes": "~{minutes} min",
       "notEnough": "The topic has {count} questions",
-      "summary": "{teams} teams · {questions} questions · {seconds} seconds each · about {minutes} min",
+      "summary": "{teams} teams · {questions} questions · no time limit per answer",
       "start": "Start game",
       "starting": "Getting ready…",
       "startError": "Couldn't start the game. Please try again.",
@@ -2619,7 +2618,8 @@
       },
       "teamsNote": "Team names can also be changed during the game",
       "pickNote": "Questions come from this topic's tests",
-      "setupLead": "Choose the teams and number of questions"
+      "setupLead": "Choose the teams and number of questions",
+      "questionsUnit": "{count, plural, one {question} other {questions}}"
     },
     "topicBlock": {
       "title": "Interactive games",
@@ -2637,10 +2637,8 @@
       "option": "{letter}: {text}",
       "correct": "Correct!",
       "wrong": "Wrong",
-      "timeUp": "Time's up",
       "next": "Next",
       "finish": "See results",
-      "timerLabel": "Time left",
       "points": "+{points}",
       "score": "{team}: {score} points",
       "scoresLabel": "Team scores",
