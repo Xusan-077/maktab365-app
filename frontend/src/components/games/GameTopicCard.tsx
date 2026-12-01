@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleHelp } from "lucide-react";
+import { CircleHelp, Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { GameTopic } from "@/lib/games/api";
 import { GAME_IDS, GAME_KEYS, type GameId } from "@/lib/games/config";
@@ -23,7 +23,7 @@ function Highlight({ text, query }: { text: string; query?: string }) {
   );
 }
 
-/** Mavzu kartasi: fan, sinf, nom, darslik, savollar soni va 3 o'yin tugmasi (o'yin bilan modal ochadi). */
+/** Mavzu kartasi: fan, sinf, nom, darslik (erkin mavzuda — «Erkin mavzu»), savollar soni va 3 o'yin tugmasi (o'yin bilan modal ochadi). */
 export function GameTopicCard({
   topic,
   query,
@@ -44,17 +44,26 @@ export function GameTopicCard({
       style={{ animationDelay: `${index * 40}ms`, animationFillMode: "both" }}
     >
       <div className="text-muted flex flex-wrap items-center gap-2 text-[13px]">
-        <span className="bg-game-banner text-game-brand-ink rounded-full px-2.5 py-1 font-bold">
-          {getLocalized(topic.subject.title, locale)}
-        </span>
+        {topic.subject && (
+          <span className="bg-game-banner text-game-brand-ink rounded-full px-2.5 py-1 font-bold">
+            {getLocalized(topic.subject.title, locale)}
+          </span>
+        )}
         <span>{t("page.grade", { grade: topic.grade })}</span>
       </div>
       <h3 className="text-foreground text-xl leading-[1.3] font-extrabold tracking-[-0.3px]">
         <Highlight text={topic.title} query={query} />
       </h3>
-      <p className="text-muted text-sm">
-        <Highlight text={getLocalized(topic.textbook.title, locale)} query={query} />
-      </p>
+      {topic.textbook ? (
+        <p className="text-muted text-sm">
+          <Highlight text={getLocalized(topic.textbook.title, locale)} query={query} />
+        </p>
+      ) : (
+        <p className="text-game-brand-ink flex items-center gap-1.5 text-sm font-semibold">
+          <Sparkles className="size-4" aria-hidden />
+          {t("card.freeTopic")}
+        </p>
+      )}
       <div className="border-border mt-auto flex items-center justify-between gap-2.5 border-t border-dashed pt-3.5">
         <span className="flex items-center gap-1.5 text-[13px] text-[var(--game-text-2)]">
           <CircleHelp className="size-4" aria-hidden />

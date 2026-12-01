@@ -31,6 +31,7 @@ const t = uz.games.modal;
 const topic = (questionCount = 30): GameTopic => ({
   id: "3f2a9c1d-0b4e-4c1a-9b7e-000000000001",
   slug: "kasrlar-3f2a9c1d0b4e",
+  kind: "textbook",
   title: "Kasrlar",
   subject: { slug: "matematika", title: { uz: "Matematika" } },
   grade: 5,

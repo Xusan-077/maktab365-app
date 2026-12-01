@@ -2559,7 +2559,8 @@
     "card": {
       "questions": "{count} та савол",
       "play": "Ўйнаш",
-      "playGame": "«{topic}»: {game}"
+      "playGame": "«{topic}»: {game}",
+      "freeTopic": "Эркин мавзу"
     },
     "list": {
       "box": {

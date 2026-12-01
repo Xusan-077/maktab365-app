@@ -2559,7 +2559,8 @@
     "card": {
       "questions": "{count} ta savol",
       "play": "O'ynash",
-      "playGame": "«{topic}»: {game}"
+      "playGame": "«{topic}»: {game}",
+      "freeTopic": "Erkin mavzu"
     },
     "list": {
       "box": {

@@ -2559,7 +2559,8 @@
     "card": {
       "questions": "{count} questions",
       "play": "Play",
-      "playGame": "“{topic}”: {game}"
+      "playGame": "“{topic}”: {game}",
+      "freeTopic": "Standalone topic"
     },
     "list": {
       "box": {
