@@ -686,7 +686,8 @@
       "openSite": "Saytni ochish",
       "newMessages": "{count} ta yangi xabar",
       "textbooks": "Maktab darsliklari",
-      "library": "Kutubxona"
+      "library": "Kutubxona",
+      "games": "O'yinlar"
     },
     "roles": {
       "student": "O'quvchi",

@@ -686,7 +686,8 @@
       "openSite": "Open site",
       "newMessages": "{count, plural, one {# new message} other {# new messages}}",
       "textbooks": "School textbooks",
-      "library": "Library"
+      "library": "Library",
+      "games": "Games"
     },
     "roles": {
       "student": "Student",

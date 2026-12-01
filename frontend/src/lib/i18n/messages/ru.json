@@ -686,7 +686,8 @@
       "openSite": "Открыть сайт",
       "newMessages": "{count, plural, one {# новое сообщение} few {# новых сообщения} many {# новых сообщений} other {# новых сообщения}}",
       "textbooks": "Школьные учебники",
-      "library": "Библиотека"
+      "library": "Библиотека",
+      "games": "Игры"
     },
     "roles": {
       "student": "Student",

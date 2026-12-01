@@ -1,3 +1,4 @@
+import type { GameTopicListParams } from "./game-topics";
 import { queryOptions } from "@tanstack/react-query";
 import { getAdminApi } from "./api";
 import type { BookListParams, SupportListParams, UserListParams } from "./types";
@@ -18,6 +19,9 @@ export const adminKeys = {
   pdfBook: (id: string) => [...ADMIN_ROOT_KEY, "pdf-book", id] as const,
   users: (params: UserListParams) => [...ADMIN_ROOT_KEY, "users", params] as const,
   topicQuestions: (topicId: string) => [...ADMIN_ROOT_KEY, "topic-questions", topicId] as const,
+  gameTopics: (params: GameTopicListParams) => [...ADMIN_ROOT_KEY, "game-topics", params] as const,
+  gameTopicsAll: () => [...ADMIN_ROOT_KEY, "game-topics"] as const,
+  gameTopic: (id: string) => [...ADMIN_ROOT_KEY, "game-topic", id] as const,
 };
 
 export const adminQueries = {
@@ -51,6 +55,14 @@ export const adminQueries = {
       queryFn: () => getAdminApi().supportSummary(),
       refetchInterval: SUMMARY_REFRESH_MS,
     }),
+  gameTopics: (params: GameTopicListParams) =>
+    queryOptions({
+      queryKey: adminKeys.gameTopics(params),
+      queryFn: () => getAdminApi().gameTopics(params),
+      placeholderData: (previous) => previous,
+    }),
+  gameTopic: (id: string) =>
+    queryOptions({ queryKey: adminKeys.gameTopic(id), queryFn: () => getAdminApi().gameTopic(id) }),
   topicQuestions: (topicId: string) =>
     queryOptions({
       queryKey: adminKeys.topicQuestions(topicId),

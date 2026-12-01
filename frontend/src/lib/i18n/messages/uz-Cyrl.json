@@ -686,7 +686,8 @@
       "openSite": "Сайтни очиш",
       "newMessages": "{count} та янги хабар",
       "textbooks": "Мактаб дарсликлари",
-      "library": "Кутубхона"
+      "library": "Кутубхона",
+      "games": "Ўйинлар"
     },
     "roles": {
       "student": "Ўқувчи",
