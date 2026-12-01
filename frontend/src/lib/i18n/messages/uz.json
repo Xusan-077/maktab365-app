@@ -430,8 +430,7 @@
       "textbooks": "Darsliklar",
       "saved": "Saqlanganlar",
       "subjects": "Fanlarim",
-      "results": "Natijalar",
-      "entries": "Yozuvlarim"
+      "results": "Natijalar"
     }
   },
   "teacher": {
@@ -443,8 +442,7 @@
       "saved": "Saqlanganlar",
       "home": "Bosh sahifa",
       "textbooks": "Darsliklar",
-      "quizzes": "Mening testlarim",
-      "entries": "Yozuvlarim"
+      "quizzes": "Mening testlarim"
     }
   },
   "panel": {
@@ -687,6 +685,7 @@
       "messages": "Xabarlar",
       "openSite": "Saytni ochish",
       "newMessages": "{count} ta yangi xabar",
+      "textbooks": "Maktab darsliklari",
       "library": "Kutubxona"
     },
     "roles": {
@@ -785,7 +784,9 @@
         "status": "Holat",
         "allGrades": "Barcha sinflar",
         "allSubjects": "Barcha fanlar",
-        "allStatuses": "Barcha holatlar"
+        "allStatuses": "Barcha holatlar",
+        "language": "Til",
+        "allLanguages": "Barcha tillar"
       }
     },
     "localized": {
@@ -1528,7 +1529,8 @@
       "filters": {
         "allTypes": "Barcha turlar",
         "allStatuses": "Barcha holatlar",
-        "typesLabel": "Kitob turlari"
+        "typesLabel": "Kitob turlari",
+        "clear": "Filtrlarni tozalash"
       },
       "empty": "Hali kitob yo'q. Birinchi kitobni qo'shing.",
       "emptyFiltered": "Bu filtrlarga mos kitob yo'q.",
@@ -1594,7 +1596,9 @@
         "upload": "Rasm yuklash",
         "useAuto": "Avtomatik muqova",
         "hint": "JPG, PNG yoki WebP, 5 MB gacha. Nisbat 2:3 bo'lsa yaxshi.",
-        "invalid": "Faqat JPG, PNG yoki WebP rasm, 5 MB gacha."
+        "invalid": "Faqat JPG, PNG yoki WebP rasm, 5 MB gacha.",
+        "pendingImage": "Yangi rasm tanlandi — saqlanganda qo'llanadi.",
+        "pendingAuto": "Saqlanganda muqova PDF'ning 1-betidan olinadi."
       },
       "chapters": {
         "title": "Mundarija",
@@ -1624,9 +1628,6 @@
         "done": "Kitob o'chirildi"
       },
       "manageTypes": "Turlarni boshqarish",
-      "addTextbook": "Maktab darsligi qo'shish",
-      "textbooksHint": "Maktab darsliklari alohida, batafsil boshqaruvga ega (sinf, fan, mundarija).",
-      "textbooksManage": "Darsliklar bo'limiga o'tish",
       "types": {
         "metaTitle": "Kutubxona turlari",
         "title": "Kutubxona turlari",
@@ -1654,6 +1655,26 @@
       "cover": "Muqovani yuklab olish",
       "forbidden": "Yuklab olish faqat administratorga ruxsat etilgan.",
       "failed": "Yuklab olib bo'lmadi. Qayta urinib ko'ring."
+    },
+    "edit": {
+      "barLabel": "Saqlanmagan o'zgarishlar",
+      "unsaved": "{count} ta o'zgarish saqlanmagan",
+      "save": "Saqlash",
+      "reset": "Bekor qilish",
+      "saved": "Saqlandi",
+      "leaveTitle": "Saqlanmagan o'zgarishlar bor",
+      "leaveText": "Chiqsangiz, ular yo'qoladi.",
+      "leaveConfirm": "Chiqish",
+      "saveFirst": "Avval o'zgarishlarni saqlang",
+      "coverFailed": "Ma'lumot saqlandi, muqova saqlanmadi: {error}",
+      "actions": "Kitob amallari",
+      "dangerZone": "Xavfli zona",
+      "dangerText": "Kitob va uning fayllari butunlay o'chiriladi.",
+      "sections": {
+        "main": "Asosiy ma'lumot",
+        "cover": "Muqova",
+        "details": "Tavsif va mundarija"
+      }
     }
   },
   "pdfBooks": {
@@ -1987,7 +2008,16 @@
       "listTitle": "Belgilar va eslatmalar",
       "empty": "Hozircha belgi yo'q. Belgilash tugmasini bosib, sahifada kerakli joyni sudrab belgilang.",
       "page": "{page}-bet",
-      "noNote": "Eslatmasiz"
+      "noNote": "Eslatmasiz",
+      "deleted": "Belgi o'chirildi",
+      "restore": "Qaytarish",
+      "deleteOne": "{page}-betdagi belgini o'chirish",
+      "localOnly": "Yozuvlar faqat shu qurilmada saqlanadi.",
+      "clearAll": "Barcha yozuvlarni o'chirish",
+      "clearAllTitle": "Kitobdagi barcha yozuvlar o'chirilsinmi?",
+      "clearAllText": "Belgilar, eslatmalar va chizmalar shu qurilmadan butunlay o'chiriladi. Buni qaytarib bo'lmaydi.",
+      "clearAllConfirm": "Ha, o'chirish",
+      "clearedAll": "Kitobdagi barcha yozuvlar o'chirildi"
     },
     "appearance": {
       "title": "Ko‘rinish sozlamalari",
@@ -2121,17 +2151,12 @@
         "c4b5fd": "Lavanda"
       },
       "status": {
-        "saving": "Saqlanmoqda…",
-        "saved": "Saqlandi",
-        "offline": "Internet yo'q — qurilmada saqlandi",
-        "failed": "Saqlanmadi",
-        "retry": "Qayta urinish",
-        "tooLarge": "Bu betda chizma juda ko'p",
-        "guest": "Faqat shu qurilmada saqlandi",
-        "signIn": "Saqlash uchun kiring",
-        "loadError": "Chizmalar yuklanmadi"
+        "local": "Faqat shu qurilmada saqlanadi"
       },
-      "limit": "Bu betda chizmalar juda ko'p. Ba'zilarini o'chiring."
+      "limit": "Bu betda chizmalar juda ko'p. Ba'zilarini o'chiring.",
+      "clearPage": "Betni tozalash",
+      "pageCleared": "Betdagi chizmalar o'chirildi",
+      "restore": "Qaytarish"
     }
   },
   "library": {
@@ -2979,69 +3004,6 @@
         "f9a8d4": "Pushti",
         "93c5fd": "Och ko'k"
       }
-    },
-    "entries": {
-      "metaTitle": "Mening yozuvlarim",
-      "metaDescription": "Kitoblardagi barcha yon daftar yozuvlaringiz, belgilashlaringiz, chizmalaringiz va xatcho'plaringiz bir joyda.",
-      "title": "Mening yozuvlarim",
-      "lead": "Kitoblarga yozganlaringiz, belgilagan va chizgan betlaringiz bir joyda. Bosing — o'sha betda o'qishni davom ettirasiz.",
-      "searchLabel": "Yozuvlar ichidan qidirish",
-      "searchPlaceholder": "Yozuvlardan qidirish",
-      "book": "Kitob",
-      "allBooks": "Barcha kitoblar",
-      "typeLabel": "Yozuv turi",
-      "types": {
-        "all": "Barchasi",
-        "note": "Yon daftar",
-        "highlight": "Belgilash",
-        "drawing": "Chizma",
-        "text": "Matn",
-        "bookmark": "Xatcho'p",
-        "solution": "Yechim"
-      },
-      "colorLabel": "Belgilash rangi",
-      "reset": "Filtrlarni tozalash",
-      "count": "{count} ta bet",
-      "more": "Yana ko'rsatish",
-      "page": "{page}-bet",
-      "open": "{page}-betni o'qish oynasida ochish",
-      "thumbAlt": "{page}-bet va unga qilingan yozuvlar",
-      "counts": {
-        "highlights": "{count} ta belgilash",
-        "drawings": "{count} ta chizma",
-        "texts": "{count} ta matn",
-        "bookmark": "Xatcho'p",
-        "solutions": "{count} ta yechim"
-      },
-      "recolor": "Belgilash rangini almashtirish",
-      "recolorFailed": "Rangni almashtirib bo'lmadi.",
-      "delete": {
-        "action": "{page}-bet yozuvlarini o'chirish",
-        "title": "{page}-bet yozuvlari o'chirilsinmi?",
-        "text": "Yon daftar, belgilash, chizma, matn va xatcho'p o'chadi. Buni qaytarib bo'lmaydi.",
-        "cancel": "Bekor qilish",
-        "confirm": "O'chirish",
-        "failed": "Yozuvlarni o'chirib bo'lmadi."
-      },
-      "emptyText": "Hali yozuvlaringiz yo'q. Kitob o'qiyotganda betga chizing, matnni belgilang yoki yon daftarga yozing — hammasi shu yerda to'planadi.",
-      "emptyAction": "Kitoblarga o'tish",
-      "noMatch": "Bu filtrlarga mos yozuv topilmadi.",
-      "errorText": "Yozuvlarni yuklab bo'lmadi.",
-      "retry": "Qayta urinish",
-      "guestText": "Yozuvlaringiz akkauntingizda saqlanadi. Ularni ko'rish uchun kiring.",
-      "guestAction": "Kirish",
-      "export": {
-        "action": "Kitob yozuvlarini yuklab olish",
-        "progress": "Tayyorlanmoqda: {done}/{total}",
-        "cancel": "Bekor qilish",
-        "done": "Yuklab olindi.",
-        "truncated": "Faqat dastlabki {max} bet yuklandi. Qolganini kitobning o'zidan yuklab oling.",
-        "failed": "Yuklab bo'lmadi. Qayta urinib ko'ring.",
-        "pageHeading": "{page}-bet",
-        "texts": "Betdagi matnlar",
-        "notesFile": "yon-daftar.md"
-      },
-      "solutionUntitled": "Misol {number}"
     },
     "intro": "Badiiy kitoblar, o'quv qo'llanmalar va boshqa nashrlar — onlayn va bepul o'qing."
   }

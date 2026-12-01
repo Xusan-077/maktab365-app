@@ -89,7 +89,7 @@ export class AdminApi {
   }
 
   async pdfBooks(params: BookListParams = {}): Promise<Page<AdminPdfBook>> {
-    const { page, search, grade, subject, status } = params;
+    const { page, search, grade, subject, status, language } = params;
     const result = await this.client.GET("/api/v1/admin/pdf-books/", {
       params: {
         query: {
@@ -99,6 +99,7 @@ export class AdminApi {
           grade,
           subject: subject || undefined,
           status,
+          language,
         },
       },
     });

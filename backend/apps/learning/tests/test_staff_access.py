@@ -30,10 +30,8 @@ def test_staff_can_save_and_read_progress(staff_api, book):
     assert staff_api.get(url).json()["last_page"] == 4
 
 
-def test_staff_can_list_bookmarks_and_annotations(staff_api, book):
+def test_staff_can_list_bookmarks(staff_api):
     assert staff_api.get("/api/v1/me/pdf-bookmarks/").status_code == 200
-    annotations = staff_api.get("/api/v1/me/pdf-annotations/", {"pdf_book": str(book.pk)})
-    assert annotations.status_code == 200
 
 
 def test_staff_can_merge_guest_data(staff_api):

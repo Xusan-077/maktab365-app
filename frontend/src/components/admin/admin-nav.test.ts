@@ -2,26 +2,43 @@ import { describe, expect, it } from "vitest";
 import { adminNavFor } from "./admin-nav";
 
 const keys = (role: "editor" | "admin") => adminNavFor(role).map((item) => item.key);
+const item = (key: string) => adminNavFor("editor").find((entry) => entry.key === key)!;
 
 describe("adminNavFor", () => {
-  it("foydalanuvchilar bo'limi faqat admin'ga", () => {
+  it("darsliklar va Kutubxona alohida; foydalanuvchilar faqat admin'ga", () => {
     expect(keys("admin")).toEqual([
       "dashboard",
+      "textbooks",
       "library",
       "messages",
       "subjects",
       "stats",
       "users",
     ]);
-    expect(keys("editor")).toEqual(["dashboard", "library", "messages", "subjects", "stats"]);
+    expect(keys("editor")).toEqual([
+      "dashboard",
+      "textbooks",
+      "library",
+      "messages",
+      "subjects",
+      "stats",
+    ]);
   });
 
-  it("darslik va kitob sahifalari yagona Kutubxona bo'limini faol qiladi", () => {
-    const books = adminNavFor("editor").find((item) => item.key === "library")!;
-    expect(books.isActive("/admin/kitoblar")).toBe(true);
-    expect(books.isActive("/admin/kitoblar/abc")).toBe(true);
-    expect(books.isActive("/admin/kutubxona/turlar")).toBe(true);
-    expect(books.isActive("/admin/fanlar")).toBe(false);
-    expect(books.isActive("/admin")).toBe(false);
+  it("darslik sahifalari faqat «Maktab darsliklari»ni faol qiladi", () => {
+    const textbooks = item("textbooks");
+    expect(textbooks.href).toBe("/admin/kitoblar");
+    expect(textbooks.isActive("/admin/kitoblar")).toBe(true);
+    expect(textbooks.isActive("/admin/kitoblar/abc/mavzu/x")).toBe(true);
+    expect(textbooks.isActive("/admin/kutubxona")).toBe(false);
+    expect(item("library").isActive("/admin/kitoblar")).toBe(false);
+  });
+
+  it("Kutubxona sahifalari faqat «Kutubxona»ni faol qiladi", () => {
+    const library = item("library");
+    expect(library.isActive("/admin/kutubxona")).toBe(true);
+    expect(library.isActive("/admin/kutubxona/turlar")).toBe(true);
+    expect(library.isActive("/admin/fanlar")).toBe(false);
+    expect(library.isActive("/admin")).toBe(false);
   });
 });

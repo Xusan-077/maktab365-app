@@ -19,7 +19,7 @@ vi.mock("@/lib/library/admin-queries", () => ({
 const t = uz.admin.library.chapters;
 const tb = uz.admin.toc.bulk;
 
-type Submit = Parameters<typeof LibraryDetailsForm>[0]["onSubmit"];
+type Submit = NonNullable<Parameters<typeof LibraryDetailsForm>[0]["onSubmit"]>;
 
 function setup(onSubmit = vi.fn<Submit>(async () => undefined)) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

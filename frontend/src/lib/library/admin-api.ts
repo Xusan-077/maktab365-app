@@ -10,7 +10,6 @@ export type AdminBookPatch = Schemas["PatchedBookAdminRequest"];
 export type AdminBookTypeRow = Schemas["BookTypeAdmin"];
 export type AdminBookTypeInput = Schemas["BookTypeAdminRequest"];
 export type AdminBookTypePatch = Schemas["PatchedBookTypeAdminRequest"];
-export type LibraryRow = Schemas["LibraryRow"];
 export type ReadingMode = Schemas["ReadingModeEnum"];
 export type AdminBookStatus = Schemas["BookStatusEnum"];
 
@@ -25,13 +24,16 @@ export const UPLOAD_COMPLETE_TIMEOUT_MS = 170_000;
 export interface LibraryListParams {
   page?: number;
   search?: string;
-  /** Tur slug'i; bo'sh — hammasi (darsliklar ham). */
+  /** Tur slug'i; bo'sh — hammasi. */
   type?: string;
+  grade?: number;
+  language?: "uz" | "ru" | "en";
+  status?: "published" | "draft";
 }
 
 export interface LibraryPage {
   count: number;
-  results: LibraryRow[];
+  results: AdminBook[];
 }
 
 /** Kutubxona (kitoblar bo'limi) admin API'si: faqat staff, brauzerda BFF orqali. */
@@ -44,13 +46,16 @@ export class AdminLibraryApi {
   ) {}
 
   async list(params: LibraryListParams = {}): Promise<LibraryPage> {
-    const result = await this.client.GET("/api/v1/admin/library/", {
+    const result = await this.client.GET("/api/v1/admin/books/", {
       params: {
         query: {
           page: params.page,
           page_size: LIBRARY_PAGE_SIZE,
-          q: params.search || undefined,
+          search: params.search || undefined,
           type: params.type || undefined,
+          grade: params.grade,
+          language: params.language,
+          published: params.status ? params.status === "published" : undefined,
         },
       },
     });

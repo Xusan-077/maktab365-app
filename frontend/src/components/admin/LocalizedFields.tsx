@@ -40,6 +40,7 @@ export function LocalizedFields({
             onChange={(event) => onChange({ ...value, [lang]: event.target.value })}
             error={lang === "uz" ? error : undefined}
             autoComplete="off"
+            data-testid={`${name}-${lang}`}
           />
         ))}
       </div>

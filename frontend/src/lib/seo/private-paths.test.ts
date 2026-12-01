@@ -12,15 +12,7 @@ describe("robots.txt", () => {
     const config = robots();
     const rule = Array.isArray(config.rules) ? config.rules[0] : config.rules;
     const disallow = [rule.disallow].flat();
-    for (const path of [
-      "/api/",
-      "/*/admin",
-      "/*/kabinet",
-      "/*/ustoz",
-      "/*/kirish",
-      "/*/kutubxona/yozuvlarim",
-      "/*/oqish",
-    ]) {
+    for (const path of ["/api/", "/*/admin", "/*/kabinet", "/*/ustoz", "/*/kirish", "/*/oqish"]) {
       expect(disallow).toContain(path);
     }
     expect(disallow).toEqual(ROBOTS_DISALLOW);
@@ -34,7 +26,6 @@ describe("noindex sahifalar", () => {
     "(reader)/darsliklar/[sinf]/[slug]/oqish/page.tsx",
     "(reader)/darsliklar/[sinf]/[slug]/taqdimot/[mavzu]/page.tsx",
     "(reader)/kutubxona/[ref]/oqish/page.tsx",
-    "(marketing)/kutubxona/yozuvlarim/page.tsx",
     "(login)/kirish/page.tsx",
     "(login)/kod/page.tsx",
     "(auth)/onboarding/page.tsx",

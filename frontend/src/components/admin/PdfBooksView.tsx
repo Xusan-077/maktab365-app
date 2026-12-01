@@ -39,6 +39,7 @@ import { ViewToggle, useViewMode } from "./ViewToggle";
 type BatchKind = "publish" | "hide" | "delete";
 
 const ALL = "all";
+const LANGUAGES = ["uz", "ru", "en"] as const;
 /** Tor ekranda yashiriladigan ustunlar (jadval gorizontal siljimasin). */
 const HIDDEN_ON_SMALL: readonly string[] = ["pages", "size", "updated"];
 
@@ -52,6 +53,7 @@ function Filters({
   const t = useTranslations("admin.pdfBooks");
   const tb = useTranslations("admin.bookStatus");
   const tg = useTranslations("admin.books");
+  const tl = useTranslations("pdfBooks.page.passport.languages");
   const locale = useLocale() as Locale;
   const { data: subjects } = useQuery(adminQueries.subjects());
   const [search, setSearch] = useDebouncedSearch(params.search, (value) =>
@@ -66,6 +68,10 @@ function Filters({
     { value: ALL, label: tg("filters.allSubjects") },
     ...(subjects ?? []).map((s) => ({ value: s.slug, label: getLocalized(s.title, locale) })),
   ];
+  const languageOptions: SelectOption[] = [
+    { value: ALL, label: tg("filters.allLanguages") },
+    ...LANGUAGES.map((code) => ({ value: code, label: tl(code) })),
+  ];
   const statusOptions: SelectOption[] = [
     { value: ALL, label: tg("filters.allStatuses") },
     { value: "published", label: tb("published") },
@@ -73,7 +79,7 @@ function Filters({
   ];
 
   return (
-    <div role="search" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div role="search" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
       <div className="relative">
         <Search
           className="text-muted pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
@@ -109,6 +115,13 @@ function Filters({
         onChange={(value) =>
           update({ status: value === "published" || value === "draft" ? value : undefined })
         }
+      />
+      <Select
+        aria-label={tg("filters.language")}
+        value={params.language ?? ALL}
+        options={languageOptions}
+        searchable={false}
+        onChange={(value) => update({ language: LANGUAGES.find((code) => code === value) })}
       />
     </div>
   );
@@ -179,7 +192,9 @@ export function PdfBooksView() {
     router.replace(query ? `${pathname}?${query}` : pathname);
   };
   const update = (patch: Partial<BookListParams>) => navigate(withFilter(params, patch));
-  const filtered = Boolean(params.search || params.grade || params.subject || params.status);
+  const filtered = Boolean(
+    params.search || params.grade || params.subject || params.status || params.language,
+  );
 
   const pageBooks = data?.results ?? [];
   const pageIds = pageBooks.map((book) => book.id);

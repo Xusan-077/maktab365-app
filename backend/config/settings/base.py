@@ -308,7 +308,6 @@ SPECTACULAR_SETTINGS = {
         "SupportStatusEnum": "apps.support.models.Status.choices",
         "ReadingModeEnum": "apps.books.models.ReadingMode.choices",
         "BookStatusEnum": "apps.books.models.BookStatus.choices",
-        "AnnotationTypeEnum": "apps.books.models.AnnotationType.choices",
     },
 }
 

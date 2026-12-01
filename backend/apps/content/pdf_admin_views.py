@@ -17,7 +17,7 @@ from . import pdf_storage as storage
 from . import slides_services as slides
 from .admin_services import UploadError
 from .admin_views import TAG, AdminViewSet, IsAdmin
-from .models import PdfBook, PdfBookChapter
+from .models import BookLanguage, PdfBook, PdfBookChapter
 from .pdf_serializers import (
     PdfBookAdminSerializer,
     PdfDownloadSerializer,
@@ -40,6 +40,7 @@ CHAPTER_PARAM = OpenApiParameter("chapter_id", OpenApiTypes.UUID, OpenApiParamet
             OpenApiParameter("grade", int),
             OpenApiParameter("subject", str, description="Fan slug'i"),
             OpenApiParameter("status", str, enum=["published", "draft"]),
+            OpenApiParameter("language", str, enum=list(BookLanguage.values)),
         ],
     ),
     create=extend_schema(operation_id="admin_pdf_books_create", tags=TAG),
@@ -121,6 +122,8 @@ class PdfBookAdminViewSet(AdminViewSet):
             qs = qs.filter(subject__slug=params["subject"])
         if params.get("status") in ("published", "draft"):
             qs = qs.filter(status=params["status"])
+        if params.get("language") in BookLanguage.values:
+            qs = qs.filter(language=params["language"])
         return qs
 
     def perform_destroy(self, instance):

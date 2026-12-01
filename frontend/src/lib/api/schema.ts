@@ -1041,23 +1041,6 @@ export interface paths {
         patch: operations["admin_questions_update"];
         trace?: never;
     };
-    "/api/v1/admin/library/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Kutubxona: darsliklar va kitoblar bitta ro'yxatda (yangilari birinchi) */
-        get: operations["admin_library_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/admin/book-types/": {
         parameters: {
             query?: never;
@@ -1473,41 +1456,6 @@ export interface paths {
         post?: never;
         /** Saqlanganlardan olib tashlash (idempotent) */
         delete: operations["me_pdf_bookmarks_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/me/pdf-annotations/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Kitobdagi mening belgilarim va eslatmalarim */
-        get: operations["me_pdf_annotations_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/me/pdf-annotations/{annotation_id}/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Belgini yozish (idempotent; id mijozda yaratilgan UUID) */
-        put: operations["me_pdf_annotations_update"];
-        post?: never;
-        /** Belgini o'chirish (idempotent) */
-        delete: operations["me_pdf_annotations_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2188,111 +2136,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/me/books/{id}/pages/{number}/notes/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Betning yon daftar yozuvi (yo'q bo'lsa bo'sh matn) */
-        get: operations["me_books_note_retrieve"];
-        /** Betning yozuvini saqlash (idempotent; bo'sh matn yozuvni o'chiradi) */
-        put: operations["me_books_note_update"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/me/books/{id}/pages/{number}/annotations/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Bir betning barcha annotatsiyasini bitta so'rovda saqlash (almashtiradi) */
-        put: operations["me_books_page_annotations_replace"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/me/books/{id}/annotations/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Betlardagi annotatsiyalar (`pages=3,4,5` yoki `page=3`, ko'pi bilan 10 bet) */
-        get: operations["me_books_annotations_list"];
-        put?: never;
-        /** Annotatsiya qo'shish (mijoz `id` bergan bo'lsa idempotent) */
-        post: operations["me_books_annotations_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/me/books/{id}/annotations/{annotation_id}/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Annotatsiyani o'chirish */
-        delete: operations["me_books_annotations_delete"];
-        options?: never;
-        head?: never;
-        /** Annotatsiya ma'lumotini yangilash (turi o'zgarmaydi) */
-        patch: operations["me_books_annotations_update"];
-        trace?: never;
-    };
-    "/api/v1/me/annotations/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Mening yozuvlarim: bet bo'yicha jamlangan (yon daftar, annotatsiya, xatcho'p) */
-        get: operations["me_annotations_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/me/annotations/books/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Yozuvi bor kitoblar (filtr ro'yxati uchun) */
-        get: operations["me_annotations_books"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2303,70 +2146,6 @@ export interface components {
             new_messages: number;
             recent_messages: components["schemas"]["RecentMessage"][];
             recent_activity: components["schemas"]["AuditEntry"][];
-        };
-        Annotation: {
-            /** Format: uuid */
-            readonly id: string;
-            /** Format: uuid */
-            readonly pdf_book_id: string;
-            readonly page: number;
-            readonly color: components["schemas"]["ColorEnum"];
-            readonly rects: components["schemas"]["AnnotationRect"][];
-            readonly note: string;
-            /** Format: date-time */
-            readonly updated_at: string;
-        };
-        /** @description Mijoz `id` (UUID) beradi: optimistik yozuv va qayta yuborish idempotent bo'ladi. */
-        AnnotationCreateRequest: {
-            /** Format: uuid */
-            id?: string;
-            type: components["schemas"]["AnnotationTypeEnum"];
-            data: unknown;
-            page: number;
-        };
-        /** @description Mijoz `id` (UUID) beradi: optimistik yozuv va qayta yuborish idempotent bo'ladi. */
-        AnnotationInputRequest: {
-            /** Format: uuid */
-            id?: string;
-            type: components["schemas"]["AnnotationTypeEnum"];
-            data: unknown;
-        };
-        AnnotationRect: {
-            /** Format: double */
-            x: number;
-            /** Format: double */
-            y: number;
-            /** Format: double */
-            w: number;
-            /** Format: double */
-            h: number;
-        };
-        AnnotationRectRequest: {
-            /** Format: double */
-            x: number;
-            /** Format: double */
-            y: number;
-            /** Format: double */
-            w: number;
-            /** Format: double */
-            h: number;
-        };
-        /**
-         * @description * `drawing` - Chizma
-         *     * `highlight` - Belgilash
-         *     * `text` - Matn
-         *     * `solution` - Misol yechimi
-         * @enum {string}
-         */
-        AnnotationTypeEnum: "drawing" | "highlight" | "text" | "solution";
-        /** @description PUT: belgi (`id` yo'lda, mijozda yaratilgan UUID). */
-        AnnotationWriteRequest: {
-            pdf_book_id: string;
-            page: number;
-            color: components["schemas"]["ColorEnum"];
-            rects: components["schemas"]["AnnotationRectRequest"][];
-            /** @default  */
-            note: string;
         };
         Attempt: {
             /** Format: uuid */
@@ -2746,13 +2525,6 @@ export interface components {
          */
         CheckStatusEnum: "ok" | "error";
         /**
-         * @description * `yellow` - Yellow
-         *     * `green` - Green
-         *     * `pink` - Pink
-         * @enum {string}
-         */
-        ColorEnum: "yellow" | "green" | "pink";
-        /**
          * @description * `auto` - Generated
          *     * `first_page` - First page
          *     * `custom` - Custom image
@@ -2785,36 +2557,6 @@ export interface components {
         EmailRequest: {
             /** Format: email */
             email: string;
-        };
-        EntryAnnotation: {
-            /** Format: uuid */
-            id: string;
-            type: components["schemas"]["AnnotationTypeEnum"];
-            data: unknown;
-            /** Format: date-time */
-            updated_at: string;
-        };
-        EntryBook: {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            /** Format: uri */
-            readonly cover: string | null;
-        };
-        EntryBookCount: {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            /** @description Yozuvi bor betlar soni */
-            count: number;
-        };
-        EntryPage: {
-            /** Format: uri */
-            readonly image: string | null;
-            /** Format: uri */
-            readonly thumbnail: string | null;
-            width: number;
-            height: number;
         };
         /**
          * @description * `book_opened` - book_opened
@@ -2861,7 +2603,6 @@ export interface components {
         ExportLearning: {
             pdf_progress: components["schemas"]["PdfProgress"][];
             pdf_bookmarks: components["schemas"]["PdfBookmark"][];
-            pdf_annotations: components["schemas"]["Annotation"][];
             goals: components["schemas"]["Goal"][];
         };
         ExportUser: {
@@ -2964,17 +2705,6 @@ export interface components {
          * @enum {string}
          */
         GroupEnum: "exact" | "natural" | "language" | "social" | "arts";
-        /** @description PUT: belgi (`id` yo'lda, mijozda yaratilgan UUID). */
-        GuestAnnotationRequest: {
-            pdf_book_id: string;
-            page: number;
-            color: components["schemas"]["ColorEnum"];
-            rects: components["schemas"]["AnnotationRectRequest"][];
-            /** @default  */
-            note: string;
-            /** Format: uuid */
-            id: string;
-        };
         /** @description PUT: PDF darslikda oxirgi sahifa. `updated_at` — mijozdagi yozuv vaqti. */
         GuestPdfProgressRequest: {
             last_page: number;
@@ -3025,43 +2755,6 @@ export interface components {
          * @enum {string}
          */
         LanguageEnum: "uz" | "ru" | "en";
-        LibraryPage: {
-            count: number;
-            next: string | null;
-            previous: string | null;
-            results: components["schemas"]["LibraryRow"][];
-        };
-        LibraryRow: {
-            /**
-             * @description `textbook` — PdfBook (maktab darsligi)
-             *
-             *     * `book` - book
-             *     * `textbook` - textbook
-             */
-            kind: components["schemas"]["LibraryRowKindEnum"];
-            /** Format: uuid */
-            id: string;
-            slug: string;
-            title: string;
-            subtitle: string;
-            type_slug: string;
-            type_name: components["schemas"]["LocalizedText"];
-            reading_mode: string;
-            grade: number | null;
-            language: string;
-            cover: string | null;
-            page_count: number;
-            is_published: boolean;
-            status: string;
-            /** Format: date-time */
-            created_at: string;
-        };
-        /**
-         * @description * `book` - book
-         *     * `textbook` - textbook
-         * @enum {string}
-         */
-        LibraryRowKindEnum: "book" | "textbook";
         LinkIdentityRequestRequest: components["schemas"]["GoogleAuthRequest"] | components["schemas"]["TelegramAuthRequest"] | components["schemas"]["OtpVerifyRequest"];
         /**
          * @description * `uz` - Uzbek (Latin)
@@ -3102,12 +2795,10 @@ export interface components {
         MergeRequestRequest: {
             pdf_progress?: components["schemas"]["GuestPdfProgressRequest"][];
             pdf_bookmarks?: string[];
-            pdf_annotations?: components["schemas"]["GuestAnnotationRequest"][];
         };
         MergeResult: {
             pdf_progress: number;
             pdf_bookmarks: number;
-            pdf_annotations: number;
             failed: string[];
         };
         /**
@@ -3177,47 +2868,6 @@ export interface components {
             /** Format: email */
             email: string;
             code: string;
-        };
-        PageAnnotation: {
-            /** Format: uuid */
-            readonly id: string;
-            readonly page: number;
-            readonly type: components["schemas"]["AnnotationTypeEnum"];
-            readonly data: unknown;
-            /** Format: date-time */
-            readonly created_at: string;
-            /** Format: date-time */
-            readonly updated_at: string;
-        };
-        PageAnnotationsReplaceRequest: {
-            annotations: components["schemas"]["AnnotationInputRequest"][];
-        };
-        PageEntry: {
-            book: components["schemas"]["EntryBook"];
-            page: number;
-            image: components["schemas"]["EntryPage"] | null;
-            note: string;
-            /** Format: date-time */
-            note_updated_at: string | null;
-            annotations: components["schemas"]["EntryAnnotation"][];
-            bookmarked: boolean;
-            /** Format: date-time */
-            updated_at: string;
-        };
-        PageEntryList: {
-            count: number;
-            page: number;
-            page_size: number;
-            results: components["schemas"]["PageEntry"][];
-        };
-        PageNote: {
-            readonly page: number;
-            readonly text: string;
-            /** Format: date-time */
-            readonly updated_at: string | null;
-        };
-        PageNoteWriteRequest: {
-            text: string;
         };
         PaginatedBookAdminList: {
             /** @example 123 */
@@ -3365,9 +3015,6 @@ export interface components {
         };
         PasswordSetRequest: {
             new_password: string;
-        };
-        PatchedAnnotationUpdateRequest: {
-            data?: unknown;
         };
         PatchedBookAdminRequest: {
             title?: string;
@@ -5221,6 +4868,7 @@ export interface operations {
         parameters: {
             query?: {
                 grade?: number;
+                language?: "en" | "ru" | "uz";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
@@ -5939,32 +5587,6 @@ export interface operations {
             };
         };
     };
-    admin_library_list: {
-        parameters: {
-            query?: {
-                page?: number;
-                page_size?: number;
-                published?: boolean;
-                q?: string;
-                /** @description Tur slug'i; bo'sh — hammasi */
-                type?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LibraryPage"];
-                };
-            };
-        };
-    };
     admin_book_types_list: {
         parameters: {
             query?: {
@@ -6088,6 +5710,9 @@ export interface operations {
     admin_books_list: {
         parameters: {
             query?: {
+                /** @description Sinf (1..11) */
+                grade?: number;
+                language?: "en" | "ru" | "uz";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
@@ -6674,75 +6299,6 @@ export interface operations {
             header?: never;
             path: {
                 pdf_book_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No response body */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    me_pdf_annotations_list: {
-        parameters: {
-            query?: {
-                /** @description Kitob id'si (majburiy) */
-                pdf_book?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Annotation"][];
-                };
-            };
-        };
-    };
-    me_pdf_annotations_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                annotation_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AnnotationWriteRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["AnnotationWriteRequest"];
-                "multipart/form-data": components["schemas"]["AnnotationWriteRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Annotation"];
-                };
-            };
-        };
-    };
-    me_pdf_annotations_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                annotation_id: string;
             };
             cookie?: never;
         };
@@ -7879,245 +7435,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    me_books_note_retrieve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                number: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageNote"];
-                };
-            };
-        };
-    };
-    me_books_note_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                number: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PageNoteWriteRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PageNoteWriteRequest"];
-                "multipart/form-data": components["schemas"]["PageNoteWriteRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageNote"];
-                };
-            };
-        };
-    };
-    me_books_page_annotations_replace: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                number: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PageAnnotationsReplaceRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PageAnnotationsReplaceRequest"];
-                "multipart/form-data": components["schemas"]["PageAnnotationsReplaceRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageAnnotation"][];
-                };
-            };
-        };
-    };
-    me_books_annotations_list: {
-        parameters: {
-            query?: {
-                /** @description Bitta bet */
-                page?: number;
-                /** @description Vergul bilan: 3,4,5 */
-                pages?: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageAnnotation"][];
-                };
-            };
-        };
-    };
-    me_books_annotations_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AnnotationCreateRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["AnnotationCreateRequest"];
-                "multipart/form-data": components["schemas"]["AnnotationCreateRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageAnnotation"];
-                };
-            };
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageAnnotation"];
-                };
-            };
-        };
-    };
-    me_books_annotations_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                annotation_id: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No response body */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    me_books_annotations_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                annotation_id: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["PatchedAnnotationUpdateRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedAnnotationUpdateRequest"];
-                "multipart/form-data": components["schemas"]["PatchedAnnotationUpdateRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageAnnotation"];
-                };
-            };
-        };
-    };
-    me_annotations_list: {
-        parameters: {
-            query?: {
-                /** @description Kitob bo'yicha */
-                book?: string;
-                /** @description Belgilash rangi (#rrggbb) */
-                color?: string;
-                /** @description Sahifa raqami (1 dan) */
-                page?: number;
-                /** @description 1..50, standart 20 */
-                page_size?: number;
-                /** @description Yon daftar va matn bo'yicha */
-                q?: string;
-                /** @description Yozuv turi */
-                type?: "bookmark" | "drawing" | "highlight" | "note" | "solution" | "text";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageEntryList"];
-                };
-            };
-        };
-    };
-    me_annotations_books: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EntryBookCount"][];
-                };
             };
         };
     };

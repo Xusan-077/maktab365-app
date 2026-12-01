@@ -430,8 +430,7 @@
       "textbooks": "Textbooks",
       "saved": "Saved",
       "subjects": "My subjects",
-      "results": "Results",
-      "entries": "My notes"
+      "results": "Results"
     }
   },
   "teacher": {
@@ -443,8 +442,7 @@
       "saved": "Saved",
       "home": "Home",
       "textbooks": "Textbooks",
-      "quizzes": "My quizzes",
-      "entries": "My notes"
+      "quizzes": "My quizzes"
     }
   },
   "panel": {
@@ -687,6 +685,7 @@
       "messages": "Messages",
       "openSite": "Open site",
       "newMessages": "{count, plural, one {# new message} other {# new messages}}",
+      "textbooks": "School textbooks",
       "library": "Library"
     },
     "roles": {
@@ -785,7 +784,9 @@
         "status": "Status",
         "allGrades": "All grades",
         "allSubjects": "All subjects",
-        "allStatuses": "All statuses"
+        "allStatuses": "All statuses",
+        "language": "Language",
+        "allLanguages": "All languages"
       }
     },
     "localized": {
@@ -1528,7 +1529,8 @@
       "filters": {
         "allTypes": "All types",
         "allStatuses": "All statuses",
-        "typesLabel": "Book types"
+        "typesLabel": "Book types",
+        "clear": "Clear filters"
       },
       "empty": "No books yet. Add the first one.",
       "emptyFiltered": "No books match these filters.",
@@ -1594,7 +1596,9 @@
         "upload": "Upload an image",
         "useAuto": "Automatic cover",
         "hint": "JPG, PNG or WebP, up to 5 MB. A 2:3 ratio works best.",
-        "invalid": "Only a JPG, PNG or WebP image up to 5 MB."
+        "invalid": "Only a JPG, PNG or WebP image up to 5 MB.",
+        "pendingImage": "New image selected — applied when you save.",
+        "pendingAuto": "On save, the cover will be taken from page 1 of the PDF."
       },
       "chapters": {
         "title": "Contents",
@@ -1624,9 +1628,6 @@
         "done": "Book deleted"
       },
       "manageTypes": "Manage types",
-      "addTextbook": "Add school textbook",
-      "textbooksHint": "School textbooks have their own detailed management (grade, subject, contents).",
-      "textbooksManage": "Go to textbooks",
       "types": {
         "metaTitle": "Library types",
         "title": "Library types",
@@ -1654,6 +1655,26 @@
       "cover": "Download cover",
       "forbidden": "Downloading is allowed for administrators only.",
       "failed": "Could not download. Please try again."
+    },
+    "edit": {
+      "barLabel": "Unsaved changes",
+      "unsaved": "{count, plural, one {# unsaved change} other {# unsaved changes}}",
+      "save": "Save",
+      "reset": "Discard",
+      "saved": "Saved",
+      "leaveTitle": "You have unsaved changes",
+      "leaveText": "If you leave, they will be lost.",
+      "leaveConfirm": "Leave",
+      "saveFirst": "Save your changes first",
+      "coverFailed": "Details saved, cover was not: {error}",
+      "actions": "Book actions",
+      "dangerZone": "Danger zone",
+      "dangerText": "The book and its files will be deleted permanently.",
+      "sections": {
+        "main": "Main details",
+        "cover": "Cover",
+        "details": "Description and contents"
+      }
     }
   },
   "pdfBooks": {
@@ -1987,7 +2008,16 @@
       "listTitle": "Highlights and notes",
       "empty": "No highlights yet. Turn on highlight mode and drag over the part of the page you want.",
       "page": "Page {page}",
-      "noNote": "No note"
+      "noNote": "No note",
+      "deleted": "Highlight deleted",
+      "restore": "Undo",
+      "deleteOne": "Delete highlight on page {page}",
+      "localOnly": "Notes are saved on this device only.",
+      "clearAll": "Delete all notes",
+      "clearAllTitle": "Delete all notes in this book?",
+      "clearAllText": "Highlights, notes and drawings will be permanently removed from this device. This can't be undone.",
+      "clearAllConfirm": "Yes, delete",
+      "clearedAll": "All notes in this book were deleted"
     },
     "appearance": {
       "title": "Display settings",
@@ -2121,17 +2151,12 @@
         "c4b5fd": "Lavender"
       },
       "status": {
-        "saving": "Saving…",
-        "saved": "Saved",
-        "offline": "Offline — saved on this device",
-        "failed": "Not saved",
-        "retry": "Retry",
-        "tooLarge": "Too many drawings on this page",
-        "guest": "Saved on this device only",
-        "signIn": "Sign in to save",
-        "loadError": "Drawings failed to load"
+        "local": "Saved on this device only"
       },
-      "limit": "Too many drawings on this page. Erase some first."
+      "limit": "Too many drawings on this page. Erase some first.",
+      "clearPage": "Clear page",
+      "pageCleared": "Drawings on this page were cleared",
+      "restore": "Undo"
     }
   },
   "library": {
@@ -2979,69 +3004,6 @@
         "f9a8d4": "Pink",
         "93c5fd": "Light blue"
       }
-    },
-    "entries": {
-      "metaTitle": "My notes",
-      "metaDescription": "All your notes, highlights, drawings and bookmarks from your books in one place.",
-      "title": "My notes",
-      "lead": "Everything you wrote, highlighted and drew in your books. Open a page to pick up reading from there.",
-      "searchLabel": "Search your notes",
-      "searchPlaceholder": "Search notes",
-      "book": "Book",
-      "allBooks": "All books",
-      "typeLabel": "Entry type",
-      "types": {
-        "all": "All",
-        "note": "Notes",
-        "highlight": "Highlights",
-        "drawing": "Drawings",
-        "text": "Text",
-        "bookmark": "Bookmarks",
-        "solution": "Solution"
-      },
-      "colorLabel": "Highlight color",
-      "reset": "Clear filters",
-      "count": "{count, plural, one {# page} other {# pages}}",
-      "more": "Show more",
-      "page": "Page {page}",
-      "open": "Open page {page} in the reader",
-      "thumbAlt": "Page {page} with your notes",
-      "counts": {
-        "highlights": "{count, plural, one {# highlight} other {# highlights}}",
-        "drawings": "{count, plural, one {# drawing} other {# drawings}}",
-        "texts": "{count, plural, one {# text} other {# texts}}",
-        "bookmark": "Bookmark",
-        "solutions": "{count} solutions"
-      },
-      "recolor": "Change highlight color",
-      "recolorFailed": "Couldn't change the color.",
-      "delete": {
-        "action": "Delete notes on page {page}",
-        "title": "Delete notes on page {page}?",
-        "text": "The side note, highlights, drawings, text and bookmark will be removed. This can't be undone.",
-        "cancel": "Cancel",
-        "confirm": "Delete",
-        "failed": "Couldn't delete the notes."
-      },
-      "emptyText": "You have no notes yet. Draw on a page, highlight text or write in the side notebook while reading, and it all collects here.",
-      "emptyAction": "Browse books",
-      "noMatch": "No notes match these filters.",
-      "errorText": "Couldn't load your notes.",
-      "retry": "Try again",
-      "guestText": "Your notes are saved to your account. Sign in to see them.",
-      "guestAction": "Sign in",
-      "export": {
-        "action": "Download book notes",
-        "progress": "Preparing: {done}/{total}",
-        "cancel": "Cancel",
-        "done": "Downloaded.",
-        "truncated": "Only the first {max} pages were downloaded. Download the rest from the book itself.",
-        "failed": "Download failed. Try again.",
-        "pageHeading": "Page {page}",
-        "texts": "Text on the page",
-        "notesFile": "side-notes.md"
-      },
-      "solutionUntitled": "Problem {number}"
     },
     "intro": "Fiction, study aids and other publications — read online for free."
   }
