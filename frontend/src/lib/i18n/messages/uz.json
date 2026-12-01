@@ -2701,7 +2701,13 @@
       "turnLabel": "Navbat:",
       "correctPoints": "To'g'ri! +{points} ball",
       "wrongAnswer": "Noto'g'ri. To'g'ri javob: {answer}",
-      "wrongShort": "Noto'g'ri. Javob: {answer}"
+      "wrongShort": "Noto'g'ri. Javob: {answer}",
+      "image": {
+        "open": "Rasmni kattalashtirish",
+        "close": "Yopish",
+        "label": "Savol rasmi",
+        "alt": "Savol rasmi"
+      }
     },
     "result": {
       "title": "Natijalar",

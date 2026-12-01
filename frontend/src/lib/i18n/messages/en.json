@@ -2701,7 +2701,13 @@
       "turnLabel": "Turn:",
       "correctPoints": "Correct! +{points} pts",
       "wrongAnswer": "Wrong. Correct answer: {answer}",
-      "wrongShort": "Wrong. Answer: {answer}"
+      "wrongShort": "Wrong. Answer: {answer}",
+      "image": {
+        "open": "Enlarge image",
+        "close": "Close",
+        "label": "Question image",
+        "alt": "Question image"
+      }
     },
     "result": {
       "title": "Results",

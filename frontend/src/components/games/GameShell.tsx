@@ -9,6 +9,7 @@ import { GAME_KEYS, type GameId } from "@/lib/games/config";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { ROUTES } from "@/lib/utils/routes";
+import { ImageZoomProvider } from "./ImageZoomContext";
 
 const CONTROL = {
   round:
@@ -29,6 +30,7 @@ export function GameShell({
   exitHref = ROUTES.games,
   header,
   className,
+  onImageZoom,
   children,
 }: {
   game: GameId;
@@ -38,6 +40,8 @@ export function GameShell({
   exitHref?: string;
   header: (controls: ReactNode) => ReactNode;
   className?: string;
+  /** Savol rasmi kattalashtirildi/yopildi (Arqon taymeri pauzasi uchun). */
+  onImageZoom?: (open: boolean) => void;
   children: ReactNode;
 }) {
   const t = useTranslations("games.play");
@@ -86,17 +90,21 @@ export function GameShell({
   );
 
   return (
-    <div
-      ref={ref}
-      data-game={GAME_KEYS[game]}
-      className={cn(
-        "font-game bg-background text-foreground relative flex min-h-dvh flex-col overflow-x-clip font-semibold",
-        className,
-      )}
-    >
-      {header(controls)}
-      {children}
-      {toolsAtBottom && <div className="absolute bottom-2.5 left-2.5 flex gap-2.5">{controls}</div>}
-    </div>
+    <ImageZoomProvider onChange={onImageZoom}>
+      <div
+        ref={ref}
+        data-game={GAME_KEYS[game]}
+        className={cn(
+          "font-game bg-background text-foreground relative flex min-h-dvh flex-col overflow-x-clip font-semibold",
+          className,
+        )}
+      >
+        {header(controls)}
+        {children}
+        {toolsAtBottom && (
+          <div className="absolute bottom-2.5 left-2.5 flex gap-2.5">{controls}</div>
+        )}
+      </div>
+    </ImageZoomProvider>
   );
 }

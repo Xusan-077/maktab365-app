@@ -18,6 +18,7 @@ import { Confetti } from "./Confetti";
 import { GameDialog } from "./GameDialog";
 import { GameShell } from "./GameShell";
 import { ScoreNumber, nextGainId, type ScoreGain } from "./TeamScore";
+import { QuestionImage } from "./QuestionImage";
 import { useQuestionRound } from "./useQuestionRound";
 
 const COLUMNS = 4;
@@ -376,10 +377,7 @@ function BoxQuestion({
     >
       {correct && <Sparks />}
       <div className="flex flex-col gap-[22px] p-[18px] min-[721px]:px-8 min-[721px]:pt-[26px] min-[721px]:pb-7">
-        {question.image && (
-          // eslint-disable-next-line @next/next/no-img-element -- savol rasmi (R2), o'lchami noma'lum
-          <img src={question.image} alt="" className="max-h-[220px] self-center rounded-[16px]" />
-        )}
+        {question.image && <QuestionImage src={question.image} className="max-h-[220px]" />}
         <h1
           id={titleId}
           className="text-center text-[clamp(26px,3.2vw,42px)] leading-[1.25] font-bold"

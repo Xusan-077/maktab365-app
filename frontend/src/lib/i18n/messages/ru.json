@@ -2701,7 +2701,13 @@
       "turnLabel": "Ход:",
       "correctPoints": "Верно! +{points} балл.",
       "wrongAnswer": "Неверно. Правильный ответ: {answer}",
-      "wrongShort": "Неверно. Ответ: {answer}"
+      "wrongShort": "Неверно. Ответ: {answer}",
+      "image": {
+        "open": "Увеличить картинку",
+        "close": "Закрыть",
+        "label": "Картинка к вопросу",
+        "alt": "Картинка к вопросу"
+      }
     },
     "result": {
       "title": "Результаты",

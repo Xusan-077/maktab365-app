@@ -24,6 +24,7 @@ import { GameDialog } from "./GameDialog";
 import { GameIcon } from "./GameIcon";
 import { GameShell } from "./GameShell";
 import { TeamScore, nextGainId, type ScoreGain } from "./TeamScore";
+import { QuestionImage } from "./QuestionImage";
 import { useQuestionRound } from "./useQuestionRound";
 import { useSectorLabel, WheelDisc } from "./WheelDisc";
 
@@ -347,10 +348,7 @@ function WheelQuestion({
         className="flex flex-col gap-[22px] p-[18px] min-[721px]:px-8 min-[721px]:pt-[26px] min-[721px]:pb-7"
         data-testid="wheel-question"
       >
-        {question.image && (
-          // eslint-disable-next-line @next/next/no-img-element -- savol rasmi (R2), o'lchami noma'lum
-          <img src={question.image} alt="" className="max-h-[220px] self-center rounded-[16px]" />
-        )}
+        {question.image && <QuestionImage src={question.image} className="max-h-[220px]" />}
         <h2
           id={titleId}
           className="text-center text-[clamp(24px,3vw,38px)] leading-[1.25] font-bold"

@@ -31,6 +31,7 @@ import { GameStartModal } from "./GameStartModal";
 import { RopeScene } from "./RopeScene";
 import { ScoreNumber, nextGainId, type ScoreGain } from "./TeamScore";
 import { formatClock, useCountdownBeep } from "./TimeBar";
+import { QuestionImage } from "./QuestionImage";
 import { useQuestionRound } from "./useQuestionRound";
 
 type Side = 0 | 1;
@@ -89,11 +90,12 @@ export function RopeGame() {
   const state = useGameStore();
   const rope = state.rope;
   const finished = state.finishedAt !== null;
-  const remaining = useRemaining(rope?.endsAt ?? 0, !finished && rope !== null, () =>
+  const running = !finished && rope !== null && rope.pausedAt == null;
+  const remaining = useRemaining(rope?.endsAt ?? 0, running, () =>
     useGameStore.getState().finish(),
   );
   const [gains, setGains] = useState<Record<Side, ScoreGain | null>>({ 0: null, 1: null });
-  useCountdownBeep(remaining, ROPE_BEEP_SECONDS, !finished && rope !== null);
+  useCountdownBeep(remaining, ROPE_BEEP_SECONDS, running);
 
   if (!rope) return null;
   const warning = remaining <= ROPE_WARNING_SECONDS;
@@ -117,6 +119,11 @@ export function RopeGame() {
     <GameShell
       game="arqon-tortish"
       toolsAtBottom
+      onImageZoom={(open) => {
+        const store = useGameStore.getState();
+        if (open) store.pauseRope();
+        else store.resumeRope();
+      }}
       className="overflow-hidden"
       header={() => (
         <header
@@ -303,14 +310,7 @@ function RopeRound({
       >
         {getLocalized(question.text, locale)}
       </h2>
-      {question.image && (
-        // eslint-disable-next-line @next/next/no-img-element -- savol rasmi (R2), o'lchami noma'lum
-        <img
-          src={question.image}
-          alt=""
-          className="max-h-[18vh] w-auto self-center rounded-[16px] object-contain"
-        />
-      )}
+      {question.image && <QuestionImage src={question.image} className="max-h-[18vh]" />}
       <OptionGrid question={question} round={round} className="mt-auto gap-3" />
     </>
   );

@@ -2701,7 +2701,13 @@
       "turnLabel": "Навбат:",
       "correctPoints": "Тўғри! +{points} балл",
       "wrongAnswer": "Нотўғри. Тўғри жавоб: {answer}",
-      "wrongShort": "Нотўғри. Жавоб: {answer}"
+      "wrongShort": "Нотўғри. Жавоб: {answer}",
+      "image": {
+        "open": "Расмни катталаштириш",
+        "close": "Ёпиш",
+        "label": "Савол расми",
+        "alt": "Савол расми"
+      }
     },
     "result": {
       "title": "Натижалар",

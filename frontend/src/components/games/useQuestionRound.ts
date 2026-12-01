@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getGamesApi, type GameQuestion } from "@/lib/games/api";
 import type { AnswerState } from "./AnswerOption";
+import { useImageZoomOpen } from "./ImageZoomContext";
 
 /** Klaviatura: 1–4 yoki A–D (faqat lotin harflari). */
 export function keyToOption(key: string): number | null {
@@ -43,6 +44,8 @@ export function useQuestionRound({
   const [checking, setChecking] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<RoundOutcome | null>(null);
   const [error, setError] = useState(false);
+  // Savol rasmi katta oynada — 1–4/A–D javob bermasin (o'qituvchi rasmni ko'rsatyapti).
+  const zoomed = useImageZoomOpen();
   // Javob bir marta hisoblanadi (ikki marta bosilsa ham).
   const settled = useRef(false);
   const shownAt = useRef(0);
@@ -81,7 +84,7 @@ export function useQuestionRound({
   );
 
   useEffect(() => {
-    if (!keyMap) return;
+    if (!keyMap || zoomed) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || outcome) return;
       const target = event.target as HTMLElement | null;
@@ -93,7 +96,7 @@ export function useQuestionRound({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [choose, outcome, keyMap]);
+  }, [choose, outcome, keyMap, zoomed]);
 
   const stateOf = (optionId: string): AnswerState => {
     if (!outcome) return checking === optionId ? "selected" : "idle";
