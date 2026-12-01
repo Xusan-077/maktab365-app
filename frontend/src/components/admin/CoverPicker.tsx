@@ -53,6 +53,7 @@ export function CoverPicker({ value, onChange, disabled, firstPageUnavailable }:
                   checked={value.mode === mode}
                   disabled={off}
                   onChange={() => onChange({ mode, image: mode === "custom" ? value.image : null })}
+                  data-testid={`cover-mode-${mode}`}
                 />
                 {t(`modes.${mode}.title`)}
               </span>

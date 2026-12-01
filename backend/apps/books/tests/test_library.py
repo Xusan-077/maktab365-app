@@ -125,20 +125,6 @@ def test_slugs_are_unique_and_cyrillic_is_transliterated():
 # --- Birlashgan admin ro'yxat ---
 
 
-def test_admin_library_merges_textbooks_and_books(catalog):  # noqa: F811
-    catalog.pdf_book(catalog.subject("algebra"), title={"uz": "Algebra 9"})
-    ready_book(title="Roman")
-    admin = client_as("admin")
-    rows = admin.get(f"{ADMIN}/library/").json()["results"]
-    assert {r["kind"] for r in rows} == {"book", "textbook"}
-    only_books = admin.get(f"{ADMIN}/library/?type=boshqa").json()["results"]
-    assert {r["kind"] for r in only_books} == {"book"}
-    only_text = admin.get(f"{ADMIN}/library/?type={TEXTBOOK_TYPE_SLUG}").json()["results"]
-    assert [r["title"] for r in only_text] == ["Algebra 9"]
-    assert client_as("student").get(f"{ADMIN}/library/").status_code == 403
-    assert APIClient().get(f"{ADMIN}/library/").status_code == 401
-
-
 # --- Yuklab olish: faqat admin ---
 
 

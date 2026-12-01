@@ -31,7 +31,6 @@ export const ROUTES = {
   games: "/games",
   /** Kutubxona (maktab darsliklaridan boshqa barcha kitoblar). */
   books: "/kutubxona",
-  myEntries: "/kutubxona/yozuvlarim",
 } as const;
 
 /** Faqat shu yo'llar (va ichkilari) sessiya talab qiladi; qolgan hamma sahifa ochiq. */

@@ -4,6 +4,7 @@ type Raw = { get(name: string): string | null };
 
 const GRADE_MIN = 1;
 const GRADE_MAX = 11;
+const LANGUAGES = ["uz", "ru", "en"] as const;
 const ORDERINGS = ["grade", "-grade", "slug", "-slug", "-updated_at", "updated_at"] as const;
 
 function positiveInt(value: string | null): number | undefined {
@@ -17,12 +18,14 @@ export function parseBookParams(params: Raw): BookListParams {
   const grade = positiveInt(params.get("grade"));
   const status = params.get("status");
   const ordering = params.get("ordering");
+  const language = params.get("language");
   return {
     page: positiveInt(params.get("page")),
     search: params.get("q")?.trim() || undefined,
     grade: grade !== undefined && grade >= GRADE_MIN && grade <= GRADE_MAX ? grade : undefined,
     subject: params.get("subject")?.trim() || undefined,
     status: status === "published" || status === "draft" ? status : undefined,
+    language: LANGUAGES.find((value) => value === language),
     ordering: ORDERINGS.find((o) => o === ordering),
   };
 }
@@ -34,6 +37,7 @@ export function serializeBookParams(params: BookListParams): string {
   if (params.grade) query.set("grade", String(params.grade));
   if (params.subject) query.set("subject", params.subject);
   if (params.status) query.set("status", params.status);
+  if (params.language) query.set("language", params.language);
   if (params.ordering) query.set("ordering", params.ordering);
   if (params.page && params.page > 1) query.set("page", String(params.page));
   return query.toString();

@@ -16,15 +16,26 @@ import { useToast } from "@/hooks/useToast";
 import { canDelete } from "@/lib/admin/permissions";
 import { ADMIN_ROUTES, adminLibraryBookPath } from "@/lib/admin/routes";
 import { Link, useRouter } from "@/lib/i18n/navigation";
-import { getAdminLibraryApi, type AdminBookInput } from "@/lib/library/admin-api";
+import { getAdminApi } from "@/lib/admin/api";
+import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
+import {
+  getAdminLibraryApi,
+  type AdminBook,
+  type AdminBookInput,
+  type AdminBookPatch,
+} from "@/lib/library/admin-api";
+import { saveLibraryBook, type LibraryCoverChoice } from "@/lib/library/book-form";
+import { EditLayout } from "@/components/admin/edit/EditLayout";
+import { LeaveDialog } from "@/components/admin/edit/LeaveDialog";
 import { libraryKeys, libraryQueries } from "@/lib/library/admin-queries";
 import { EMPTY_LIBRARY_BOOK, toFormValues } from "@/lib/validation/library-book";
 import { LibraryDetailsForm } from "./LibraryDetailsForm";
 import { LibraryFileCard } from "./LibraryFileCard";
-import { LibraryCoverCard, LibraryPublishCard } from "./LibrarySideCards";
+import { LibraryPublishCard } from "./LibrarySideCards";
 import { LibraryStatusBadge } from "./LibraryStatus";
 
 const LAYOUT = "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]";
+const CARD = "border-border bg-surface flex flex-col gap-3 rounded-xl border p-4";
 
 function BackLink() {
   const t = useTranslations("admin.library.form");
@@ -68,32 +79,112 @@ export function LibraryCreateView() {
   );
 }
 
-/** Kitobni tahrirlash: ma'lumotlar + mundarija, PDF, muqova, nashr va o'chirish. */
-export function LibraryEditView({ id }: { id: string }) {
+/** Xavfli zona: kitobni o'chirish (tasdiq bilan). */
+function LibraryDangerZone({ book }: { book: AdminBook }) {
   const t = useTranslations("admin.library");
+  const te = useTranslations("admin.edit");
   const router = useRouter();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const errorText = useAdminErrorText();
-  const { role } = useAdminIdentity();
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const query = useQuery(libraryQueries.book(id));
-  const book = query.data;
-
+  const [open, setOpen] = useState(false);
   const remove = useMutation({
-    mutationFn: () => getAdminLibraryApi().remove(id),
+    mutationFn: () => getAdminLibraryApi().remove(book.id),
     onSuccess: () => {
       toast({ variant: "success", title: t("delete.done") });
       void queryClient.invalidateQueries({ queryKey: libraryKeys.root });
       router.push(ADMIN_ROUTES.library);
     },
   });
+  return (
+    <section className={CARD} aria-labelledby="library-danger">
+      <h2 id="library-danger" className="text-danger text-sm font-semibold">
+        {te("dangerZone")}
+      </h2>
+      <p className="text-muted text-sm">{te("dangerText")}</p>
+      <div>
+        <Button variant="danger" size="sm" onClick={() => setOpen(true)}>
+          <Trash2 className="size-4" aria-hidden />
+          {t("delete.button")}
+        </Button>
+      </div>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={t("delete.title")}
+        description={t("delete.description", { title: book.title })}
+        confirmLabel={t("delete.confirm")}
+        onConfirm={() => remove.mutate()}
+        pending={remove.isPending}
+        error={remove.isError ? errorText(remove.error) : undefined}
+      />
+    </section>
+  );
+}
 
-  async function save(payload: AdminBookInput) {
-    await getAdminLibraryApi().update(id, payload);
+/** Kitobni tahrirlash: bitta forma (ma'lumot, muqova, mundarija) + o'ngda darhol bajariladigan amallar. */
+function LibraryEditor({ book }: { book: AdminBook }) {
+  const t = useTranslations("admin.library");
+  const te = useTranslations("admin.edit");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const { role } = useAdminIdentity();
+  const [dirty, setDirty] = useState(false);
+  const guard = useUnsavedChangesGuard(dirty);
+
+  async function save(payload: AdminBookPatch | null, cover: LibraryCoverChoice) {
+    const result = await saveLibraryBook(
+      {
+        update: (id, patch) => getAdminLibraryApi().update(id, patch),
+        upload: (file, kind) => getAdminApi().upload(file, kind),
+      },
+      book.id,
+      payload,
+      cover,
+      book,
+    );
     await queryClient.invalidateQueries({ queryKey: libraryKeys.root });
-    toast({ variant: "success", title: t("form.saved") });
+    if (result.status === "saved") toast({ variant: "success", title: te("saved") });
+    return result;
   }
+
+  return (
+    <>
+      <EditLayout
+        backHref={ADMIN_ROUTES.library}
+        backLabel={t("form.back")}
+        title={book.title || t("untitled")}
+        badge={<LibraryStatusBadge book={book} />}
+        main={
+          // Forma boshlang'ich qiymat bilan bir marta quriladi: holat so'rovi (polling) yozilayotgan matnni o'chirmaydi.
+          <LibraryDetailsForm
+            initial={toFormValues(book)}
+            edit={{ book, onSave: save, onDirtyChange: setDirty }}
+          />
+        }
+        aside={
+          <>
+            <LibraryPublishCard book={book} dirty={dirty} />
+            <LibraryFileCard book={book} />
+            <DownloadButtons
+              target={{ kind: "library", id: book.id }}
+              title={book.title}
+              hasFile={book.has_file}
+              hasCover={Boolean(book.cover_url)}
+            />
+            {canDelete(role) && <LibraryDangerZone book={book} />}
+          </>
+        }
+        asideLabel={te("actions")}
+      />
+      <LeaveDialog open={guard.pendingHref !== null} onStay={guard.stay} onLeave={guard.leave} />
+    </>
+  );
+}
+
+export function LibraryEditView({ id }: { id: string }) {
+  const query = useQuery(libraryQueries.book(id));
+  const book = query.data;
 
   if (query.isError) {
     return (
@@ -114,54 +205,5 @@ export function LibraryEditView({ id }: { id: string }) {
       </div>
     );
   }
-
-  return (
-    <div className="flex flex-col gap-6">
-      <BackLink />
-      <PageHeader
-        title={book.title || t("untitled")}
-        description={<LibraryStatusBadge book={book} />}
-      />
-      <div className={LAYOUT}>
-        {/* Forma boshlang'ich qiymat bilan bir marta quriladi: holat so'rovi (polling) yozilayotgan matnni o'chirmaydi. */}
-        <LibraryDetailsForm
-          key={book.id}
-          initial={toFormValues(book)}
-          submitLabel={t("form.save")}
-          onSubmit={save}
-        />
-        <aside className="flex flex-col gap-4" aria-label={t("form.editTitle")}>
-          <DownloadButtons
-            target={{ kind: "library", id: book.id }}
-            title={book.title}
-            hasFile={book.has_file}
-            hasCover={Boolean(book.cover_url)}
-          />
-          <LibraryFileCard book={book} />
-          <LibraryCoverCard book={book} />
-          <LibraryPublishCard book={book} />
-          {canDelete(role) && (
-            <Button
-              variant="ghost"
-              className="text-danger self-start"
-              onClick={() => setConfirmDelete(true)}
-            >
-              <Trash2 className="size-4" aria-hidden />
-              {t("delete.button")}
-            </Button>
-          )}
-        </aside>
-      </div>
-      <ConfirmDialog
-        open={confirmDelete}
-        onOpenChange={setConfirmDelete}
-        title={t("delete.title")}
-        description={t("delete.description", { title: book.title })}
-        confirmLabel={t("delete.confirm")}
-        onConfirm={() => remove.mutate()}
-        pending={remove.isPending}
-        error={remove.isError ? errorText(remove.error) : undefined}
-      />
-    </div>
-  );
+  return <LibraryEditor key={book.id} book={book} />;
 }

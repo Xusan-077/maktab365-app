@@ -15,7 +15,6 @@ export const PRIVATE_PATHS = [
   "/email-tasdiqlash",
   "/parolni-tiklash",
   "/parolni-unutdim",
-  "/kutubxona/yozuvlarim",
   "/oflayn",
   "/test/",
 ] as const;

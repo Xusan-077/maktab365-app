@@ -13,6 +13,7 @@ from apps.accounts import audit
 from apps.content import pdf_storage as storage
 from apps.content.admin_services import UploadError
 from apps.content.admin_views import TAG, AdminViewSet, IsAdmin
+from apps.content.models import BookLanguage
 from apps.content.pdf_serializers import (
     PdfDownloadSerializer,
     PdfUploadCompleteSerializer,
@@ -41,6 +42,8 @@ from .models import Book, BookStatus, BookType, ReadingMode
             OpenApiParameter("reading_mode", str, enum=list(ReadingMode.values)),
             OpenApiParameter("status", str, enum=list(BookStatus.values)),
             OpenApiParameter("published", bool),
+            OpenApiParameter("grade", int, description="Sinf (1..11)"),
+            OpenApiParameter("language", str, enum=list(BookLanguage.values)),
         ],
     ),
     create=extend_schema(operation_id="admin_books_create", tags=TAG),
@@ -90,6 +93,11 @@ class BookAdminViewSet(AdminViewSet):
             qs = qs.filter(status=params["status"])
         if params.get("published") in ("true", "false"):
             qs = qs.filter(is_published=params["published"] == "true")
+        grade = params.get("grade", "")
+        if grade.isdigit() and 1 <= int(grade) <= 11:
+            qs = qs.filter(grade_level=int(grade))
+        if params.get("language") in BookLanguage.values:
+            qs = qs.filter(language=params["language"])
         return qs
 
     def perform_destroy(self, instance):

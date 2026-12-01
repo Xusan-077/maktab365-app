@@ -3,7 +3,6 @@ from rest_framework import serializers
 
 from apps.games.serializers import GameSessionSerializer
 from apps.learning.serializers import (
-    AnnotationSerializer,
     GoalSerializer,
     PdfBookmarkSerializer,
     PdfProgressSerializer,
@@ -134,7 +133,6 @@ class ExportUserSerializer(serializers.Serializer):
 class ExportLearningSerializer(serializers.Serializer):
     pdf_progress = PdfProgressSerializer(many=True)
     pdf_bookmarks = PdfBookmarkSerializer(many=True)
-    pdf_annotations = AnnotationSerializer(many=True)
     goals = GoalSerializer(many=True)
 
 

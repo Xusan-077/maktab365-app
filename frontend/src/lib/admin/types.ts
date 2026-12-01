@@ -52,6 +52,7 @@ export interface BookListParams {
   grade?: number;
   subject?: string;
   status?: BookStatus;
+  language?: "uz" | "ru" | "en";
   ordering?: string;
 }
 

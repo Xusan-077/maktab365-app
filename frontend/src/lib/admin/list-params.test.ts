@@ -48,6 +48,19 @@ describe("book list params", () => {
   });
 });
 
+describe("book list params: til", () => {
+  it("til filtrini o'qiydi, yaroqsizini tashlaydi", () => {
+    expect(parse("language=en").language).toBe("en");
+    expect(parse("language=xx").language).toBeUndefined();
+  });
+
+  it("tilni status'dan keyin yozadi", () => {
+    expect(serializeBookParams({ language: "ru", status: "draft" })).toBe(
+      "status=draft&language=ru",
+    );
+  });
+});
+
 describe("parseSupportParams / serializeSupportParams", () => {
   const BOOK = "3f2b8c1e-5d4a-4c7e-9a10-0b6f1d2e3c4d";
 

@@ -1,6 +1,5 @@
 import { createHttpClient, unwrap, type HttpClient } from "@/lib/api/http-client";
 import type { components } from "@/lib/api/schema";
-import type { AnnotationItem } from "./annotations";
 
 type Schemas = components["schemas"];
 
@@ -10,12 +9,6 @@ export type BookFileUrl = Schemas["PdfFileUrl"];
 export type BookChapter = Schemas["BookChapter"];
 export type BookProgress = Schemas["BookProgress"];
 export type Bookmark = Schemas["Bookmark"];
-export type PageNote = Schemas["PageNote"];
-export type ServerAnnotation = Schemas["PageAnnotation"];
-export type PageEntry = Schemas["PageEntry"];
-export type PageEntryList = Schemas["PageEntryList"];
-export type EntryBookCount = Schemas["EntryBookCount"];
-export type PageEntryType = "note" | "highlight" | "drawing" | "text" | "solution" | "bookmark";
 export type ReadingMode = Schemas["ReadingModeEnum"];
 /** Katalog turi (admin boshqaradi): tablar uchun, `book_count` — nashr qilinganlar soni. */
 export type BookTypeInfo = Schemas["BookType"];
@@ -125,69 +118,6 @@ export class MyBooksApi {
       body: { page },
     });
     return unwrap(result);
-  }
-
-  /** Bet eslatmasini yozadi (bo'sh — o'chiradi): «Mening yozuvlarim» dan yozuvni o'chirishda. */
-  async saveNote(id: string, page: number, text: string): Promise<PageNote> {
-    const result = await this.client.PUT("/api/v1/me/books/{id}/pages/{number}/notes/", {
-      params: { path: { id, number: page } },
-      body: { text },
-    });
-    return unwrap(result);
-  }
-
-  /** Bir nechta betning annotatsiyalari bitta so'rovda (ko'pi bilan 10 bet). */
-  async annotations(id: string, pages: readonly number[]): Promise<ServerAnnotation[]> {
-    const result = await this.client.GET("/api/v1/me/books/{id}/annotations/", {
-      params: { path: { id }, query: { pages: pages.join(",") } },
-    });
-    return unwrap(result);
-  }
-
-  /** Betning barcha annotatsiyasini almashtiradi (idempotent: mijoz id'lari saqlanadi). */
-  async savePageAnnotations(
-    id: string,
-    page: number,
-    items: readonly AnnotationItem[],
-  ): Promise<ServerAnnotation[]> {
-    const result = await this.client.PUT("/api/v1/me/books/{id}/pages/{number}/annotations/", {
-      params: { path: { id, number: page } },
-      body: { annotations: [...items] },
-    });
-    return unwrap(result);
-  }
-
-  /** Mening yozuvlarim: bet bo'yicha jamlangan, filtr va sahifalash bilan. */
-  async entries(query: {
-    book?: string;
-    type?: PageEntryType;
-    color?: string;
-    q?: string;
-    page?: number;
-    page_size?: number;
-  }): Promise<PageEntryList> {
-    const result = await this.client.GET("/api/v1/me/annotations/", { params: { query } });
-    return unwrap(result);
-  }
-
-  async entryBooks(): Promise<EntryBookCount[]> {
-    return unwrap(await this.client.GET("/api/v1/me/annotations/books/"));
-  }
-
-  async updateAnnotation(id: string, annotationId: string, data: unknown): Promise<void> {
-    const result = await this.client.PATCH("/api/v1/me/books/{id}/annotations/{annotation_id}/", {
-      params: { path: { id, annotation_id: annotationId } },
-      body: { data },
-    });
-    unwrap(result);
-  }
-
-  async deleteAnnotation(id: string, annotationId: string): Promise<void> {
-    const result: { error?: unknown; response: Response } = await this.client.DELETE(
-      "/api/v1/me/books/{id}/annotations/{annotation_id}/",
-      { params: { path: { id, annotation_id: annotationId } } },
-    );
-    if (result.error !== undefined) unwrap({ error: result.error, response: result.response });
   }
 
   async removeBookmark(id: string, page: number): Promise<void> {

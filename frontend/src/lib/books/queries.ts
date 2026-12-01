@@ -1,7 +1,6 @@
-import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import { queryOptions } from "@tanstack/react-query";
 import { retryUnlessClientError } from "@/lib/api/retry";
 import { getBooksApi, getMyBooksApi } from "./api";
-import { toEntriesApiParams, type EntryFilters } from "./entries";
 
 export const bookKeys = {
   root: ["books"] as const,
@@ -9,11 +8,6 @@ export const bookKeys = {
   progress: (id: string) => ["books", "progress", id] as const,
   progressList: () => ["books", "progress", "all"] as const,
   bookmarks: (id: string) => ["books", "bookmarks", id] as const,
-  annotations: (id: string, pages: readonly number[]) =>
-    ["books", "annotations", id, pages.join(",")] as const,
-  entriesRoot: () => ["books", "entries"] as const,
-  entries: (filters: EntryFilters) => ["books", "entries", "list", filters] as const,
-  entryBooks: () => ["books", "entries", "books"] as const,
 };
 
 export const bookQueries = {
@@ -43,31 +37,5 @@ export const bookQueries = {
       queryKey: bookKeys.bookmarks(id),
       queryFn: () => getMyBooksApi().bookmarks(id),
       retry: retryUnlessClientError,
-    }),
-  annotations: (id: string, pages: readonly number[]) =>
-    queryOptions({
-      queryKey: bookKeys.annotations(id, pages),
-      queryFn: () => getMyBooksApi().annotations(id, pages),
-      retry: retryUnlessClientError,
-      // Server nusxasi faqat bir marta storega o'tadi; keyin store (mahalliy tarix) manba.
-      staleTime: Infinity,
-      gcTime: 60_000,
-    }),
-  entries: (filters: EntryFilters) =>
-    infiniteQueryOptions({
-      queryKey: bookKeys.entries(filters),
-      queryFn: ({ pageParam }) => getMyBooksApi().entries(toEntriesApiParams(filters, pageParam)),
-      initialPageParam: 1,
-      getNextPageParam: (last) =>
-        last.page * last.page_size < last.count ? last.page + 1 : undefined,
-      retry: retryUnlessClientError,
-      staleTime: 30_000,
-    }),
-  entryBooks: () =>
-    queryOptions({
-      queryKey: bookKeys.entryBooks(),
-      queryFn: () => getMyBooksApi().entryBooks(),
-      retry: retryUnlessClientError,
-      staleTime: 30_000,
     }),
 };

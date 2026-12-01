@@ -1,6 +1,7 @@
 import {
   BarChart3,
   BookMarked,
+  BookOpen,
   Inbox,
   LayoutDashboard,
   Library,
@@ -33,11 +34,17 @@ const ITEMS: AdminNavItem[] = [
     allowed: () => true,
   },
   {
+    key: "textbooks",
+    href: ADMIN_ROUTES.pdfBooks,
+    icon: BookOpen,
+    isActive: within(ADMIN_ROUTES.pdfBooks),
+    allowed: () => true,
+  },
+  {
     key: "library",
     href: ADMIN_ROUTES.library,
     icon: BookMarked,
-    isActive: (pathname) =>
-      within(ADMIN_ROUTES.library)(pathname) || within(ADMIN_ROUTES.pdfBooks)(pathname),
+    isActive: within(ADMIN_ROUTES.library),
     allowed: () => true,
   },
   {

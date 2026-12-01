@@ -1063,6 +1063,14 @@ paths:
         name: grade
         schema:
           type: integer
+      - in: query
+        name: language
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz
       - name: ordering
         required: false
         in: query
@@ -1968,43 +1976,6 @@ paths:
       responses:
         '204':
           description: No response body
-  /api/v1/admin/library/:
-    get:
-      operationId: admin_library_list
-      summary: 'Kutubxona: darsliklar va kitoblar bitta ro''yxatda (yangilari birinchi)'
-      parameters:
-      - in: query
-        name: page
-        schema:
-          type: integer
-      - in: query
-        name: page_size
-        schema:
-          type: integer
-      - in: query
-        name: published
-        schema:
-          type: boolean
-      - in: query
-        name: q
-        schema:
-          type: string
-      - in: query
-        name: type
-        schema:
-          type: string
-        description: Tur slug'i; bo'sh — hammasi
-      tags:
-      - admin
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LibraryPage'
-          description: ''
   /api/v1/admin/book-types/:
     get:
       operationId: admin_book_types_list
@@ -2146,6 +2117,19 @@ paths:
       description: 'Audit bilan CRUD: editor/admin yaratadi va tahrirlaydi, o''chirish
         — faqat admin.'
       parameters:
+      - in: query
+        name: grade
+        schema:
+          type: integer
+        description: Sinf (1..11)
+      - in: query
+        name: language
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz
       - name: ordering
         required: false
         in: query
@@ -2892,80 +2876,6 @@ paths:
         name: pdf_book_id
         schema:
           type: string
-        required: true
-      tags:
-      - learning
-      security:
-      - jwtAuth: []
-      responses:
-        '204':
-          description: No response body
-  /api/v1/me/pdf-annotations/:
-    get:
-      operationId: me_pdf_annotations_list
-      summary: Kitobdagi mening belgilarim va eslatmalarim
-      parameters:
-      - in: query
-        name: pdf_book
-        schema:
-          type: string
-        description: Kitob id'si (majburiy)
-      tags:
-      - learning
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Annotation'
-          description: ''
-  /api/v1/me/pdf-annotations/{annotation_id}/:
-    put:
-      operationId: me_pdf_annotations_update
-      summary: Belgini yozish (idempotent; id mijozda yaratilgan UUID)
-      parameters:
-      - in: path
-        name: annotation_id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      tags:
-      - learning
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AnnotationWriteRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/AnnotationWriteRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/AnnotationWriteRequest'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Annotation'
-          description: ''
-    delete:
-      operationId: me_pdf_annotations_delete
-      summary: Belgini o'chirish (idempotent)
-      parameters:
-      - in: path
-        name: annotation_id
-        schema:
-          type: string
-          format: uuid
         required: true
       tags:
       - learning
@@ -4236,320 +4146,6 @@ paths:
       responses:
         '204':
           description: No response body
-  /api/v1/me/books/{id}/pages/{number}/notes/:
-    get:
-      operationId: me_books_note_retrieve
-      summary: Betning yon daftar yozuvi (yo'q bo'lsa bo'sh matn)
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      - in: path
-        name: number
-        schema:
-          type: integer
-        required: true
-      tags:
-      - books
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PageNote'
-          description: ''
-    put:
-      operationId: me_books_note_update
-      summary: Betning yozuvini saqlash (idempotent; bo'sh matn yozuvni o'chiradi)
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      - in: path
-        name: number
-        schema:
-          type: integer
-        required: true
-      tags:
-      - books
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PageNoteWriteRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PageNoteWriteRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PageNoteWriteRequest'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PageNote'
-          description: ''
-  /api/v1/me/books/{id}/pages/{number}/annotations/:
-    put:
-      operationId: me_books_page_annotations_replace
-      summary: Bir betning barcha annotatsiyasini bitta so'rovda saqlash (almashtiradi)
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      - in: path
-        name: number
-        schema:
-          type: integer
-        required: true
-      tags:
-      - books
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PageAnnotationsReplaceRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PageAnnotationsReplaceRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PageAnnotationsReplaceRequest'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/PageAnnotation'
-          description: ''
-  /api/v1/me/books/{id}/annotations/:
-    get:
-      operationId: me_books_annotations_list
-      summary: Betlardagi annotatsiyalar (`pages=3,4,5` yoki `page=3`, ko'pi bilan
-        10 bet)
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      - in: query
-        name: page
-        schema:
-          type: integer
-        description: Bitta bet
-      - in: query
-        name: pages
-        schema:
-          type: string
-        description: 'Vergul bilan: 3,4,5'
-      tags:
-      - books
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/PageAnnotation'
-          description: ''
-    post:
-      operationId: me_books_annotations_create
-      summary: Annotatsiya qo'shish (mijoz `id` bergan bo'lsa idempotent)
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      tags:
-      - books
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AnnotationCreateRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/AnnotationCreateRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/AnnotationCreateRequest'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PageAnnotation'
-          description: ''
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PageAnnotation'
-          description: ''
-  /api/v1/me/books/{id}/annotations/{annotation_id}/:
-    patch:
-      operationId: me_books_annotations_update
-      summary: Annotatsiya ma'lumotini yangilash (turi o'zgarmaydi)
-      parameters:
-      - in: path
-        name: annotation_id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      tags:
-      - books
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedAnnotationUpdateRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PatchedAnnotationUpdateRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PatchedAnnotationUpdateRequest'
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PageAnnotation'
-          description: ''
-    delete:
-      operationId: me_books_annotations_delete
-      summary: Annotatsiyani o'chirish
-      parameters:
-      - in: path
-        name: annotation_id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      tags:
-      - books
-      security:
-      - jwtAuth: []
-      responses:
-        '204':
-          description: No response body
-  /api/v1/me/annotations/:
-    get:
-      operationId: me_annotations_list
-      summary: 'Mening yozuvlarim: bet bo''yicha jamlangan (yon daftar, annotatsiya,
-        xatcho''p)'
-      parameters:
-      - in: query
-        name: book
-        schema:
-          type: string
-          format: uuid
-        description: Kitob bo'yicha
-      - in: query
-        name: color
-        schema:
-          type: string
-        description: Belgilash rangi (#rrggbb)
-      - in: query
-        name: page
-        schema:
-          type: integer
-        description: Sahifa raqami (1 dan)
-      - in: query
-        name: page_size
-        schema:
-          type: integer
-        description: 1..50, standart 20
-      - in: query
-        name: q
-        schema:
-          type: string
-        description: Yon daftar va matn bo'yicha
-      - in: query
-        name: type
-        schema:
-          type: string
-          enum:
-          - bookmark
-          - drawing
-          - highlight
-          - note
-          - solution
-          - text
-        description: Yozuv turi
-      tags:
-      - books
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PageEntryList'
-          description: ''
-  /api/v1/me/annotations/books/:
-    get:
-      operationId: me_annotations_books
-      summary: Yozuvi bor kitoblar (filtr ro'yxati uchun)
-      tags:
-      - books
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/EntryBookCount'
-          description: ''
 components:
   schemas:
     AdminDashboard:
@@ -4575,171 +4171,6 @@ components:
       - recent_activity
       - recent_messages
       - subjects_count
-    Annotation:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
-        pdf_book_id:
-          type: string
-          format: uuid
-          readOnly: true
-        page:
-          type: integer
-          readOnly: true
-        color:
-          allOf:
-          - $ref: '#/components/schemas/ColorEnum'
-          readOnly: true
-        rects:
-          type: array
-          items:
-            $ref: '#/components/schemas/AnnotationRect'
-          readOnly: true
-        note:
-          type: string
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-      required:
-      - color
-      - id
-      - note
-      - page
-      - pdf_book_id
-      - rects
-      - updated_at
-    AnnotationCreateRequest:
-      type: object
-      description: 'Mijoz `id` (UUID) beradi: optimistik yozuv va qayta yuborish idempotent
-        bo''ladi.'
-      properties:
-        id:
-          type: string
-          format: uuid
-        type:
-          $ref: '#/components/schemas/AnnotationTypeEnum'
-        data: {}
-        page:
-          type: integer
-          minimum: 1
-      required:
-      - data
-      - page
-      - type
-    AnnotationInputRequest:
-      type: object
-      description: 'Mijoz `id` (UUID) beradi: optimistik yozuv va qayta yuborish idempotent
-        bo''ladi.'
-      properties:
-        id:
-          type: string
-          format: uuid
-        type:
-          $ref: '#/components/schemas/AnnotationTypeEnum'
-        data: {}
-      required:
-      - data
-      - type
-    AnnotationRect:
-      type: object
-      properties:
-        x:
-          type: number
-          format: double
-          maximum: 1
-          minimum: 0
-        y:
-          type: number
-          format: double
-          maximum: 1
-          minimum: 0
-        w:
-          type: number
-          format: double
-          maximum: 1
-          minimum: 0
-        h:
-          type: number
-          format: double
-          maximum: 1
-          minimum: 0
-      required:
-      - h
-      - w
-      - x
-      - y
-    AnnotationRectRequest:
-      type: object
-      properties:
-        x:
-          type: number
-          format: double
-          maximum: 1
-          minimum: 0
-        y:
-          type: number
-          format: double
-          maximum: 1
-          minimum: 0
-        w:
-          type: number
-          format: double
-          maximum: 1
-          minimum: 0
-        h:
-          type: number
-          format: double
-          maximum: 1
-          minimum: 0
-      required:
-      - h
-      - w
-      - x
-      - y
-    AnnotationTypeEnum:
-      enum:
-      - drawing
-      - highlight
-      - text
-      - solution
-      type: string
-      description: |-
-        * `drawing` - Chizma
-        * `highlight` - Belgilash
-        * `text` - Matn
-        * `solution` - Misol yechimi
-    AnnotationWriteRequest:
-      type: object
-      description: 'PUT: belgi (`id` yo''lda, mijozda yaratilgan UUID).'
-      properties:
-        pdf_book_id:
-          type: string
-          minLength: 1
-          maxLength: 64
-        page:
-          type: integer
-          maximum: 100000
-          minimum: 1
-        color:
-          $ref: '#/components/schemas/ColorEnum'
-        rects:
-          type: array
-          items:
-            $ref: '#/components/schemas/AnnotationRectRequest'
-        note:
-          type: string
-          default: ''
-          maxLength: 200
-      required:
-      - color
-      - page
-      - pdf_book_id
-      - rects
     Attempt:
       type: object
       properties:
@@ -5729,16 +5160,6 @@ components:
       description: |-
         * `ok` - ok
         * `error` - error
-    ColorEnum:
-      enum:
-      - yellow
-      - green
-      - pink
-      type: string
-      description: |-
-        * `yellow` - Yellow
-        * `green` - Green
-        * `pink` - Pink
     CoverModeEnum:
       enum:
       - auto
@@ -5820,77 +5241,6 @@ components:
           maxLength: 254
       required:
       - email
-    EntryAnnotation:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        type:
-          $ref: '#/components/schemas/AnnotationTypeEnum'
-        data: {}
-        updated_at:
-          type: string
-          format: date-time
-      required:
-      - data
-      - id
-      - type
-      - updated_at
-    EntryBook:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        title:
-          type: string
-        cover:
-          type: string
-          format: uri
-          nullable: true
-          readOnly: true
-      required:
-      - cover
-      - id
-      - title
-    EntryBookCount:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        title:
-          type: string
-        count:
-          type: integer
-          description: Yozuvi bor betlar soni
-      required:
-      - count
-      - id
-      - title
-    EntryPage:
-      type: object
-      properties:
-        image:
-          type: string
-          format: uri
-          nullable: true
-          readOnly: true
-        thumbnail:
-          type: string
-          format: uri
-          nullable: true
-          readOnly: true
-        width:
-          type: integer
-        height:
-          type: integer
-      required:
-      - height
-      - image
-      - thumbnail
-      - width
     EventKindEnum:
       enum:
       - book_opened
@@ -6004,17 +5354,12 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PdfBookmark'
-        pdf_annotations:
-          type: array
-          items:
-            $ref: '#/components/schemas/Annotation'
         goals:
           type: array
           items:
             $ref: '#/components/schemas/Goal'
       required:
       - goals
-      - pdf_annotations
       - pdf_bookmarks
       - pdf_progress
     ExportUser:
@@ -6286,37 +5631,6 @@ components:
         * `language` - Languages and literature
         * `social` - Social and historical
         * `arts` - Arts and applied
-    GuestAnnotationRequest:
-      type: object
-      description: 'PUT: belgi (`id` yo''lda, mijozda yaratilgan UUID).'
-      properties:
-        pdf_book_id:
-          type: string
-          minLength: 1
-          maxLength: 64
-        page:
-          type: integer
-          maximum: 100000
-          minimum: 1
-        color:
-          $ref: '#/components/schemas/ColorEnum'
-        rects:
-          type: array
-          items:
-            $ref: '#/components/schemas/AnnotationRectRequest'
-        note:
-          type: string
-          default: ''
-          maxLength: 200
-        id:
-          type: string
-          format: uuid
-      required:
-      - color
-      - id
-      - page
-      - pdf_book_id
-      - rects
     GuestPdfProgressRequest:
       type: object
       description: 'PUT: PDF darslikda oxirgi sahifa. `updated_at` — mijozdagi yozuv
@@ -6432,93 +5746,6 @@ components:
         * `uz` - Uzbek
         * `ru` - Russian
         * `en` - English
-    LibraryPage:
-      type: object
-      properties:
-        count:
-          type: integer
-        next:
-          type: string
-          nullable: true
-        previous:
-          type: string
-          nullable: true
-        results:
-          type: array
-          items:
-            $ref: '#/components/schemas/LibraryRow'
-      required:
-      - count
-      - next
-      - previous
-      - results
-    LibraryRow:
-      type: object
-      properties:
-        kind:
-          allOf:
-          - $ref: '#/components/schemas/LibraryRowKindEnum'
-          description: |-
-            `textbook` — PdfBook (maktab darsligi)
-
-            * `book` - book
-            * `textbook` - textbook
-        id:
-          type: string
-          format: uuid
-        slug:
-          type: string
-        title:
-          type: string
-        subtitle:
-          type: string
-        type_slug:
-          type: string
-        type_name:
-          $ref: '#/components/schemas/LocalizedText'
-        reading_mode:
-          type: string
-        grade:
-          type: integer
-          nullable: true
-        language:
-          type: string
-        cover:
-          type: string
-          nullable: true
-        page_count:
-          type: integer
-        is_published:
-          type: boolean
-        status:
-          type: string
-        created_at:
-          type: string
-          format: date-time
-      required:
-      - cover
-      - created_at
-      - grade
-      - id
-      - is_published
-      - kind
-      - language
-      - page_count
-      - reading_mode
-      - slug
-      - status
-      - subtitle
-      - title
-      - type_name
-      - type_slug
-    LibraryRowKindEnum:
-      enum:
-      - book
-      - textbook
-      type: string
-      description: |-
-        * `book` - book
-        * `textbook` - textbook
     LinkIdentityRequestRequest:
       oneOf:
       - $ref: '#/components/schemas/GoogleAuthRequest'
@@ -6629,10 +5856,6 @@ components:
             minLength: 1
             maxLength: 64
           maxItems: 500
-        pdf_annotations:
-          type: array
-          items:
-            $ref: '#/components/schemas/GuestAnnotationRequest'
     MergeResult:
       type: object
       properties:
@@ -6640,15 +5863,12 @@ components:
           type: integer
         pdf_bookmarks:
           type: integer
-        pdf_annotations:
-          type: integer
         failed:
           type: array
           items:
             type: string
       required:
       - failed
-      - pdf_annotations
       - pdf_bookmarks
       - pdf_progress
     ModeEnum:
@@ -6807,125 +6027,6 @@ components:
       required:
       - code
       - email
-    PageAnnotation:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
-        page:
-          type: integer
-          readOnly: true
-        type:
-          allOf:
-          - $ref: '#/components/schemas/AnnotationTypeEnum'
-          readOnly: true
-        data:
-          readOnly: true
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-      required:
-      - created_at
-      - data
-      - id
-      - page
-      - type
-      - updated_at
-    PageAnnotationsReplaceRequest:
-      type: object
-      properties:
-        annotations:
-          type: array
-          items:
-            $ref: '#/components/schemas/AnnotationInputRequest'
-      required:
-      - annotations
-    PageEntry:
-      type: object
-      properties:
-        book:
-          $ref: '#/components/schemas/EntryBook'
-        page:
-          type: integer
-        image:
-          allOf:
-          - $ref: '#/components/schemas/EntryPage'
-          nullable: true
-        note:
-          type: string
-        note_updated_at:
-          type: string
-          format: date-time
-          nullable: true
-        annotations:
-          type: array
-          items:
-            $ref: '#/components/schemas/EntryAnnotation'
-        bookmarked:
-          type: boolean
-        updated_at:
-          type: string
-          format: date-time
-      required:
-      - annotations
-      - book
-      - bookmarked
-      - image
-      - note
-      - note_updated_at
-      - page
-      - updated_at
-    PageEntryList:
-      type: object
-      properties:
-        count:
-          type: integer
-        page:
-          type: integer
-        page_size:
-          type: integer
-        results:
-          type: array
-          items:
-            $ref: '#/components/schemas/PageEntry'
-      required:
-      - count
-      - page
-      - page_size
-      - results
-    PageNote:
-      type: object
-      properties:
-        page:
-          type: integer
-          readOnly: true
-        text:
-          type: string
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-          nullable: true
-      required:
-      - page
-      - text
-      - updated_at
-    PageNoteWriteRequest:
-      type: object
-      properties:
-        text:
-          type: string
-          maxLength: 20000
-      required:
-      - text
     PaginatedBookAdminList:
       type: object
       required:
@@ -7174,10 +6275,6 @@ components:
           maxLength: 128
       required:
       - new_password
-    PatchedAnnotationUpdateRequest:
-      type: object
-      properties:
-        data: {}
     PatchedBookAdminRequest:
       type: object
       properties:

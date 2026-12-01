@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import { ApiError } from "@/lib/api/types";
@@ -12,6 +12,7 @@ const api = vi.hoisted(() => ({
   pdfBook: vi.fn(),
   subjects: vi.fn(),
   updatePdfBook: vi.fn(),
+  upload: vi.fn(),
   deletePdfBook: vi.fn(),
   transitionPdfBook: vi.fn(),
   duplicatePdfBook: vi.fn(),
@@ -27,6 +28,14 @@ vi.mock("@/lib/i18n/navigation", () => ({
   Link: ({ href, children }: { href: string; children: ReactNode }) => (
     <a href={href}>{children}</a>
   ),
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+vi.mock("@/lib/pdf-books/api", () => ({
+  getPdfBooksApi: () => ({ fileUrl: async () => ({ url: "https://x/book-1.pdf" }) }),
+}));
+vi.mock("@/lib/pdf/thumbnail", () => ({
+  shrinkCoverImage: async (file: File) => file,
+  renderCover: async () => new File(["c"], "c.webp", { type: "image/webp" }),
 }));
 vi.mock("./usePdfUpload", () => ({
   usePdfUpload: () => ({ state: { phase: "idle" }, run: vi.fn() }),
@@ -58,11 +67,13 @@ const BOOK = {
   cover_url: null,
 } as unknown as AdminPdfBook;
 
+let client: QueryClient;
+
 function setup(book: Partial<AdminPdfBook> = {}) {
   api.pdfBook.mockResolvedValue({ ...BOOK, ...book });
   api.subjects.mockResolvedValue([{ slug: "algebra", title: { uz: "Algebra" } }]);
   api.updatePdfBook.mockResolvedValue(BOOK);
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <NextIntlClientProvider locale="uz" messages={uz}>
       <QueryClientProvider client={client}>
@@ -72,9 +83,11 @@ function setup(book: Partial<AdminPdfBook> = {}) {
   );
 }
 
-const form = async () => await screen.findByTestId("pdf-details-form");
-const save = (root: HTMLElement) =>
-  within(root).getByRole("button", { name: uz.admin.common.save }) as HTMLButtonElement;
+const form = async () => await screen.findByTestId("textbook-form");
+const e = uz.admin.edit;
+const saveBar = () => screen.queryByTestId("save-bar");
+const save = () =>
+  within(screen.getByTestId("save-bar")).getByRole("button", { name: e.save }) as HTMLButtonElement;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -99,7 +112,8 @@ describe("PdfBookEditView: tavsif va mundarija", () => {
         .getAllByTestId("toc-title")
         .map((i) => (i as HTMLInputElement).value),
     ).toEqual(["Kirish", "Maqsad"]);
-    expect(save(root).disabled).toBe(true);
+    expect(saveBar()).toBeNull();
+    expect(screen.queryAllByRole("button", { name: e.save })).toHaveLength(0);
   });
 
   it("har saqlangan qatorda ixtiyoriy prezentatsiya boshqaruvi; yangi qatorda saqlash kerakligi aytiladi", async () => {
@@ -130,7 +144,8 @@ describe("PdfBookEditView: tavsif va mundarija", () => {
     expect(within(all[2]).getByTestId("slides-hint").textContent).toBe(
       uz.admin.slides.saveRowFirst,
     );
-    expect(save(root).disabled).toBe(true); // prezentatsiya mundarija formasini "o'zgargan" qilmaydi
+    // Yangi bo'sh qator — o'zgarish; prezentatsiya boshqaruvi formani o'zgartirmaydi.
+    expect(saveBar()).not.toBeNull();
   });
 
   it("o'zgartirib saqlaydi: tavsif va butun mundarija PATCH qilinadi", async () => {
@@ -144,10 +159,14 @@ describe("PdfBookEditView: tavsif va mundarija", () => {
     const pages = within(root).getAllByTestId("toc-page");
     fireEvent.change(titles[2], { target: { value: "Algebra" } });
     fireEvent.change(pages[2], { target: { value: "5" } });
-    fireEvent.click(save(root));
+    fireEvent.click(save());
 
     await waitFor(() =>
       expect(api.updatePdfBook).toHaveBeenCalledWith("book-1", {
+        title: { uz: "Algebra 9" },
+        grade: 9,
+        subject: "algebra",
+        language: "uz",
         description: "Yangi tavsif",
         chapters: [
           // Saqlangan bo'limlar `id` bilan ketadi (prezentatsiyasi saqlanadi), yangisi `id` siz.
@@ -167,7 +186,7 @@ describe("PdfBookEditView: tavsif va mundarija", () => {
     setup();
     const root = await form();
     fireEvent.change(within(root).getAllByTestId("toc-page")[0], { target: { value: "11" } });
-    fireEvent.click(save(root));
+    fireEvent.click(save());
 
     expect(
       await within(root).findByText(t.problems.pageExceeds.replace("{pages}", "10")),
@@ -185,7 +204,7 @@ describe("PdfBookEditView: tavsif va mundarija", () => {
     );
     const root = await form();
     fireEvent.change(within(root).getByTestId("pdf-description-input"), { target: { value: "x" } });
-    fireEvent.click(save(root));
+    fireEvent.click(save());
 
     expect(await within(root).findByTestId("chapters-error")).toBeTruthy();
     expect(within(root).getByTestId("chapters-error").textContent).toBe(
@@ -198,12 +217,12 @@ describe("PdfBookEditView: tavsif va mundarija", () => {
     const root = await form();
     fireEvent.click(within(root).getByLabelText(t.remove.replace("{n}", "1")));
     expect(within(root).getByText(t.empty)).toBeTruthy();
-    fireEvent.click(save(root));
+    fireEvent.click(save());
     await waitFor(() =>
-      expect(api.updatePdfBook).toHaveBeenCalledWith("book-1", {
-        description: "Eski tavsif",
-        chapters: [],
-      }),
+      expect(api.updatePdfBook).toHaveBeenCalledWith(
+        "book-1",
+        expect.objectContaining({ description: "Eski tavsif", chapters: [] }),
+      ),
     );
   });
 
@@ -214,7 +233,7 @@ describe("PdfBookEditView: tavsif va mundarija", () => {
     fireEvent.change(within(root).getAllByTestId("toc-page").at(-1)!, {
       target: { value: "500" },
     });
-    fireEvent.click(save(root));
+    fireEvent.click(save());
     await waitFor(() => expect(api.updatePdfBook).toHaveBeenCalled());
   });
 });
@@ -236,5 +255,94 @@ describe("PdfBookEditView: nusxalash va oldindan ko'rish", () => {
     setup({ has_file: false });
     await screen.findByRole("button", { name: uz.admin.pdfEdit.duplicate });
     expect(screen.queryByRole("link", { name: uz.admin.pdfEdit.preview })).toBeNull();
+  });
+});
+
+describe("PdfBookEditView: bitta forma, bitta «Saqlash»", () => {
+  const titleInput = () => screen.getByTestId("pdf-title-uz") as HTMLInputElement;
+
+  it("o'zgarishlar soni ko'rinadi va bitta PATCH bilan saqlanadi", async () => {
+    setup();
+    await form();
+    fireEvent.change(titleInput(), { target: { value: "Algebra 9-sinf" } });
+    fireEvent.change(screen.getByTestId("pdf-description-input"), { target: { value: "Yangi" } });
+    expect(screen.getByText("2 ta o'zgarish saqlanmagan")).toBeTruthy();
+    api.updatePdfBook.mockResolvedValue({
+      ...BOOK,
+      title: { uz: "Algebra 9-sinf" },
+      description: "Yangi",
+      updated_at: "2026-01-02T00:00:00Z",
+    });
+    fireEvent.click(save());
+    await waitFor(() => expect(api.updatePdfBook).toHaveBeenCalledTimes(1));
+    expect(api.updatePdfBook.mock.calls[0]![1]).toMatchObject({
+      title: { uz: "Algebra 9-sinf" },
+      description: "Yangi",
+    });
+    await waitFor(() => expect(saveBar()).toBeNull());
+  });
+
+  it("«Bekor qilish» formani boshlang'ich holatga qaytaradi", async () => {
+    setup();
+    await form();
+    fireEvent.change(titleInput(), { target: { value: "Boshqa" } });
+    fireEvent.click(within(screen.getByTestId("save-bar")).getByRole("button", { name: e.reset }));
+    expect(titleInput().value).toBe("Algebra 9");
+    expect(saveBar()).toBeNull();
+  });
+
+  it("muqova xatosi: ma'lumot saqlanadi, muqova o'zgarishi qoladi va qayta faqat u yuboriladi", async () => {
+    setup();
+    await form();
+    fireEvent.change(titleInput(), { target: { value: "Yangi nom" } });
+    fireEvent.click(screen.getByTestId("cover-mode-first_page"));
+    api.upload.mockRejectedValueOnce(new Error("upload failed"));
+    api.updatePdfBook.mockResolvedValue({ ...BOOK, title: { uz: "Yangi nom" } });
+    fireEvent.click(save());
+    expect(await screen.findByTestId("cover-failed")).toBeTruthy();
+    expect(screen.getByText("1 ta o'zgarish saqlanmagan")).toBeTruthy();
+
+    api.updatePdfBook.mockClear();
+    api.upload.mockResolvedValue({ path: "covers/x.webp" });
+    fireEvent.click(save());
+    await waitFor(() => expect(api.upload).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(api.updatePdfBook).toHaveBeenCalledTimes(1));
+    expect(api.updatePdfBook.mock.calls[0]![1]).toEqual({
+      cover_mode: "first_page",
+      cover: "covers/x.webp",
+    });
+  });
+
+  it("server ma'lumoti yangilansa ham kiritilgan qiymat yo'qolmaydi", async () => {
+    setup();
+    await form();
+    fireEvent.change(titleInput(), { target: { value: "Kiritilmoqda" } });
+    api.pdfBook.mockResolvedValue({
+      ...BOOK,
+      status: "published",
+      updated_at: "2026-02-01T00:00:00Z",
+    });
+    await act(async () => {
+      await client.invalidateQueries();
+    });
+    expect(titleInput().value).toBe("Kiritilmoqda");
+    expect(saveBar()).not.toBeNull();
+  });
+
+  it("saqlanmagan o'zgarish bor paytda nashr qilib bo'lmaydi", async () => {
+    setup({ allowed_transitions: ["published"] } as Partial<AdminPdfBook>);
+    await form();
+    const publish = screen.getByRole("button", { name: uz.admin.pdfEdit.publish });
+    expect((publish as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.change(titleInput(), { target: { value: "X" } });
+    expect((publish as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText(e.saveFirst)).toBeTruthy();
+  });
+
+  it("o'chirish xavfli zonada, forma ichida emas", async () => {
+    setup();
+    const root = await form();
+    expect(within(root).queryByRole("button", { name: uz.admin.common.delete })).toBeNull();
+    expect(screen.getByRole("button", { name: uz.admin.common.delete })).toBeTruthy();
   });
 });
