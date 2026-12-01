@@ -65,3 +65,53 @@ def test_db_forbids_fifth_option(topics):
     question = make_question(topics.chapter())
     with pytest.raises(IntegrityError):
         Option.objects.create(question=question, text={"uz": "E"}, order=4)
+
+
+# --- GameTopic ---
+
+
+def test_free_topic_requires_title(db):
+    from apps.games.models import GameTopic
+
+    with pytest.raises(IntegrityError):
+        GameTopic.objects.create(title="", grade=5)
+
+
+def test_free_topic_requires_grade(db):
+    from apps.games.models import GameTopic
+
+    with pytest.raises(IntegrityError):
+        GameTopic.objects.create(title="Poytaxtlar")
+
+
+def test_textbook_topic_cannot_have_title(topics):
+    from apps.games.models import GameTopic
+
+    with pytest.raises(IntegrityError):
+        GameTopic.objects.create(chapter=topics.chapter(), title="x")
+
+
+def test_for_chapter_reuses_chapter_id(topics):
+    from apps.games.models import GameTopic
+
+    chapter = topics.chapter()
+    topic = GameTopic.for_chapter(chapter)
+    assert topic.pk == chapter.pk
+    assert GameTopic.for_chapter(chapter) == topic
+    assert topic.kind == "textbook"
+    assert topic.display_title == chapter.title
+    assert topic.display_grade == chapter.book.grade
+    assert topic.display_subject == chapter.book.subject
+    assert topic.book == chapter.book
+
+
+def test_free_topic_display(catalog):
+    from apps.games.models import GameTopic
+
+    subject = catalog.subject("geografiya")
+    topic = GameTopic.objects.create(title="Poytaxtlar", grade=6, subject=subject)
+    assert topic.kind == "free"
+    assert topic.display_title == "Poytaxtlar"
+    assert topic.display_grade == 6
+    assert topic.display_subject == subject
+    assert topic.book is None

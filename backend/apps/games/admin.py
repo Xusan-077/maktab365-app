@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import GameSession, Option, Question
+from .models import GameSession, GameTopic, Option, Question
 
 
 class OptionInline(admin.TabularInline):
@@ -20,3 +20,10 @@ class QuestionAdmin(admin.ModelAdmin):
 class GameSessionAdmin(admin.ModelAdmin):
     list_display = ["id", "user", "game_type", "started_at", "finished_at"]
     list_filter = ["game_type"]
+
+
+@admin.register(GameTopic)
+class GameTopicAdmin(admin.ModelAdmin):
+    list_display = ["__str__", "grade", "subject", "chapter", "is_active"]
+    list_filter = ["is_active", "grade"]
+    raw_id_fields = ["chapter"]

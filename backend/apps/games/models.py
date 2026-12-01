@@ -1,15 +1,16 @@
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
-from apps.content.models import PdfBookChapter
+from apps.content.models import PdfBookChapter, Subject
 from apps.content.storage import covers_storage
 from apps.core.fields import LocalizedTextField
 from apps.core.models import TimeStampedModel, UUIDModel
 
 OPTIONS_PER_QUESTION = 4
 QUESTION_TEXT_MAX = 1000
+TOPIC_TITLE_MAX = 200
 OPTION_TEXT_MAX = 300
 
 
@@ -37,11 +38,89 @@ def option_set_errors(options) -> list[str]:
     return errors
 
 
+class TopicKind(models.TextChoices):
+    TEXTBOOK = "textbook", "Textbook"
+    FREE = "free", "Free"
+
+
+class GameTopic(UUIDModel, TimeStampedModel):
+    """O'yin mavzusi — savollar egasi. Ikki tur:
+
+    - darslik mavzusi: `chapter` bor, `pk == chapter.pk` (eski slug va havolalar saqlanadi),
+      nomi/sinfi/fani darslikdan olinadi;
+    - erkin mavzu: `chapter` yo'q, `title` va `grade` majburiy, `subject` ixtiyoriy.
+    """
+
+    chapter = models.OneToOneField(
+        PdfBookChapter,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="game_topic",
+    )
+    title = models.CharField(max_length=TOPIC_TITLE_MAX, blank=True, default="")
+    grade = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(11)]
+    )
+    subject = models.ForeignKey(
+        Subject, null=True, blank=True, on_delete=models.SET_NULL, related_name="game_topics"
+    )
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["grade", "title"]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(
+                        chapter__isnull=False,
+                        title="",
+                        grade__isnull=True,
+                        subject__isnull=True,
+                    )
+                    | (models.Q(chapter__isnull=True, grade__isnull=False) & ~models.Q(title=""))
+                ),
+                name="games_topic_kind",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(grade__isnull=True) | models.Q(grade__gte=1, grade__lte=11),
+                name="games_topic_grade_range",
+            ),
+        ]
+
+    def __str__(self):
+        return self.display_title
+
+    @classmethod
+    def for_chapter(cls, chapter: PdfBookChapter) -> "GameTopic":
+        topic, _ = cls.objects.get_or_create(pk=chapter.pk, defaults={"chapter": chapter})
+        return topic
+
+    @property
+    def kind(self) -> str:
+        return TopicKind.TEXTBOOK if self.chapter_id else TopicKind.FREE
+
+    @property
+    def book(self):
+        return self.chapter.book if self.chapter_id else None
+
+    @property
+    def display_title(self) -> str:
+        return self.chapter.title if self.chapter_id else self.title
+
+    @property
+    def display_grade(self) -> int | None:
+        return self.chapter.book.grade if self.chapter_id else self.grade
+
+    @property
+    def display_subject(self) -> Subject | None:
+        return self.chapter.book.subject if self.chapter_id else self.subject
+
+
 class Question(UUIDModel, TimeStampedModel):
     """Mavzu (mundarija bo'limi) testi savoli: aniq 4 variant, aniq 1 to'g'ri javob."""
 
-    # Mavzu = `PdfBookChapter` (alohida Topic modeli yo'q, qarang docs/api-mavzu-materiallari.md).
-    topic = models.ForeignKey(PdfBookChapter, on_delete=models.CASCADE, related_name="questions")
+    topic = models.ForeignKey(GameTopic, on_delete=models.CASCADE, related_name="questions")
     text = LocalizedTextField()
     # Ixtiyoriy rasm: admin `uploads/` (kind=image) natijasi, ommaviy `covers` saqlashda.
     image = models.FileField(upload_to="images/", blank=True, storage=covers_storage)
@@ -105,7 +184,7 @@ class GameSession(UUIDModel):
     )
     # Mavzu o'chirilsa ham natija tarixi qoladi.
     topic = models.ForeignKey(
-        PdfBookChapter,
+        GameTopic,
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
