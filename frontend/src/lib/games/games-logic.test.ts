@@ -94,7 +94,8 @@ describe("wheel sectors", () => {
       expect(colors).toHaveLength(count);
       colors.forEach((color, i) => expect(color).not.toBe(colors[(i + 1) % count]));
     }
-    expect(wheelGradient(8, [2])).toContain("var(--sector-played) 90deg 135deg");
+    expect(wheelGradient(8, [2])).toContain("var(--sector-played, #cbd5e1) 90deg 135deg");
+    expect(wheelGradient(8)).toContain("var(--sector-1, #4f5be0) 0deg 45deg");
     expect(wheelGradient(16).match(/deg,|deg\)/g)).toHaveLength(16);
   });
 

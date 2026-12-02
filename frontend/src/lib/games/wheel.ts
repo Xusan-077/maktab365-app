@@ -60,12 +60,26 @@ export function sectorColors(sectorCount: number): number[] {
   return colors;
 }
 
+/**
+ * Zaxira ranglar (`globals.css` `--color-game-sector-*` bilan bir xil): stilda token bo'lmasa ham
+ * charx rangli chiqadi (2026-12-02: Cloudflare build eski `globals.css` bilan chiqqan, sektorlar oq edi).
+ */
+const SECTOR_FALLBACK: Record<number, string> = {
+  1: "#4f5be0",
+  2: "#c026d3",
+  3: "#047857",
+  4: "#b45309",
+};
+const PLAYED_FALLBACK = "#cbd5e1";
+
 /** Charx foni: o'ynalgan sektorlar kulrang; har biri `conic-gradient` (keskin chegaralar, o'tishsiz). */
 export function wheelGradient(sectorCount: number, played: readonly number[] = []): string {
   const size = sectorAngle(sectorCount);
   const colors = sectorColors(sectorCount);
   const stops = colors.map((color, i) => {
-    const fill = played.includes(i) ? "var(--sector-played)" : `var(--sector-${color})`;
+    const fill = played.includes(i)
+      ? `var(--sector-played, ${PLAYED_FALLBACK})`
+      : `var(--sector-${color}, ${SECTOR_FALLBACK[color]})`;
     return `${fill} ${i * size}deg ${(i + 1) * size}deg`;
   });
   return `conic-gradient(${stops.join(", ")})`;
