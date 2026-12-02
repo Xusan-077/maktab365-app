@@ -5,6 +5,7 @@ import type { GameQuestion, GameTopic } from "@/lib/games/api";
 import {
   allOpened,
   isBoxBoard,
+  boxQuestionCount,
   makeBoxes,
   openBox,
   setBoxPower,
@@ -12,7 +13,7 @@ import {
   type BoxResult,
 } from "@/lib/games/box";
 import { applyPower, type PowerChoice, type PowerId } from "@/lib/games/power-ups";
-import { isGameId, type GameId } from "@/lib/games/config";
+import { isGameId, MAX_GAME_QUESTIONS, type GameId } from "@/lib/games/config";
 import { pullRope, ROPE_SECONDS, ropeWinner } from "@/lib/games/rope";
 import { applyAnswer, nextTurn, POINTS_CORRECT, type TeamResult } from "@/lib/games/scoring";
 
@@ -84,6 +85,8 @@ interface GameState {
   ropeAnswer: (team: 0 | 1, correct: boolean) => void;
   /** Arqon taymerini to'xtatadi (rasm oynasi ochildi); takroriy chaqiruv e'tiborsiz. */
   pauseRope: () => void;
+  /** Start sanog'i (3-2-1) tugaganda Arqon taymerini to'liq vaqtdan boshlaydi. */
+  restartRopeClock: () => void;
   /** Pauza davomiyligini `endsAt` ga qo'shib taymerni davom ettiradi. */
   resumeRope: () => void;
   finish: () => void;
@@ -122,18 +125,26 @@ export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({
       ...EMPTY,
-      start: (setup) =>
+      start: (setup) => {
+        // Bitta o'yinda ko'pi bilan 24 ta. Sirli qutida tanlangan son — qutilar jami: maxsus
+        // (bonus/jarima) qutilar shu songa kiradi, savollar esa qolgan qutilar soniga qisqaradi.
+        const pool = setup.questions.slice(0, MAX_GAME_QUESTIONS);
+        const box = setup.game === "sirli-quti";
+        // Qutilar jami — tanlangan son; savollar kam kelsa, son ularga sig'guncha kamayadi.
+        let boxTotal = Math.min(setup.questionCount, MAX_GAME_QUESTIONS);
+        while (boxTotal > 0 && boxQuestionCount(boxTotal) > pool.length) boxTotal--;
+        const questions = box ? pool.slice(0, boxQuestionCount(boxTotal)) : pool;
         set({
           game: setup.game,
           topic: setup.topic,
           questionCount: setup.questionCount,
-          questions: setup.questions,
+          questions,
           scores: setup.teamNames.map((name) => ({ name, score: 0, correct: 0, total: 0 })),
           turn: 0,
           index: 0,
           played: [],
-          // Qutilar soni kelgan savollar soniga teng: har quti — bitta savol.
-          boxes: setup.game === "sirli-quti" ? makeBoxes(setup.questions.length) : [],
+          // Qutilar jami = tanlangan son; ~har 4 tadan biri maxsus, qolganlari — savollar tartibda.
+          boxes: box ? makeBoxes(boxTotal) : [],
           rotation: 0,
           rope:
             setup.game === "arqon-tortish"
@@ -148,7 +159,8 @@ export const useGameStore = create<GameState>()(
           session: setup.sessionId,
           startedAt: Date.now(),
           finishedAt: null,
-        }),
+        });
+      },
       answer: (correct, points = POINTS_CORRECT) =>
         set((state) => ({ scores: applyAnswer(state.scores, state.turn, correct, points) })),
       noteFastest: (team, ms) => {
@@ -196,6 +208,11 @@ export const useGameStore = create<GameState>()(
         const { rope } = get();
         if (!rope || rope.pausedAt != null) return;
         set({ rope: { ...rope, pausedAt: Date.now() } });
+      },
+      restartRopeClock: () => {
+        const { rope } = get();
+        if (!rope) return;
+        set({ rope: { ...rope, endsAt: Date.now() + ROPE_SECONDS * 1000, pausedAt: null } });
       },
       resumeRope: () => {
         const { rope } = get();

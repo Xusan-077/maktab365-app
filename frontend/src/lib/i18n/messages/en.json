@@ -2721,7 +2721,10 @@
       "teamsNote": "Team names can also be changed during the game",
       "pickNote": "Questions come from this topic's tests",
       "setupLead": "Choose the teams and number of questions",
-      "questionsUnit": "{count, plural, one {question} other {questions}}"
+      "questionsUnit": "{count, plural, one {question} other {questions}}",
+      "boxes": "Number of boxes",
+      "boxesUnit": "{count, plural, one {box} other {boxes}}",
+      "boxSummary": "{teams} teams · {boxes} boxes: {questions} questions and {powers} bonuses/penalties"
     },
     "topicBlock": {
       "title": "Interactive games",
@@ -2854,7 +2857,8 @@
         "close": "Close",
         "label": "Question image",
         "alt": "Question image"
-      }
+      },
+      "countdown": "Get ready!"
     },
     "result": {
       "title": "Results",

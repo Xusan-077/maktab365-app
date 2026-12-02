@@ -126,12 +126,13 @@ test.describe("Interaktiv o'yinlar", () => {
     await modal.getByTestId("teams-2").click();
     await modal.getByTestId("questions-8").click();
     await expect(modal.getByTestId("game-summary")).toHaveText(
-      "2 jamoa · 8 ta savol · javob uchun vaqt cheklanmagan",
+      "2 jamoa · 8 ta quti: 6 ta savol va 2 ta bonus/jarima",
     );
     await modal.getByTestId("game-start").click();
     await expect(page).toHaveURL(new RegExp(`/uz/games/${SLUG}/sirli-quti$`));
-    // 8 savol + 3 maxsus (bonus/jarima) quti.
-    await expect(page.getByTestId("box-board").getByRole("button")).toHaveCount(11);
+    await waitCountdown(page);
+    // Tanlangan 8 — qutilar jami: 6 savolli + 2 maxsus (bonus/jarima).
+    await expect(page.getByTestId("box-board").getByRole("button")).toHaveCount(8);
   });
 
   test("Sirli quti: savolli va maxsus qutilar, qiyinlik bo'yicha ball, hisoblagich va natija", async ({
@@ -140,7 +141,7 @@ test.describe("Interaktiv o'yinlar", () => {
     await mockGamesApi(page);
     await startGame(page, "sirli-quti");
     const board = page.getByTestId("box-board");
-    const TOTAL = 11;
+    const TOTAL = 8;
     await expect(board.getByRole("button")).toHaveCount(TOTAL);
     await expect(page.getByTestId("game-turn")).toHaveText("Navbat: Ko'k jamoa");
     await expect(page.getByTestId("box-counter")).toHaveText(`Ochilgan: 0/${TOTAL}`);
@@ -192,8 +193,8 @@ test.describe("Interaktiv o'yinlar", () => {
         await expect(page.getByTestId("box-1")).toHaveAttribute("data-result", result ?? "");
       }
     }
-    expect(questions).toBe(8);
-    expect(powers).toBe(3);
+    expect(questions).toBe(6);
+    expect(powers).toBe(2);
 
     await page.getByTestId("box-end").getByTestId("game-see-result").click();
     await expect(page).toHaveURL(new RegExp(`/uz/games/${SLUG}/natija$`));
@@ -311,4 +312,11 @@ async function startGame(page: Page, game: "sirli-quti" | "omad-charhi" | "arqon
   await modal.getByTestId("questions-8").click();
   await modal.getByTestId("game-start").click();
   await expect(page).toHaveURL(new RegExp(`/uz/games/${SLUG}/${game}$`));
+  await waitCountdown(page);
+}
+
+/** O'yin oldidan 3-2-1 sanog'i (oq ekran) ko'rinadi va ~2.7 s da yo'qoladi. */
+async function waitCountdown(page: Page) {
+  await expect(page.getByTestId("game-countdown")).toBeVisible();
+  await expect(page.getByTestId("game-countdown")).toBeHidden({ timeout: 6_000 });
 }

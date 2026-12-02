@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Gamepad2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -9,6 +9,7 @@ import { Link, useRouter } from "@/lib/i18n/navigation";
 import { gameResultPath, ROUTES } from "@/lib/utils/routes";
 import { useGameHydrated, useGameStore } from "@/stores/game.store";
 import { BoxGame } from "./BoxGame";
+import { GameCountdown } from "./GameCountdown";
 import { RopeGame } from "./RopeGame";
 import { WheelGame } from "./WheelGame";
 
@@ -47,11 +48,45 @@ export function GamePlayView({ topicSlug, game }: { topicSlug: string; game: Gam
   if (!ready || !topic) return <GameNotReady />;
 
   const title = t(`list.${GAME_KEYS[game]}.name`);
-  // Yangi o'yin (masalan, "Qayta o'ynash") — sahna holati noldan.
+  // Yangi o'yin (masalan, "Qayta o'ynash") — sahna holati (va 3-2-1 sanog'i) noldan.
   const key = startedAt ?? 0;
-  if (game === "sirli-quti") return <BoxGame key={key} />;
-  if (game === "omad-charhi") return <WheelGame key={key} title={title} />;
-  return <RopeGame key={key} />;
+  return <GameStage key={key} game={game} title={title} startedAt={startedAt} />;
+}
+
+/** Yangi boshlangan o'yin: shu vaqt ichida ochilsa 3-2-1 sanog'i (yangilangan sahifada — yo'q). */
+const FRESH_START_MS = 10_000;
+
+function GameStage({
+  game,
+  title,
+  startedAt,
+}: {
+  game: GameId;
+  title: string;
+  startedAt: number | null;
+}) {
+  const [counting, setCounting] = useState(
+    () =>
+      startedAt !== null &&
+      useGameStore.getState().finishedAt === null &&
+      Date.now() - startedAt < FRESH_START_MS,
+  );
+
+  if (counting) {
+    return (
+      <GameCountdown
+        game={game}
+        onDone={() => {
+          // Arqon taymeri sanoq tugagan paytdan to'liq 3:00 bilan boshlanadi.
+          useGameStore.getState().restartRopeClock();
+          setCounting(false);
+        }}
+      />
+    );
+  }
+  if (game === "sirli-quti") return <BoxGame />;
+  if (game === "omad-charhi") return <WheelGame title={title} />;
+  return <RopeGame />;
 }
 
 export function GameNotReady() {

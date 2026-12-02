@@ -1,3 +1,5 @@
+import { powerTileCount } from "./power-ups";
+
 /**
  * Interaktiv o'yinlar: turlari, jamoalar va savollar soni. O'yin id'si marshrutda ham, backend
  * `game_type` da ham bir xil (`/games/<mavzu>/sirli-quti`).
@@ -33,15 +35,24 @@ export const TEAM_COLORS = ["blue", "red", "green"] as const;
 export type TeamColor = (typeof TEAM_COLORS)[number];
 
 export const QUESTION_COUNTS = [8, 12, 16, 24] as const;
+/** Bitta o'yinda eng ko'p savol (Sirli qutida — eng ko'p quti, maxsuslari bilan). */
+export const MAX_GAME_QUESTIONS = QUESTION_COUNTS[QUESTION_COUNTS.length - 1];
 export const DEFAULT_QUESTION_COUNT = 16;
 
-/** Mavzudagi savollardan ko'p bo'lgan variantlar tanlab bo'lmaydi. */
-export const availableCounts = (questionCount: number) =>
-  QUESTION_COUNTS.filter((count) => count <= questionCount);
+/**
+ * Tanlangan son uchun kerakli savollar: Sirli qutida son — qutilar jami, maxsus (bonus/jarima)
+ * qutilar savol talab qilmaydi (24 quti → 18 savol); boshqa o'yinlarda — sonning o'zi.
+ */
+export const questionsNeeded = (count: number, game?: GameId) =>
+  game === "sirli-quti" ? count - powerTileCount(count) : count;
+
+/** Mavzudagi savollarga sig'maydigan variantlar tanlab bo'lmaydi. */
+export const availableCounts = (questionCount: number, game?: GameId) =>
+  QUESTION_COUNTS.filter((count) => questionsNeeded(count, game) <= questionCount);
 
 /** Tanlangan son mavzuga sig'masa — eng kattasi sig'adigani (standart 16). */
-export const fitQuestionCount = (wanted: number, questionCount: number) => {
-  const available = availableCounts(questionCount);
+export const fitQuestionCount = (wanted: number, questionCount: number, game?: GameId) => {
+  const available = availableCounts(questionCount, game);
   if (available.includes(wanted as (typeof QUESTION_COUNTS)[number])) return wanted;
   return available.at(-1) ?? QUESTION_COUNTS[0];
 };

@@ -2721,7 +2721,10 @@
       "teamsNote": "Jamoa nomlarini o'yin davomida ham o'zgartirish mumkin",
       "pickNote": "Savollar shu mavzu testlaridan olinadi",
       "setupLead": "Jamoalar va savollar sonini tanlang",
-      "questionsUnit": "{count, plural, other {ta savol}}"
+      "questionsUnit": "{count, plural, other {ta savol}}",
+      "boxes": "Qutilar soni",
+      "boxesUnit": "{count, plural, other {ta quti}}",
+      "boxSummary": "{teams} jamoa · {boxes} ta quti: {questions} ta savol va {powers} ta bonus/jarima"
     },
     "topicBlock": {
       "title": "Interaktiv o'yinlar",
@@ -2854,7 +2857,8 @@
         "close": "Yopish",
         "label": "Savol rasmi",
         "alt": "Savol rasmi"
-      }
+      },
+      "countdown": "Tayyorlaning!"
     },
     "result": {
       "title": "Natijalar",

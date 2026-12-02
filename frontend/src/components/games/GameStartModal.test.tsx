@@ -91,7 +91,7 @@ describe("GameStartModal", () => {
     const form = await pickAndContinue("sirli-quti");
     expect(screen.getByTestId("game-modal-step").textContent).toBe("2-qadam / 2");
     expect(within(form).getByTestId("game-summary").textContent).toBe(
-      "2 jamoa · 16 ta savol · javob uchun vaqt cheklanmagan",
+      "2 jamoa · 16 ta quti: 12 ta savol va 4 ta bonus/jarima",
     );
     expect(form.textContent).not.toMatch(/daqiqa|soniya/);
   });
@@ -126,7 +126,8 @@ describe("GameStartModal", () => {
     await waitFor(() =>
       expect(router.push).toHaveBeenCalledWith("/games/kasrlar-3f2a9c1d0b4e/sirli-quti"),
     );
-    expect(api.questions).toHaveBeenCalledWith("kasrlar-3f2a9c1d0b4e", 8);
+    // Sirli quti: 8 quti = 6 savol + 2 maxsus quti.
+    expect(api.questions).toHaveBeenCalledWith("kasrlar-3f2a9c1d0b4e", 6);
     expect(api.startSession).not.toHaveBeenCalled();
     const state = useGameStore.getState();
     expect(state.game).toBe("sirli-quti");

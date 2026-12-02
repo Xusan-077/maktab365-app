@@ -19,13 +19,17 @@ export const GIFT_POINTS = 15;
 export const STORM_POINTS = 15;
 export const BOMB_POINTS = 10;
 
-/** Bu qadar ko'p savolga — bitta maxsus quti (16 qutidan ~4 tasi). */
-const QUESTIONS_PER_POWER = 3;
-/** Maxsus qutilar faqat shuncha savoldan boshlab qo'shiladi. */
-const MIN_QUESTIONS_FOR_POWERS = 4;
+/** Har shuncha qutidan bittasi maxsus (24 qutidan 6 tasi). */
+const BOXES_PER_POWER = 4;
+/** Maxsus qutilar faqat shuncha qutidan boshlab qo'shiladi. */
+const MIN_BOXES_FOR_POWERS = 5;
 
-export const powerTileCount = (questionCount: number) =>
-  questionCount >= MIN_QUESTIONS_FOR_POWERS ? Math.round(questionCount / QUESTIONS_PER_POWER) : 0;
+/**
+ * Jami `boxCount` qutidan nechtasi maxsus (bonus/jarima). Tanlangan son — qutilarning **jami**
+ * (savolli + maxsus): 24 tanlansa 24 ta quti, shundan 6 tasi maxsus va 18 tasi savolli.
+ */
+export const powerTileCount = (boxCount: number) =>
+  boxCount >= MIN_BOXES_FOR_POWERS ? Math.round(boxCount / BOXES_PER_POWER) : 0;
 
 export const isPowerId = (value: unknown): value is PowerId =>
   typeof value === "string" && (POWER_IDS as readonly string[]).includes(value);

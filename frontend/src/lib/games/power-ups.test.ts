@@ -24,14 +24,15 @@ const seq = (...items: number[]) => {
 };
 
 describe("maxsus qutilar soni va joyi", () => {
-  it("~har 3 savolga bitta, 4 tadan kam savolda yo'q", () => {
-    expect(powerTileCount(3)).toBe(0);
-    expect(powerTileCount(12)).toBe(4);
-    expect(powerTileCount(8)).toBe(3);
+  it("jami qutilarning ~har 4 tasidan bittasi, 5 tadan kam qutida yo'q", () => {
+    expect(powerTileCount(4)).toBe(0);
+    expect(powerTileCount(8)).toBe(2);
+    expect(powerTileCount(12)).toBe(3);
+    expect(powerTileCount(24)).toBe(6);
   });
 
-  it("savollar tartibda va hammasi bor, maxsus qutilar savolsiz", () => {
-    const boxes = makeBoxes(12, seq(0.13, 0.7, 0.42, 0.9, 0.05));
+  it("jami tanlangan son; savollar tartibda, maxsus qutilar savolsiz", () => {
+    const boxes = makeBoxes(16, seq(0.13, 0.7, 0.42, 0.9, 0.05));
     expect(boxes).toHaveLength(16);
     expect(boxes.filter((box) => box.question === null)).toHaveLength(4);
     expect(boxes.flatMap((box) => (box.question === null ? [] : [box.question]))).toEqual(
@@ -40,7 +41,7 @@ describe("maxsus qutilar soni va joyi", () => {
   });
 
   it("karta faqat bir marta biriktiriladi; saqlangan to'r tekshiriladi", () => {
-    const boxes = makeBoxes(4, () => 0);
+    const boxes = makeBoxes(8, () => 0);
     const cell = boxes.findIndex((box) => box.question === null);
     const once = setBoxPower(boxes, cell, "gift");
     expect(setBoxPower(once, cell, "bomb")[cell].power).toBe("gift");

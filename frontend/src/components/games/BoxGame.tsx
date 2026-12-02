@@ -47,7 +47,11 @@ import { ScoreNumber, nextGainId } from "./TeamScore";
 import { QuestionImage } from "./QuestionImage";
 import { useQuestionRound } from "./useQuestionRound";
 
-const COLUMNS = 4;
+/**
+ * To'r doim bitta ekranga sig'adi: ustunlar soni qutilar soniga qarab (24 tada keng ekranda 6×4),
+ * qatorlar qolgan balandlikni teng bo'ladi; quti ichidagi raqam katakning o'lchamidan (`cq*`).
+ */
+const boardColumns = (count: number, wide: boolean) => (wide && count > 16 ? 6 : 4);
 /** Quti hover'da ozgina qiyshayadi (har biri o'z burchagida). */
 const TILTS = ["-2deg", "1.5deg", "-1deg", "2deg", "1deg", "-1.5deg"];
 /** Yopilgan qutining oltin kartochkasi shuncha ko'rinadi (`game-anim-tile-flash`). */
@@ -167,11 +171,19 @@ export function BoxGame() {
     <GameShell
       game="sirli-quti"
       variant="round"
-      className="bg-surface game-box-type"
+      className="bg-surface game-box-type h-dvh overflow-hidden"
       header={(controls) => <BoxBanner controls={controls} gains={gains} finished={finished} />}
     >
       <main
-        className="grid flex-1 [grid-auto-rows:minmax(80px,1fr)] grid-cols-4 gap-2 p-2.5 min-[721px]:[grid-auto-rows:minmax(110px,1fr)] min-[721px]:gap-2.5 min-[721px]:p-4"
+        style={
+          {
+            "--cols": boardColumns(state.boxes.length, false),
+            "--rows": Math.ceil(state.boxes.length / boardColumns(state.boxes.length, false)),
+            "--cols-wide": boardColumns(state.boxes.length, true),
+            "--rows-wide": Math.ceil(state.boxes.length / boardColumns(state.boxes.length, true)),
+          } as CSSProperties
+        }
+        className="grid min-h-0 flex-1 grid-cols-[repeat(var(--cols),minmax(0,1fr))] grid-rows-[repeat(var(--rows),minmax(0,1fr))] gap-2 p-2.5 min-[721px]:grid-cols-[repeat(var(--cols-wide),minmax(0,1fr))] min-[721px]:grid-rows-[repeat(var(--rows-wide),minmax(0,1fr))] min-[721px]:gap-2.5 min-[721px]:p-4"
         aria-label={t("box.board")}
         data-testid="box-board"
       >
@@ -180,7 +192,14 @@ export function BoxGame() {
             key={index}
             number={index + 1}
             box={cell}
-            tone={(Math.floor(index / COLUMNS) + (index % COLUMNS)) % 2 === 0 ? "a" : "b"}
+            tone={
+              (Math.floor(index / boardColumns(state.boxes.length, true)) +
+                (index % boardColumns(state.boxes.length, true))) %
+                2 ===
+              0
+                ? "a"
+                : "b"
+            }
             tilt={TILTS[index % TILTS.length]}
             flash={flash?.cell === index ? flash : null}
             disabled={openCell !== null || finished}
@@ -304,8 +323,11 @@ function BoxBanner({
   );
 }
 
+/** Quti — o'lcham konteyneri: ichidagi raqam/belgilar katak o'lchamidan (`cq*`) olinadi. */
 const TILE =
-  "relative flex items-center justify-center rounded-[22px] text-[clamp(52px,7vw,96px)] leading-none font-black focus-visible:ring-4 focus-visible:ring-game-gold focus-visible:outline-none";
+  "relative flex min-h-0 min-w-0 items-center justify-center rounded-[22px] leading-none font-black [container-type:size] focus-visible:ring-4 focus-visible:ring-game-gold focus-visible:outline-none max-[720px]:rounded-[14px]";
+/** Quti raqami: hamma qutida bir xil o'lcham, ikki xonalisi ham tor katakka sig'adi (`cq*` — katakdan). */
+const TILE_NUMBER = "text-[clamp(18px,min(56cqh,30cqw),96px)]";
 
 function BoxTile({
   number,
@@ -343,7 +365,7 @@ function BoxTile({
             : "bg-game-tile-b shadow-[0_6px_0_var(--color-game-tile-b-deep)]",
         )}
       >
-        {number}
+        <span className={TILE_NUMBER}>{number}</span>
       </button>
     );
   }
@@ -370,23 +392,23 @@ function BoxTile({
       className={cn(TILE, "border-border bg-subtle cursor-default border-2")}
     >
       {/* Ochilgan quti — so'nik raqam (o'yin-shou taxtasidagidek), burchakda natija belgisi. */}
-      <span aria-hidden className="text-border">
+      <span aria-hidden className={cn("text-border", TILE_NUMBER)}>
         {number}
       </span>
       {result === "power" && box.power ? (
         <PowerArt
           power={box.power}
-          className="absolute top-1.5 right-1.5 size-10 opacity-90 min-[721px]:size-14"
+          className="absolute top-1.5 right-1.5 size-[clamp(24px,42cqmin,56px)] opacity-90"
         />
       ) : (
         <span
           aria-hidden
           className={cn(
-            "absolute top-2 right-2 flex size-7 items-center justify-center rounded-full min-[721px]:size-9",
+            "absolute top-1.5 right-1.5 flex size-[clamp(20px,28cqmin,36px)] items-center justify-center rounded-full",
             markTone,
           )}
         >
-          <Mark className="size-4 min-[721px]:size-5" strokeWidth={3} />
+          <Mark className="size-[55%]" strokeWidth={3} />
         </span>
       )}
       {flash && <TileFlash flash={flash} />}
@@ -406,7 +428,7 @@ function TileFlash({ flash }: { flash: Flash }) {
       {flash.power ? (
         <PowerArt power={flash.power} className="h-[88%] w-auto" />
       ) : (
-        <span className="text-[clamp(44px,6vw,84px)] font-black">
+        <span className="text-[clamp(18px,min(50cqh,34cqw),84px)] font-black">
           {flash.points ? t("points", { points: flash.points }) : "0"}
         </span>
       )}
@@ -794,7 +816,11 @@ function BoxEnd() {
   useEffect(() => play("tada"), [play]);
 
   return (
-    <GameDialog labelledBy={titleId} className="game-box-type max-w-[520px] rounded-[28px]" testId="box-end">
+    <GameDialog
+      labelledBy={titleId}
+      className="game-box-type max-w-[520px] rounded-[28px]"
+      testId="box-end"
+    >
       <Confetti />
       <div className="flex flex-col items-center gap-3 p-9 text-center">
         <h2 id={titleId} className="text-[44px] leading-tight font-extrabold tracking-[-1px]">

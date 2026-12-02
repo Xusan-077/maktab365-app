@@ -2721,7 +2721,10 @@
       "teamsNote": "Названия команд можно менять и во время игры",
       "pickNote": "Вопросы берутся из тестов этой темы",
       "setupLead": "Выберите команды и количество вопросов",
-      "questionsUnit": "{count, plural, one {вопрос} few {вопроса} other {вопросов}}"
+      "questionsUnit": "{count, plural, one {вопрос} few {вопроса} other {вопросов}}",
+      "boxes": "Количество коробок",
+      "boxesUnit": "{count, plural, one {коробка} few {коробки} other {коробок}}",
+      "boxSummary": "Команд: {teams} · коробок: {boxes} — вопросов: {questions}, бонусов/штрафов: {powers}"
     },
     "topicBlock": {
       "title": "Интерактивные игры",
@@ -2854,7 +2857,8 @@
         "close": "Закрыть",
         "label": "Картинка к вопросу",
         "alt": "Картинка к вопросу"
-      }
+      },
+      "countdown": "Приготовьтесь!"
     },
     "result": {
       "title": "Результаты",
