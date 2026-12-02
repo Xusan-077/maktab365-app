@@ -185,6 +185,7 @@ export class MockApi implements MaktabApi {
             pdf_progress: [],
             pdf_bookmarks: [],
             pdf_annotations: [],
+            presentation_progress: [],
             goals: [],
           },
           games: { sessions: [] },

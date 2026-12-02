@@ -1,0 +1,225 @@
+"""Admin (editor+admin): prezentatsiyalar CRUD, nashr, JSON import/eksport, namunalar.
+
+O'chirish va nashrdan qaytarish — faqat admin (kitoblar kabi). Audit `presentation`."""
+
+from django.db import transaction
+from django.db.models import Q
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.accounts import audit
+from apps.content.admin_views import IsAdmin, IsEditor
+from apps.core.pagination import DefaultPagination
+
+from . import services
+from .models import Presentation, Status
+from .rules import validate_slides
+from .serializers import (
+    DeckExportSerializer,
+    DeckImportPreviewSerializer,
+    DeckImportRequestSerializer,
+    PresentationAdminSerializer,
+    PresentationCreateSerializer,
+    PresentationListQuerySerializer,
+    PresentationUpdateSerializer,
+)
+from .services import SAMPLE_SUBJECTS
+
+TAG = ["admin"]
+TARGET = "presentation"
+SNAPSHOT_FIELDS = ("title", "subject", "theme_override", "status", "source")
+
+
+def _get(pk) -> Presentation:
+    presentation = (
+        Presentation.objects.select_related("chapter__book__subject").filter(pk=pk).first()
+    )
+    if presentation is None:
+        raise NotFound()
+    return presentation
+
+
+def _record(request, action: str, presentation: Presentation, before=None) -> None:
+    audit.record(
+        request.user,
+        action,
+        TARGET,
+        presentation.pk,
+        label=presentation.title[:60],
+        before=before,
+        after=audit.snapshot(presentation, SNAPSHOT_FIELDS),
+        request=request,
+    )
+
+
+class PresentationAdminListView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_presentations_list",
+        tags=TAG,
+        parameters=[PresentationListQuerySerializer],
+        responses=PresentationAdminSerializer(many=True),
+        summary="Prezentatsiyalar (`?status=&subject=&q=`), oxirgi o'zgargan birinchi",
+    )
+    def get(self, request):
+        query = PresentationListQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        params = query.validated_data
+        queryset = Presentation.objects.select_related("chapter__book__subject").order_by(
+            "-updated_at"
+        )
+        if params.get("status"):
+            queryset = queryset.filter(status=params["status"])
+        if params.get("subject"):
+            queryset = queryset.filter(subject=params["subject"])
+        if params.get("q"):
+            queryset = queryset.filter(
+                Q(title__icontains=params["q"]) | Q(chapter__title__icontains=params["q"])
+            )
+        paginator = DefaultPagination()
+        page = paginator.paginate_queryset(queryset, request, view=self)
+        return paginator.get_paginated_response(PresentationAdminSerializer(page, many=True).data)
+
+    @extend_schema(
+        operation_id="admin_presentations_create",
+        tags=TAG,
+        request=PresentationCreateSerializer,
+        responses={201: PresentationAdminSerializer},
+        summary="Yaratish (qoralama). Bir bo'limga bitta — aks holda 409 `presentation_exists`",
+    )
+    def post(self, request):
+        body = PresentationCreateSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        with transaction.atomic():
+            presentation = services.create_presentation(request.user, body.validated_data)
+            _record(request, "create", presentation)
+        return Response(PresentationAdminSerializer(_get(presentation.pk)).data, status=201)
+
+
+class PresentationAdminDetailView(APIView):
+    def get_permissions(self):
+        return [IsAdmin() if self.request.method == "DELETE" else IsEditor()]
+
+    @extend_schema(
+        operation_id="admin_presentations_retrieve", tags=TAG, responses=PresentationAdminSerializer
+    )
+    def get(self, request, pk):
+        return Response(PresentationAdminSerializer(_get(pk)).data)
+
+    @extend_schema(
+        operation_id="admin_presentations_update",
+        tags=TAG,
+        request=PresentationUpdateSerializer,
+        responses=PresentationAdminSerializer,
+        summary="Tahrirlash; nashr qilinganda slaydlar nashr qoidalaridan o'tishi shart",
+    )
+    def patch(self, request, pk):
+        body = PresentationUpdateSerializer(data=request.data, partial=True)
+        body.is_valid(raise_exception=True)
+        data = body.validated_data
+        with transaction.atomic():
+            presentation = _get(pk)
+            before = audit.snapshot(presentation, SNAPSHOT_FIELDS)
+            if "slides" in data:
+                published = presentation.status == Status.PUBLISHED
+                slides, errors = validate_slides(data["slides"], publish=published)
+                if errors:
+                    raise ValidationError(errors)
+                presentation.slides = slides
+            for field in ("title", "subject", "theme_override"):
+                if field in data:
+                    setattr(presentation, field, data[field])
+            presentation.save()
+            _record(request, "update", presentation, before)
+        return Response(PresentationAdminSerializer(presentation).data)
+
+    @extend_schema(operation_id="admin_presentations_destroy", tags=TAG, responses={204: None})
+    def delete(self, request, pk):
+        with transaction.atomic():
+            presentation = _get(pk)
+            _record(request, "delete", presentation)
+            presentation.delete()
+        return Response(status=204)
+
+
+class PresentationPublishView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_presentations_publish",
+        tags=TAG,
+        request=None,
+        responses=PresentationAdminSerializer,
+        summary="Nashr: to'plam qoidalari (12–14 slayd, sarlavha/xayrlashuv, interaktiv, test)",
+    )
+    def post(self, request, pk):
+        with transaction.atomic():
+            presentation = _get(pk)
+            services.publish(presentation)
+            _record(request, "publish", presentation)
+        return Response(PresentationAdminSerializer(presentation).data)
+
+
+class PresentationUnpublishView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="admin_presentations_unpublish",
+        tags=TAG,
+        request=None,
+        responses=PresentationAdminSerializer,
+    )
+    def post(self, request, pk):
+        with transaction.atomic():
+            presentation = _get(pk)
+            services.unpublish(presentation)
+            _record(request, "unpublish", presentation)
+        return Response(PresentationAdminSerializer(presentation).data)
+
+
+class PresentationImportView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_presentations_import_preview",
+        tags=TAG,
+        request=DeckImportRequestSerializer,
+        responses=DeckImportPreviewSerializer,
+        summary="JSON importni tekshirish va ko'rinishi (hech narsa saqlanmaydi)",
+    )
+    def post(self, request):
+        body = DeckImportRequestSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        return Response(services.preview_import(body.validated_data["deck"]))
+
+
+class PresentationExportView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_presentations_export", tags=TAG, responses=DeckExportSerializer
+    )
+    def get(self, request, pk):
+        return Response(services.export_deck(_get(pk)))
+
+
+class PresentationSampleView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_presentations_sample",
+        tags=TAG,
+        parameters=[
+            OpenApiParameter(
+                "subject", OpenApiTypes.STR, OpenApiParameter.PATH, enum=list(SAMPLE_SUBJECTS)
+            )
+        ],
+        responses=DeckExportSerializer,
+        summary="Namuna JSON (fan bo'yicha 13 slaydli to'plam)",
+    )
+    def get(self, request, subject):
+        return Response(services.load_sample(subject))

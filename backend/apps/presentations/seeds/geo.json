@@ -1,0 +1,356 @@
+{
+  "format": "darslik365.presentation",
+  "version": 1,
+  "title": "Xaritalar va masshtab",
+  "subject": "geo",
+  "slides": [
+    {
+      "id": "kirish",
+      "type": "title",
+      "kicker": "6-sinf · Geografiya",
+      "title": "Xaritalar va masshtab",
+      "intro": "Masshtab, yo'nalish va daraja to'ri yordamida xaritani o'qiymiz.",
+      "goals": [
+        "Masshtab yordamida masofani hisoblash",
+        "Meridian, parallel va ekvatorni farqlash",
+        "Xaritada masofani to'g'ri o'lchash"
+      ]
+    },
+    {
+      "id": "atamalar",
+      "type": "glossary",
+      "heading": "Xarita atamalari",
+      "items": [
+        {
+          "symbol": "1:",
+          "name": "Masshtab",
+          "rule": "Xaritadagi masofa yerdagi masofadan necha marta kichraytirilganini ko'rsatadi.",
+          "example": "1:100 000 — 1 sm da 1 km."
+        },
+        {
+          "symbol": "↕",
+          "name": "Meridian",
+          "rule": "Shimoliy va Janubiy qutblarni tutashtiruvchi xayoliy chiziq."
+        },
+        {
+          "symbol": "↔",
+          "name": "Parallel",
+          "rule": "Ekvatorga parallel bo'lgan xayoliy aylana."
+        },
+        {
+          "symbol": "0°",
+          "name": "Ekvator",
+          "rule": "Yerni Shimoliy va Janubiy yarim sharlarga ajratadigan eng uzun parallel."
+        }
+      ]
+    },
+    {
+      "id": "xarita",
+      "type": "bullets",
+      "heading": "Xarita nima?",
+      "items": [
+        "Xarita — Yer yuzasining tekislikdagi kichraytirilgan tasviri.",
+        "Har bir xaritada **masshtab**, **shartli belgilar** va **daraja to'ri** bo'ladi.",
+        "Xaritada odatda shimol — tepada, janub — pastda.",
+        "Masshtab qancha yirik bo'lsa, joy shuncha batafsil ko'rinadi."
+      ]
+    },
+    {
+      "id": "masshtab",
+      "type": "formulaLab",
+      "heading": "Xaritadagi masofa yerda qancha?",
+      "formula_latex": "S = \\frac{d \\times M}{100\\,000}",
+      "inputs": [
+        {
+          "key": "d",
+          "label": "Xaritadagi masofa",
+          "unit": "sm",
+          "min": 0.5,
+          "max": 20,
+          "step": 0.5,
+          "value": 3
+        },
+        {
+          "key": "m",
+          "label": "Masshtab 1 :",
+          "min": 10000,
+          "max": 1000000,
+          "step": 10000,
+          "value": 100000
+        }
+      ],
+      "expr": "d * m / 100000",
+      "result": {
+        "label": "Yerdagi masofa",
+        "unit": "km",
+        "decimals": 1
+      }
+    },
+    {
+      "id": "olchash",
+      "type": "steps",
+      "heading": "Xaritada masofani qanday o'lchaymiz?",
+      "steps": [
+        {
+          "title": "1-qadam",
+          "body": "Chizg'ich bilan ikki nuqta orasini santimetrda o'lchang. Masalan, 3 sm."
+        },
+        {
+          "title": "2-qadam",
+          "body": "Xarita masshtabini o'qing. Masalan, 1:100 000."
+        },
+        {
+          "title": "3-qadam",
+          "body": "1 sm yerda 100 000 sm, ya'ni 1 km ekanini aniqlang."
+        },
+        {
+          "title": "4-qadam",
+          "body": "O'lchangan santimetrni shu songa ko'paytiring: 3 × 1 km."
+        },
+        {
+          "title": "Natija",
+          "body": "Yerdagi masofa 3 km.",
+          "final": true
+        }
+      ]
+    },
+    {
+      "id": "turlari",
+      "type": "compare",
+      "heading": "Masshtab turlari",
+      "left_title": "Sonli",
+      "right_title": "Nomli",
+      "rows": [
+        {
+          "label": "Ko'rinishi",
+          "left": "1:100 000",
+          "right": "1 sm da 1 km"
+        },
+        {
+          "label": "Nima bildiradi",
+          "left": "Xarita 100 000 marta kichraytirilgan",
+          "right": "Xaritadagi 1 sm yerda 1 km"
+        },
+        {
+          "label": "Qulayligi",
+          "left": "Hisoblash uchun qulay",
+          "right": "Tez tushunish uchun qulay"
+        }
+      ]
+    },
+    {
+      "id": "globus",
+      "type": "hotspots",
+      "heading": "Yer sharidagi chiziqlar",
+      "image_url": "/presentations/seed/globus.svg",
+      "alt": "Daraja to'ri chizilgan Yer shari",
+      "regions": [
+        {
+          "id": "ekvator",
+          "label": "Ekvator",
+          "text": "0° parallel. Yerni Shimoliy va Janubiy yarim sharlarga ajratadi.",
+          "area": {
+            "shape": "rect",
+            "x": 7,
+            "y": 47,
+            "w": 86,
+            "h": 6
+          }
+        },
+        {
+          "id": "shimol",
+          "label": "Shimoliy qutb",
+          "text": "Barcha meridianlar shu nuqtada tutashadi. Kenglik 90° shimoliy.",
+          "area": {
+            "shape": "circle",
+            "cx": 50,
+            "cy": 8,
+            "r": 5
+          }
+        },
+        {
+          "id": "janub",
+          "label": "Janubiy qutb",
+          "text": "Kenglik 90° janubiy. Antarktida materigida joylashgan.",
+          "area": {
+            "shape": "circle",
+            "cx": 50,
+            "cy": 92,
+            "r": 5
+          }
+        },
+        {
+          "id": "meridian",
+          "label": "Bosh meridian",
+          "text": "0° meridian (Grinvich). Sharqiy va g'arbiy uzunlik shundan hisoblanadi.",
+          "area": {
+            "shape": "rect",
+            "x": 47,
+            "y": 15,
+            "w": 6,
+            "h": 30
+          }
+        },
+        {
+          "id": "tropik",
+          "label": "Shimoliy tropik",
+          "text": "Taxminan 23,5° shimoliy kenglikdagi parallel.",
+          "area": {
+            "shape": "rect",
+            "x": 12,
+            "y": 30,
+            "w": 76,
+            "h": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "harorat",
+      "type": "graph",
+      "heading": "Balandlik oshgan sari harorat",
+      "caption": "Har 1 km ko'tarilganda havo taxminan 6 °C soviydi. x — balandlik (km), y — harorat (°C).",
+      "params": [
+        {
+          "key": "t0",
+          "label": "Pastdagi harorat",
+          "unit": "°C",
+          "min": -10,
+          "max": 40,
+          "step": 1,
+          "value": 20
+        }
+      ],
+      "expr": "t0 - 6x",
+      "x_range": [
+        0,
+        8
+      ],
+      "y_range": [
+        -30,
+        40
+      ],
+      "show_roots": true,
+      "show_vertex": false
+    },
+    {
+      "id": "yonalishlar",
+      "type": "flipcards",
+      "heading": "Tomonlarni aniqlash",
+      "cards": [
+        {
+          "front": "Shimol",
+          "back": "Kompas mili ko'rsatadigan tomon; xaritada odatda tepada."
+        },
+        {
+          "front": "Janub",
+          "back": "Shimolga qarama-qarshi tomon; xaritada pastda."
+        },
+        {
+          "front": "Sharq",
+          "back": "Quyosh chiqadigan tomon; xaritada o'ngda."
+        },
+        {
+          "front": "G'arb",
+          "back": "Quyosh botadigan tomon; xaritada chapda."
+        }
+      ]
+    },
+    {
+      "id": "juftlar",
+      "type": "match",
+      "heading": "Mos juftlarni toping",
+      "pairs": [
+        {
+          "term": "Meridian",
+          "definition": "Qutbdan qutbga o'tadi"
+        },
+        {
+          "term": "Parallel",
+          "definition": "Ekvatorga parallel aylana"
+        },
+        {
+          "term": "Ekvator",
+          "definition": "0° parallel"
+        },
+        {
+          "term": "Bosh meridian",
+          "definition": "0° meridian (Grinvich)"
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "type": "quiz",
+      "heading": "Mini-test",
+      "questions": [
+        {
+          "question": "1:100 000 masshtabli xaritada 3 sm yerda qancha bo'ladi?",
+          "options": [
+            "300 m",
+            "3 km",
+            "30 km",
+            "300 km"
+          ],
+          "answer": 1,
+          "explanation": "1 sm = 100 000 sm = 1 km, demak 3 sm = 3 km."
+        },
+        {
+          "question": "Parallellar qaysi yo'nalishda o'tadi?",
+          "options": [
+            "Shimoldan janubga",
+            "Sharqdan g'arbga",
+            "Faqat shimolga",
+            "Qutbdan qutbga"
+          ],
+          "answer": 1,
+          "explanation": "Parallellar ekvatorga parallel bo'lib, sharqdan g'arbga yo'naladi."
+        },
+        {
+          "question": "Ekvator necha graduslik parallel?",
+          "options": [
+            "0°",
+            "23,5°",
+            "66,5°",
+            "90°"
+          ],
+          "answer": 0,
+          "explanation": "Ekvator — 0° parallel, kenglik undan hisoblanadi."
+        }
+      ]
+    },
+    {
+      "id": "xulosa",
+      "type": "recap",
+      "heading": "Eslab qoling",
+      "cards": [
+        {
+          "big": "1:M",
+          "title": "Masshtab",
+          "text": "Xaritadagi 1 sm yerdagi necha santimetrga tengligini ko'rsatadi."
+        },
+        {
+          "big": "0°",
+          "title": "Ekvator",
+          "text": "Yerni ikki yarim sharga ajratadigan parallel."
+        },
+        {
+          "big": "N",
+          "title": "Shimol",
+          "text": "Xaritada odatda tepada joylashadi."
+        }
+      ]
+    },
+    {
+      "id": "xayr",
+      "type": "goodbye",
+      "summary": [
+        "Masshtab xaritadagi va yerdagi masofani bog'laydi.",
+        "Meridianlar qutbdan qutbga, parallellar sharqdan g'arbga o'tadi.",
+        "Masofa: santimetr × masshtab qiymati."
+      ],
+      "practice_link": "/games",
+      "farewell": "Zo'r! Keyingi mavzuda geografik koordinatalarni o'rganamiz."
+    }
+  ]
+}

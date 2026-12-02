@@ -1,0 +1,40 @@
+{
+  "description": "Prezentatsiya qoidalari: backend (apps/presentations/rules.py) va frontend (features/presentations/lib/{word-count,deck-rules}.ts) bir xil. So'z — kamida bitta harf yoki raqami bor bo'shliqsiz bo'lak; $…$ formula bitta so'z.",
+  "min_slides": 12,
+  "max_slides": 14,
+  "max_words_per_slide": 120,
+  "interactive_types": ["graph", "formulaLab", "hotspots", "timeline", "flipcards", "match"],
+  "word_cases": [
+    { "text": "Kvadrat tenglama nima?", "words": 3 },
+    { "text": "Umumiy ko'rinishi: $ax^2 + bx + c = 0$, bu yerda $a \\neq 0$.", "words": 6 },
+    { "text": "**a** — bosh koeffitsiyent", "words": 3 },
+    { "text": "1:100 000 — 1 sm da 1 km", "words": 7 },
+    { "text": "  ", "words": 0 },
+    { "text": "x² = 9 → x = ±3", "words": 4 }
+  ],
+  "slide_word_cases": [
+    {
+      "slide": {
+        "id": "g",
+        "type": "graph",
+        "heading": "Parabola grafigi",
+        "expr": "a x^2 + b x + c",
+        "params": [{ "key": "a", "label": "a koeffitsiyent", "min": -3, "max": 3, "step": 1, "value": 1 }]
+      },
+      "words": 4
+    },
+    {
+      "slide": {
+        "id": "h",
+        "type": "hotspots",
+        "heading": "Hujayra",
+        "image_url": "/presentations/seed/hujayra.svg",
+        "alt": "Hujayra sxemasi",
+        "regions": [
+          { "id": "yadro", "label": "Yadro", "text": "DNK saqlanadi.", "area": { "shape": "circle", "cx": 50, "cy": 50, "r": 10 } }
+        ]
+      },
+      "words": 6
+    }
+  ]
+}

@@ -2660,6 +2660,270 @@ paths:
               schema:
                 $ref: '#/components/schemas/PdfUploadPlan'
           description: ''
+  /api/v1/admin/presentations/:
+    get:
+      operationId: admin_presentations_list
+      summary: Prezentatsiyalar (`?status=&subject=&q=`), oxirgi o'zgargan birinchi
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 100
+      - in: query
+        name: status
+        schema:
+          enum:
+          - draft
+          - published
+          type: string
+          minLength: 1
+        description: |-
+          * `draft` - Draft
+          * `published` - Published
+      - in: query
+        name: subject
+        schema:
+          enum:
+          - math
+          - bio
+          - tarix
+          - geo
+          - default
+          type: string
+          minLength: 1
+        description: |-
+          * `math` - Math
+          * `bio` - Bio
+          * `tarix` - Tarix
+          * `geo` - Geo
+          * `default` - Default
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PresentationAdmin'
+          description: ''
+    post:
+      operationId: admin_presentations_create
+      summary: Yaratish (qoralama). Bir bo'limga bitta — aks holda 409 `presentation_exists`
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PresentationCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PresentationCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PresentationCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresentationAdmin'
+          description: ''
+  /api/v1/admin/presentations/import/:
+    post:
+      operationId: admin_presentations_import_preview
+      summary: JSON importni tekshirish va ko'rinishi (hech narsa saqlanmaydi)
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeckImportRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeckImportRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeckImportRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeckImportPreview'
+          description: ''
+  /api/v1/admin/presentations/samples/{subject}/:
+    get:
+      operationId: admin_presentations_sample
+      summary: Namuna JSON (fan bo'yicha 13 slaydli to'plam)
+      parameters:
+      - in: path
+        name: subject
+        schema:
+          type: string
+          enum:
+          - bio
+          - geo
+          - math
+          - tarix
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeckExport'
+          description: ''
+  /api/v1/admin/presentations/{id}/:
+    get:
+      operationId: admin_presentations_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresentationAdmin'
+          description: ''
+    patch:
+      operationId: admin_presentations_update
+      summary: Tahrirlash; nashr qilinganda slaydlar nashr qoidalaridan o'tishi shart
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPresentationUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPresentationUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPresentationUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresentationAdmin'
+          description: ''
+    delete:
+      operationId: admin_presentations_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/presentations/{id}/export/:
+    get:
+      operationId: admin_presentations_export
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeckExport'
+          description: ''
+  /api/v1/admin/presentations/{id}/publish/:
+    post:
+      operationId: admin_presentations_publish
+      summary: 'Nashr: to''plam qoidalari (12–14 slayd, sarlavha/xayrlashuv, interaktiv,
+        test)'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresentationAdmin'
+          description: ''
+  /api/v1/admin/presentations/{id}/unpublish/:
+    post:
+      operationId: admin_presentations_unpublish
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresentationAdmin'
+          description: ''
   /api/v1/bot/books/:
     get:
       operationId: bot_books_search
@@ -4319,6 +4583,85 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/topics/{chapter_id}/presentation/:
+    get:
+      operationId: topic_presentation_retrieve
+      summary: 'Mavzu (bo''lim) prezentatsiyasi: nashr qilingani; staff — qoralama
+        ham'
+      parameters:
+      - in: path
+        name: chapter_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - presentations
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Presentation'
+          description: ''
+  /api/v1/me/presentation-progress/{presentation_id}/:
+    get:
+      operationId: me_presentation_progress_retrieve
+      summary: Prezentatsiya bo'yicha shaxsiy jarayon; yozuv bo'lmasa 404
+      parameters:
+      - in: path
+        name: presentation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - presentations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresentationProgress'
+          description: ''
+    put:
+      operationId: me_presentation_progress_update
+      summary: Jarayonni yozish (idempotent; qat'iy yangiroq mijoz vaqti yutadi)
+      parameters:
+      - in: path
+        name: presentation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - presentations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PresentationProgressWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PresentationProgressWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PresentationProgressWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresentationProgress'
+          description: ''
 components:
   schemas:
     AdminDashboard:
@@ -5131,6 +5474,39 @@ components:
       - subject
       - title
       - url
+    BulletsSlide:
+      additionalProperties: false
+      properties:
+        id:
+          pattern: ^[a-z0-9][a-z0-9-]{0,31}$
+          title: Id
+          type: string
+        type:
+          title: Type
+          type: string
+          enum:
+          - bullets
+        heading:
+          maxLength: 200
+          minLength: 1
+          title: Heading
+          type: string
+        items:
+          items:
+            maxLength: 200
+            minLength: 1
+            type: string
+          maxItems: 6
+          minItems: 1
+          title: Items
+          type: array
+      required:
+      - id
+      - type
+      - heading
+      - items
+      title: BulletsSlide
+      type: object
     Category:
       type: object
       properties:
@@ -5355,6 +5731,104 @@ components:
       description: |-
         * `ok` - ok
         * `error` - error
+    CircleShape:
+      additionalProperties: false
+      properties:
+        shape:
+          title: Shape
+          type: string
+          enum:
+          - circle
+        cx:
+          maximum: 100
+          minimum: 0
+          title: Cx
+          type: number
+        cy:
+          maximum: 100
+          minimum: 0
+          title: Cy
+          type: number
+        r:
+          exclusiveMinimum: true
+          maximum: 50
+          title: R
+          type: number
+          minimum: 0
+      required:
+      - shape
+      - cx
+      - cy
+      - r
+      title: CircleShape
+      type: object
+    CompareRow:
+      additionalProperties: false
+      properties:
+        label:
+          maxLength: 80
+          minLength: 1
+          type: string
+          title: Label
+          nullable: true
+        left:
+          maxLength: 200
+          minLength: 1
+          title: Left
+          type: string
+        right:
+          maxLength: 200
+          minLength: 1
+          title: Right
+          type: string
+      required:
+      - left
+      - right
+      title: CompareRow
+      type: object
+    CompareSlide:
+      additionalProperties: false
+      properties:
+        id:
+          pattern: ^[a-z0-9][a-z0-9-]{0,31}$
+          title: Id
+          type: string
+        type:
+          title: Type
+          type: string
+          enum:
+          - compare
+        heading:
+          maxLength: 200
+          minLength: 1
+          title: Heading
+          type: string
+        left_title:
+          maxLength: 80
+          minLength: 1
+          title: Left Title
+          type: string
+        right_title:
+          maxLength: 80
+          minLength: 1
+          title: Right Title
+          type: string
+        rows:
+          items:
+            $ref: '#/components/schemas/CompareRow'
+          maxItems: 6
+          minItems: 2
+          title: Rows
+          type: array
+      required:
+      - id
+      - type
+      - heading
+      - left_title
+      - right_title
+      - rows
+      title: CompareSlide
+      type: object
     CoverModeEnum:
       enum:
       - auto
@@ -5416,6 +5890,61 @@ components:
       - icon
       - slug
       - title
+    DeckExport:
+      type: object
+      properties:
+        format:
+          type: string
+        version:
+          type: integer
+        title:
+          type: string
+        subject:
+          $ref: '#/components/schemas/PresentationThemeEnum'
+        slides:
+          $ref: '#/components/schemas/PresentationSlides'
+      required:
+      - format
+      - slides
+      - subject
+      - title
+      - version
+    DeckImportPreview:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        title:
+          type: string
+        subject:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/PresentationThemeEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        slides:
+          $ref: '#/components/schemas/PresentationSlides'
+        slide_count:
+          type: integer
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+      required:
+      - errors
+      - slide_count
+      - slides
+      - subject
+      - title
+      - valid
+    DeckImportRequestRequest:
+      type: object
+      properties:
+        deck:
+          description: Eksport formati yoki slaydlar ro'yxati.
+      required:
+      - deck
     DifficultyEnum:
       enum:
       - easy
@@ -5553,10 +6082,15 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Goal'
+        presentation_progress:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationProgress'
       required:
       - goals
       - pdf_bookmarks
       - pdf_progress
+      - presentation_progress
     ExportUser:
       type: object
       properties:
@@ -5587,6 +6121,124 @@ components:
       - id
       - last_login
       - role
+    FlipCard:
+      additionalProperties: false
+      properties:
+        front:
+          maxLength: 80
+          minLength: 1
+          title: Front
+          type: string
+        back:
+          maxLength: 200
+          minLength: 1
+          title: Back
+          type: string
+      required:
+      - front
+      - back
+      title: FlipCard
+      type: object
+    FlipcardsSlide:
+      additionalProperties: false
+      properties:
+        id:
+          pattern: ^[a-z0-9][a-z0-9-]{0,31}$
+          title: Id
+          type: string
+        type:
+          title: Type
+          type: string
+          enum:
+          - flipcards
+        heading:
+          maxLength: 200
+          minLength: 1
+          title: Heading
+          type: string
+        cards:
+          items:
+            $ref: '#/components/schemas/FlipCard'
+          maxItems: 8
+          minItems: 2
+          title: Cards
+          type: array
+      required:
+      - id
+      - type
+      - heading
+      - cards
+      title: FlipcardsSlide
+      type: object
+    FormulaLabSlide:
+      additionalProperties: false
+      description: 'Formula + slayderlar → jonli natija (masalan, xarita masshtabi:
+        sm → km).'
+      properties:
+        id:
+          pattern: ^[a-z0-9][a-z0-9-]{0,31}$
+          title: Id
+          type: string
+        type:
+          title: Type
+          type: string
+          enum:
+          - formulaLab
+        heading:
+          maxLength: 200
+          minLength: 1
+          title: Heading
+          type: string
+        formula_latex:
+          maxLength: 200
+          title: Formula Latex
+          type: string
+        inputs:
+          items:
+            $ref: '#/components/schemas/Param'
+          maxItems: 4
+          minItems: 1
+          title: Inputs
+          type: array
+        expr:
+          maxLength: 200
+          title: Expr
+          type: string
+        result:
+          $ref: '#/components/schemas/FormulaResult'
+      required:
+      - id
+      - type
+      - heading
+      - formula_latex
+      - inputs
+      - expr
+      - result
+      title: FormulaLabSlide
+      type: object
+    FormulaResult:
+      additionalProperties: false
+      properties:
+        label:
+          maxLength: 80
+          minLength: 1
+          title: Label
+          type: string
+        unit:
+          default: ''
+          maxLength: 16
+          title: Unit
+          type: string
+        decimals:
+          default: 2
+          maximum: 6
+          minimum: 0
+          title: Decimals
+          type: integer
+      required:
+      - label
+      title: FormulaResult
+      type: object
     GameOption:
       type: object
       properties:
@@ -5838,6 +6490,119 @@ components:
       description: |-
         * `textbook` - Textbook
         * `free` - Free
+    GlossaryDemo:
+      additionalProperties: false
+      description: |-
+        Slayder bilan jonli misol: `expr` da o'zgaruvchi `n`; `template` da `{n}`, `{result}`
+        va (berilsa `sign_labels`) `{sign}` o'rniga qiymat qo'yiladi.
+      properties:
+        label:
+          maxLength: 80
+          minLength: 1
+          title: Label
+          type: string
+        min:
+          title: Min
+          type: number
+        max:
+          title: Max
+          type: number
+        step:
+          exclusiveMinimum: true
+          title: Step
+          type: number
+          minimum: 0
+        value:
+          title: Value
+          type: number
+        expr:
+          maxLength: 200
+          title: Expr
+          type: string
+        template:
+          maxLength: 200
+          minLength: 1
+          title: Template
+          type: string
+        sign_labels:
+          allOf:
+          - $ref: '#/components/schemas/SignLabels'
+          nullable: true
+      required:
+      - label
+      - min
+      - max
+      - step
+      - value
+      - expr
+      - template
+      title: GlossaryDemo
+      type: object
+    GlossaryItem:
+      additionalProperties: false
+      properties:
+        symbol:
+          maxLength: 12
+          minLength: 1
+          title: Symbol
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          title: Name
+          type: string
+        rule:
+          maxLength: 200
+          minLength: 1
+          title: Rule
+          type: string
+        example:
+          maxLength: 200
+          minLength: 1
+          type: string
+          title: Example
+          nullable: true
+        demo:
+          allOf:
+          - $ref: '#/components/schemas/GlossaryDemo'
+          nullable: true
+      required:
+      - symbol
+      - name
+      - rule
+      title: GlossaryItem
+      type: object
+    GlossarySlide:
+      additionalProperties: false
+      properties:
+        id:
+          pattern: ^[a-z0-9][a-z0-9-]{0,31}$
+          title: Id
+          type: string
+        type:
+          title: Type
+          type: string
+          enum:
+          - glossary
+        heading:
+          maxLength: 200
+          minLength: 1
+          title: Heading
+          type: string
+        items:
+          items:
+            $ref: '#/components/schemas/GlossaryItem'
+          maxItems: 6
+          minItems: 2
+          title: Items
+          type: array
+      required:
+      - id
+      - type
+      - heading
+      - items
+      title: GlossarySlide
+      type: object
     Goal:
       type: object
       properties:
@@ -5900,6 +6665,51 @@ components:
           type: boolean
       required:
       - title
+    GoodbyeSlide:
+      additionalProperties: false
+      properties:
+        id:
+          pattern: ^[a-z0-9][a-z0-9-]{0,31}$
+          title: Id
+          type: string
+        type:
+          title: Type
+          type: string
+          enum:
+          - goodbye
+        summary:
+          items:
+            maxLength: 200
+            minLength: 1
+            type: string
+          maxItems: 3
+          minItems: 3
+          title: Summary
+          type: array
+        practice_link:
+          maxLength: 500
+          minLength: 1
+          type: string
+          title: Practice Link
+          nullable: true
+        next_topic_link:
+          maxLength: 500
+          minLength: 1
+          type: string
+          title: Next Topic Link
+          nullable: true
+        farewell:
+          maxLength: 200
+          minLength: 1
+          title: Farewell
+          type: string
+      required:
+      - id
+      - type
+      - summary
+      - farewell
+      title: GoodbyeSlide
+      type: object
     GoogleAuthRequest:
       type: object
       properties:
@@ -5911,6 +6721,76 @@ components:
           maxLength: 4096
       required:
       - id_token
+    GraphSlide:
+      additionalProperties: false
+      description: '`y = expr(x, params…)` grafigi, parametr slayderlari, ildiz/cho''qqi
+        tugmalari.'
+      properties:
+        id:
+          pattern: ^[a-z0-9][a-z0-9-]{0,31}$
+          title: Id
+          type: string
+        type:
+          title: Type
+          type: string
+          enum:
+          - graph
+        heading:
+          maxLength: 200
+          minLength: 1
+          title: Heading
+          type: string
+        caption:
+          maxLength: 200
+          minLength: 1
+          type: string
+          title: Caption
+          nullable: true
+        params:
+          items:
+            $ref: '#/components/schemas/Param'
+          maxItems: 4
+          title: Params
+          type: array
+        expr:
+          maxLength: 200
+          title: Expr
+          type: string
+        x_range:
+          default:
+          - -6.0
+          - 6.0
+          maxItems: 2
+          minItems: 2
+          title: X Range
+          type: array
+          items:
+            type: number
+        y_range:
+          default:
+          - -6.0
+          - 10.0
+          maxItems: 2
+          minItems: 2
+          title: Y Range
+          type: array
+          items:
+            type: number
+        show_roots:
+          default: true
+          title: Show Roots
+          type: boolean
+        show_vertex:
+          default: false
+          title: Show Vertex
+          type: boolean
+      required:
+      - id
+      - type
+      - heading
+      - expr
+      title: GraphSlide
+      type: object
     GroupEnum:
       enum:
       - exact
@@ -5990,6 +6870,86 @@ components:
       - api_revision
       - commit
       - environment
+    HotspotRegion:
+      additionalProperties: false
+      description: Koordinatalar rasm o'lchamiga nisbatan foizda (0–100).
+      properties:
+        id:
+          pattern: ^[a-z0-9][a-z0-9-]{0,31}$
+          title: Id
+          type: string
+        label:
+          maxLength: 80
+          minLength: 1
+          title: Label
+          type: string
+        text:
+          maxLength: 200
+          minLength: 1
+          title: Text
+          type: string
+        area:
+          discriminator:
+            mapping:
+              circle: '#/components/schemas/CircleShape'
+              polygon: '#/components/schemas/PolygonShape'
+              rect: '#/components/schemas/RectShape'
+            propertyName: shape
+          oneOf:
+          - $ref: '#/components/schemas/CircleShape'
+          - $ref: '#/components/schemas/RectShape'
+          - $ref: '#/components/schemas/PolygonShape'
+          title: Area
+      required:
+      - id
+      - label
+      - text
+      - area
+      title: HotspotRegion
+      type: object
+    HotspotsSlide:
+      additionalProperties: false
+      properties:
+        id:
+          pattern: ^[a-z0-9][a-z0-9-]{0,31}$
+          title: Id
+          type: string
+        type:
+          title: Type
+          type: string
+          enum:
+          - hotspots
+        heading:
+          maxLength: 200
+          minLength: 1
+          title: Heading
+          type: string
+        image_url:
+          maxLength: 500
+          minLength: 1
+          title: Image Url
+          type: string
+        alt:
+          maxLength: 200
+          minLength: 1
+          title: Alt
+          type: string
+        regions:
+          items:
+            $ref: '#/components/schemas/HotspotRegion'
+          maxItems: 10
+          minItems: 2
+          title: Regions
+          type: array
+      required:
+      - id
+      - type
+      - heading
+      - image_url
+      - alt
+      - regions
+      title: HotspotsSlide
+      type: object
     Identity:
       type: object
       properties:
@@ -6030,6 +6990,47 @@ components:
       required:
       - has_password
       - identities
+    ImageSlide:
+      additionalProperties: false
+      properties:
+        id:
+          pattern: ^[a-z0-9][a-z0-9-]{0,31}$
+          title: Id
+          type: string
+        type:
+          title: Type
+          type: string
+          enum:
+          - image
+        heading:
+          maxLength: 200
+          minLength: 1
+          title: Heading
+          type: string
+        image_url:
+          maxLength: 500
+          minLength: 1
+          title: Image Url
+          type: string
+        alt:
+          maxLength: 200
+          minLength: 1
+          title: Alt
+          type: string
+        caption:
+          maxLength: 200
+          minLength: 1
+          type: string
+          title: Caption
+          nullable: true
+      required:
+      - id
+      - type
+      - heading
+      - image_url
+      - alt
+      title: ImageSlide
+      type: object
     LanguageEnum:
       enum:
       - uz
@@ -6102,6 +7103,55 @@ components:
       required:
       - email
       - password
+    MatchPair:
+      additionalProperties: false
+      properties:
+        term:
+          maxLength: 80
+          minLength: 1
+          title: Term
+          type: string
+        definition:
+          maxLength: 200
+          minLength: 1
+          title: Definition
+          type: string
+      required:
+      - term
+      - definition
+      title: MatchPair
+      type: object
+    MatchSlide:
+      additionalProperties: false
+      properties:
+        id:
+          pattern: ^[a-z0-9][a-z0-9-]{0,31}$
+          title: Id
+          type: string
+        type:
+          title: Type
+          type: string
+          enum:
+          - match
+        heading:
+          maxLength: 200
+          minLength: 1
+          title: Heading
+          type: string
+        pairs:
+          items:
+            $ref: '#/components/schemas/MatchPair'
+          maxItems: 6
+          minItems: 3
+          title: Pairs
+          type: array
+      required:
+      - id
+      - type
+      - heading
+      - pairs
+      title: MatchSlide
+      type: object
     Me:
       type: object
       properties:
@@ -6551,6 +7601,48 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/UserAdmin'
+    Param:
+      additionalProperties: false
+      description: 'Slayder: `key` ifodada o''zgaruvchi nomi (`a`, `t0`), `label`
+        — ekrandagi nomi.'
+      properties:
+        key:
+          pattern: ^[a-z][a-z0-9_]{0,11}$
+          title: Key
+          type: string
+        label:
+          maxLength: 80
+          minLength: 1
+          title: Label
+          type: string
+        unit:
+          default: ''
+          maxLength: 16
+          title: Unit
+          type: string
+        min:
+          title: Min
+          type: number
+        max:
+          title: Max
+          type: number
+        step:
+          exclusiveMinimum: true
+          title: Step
+          type: number
+          minimum: 0
+        value:
+          title: Value
+          type: number
+      required:
+      - key
+      - label
+      - min
+      - max
+      - step
+      - value
+      title: Param
+      type: object
     PasswordChangeRequest:
       type: object
       properties:
@@ -6703,6 +7795,21 @@ components:
           type: string
         cover_mode:
           $ref: '#/components/schemas/CoverModeEnum'
+    PatchedPresentationUpdateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        subject:
+          $ref: '#/components/schemas/PresentationThemeEnum'
+        theme_override:
+          oneOf:
+          - $ref: '#/components/schemas/PresentationThemeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        slides:
+          $ref: '#/components/schemas/PresentationSlidesRequest'
     PatchedProfileUpdateRequest:
       type: object
       properties:
@@ -7293,6 +8400,449 @@ components:
       - mode
       - part_size
       - part_urls
+    PolygonShape:
+      additionalProperties: false
+      properties:
+        shape:
+          title: Shape
+          type: string
+          enum:
+          - polygon
+        points:
+          items:
+            maxItems: 2
+            minItems: 2
+            type: array
+            items:
+              maximum: 100
+              minimum: 0
+              type: number
+          maxItems: 20
+          minItems: 3
+          title: Points
+          type: array
+      required:
+      - shape
+      - points
+      title: PolygonShape
+      type: object
+    Presentation:
+      type: object
+      description: Ochiq javob (o'quvchi ham ko'radi).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          readOnly: true
+        chapter_id:
+          type: string
+          format: uuid
+          readOnly: true
+        chapter_title:
+          type: string
+          readOnly: true
+        book:
+          allOf:
+          - $ref: '#/components/schemas/PresentationBook'
+          readOnly: true
+        subject:
+          allOf:
+          - $ref: '#/components/schemas/PresentationThemeEnum'
+          readOnly: true
+        theme:
+          allOf:
+          - $ref: '#/components/schemas/PresentationThemeEnum'
+          readOnly: true
+        grade:
+          type: integer
+          readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/PresentationSourceEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PdfBookAdminStatusEnum'
+          readOnly: true
+        slides:
+          allOf:
+          - $ref: '#/components/schemas/PresentationSlides'
+          readOnly: true
+        slide_count:
+          type: integer
+          readOnly: true
+        pages:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationPage'
+          readOnly: true
+        pdf_download:
+          type: boolean
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - book
+      - chapter_id
+      - chapter_title
+      - grade
+      - id
+      - pages
+      - pdf_download
+      - published_at
+      - slide_count
+      - slides
+      - slug
+      - source
+      - status
+      - subject
+      - theme
+      - title
+      - updated_at
+    PresentationAdmin:
+      type: object
+      description: Ochiq javob (o'quvchi ham ko'radi).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          readOnly: true
+        chapter_id:
+          type: string
+          format: uuid
+          readOnly: true
+        chapter_title:
+          type: string
+          readOnly: true
+        book:
+          allOf:
+          - $ref: '#/components/schemas/PresentationBook'
+          readOnly: true
+        subject:
+          allOf:
+          - $ref: '#/components/schemas/PresentationThemeEnum'
+          readOnly: true
+        theme:
+          allOf:
+          - $ref: '#/components/schemas/PresentationThemeEnum'
+          readOnly: true
+        grade:
+          type: integer
+          readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/PresentationSourceEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PdfBookAdminStatusEnum'
+          readOnly: true
+        slides:
+          allOf:
+          - $ref: '#/components/schemas/PresentationSlides'
+          readOnly: true
+        slide_count:
+          type: integer
+          readOnly: true
+        pages:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationPage'
+          readOnly: true
+        pdf_download:
+          type: boolean
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        theme_override:
+          type: string
+          readOnly: true
+        conversion_status:
+          allOf:
+          - $ref: '#/components/schemas/PresentationConversionStatusEnum'
+          readOnly: true
+        conversion_progress:
+          type: integer
+          readOnly: true
+        conversion_error:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - book
+      - chapter_id
+      - chapter_title
+      - conversion_error
+      - conversion_progress
+      - conversion_status
+      - created_at
+      - grade
+      - id
+      - pages
+      - pdf_download
+      - published_at
+      - slide_count
+      - slides
+      - slug
+      - source
+      - status
+      - subject
+      - theme
+      - theme_override
+      - title
+      - updated_at
+    PresentationBook:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        grade:
+          type: integer
+        title: {}
+      required:
+      - grade
+      - id
+      - slug
+      - title
+    PresentationConversionStatusEnum:
+      enum:
+      - none
+      - queued
+      - processing
+      - ready
+      - failed
+      type: string
+      description: |-
+        * `none` - None
+        * `queued` - Queued
+        * `processing` - Processing
+        * `ready` - Ready
+        * `failed` - Failed
+    PresentationCreateRequest:
+      type: object
+      properties:
+        chapter_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        source:
+          allOf:
+          - $ref: '#/components/schemas/PresentationSourceEnum'
+          default: template
+        subject:
+          $ref: '#/components/schemas/PresentationThemeEnum'
+        theme_override:
+          oneOf:
+          - $ref: '#/components/schemas/PresentationThemeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        slides:
+          $ref: '#/components/schemas/PresentationSlidesRequest'
+      required:
+      - chapter_id
+      - title
+    PresentationPage:
+      type: object
+      properties:
+        url:
+          type: string
+        width:
+          type: integer
+        height:
+          type: integer
+      required:
+      - height
+      - url
+      - width
+    PresentationProgress:
+      type: object
+      properties:
+        presentation_id:
+          type: string
+          format: uuid
+          readOnly: true
+        last_slide:
+          type: integer
+          readOnly: true
+        completed_slides:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        quiz_scores:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/QuizScore'
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - completed_slides
+      - last_slide
+      - presentation_id
+      - quiz_scores
+      - updated_at
+    PresentationProgressWriteRequest:
+      type: object
+      properties:
+        last_slide:
+          type: integer
+          maximum: 100
+          minimum: 0
+        completed_slides:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 32
+          maxItems: 100
+        quiz_scores:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/QuizScoreRequest'
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - last_slide
+    PresentationSlides:
+      description: 'OpenAPI uchun: slaydlar ro''yxati (discriminated union).'
+      items:
+        discriminator:
+          mapping:
+            bullets: '#/components/schemas/BulletsSlide'
+            compare: '#/components/schemas/CompareSlide'
+            flipcards: '#/components/schemas/FlipcardsSlide'
+            formulaLab: '#/components/schemas/FormulaLabSlide'
+            glossary: '#/components/schemas/GlossarySlide'
+            goodbye: '#/components/schemas/GoodbyeSlide'
+            graph: '#/components/schemas/GraphSlide'
+            hotspots: '#/components/schemas/HotspotsSlide'
+            image: '#/components/schemas/ImageSlide'
+            match: '#/components/schemas/MatchSlide'
+            quiz: '#/components/schemas/QuizSlide'
+            recap: '#/components/schemas/RecapSlide'
+            steps: '#/components/schemas/StepsSlide'
+            timeline: '#/components/schemas/TimelineSlide'
+            title: '#/components/schemas/TitleSlide'
+          propertyName: type
+        oneOf:
+        - $ref: '#/components/schemas/TitleSlide'
+        - $ref: '#/components/schemas/BulletsSlide'
+        - $ref: '#/components/schemas/GlossarySlide'
+        - $ref: '#/components/schemas/StepsSlide'
+        - $ref: '#/components/schemas/QuizSlide'
+        - $ref: '#/components/schemas/RecapSlide'
+        - $ref: '#/components/schemas/GoodbyeSlide'
+        - $ref: '#/components/schemas/ImageSlide'
+        - $ref: '#/components/schemas/CompareSlide'
+        - $ref: '#/components/schemas/GraphSlide'
+        - $ref: '#/components/schemas/FormulaLabSlide'
+        - $ref: '#/components/schemas/HotspotsSlide'
+        - $ref: '#/components/schemas/TimelineSlide'
+        - $ref: '#/components/schemas/FlipcardsSlide'
+        - $ref: '#/components/schemas/MatchSlide'
+      title: PresentationSlides
+      type: array
+    PresentationSlidesRequest:
+      description: 'OpenAPI uchun: slaydlar ro''yxati (discriminated union).'
+      items:
+        discriminator:
+          mapping:
+            bullets: '#/components/schemas/BulletsSlide'
+            compare: '#/components/schemas/CompareSlide'
+            flipcards: '#/components/schemas/FlipcardsSlide'
+            formulaLab: '#/components/schemas/FormulaLabSlide'
+            glossary: '#/components/schemas/GlossarySlide'
+            goodbye: '#/components/schemas/GoodbyeSlide'
+            graph: '#/components/schemas/GraphSlide'
+            hotspots: '#/components/schemas/HotspotsSlide'
+            image: '#/components/schemas/ImageSlide'
+            match: '#/components/schemas/MatchSlide'
+            quiz: '#/components/schemas/QuizSlide'
+            recap: '#/components/schemas/RecapSlide'
+            steps: '#/components/schemas/StepsSlide'
+            timeline: '#/components/schemas/TimelineSlide'
+            title: '#/components/schemas/TitleSlide'
+          propertyName: type
+        oneOf:
+        - $ref: '#/components/schemas/TitleSlide'
+        - $ref: '#/components/schemas/BulletsSlide'
+        - $ref: '#/components/schemas/GlossarySlide'
+        - $ref: '#/components/schemas/StepsSlide'
+        - $ref: '#/components/schemas/QuizSlide'
+        - $ref: '#/components/schemas/RecapSlide'
+        - $ref: '#/components/schemas/GoodbyeSlide'
+        - $ref: '#/components/schemas/ImageSlide'
+        - $ref: '#/components/schemas/CompareSlide'
+        - $ref: '#/components/schemas/GraphSlide'
+        - $ref: '#/components/schemas/FormulaLabSlide'
+        - $ref: '#/components/schemas/HotspotsSlide'
+        - $ref: '#/components/schemas/TimelineSlide'
+        - $ref: '#/components/schemas/FlipcardsSlide'
+        - $ref: '#/components/schemas/MatchSlide'
+      title: PresentationSlides
+      type: array
+    PresentationSourceEnum:
+      enum:
+      - template
+      - pdf
+      type: string
+      description: |-
+        * `template` - Template
+        * `pdf` - PDF
+    PresentationThemeEnum:
+      enum:
+      - math
+      - bio
+      - tarix
+      - geo
+      - default
+      type: string
+      description: |-
+        * `math` - Math
+        * `bio` - Bio
+        * `tarix` - Tarix
+        * `geo` - Geo
+        * `default` - Default
     Profile:
       type: object
       properties:
@@ -7769,6 +9319,39 @@ components:
         * `15` - 15
         * `30` - 30
         * `60` - 60
+    QuizQuestion:
+      additionalProperties: false
+      properties:
+        question:
+          maxLength: 200
+          minLength: 1
+          title: Question
+          type: string
+        options:
+          items:
+            maxLength: 80
+            minLength: 1
+            type: string
+          maxItems: 4
+          minItems: 2
+          title: Options
+          type: array
+        answer:
+          minimum: 0
+          title: Answer
+          type: integer
+        explanation:
+          maxLength: 200
+          minLength: 1
+          title: Explanation
+          type: string
+      required:
+      - question
+      - options
+      - answer
+      - explanation
+      title: QuizQuestion
+      type: object
     QuizRequest:
       type: object
       description: 'To''liq test (ustoz): savollar va variantlar `is_correct` bilan,
@@ -7807,6 +9390,65 @@ components:
       required:
       - questions
       - title
+    QuizScore:
+      type: object
+      properties:
+        score:
+          type: integer
+          maximum: 50
+          minimum: 0
+        total:
+          type: integer
+          maximum: 50
+          minimum: 1
+      required:
+      - score
+      - total
+    QuizScoreRequest:
+      type: object
+      properties:
+        score:
+          type: integer
+          maximum: 50
+          minimum: 0
+        total:
+          type: integer
+          maximum: 50
+          minimum: 1
+      required:
+      - score
+      - total
+    QuizSlide:
+      additionalProperties: false
+      properties:
+        id:
+          pattern: ^[a-z0-9][a-z0-9-]{0,31}$
+          title: Id
+          type: string
+        type:
+          title: Type
+          type: string
+          enum:
+          - quiz
+        heading:
+          maxLength: 200
+          minLength: 1
+          title: Heading
+          type: string
+        questions:
+          items:
+            $ref: '#/components/schemas/QuizQuestion'
+          maxItems: 5
+          minItems: 3
+          title: Questions
+          type: array
+      required:
+      - id
+      - type
+      - heading
+      - questions
+      title: QuizSlide
+      type: object
     QuizTimePerQuestionEnum:
       enum:
       - 15
@@ -7855,6 +9497,61 @@ components:
         * `fiction` - Badiiy kitob
         * `math` - Matematika
         * `test` - Test to'plami
+    RecapCard:
+      additionalProperties: false
+      properties:
+        big:
+          maxLength: 24
+          minLength: 1
+          title: Big
+          type: string
+        title:
+          maxLength: 80
+          minLength: 1
+          title: Title
+          type: string
+        text:
+          maxLength: 200
+          minLength: 1
+          title: Text
+          type: string
+      required:
+      - big
+      - title
+      - text
+      title: RecapCard
+      type: object
+    RecapSlide:
+      additionalProperties: false
+      properties:
+        id:
+          pattern: ^[a-z0-9][a-z0-9-]{0,31}$
+          title: Id
+          type: string
+        type:
+          title: Type
+          type: string
+          enum:
+          - recap
+        heading:
+          maxLength: 200
+          minLength: 1
+          title: Heading
+          type: string
+        cards:
+          items:
+            $ref: '#/components/schemas/RecapCard'
+          maxItems: 3
+          minItems: 3
+          title: Cards
+          type: array
+      required:
+      - id
+      - type
+      - heading
+      - cards
+      title: RecapSlide
+      type: object
     RecentMessage:
       type: object
       properties:
@@ -7875,6 +9572,44 @@ components:
       - created_at
       - id
       - message
+    RectShape:
+      additionalProperties: false
+      properties:
+        shape:
+          title: Shape
+          type: string
+          enum:
+          - rect
+        x:
+          maximum: 100
+          minimum: 0
+          title: X
+          type: number
+        y:
+          maximum: 100
+          minimum: 0
+          title: Y
+          type: number
+        w:
+          exclusiveMinimum: true
+          maximum: 100
+          title: W
+          type: number
+          minimum: 0
+        h:
+          exclusiveMinimum: true
+          maximum: 100
+          title: H
+          type: number
+          minimum: 0
+      required:
+      - shape
+      - x
+      - y
+      - w
+      - h
+      title: RectShape
+      type: object
     RefreshRequest:
       type: object
       properties:
@@ -7981,6 +9716,30 @@ components:
           minLength: 1
       required:
       - game_type
+    SignLabels:
+      additionalProperties: false
+      properties:
+        negative:
+          maxLength: 80
+          minLength: 1
+          title: Negative
+          type: string
+        zero:
+          maxLength: 80
+          minLength: 1
+          title: Zero
+          type: string
+        positive:
+          maxLength: 80
+          minLength: 1
+          title: Positive
+          type: string
+      required:
+      - negative
+      - zero
+      - positive
+      title: SignLabels
+      type: object
     SlidesAdmin:
       type: object
       description: 'Bo''lim prezentatsiyasi (admin): fayl nomi, slaydlar soni, hajm.
@@ -8148,6 +9907,59 @@ components:
       - days
       - top_pages
       - totals
+    Step:
+      additionalProperties: false
+      properties:
+        title:
+          maxLength: 80
+          minLength: 1
+          title: Title
+          type: string
+        body:
+          maxLength: 200
+          minLength: 1
+          title: Body
+          type: string
+        final:
+          default: false
+          title: Final
+          type: boolean
+      required:
+      - title
+      - body
+      title: Step
+      type: object
+    StepsSlide:
+      additionalProperties: false
+      properties:
+        id:
+          pattern: ^[a-z0-9][a-z0-9-]{0,31}$
+          title: Id
+          type: string
+        type:
+          title: Type
+          type: string
+          enum:
+          - steps
+        heading:
+          maxLength: 200
+          minLength: 1
+          title: Heading
+          type: string
+        steps:
+          items:
+            $ref: '#/components/schemas/Step'
+          maxItems: 6
+          minItems: 2
+          title: Steps
+          type: array
+      required:
+      - id
+      - type
+      - heading
+      - steps
+      title: StepsSlide
+      type: object
     Subject:
       type: object
       properties:
@@ -8699,6 +10511,106 @@ components:
         * `pending` - pending
         * `confirmed` - confirmed
         * `expired` - expired
+    TimelineEvent:
+      additionalProperties: false
+      properties:
+        year:
+          maxLength: 20
+          minLength: 1
+          title: Year
+          type: string
+        title:
+          maxLength: 80
+          minLength: 1
+          title: Title
+          type: string
+        text:
+          maxLength: 200
+          minLength: 1
+          title: Text
+          type: string
+      required:
+      - year
+      - title
+      - text
+      title: TimelineEvent
+      type: object
+    TimelineSlide:
+      additionalProperties: false
+      properties:
+        id:
+          pattern: ^[a-z0-9][a-z0-9-]{0,31}$
+          title: Id
+          type: string
+        type:
+          title: Type
+          type: string
+          enum:
+          - timeline
+        heading:
+          maxLength: 200
+          minLength: 1
+          title: Heading
+          type: string
+        events:
+          items:
+            $ref: '#/components/schemas/TimelineEvent'
+          maxItems: 10
+          minItems: 3
+          title: Events
+          type: array
+      required:
+      - id
+      - type
+      - heading
+      - events
+      title: TimelineSlide
+      type: object
+    TitleSlide:
+      additionalProperties: false
+      properties:
+        id:
+          pattern: ^[a-z0-9][a-z0-9-]{0,31}$
+          title: Id
+          type: string
+        type:
+          title: Type
+          type: string
+          enum:
+          - title
+        kicker:
+          maxLength: 80
+          minLength: 1
+          type: string
+          title: Kicker
+          nullable: true
+        title:
+          maxLength: 200
+          minLength: 1
+          title: Title
+          type: string
+        intro:
+          maxLength: 300
+          minLength: 1
+          title: Intro
+          type: string
+        goals:
+          items:
+            maxLength: 200
+            minLength: 1
+            type: string
+          maxItems: 3
+          minItems: 2
+          title: Goals
+          type: array
+      required:
+      - id
+      - type
+      - title
+      - intro
+      - goals
+      title: TitleSlide
+      type: object
     ToEnum:
       enum:
       - draft

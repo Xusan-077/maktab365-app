@@ -233,3 +233,14 @@ va qaytiladi. O'quvchi Mavzu panelida Xulosa yo'q (Taqdimot | Konspekt | Test). 
 
 **Sirli quti — maxsus qutilar** (`lib/games/power-ups.ts`). Savolli qutilardan tashqari ~har 3 savolga bitta savolsiz quti (4 tadan kam savolda yo'q), to'rda tasodifiy joyda. Karta quti ochilgan paytda tanlanadi va saqlanadi (yangilansa o'zgarmaydi): yetakchi jamoaga 75% jarima, oxirgisiga 75% bonus, aks holda 50/50; befoyda karta (masalan, 0 ballda bomba) tushmaydi. Bonuslar: Xazina +50, Sovg'a +15, Raketa (yetakchi bilan ball almashish), Bo'ron (boshqalar −15), Magnit (tanlangan jamoadan 5–25 ball olish). Jarimalar: Bomba −10, Banan po'chog'i (oxirgi bilan almashish), Almashuv (tanlangan jamoa bilan), Saxiylik (5–25 ball berish), Bo'sh quti. Ball 0 dan pastga tushmaydi; karta yopilmaydi — albatta qo'llanadi, so'ng navbat o'tadi.
 
+
+**Prezentatsiyalar (1-bosqich, backend: `apps/presentations`).** Mavzu (mundarija bo'limi) uchun interaktiv slaydlar to'plami:
+shablon (12–14 slayd, qo'lda yoki JSON import) yoki PDF (5-bosqich). Hech qanday AI/LLM integratsiyasi yo'q — kontent qo'lda yoki
+odam tayyorlagan JSON bilan kiritiladi. Slayd turlari (Pydantic discriminated union, `schemas.py`): `title`, `bullets`, `glossary`,
+`steps`, `quiz`, `recap`, `goodbye`, `image`, `compare`; interaktiv — `graph`, `formulaLab`, `hotspots`, `timeline`, `flipcards`,
+`match`. Nashr qoidalari: 1-slayd `title`, oxirgisi `goodbye`, kamida bitta interaktiv va bitta `quiz`, slaydda ≤ 120 so'z; matnda faqat
+`**qalin**`, `*kursiv*`, `$LaTeX$` (HTML yozishda olib tashlanadi). Xatolar `details` da yo'l bo'yicha (`slides.3.questions.0.answer`).
+API: `GET topics/{bo'lim id}/presentation/`, `GET|PUT me/presentation-progress/{id}/`, admin `admin/presentations/` (CRUD, `import/` —
+saqlamasdan tekshirish, `{id}/export/`, `{id}/publish|unpublish/`, `samples/{math|bio|tarix|geo}/`). Namunalar (13 slayddan):
+`backend/apps/presentations/seeds/*.json`; dev bazaga: `uv run python manage.py seed_presentations` (demo kitoblarga, avval
+`seed_demo_books`). Umumiy kontraktlar: `contracts/fixtures/presentation-{expr,rules}.json`.

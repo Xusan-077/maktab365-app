@@ -1,0 +1,278 @@
+{
+  "format": "darslik365.presentation",
+  "version": 1,
+  "title": "Amir Temur va Temuriylar davlati",
+  "subject": "tarix",
+  "slides": [
+    {
+      "id": "kirish",
+      "type": "title",
+      "kicker": "O'zbekiston tarixi",
+      "title": "Amir Temur va Temuriylar davlati",
+      "intro": "Sohibqironning hayoti, yurishlari va Samarqandning ko'tarilishi.",
+      "goals": [
+        "Asosiy sanalarni xronologik tartibda bilish",
+        "Davlat qanday tashkil topganini tushuntirish",
+        "Temuriylar davri madaniyatini tavsiflash"
+      ]
+    },
+    {
+      "id": "atamalar",
+      "type": "glossary",
+      "heading": "Muhim atamalar",
+      "items": [
+        {
+          "symbol": "★",
+          "name": "Sohibqiron",
+          "rule": "Amir Temurga berilgan unvon, «baxtli yulduz egasi» ma'nosida.",
+          "example": "Temur 1336-yilda tug'ilgan."
+        },
+        {
+          "symbol": "Q",
+          "name": "Quriltoy",
+          "rule": "Hukmdor va amirlarning muhim masalalarni hal qiladigan yig'ini.",
+          "example": "1370-yilda Balxda o'tkazilgan."
+        },
+        {
+          "symbol": "T",
+          "name": "Temur tuzuklari",
+          "rule": "Amir Temurga nisbat beriladigan davlat va qo'shin boshqaruvi qoidalari.",
+          "example": "Davlat boshqaruvi bo'yicha manba sifatida o'rganiladi."
+        },
+        {
+          "symbol": "A",
+          "name": "Amir",
+          "rule": "Qo'shin boshlig'i va yuqori martabali mansabdor unvoni."
+        }
+      ]
+    },
+    {
+      "id": "yoshlik",
+      "type": "bullets",
+      "heading": "Yoshlik yillari",
+      "items": [
+        "Temur 1336-yilda Kesh (hozirgi Shahrisabz) yaqinida tug'ilgan.",
+        "Otasi Muhammad Tarag'ay barlos urug'idan bo'lgan bek edi.",
+        "Yoshligidan chavandozlik, kamondan otish va harbiy ishni o'rgangan.",
+        "1360-yillarda mo'g'ul xonlariga qarshi kurashda tanilgan."
+      ]
+    },
+    {
+      "id": "xronologiya",
+      "type": "timeline",
+      "heading": "Voqealarni ketma-ket ko'ring",
+      "events": [
+        {
+          "year": "1336",
+          "title": "Tug'ilishi",
+          "text": "Amir Temur Kesh (hozirgi Shahrisabz) yaqinida tug'ildi."
+        },
+        {
+          "year": "1370",
+          "title": "Balx quriltoyi",
+          "text": "Oliy hukmdor deb e'lon qilindi va Samarqandni poytaxt qildi."
+        },
+        {
+          "year": "1395",
+          "title": "Terek jangi",
+          "text": "Terek daryosi bo'yidagi jangda To'xtamishxon qo'shinini yengdi."
+        },
+        {
+          "year": "1402",
+          "title": "Anqara jangi",
+          "text": "Usmonli sultoni Boyazid I ni mag'lub etdi."
+        },
+        {
+          "year": "1405",
+          "title": "Vafoti",
+          "text": "Xitoyga yurish chog'ida O'trorda vafot etdi."
+        }
+      ]
+    },
+    {
+      "id": "yurishlar",
+      "type": "compare",
+      "heading": "Uch yirik yurish",
+      "left_title": "Yillar",
+      "right_title": "Asosiy yo'nalish",
+      "rows": [
+        {
+          "label": "Uch yillik",
+          "left": "1386–1388",
+          "right": "Eron va Kavkaz"
+        },
+        {
+          "label": "Besh yillik",
+          "left": "1392–1396",
+          "right": "Eron, Kavkaz, Oltin O'rda"
+        },
+        {
+          "label": "Yetti yillik",
+          "left": "1399–1404",
+          "right": "Kichik Osiyo, Suriya, Usmonlilar"
+        }
+      ]
+    },
+    {
+      "id": "davlat",
+      "type": "steps",
+      "heading": "Davlat qanday tashkil topdi?",
+      "steps": [
+        {
+          "title": "Mo'g'ullarga qarshi kurash",
+          "body": "1360-yillarda Movarounnahrni mo'g'ul xonlaridan ozod qilish uchun kurashdi."
+        },
+        {
+          "title": "Ittifoq va raqobat",
+          "body": "Amir Husayn bilan avval ittifoqchi, so'ng raqib bo'ldi."
+        },
+        {
+          "title": "Balx quriltoyi",
+          "body": "1370-yilda oliy hukmdor deb e'lon qilindi."
+        },
+        {
+          "title": "Poytaxt",
+          "body": "Samarqand davlatning siyosiy va madaniy markaziga aylandi.",
+          "final": true
+        }
+      ]
+    },
+    {
+      "id": "savollar",
+      "type": "flipcards",
+      "heading": "O'zingizni tekshiring",
+      "cards": [
+        {
+          "front": "Temur qayerda tug'ilgan?",
+          "back": "Kesh (hozirgi Shahrisabz) yaqinida."
+        },
+        {
+          "front": "Poytaxt qaysi shahar edi?",
+          "back": "Samarqand."
+        },
+        {
+          "front": "Temur qayerda vafot etgan?",
+          "back": "Xitoy yurishi chog'ida O'trorda, 1405-yilda."
+        }
+      ]
+    },
+    {
+      "id": "obidalar",
+      "type": "match",
+      "heading": "Obidani tavsifi bilan juftlang",
+      "pairs": [
+        {
+          "term": "Oqsaroy",
+          "definition": "Shahrisabzdagi saroy"
+        },
+        {
+          "term": "Bibixonim",
+          "definition": "Samarqanddagi jome masjidi"
+        },
+        {
+          "term": "Go'ri Amir",
+          "definition": "Temur dafn etilgan maqbara"
+        },
+        {
+          "term": "Yassaviy maqbarasi",
+          "definition": "Turkistondagi maqbara"
+        }
+      ]
+    },
+    {
+      "id": "samarqand",
+      "type": "bullets",
+      "heading": "Samarqand — madaniyat markazi",
+      "items": [
+        "Buyuk Ipak yo'lidagi savdo markazi bo'lgan.",
+        "Turli o'lkalardan me'mor va hunarmandlar keltirilgan.",
+        "Masjid, madrasa, saroy va bog'lar barpo etilgan.",
+        "Shahar atrofida boshqa yirik shaharlar nomi bilan atalgan qishloqlar paydo bo'lgan."
+      ]
+    },
+    {
+      "id": "temuriylar",
+      "type": "bullets",
+      "heading": "Temuriylar davri",
+      "items": [
+        "**Shohrux** davrida Hirot muhim madaniy markazga aylandi.",
+        "**Mirzo Ulug'bek** Samarqandda madrasa va rasadxona qurdirdi.",
+        "**Husayn Boyqaro** saroyida Alisher Navoiy ijod qildi.",
+        "Bu davr me'morchilik, ilm-fan va adabiyot ravnaqi bilan mashhur."
+      ]
+    },
+    {
+      "id": "test",
+      "type": "quiz",
+      "heading": "Mini-test",
+      "questions": [
+        {
+          "question": "Amir Temur qaysi yili oliy hukmdor deb e'lon qilingan?",
+          "options": [
+            "1336",
+            "1370",
+            "1395",
+            "1405"
+          ],
+          "answer": 1,
+          "explanation": "1370-yilda Balx quriltoyida u hukmdor deb e'lon qilindi."
+        },
+        {
+          "question": "Temur davlatining poytaxti qaysi shahar edi?",
+          "options": [
+            "Buxoro",
+            "Xiva",
+            "Samarqand",
+            "Toshkent"
+          ],
+          "answer": 2,
+          "explanation": "Samarqand poytaxt bo'lib, savdo va me'morchilik markaziga aylandi."
+        },
+        {
+          "question": "Anqara jangida Amir Temur kimni mag'lub etdi?",
+          "options": [
+            "To'xtamishxonni",
+            "Boyazid I ni",
+            "Amir Husaynni",
+            "Xitoy imperatorini"
+          ],
+          "answer": 1,
+          "explanation": "1402-yildagi Anqara jangida Usmonli sultoni Boyazid I mag'lub bo'ldi."
+        }
+      ]
+    },
+    {
+      "id": "xulosa",
+      "type": "recap",
+      "heading": "Eslab qoling",
+      "cards": [
+        {
+          "big": "1370",
+          "title": "Hukmdor",
+          "text": "Balx quriltoyida Temur oliy hukmdor deb e'lon qilindi."
+        },
+        {
+          "big": "Samarqand",
+          "title": "Poytaxt",
+          "text": "Davlatning siyosiy va madaniy markazi."
+        },
+        {
+          "big": "1405",
+          "title": "Vafot",
+          "text": "Xitoy yurishi chog'ida O'trorda vafot etdi."
+        }
+      ]
+    },
+    {
+      "id": "xayr",
+      "type": "goodbye",
+      "summary": [
+        "Amir Temur 1370-yilda oliy hukmdor bo'ldi.",
+        "Samarqand davlatning poytaxti va madaniyat markazi edi.",
+        "Temuriylar davri ilm-fan va me'morchilik ravnaqi bilan mashhur."
+      ],
+      "practice_link": "/games",
+      "farewell": "Rahmat! Keyingi mavzuda Mirzo Ulug'bek faoliyatini o'rganamiz."
+    }
+  ]
+}
