@@ -6,8 +6,16 @@ export interface TeamResult {
   total: number;
 }
 
-/** To'g'ri javob uchun ball (charxning "×2" sektorida — ikki baravar). */
+/** To'g'ri javob uchun standart ball (Arqon tortish). */
 export const POINTS_CORRECT = 1;
+
+/** Sirli quti va Omad charhi: to'g'ri javob ballari savol qiyinligiga qarab. */
+export const DIFFICULTY_POINTS = { easy: 10, medium: 15, hard: 20 } as const;
+export type Difficulty = keyof typeof DIFFICULTY_POINTS;
+
+/** Noma'lum qiyinlik — eng past ball. */
+export const difficultyPoints = (difficulty: string | null | undefined): number =>
+  DIFFICULTY_POINTS[difficulty as Difficulty] ?? DIFFICULTY_POINTS.easy;
 
 /** Bir jamoa javobini hisobga oladi (o'zgarmas: yangi massiv); xato javob ball bermaydi. */
 export function applyAnswer(
@@ -25,13 +33,6 @@ export function applyAnswer(
           total: team.total + 1,
         }
       : team,
-  );
-}
-
-/** Savolsiz ball (Bonus +2, Bomba −1): javoblar soniga kirmaydi, ball 0 dan pastga tushmaydi. */
-export function applyBonus(teams: TeamResult[], teamIndex: number, delta: number): TeamResult[] {
-  return teams.map((team, index) =>
-    index === teamIndex ? { ...team, score: Math.max(0, team.score + delta) } : team,
   );
 }
 

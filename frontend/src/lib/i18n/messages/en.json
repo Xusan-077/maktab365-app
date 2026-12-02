@@ -2655,36 +2655,29 @@
         "modalLabel": "Box",
         "opened": {
           "correct": "Box {n}: correct answer",
-          "wrong": "Box {n}: wrong answer",
-          "bonus": "Box {n}: bonus",
-          "bomb": "Box {n}: bomb"
+          "wrong": "Box {n}: wrong answer"
         },
-        "bonusTag": "+2",
-        "bombTag": "−1",
         "pick": "Pick a box",
         "wrongTag": "X",
-        "bonusTitle": "Bonus box!",
-        "bonusText": "The team gets 2 points.",
-        "bombTitle": "Bomb!",
-        "bombText": "The team loses 1 point.",
         "endTitle": "Game over!",
-        "endText": "All boxes are open."
+        "endText": "All boxes are open.",
+        "counter": "Opened: {opened}/{total}"
       },
       "wheel": {
-        "double": "×2",
-        "bonus": "Bonus",
         "spin": "Spin",
         "spinLabel": "Spin the wheel",
         "spinning": "Spinning…",
-        "prompt": "The sector it lands on picks the question.",
+        "prompt": "The question with the number under the pointer is played.",
         "sector": "Sector {label}",
         "points": "{points, plural, one {# point} other {# points}}",
-        "bonusTitle": "Bonus sector!",
         "progress": "{topic} · Grade {grade} · Task {asked}/{total}",
-        "hint": "The ×2 sector gives 2 points for an answer. The Bonus sector gives +2 points right away.",
+        "hint": "Each sector is one question. A correct answer earns 10 (easy), 15 (medium) or 20 (hard) points.",
         "who": "{team}'s turn",
         "spinTitle": "Spin the wheel",
-        "bonusText": "The team gets 2 points."
+        "questionsTitle": "Questions",
+        "played": "{played}/{total} played",
+        "questionDone": "Question {n}: played",
+        "questionLeft": "Question {n}"
       },
       "rope": {
         "timerLabel": "Time left: {time}",

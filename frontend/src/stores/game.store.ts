@@ -2,16 +2,17 @@ import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { GameQuestion, GameTopic } from "@/lib/games/api";
-import { allOpened, makeBoxes, openBox, type BoxCell, type BoxResult } from "@/lib/games/box";
+import {
+  allOpened,
+  isBoxBoard,
+  makeBoxes,
+  openBox,
+  type BoxCell,
+  type BoxResult,
+} from "@/lib/games/box";
 import { isGameId, type GameId } from "@/lib/games/config";
 import { pullRope, ROPE_SECONDS, ropeWinner } from "@/lib/games/rope";
-import {
-  applyAnswer,
-  applyBonus,
-  nextTurn,
-  POINTS_CORRECT,
-  type TeamResult,
-} from "@/lib/games/scoring";
+import { applyAnswer, nextTurn, POINTS_CORRECT, type TeamResult } from "@/lib/games/scoring";
 
 export const GAME_STORAGE_KEY = "maktab365-game";
 
@@ -44,8 +45,10 @@ interface GameState {
   scores: TeamResult[];
   /** Navbatdagi jamoa indeksi. */
   turn: number;
-  /** Omad charhi: keyingi savol indeksi. */
+  /** Omad charhi: o'ynalgan savollar soni. */
   index: number;
+  /** Omad charhi: o'ynalgan sektorlar (= savol indekslari), o'ynalish tartibida. */
+  played: number[];
   /** Sirli quti: qutilar to'ri. */
   boxes: BoxCell[];
   /** Omad charhi: charxning joriy burilishi (gradus). */
@@ -62,17 +65,15 @@ interface GameState {
   answer: (correct: boolean, points?: number) => void;
   /** To'g'ri javob vaqti: eng tezi eslab qolinadi. */
   noteFastest: (team: number, ms: number) => void;
-  /** Navbatdagi jamoaga savolsiz ball (Bonus/Bomba). */
-  bonus: (delta: number) => void;
   /** Sirli quti: qutini natija bilan ochadi. */
   openBox: (cell: number, result: BoxResult) => void;
   /** Omad charhi: yangi burilish burchagi. */
   spin: (rotation: number) => void;
   /**
-   * Navbat keyingi jamoaga. Quti: hamma quti ochilsa o'yin tugaydi. Charx: `consumed` bo'lsa
-   * savol sarflangan — savollar tugasa o'yin tugaydi.
+   * Navbat keyingi jamoaga. Quti: hamma quti ochilsa o'yin tugaydi. Charx: `sector` — o'ynalgan
+   * sektor (savol); hamma savol o'ynalsa o'yin tugaydi.
    */
-  next: (consumed?: boolean) => void;
+  next: (sector?: number) => void;
   /** Arqon tortish: jamoa javobi — to'g'ri bo'lsa arqon tortiladi, jamoaga yangi savol. */
   ropeAnswer: (team: 0 | 1, correct: boolean) => void;
   /** Arqon taymerini to'xtatadi (rasm oynasi ochildi); takroriy chaqiruv e'tiborsiz. */
@@ -97,6 +98,7 @@ const EMPTY = {
   scores: [],
   turn: 0,
   index: 0,
+  played: [],
   boxes: [],
   rotation: 0,
   rope: null,
@@ -123,7 +125,9 @@ export const useGameStore = create<GameState>()(
           scores: setup.teamNames.map((name) => ({ name, score: 0, correct: 0, total: 0 })),
           turn: 0,
           index: 0,
-          boxes: setup.game === "sirli-quti" ? makeBoxes(setup.questionCount) : [],
+          played: [],
+          // Qutilar soni kelgan savollar soniga teng: har quti — bitta savol.
+          boxes: setup.game === "sirli-quti" ? makeBoxes(setup.questions.length) : [],
           rotation: 0,
           rope:
             setup.game === "arqon-tortish"
@@ -146,18 +150,18 @@ export const useGameStore = create<GameState>()(
         const { fastest } = get();
         if (!fastest || seconds < fastest.seconds) set({ fastest: { team, seconds } });
       },
-      bonus: (delta) => set((state) => ({ scores: applyBonus(state.scores, state.turn, delta) })),
       openBox: (cell, result) => set((state) => ({ boxes: openBox(state.boxes, cell, result) })),
       spin: (rotation) => set({ rotation }),
-      next: (consumed = true) => {
-        const { game, index, questions, turn, scores, boxes } = get();
+      next: (sector) => {
+        const { game, questions, turn, scores, boxes, played } = get();
         if (game === "sirli-quti" && allOpened(boxes)) return get().finish();
-        const nextIndex = game === "omad-charhi" && consumed ? index + 1 : index;
-        if (game === "omad-charhi" && nextIndex >= questions.length) {
-          set({ index: nextIndex });
-          return get().finish();
+        if (game === "omad-charhi") {
+          const nextPlayed =
+            sector === undefined || played.includes(sector) ? played : [...played, sector];
+          set({ played: nextPlayed, index: nextPlayed.length });
+          if (nextPlayed.length >= questions.length) return get().finish();
         }
-        set({ index: nextIndex, turn: nextTurn(turn, scores.length) });
+        set({ turn: nextTurn(turn, scores.length) });
       },
       ropeAnswer: (team, correct) => {
         const { rope, finishedAt } = get();
@@ -195,6 +199,7 @@ export const useGameStore = create<GameState>()(
         scores,
         turn,
         index,
+        played,
         boxes,
         rotation,
         rope,
@@ -210,6 +215,7 @@ export const useGameStore = create<GameState>()(
         scores,
         turn,
         index,
+        played,
         boxes,
         rotation,
         rope,
@@ -223,6 +229,9 @@ export const useGameStore = create<GameState>()(
         if (!saved || !isGameId(saved.game) || !saved.topic || !Array.isArray(saved.questions)) {
           return current;
         }
+        // Eski versiyadagi (Bonus/Bomba qutili) o'yin tiklanmaydi.
+        if (saved.boxes !== undefined && !isBoxBoard(saved.boxes)) return current;
+        if (saved.played !== undefined && !Array.isArray(saved.played)) return current;
         // Rasm oynasi ochiq paytda sahifa yangilangan bo'lsa — oyna yo'q, taymer davom etsin.
         const rope = saved.rope ? resumed(saved.rope) : saved.rope;
         return { ...current, ...saved, ...(rope !== undefined && { rope }) };

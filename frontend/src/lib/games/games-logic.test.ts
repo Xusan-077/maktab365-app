@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { availableCounts, defaultTeamCount, fitQuestionCount, isGameId } from "./config";
-import {
-  allOpened,
-  boxQuestionCount,
-  makeBoxes,
-  openBox,
-  specialCount,
-  specialPoints,
-} from "./box";
+import { allOpened, isBoxBoard, makeBoxes, openBox, openedCount } from "./box";
 import { gamesHref, parseGameFilters } from "./filters";
 import {
   pullRope,
@@ -18,8 +11,15 @@ import {
   ropeWinner,
   ROPE_LIMIT,
 } from "./rope";
-import { applyAnswer, applyBonus, nextTurn, rankTeams, winners, type TeamResult } from "./scoring";
-import { sectorAt, sectorPoints, spinRotation, WHEEL_SECTORS } from "./wheel";
+import {
+  applyAnswer,
+  difficultyPoints,
+  nextTurn,
+  rankTeams,
+  winners,
+  type TeamResult,
+} from "./scoring";
+import { pickSector, sectorAt, sectorColors, spinRotation, wheelGradient } from "./wheel";
 
 const team = (name: string, score = 0, correct = 0, total = 0): TeamResult => ({
   name,
@@ -29,7 +29,7 @@ const team = (name: string, score = 0, correct = 0, total = 0): TeamResult => ({
 });
 
 describe("scoring", () => {
-  it("gives 1 point per correct answer (more on a ×2 sector) and counts every answer", () => {
+  it("adds the given points per correct answer and counts every answer", () => {
     const teams = [team("A"), team("B")];
     const next = applyAnswer(teams, 1, true);
     expect(next[0]).toEqual(team("A"));
@@ -39,10 +39,10 @@ describe("scoring", () => {
     expect(teams[1]).toEqual(team("B"));
   });
 
-  it("applies bonuses without counting answers and never goes below zero", () => {
-    expect(applyBonus([team("A", 1, 1, 1)], 0, 2)[0]).toEqual(team("A", 3, 1, 1));
-    expect(applyBonus([team("A", 0)], 0, -1)[0].score).toBe(0);
-    expect(applyBonus([team("A", 3)], 0, -1)[0].score).toBe(2);
+  it("scores 10 / 15 / 20 by question difficulty", () => {
+    expect(["easy", "medium", "hard"].map(difficultyPoints)).toEqual([10, 15, 20]);
+    expect(difficultyPoints(undefined)).toBe(10);
+    expect(difficultyPoints("unknown")).toBe(10);
   });
 
   it("rotates turns", () => {
@@ -88,63 +88,61 @@ describe("wheel", () => {
 });
 
 describe("wheel sectors", () => {
-  it("has 6 question sectors, one ×2 and one bonus", () => {
-    expect(WHEEL_SECTORS).toHaveLength(8);
-    expect(WHEEL_SECTORS.filter((sector) => sector.kind === "question")).toHaveLength(6);
-    expect(WHEEL_SECTORS.map(sectorPoints)).toEqual([1, 1, 1, 1, 1, 1, 2, 2]);
+  it("has one sector per question and never repeats a colour next to itself", () => {
+    for (const count of [8, 9, 12, 13, 16, 17, 24]) {
+      const colors = sectorColors(count);
+      expect(colors).toHaveLength(count);
+      colors.forEach((color, i) => expect(color).not.toBe(colors[(i + 1) % count]));
+    }
+    expect(wheelGradient(8, [2])).toContain("var(--sector-played) 90deg 135deg");
+    expect(wheelGradient(16).match(/deg,|deg\)/g)).toHaveLength(16);
   });
 
-  it("lands every spin on the sector shown under the pointer", () => {
-    let rotation = 0;
-    for (let target = 0; target < WHEEL_SECTORS.length; target++) {
-      rotation = spinRotation(rotation, target, WHEEL_SECTORS.length, 5, 0.2);
-      expect(WHEEL_SECTORS[sectorAt(rotation, WHEEL_SECTORS.length)]).toBe(WHEEL_SECTORS[target]);
+  it("only lands on questions that have not been played yet", () => {
+    expect(pickSector(4, [0, 1, 3], () => 0.9)).toBe(2);
+    expect(pickSector(4, [0, 1, 2, 3])).toBeNull();
+    const seen = new Set<number>();
+    const played: number[] = [];
+    for (let i = 0; i < 16; i++) {
+      const sector = pickSector(16, played, () => 0.5);
+      expect(sector).not.toBeNull();
+      expect(seen.has(sector!)).toBe(false);
+      seen.add(sector!);
+      played.push(sector!);
+      const rotation = spinRotation(i * 1000, sector!, 16, 5, 0.3);
+      expect(sectorAt(rotation, 16)).toBe(sector);
     }
+    expect(seen.size).toBe(16);
   });
 });
 
 describe("box", () => {
-  const seeded = (seed: number) => () => {
-    seed = (seed * 9301 + 49297) % 233280;
-    return seed / 233280;
-  };
-
-  it("adds one bonus and one bomb per 16 boxes", () => {
-    expect([8, 12, 16, 24].map(specialCount)).toEqual([1, 1, 1, 2]);
-    expect(boxQuestionCount(16)).toBe(14);
-    for (const count of [8, 12, 16, 24]) {
-      const boxes = makeBoxes(count, seeded(count));
+  it("has one question box per question (no bonus/bomb boxes)", () => {
+    for (const count of [8, 12, 16, 24, 13]) {
+      const boxes = makeBoxes(count);
       expect(boxes).toHaveLength(count);
-      expect(boxes.filter((box) => box.kind === "bonus")).toHaveLength(specialCount(count));
-      expect(boxes.filter((box) => box.kind === "bomb")).toHaveLength(specialCount(count));
-      // Savolli qutilar savollarga ketma-ket bog'langan.
-      expect(boxes.filter((box) => box.kind === "question").map((box) => box.question)).toEqual(
-        Array.from({ length: boxQuestionCount(count) }, (_, index) => index),
+      expect(boxes.map((box) => box.question)).toEqual(
+        Array.from({ length: count }, (_, index) => index),
       );
     }
   });
 
-  it("places specials randomly", () => {
-    const layouts = new Set(
-      [1, 2, 3, 4, 5].map((seed) =>
-        makeBoxes(16, seeded(seed))
-          .map((box) => box.kind[0])
-          .join(""),
-      ),
-    );
-    expect(layouts.size).toBeGreaterThan(1);
-  });
-
-  it("opens each box once and finishes when all are open", () => {
-    let boxes = makeBoxes(8, seeded(7));
+  it("opens each box once, counts opened boxes and finishes when all are open", () => {
+    let boxes = makeBoxes(8);
     expect(allOpened(boxes)).toBe(false);
     boxes = openBox(boxes, 0, "correct");
     expect(openBox(boxes, 0, "wrong")[0].result).toBe("correct");
+    expect(openedCount(boxes)).toBe(1);
     for (let index = 1; index < boxes.length; index++) boxes = openBox(boxes, index, "wrong");
+    expect(openedCount(boxes)).toBe(8);
     expect(allOpened(boxes)).toBe(true);
-    expect([specialPoints("bonus"), specialPoints("bomb"), specialPoints("question")]).toEqual([
-      2, -1, 0,
-    ]);
+  });
+
+  it("rejects a saved board from the old bonus/bomb version", () => {
+    expect(isBoxBoard(makeBoxes(4))).toBe(true);
+    expect(isBoxBoard([{ kind: "bonus", question: null, result: null }])).toBe(false);
+    expect(isBoxBoard([{ kind: "question", question: 0, result: null }])).toBe(true);
+    expect(isBoxBoard("x")).toBe(false);
   });
 });
 
