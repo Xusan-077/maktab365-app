@@ -1,9 +1,9 @@
 import { isPowerId, powerTileCount, type PowerId } from "./power-ups";
 
 /**
- * Sirli quti: savolli qutilar + savolsiz maxsus (bonus/jarima) qutilar. Savolli qutilar soni
- * o'yinga kelgan savollar soniga teng — tanlangan savollarning hammasi o'ynaladi; maxsus qutilar
- * (~har 3 savolga bittasi) to'rga tasodifiy joylarga qo'shiladi.
+ * Sirli quti: savolli qutilar + savolsiz maxsus (bonus/jarima) qutilar. Tanlangan son — qutilarning
+ * jami: maxsus qutilar (~har 4 qutidan bittasi) shu songa kiradi, qolganlari savolli
+ * (`boxQuestionCount`). Maxsus qutilar to'rda tasodifiy joylarda.
  */
 
 export type BoxResult = "correct" | "wrong" | "power";
@@ -27,17 +27,21 @@ function shuffle<T>(items: T[], random: () => number): T[] {
   return copy;
 }
 
-/** Qutilar to'ri: savollar tartibda, maxsus qutilar tasodifiy joylarda. */
-export function makeBoxes(questionCount: number, random: () => number = Math.random): BoxCell[] {
-  const count = Math.max(0, questionCount);
-  const powers = powerTileCount(count);
+/** `boxCount` ta qutidan nechtasi savolli (qolgani — maxsus). */
+export const boxQuestionCount = (boxCount: number) =>
+  Math.max(0, boxCount) - powerTileCount(Math.max(0, boxCount));
+
+/** Jami `boxCount` ta quti: savollar tartibda, maxsus qutilar tasodifiy joylarda. */
+export function makeBoxes(boxCount: number, random: () => number = Math.random): BoxCell[] {
+  const total = Math.max(0, boxCount);
+  const powers = powerTileCount(total);
   const slots = shuffle(
-    Array.from({ length: count + powers }, (_, index) => index),
+    Array.from({ length: total }, (_, index) => index),
     random,
   ).slice(0, powers);
   const special = new Set(slots);
   let question = 0;
-  return Array.from({ length: count + powers }, (_, index) =>
+  return Array.from({ length: total }, (_, index) =>
     special.has(index) ? { question: null, result: null } : { question: question++, result: null },
   );
 }

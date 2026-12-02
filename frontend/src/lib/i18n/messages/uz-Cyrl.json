@@ -2721,7 +2721,10 @@
       "teamsNote": "Жамоа номларини ўйин давомида ҳам ўзгартириш мумкин",
       "pickNote": "Саволлар шу мавзу тестларидан олинади",
       "setupLead": "Жамоалар ва саволлар сонини танланг",
-      "questionsUnit": "{count, plural, other {та савол}}"
+      "questionsUnit": "{count, plural, other {та савол}}",
+      "boxes": "Қутилар сони",
+      "boxesUnit": "{count, plural, other {та қути}}",
+      "boxSummary": "{teams} жамоа · {boxes} та қути: {questions} та савол ва {powers} та бонус/жарима"
     },
     "topicBlock": {
       "title": "Интерактив ўйинлар",
@@ -2854,7 +2857,8 @@
         "close": "Ёпиш",
         "label": "Савол расми",
         "alt": "Савол расми"
-      }
+      },
+      "countdown": "Тайёрланинг!"
     },
     "result": {
       "title": "Натижалар",

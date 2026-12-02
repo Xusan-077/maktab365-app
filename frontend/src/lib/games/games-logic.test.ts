@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { availableCounts, defaultTeamCount, fitQuestionCount, isGameId } from "./config";
-import { allOpened, isBoxBoard, makeBoxes, openBox, openedCount } from "./box";
+import {
+  availableCounts,
+  defaultTeamCount,
+  fitQuestionCount,
+  isGameId,
+  questionsNeeded,
+} from "./config";
+import { allOpened, boxQuestionCount, isBoxBoard, makeBoxes, openBox, openedCount } from "./box";
 import { gamesHref, parseGameFilters } from "./filters";
 import {
   pullRope,
@@ -118,12 +124,19 @@ describe("wheel sectors", () => {
 });
 
 describe("box", () => {
-  it("has one question box per question plus ~1 special box per 3 questions", () => {
-    for (const count of [8, 12, 16, 24, 13]) {
+  it("the chosen count is the total number of boxes; ~1 in 4 is special, the rest are questions", () => {
+    for (const [count, questions] of [
+      [8, 6],
+      [12, 9],
+      [16, 12],
+      [24, 18],
+      [13, 10],
+    ] as const) {
       const boxes = makeBoxes(count);
-      expect(boxes).toHaveLength(count + Math.round(count / 3));
+      expect(boxes).toHaveLength(count);
+      expect(boxQuestionCount(count)).toBe(questions);
       expect(boxes.flatMap((box) => (box.question === null ? [] : [box.question]))).toEqual(
-        Array.from({ length: count }, (_, index) => index),
+        Array.from({ length: questions }, (_, index) => index),
       );
     }
   });
@@ -192,6 +205,11 @@ describe("config", () => {
     expect(availableCounts(13)).toEqual([8, 12]);
     expect(fitQuestionCount(16, 13)).toBe(12);
     expect(fitQuestionCount(16, 40)).toBe(16);
+    // Sirli quti: son — qutilar jami, 24 quti uchun 18 savol yetadi.
+    expect(questionsNeeded(24, "sirli-quti")).toBe(18);
+    expect(questionsNeeded(24, "omad-charhi")).toBe(24);
+    expect(availableCounts(18, "sirli-quti")).toEqual([8, 12, 16, 24]);
+    expect(availableCounts(18, "arqon-tortish")).toEqual([8, 12, 16]);
     expect(defaultTeamCount("arqon-tortish")).toBe(2);
     expect(isGameId("omad-charhi")).toBe(true);
     expect(isGameId("natija")).toBe(false);

@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useAuth } from "@/hooks/useAuth";
 import { useSound } from "@/hooks/useSound";
 import { getGamesApi, type GameTopic } from "@/lib/games/api";
-import { GAME_IDS, GAME_KEYS, type GameId } from "@/lib/games/config";
+import { GAME_IDS, GAME_KEYS, questionsNeeded, type GameId } from "@/lib/games/config";
 import { useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { gamePlayPath } from "@/lib/utils/routes";
@@ -125,7 +125,7 @@ function ModalBody({
     setError(false);
     try {
       const api = getGamesApi();
-      const { questions } = await api.questions(topic.slug, questionCount);
+      const { questions } = await api.questions(topic.slug, questionsNeeded(questionCount, game));
       // Sessiya faqat statistika uchun: yozilmasa ham o'yin boshlanadi.
       const sessionId =
         status === "authenticated"

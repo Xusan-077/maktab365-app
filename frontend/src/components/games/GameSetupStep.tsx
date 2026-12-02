@@ -14,11 +14,13 @@ import {
   GAME_KEYS,
   GAME_TEAM_COUNTS,
   QUESTION_COUNTS,
+  questionsNeeded,
   TEAM_COLORS,
   TEAM_COUNTS,
   type GameId,
   type TeamCount,
 } from "@/lib/games/config";
+import { powerTileCount } from "@/lib/games/power-ups";
 import { cn } from "@/lib/utils/cn";
 import { gameSetupSchema, TEAM_NAME_MAX, type GameSetupValues } from "@/lib/validation/game-setup";
 
@@ -63,7 +65,7 @@ export function GameSetupStep({
     defaultValues: {
       teamCount: defaultTeamCount(game),
       teamNames: defaults,
-      questionCount: fitQuestionCount(DEFAULT_QUESTION_COUNT, questionTotal),
+      questionCount: fitQuestionCount(DEFAULT_QUESTION_COUNT, questionTotal, game),
     },
   });
   const teamCount = useWatch({ control, name: "teamCount" }) as TeamCount;
@@ -74,7 +76,9 @@ export function GameSetupStep({
     if (!allowedTeams.includes(teamCount)) setValue("teamCount", defaultTeamCount(game));
   }, [allowedTeams, teamCount, game, setValue]);
 
-  const counts = availableCounts(questionTotal);
+  const counts = availableCounts(questionTotal, game);
+  // Sirli qutida son — qutilar jami (bonus/jarima qutilari ham shu ichida).
+  const isBox = game === "sirli-quti";
   const submit = handleSubmit((values) =>
     onSubmit({
       teamNames: Array.from(
@@ -171,7 +175,9 @@ export function GameSetupStep({
 
         <fieldset className={panel}>
           <div className={panelHead}>
-            <legend className={cn(panelTitle, "float-left")}>{t("questions")}</legend>
+            <legend className={cn(panelTitle, "float-left")}>
+              {t(isBox ? "boxes" : "questions")}
+            </legend>
             <span className="text-muted text-[13px]">
               {t("notEnough", { count: questionTotal })}
             </span>
@@ -195,7 +201,7 @@ export function GameSetupStep({
                 >
                   <span className="text-[30px] leading-none font-extrabold">{count}</span>
                   <span className="text-xs whitespace-nowrap opacity-80">
-                    {t("questionsUnit", { count })}
+                    {t(isBox ? "boxesUnit" : "questionsUnit", { count })}
                   </span>
                 </button>
               );
@@ -204,10 +210,17 @@ export function GameSetupStep({
           <div className="border-border bg-surface mt-auto flex items-center gap-3 rounded-[16px] border px-4 py-3.5 text-sm leading-[1.4] text-[var(--game-text-2)]">
             <InfinityIcon className="text-game-indigo size-[22px] flex-none" aria-hidden />
             <span data-testid="game-summary" aria-live="polite">
-              {t("summary", {
-                teams: teamCount,
-                questions: questionCount,
-              })}
+              {isBox
+                ? t("boxSummary", {
+                    teams: teamCount,
+                    boxes: questionCount,
+                    questions: questionsNeeded(questionCount, game),
+                    powers: powerTileCount(questionCount),
+                  })
+                : t("summary", {
+                    teams: teamCount,
+                    questions: questionCount,
+                  })}
             </span>
           </div>
         </fieldset>

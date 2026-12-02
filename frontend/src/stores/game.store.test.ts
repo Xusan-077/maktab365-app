@@ -59,13 +59,22 @@ const setup = (game: "sirli-quti" | "omad-charhi", count: number, questions: num
 });
 
 describe("Sirli quti", () => {
-  it("har savolga quti va ~har 3 savolga bitta maxsus quti", () => {
-    useGameStore.getState().start(setup("sirli-quti", 16, 13));
-    const { boxes } = useGameStore.getState();
-    expect(boxes).toHaveLength(17);
+  it("qutilar jami = tanlangan son (maxsuslari bilan), savollar qolgan qutilarga qisqaradi", () => {
+    useGameStore.getState().start(setup("sirli-quti", 24, 24));
+    const { boxes, questions } = useGameStore.getState();
+    expect(boxes).toHaveLength(24);
+    expect(boxes.filter((box) => box.question === null)).toHaveLength(6);
+    expect(questions).toHaveLength(18);
     expect(boxes.filter((box) => box.question !== null).map((box) => box.question)).toEqual(
-      Array.from({ length: 13 }, (_, i) => i),
+      Array.from({ length: 18 }, (_, i) => i),
     );
+  });
+
+  it("bitta o'yinda 24 tadan ortiq savol yo'q", () => {
+    useGameStore.getState().start(setup("omad-charhi", 24, 30));
+    expect(useGameStore.getState().questions).toHaveLength(24);
+    useGameStore.getState().start(setup("sirli-quti", 24, 30));
+    expect(useGameStore.getState().boxes).toHaveLength(24);
   });
 
   it("maxsus quti kartasi navbatdagi jamoaga qo'llanadi va quti yopiladi", () => {
