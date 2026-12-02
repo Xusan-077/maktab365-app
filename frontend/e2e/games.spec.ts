@@ -133,45 +133,45 @@ test.describe("Interaktiv o'yinlar", () => {
     await expect(page.getByTestId("box-board").getByRole("button")).toHaveCount(8);
   });
 
-  test("Sirli quti: qutilar, savol modali, bonus/bomba va natija", async ({ page }) => {
+  test("Sirli quti: har quti savol, qiyinlik bo'yicha ball, hisoblagich va natija", async ({
+    page,
+  }) => {
     await mockGamesApi(page);
     await startGame(page, "sirli-quti");
     const board = page.getByTestId("box-board");
     await expect(board.getByRole("button")).toHaveCount(8);
     await expect(page.getByTestId("game-turn")).toHaveText("Navbat: Ko'k jamoa");
+    await expect(page.getByTestId("box-counter")).toHaveText("Ochilgan: 0/8");
 
     for (let n = 1; n <= 8; n++) {
       const tile = page.getByTestId(`box-${n}`);
       await expect(tile).toBeEnabled();
       await tile.click();
+      // Bonus/Bomba qutilari yo'q: har quti — savol.
       const dialog = page.getByTestId("box-question");
-      const surprise = page.getByTestId("box-surprise");
-      await expect(dialog.or(surprise)).toBeVisible();
-      if (await dialog.isVisible()) {
-        await expect(dialog.getByRole("heading", { level: 1 })).toContainText("nechaga teng?");
-        // Esc javobsiz yopadi: quti sarflanmaydi.
-        if (n === 1) {
-          await page.keyboard.press("Escape");
-          await expect(dialog).toHaveCount(0);
-          await expect(tile).not.toHaveAttribute("data-result");
-          await tile.click();
-        }
-        // Klaviatura: "2" → B (mock'da har savolda to'g'ri).
-        await page.keyboard.press("2");
-        await expect(dialog.getByTestId("game-outcome")).toHaveText("To'g'ri! +1 ball");
-        await dialog.getByTestId("game-next").click();
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByRole("heading", { level: 1 })).toContainText("nechaga teng?");
+      await expect(dialog.getByTestId("box-points")).toHaveText("10 ball");
+      // Esc javobsiz yopadi: quti sarflanmaydi.
+      if (n === 1) {
+        await page.keyboard.press("Escape");
         await expect(dialog).toHaveCount(0);
-        await expect(tile).toHaveAttribute("data-result", "correct");
-      } else {
-        await surprise.getByTestId("game-next").click();
-        await expect(surprise).toHaveCount(0);
-        await expect(tile).toHaveAttribute("data-result", /^(bonus|bomb)$/);
+        await expect(tile).not.toHaveAttribute("data-result");
+        await tile.click();
       }
+      // Klaviatura: "2" → B (mock'da har savolda to'g'ri), oson savol — 10 ball.
+      await page.keyboard.press("2");
+      await expect(dialog.getByTestId("game-outcome")).toHaveText("To'g'ri! +10 ball");
+      await dialog.getByTestId("game-next").click();
+      await expect(dialog).toHaveCount(0);
+      await expect(tile).toHaveAttribute("data-result", "correct");
+      await expect(page.getByTestId("box-counter")).toHaveText(`Ochilgan: ${n}/8`);
       if (n === 1) {
         // Navbat keyingi jamoaga o'tdi; sahifa yangilansa ochilgan qutilar tiklanadi.
         await expect(page.getByTestId("game-turn")).toHaveText("Navbat: Qizil jamoa");
+        await expect(page.getByTestId("team-score").first()).toContainText("10");
         await page.reload();
-        await expect(page.getByTestId("box-1")).toHaveAttribute("data-result", /.+/);
+        await expect(page.getByTestId("box-1")).toHaveAttribute("data-result", "correct");
       }
     }
 
@@ -181,42 +181,46 @@ test.describe("Interaktiv o'yinlar", () => {
     await expect(page.getByTestId("game-headline")).toBeVisible();
   });
 
-  test("Omad charhi: aylantirish, sektor, bonus va navbat", async ({ page }) => {
+  test("Omad charhi: sektor = savol, o'ynalgani qaytmaydi, bonussiz", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    // 0.99 → "Bonus" sektori (oxirgi).
+    // 0.01 → har safar qolgan sektorlarning birinchisi: 1, 2, 3, …
     await page.addInitScript(() => {
-      Math.random = () => 0.99;
+      Math.random = () => 0.01;
     });
     await mockGamesApi(page);
     await startGame(page, "omad-charhi");
     await expect(page.getByTestId("game-turn")).toHaveText("Ko'k jamoa navbati");
+    // Charxda tanlangan 8 savolning hammasi bor.
+    await expect(page.getByTestId("wheel")).toHaveAttribute("data-sectors", "8");
+    await expect(page.getByTestId("wheel-sector-label")).toHaveCount(8);
+    await expect(page.getByTestId("wheel-questions").getByRole("listitem")).toHaveCount(8);
 
-    await page.getByTestId("wheel-spin").click();
-    const bonus = page.getByRole("dialog").filter({ has: page.getByTestId("wheel-bonus") });
-    await expect(bonus).toContainText("Bonus sektori!");
-    await expect(page.getByTestId("team-score").first()).toContainText("2");
-    await page.getByTestId("game-next").click();
-    await expect(page.getByTestId("game-turn")).toHaveText("Qizil jamoa navbati");
-    await expect(page.getByTestId("wheel-progress")).toContainText("Topshiriq 1/8");
-
-    // Endi har aylanish "1" sektoriga (oddiy savol, 1 ball).
-    await page.evaluate(() => {
-      Math.random = () => 0.01;
-    });
     for (let round = 0; round < 8; round++) {
       await page.getByTestId("wheel-spin").click();
       // Charx to'xtagach savol modalda ochiladi; taymer yo'q — javob kutib turadi.
       const panel = page.getByRole("dialog").filter({ has: page.getByTestId("wheel-question") });
       await expect(panel).toBeVisible();
-      await expect(panel.getByTestId("wheel-sector")).toHaveText("Sektor 1");
-      await expect(panel.getByTestId("wheel-points")).toHaveText("1 ball");
+      await expect(panel.getByTestId("wheel-sector")).toHaveText(`Sektor ${round + 1}`);
+      await expect(panel.getByTestId("wheel-points")).toHaveText("10 ball");
       await expect(panel.getByTestId("question-timer")).toHaveCount(0);
-      await page.keyboard.press("b");
-      await expect(panel.getByTestId("game-outcome")).toHaveText("To'g'ri! +1 ball");
+      // Qizil jamoa 2-raundda xato javob beradi ("a").
+      await page.keyboard.press(round === 1 ? "a" : "b");
+      if (round !== 1) {
+        await expect(panel.getByTestId("game-outcome")).toHaveText("To'g'ri! +10 ball");
+      }
       await panel.getByTestId("game-next").click();
+      if (round === 0) {
+        await expect(page.getByTestId("game-turn")).toHaveText("Qizil jamoa navbati");
+        await expect(page.getByTestId("wheel-progress")).toContainText("Topshiriq 2/8");
+        await expect(page.getByTestId("wheel-played")).toHaveText("1/8 o'ynaldi");
+        await expect(page.getByTestId("wheel-sector-label").first()).toHaveAttribute(
+          "data-played",
+          "true",
+        );
+      }
     }
     await expect(page).toHaveURL(new RegExp(`/uz/games/${SLUG}/natija$`));
-    // Ko'k: bonus 2 + 4 savol = 6, Qizil: 4.
+    // Ko'k: 4 × 10 = 40, Qizil: 3 × 10 = 30.
     await expect(page.getByTestId("game-headline")).toHaveText("Ko'k jamoa g'olib!");
   });
 

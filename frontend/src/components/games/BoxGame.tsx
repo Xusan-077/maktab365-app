@@ -5,8 +5,9 @@ import { X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSound } from "@/hooks/useSound";
 import type { GameQuestion } from "@/lib/games/api";
-import { allOpened, specialPoints, type BoxCell } from "@/lib/games/box";
+import { allOpened, openedCount, type BoxCell } from "@/lib/games/box";
 import { TEAM_COLORS, type TeamColor } from "@/lib/games/config";
+import { difficultyPoints } from "@/lib/games/scoring";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { Link } from "@/lib/i18n/navigation";
@@ -26,9 +27,9 @@ const COLUMNS = 4;
 type TeamGain = ScoreGain & { team: number };
 
 /**
- * Sirli quti: raqamli qutilar to'ri. Savolli quti — savol kartasi (30 s), Bonus (+2) / Bomba (−1) —
- * savolsiz karta; "Davom etish" bilan navbat keyingi jamoaga. Javobsiz yopilsa quti sarflanmaydi.
- * Hamma quti ochilsa "O'yin tugadi" oynasi.
+ * Sirli quti: raqamli qutilar to'ri, har quti — bitta savol (30 s). To'g'ri javob savol qiyinligiga
+ * qarab 10 / 15 / 20 ball beradi; "Davom etish" bilan navbat keyingi jamoaga. Javobsiz yopilsa
+ * quti sarflanmaydi. Hamma quti ochilsa "O'yin tugadi" oynasi.
  */
 export function BoxGame() {
   const t = useTranslations("games.play");
@@ -61,16 +62,8 @@ export function BoxGame() {
     state.next();
   };
 
-  const finishSpecial = (index: number, kind: "bonus" | "bomb") => {
-    const points = specialPoints(kind);
-    earned.current = points < 0 && (team?.score ?? 0) === 0 ? 0 : points;
-    state.openBox(index, kind);
-    state.bonus(points);
-    close(index);
-  };
-
   const box = openCell !== null ? state.boxes[openCell] : undefined;
-  const question = box?.kind === "question" ? state.questions[box.question ?? -1] : undefined;
+  const question = box ? state.questions[box.question] : undefined;
   const teamColor = TEAM_COLORS[state.turn];
 
   return (
@@ -102,27 +95,19 @@ export function BoxGame() {
           key={openCell}
           number={openCell + 1}
           question={question}
+          points={difficultyPoints(question.difficulty)}
           teamName={team.name}
           teamColor={teamColor}
           onResolved={(correct, ms) => {
-            state.answer(correct);
+            const points = difficultyPoints(question.difficulty);
+            state.answer(correct, points);
             if (correct) state.noteFastest(state.turn, ms);
             state.openBox(openCell, correct ? "correct" : "wrong");
             sound.play(correct ? "correct" : "wrong");
-            earned.current = correct ? 1 : 0;
+            earned.current = correct ? points : 0;
           }}
           onCancel={() => setOpenCell(null)}
           onContinue={() => close(openCell)}
-        />
-      )}
-      {openCell !== null && team && (box?.kind === "bonus" || box?.kind === "bomb") && (
-        <BoxSurprise
-          key={openCell}
-          kind={box.kind}
-          number={openCell + 1}
-          teamName={team.name}
-          teamColor={teamColor}
-          onContinue={() => finishSpecial(openCell, box.kind as "bonus" | "bomb")}
         />
       )}
       {finished && <BoxEnd />}
@@ -140,8 +125,9 @@ function BoxBanner({
   finished: boolean;
 }) {
   const t = useTranslations("games.play");
-  const { scores, turn } = useGameStore();
+  const { scores, turn, boxes } = useGameStore();
   const active = scores[turn];
+  const counter = t("box.counter", { opened: openedCount(boxes), total: boxes.length });
 
   return (
     <header className="bg-game-banner sticky top-0 z-10 flex h-[110px] flex-none items-center justify-center pt-[22px] min-[721px]:h-[130px] min-[721px]:pt-0">
@@ -156,6 +142,12 @@ function BoxBanner({
           <span className="text-muted pl-2 text-sm">{t("box.pick")}</span>
         </div>
       )}
+      <span
+        className="text-game-boot absolute top-2 left-2 rounded-full bg-white/90 px-3 py-1 text-xs font-bold tabular-nums min-[721px]:top-[22px] min-[721px]:right-[172px] min-[721px]:left-auto min-[721px]:px-4 min-[721px]:py-1.5 min-[721px]:text-base"
+        data-testid="box-counter"
+      >
+        {counter}
+      </span>
       <ul
         className={cn(
           "flex justify-center min-[721px]:gap-[clamp(40px,12vw,220px)]",
@@ -205,8 +197,6 @@ function BoxBanner({
 const TILE_RESULT = {
   correct: "border-game-ok-ring bg-game-ok-soft text-game-ok-mark",
   wrong: "border-border bg-surface text-[var(--game-strong)]",
-  bonus: "border-game-gold-ring bg-game-bonus-soft text-game-gold-ink",
-  bomb: "border-game-err-ring bg-game-bomb-soft text-game-err-dark",
 } as const;
 
 function BoxTile({
@@ -259,13 +249,7 @@ function BoxTile({
       data-result={result}
       className={cn(tile, "cursor-default border-2", TILE_RESULT[result], flip && "game-anim-flip")}
     >
-      {result === "wrong"
-        ? t("wrongTag")
-        : result === "bonus"
-          ? t("bonusTag")
-          : result === "bomb"
-            ? t("bombTag")
-            : number}
+      {result === "wrong" ? t("wrongTag") : number}
     </button>
   );
 }
@@ -275,6 +259,7 @@ function BoxCard({
   titleId,
   testId,
   number,
+  points,
   teamName,
   teamColor,
   onDismiss,
@@ -283,6 +268,7 @@ function BoxCard({
   titleId: string;
   testId: string;
   number: number;
+  points: number;
   teamName: string;
   teamColor: TeamColor;
   onDismiss: () => void;
@@ -316,6 +302,12 @@ function BoxCard({
           <span className="sr-only">{t("play.box.modalLabel")} </span>
           {number}
         </span>
+        <span
+          className="border-game-gold-ring bg-game-gold-soft text-game-gold-ink ml-3 rounded-full border px-3 py-1 text-[15px] font-bold"
+          data-testid="box-points"
+        >
+          {t("play.wheel.points", { points })}
+        </span>
         <button
           type="button"
           onClick={onDismiss}
@@ -339,6 +331,7 @@ function BoxCard({
 function BoxQuestion({
   number,
   question,
+  points,
   teamName,
   teamColor,
   onResolved,
@@ -347,6 +340,7 @@ function BoxQuestion({
 }: {
   number: number;
   question: GameQuestion;
+  points: number;
   teamName: string;
   teamColor: TeamColor;
   onResolved: (correct: boolean, ms: number) => void;
@@ -368,6 +362,7 @@ function BoxQuestion({
       titleId={titleId}
       testId="box-question"
       number={number}
+      points={points}
       teamName={teamName}
       teamColor={teamColor}
       onDismiss={() => {
@@ -390,6 +385,7 @@ function BoxQuestion({
             outcome={round.outcome}
             question={question}
             correctIndex={round.correctIndex}
+            points={points}
           >
             <button
               ref={continueRef}
@@ -408,66 +404,6 @@ function BoxQuestion({
             </p>
           )
         )}
-      </div>
-    </BoxCard>
-  );
-}
-
-function BoxSurprise({
-  kind,
-  number,
-  teamName,
-  teamColor,
-  onContinue,
-}: {
-  kind: "bonus" | "bomb";
-  number: number;
-  teamName: string;
-  teamColor: TeamColor;
-  onContinue: () => void;
-}) {
-  const t = useTranslations("games.play");
-  const { play } = useSound();
-  const titleId = useId();
-  const bonus = kind === "bonus";
-  const continueRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    play(bonus ? "bonus" : "bomb");
-    continueRef.current?.focus();
-  }, [bonus, play]);
-
-  return (
-    <BoxCard
-      titleId={titleId}
-      testId="box-surprise"
-      number={number}
-      teamName={teamName}
-      teamColor={teamColor}
-      onDismiss={onContinue}
-    >
-      {bonus && <Sparks />}
-      <div className="flex flex-col items-center gap-3 px-8 py-10 text-center">
-        <div
-          className={cn(
-            "text-[120px] leading-none font-extrabold [animation-iteration-count:2]",
-            bonus ? "text-game-gold-ink game-anim-pop" : "text-game-err-dark game-anim-shake",
-          )}
-        >
-          {t(bonus ? "box.bonusTag" : "box.bombTag")}
-        </div>
-        <h2 id={titleId} className="text-[40px] leading-tight font-extrabold">
-          {t(bonus ? "box.bonusTitle" : "box.bombTitle")}
-        </h2>
-        <p className="text-muted text-xl">{t(bonus ? "box.bonusText" : "box.bombText")}</p>
-        <button
-          ref={continueRef}
-          type="button"
-          onClick={onContinue}
-          className={cn(primaryButton, "mt-3.5")}
-          data-testid="game-next"
-        >
-          {t("continue")}
-        </button>
       </div>
     </BoxCard>
   );

@@ -76,6 +76,8 @@
   --color-game-sector-2: #c026d3;
   --color-game-sector-3: #047857;
   --color-game-sector-4: #b45309;
+  /* O'ynalgan sektor (Omad charhi): savoli tugagan, qayta tushmaydi. */
+  --color-game-sector-played: #cbd5e1;
   /* Oltin: vaqt chizig'i, kubok, bonus. */
   --color-game-gold: #fbbf24;
   --color-game-gold-ink: #b45309;
@@ -1399,17 +1401,15 @@ html[data-reader-open] body {
 }
 
 /* Charx: 8 sektor keskin chegarada (o'tish yo'q), 45° dan. */
+/* Charx sektor ranglari: fon `WheelDisc` da inline (`wheelGradient`, sektorlar soni = savollar
+   soni); tokenlar shu yerda bog'lanadi — aks holda Tailwind ishlatilmagan tema o'zgaruvchilarini
+   chiqarib tashlaydi. */
 .game-wheel-disc {
-  background: conic-gradient(
-    var(--color-game-sector-1) 0 45deg,
-    var(--color-game-sector-2) 45deg 90deg,
-    var(--color-game-sector-3) 90deg 135deg,
-    var(--color-game-sector-4) 135deg 180deg,
-    var(--color-game-sector-1) 180deg 225deg,
-    var(--color-game-sector-2) 225deg 270deg,
-    var(--color-game-sector-3) 270deg 315deg,
-    var(--color-game-sector-4) 315deg 360deg
-  );
+  --sector-1: var(--color-game-sector-1);
+  --sector-2: var(--color-game-sector-2);
+  --sector-3: var(--color-game-sector-3);
+  --sector-4: var(--color-game-sector-4);
+  --sector-played: var(--color-game-sector-played);
 }
 
 /* Animatsiyalar: vaqt va easing `design/games/tokens.css` bilan bir xil. */

@@ -82,8 +82,14 @@ const MOVED_301: { source: string; destination: string }[] = [
 ];
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  /**
+   * `cacheComponents` (PPR) O'CHIQ: Cloudflare Workers'da (OpenNext 1.20, Next 16.4) kesh eskirganda
+   * sahifani runtime'da qayta render qilish Next'ning taymer bosqichlarida (`runInSequentialTasks`)
+   * osilib qoladi; keyin `ResponseCache` batcher'i shu promise'ni izolyatdagi boshqa so'rovlarga
+   * ulashadi → "Internal Server Error" (2026-12-01 hodisasi). OpenNext buni hali to'liq qo'llamaydi:
+   * https://github.com/opennextjs/opennextjs-cloudflare/pull/1318. `"use cache"` alohida yoqilgan.
+   */
+  experimental: { useCache: true },
   turbopack: {
     resolveAlias: { "next-intl/config": NEXT_INTL_REQUEST_CONFIG },
     rules: {

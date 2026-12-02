@@ -2655,36 +2655,29 @@
         "modalLabel": "Quti",
         "opened": {
           "correct": "{n}-quti: to'g'ri javob",
-          "wrong": "{n}-quti: noto'g'ri javob",
-          "bonus": "{n}-quti: bonus",
-          "bomb": "{n}-quti: bomba"
+          "wrong": "{n}-quti: noto'g'ri javob"
         },
-        "bonusTag": "+2",
-        "bombTag": "−1",
         "pick": "Qutini tanlang",
         "wrongTag": "X",
-        "bonusTitle": "Bonus qutisi!",
-        "bonusText": "Jamoaga 2 ball qo'shiladi.",
-        "bombTitle": "Bomba!",
-        "bombText": "Jamoadan 1 ball ayriladi.",
         "endTitle": "O'yin tugadi!",
-        "endText": "Barcha qutilar ochildi."
+        "endText": "Barcha qutilar ochildi.",
+        "counter": "Ochilgan: {opened}/{total}"
       },
       "wheel": {
-        "double": "×2",
-        "bonus": "Bonus",
         "spin": "Aylantirish",
         "spinLabel": "Charxni aylantirish",
         "spinning": "Aylanmoqda…",
-        "prompt": "Tushgan sektor savolni belgilaydi.",
+        "prompt": "Charx tushgan raqamdagi savol o'ynaladi.",
         "sector": "Sektor {label}",
         "points": "{points} ball",
-        "bonusTitle": "Bonus sektori!",
         "progress": "{topic} · {grade}-sinf · Topshiriq {asked}/{total}",
-        "hint": "×2 sektori javobga 2 ball beradi. Bonus sektori darhol +2 ball.",
+        "hint": "Har sektor — bitta savol. To'g'ri javob: oson — 10, o'rta — 15, qiyin — 20 ball.",
         "who": "{team} navbati",
         "spinTitle": "Charxni aylantiring",
-        "bonusText": "Jamoaga 2 ball qo'shiladi."
+        "questionsTitle": "Savollar",
+        "played": "{played}/{total} o'ynaldi",
+        "questionDone": "{n}-savol: o'ynalgan",
+        "questionLeft": "{n}-savol"
       },
       "rope": {
         "timerLabel": "Qolgan vaqt: {time}",

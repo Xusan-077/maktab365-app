@@ -15,7 +15,7 @@ let gainCounter = 0;
 export const nextGainId = () => ++gainCounter;
 
 /**
- * Ball raqami: o'zgarganda sakraydi, yonidan "+1" (yashil) yoki "−1" (qizil) yuqoriga uchib
+ * Ball raqami: o'zgarganda sakraydi, yonidan "+15" (yashil) yoki "−1" (qizil) yuqoriga uchib
  * yo'qoladi. Ekran o'quvchisi uchun matn sahnada.
  */
 export function ScoreNumber({
@@ -47,7 +47,7 @@ export function ScoreNumber({
         <span
           key={`gain-${gain.id}`}
           className={cn(
-            "game-anim-gain pointer-events-none absolute top-0 -right-9 text-[26px] font-extrabold whitespace-nowrap",
+            "game-anim-gain pointer-events-none absolute top-0 left-full ml-1.5 text-[26px] font-extrabold whitespace-nowrap",
             gain.points > 0 ? "text-game-ok-dark" : "text-game-err-dark",
           )}
         >

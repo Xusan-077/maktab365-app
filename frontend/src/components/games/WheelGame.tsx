@@ -7,26 +7,20 @@ import { useSound } from "@/hooks/useSound";
 import type { GameQuestion } from "@/lib/games/api";
 import { TEAM_COLORS, type TeamColor } from "@/lib/games/config";
 import { replayAnimation } from "@/lib/games/replay-animation";
-import {
-  sectorAt,
-  sectorPoints,
-  spinRotation,
-  WHEEL_BONUS_POINTS,
-  WHEEL_SECTORS,
-  WHEEL_SPIN_SECONDS,
-} from "@/lib/games/wheel";
+import { difficultyPoints } from "@/lib/games/scoring";
+import { pickSector, sectorAt, spinRotation, WHEEL_SPIN_SECONDS } from "@/lib/games/wheel";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { cn } from "@/lib/utils/cn";
 import { useGameStore } from "@/stores/game.store";
-import { AnswerFeedback, OptionGrid, primaryButton, Sparks, whiteButton } from "./AnswerFeedback";
+import { AnswerFeedback, OptionGrid, Sparks, whiteButton } from "./AnswerFeedback";
 import { GameDialog } from "./GameDialog";
 import { GameIcon } from "./GameIcon";
 import { GameShell } from "./GameShell";
 import { TeamScore, nextGainId, type ScoreGain } from "./TeamScore";
 import { QuestionImage } from "./QuestionImage";
 import { useQuestionRound } from "./useQuestionRound";
-import { useSectorLabel, WheelDisc } from "./WheelDisc";
+import { WheelDisc } from "./WheelDisc";
 
 const TICK_MS = 160;
 const TICK_COUNT = 22;
@@ -35,9 +29,10 @@ type Phase =
   { kind: "idle" } | { kind: "spinning"; rotation: number } | { kind: "landed"; sector: number };
 
 /**
- * Omad charhi: navbatdagi jamoa charxni aylantiradi, tushgan sektor savolning ball qiymatini
- * belgilaydi ("×2" — ikki baravar, "Bonus" — savolsiz +2). Charx to'xtagach savol (yoki bonus)
- * Sirli quti kabi modalda ochiladi; vaqt cheklovi yo'q. Savollar tugaganda o'yin tugaydi.
+ * Omad charhi: sektorlar = o'yin savollari (1…N). Navbatdagi jamoa charxni aylantiradi, charx hali
+ * o'ynalmagan sektorlardan biriga tushadi va shu savol Sirli quti kabi modalda ochiladi (vaqt
+ * cheklovi yo'q). Bonus/×2 yo'q: to'g'ri javob qiyinlikka qarab 10 / 15 / 20 ball. Hamma sektor
+ * o'ynalganda o'yin tugaydi.
  */
 export function WheelGame({ title }: { title: string }) {
   const t = useTranslations("games.play");
@@ -50,6 +45,7 @@ export function WheelGame({ title }: { title: string }) {
   const finished = state.finishedAt !== null;
   const team = state.scores[state.turn];
   const total = state.questions.length;
+  const played = state.played;
 
   useEffect(() => {
     if (phase.kind !== "spinning") return;
@@ -62,16 +58,8 @@ export function WheelGame({ title }: { title: string }) {
     }, TICK_MS);
     const timer = setTimeout(
       () => {
-        const sector = sectorAt(phase.rotation, WHEEL_SECTORS.length);
-        if (WHEEL_SECTORS[sector].kind === "bonus") {
-          const { bonus, turn } = useGameStore.getState();
-          bonus(WHEEL_BONUS_POINTS);
-          play("bonus");
-          setGain({ team: turn, id: nextGainId(), points: WHEEL_BONUS_POINTS });
-        } else {
-          play("land");
-        }
-        setPhase({ kind: "landed", sector });
+        play("land");
+        setPhase({ kind: "landed", sector: sectorAt(phase.rotation, total) });
       },
       reduced ? 150 : WHEEL_SPIN_SECONDS * 1000 + 200,
     );
@@ -79,19 +67,14 @@ export function WheelGame({ title }: { title: string }) {
       clearInterval(ticker);
       clearTimeout(timer);
     };
-  }, [phase, reduced, play]);
+  }, [phase, reduced, play, total]);
 
   const spin = () => {
     if (phase.kind !== "idle" || finished) return;
+    const target = pickSector(total, played);
+    if (target === null) return;
     setGain(null);
-    const target = Math.floor(Math.random() * WHEEL_SECTORS.length);
-    const rotation = spinRotation(
-      state.rotation,
-      target,
-      WHEEL_SECTORS.length,
-      5,
-      Math.random() - 0.5,
-    );
+    const rotation = spinRotation(state.rotation, target, total, 5, Math.random() - 0.5);
     state.spin(rotation);
     setPhase({ kind: "spinning", rotation });
   };
@@ -111,13 +94,13 @@ export function WheelGame({ title }: { title: string }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const next = (consumed: boolean) => {
+  const next = (sector: number) => {
     setPhase({ kind: "idle" });
-    state.next(consumed);
+    state.next(sector);
   };
 
-  const landed = phase.kind === "landed" ? WHEEL_SECTORS[phase.sector] : null;
-  const question = state.questions[state.index];
+  const landed = phase.kind === "landed" ? phase.sector : null;
+  const question = landed !== null ? state.questions[landed] : undefined;
   const turnColor = TEAM_COLORS[state.turn];
 
   return (
@@ -137,7 +120,7 @@ export function WheelGame({ title }: { title: string }) {
                 {t("wheel.progress", {
                   topic: state.topic?.title ?? "",
                   grade: state.topic?.grade ?? 0,
-                  asked: Math.min(state.index + 1, total),
+                  asked: Math.min(played.length + 1, total),
                   total,
                 })}
               </p>
@@ -170,6 +153,9 @@ export function WheelGame({ title }: { title: string }) {
 
         <section className="flex min-w-0 items-center justify-center">
           <WheelDisc
+            sectorCount={total}
+            played={played}
+            current={landed}
             rotation={state.rotation}
             spinning={phase.kind === "spinning" && !reduced}
             canSpin={phase.kind === "idle" && !finished}
@@ -182,7 +168,7 @@ export function WheelGame({ title }: { title: string }) {
           data-team={turnColor}
           aria-live="polite"
           data-testid="wheel-panel"
-          className="bg-surface relative flex flex-col gap-3.5 overflow-hidden rounded-[26px] border-2 border-[var(--team)] p-6"
+          className="bg-surface relative flex flex-col gap-5 self-start rounded-[26px] border-2 border-[var(--team)] p-5 shadow-[0_5px_0_color-mix(in_srgb,var(--team)_35%,transparent)] min-[1101px]:p-6"
         >
           <p
             className="text-xs font-bold tracking-[0.3px] text-[var(--team)] uppercase"
@@ -190,7 +176,7 @@ export function WheelGame({ title }: { title: string }) {
           >
             {t("wheel.who", { team: team?.name ?? "" })}
           </p>
-          <div className="flex flex-1 flex-col items-center justify-center gap-2.5 text-center">
+          <div className="flex flex-col gap-1.5 text-center min-[1101px]:text-left">
             <h2
               className={cn(
                 "text-2xl font-extrabold",
@@ -199,33 +185,70 @@ export function WheelGame({ title }: { title: string }) {
             >
               {phase.kind === "spinning" ? t("wheel.spinning") : t("wheel.spinTitle")}
             </h2>
-            {phase.kind !== "spinning" && (
-              <p className="text-muted text-[15px] leading-normal">{t("wheel.prompt")}</p>
-            )}
+            <p className="text-muted text-[15px] leading-normal">{t("wheel.prompt")}</p>
+          </div>
+          <div className="flex flex-col gap-2.5">
+            <div className="flex items-baseline justify-between text-sm font-bold">
+              <span>{t("wheel.questionsTitle")}</span>
+              <span className="text-muted tabular-nums" data-testid="wheel-played">
+                {t("wheel.played", { played: played.length, total })}
+              </span>
+            </div>
+            <div className="bg-subtle h-2 overflow-hidden rounded-full" aria-hidden>
+              <div
+                className="h-full rounded-full bg-[var(--game)] transition-[width] duration-500"
+                style={{ width: `${total ? (played.length / total) * 100 : 0}%` }}
+              />
+            </div>
+            <ol
+              className="grid grid-cols-[repeat(auto-fill,minmax(40px,1fr))] gap-1.5"
+              aria-label={t("wheel.questionsTitle")}
+              data-testid="wheel-questions"
+            >
+              {state.questions.map((item, index) => {
+                const done = played.includes(index);
+                return (
+                  <li
+                    key={item.id}
+                    data-played={done || undefined}
+                    aria-label={t(done ? "wheel.questionDone" : "wheel.questionLeft", {
+                      n: index + 1,
+                    })}
+                    className={cn(
+                      "flex h-10 items-center justify-center rounded-[10px] text-sm font-extrabold tabular-nums",
+                      done
+                        ? "bg-subtle text-muted line-through"
+                        : landed === index
+                          ? "bg-[var(--game)] text-white"
+                          : "bg-[var(--game-soft)] text-[var(--game-ink)]",
+                    )}
+                  >
+                    {index + 1}
+                  </li>
+                );
+              })}
+            </ol>
           </div>
         </section>
       </div>
-      {landed && phase.kind === "landed" && landed.kind !== "bonus" && question && (
+      {landed !== null && question && (
         <WheelQuestion
-          key={state.index}
+          key={landed}
           question={question}
-          sector={phase.sector}
-          points={sectorPoints(landed)}
-          last={state.index + 1 >= total}
+          sector={landed}
+          points={difficultyPoints(question.difficulty)}
+          last={played.length + 1 >= total}
           teamName={team?.name ?? ""}
           teamColor={turnColor}
           onResolved={(correct, ms) => {
-            const points = sectorPoints(landed);
+            const points = difficultyPoints(question.difficulty);
             state.answer(correct, points);
             if (correct) state.noteFastest(state.turn, ms);
             play(correct ? "correct" : "wrong");
             setGain({ team: state.turn, id: nextGainId(), points: correct ? points : 0 });
           }}
-          onNext={() => next(true)}
+          onNext={() => next(landed)}
         />
-      )}
-      {landed?.kind === "bonus" && (
-        <BonusCard teamName={team?.name ?? ""} teamColor={turnColor} onNext={() => next(false)} />
       )}
     </GameShell>
   );
@@ -310,7 +333,6 @@ function WheelQuestion({
 }) {
   const t = useTranslations("games.play");
   const locale = useLocale() as Locale;
-  const label = useSectorLabel();
   const titleId = useId();
   const round = useQuestionRound({ question, onResolved });
   const nextRef = useRef<HTMLButtonElement>(null);
@@ -332,7 +354,7 @@ function WheelQuestion({
             className="rounded-full bg-white px-3.5 py-1.5 text-[15px] font-bold text-[var(--game-ink)]"
             data-testid="wheel-sector"
           >
-            {t("wheel.sector", { label: label(WHEEL_SECTORS[sector]) })}
+            {t("wheel.sector", { label: sector + 1 })}
           </span>
           <span
             className="border-game-gold-ring bg-game-gold-soft text-game-gold-ink rounded-full border px-3.5 py-1.5 text-[15px] font-bold"
@@ -380,47 +402,6 @@ function WheelQuestion({
             </p>
           )
         )}
-      </div>
-    </WheelCard>
-  );
-}
-
-function BonusCard({
-  teamName,
-  teamColor,
-  onNext,
-}: {
-  teamName: string;
-  teamColor: TeamColor;
-  onNext: () => void;
-}) {
-  const t = useTranslations("games.play");
-  const titleId = useId();
-  const nextRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => nextRef.current?.focus(), []);
-  return (
-    <WheelCard titleId={titleId} teamName={teamName} teamColor={teamColor} onEscape={onNext}>
-      <div
-        className="flex flex-col items-center justify-center gap-2.5 px-6 py-10 text-center"
-        data-testid="wheel-bonus"
-      >
-        <Sparks />
-        <div className="text-game-gold-ink game-anim-pop-in text-[80px] leading-none font-extrabold [animation-duration:.6s]">
-          {t("points", { points: WHEEL_BONUS_POINTS })}
-        </div>
-        <h2 id={titleId} className="text-2xl font-extrabold">
-          {t("wheel.bonusTitle")}
-        </h2>
-        <p className="text-muted text-[15px] leading-normal">{t("wheel.bonusText")}</p>
-        <button
-          ref={nextRef}
-          type="button"
-          onClick={onNext}
-          className={cn(primaryButton, "mt-2.5")}
-          data-testid="game-next"
-        >
-          {t("continue")}
-        </button>
       </div>
     </WheelCard>
   );

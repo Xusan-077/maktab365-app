@@ -39,3 +39,54 @@ describe("arqon pauzasi", () => {
     expect(useGameStore.getState().rope?.endsAt).toBe(T0 + 183_000);
   });
 });
+
+const question = (id: string, difficulty: "easy" | "medium" | "hard" = "easy") => ({
+  id,
+  text: { uz: id },
+  image: null,
+  difficulty,
+  options: [],
+  answer_token: id,
+});
+
+const setup = (game: "sirli-quti" | "omad-charhi", count: number, questions: number) => ({
+  game,
+  topic: { slug: "t", title: "T", grade: 9 } as never,
+  teamNames: ["A", "B"],
+  questionCount: count,
+  questions: Array.from({ length: questions }, (_, i) => question(`q${i}`)),
+  sessionId: null,
+});
+
+describe("Sirli quti", () => {
+  it("qutilar soni kelgan savollar soniga teng — har quti savolli", () => {
+    useGameStore.getState().start(setup("sirli-quti", 16, 13));
+    const { boxes } = useGameStore.getState();
+    expect(boxes).toHaveLength(13);
+    expect(boxes.every((box, i) => box.question === i)).toBe(true);
+  });
+
+  it("to'g'ri javob berilgan ball bilan hisoblanadi", () => {
+    useGameStore.getState().start(setup("sirli-quti", 8, 8));
+    useGameStore.getState().answer(true, 20);
+    expect(useGameStore.getState().scores[0]).toMatchObject({ score: 20, correct: 1, total: 1 });
+  });
+});
+
+describe("Omad charhi", () => {
+  it("o'ynalgan sektorlar yig'iladi, hammasi o'ynalganda o'yin tugaydi", () => {
+    useGameStore.getState().start(setup("omad-charhi", 8, 3));
+    const store = () => useGameStore.getState();
+    store().next(2);
+    expect(store().played).toEqual([2]);
+    expect(store().index).toBe(1);
+    expect(store().turn).toBe(1);
+    store().next(2);
+    expect(store().played).toEqual([2]);
+    store().next(0);
+    expect(store().finishedAt).toBeNull();
+    store().next(1);
+    expect(store().played).toEqual([2, 0, 1]);
+    expect(store().finishedAt).not.toBeNull();
+  });
+});

@@ -34,29 +34,50 @@ export function spinRotation(
   return current + turns * 360 + delta;
 }
 
-/** Charx sektori: 1–6 — oddiy savol, "×2" — savol ikki baravar ball, "Bonus" — savolsiz darhol +2. */
-export type WheelSector =
-  { kind: "question"; label: number } | { kind: "double" } | { kind: "bonus" };
+/*
+ * Sektorlar = o'yin savollari: `i`-sektor (yozuvi `i + 1`) `i`-savol. Bonus/×2 sektorlari yo'q —
+ * faqat savollar o'ynaladi; o'ynalgan sektor kulrang bo'ladi va qayta tushmaydi.
+ */
 
-/** Sektorlar tepadan soat yo'nalishi bo'yicha (0-sektor ko'rsatkich ostida, burilmagan charxda). */
-export const WHEEL_SECTORS: readonly WheelSector[] = [
-  { kind: "question", label: 1 },
-  { kind: "question", label: 2 },
-  { kind: "question", label: 3 },
-  { kind: "question", label: 4 },
-  { kind: "question", label: 5 },
-  { kind: "question", label: 6 },
-  { kind: "double" },
-  { kind: "bonus" },
-];
-
-export const WHEEL_BONUS_POINTS = 2;
 export const WHEEL_SPIN_SECONDS = 4;
 /** Aylanish egri chizig'i: tez boshlanib, sekin to'xtaydi. */
 export const WHEEL_SPIN_EASE = [0.17, 0.67, 0.12, 1] as const;
 
-/** Sektor uchun ball: oddiy savol 1, "×2" — 2, Bonus — darhol 2 (savolsiz). */
-export function sectorPoints(sector: WheelSector): number {
-  if (sector.kind === "question") return 1;
-  return 2;
+/** Sektor ranglari palitrasi (`.game-wheel-disc` `--sector-1…4`). */
+export const WHEEL_PALETTE_SIZE = 4;
+
+/**
+ * Har sektor rangi (1…4): qo'shni sektorlar — charx yopilgan joyda oxirgi va birinchi ham — bir
+ * xil rangda bo'lmaydi.
+ */
+export function sectorColors(sectorCount: number): number[] {
+  const colors = Array.from({ length: sectorCount }, (_, i) => (i % WHEEL_PALETTE_SIZE) + 1);
+  if (sectorCount > 1 && colors[sectorCount - 1] === colors[0]) {
+    const before = colors[sectorCount - 2];
+    colors[sectorCount - 1] =
+      [2, 3, 4].find((color) => color !== before && color !== colors[0]) ?? 2;
+  }
+  return colors;
+}
+
+/** Charx foni: o'ynalgan sektorlar kulrang; har biri `conic-gradient` (keskin chegaralar, o'tishsiz). */
+export function wheelGradient(sectorCount: number, played: readonly number[] = []): string {
+  const size = sectorAngle(sectorCount);
+  const colors = sectorColors(sectorCount);
+  const stops = colors.map((color, i) => {
+    const fill = played.includes(i) ? "var(--sector-played)" : `var(--sector-${color})`;
+    return `${fill} ${i * size}deg ${(i + 1) * size}deg`;
+  });
+  return `conic-gradient(${stops.join(", ")})`;
+}
+
+/** Hali o'ynalmagan sektorlardan tasodifiysi; hammasi o'ynalgan bo'lsa `null`. */
+export function pickSector(
+  sectorCount: number,
+  played: readonly number[],
+  random: () => number = Math.random,
+): number | null {
+  const left = Array.from({ length: sectorCount }, (_, i) => i).filter((i) => !played.includes(i));
+  if (!left.length) return null;
+  return left[Math.min(left.length - 1, Math.floor(random() * left.length))];
 }

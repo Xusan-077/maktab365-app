@@ -1,51 +1,25 @@
 /**
- * Sirli quti: savollar soni bo'yicha raqamli qutilar. Har 16 tadan 1 ta Bonus (+2) va 1 ta Bomba
- * (−1) — savolsiz, joylashuvi tasodifiy; qolgan qutilar ketma-ket savollarga bog'langan.
+ * Sirli quti: har bir raqamli quti — bitta savol (savolsiz Bonus/Bomba qutilari yo'q). Qutilar
+ * soni o'yinga kelgan savollar soniga teng, shuning uchun tanlangan savollarning hammasi o'ynaladi.
  */
 
-export type BoxKind = "question" | "bonus" | "bomb";
-export type BoxResult = "correct" | "wrong" | "bonus" | "bomb";
+export type BoxResult = "correct" | "wrong";
 
 export interface BoxCell {
-  kind: BoxKind;
-  /** `questions` dagi indeks (faqat savolli qutida). */
-  question: number | null;
+  /** `questions` dagi indeks. */
+  question: number;
   /** Ochilgan qutining natijasi; yopiq — `null`. */
   result: BoxResult | null;
 }
 
-export const BONUS_POINTS = 2;
-export const BOMB_POINTS = -1;
-const BOXES_PER_SPECIAL = 16;
-
-/** Bonus va bomba qutilari soni (har biri): 8–16 qutida 1 tadan, 24 da 2 tadan. */
-export const specialCount = (boxCount: number) =>
-  boxCount < 4 ? 0 : Math.max(1, Math.round(boxCount / BOXES_PER_SPECIAL));
-
-/** Qutilar to'ri: `random` — testlarda aniq natija uchun almashtiriladi. */
-export function makeBoxes(boxCount: number, random: () => number = Math.random): BoxCell[] {
-  const specials = specialCount(boxCount);
-  const kinds: BoxKind[] = Array.from({ length: boxCount }, (_, index) =>
-    index < specials ? "bonus" : index < specials * 2 ? "bomb" : "question",
-  );
-  // Fisher–Yates
-  for (let index = kinds.length - 1; index > 0; index--) {
-    const swap = Math.floor(random() * (index + 1));
-    [kinds[index], kinds[swap]] = [kinds[swap], kinds[index]];
-  }
-  let question = 0;
-  return kinds.map((kind) => ({
-    kind,
-    question: kind === "question" ? question++ : null,
-    result: null,
-  }));
-}
-
-/** Savolli qutilar soni = shuncha savol kerak. */
-export const boxQuestionCount = (boxCount: number) => boxCount - specialCount(boxCount) * 2;
+/** Qutilar to'ri: `n`-quti `n`-savolga bog'langan. */
+export const makeBoxes = (questionCount: number): BoxCell[] =>
+  Array.from({ length: Math.max(0, questionCount) }, (_, question) => ({ question, result: null }));
 
 export const allOpened = (boxes: BoxCell[]) =>
   boxes.length > 0 && boxes.every((box) => box.result !== null);
+
+export const openedCount = (boxes: BoxCell[]) => boxes.filter((box) => box.result !== null).length;
 
 /** Qutini ochish (o'zgarmas). Allaqachon ochilgan quti o'zgarmaydi. */
 export function openBox(boxes: BoxCell[], cell: number, result: BoxResult): BoxCell[] {
@@ -54,6 +28,13 @@ export function openBox(boxes: BoxCell[], cell: number, result: BoxResult): BoxC
   );
 }
 
-/** Maxsus quti ochilganda beriladigan ball. */
-export const specialPoints = (kind: BoxKind) =>
-  kind === "bonus" ? BONUS_POINTS : kind === "bomb" ? BOMB_POINTS : 0;
+/** Eski (Bonus/Bomba bor) saqlangan holat — tiklanmaydi. */
+export const isBoxBoard = (value: unknown): value is BoxCell[] =>
+  Array.isArray(value) &&
+  value.every(
+    (box) =>
+      typeof box === "object" &&
+      box !== null &&
+      typeof (box as BoxCell).question === "number" &&
+      !("kind" in box && (box as { kind: unknown }).kind !== "question"),
+  );

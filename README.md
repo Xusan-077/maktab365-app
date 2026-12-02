@@ -151,7 +151,7 @@ Yoki ildizdan: `make dev`. Boshqa buyruqlar: `make test`, `make lint`, `make sch
 - **Mavzu materiallari:** mavzu (mundarija bo'limi) uchun tipli bloklardan iborat Xulosa va slaydli Taqdimot
   (`/darsliklar/N/<slug>/taqdimot/<mavzu>`); admin `/admin/kitoblar/<id>/mavzu/<bo'lim>` da muharrir (drag-and-drop,
   avtosaqlash, AI qoralamasi, PPTX/PDF yuklash). Backend shartnomasi — `docs/api-mavzu-materiallari.md`; backend tayyor
-  bo'lguncha frontend mock bilan ishlaydi (`NEXT_PUBLIC_TOPIC_MATERIALS_API=http` — haqiqiy API).
+  bo'lguncha frontend mock bilan faqat butun ilova mock rejimida (`NEXT_PUBLIC_API_MODE=mock`) ishlaydi; `http` rejimida doim haqiqiy API (endpoint yo'q — bo'sh holat).
 - **Boshqa:** bosh sahifada «Davom ettirish» va «Oxirgi ko'rilganlar» (mehmon ham), global qidiruv (Ctrl+K: kitob, sinf, fan,
   mundarija bo'limi) sayt sarlavhasida ham, admin: statistika (`/admin/statistika`), ommaviy yuklash
   (`/admin/kitoblar/ommaviy`), nusxalash va qoralamani o'quvchi ko'rinishida ko'rish (`/admin/kitoblar/{id}/korish`).
@@ -189,11 +189,14 @@ bloklamaydi). O'yinlar hamma uchun cheksiz. Holat `stores/game.store.ts`
 javob serverda `answer_token` bilan tekshiriladi, klaviatura 1–4/A–D. Mavzu panelining «Test» tabida «Interaktiv o'yinlar» bloki
 (mavzu ma'lumoti `GET games/topics/<slug>/`). E2E: `frontend/e2e/games.spec.ts` (o'yin API'si mock qilinadi).
 
-**Interaktiv o'yinlar (3-bosqich, o'yin sahnalari):** to'g'ri javob +1 ball.
-- *Sirli quti* — 4 ustunli raqamli qutilar; savol modali (vaqt cheklanmagan); har 16 qutidan 1 Bonus (+2) va 1 Bomba (−1), joyi tasodifiy;
-  hamma quti ochilsa natija.
-- *Omad charhi* — 8 sektor (1–6 savol, «×2» — 2 ball, «Bonus» — savolsiz +2), 4 s aylanish; charx to'xtagach savol (yoki bonus)
-  Sirli quti kabi modalda, vaqt cheklanmagan; navbat 1→2→3; savollar tugasa natija.
+**Interaktiv o'yinlar (3-bosqich, o'yin sahnalari):** Sirli quti va Omad charhida to'g'ri javob savol qiyinligiga qarab
+10 / 15 / 20 ball (oson / o'rta / qiyin, `lib/games/scoring.ts` `difficultyPoints`), Arqon tortishda +1. Bonus, Bomba va «×2» yo'q —
+faqat savollar o'ynaladi.
+- *Sirli quti* — 4 ustunli raqamli qutilar, har quti — bitta savol (qutilar soni = kelgan savollar soni); savol modali (vaqt
+  cheklanmagan, ball belgisi bilan); bannerda «Ochilgan: N/M» hisoblagichi; hamma quti ochilsa natija.
+- *Omad charhi* — sektorlar = savollar (8–24, raqamli), 4 s aylanish; charx faqat hali o'ynalmagan sektorga tushadi, o'ynalgani
+  kulrang (`game.store` `played`); o'ng panelda barcha savollar xaritasi va jarayon; savol Sirli quti kabi modalda, vaqt
+  cheklanmagan; navbat 1→2→3; hamma sektor o'ynalsa natija.
 - *Arqon tortish* — ikki jamoa bir vaqtda, har biriga o'z savoli (juft/toq), chap 1–4, o'ng 6–9 klavishlari; xato — 1.5 s blok;
   5 qadam yoki 3:00 tugaganda oldindagi jamoa yutadi (teng — durang), g'olib modali. Bolalar rasmi — vaqtinchalik SVG
   (`components/games/RopeScene.tsx`, rasm bilan almashtiriladi).
@@ -213,7 +216,7 @@ Asosiy | Taqdimot | O'yin testlari (Xulosa va Konspekt olib tashlandi); «O'yin 
 va qaytiladi. O'quvchi Mavzu panelida Xulosa yo'q (Taqdimot | Konspekt | Test). API: `GET/POST /api/v1/admin/game-topics/`,
 `GET/PATCH/DELETE /api/v1/admin/game-topics/<id>/`; ochiq `/games` erkin mavzularni ham ko'rsatadi.
 
-**Interaktiv o'yinlar: dizayn va ovoz.** Tekis ranglar (gradient, nuqtali naqsh, rangli glow yo'q; charx sektorlari — keskin chegarali `conic-gradient`). Animatsiyalar `globals.css` da (`game-*`), `prefers-reduced-motion` da o'chadi, ovoz qoladi. Ovoz — `hooks/useSound.ts` (WebAudio, fayllarsiz): tugma har o'yin ekranida, holat `localStorage` `d365-sound`, `AudioContext` birinchi bosishda ochiladi, balandlik 0.35.
+**Interaktiv o'yinlar: dizayn va ovoz.** Tekis ranglar (gradient, nuqtali naqsh, rangli glow yo'q; charx sektorlari — keskin chegarali `conic-gradient`, `lib/games/wheel.ts` `wheelGradient`). Animatsiyalar `globals.css` da (`game-*`), `prefers-reduced-motion` da o'chadi, ovoz qoladi. Ovoz — `hooks/useSound.ts` (WebAudio, fayllarsiz): tugma har o'yin ekranida, holat `localStorage` `d365-sound`, `AudioContext` birinchi bosishda ochiladi, balandlik 0.35.
 
 | Hodisa | Ovoz |
 | --- | --- |
@@ -221,7 +224,6 @@ va qaytiladi. O'quvchi Mavzu panelida Xulosa yo'q (Taqdimot | Konspekt | Test). 
 | modal yoki quti ochilishi | `open` |
 | to'g'ri / xato javob | `correct` / `wrong` |
 | charx ko'rsatkichi urilishi / charx to'xtadi | `tick` / `land` |
-| bonus (+2) / bomba (−1) | `bonus` / `bomb` |
 | arqon tortildi | `pull` |
 | oxirgi 10 s (arqon) | `beep` |
 | g'alaba, o'yin tugadi, natija sahifasi | `win` |
