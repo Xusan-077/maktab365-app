@@ -5,6 +5,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ContinueSection } from "@/components/home/ContinueSection";
 import { HomeHero } from "@/components/home/HomeHero";
+import { HomeOffer } from "@/components/home/HomeOffer";
 import { HomeSkeleton } from "@/components/home/HomeSkeleton";
 import {
   GradesSection,
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]">): Prom
   });
 }
 
-/** Ro'yxatga 6 ta; hero kollaji muqovasi borlarini birinchi tanlaydi, shuning uchun ko'proq olinadi. */
+/** Ro'yxatga 6 ta; "nima qilsa bo'ladi" paneli muqovasi borlarini birinchi tanlaydi, shuning uchun ko'proq olinadi. */
 const LATEST_COUNT = 6;
 const POOL_COUNT = 12;
 
@@ -75,12 +76,13 @@ async function HomeContent({ params }: Pick<PageProps<"/[locale]">, "params">) {
     <>
       <JsonLd data={organizationJsonLd(SITE_URL, brand("name"), tm("description"))} />
       <JsonLd data={websiteJsonLd(SITE_URL, locale, brand("name"))} />
-      {/* O'qishni boshlagan foydalanuvchiga birinchi ekranda: hero'dan oldin. Bo'lmasa bo'sh va yashirin. */}
-      <div className="max-w-site mx-auto w-full px-4 pt-6 pb-2 empty:hidden sm:px-8 sm:pt-8">
+      <HomeHero />
+      {/* O'qishni boshlagan foydalanuvchiga: hero'dan keyin darhol. Bo'lmasa bo'sh va yashirin. */}
+      <div className="max-w-site mx-auto w-full px-4 pt-8 empty:hidden sm:px-8 sm:pt-12">
         <ContinueSection />
       </div>
-      <HomeHero books={books ?? []} />
-      <div className="max-w-site mx-auto flex w-full flex-col gap-16 px-4 pt-12 pb-20 sm:gap-[5.5rem] sm:px-8 sm:pt-[4.5rem] sm:pb-24">
+      <div className="home-reveal-children max-w-site mx-auto flex w-full flex-col gap-16 px-4 pt-12 pb-20 sm:gap-[5.5rem] sm:px-8 sm:pt-[4.5rem] sm:pb-24">
+        <HomeOffer books={books ?? []} bookCount={allBooks?.length ?? null} />
         <GradesSection gradeCounts={gradeCounts} />
         <GroupsSection subjects={subjects} />
         <LatestSection books={books?.slice(0, LATEST_COUNT) ?? null} />

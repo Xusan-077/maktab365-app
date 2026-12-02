@@ -479,7 +479,8 @@
 /* Matn hajmi: S / M / L (rem asosida, hamma narsa mutanosib o'zgaradi). */
 html {
   font-size: 16px;
-  scroll-padding-top: 5rem;
+  /* Suzuvchi sarlavha (12px + ~68px) ostida fokus/anchor qolib ketmasin */
+  scroll-padding-top: 6rem;
 }
 /* O'qish oynasida global padding yo'q: sticky sarlavhadagi tugma fokus olganda (popover, dialog
    yopilgach) brauzer sahifani surib, joriy betni o'zgartirmasin. Bet o'z `scroll-margin` i bilan. */
@@ -1794,5 +1795,62 @@ html[data-reader-open] body {
 @media print {
   :is([data-testid="pdf-reader"], [data-book-reader]) {
     display: none !important;
+  }
+}
+
+/*
+ * Bosh sahifa: bloklar scroll bilan paydo bo'ladi (scroll-driven, `view()` — kompozitorda, JS'siz).
+ * Bezak: qo'llab-quvvatlamaydigan brauzer va reduced-motion'da animatsiya yo'q, kontent darhol ko'rinadi.
+ * `.home-reveal-children` — bevosita bolalari; `.home-reveal` — ichki bloklari alohida (o'zi animatsiyasiz).
+ */
+@keyframes home-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(48px) scale(0.97);
+  }
+}
+
+@supports (animation-timeline: view()) and (animation-range: entry) {
+  @media (prefers-reduced-motion: no-preference) {
+    .home-reveal-children > :not(.home-reveal),
+    .home-reveal > * {
+      animation: home-reveal auto cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+/*
+ * Qorong'i/yorug' rejimga o'tish: faqat fon (va chegara) ranglari silliq almashadi; matn darhol.
+ * `data-theme-switching` faqat almashuv paytida (`applyPreferences`), shuning uchun boshqa
+ * animatsiyalarga ta'sir qilmaydi. Reduced-motion'da — darhol.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme-switching],
+  html[data-theme-switching] *,
+  html[data-theme-switching] *::before,
+  html[data-theme-switching] *::after {
+    transition:
+      background-color 600ms cubic-bezier(0.4, 0, 0.2, 1),
+      border-color 600ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+  }
+}
+
+/* Bosh sahifa o'yin namunasi: faol tabdagi avtomatik aylanish chizig'i (`HeroPlayground`). */
+@keyframes hero-tab-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.hero-tab-progress {
+  animation: hero-tab-progress linear forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-tab-progress {
+    display: none;
   }
 }

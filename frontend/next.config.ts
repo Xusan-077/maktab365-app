@@ -30,6 +30,8 @@ const MOVED: { source: string; destination: string }[] = [
     source: `/${LOCALE}/darsliklar/:sinf([0-9]{1,2})`,
     destination: "/:locale/darsliklar?sinf=:sinf",
   },
+  // "Fanlar" sahifasi olib tashlandi: fanlar katalog filtrida (`?fan=`)
+  { source: `/${LOCALE}/fanlar`, destination: "/:locale/darsliklar" },
   { source: `/${LOCALE}/fanlar/:subject`, destination: "/:locale/darsliklar?fan=:subject" },
   // Panel ichidagi eski bo'limlar
   { source: `/${LOCALE}/kabinet/darsliklar/:path*`, destination: "/:locale/darsliklar" },

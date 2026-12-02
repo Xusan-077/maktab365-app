@@ -61,7 +61,7 @@ export function SiteShowcase() {
                 slug: `${group}-${i}`,
                 title: { uz: `Fan ${i + 1}` },
               }))}
-              href="/fanlar"
+              href="/darsliklar"
             />
           ))}
         </div>
@@ -69,7 +69,7 @@ export function SiteShowcase() {
           {SHOWCASE_BOOKS.map((book) => (
             <SubjectCard
               key={book.id}
-              href="/fanlar"
+              href="/darsliklar"
               name={book.title.uz}
               group={book.subject_group}
               grades={[7, 8, 9, 10, 11]}
@@ -79,11 +79,11 @@ export function SiteShowcase() {
       </Block>
       <Block title={ts("chips")}>
         <div role="tablist" aria-label={t("menu")} className="flex flex-wrap gap-2">
-          <FilterChip href="/fanlar" selected>
+          <FilterChip href="/darsliklar" selected>
             {t("groupName.exact")}
           </FilterChip>
-          <FilterChip href="/fanlar">{t("groupName.natural")}</FilterChip>
-          <FilterChip href="/fanlar">{t("groupName.language")}</FilterChip>
+          <FilterChip href="/darsliklar">{t("groupName.natural")}</FilterChip>
+          <FilterChip href="/darsliklar">{t("groupName.language")}</FilterChip>
         </div>
         <div className="flex flex-wrap gap-2">
           <ActiveFilterChip label={t("gradeLabel", { grade: 9 })} removeHref="/darsliklar" />

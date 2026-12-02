@@ -48,7 +48,7 @@ export function GroupsSection({ subjects }: { subjects: PdfSubject[] | null }) {
         <h2 id="home-groups" className={headingClass}>
           {t("title")}
         </h2>
-        <Link href={ROUTES.subjects} className={moreLink}>
+        <Link href={ROUTES.textbooks} className={moreLink}>
           {t("all")}
         </Link>
       </div>

@@ -8,7 +8,6 @@ import { ROUTES } from "@/lib/utils/routes";
 /** `key` — `nav.*` i18n kaliti. */
 const ITEMS = [
   { key: "home", href: ROUTES.home },
-  { key: "subjects", href: ROUTES.subjects },
   { key: "textbooks", href: ROUTES.textbooks },
   { key: "books", href: ROUTES.books },
   { key: "games", href: ROUTES.games },

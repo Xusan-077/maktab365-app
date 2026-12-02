@@ -11,8 +11,8 @@
   },
   "home": {
     "hero": {
-      "title": "Barcha maktab darsliklari bitta joyda",
-      "subtitle": "1–11-sinf rasmiy darsliklarini telefonda yoki kompyuterda o'qing. Qaysi betda qolganingizni sayt o'zi eslab qoladi.",
+      "title": "Darslikni o'qing, mavzuni o'yinda mustahkamlang",
+      "subtitle": "1–11-sinf darsliklari, har bir mavzu bo'yicha taqdimot va butun sinf bilan o'ynaladigan o'yinlar bitta joyda. Hammasi bepul, telefonda ham ishlaydi.",
       "how": "Qanday ishlaydi?",
       "searchLabel": "Darslik nomi bo'yicha qidirish",
       "searchPlaceholder": "Masalan: 9-sinf algebra",
@@ -55,16 +55,16 @@
       "title": "Qanday ishlaydi?",
       "steps": {
         "one": {
-          "title": "Sinf va fanni tanlang",
+          "title": "Sinfni tanlang",
           "text": "Darslikni sinf va fan bo'yicha toping yoki nomi bilan qidiring."
         },
         "two": {
-          "title": "Darslikni oching",
-          "text": "Darslik sahifa-sahifa ochiladi: tugmalar, strelkalar yoki sahifa raqami bilan o'ting."
+          "title": "Mavzuni o'qing",
+          "text": "Darslikni o'qing va mavzu taqdimotini slaydlarda ko'ring. Oxirgi bet eslab qolinadi."
         },
         "three": {
-          "title": "Davom eting",
-          "text": "Oxirgi sahifangiz eslab qolinadi — kirsangiz, har qanday qurilmada davom etasiz."
+          "title": "O'yinda mustahkamlang",
+          "text": "Shu mavzu savollari bo'yicha sinfdoshlar bilan jamoa bo'lib bellashing."
         }
       }
     },
@@ -138,6 +138,102 @@
       "title": "Darsliklarni Telegram'da ham toping",
       "text": "Botga fan va sinfni yozing — darslik havolasi darhol keladi.",
       "cta": "Botni ochish"
+    },
+    "offer": {
+      "title": "Bu yerda nima qilsa bo'ladi",
+      "books": {
+        "title": "Darsliklarni o'qing",
+        "text": "1–11-sinfning rasmiy darsliklari. Qaysi betda to'xtaganingizni sayt o'zi eslab qoladi.",
+        "count": "{count} ta darslik",
+        "cta": "Darsliklarni ochish"
+      },
+      "games": {
+        "title": "Sinf bilan o'ynang",
+        "text": "Mavzu savollari bo'yicha 3 xil o'yin: 1–3 jamoa, proyektorda butun sinf bilan.",
+        "cta": "O'yinni tanlash"
+      },
+      "slides": {
+        "title": "Har bir mavzuda taqdimot",
+        "text": "Darslikdagi har bir mavzuning slaydlari bor: o'qituvchi darsda proyektorga chiqaradi, o'quvchi uyda qisqacha takrorlaydi."
+      }
+    },
+    "play": {
+      "tabsLabel": "O'yin turi",
+      "score": "{points} ball",
+      "grade": "{grade}-sinf",
+      "points": "{points} ball",
+      "correct": "To'g'ri! +{points} ball",
+      "wrong": "To'g'ri javob: {answer}",
+      "next": "Keyingi savol",
+      "openGames": "Barcha o'yinlar",
+      "questions": {
+        "fraction": {
+          "grade": "5",
+          "subject": "Matematika",
+          "text": "3/4 + 1/4 nechaga teng?",
+          "options": {
+            "a": "1",
+            "b": "4/8",
+            "c": "3/16",
+            "d": "1/2"
+          }
+        },
+        "photosynthesis": {
+          "grade": "6",
+          "subject": "Biologiya",
+          "text": "Bargda fotosintez qayerda boradi?",
+          "options": {
+            "a": "Xloroplastda",
+            "b": "Ildizda",
+            "c": "Gulbargda",
+            "d": "Urug'da"
+          }
+        },
+        "speed": {
+          "grade": "7",
+          "subject": "Fizika",
+          "text": "Tezlik qaysi birlikda o'lchanadi?",
+          "options": {
+            "a": "m/s",
+            "b": "kg",
+            "c": "N",
+            "d": "J"
+          }
+        },
+        "water": {
+          "grade": "7",
+          "subject": "Kimyo",
+          "text": "Suvning kimyoviy formulasi qaysi?",
+          "options": {
+            "a": "H₂O",
+            "b": "CO₂",
+            "c": "O₂",
+            "d": "NaCl"
+          }
+        },
+        "year": {
+          "grade": "5",
+          "subject": "Geografiya",
+          "text": "Yer Quyosh atrofini taxminan necha kunda aylanadi?",
+          "options": {
+            "a": "365",
+            "b": "30",
+            "c": "24",
+            "d": "7"
+          }
+        },
+        "timur": {
+          "grade": "7",
+          "subject": "Tarix",
+          "text": "Amir Temur qaysi yili tug'ilgan?",
+          "options": {
+            "a": "1336",
+            "b": "1405",
+            "c": "1370",
+            "d": "1220"
+          }
+        }
+      }
     }
   },
   "ui": {

@@ -51,9 +51,6 @@ export function SiteFooter({ variant = "compact" }: { variant?: "full" | "compac
           <span id="site-footer-pages" className="font-bold">
             {t("pages")}
           </span>
-          <Link href={ROUTES.subjects} className={linkClasses}>
-            {t("subjects")}
-          </Link>
           <Link href={ROUTES.textbooks} className={linkClasses}>
             {t("textbooks")}
           </Link>

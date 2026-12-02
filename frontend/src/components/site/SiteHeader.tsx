@@ -14,14 +14,17 @@ import { StaffPanelLink } from "./StaffPanelLink";
 
 const iconButton = "border-border bg-surface hover:bg-surface-2 size-11 rounded-xl border";
 
-/** Sayt sarlavhasi: logo, nav, til, qorong'i rejim, "Kirish"/avatar. Mobilda gamburger va yon panel. */
+/**
+ * Sayt sarlavhasi: logo, nav, til, qorong'i rejim, "Kirish"/avatar. Mobilda gamburger va yon panel.
+ * Suzuvchi "orol": tepadan 12px pastda, ekran enidan torroq, yumaloq burchakli, ostidagi kontent xira ko'rinadi.
+ */
 export function SiteHeader() {
   const t = useTranslations("site");
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="border-border bg-background present:hidden sticky top-0 z-40 border-b print:hidden">
-      <div className="max-w-site mx-auto flex items-center gap-3 px-4 py-3.5 sm:px-8 md:gap-3 lg:gap-7">
+    <header className="present:hidden sticky top-3 z-40 mt-3 px-3 sm:px-6 print:hidden">
+      <div className="max-w-site border-border bg-background/85 supports-[backdrop-filter]:bg-background/70 mx-auto flex items-center gap-3 rounded-2xl border px-3 py-2.5 shadow-[0_8px_24px_-12px_rgb(7_22_51/0.18)] backdrop-blur-md sm:px-5 md:gap-3 lg:gap-7">
         {/* Telefonda (341–400px) ham "darslik365" yozuvi bilan, kichikroq; juda tor (≤340px) — faqat belgi */}
         <Logo height={30} className="max-[400px]:hidden" />
         <Logo height={24} className="max-[340px]:hidden min-[401px]:hidden" />
