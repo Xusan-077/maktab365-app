@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Manrope, Onest, Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
+import { Inter, Manrope, Nunito, Onest, Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -61,6 +61,18 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 /**
+ * Sirli quti (`game-box-type` klassi; `font-*` nomi tailwind-merge bilan `font-game` ni o'chirib yuboradi): yumaloq, qalin o'yin-shou shrifti — multfilm uslubidagi karta rasmlariga
+ * mos. Lotin + kirill; faqat o'yin sahifasida kerak — oldindan yuklanmaydi.
+ */
+const nunito = Nunito({
+  variable: "--font-nunito",
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  weight: ["700", "800", "900"],
+  display: "swap",
+  preload: false,
+});
+
+/**
  * Brend ko'k rangi: brauzer interfeysi va PWA manifest uchun. `viewportFit: "cover"` — iOS'da
  * `env(safe-area-inset-*)` qiymat oladi (pastki panellar "home indicator" ustida turadi).
  */
@@ -109,7 +121,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
   return (
     <html
       lang={locale}
-      className={`${onest.variable} ${inter.variable} ${manrope.variable} ${sourceSerif.variable} ${jakarta.variable} h-full`}
+      className={`${onest.variable} ${inter.variable} ${manrope.variable} ${sourceSerif.variable} ${jakarta.variable} ${nunito.variable} h-full`}
       suppressHydrationWarning
     >
       <head>

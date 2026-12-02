@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { Search, SearchX, X } from "lucide-react";
+import { Dices, Search, SearchX, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { GameTopic } from "@/lib/games/api";
-import { GAME_IDS, type GameId } from "@/lib/games/config";
+import { GAME_KEYS, type GameId } from "@/lib/games/config";
 import {
   gamesHref,
   GRADES,
@@ -22,7 +22,7 @@ import { useRouter } from "@/lib/i18n/navigation";
 import { pdfQueries } from "@/lib/pdf-books/queries";
 import { cn } from "@/lib/utils/cn";
 import { ghostButton, primaryButton } from "./AnswerFeedback";
-import { GameIcon } from "./GameIcon";
+import { GameModePicker } from "./GameModePicker";
 import { GameStartModal } from "./GameStartModal";
 import { GameTopicCard } from "./GameTopicCard";
 
@@ -48,10 +48,10 @@ function FilterButton({
       aria-label={label}
       onClick={onClick}
       className={cn(
-        "focus-visible:ring-game-indigo/50 h-10 min-w-11 flex-none rounded-[12px] border-2 px-3.5 text-[15px] font-bold whitespace-nowrap transition-colors duration-150 focus-visible:ring-4 focus-visible:outline-none",
+        "focus-visible:ring-game-indigo/50 h-10 min-w-11 flex-none rounded-[12px] border-2 px-3.5 text-[15px] font-bold whitespace-nowrap transition-colors duration-150 focus-visible:ring-4 focus-visible:outline-none active:translate-y-[2px]",
         selected
           ? "border-game-indigo bg-game-indigo text-white shadow-[0_3px_0_var(--color-game-indigo-deep)]"
-          : "border-border bg-surface hover:border-game-brand-ring text-[var(--game-text-2)]",
+          : "border-border bg-surface hover:border-game-brand-ring hover:text-foreground text-[var(--game-text-2)]",
       )}
     >
       {children}
@@ -78,6 +78,7 @@ function FilterRow({ label, children }: { label: string; children: ReactNode }) 
  */
 export function GamesView() {
   const t = useTranslations("games.page");
+  const tg = useTranslations("games");
   const locale = useLocale() as Locale;
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -92,7 +93,10 @@ export function GamesView() {
     latest.current = filters;
   });
   useEffect(() => () => clearTimeout(timer.current), []);
-  const [active, setActive] = useState<{ topic: GameTopic; game: GameId } | null>(null);
+  const [active, setActive] = useState<{ topic: GameTopic; game: GameId | null } | null>(null);
+  // Tepada tanlangan o'yin: kartani bosish modalni shu o'yin bilan ochadi (URL'ga yozilmaydi).
+  const [mode, setMode] = useState<GameId | null>(null);
+  const [rolling, setRolling] = useState(false);
 
   // "/" — qidiruvga o'tish.
   useEffect(() => {
@@ -138,22 +142,38 @@ export function GamesView() {
   const count = topics.data?.pages[0]?.count ?? 0;
   const failed = topics.isError && !items.length;
 
+  // Yuklangan mavzulardan tasodifiysi — modal shu mavzu (va tanlangan o'yin) bilan ochiladi.
+  const playRandom = () => {
+    if (!items.length) return;
+    const topic = items[Math.floor(Math.random() * items.length)];
+    setRolling(true);
+    setActive({ topic, game: mode });
+  };
+
   return (
     <div className="font-game text-foreground max-w-site mx-auto w-full px-5 pb-20 font-semibold">
-      <section className="bg-game-banner relative mt-6 overflow-hidden rounded-[24px] px-5 py-7 sm:rounded-[32px] sm:px-10 sm:pt-11 sm:pb-9">
-        <h1 className="text-[30px] leading-[1.1] font-extrabold tracking-[-1.2px] sm:text-[44px]">
-          {t("title")}
-        </h1>
-        <p className="mt-2.5 max-w-[560px] text-[17px] text-[var(--game-text-2)]">{t("lead")}</p>
-        <div
-          className="absolute top-9 right-10 hidden gap-3 min-[1001px]:flex"
-          data-testid="games-hero-icons"
-        >
-          {GAME_IDS.map((game, index) => (
-            <GameIcon key={game} game={game} size="hero" float delay={index * 0.4} />
-          ))}
+      <section className="bg-game-banner relative mt-6 overflow-hidden rounded-[24px] px-4 pt-7 pb-8 sm:rounded-[32px] sm:px-10 sm:pt-11 sm:pb-14">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+          <div className="max-w-[600px]">
+            <h1 className="text-[30px] leading-[1.05] font-extrabold tracking-[-1.2px] sm:text-[48px] sm:tracking-[-1.8px]">
+              {t("title")}
+            </h1>
+            <p className="mt-3 text-[17px] text-[var(--game-text-2)]">{t("lead")}</p>
+          </div>
+          <p className="text-game-brand-ink text-sm font-bold" aria-live="polite">
+            {mode ? t("modeOn", { game: tg(`list.${GAME_KEYS[mode]}.name`) }) : t("modesHint")}
+          </p>
         </div>
-        <search className="relative mt-[26px] block max-w-[760px]">
+        <div className="mt-6 sm:mt-8">
+          <GameModePicker value={mode} onChange={setMode} />
+        </div>
+      </section>
+
+      <section
+        aria-label={t("filtersLabel")}
+        className="border-border bg-surface relative z-[1] mx-2 -mt-3 rounded-[22px] border-2 p-3 shadow-[0_4px_0_var(--color-border)] sm:mx-6 sm:-mt-5 sm:p-4"
+      >
+        <search className="relative block">
           <form
             role="search"
             onSubmit={(event) => {
@@ -179,7 +199,7 @@ export function GamesView() {
               placeholder={t("searchPlaceholder")}
               autoComplete="off"
               enterKeyHint="search"
-              className="bg-surface placeholder:text-muted focus:border-game-indigo h-14 w-full rounded-[20px] border-2 border-transparent pr-14 pl-[58px] text-base font-semibold shadow-[0_6px_0_rgb(79_91_224/0.15)] transition-colors duration-150 outline-none placeholder:font-medium sm:h-16 sm:pr-[120px] sm:text-lg [&::-webkit-search-cancel-button]:hidden"
+              className="bg-subtle placeholder:text-muted focus:border-game-indigo focus:bg-surface h-14 w-full rounded-[18px] border-2 border-transparent pr-14 pl-[58px] text-base font-semibold transition-colors duration-150 outline-none placeholder:font-medium sm:h-16 sm:pr-[120px] sm:text-lg [&::-webkit-search-cancel-button]:hidden"
             />
             {query ? (
               <button
@@ -190,21 +210,21 @@ export function GamesView() {
                   input.current?.focus();
                 }}
                 aria-label={t("clearSearch")}
-                className="bg-subtle absolute top-2.5 right-3.5 flex size-9 items-center justify-center rounded-[10px] sm:top-3.5"
+                className="bg-surface hover:bg-background absolute top-2.5 right-3.5 flex size-9 items-center justify-center rounded-[10px] sm:top-3.5"
               >
                 <X className="size-[18px]" strokeWidth={2.6} aria-hidden />
               </button>
             ) : (
               <kbd
                 aria-hidden
-                className="border-border bg-subtle text-muted absolute top-[18px] right-4 hidden rounded-lg border px-2 py-1 text-[13px] font-semibold sm:block"
+                className="border-border bg-surface text-muted absolute top-[18px] right-4 hidden rounded-lg border px-2 py-1 text-[13px] font-semibold sm:block"
               >
                 /
               </kbd>
             )}
           </form>
         </search>
-        <div className="mt-[22px] flex flex-col gap-3">
+        <div className="mt-4 flex flex-col gap-2.5">
           <FilterRow label={t("gradeFilter")}>
             <FilterButton
               selected={!filters.grade}
@@ -257,7 +277,7 @@ export function GamesView() {
       </section>
 
       <section aria-labelledby="games-results" aria-busy={topics.isFetching}>
-        <div className="mt-[34px] mb-4 flex flex-wrap items-baseline justify-between gap-3">
+        <div className="mt-[34px] mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 id="games-results" className="text-[22px] font-extrabold" aria-live="polite">
             {topics.isPending
               ? t("searching")
@@ -268,7 +288,27 @@ export function GamesView() {
                   : t("allTopics")}
           </h2>
           {!topics.isPending && !failed && (
-            <span className="text-muted text-sm">{t("results", { count })}</span>
+            <div className="flex items-center gap-3">
+              <span className="text-muted text-sm">{t("results", { count })}</span>
+              {items.length > 1 && (
+                <button
+                  type="button"
+                  onClick={playRandom}
+                  data-testid="games-random"
+                  className="group/dice border-border bg-surface hover:border-game-brand-ring focus-visible:ring-game-indigo/50 flex h-10 items-center gap-2 rounded-[12px] border-2 px-3.5 text-[15px] font-bold shadow-[0_3px_0_var(--color-border)] transition-[transform,box-shadow,border-color] duration-150 focus-visible:ring-4 focus-visible:outline-none active:translate-y-[2px] active:shadow-none"
+                >
+                  <Dices
+                    className={cn(
+                      "text-game-indigo size-5 transition-transform duration-500 group-hover/dice:rotate-[200deg]",
+                      rolling && "game-anim-shake",
+                    )}
+                    onAnimationEnd={() => setRolling(false)}
+                    aria-hidden
+                  />
+                  {t("random")}
+                </button>
+              )}
+            </div>
           )}
         </div>
         {topics.isPending ? (
@@ -326,7 +366,9 @@ export function GamesView() {
                     topic={topic}
                     query={filters.q}
                     index={index}
+                    mode={mode}
                     onPlay={(game) => setActive({ topic, game })}
+                    onOpen={() => setActive({ topic, game: mode })}
                   />
                 </li>
               ))}

@@ -227,4 +227,9 @@ va qaytiladi. O'quvchi Mavzu panelida Xulosa yo'q (Taqdimot | Konspekt | Test). 
 | arqon tortildi | `pull` |
 | oxirgi 10 s (arqon) | `beep` |
 | g'alaba, o'yin tugadi, natija sahifasi | `win` |
+| Sirli quti: quti ochildi / to'g'ri / xato | `reveal` / `okay` / `oops` |
+| Sirli quti: bonus / jarima kartasi | `powerGood` / `powerBad` |
+| Sirli quti: navbat o'tdi / o'yin tugadi | `next` / `tada` |
+
+**Sirli quti — maxsus qutilar** (`lib/games/power-ups.ts`). Savolli qutilardan tashqari ~har 3 savolga bitta savolsiz quti (4 tadan kam savolda yo'q), to'rda tasodifiy joyda. Karta quti ochilgan paytda tanlanadi va saqlanadi (yangilansa o'zgarmaydi): yetakchi jamoaga 75% jarima, oxirgisiga 75% bonus, aks holda 50/50; befoyda karta (masalan, 0 ballda bomba) tushmaydi. Bonuslar: Xazina +50, Sovg'a +15, Raketa (yetakchi bilan ball almashish), Bo'ron (boshqalar −15), Magnit (tanlangan jamoadan 5–25 ball olish). Jarimalar: Bomba −10, Banan po'chog'i (oxirgi bilan almashish), Almashuv (tanlangan jamoa bilan), Saxiylik (5–25 ball berish), Bo'sh quti. Ball 0 dan pastga tushmaydi; karta yopilmaydi — albatta qo'llanadi, so'ng navbat o'tadi.
 

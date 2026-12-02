@@ -2555,13 +2555,19 @@
       "resultsFor": "«{query}» bo'yicha natijalar",
       "allTopics": "Barcha mavzular",
       "errorTitle": "Yuklashda xatolik",
-      "emptyTitle": "Hech narsa topilmadi"
+      "emptyTitle": "Hech narsa topilmadi",
+      "modesLabel": "O'yin turi",
+      "modesHint": "Avval o'yinni tanlang yoki to'g'ridan-to'g'ri mavzuni bosing",
+      "modeOn": "Mavzuni bosing — «{game}» ochiladi",
+      "filtersLabel": "Mavzu qidirish va filtrlar",
+      "random": "Tasodifiy mavzu"
     },
     "card": {
       "questions": "{count} ta savol",
       "play": "O'ynash",
       "playGame": "«{topic}»: {game}",
-      "freeTopic": "Erkin mavzu"
+      "freeTopic": "Erkin mavzu",
+      "gradeUnit": "sinf"
     },
     "list": {
       "box": {
@@ -2655,13 +2661,65 @@
         "modalLabel": "Quti",
         "opened": {
           "correct": "{n}-quti: to'g'ri javob",
-          "wrong": "{n}-quti: noto'g'ri javob"
+          "wrong": "{n}-quti: noto'g'ri javob",
+          "power": "{n}-quti: maxsus karta"
         },
         "pick": "Qutini tanlang",
         "wrongTag": "X",
         "endTitle": "O'yin tugadi!",
         "endText": "Barcha qutilar ochildi.",
-        "counter": "Ochilgan: {opened}/{total}"
+        "counter": "Ochilgan: {opened}/{total}",
+        "power": {
+          "special": "Maxsus quti",
+          "good": "Bonus!",
+          "bad": "Jarima!",
+          "okay": "Zo'r!",
+          "oops": "Voy!",
+          "pickTeam": "Qaysi jamoa?",
+          "pickAmount": "Necha ball?",
+          "items": {
+            "treasure": {
+              "title": "Xazina",
+              "text": "+50 ball!"
+            },
+            "gift": {
+              "title": "Sovg'a",
+              "text": "+15 ball!"
+            },
+            "rocket": {
+              "title": "Raketa",
+              "text": "Birinchi o'ringa chiqasiz: yetakchi jamoa bilan ballar almashadi!"
+            },
+            "storm": {
+              "title": "Bo'ron",
+              "text": "Boshqa jamoalar 15 balldan yo'qotadi!"
+            },
+            "magnet": {
+              "title": "Magnit",
+              "text": "Istalgan jamoadan ball tortib oling!"
+            },
+            "bomb": {
+              "title": "Bomba",
+              "text": "10 ball yo'qotasiz!"
+            },
+            "banana": {
+              "title": "Banan po'chog'i",
+              "text": "Sirpanib oxirgi o'ringa tushasiz: eng kam balli jamoa bilan ballar almashadi!"
+            },
+            "swap": {
+              "title": "Almashuv",
+              "text": "Ballaringizni boshqa jamoa bilan almashtirasiz!"
+            },
+            "heart": {
+              "title": "Saxiylik",
+              "text": "Boshqa jamoaga o'z ballaringizdan bering!"
+            },
+            "empty": {
+              "title": "Bo'sh quti",
+              "text": "Bu safar ball yo'q."
+            }
+          }
+        }
       },
       "wheel": {
         "spin": "Aylantirish",

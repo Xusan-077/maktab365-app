@@ -2555,13 +2555,19 @@
       "resultsFor": "Results for “{query}”",
       "allTopics": "All topics",
       "errorTitle": "Failed to load",
-      "emptyTitle": "Nothing found"
+      "emptyTitle": "Nothing found",
+      "modesLabel": "Game type",
+      "modesHint": "Pick a game first, or just click a topic",
+      "modeOn": "Click a topic to open “{game}”",
+      "filtersLabel": "Topic search and filters",
+      "random": "Random topic"
     },
     "card": {
       "questions": "{count} questions",
       "play": "Play",
       "playGame": "“{topic}”: {game}",
-      "freeTopic": "Standalone topic"
+      "freeTopic": "Standalone topic",
+      "gradeUnit": "grade"
     },
     "list": {
       "box": {
@@ -2655,13 +2661,65 @@
         "modalLabel": "Box",
         "opened": {
           "correct": "Box {n}: correct answer",
-          "wrong": "Box {n}: wrong answer"
+          "wrong": "Box {n}: wrong answer",
+          "power": "Box {n}: special card"
         },
         "pick": "Pick a box",
         "wrongTag": "X",
         "endTitle": "Game over!",
         "endText": "All boxes are open.",
-        "counter": "Opened: {opened}/{total}"
+        "counter": "Opened: {opened}/{total}",
+        "power": {
+          "special": "Special box",
+          "good": "Bonus!",
+          "bad": "Penalty!",
+          "okay": "Great!",
+          "oops": "Oops!",
+          "pickTeam": "Which team?",
+          "pickAmount": "How many points?",
+          "items": {
+            "treasure": {
+              "title": "Treasure",
+              "text": "+50 points!"
+            },
+            "gift": {
+              "title": "Gift",
+              "text": "+15 points!"
+            },
+            "rocket": {
+              "title": "Rocket",
+              "text": "Blast to first place: swap points with the leader!"
+            },
+            "storm": {
+              "title": "Storm",
+              "text": "Every other team loses 15 points!"
+            },
+            "magnet": {
+              "title": "Magnet",
+              "text": "Pull points from any team!"
+            },
+            "bomb": {
+              "title": "Bomb",
+              "text": "You lose 10 points!"
+            },
+            "banana": {
+              "title": "Banana peel",
+              "text": "Slip to last place: swap points with the last team!"
+            },
+            "swap": {
+              "title": "Swap",
+              "text": "Swap your points with another team!"
+            },
+            "heart": {
+              "title": "Kindness",
+              "text": "Give some of your points to another team!"
+            },
+            "empty": {
+              "title": "Empty box",
+              "text": "No points this time."
+            }
+          }
+        }
       },
       "wheel": {
         "spin": "Spin",

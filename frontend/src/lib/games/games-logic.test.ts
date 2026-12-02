@@ -118,11 +118,11 @@ describe("wheel sectors", () => {
 });
 
 describe("box", () => {
-  it("has one question box per question (no bonus/bomb boxes)", () => {
+  it("has one question box per question plus ~1 special box per 3 questions", () => {
     for (const count of [8, 12, 16, 24, 13]) {
       const boxes = makeBoxes(count);
-      expect(boxes).toHaveLength(count);
-      expect(boxes.map((box) => box.question)).toEqual(
+      expect(boxes).toHaveLength(count + Math.round(count / 3));
+      expect(boxes.flatMap((box) => (box.question === null ? [] : [box.question]))).toEqual(
         Array.from({ length: count }, (_, index) => index),
       );
     }
@@ -135,11 +135,11 @@ describe("box", () => {
     expect(openBox(boxes, 0, "wrong")[0].result).toBe("correct");
     expect(openedCount(boxes)).toBe(1);
     for (let index = 1; index < boxes.length; index++) boxes = openBox(boxes, index, "wrong");
-    expect(openedCount(boxes)).toBe(8);
+    expect(openedCount(boxes)).toBe(boxes.length);
     expect(allOpened(boxes)).toBe(true);
   });
 
-  it("rejects a saved board from the old bonus/bomb version", () => {
+  it("rejects a saved board of an unknown shape", () => {
     expect(isBoxBoard(makeBoxes(4))).toBe(true);
     expect(isBoxBoard([{ kind: "bonus", question: null, result: null }])).toBe(false);
     expect(isBoxBoard([{ kind: "question", question: 0, result: null }])).toBe(true);
@@ -212,5 +212,77 @@ describe("filters", () => {
     });
     expect(gamesHref({ grade: 5, q: "kasr" })).toBe("/games?q=kasr&grade=5");
     expect(gamesHref({})).toBe("/games");
+  });
+});
+
+describe("wheel interaction", () => {
+  it("reads the rotation from a computed transform matrix", async () => {
+    const { rotationFromTransform } = await import("./wheel");
+    const rad = (deg: number) => (deg * Math.PI) / 180;
+    const m = (deg: number) => `matrix(${Math.cos(rad(deg))}, ${Math.sin(rad(deg))}, 0, 0, 0, 0)`;
+    expect(rotationFromTransform(m(90))).toBeCloseTo(90);
+    expect(rotationFromTransform(m(-30))).toBeCloseTo(330);
+    expect(rotationFromTransform("none")).toBeNull();
+  });
+
+  it("measures pointer angles clockwise from the top and the shortest delta", async () => {
+    const { angleDelta, pointerAngle } = await import("./wheel");
+    expect(pointerAngle(0, -10)).toBe(0);
+    expect(pointerAngle(10, 0)).toBe(90);
+    expect(pointerAngle(0, 10)).toBe(180);
+    expect(angleDelta(350, 10)).toBe(20);
+    expect(angleDelta(10, 350)).toBe(-20);
+  });
+
+  it("maps flick speed to 3…8 turns", async () => {
+    const { flickTurns } = await import("./wheel");
+    expect(flickTurns(0.25)).toBe(3);
+    expect(flickTurns(-0.8)).toBe(5);
+    expect(flickTurns(5)).toBe(8);
+  });
+});
+
+describe("wheel reverse spin", () => {
+  it("lands on the target when spun counter-clockwise", async () => {
+    const { sectorAt, spinRotation } = await import("./wheel");
+    for (const target of [0, 3, 7]) {
+      const rotation = spinRotation(123, target, 8, 4, 0.2, -1);
+      expect(rotation).toBeLessThan(123 - 4 * 360 + 1);
+      expect(sectorAt(rotation, 8)).toBe(target);
+    }
+  });
+});
+
+describe("wheel pointer physics", () => {
+  it("a pin pushes the pointer only inside the contact range and in the spin direction", async () => {
+    const { pinPush, POINTER_MAX_DEG } = await import("./wheel");
+    // 8 sektor: pinlar har 45°; pin 5° qolganda soat yo'nalishida — itariladi.
+    expect(pinPush(-5, 8, 1)).toBeLessThan(0);
+    expect(pinPush(-0.0001, 8, 1)).toBeCloseTo(-POINTER_MAX_DEG, 1);
+    expect(pinPush(-20, 8, 1)).toBeNull();
+    expect(pinPush(5, 8, 1)).toBeNull();
+    expect(pinPush(5, 8, -1)).toBeGreaterThan(0);
+    expect(pinPush(10, 1, 1)).toBeNull();
+  });
+
+  it("springs back to rest without endless jitter", async () => {
+    const { stepPointer } = await import("./wheel");
+    let state = { angle: -28, velocity: 0 };
+    let maxOvershoot = 0;
+    for (let i = 0; i < 120; i++) {
+      state = stepPointer(state, null, 1 / 60);
+      maxOvershoot = Math.max(maxOvershoot, state.angle);
+    }
+    expect(maxOvershoot).toBeGreaterThan(0);
+    expect(maxOvershoot).toBeLessThan(28);
+    expect(state).toEqual({ angle: 0, velocity: 0 });
+  });
+
+  it("follows the pin while pushed and is fully pushed when a pin skipped past", async () => {
+    const { stepPointer, POINTER_MAX_DEG } = await import("./wheel");
+    expect(stepPointer({ angle: -5, velocity: 0 }, -12, 1 / 60).angle).toBe(-12);
+    // Pin bundan kamroq itarsa — strelka o'z harakatini davom ettiradi.
+    expect(stepPointer({ angle: -20, velocity: 0 }, -12, 1 / 60).angle).not.toBe(-12);
+    expect(stepPointer({ angle: 0, velocity: 0 }, null, 1 / 60, 1).angle).toBe(-POINTER_MAX_DEG);
   });
 });

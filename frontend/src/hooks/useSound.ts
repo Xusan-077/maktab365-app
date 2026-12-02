@@ -13,7 +13,15 @@ export type SoundName =
   | "bomb"
   | "pull"
   | "beep"
-  | "win";
+  | "win"
+  // Sirli quti (o'yin-shou uslubi):
+  | "reveal"
+  | "okay"
+  | "oops"
+  | "powerGood"
+  | "powerBad"
+  | "next"
+  | "tada";
 
 export const SOUND_STORAGE_KEY = "d365-sound";
 const VOLUME = 0.35;
@@ -70,6 +78,69 @@ function tone(
   oscillator.connect(gain).connect(ctx.destination);
   oscillator.start(at);
   oscillator.stop(at + duration + 0.02);
+}
+
+interface SweepOptions {
+  vol?: number;
+  type?: BiquadFilterType;
+  from: number;
+  to: number;
+}
+
+/** Filtrlangan shovqin chastotasi siljiydi: "vuush" (yuqoriga) yoki "fuuh" (pastga). */
+function sweep(
+  ctx: AudioContext,
+  start: number,
+  duration: number,
+  { vol = 1, type = "bandpass", from, to }: SweepOptions,
+) {
+  const length = Math.floor(ctx.sampleRate * duration);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let index = 0; index < length; index++) data[index] = Math.random() * 2 - 1;
+  const source = ctx.createBufferSource();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  const at = ctx.currentTime + start;
+  filter.type = type;
+  filter.Q.value = 1.2;
+  filter.frequency.setValueAtTime(from, at);
+  filter.frequency.exponentialRampToValueAtTime(to, at + duration);
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.exponentialRampToValueAtTime(VOLUME * vol, at + duration * 0.6);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+  source.buffer = buffer;
+  source.connect(filter).connect(gain).connect(ctx.destination);
+  source.start(at);
+  source.stop(at + duration + 0.02);
+}
+
+/** "Wah" — sekin pasayuvchi, titroq (vibrato) bilan, past filtrdan o'tgan arra to'lqin. */
+function wah(ctx: AudioContext, frequency: number, start: number, duration: number, vol = 1) {
+  const oscillator = ctx.createOscillator();
+  const lfo = ctx.createOscillator();
+  const depth = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  const at = ctx.currentTime + start;
+  oscillator.type = "sawtooth";
+  oscillator.frequency.setValueAtTime(frequency, at);
+  oscillator.frequency.linearRampToValueAtTime(frequency * 0.94, at + duration);
+  lfo.frequency.value = 6;
+  depth.gain.value = frequency * 0.025;
+  lfo.connect(depth).connect(oscillator.frequency);
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(1400, at);
+  filter.frequency.exponentialRampToValueAtTime(500, at + duration);
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.exponentialRampToValueAtTime(VOLUME * 0.5 * vol, at + 0.03);
+  gain.gain.setValueAtTime(VOLUME * 0.5 * vol, at + duration * 0.7);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+  oscillator.connect(filter).connect(gain).connect(ctx.destination);
+  oscillator.start(at);
+  lfo.start(at);
+  oscillator.stop(at + duration + 0.02);
+  lfo.stop(at + duration + 0.02);
 }
 
 function noise(ctx: AudioContext, start: number, duration: number, vol = 1) {
@@ -143,6 +214,60 @@ function play(name: SoundName): void {
       [523, 659, 784, 1047].forEach((frequency) =>
         T(frequency, 0.42, 0.9, { type: "triangle", vol: 0.55 }),
       );
+      break;
+    case "reveal":
+      // Quti ochildi: yuqoriga "vuush" + yumshoq "pop".
+      sweep(ctx, 0, 0.22, { vol: 0.9, from: 400, to: 3200 });
+      T(520, 0.18, 0.09, { type: "sine", vol: 0.9, to: 1040 });
+      T(1560, 0.2, 0.08, { type: "triangle", vol: 0.25 });
+      break;
+    case "okay":
+      // To'g'ri: ikki qo'ng'iroqli "din-don" + yuqori jiringlash.
+      [1047, 1319, 1568].forEach((frequency, index) => {
+        T(frequency, index * 0.08, 0.32, { type: "sine", vol: 0.8 });
+        T(frequency * 2, index * 0.08, 0.16, { type: "sine", vol: 0.18 });
+      });
+      T(2093, 0.26, 0.4, { type: "triangle", vol: 0.35 });
+      break;
+    case "oops":
+      // Xato: multfilmdagi "va-va-vaaa" truba.
+      wah(ctx, 392, 0, 0.2);
+      wah(ctx, 370, 0.22, 0.2);
+      wah(ctx, 349, 0.44, 0.2);
+      wah(ctx, 330, 0.66, 0.6);
+      break;
+    case "powerGood":
+      // Bonus: sehrli glissando va jiringlash.
+      [523, 659, 784, 1047, 1319, 1568, 2093].forEach((frequency, index) =>
+        T(frequency, index * 0.045, 0.22, { type: "triangle", vol: 0.55 }),
+      );
+      [2637, 3136].forEach((frequency, index) =>
+        T(frequency, 0.34 + index * 0.08, 0.35, { type: "sine", vol: 0.3 }),
+      );
+      break;
+    case "powerBad":
+      // Jarima: "boing" pastga va zarb.
+      T(620, 0, 0.42, { type: "square", vol: 0.28, to: 90 });
+      T(310, 0.02, 0.42, { type: "sine", vol: 0.7, to: 60 });
+      noise(ctx, 0.36, 0.25, 0.9);
+      T(90, 0.36, 0.3, { vol: 1, to: 40 });
+      break;
+    case "next":
+      // Navbat o'tdi: yengil pastga "fuuh".
+      sweep(ctx, 0, 0.28, { vol: 0.55, from: 2600, to: 350 });
+      break;
+    case "tada":
+      // O'yin oxiri: "ta-daa!" fanfara.
+      [392, 494, 587].forEach((frequency) =>
+        T(frequency, 0, 0.14, { type: "sawtooth", vol: 0.22 }),
+      );
+      [523, 659, 784, 1047].forEach((frequency) =>
+        T(frequency, 0.16, 1.1, { type: "sawtooth", vol: 0.2 }),
+      );
+      [523, 659, 784, 1047].forEach((frequency) =>
+        T(frequency, 0.16, 1.1, { type: "triangle", vol: 0.45 }),
+      );
+      sweep(ctx, 0.16, 0.9, { vol: 0.3, type: "highpass", from: 6000, to: 3000 });
       break;
   }
 }
