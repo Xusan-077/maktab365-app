@@ -77,6 +77,11 @@ class TestFindHeadings:
         found = find_headings({144: "VBOB.\n1800–1870-YILLARDAOSIYO", 145: "26-MAVZU.YAPONIYAVA"})
         assert [(h.kind, h.number) for h in found] == [("chapter", "V"), ("topic", "26")]
 
+    def test_printed_contents_page_is_ignored(self):
+        # Kitob oxiridagi bosma "Mundarija": nuqtali qatorlar — sarlavha emas (9-sinf chizmachilik).
+        page = "24-§. Shpilkali birikmani chizish  ........ 58\n27-§. Masalalar …… 68"
+        assert find_headings({101: page}) == []
+
     def test_lowercase_bob_in_prose_is_ignored(self):
         assert find_headings({10: "Bu bob oxirida savollar bor."}) == []
 

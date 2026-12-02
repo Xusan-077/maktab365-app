@@ -70,6 +70,8 @@ _TOPIC = re.compile(r"^\s*(\d{1,3})\s*[-–]\s*(?:MAVZU|mavzu|Mavzu)\b\.?|^\s*(\
 _CHAPTER = re.compile(r"^\s*([IVXL]{1,6})\s*BOB\b")
 # `pdftotext -layout`/pypdf yon ustunni bir necha bo'shliq bilan ajratadi.
 _COLUMN_GAP = re.compile(r"\s{3,}")
+# Bosma "Mundarija" sahifasidagi nuqtali qator ("24-§. … ........ 58") — sarlavha emas.
+_DOT_LEADER = re.compile(r"\.{4,}|…{2,}")
 
 
 def find_headings(pages: dict[int, str]) -> list[Heading]:
@@ -80,6 +82,8 @@ def find_headings(pages: dict[int, str]) -> list[Heading]:
     found: list[Heading] = []
     for page in sorted(pages):
         for raw in pages[page].splitlines():
+            if _DOT_LEADER.search(raw):
+                continue
             for cell in _COLUMN_GAP.split(raw):
                 cell = cell.strip()
                 if not cell:
