@@ -201,6 +201,7 @@ function ModalBody({
                 play("tap");
                 setGame(next);
               }}
+              onConfirm={() => goTo(2)}
             />
             <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
               <p className="text-muted flex items-center gap-2 text-sm">

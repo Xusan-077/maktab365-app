@@ -11,8 +11,8 @@
   },
   "home": {
     "hero": {
-      "title": "Barcha maktab darsliklari bitta joyda",
-      "subtitle": "1–11-sinf rasmiy darsliklarini telefonda yoki kompyuterda o'qing. Qaysi betda qolganingizni sayt o'zi eslab qoladi.",
+      "title": "Darslikni o'qing, mavzuni o'yinda mustahkamlang",
+      "subtitle": "1–11-sinf darsliklari, har bir mavzu bo'yicha taqdimot va butun sinf bilan o'ynaladigan o'yinlar bitta joyda. Hammasi bepul, telefonda ham ishlaydi.",
       "how": "Qanday ishlaydi?",
       "searchLabel": "Darslik nomi bo'yicha qidirish",
       "searchPlaceholder": "Masalan: 9-sinf algebra",
@@ -55,16 +55,16 @@
       "title": "Qanday ishlaydi?",
       "steps": {
         "one": {
-          "title": "Sinf va fanni tanlang",
+          "title": "Sinfni tanlang",
           "text": "Darslikni sinf va fan bo'yicha toping yoki nomi bilan qidiring."
         },
         "two": {
-          "title": "Darslikni oching",
-          "text": "Darslik sahifa-sahifa ochiladi: tugmalar, strelkalar yoki sahifa raqami bilan o'ting."
+          "title": "Mavzuni o'qing",
+          "text": "Darslikni o'qing va mavzu taqdimotini slaydlarda ko'ring. Oxirgi bet eslab qolinadi."
         },
         "three": {
-          "title": "Davom eting",
-          "text": "Oxirgi sahifangiz eslab qolinadi — kirsangiz, har qanday qurilmada davom etasiz."
+          "title": "O'yinda mustahkamlang",
+          "text": "Shu mavzu savollari bo'yicha sinfdoshlar bilan jamoa bo'lib bellashing."
         }
       }
     },
@@ -138,6 +138,102 @@
       "title": "Darsliklarni Telegram'da ham toping",
       "text": "Botga fan va sinfni yozing — darslik havolasi darhol keladi.",
       "cta": "Botni ochish"
+    },
+    "offer": {
+      "title": "Bu yerda nima qilsa bo'ladi",
+      "books": {
+        "title": "Darsliklarni o'qing",
+        "text": "1–11-sinfning rasmiy darsliklari. Qaysi betda to'xtaganingizni sayt o'zi eslab qoladi.",
+        "count": "{count} ta darslik",
+        "cta": "Darsliklarni ochish"
+      },
+      "games": {
+        "title": "Sinf bilan o'ynang",
+        "text": "Mavzu savollari bo'yicha 3 xil o'yin: 1–3 jamoa, proyektorda butun sinf bilan.",
+        "cta": "O'yinni tanlash"
+      },
+      "slides": {
+        "title": "Har bir mavzuda taqdimot",
+        "text": "Darslikdagi har bir mavzuning slaydlari bor: o'qituvchi darsda proyektorga chiqaradi, o'quvchi uyda qisqacha takrorlaydi."
+      }
+    },
+    "play": {
+      "tabsLabel": "O'yin turi",
+      "score": "{points} ball",
+      "grade": "{grade}-sinf",
+      "points": "{points} ball",
+      "correct": "To'g'ri! +{points} ball",
+      "wrong": "To'g'ri javob: {answer}",
+      "next": "Keyingi savol",
+      "openGames": "Barcha o'yinlar",
+      "questions": {
+        "fraction": {
+          "grade": "5",
+          "subject": "Matematika",
+          "text": "3/4 + 1/4 nechaga teng?",
+          "options": {
+            "a": "1",
+            "b": "4/8",
+            "c": "3/16",
+            "d": "1/2"
+          }
+        },
+        "photosynthesis": {
+          "grade": "6",
+          "subject": "Biologiya",
+          "text": "Bargda fotosintez qayerda boradi?",
+          "options": {
+            "a": "Xloroplastda",
+            "b": "Ildizda",
+            "c": "Gulbargda",
+            "d": "Urug'da"
+          }
+        },
+        "speed": {
+          "grade": "7",
+          "subject": "Fizika",
+          "text": "Tezlik qaysi birlikda o'lchanadi?",
+          "options": {
+            "a": "m/s",
+            "b": "kg",
+            "c": "N",
+            "d": "J"
+          }
+        },
+        "water": {
+          "grade": "7",
+          "subject": "Kimyo",
+          "text": "Suvning kimyoviy formulasi qaysi?",
+          "options": {
+            "a": "H₂O",
+            "b": "CO₂",
+            "c": "O₂",
+            "d": "NaCl"
+          }
+        },
+        "year": {
+          "grade": "5",
+          "subject": "Geografiya",
+          "text": "Yer Quyosh atrofini taxminan necha kunda aylanadi?",
+          "options": {
+            "a": "365",
+            "b": "30",
+            "c": "24",
+            "d": "7"
+          }
+        },
+        "timur": {
+          "grade": "7",
+          "subject": "Tarix",
+          "text": "Amir Temur qaysi yili tug'ilgan?",
+          "options": {
+            "a": "1336",
+            "b": "1405",
+            "c": "1370",
+            "d": "1220"
+          }
+        }
+      }
     }
   },
   "ui": {
@@ -2555,13 +2651,19 @@
       "resultsFor": "«{query}» bo'yicha natijalar",
       "allTopics": "Barcha mavzular",
       "errorTitle": "Yuklashda xatolik",
-      "emptyTitle": "Hech narsa topilmadi"
+      "emptyTitle": "Hech narsa topilmadi",
+      "modesLabel": "O'yin turi",
+      "modesHint": "Avval o'yinni tanlang yoki to'g'ridan-to'g'ri mavzuni bosing",
+      "modeOn": "Mavzuni bosing — «{game}» ochiladi",
+      "filtersLabel": "Mavzu qidirish va filtrlar",
+      "random": "Tasodifiy mavzu"
     },
     "card": {
       "questions": "{count} ta savol",
       "play": "O'ynash",
       "playGame": "«{topic}»: {game}",
-      "freeTopic": "Erkin mavzu"
+      "freeTopic": "Erkin mavzu",
+      "gradeUnit": "sinf"
     },
     "list": {
       "box": {
@@ -2655,13 +2757,65 @@
         "modalLabel": "Quti",
         "opened": {
           "correct": "{n}-quti: to'g'ri javob",
-          "wrong": "{n}-quti: noto'g'ri javob"
+          "wrong": "{n}-quti: noto'g'ri javob",
+          "power": "{n}-quti: maxsus karta"
         },
         "pick": "Qutini tanlang",
         "wrongTag": "X",
         "endTitle": "O'yin tugadi!",
         "endText": "Barcha qutilar ochildi.",
-        "counter": "Ochilgan: {opened}/{total}"
+        "counter": "Ochilgan: {opened}/{total}",
+        "power": {
+          "special": "Maxsus quti",
+          "good": "Bonus!",
+          "bad": "Jarima!",
+          "okay": "Zo'r!",
+          "oops": "Voy!",
+          "pickTeam": "Qaysi jamoa?",
+          "pickAmount": "Necha ball?",
+          "items": {
+            "treasure": {
+              "title": "Xazina",
+              "text": "+50 ball!"
+            },
+            "gift": {
+              "title": "Sovg'a",
+              "text": "+15 ball!"
+            },
+            "rocket": {
+              "title": "Raketa",
+              "text": "Birinchi o'ringa chiqasiz: yetakchi jamoa bilan ballar almashadi!"
+            },
+            "storm": {
+              "title": "Bo'ron",
+              "text": "Boshqa jamoalar 15 balldan yo'qotadi!"
+            },
+            "magnet": {
+              "title": "Magnit",
+              "text": "Istalgan jamoadan ball tortib oling!"
+            },
+            "bomb": {
+              "title": "Bomba",
+              "text": "10 ball yo'qotasiz!"
+            },
+            "banana": {
+              "title": "Banan po'chog'i",
+              "text": "Sirpanib oxirgi o'ringa tushasiz: eng kam balli jamoa bilan ballar almashadi!"
+            },
+            "swap": {
+              "title": "Almashuv",
+              "text": "Ballaringizni boshqa jamoa bilan almashtirasiz!"
+            },
+            "heart": {
+              "title": "Saxiylik",
+              "text": "Boshqa jamoaga o'z ballaringizdan bering!"
+            },
+            "empty": {
+              "title": "Bo'sh quti",
+              "text": "Bu safar ball yo'q."
+            }
+          }
+        }
       },
       "wheel": {
         "spin": "Aylantirish",

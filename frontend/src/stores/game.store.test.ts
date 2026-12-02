@@ -59,11 +59,26 @@ const setup = (game: "sirli-quti" | "omad-charhi", count: number, questions: num
 });
 
 describe("Sirli quti", () => {
-  it("qutilar soni kelgan savollar soniga teng — har quti savolli", () => {
+  it("har savolga quti va ~har 3 savolga bitta maxsus quti", () => {
     useGameStore.getState().start(setup("sirli-quti", 16, 13));
     const { boxes } = useGameStore.getState();
-    expect(boxes).toHaveLength(13);
-    expect(boxes.every((box, i) => box.question === i)).toBe(true);
+    expect(boxes).toHaveLength(17);
+    expect(boxes.filter((box) => box.question !== null).map((box) => box.question)).toEqual(
+      Array.from({ length: 13 }, (_, i) => i),
+    );
+  });
+
+  it("maxsus quti kartasi navbatdagi jamoaga qo'llanadi va quti yopiladi", () => {
+    useGameStore.getState().start(setup("sirli-quti", 8, 8));
+    const store = () => useGameStore.getState();
+    const cell = store().boxes.findIndex((box) => box.question === null);
+    store().revealPower(cell, "treasure");
+    store().applyBoxPower(cell);
+    expect(store().scores[0]).toMatchObject({ score: 50, correct: 0, total: 0 });
+    expect(store().boxes[cell].result).toBe("power");
+    // Qayta qo'llanmaydi.
+    store().applyBoxPower(cell);
+    expect(store().scores[0].score).toBe(50);
   });
 
   it("to'g'ri javob berilgan ball bilan hisoblanadi", () => {

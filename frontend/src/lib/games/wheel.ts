@@ -25,11 +25,14 @@ export function spinRotation(
   sectorCount: number,
   turns = 5,
   jitter = 0,
+  /** 1 — soat yo'nalishida, −1 — teskari (charx teskari turtilganda). */
+  direction: 1 | -1 = 1,
 ): number {
   const size = sectorAngle(sectorCount);
   const offset = Math.max(-0.4, Math.min(0.4, jitter)) * size;
   // Charx shu burchakda bo'lsa target markazi tepada: rotation ≡ −(target + 0.5)·size.
   const goal = normalize(-(target + 0.5) * size - offset);
+  if (direction === -1) return current - turns * 360 - normalize(normalize(current) - goal);
   const delta = normalize(goal - normalize(current));
   return current + turns * 360 + delta;
 }
@@ -94,4 +97,97 @@ export function pickSector(
   const left = Array.from({ length: sectorCount }, (_, i) => i).filter((i) => !played.includes(i));
   if (!left.length) return null;
   return left[Math.min(left.length - 1, Math.floor(random() * left.length))];
+}
+
+/** CSS `transform` matritsasidan burilish burchagi (gradus, 0…360) — animatsiya paytida o'qish uchun. */
+export function rotationFromTransform(transform: string): number | null {
+  const match = /^matrix\(([^)]+)\)$/.exec(transform.trim());
+  if (!match) return null;
+  const [a, b] = match[1].split(",").map(Number);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+  return normalize((Math.atan2(b, a) * 180) / Math.PI);
+}
+
+/** Markazga nisbatan nuqta burchagi (gradus, tepada 0°, soat yo'nalishida o'sadi). */
+export const pointerAngle = (dx: number, dy: number) =>
+  normalize((Math.atan2(dx, -dy) * 180) / Math.PI);
+
+/** Ikki burchak orasidagi eng qisqa farq (−180…180). */
+export const angleDelta = (from: number, to: number) => {
+  const delta = normalize(to - from);
+  return delta > 180 ? delta - 360 : delta;
+};
+
+/** Sudrab qo'yib yuborilganda: shu tezlikdan (°/ms) kamida — charx aylanadi. */
+export const FLICK_MIN_SPEED = 0.25;
+
+/** Qo'yib yuborish tezligi (°/ms) → aylanishlar soni: sekin turtki 3, kuchli 8. */
+export const flickTurns = (speed: number) =>
+  Math.round(Math.min(8, Math.max(3, 3 + (Math.abs(speed) - FLICK_MIN_SPEED) * 4)));
+
+/*
+ * Charx strelkasi fizikasi. Pinlar sektor chegaralarida (`k · 360/n`). Charx soat yo'nalishida
+ * aylanganda tepadagi pinlar chapdan o'ngga o'tadi: strelka uchiga `POINTER_CONTACT_DEG` oraliqda
+ * tegib, uni o'ngga (manfiy burchak) itaradi; pin o'tib ketgach strelka prujina kabi so'nib
+ * tebranib qaytadi. CSS animatsiyasi har pinda qayta boshlanmaydi — titrash yo'q.
+ */
+
+/** Strelkaning eng katta og'ishi (gradus). */
+export const POINTER_MAX_DEG = 28;
+/** Pin strelkaga shuncha gradus oldin tegadi (sektor yarmidan oshmaydi). */
+export const pointerContact = (sectorCount: number) =>
+  Math.min(12, sectorAngle(sectorCount) * 0.45);
+
+/**
+ * Pin itarayotgan og'ish (gradus; `null` — tegmayapti). `wheel` — charx burchagi, `direction` —
+ * aylanish yo'nalishi (1 soat yo'nalishida, −1 teskari).
+ */
+export function pinPush(wheel: number, sectorCount: number, direction: 1 | -1): number | null {
+  if (sectorCount < 2) return null;
+  const size = sectorAngle(sectorCount);
+  const contact = pointerContact(sectorCount);
+  // Eng yaqin pinning strelkaga nisbatan burchagi (−size/2 … size/2).
+  const phase = normalize(wheel) % size;
+  const relative = phase > size / 2 ? phase - size : phase;
+  if (direction === 1 && relative >= -contact && relative <= 0) {
+    return -POINTER_MAX_DEG * (1 + relative / contact);
+  }
+  if (direction === -1 && relative >= 0 && relative <= contact) {
+    return POINTER_MAX_DEG * (1 - relative / contact);
+  }
+  return null;
+}
+
+export interface PointerState {
+  angle: number;
+  velocity: number;
+}
+
+const POINTER_STIFFNESS = 900;
+const POINTER_DAMPING = 16;
+
+/**
+ * Strelkaning bir qadami (`dt` soniyada): pin itarayotgan bo'lsa strelka pin bilan birga
+ * (orqasidan o'tib ketolmaydi), aks holda so'nuvchi prujina bilan 0 ga qaytadi. `crossed` — shu
+ * qadamda pin strelka ostidan o'tdi (juda tez aylanishda tegish oralig'i kadrlar orasida qolib
+ * ketadi — baribir itarilgan deb hisoblanadi).
+ */
+export function stepPointer(
+  state: PointerState,
+  push: number | null,
+  dt: number,
+  crossed: 0 | 1 | -1 = 0,
+): PointerState {
+  const step = Math.min(Math.max(dt, 0), 0.05);
+  const target = crossed !== 0 ? -crossed * POINTER_MAX_DEG : push;
+  if (target !== null && (target < 0 ? target < state.angle : target > state.angle)) {
+    return { angle: target, velocity: step > 0 ? (target - state.angle) / step : 0 };
+  }
+  const velocity =
+    state.velocity + (-POINTER_STIFFNESS * state.angle - POINTER_DAMPING * state.velocity) * step;
+  // Tez aylanishda prujina zarbi strelkani haddan tashqari og'dirmasin.
+  const limit = POINTER_MAX_DEG + 6;
+  const angle = Math.max(-limit, Math.min(limit, state.angle + velocity * step));
+  if (Math.abs(angle) < 0.02 && Math.abs(velocity) < 0.05) return { angle: 0, velocity: 0 };
+  return { angle, velocity };
 }

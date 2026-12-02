@@ -6,7 +6,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { useSound } from "@/hooks/useSound";
 import type { GameQuestion } from "@/lib/games/api";
 import { TEAM_COLORS, type TeamColor } from "@/lib/games/config";
-import { replayAnimation } from "@/lib/games/replay-animation";
 import { difficultyPoints } from "@/lib/games/scoring";
 import { pickSector, sectorAt, spinRotation, WHEEL_SPIN_SECONDS } from "@/lib/games/wheel";
 import type { Locale } from "@/lib/i18n/config";
@@ -21,9 +20,6 @@ import { TeamScore, nextGainId, type ScoreGain } from "./TeamScore";
 import { QuestionImage } from "./QuestionImage";
 import { useQuestionRound } from "./useQuestionRound";
 import { WheelDisc } from "./WheelDisc";
-
-const TICK_MS = 160;
-const TICK_COUNT = 22;
 
 type Phase =
   { kind: "idle" } | { kind: "spinning"; rotation: number } | { kind: "landed"; sector: number };
@@ -41,7 +37,6 @@ export function WheelGame({ title }: { title: string }) {
   const reduced = useReducedMotion() ?? false;
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [gain, setGain] = useState<(ScoreGain & { team: number }) | null>(null);
-  const pointerRef = useRef<HTMLDivElement>(null);
   const finished = state.finishedAt !== null;
   const team = state.scores[state.turn];
   const total = state.questions.length;
@@ -49,13 +44,7 @@ export function WheelGame({ title }: { title: string }) {
 
   useEffect(() => {
     if (phase.kind !== "spinning") return;
-    let ticks = 0;
-    const ticker = setInterval(() => {
-      replayAnimation(pointerRef.current, "game-anim-pointer");
-      play("tick");
-      ticks += 1;
-      if (ticks > TICK_COUNT) clearInterval(ticker);
-    }, TICK_MS);
+    // "Tik" ovozlari charxning o'zidan (`WheelDisc onTick`) — sektor chegarasi o'tganda.
     const timer = setTimeout(
       () => {
         play("land");
@@ -63,18 +52,21 @@ export function WheelGame({ title }: { title: string }) {
       },
       reduced ? 150 : WHEEL_SPIN_SECONDS * 1000 + 200,
     );
-    return () => {
-      clearInterval(ticker);
-      clearTimeout(timer);
-    };
+    return () => clearTimeout(timer);
   }, [phase, reduced, play, total]);
 
-  const spin = () => {
+  /** Tugma/bosish — 5 aylanish; sudrab turtish — `from` burchakdan, kuchiga qarab 3…8 aylanish. */
+  const spin = ({
+    from,
+    turns = 5,
+    direction = 1,
+  }: { from?: number; turns?: number; direction?: 1 | -1 } = {}) => {
     if (phase.kind !== "idle" || finished) return;
     const target = pickSector(total, played);
     if (target === null) return;
     setGain(null);
-    const rotation = spinRotation(state.rotation, target, total, 5, Math.random() - 0.5);
+    const start = from ?? useGameStore.getState().rotation;
+    const rotation = spinRotation(start, target, total, turns, Math.random() - 0.5, direction);
     state.spin(rotation);
     setPhase({ kind: "spinning", rotation });
   };
@@ -130,7 +122,7 @@ export function WheelGame({ title }: { title: string }) {
         </header>
       )}
     >
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 min-[1101px]:grid-cols-[280px_1fr_380px]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 min-[1101px]:grid-cols-[240px_1fr_340px]">
         <aside
           aria-label={t("scoresLabel")}
           className="flex flex-row flex-wrap gap-4 min-[1101px]:flex-col"
@@ -159,8 +151,9 @@ export function WheelGame({ title }: { title: string }) {
             rotation={state.rotation}
             spinning={phase.kind === "spinning" && !reduced}
             canSpin={phase.kind === "idle" && !finished}
-            pointerRef={pointerRef}
             onSpin={spin}
+            onRest={(rotation) => state.spin(rotation)}
+            onTick={() => play("tick")}
           />
         </section>
 
@@ -284,13 +277,8 @@ function WheelCard({
   }, [onEscape]);
 
   return (
-    <GameDialog
-      underBanner
-      labelledBy={titleId}
-      className="max-w-[1100px] rounded-[20px]"
-      testId="wheel-dialog"
-    >
-      <div className="relative flex min-h-[74px] items-center justify-center gap-2 bg-[var(--game)] px-4 pt-3 pb-4 min-[721px]:px-[18px]">
+    <GameDialog fullscreen labelledBy={titleId} className="rounded-[24px]" testId="wheel-dialog">
+      <div className="relative flex min-h-[84px] flex-none items-center justify-center gap-2 bg-[var(--game)] px-4 pt-3 pb-4 min-[721px]:px-[18px]">
         <span
           data-team={teamColor}
           className="absolute top-1/2 left-[18px] hidden -translate-y-1/2 items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-[15px] font-bold text-white min-[901px]:flex"
@@ -367,13 +355,13 @@ function WheelQuestion({
     >
       {correct && <Sparks />}
       <div
-        className="flex flex-col gap-[22px] p-[18px] min-[721px]:px-8 min-[721px]:pt-[26px] min-[721px]:pb-7"
+        className="mx-auto flex w-full max-w-[1500px] flex-1 flex-col justify-center gap-[clamp(18px,3vh,36px)] p-[18px] min-[721px]:px-10 min-[721px]:py-8"
         data-testid="wheel-question"
       >
-        {question.image && <QuestionImage src={question.image} className="max-h-[220px]" />}
+        {question.image && <QuestionImage src={question.image} className="max-h-[34vh]" />}
         <h2
           id={titleId}
-          className="text-center text-[clamp(24px,3vw,38px)] leading-[1.25] font-bold"
+          className="text-center text-[clamp(28px,3.8vw,56px)] leading-[1.2] font-bold text-balance"
         >
           {getLocalized(question.text, locale)}
         </h2>

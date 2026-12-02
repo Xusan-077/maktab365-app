@@ -130,50 +130,70 @@ test.describe("Interaktiv o'yinlar", () => {
     );
     await modal.getByTestId("game-start").click();
     await expect(page).toHaveURL(new RegExp(`/uz/games/${SLUG}/sirli-quti$`));
-    await expect(page.getByTestId("box-board").getByRole("button")).toHaveCount(8);
+    // 8 savol + 3 maxsus (bonus/jarima) quti.
+    await expect(page.getByTestId("box-board").getByRole("button")).toHaveCount(11);
   });
 
-  test("Sirli quti: har quti savol, qiyinlik bo'yicha ball, hisoblagich va natija", async ({
+  test("Sirli quti: savolli va maxsus qutilar, qiyinlik bo'yicha ball, hisoblagich va natija", async ({
     page,
   }) => {
     await mockGamesApi(page);
     await startGame(page, "sirli-quti");
     const board = page.getByTestId("box-board");
-    await expect(board.getByRole("button")).toHaveCount(8);
+    const TOTAL = 11;
+    await expect(board.getByRole("button")).toHaveCount(TOTAL);
     await expect(page.getByTestId("game-turn")).toHaveText("Navbat: Ko'k jamoa");
-    await expect(page.getByTestId("box-counter")).toHaveText("Ochilgan: 0/8");
+    await expect(page.getByTestId("box-counter")).toHaveText(`Ochilgan: 0/${TOTAL}`);
 
-    for (let n = 1; n <= 8; n++) {
+    let questions = 0;
+    let powers = 0;
+    for (let n = 1; n <= TOTAL; n++) {
       const tile = page.getByTestId(`box-${n}`);
       await expect(tile).toBeEnabled();
       await tile.click();
-      // Bonus/Bomba qutilari yo'q: har quti — savol.
       const dialog = page.getByTestId("box-question");
-      await expect(dialog).toBeVisible();
-      await expect(dialog.getByRole("heading", { level: 1 })).toContainText("nechaga teng?");
-      await expect(dialog.getByTestId("box-points")).toHaveText("10 ball");
-      // Esc javobsiz yopadi: quti sarflanmaydi.
-      if (n === 1) {
-        await page.keyboard.press("Escape");
+      const power = page.getByTestId("box-power");
+      await expect(dialog.or(power)).toBeVisible();
+
+      if (await power.isVisible()) {
+        // Maxsus quti: karta (bonus/jarima) — yopib bo'lmaydi, jamoa/ball tanlanib qo'llanadi.
+        powers += 1;
+        await expect(power.getByTestId("box-close")).toHaveCount(0);
+        await expect(power.getByTestId("box-power-title")).not.toBeEmpty();
+        const amount = power.locator('[data-testid^="power-amount-"]:enabled').first();
+        if (await amount.isVisible()) await amount.click();
+        await power.getByTestId("box-power-apply").click();
+        await expect(power).toHaveCount(0);
+        await expect(tile).toHaveAttribute("data-result", "power");
+      } else {
+        questions += 1;
+        await expect(dialog.getByRole("heading", { level: 1 })).toContainText("nechaga teng?");
+        await expect(dialog.getByTestId("box-points")).toHaveText("10 ball");
+        // Esc javobsiz yopadi: quti sarflanmaydi.
+        if (questions === 1) {
+          await page.keyboard.press("Escape");
+          await expect(dialog).toHaveCount(0);
+          await expect(tile).not.toHaveAttribute("data-result");
+          await tile.click();
+        }
+        // Klaviatura: "2" → B (mock'da har savolda to'g'ri), oson savol — 10 ball.
+        await page.keyboard.press("2");
+        await expect(dialog.getByTestId("game-outcome")).toHaveText("To'g'ri! +10 ball");
+        await dialog.getByTestId("game-next").click();
         await expect(dialog).toHaveCount(0);
-        await expect(tile).not.toHaveAttribute("data-result");
-        await tile.click();
+        await expect(tile).toHaveAttribute("data-result", "correct");
       }
-      // Klaviatura: "2" → B (mock'da har savolda to'g'ri), oson savol — 10 ball.
-      await page.keyboard.press("2");
-      await expect(dialog.getByTestId("game-outcome")).toHaveText("To'g'ri! +10 ball");
-      await dialog.getByTestId("game-next").click();
-      await expect(dialog).toHaveCount(0);
-      await expect(tile).toHaveAttribute("data-result", "correct");
-      await expect(page.getByTestId("box-counter")).toHaveText(`Ochilgan: ${n}/8`);
+      await expect(page.getByTestId("box-counter")).toHaveText(`Ochilgan: ${n}/${TOTAL}`);
       if (n === 1) {
         // Navbat keyingi jamoaga o'tdi; sahifa yangilansa ochilgan qutilar tiklanadi.
         await expect(page.getByTestId("game-turn")).toHaveText("Navbat: Qizil jamoa");
-        await expect(page.getByTestId("team-score").first()).toContainText("10");
+        const result = await tile.getAttribute("data-result");
         await page.reload();
-        await expect(page.getByTestId("box-1")).toHaveAttribute("data-result", "correct");
+        await expect(page.getByTestId("box-1")).toHaveAttribute("data-result", result ?? "");
       }
     }
+    expect(questions).toBe(8);
+    expect(powers).toBe(3);
 
     await page.getByTestId("box-end").getByTestId("game-see-result").click();
     await expect(page).toHaveURL(new RegExp(`/uz/games/${SLUG}/natija$`));

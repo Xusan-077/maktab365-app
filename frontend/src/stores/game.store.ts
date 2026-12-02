@@ -7,9 +7,11 @@ import {
   isBoxBoard,
   makeBoxes,
   openBox,
+  setBoxPower,
   type BoxCell,
   type BoxResult,
 } from "@/lib/games/box";
+import { applyPower, type PowerChoice, type PowerId } from "@/lib/games/power-ups";
 import { isGameId, type GameId } from "@/lib/games/config";
 import { pullRope, ROPE_SECONDS, ropeWinner } from "@/lib/games/rope";
 import { applyAnswer, nextTurn, POINTS_CORRECT, type TeamResult } from "@/lib/games/scoring";
@@ -67,6 +69,10 @@ interface GameState {
   noteFastest: (team: number, ms: number) => void;
   /** Sirli quti: qutini natija bilan ochadi. */
   openBox: (cell: number, result: BoxResult) => void;
+  /** Sirli quti: maxsus qutiga ochilgan paytda tanlangan karta (yangilansa o'zgarmaydi). */
+  revealPower: (cell: number, power: PowerId) => void;
+  /** Sirli quti: karta ta'sirini navbatdagi jamoaga qo'llaydi va qutini yopadi. */
+  applyBoxPower: (cell: number, choice?: PowerChoice) => void;
   /** Omad charhi: yangi burilish burchagi. */
   spin: (rotation: number) => void;
   /**
@@ -151,6 +157,17 @@ export const useGameStore = create<GameState>()(
         if (!fastest || seconds < fastest.seconds) set({ fastest: { team, seconds } });
       },
       openBox: (cell, result) => set((state) => ({ boxes: openBox(state.boxes, cell, result) })),
+      revealPower: (cell, power) =>
+        set((state) => ({ boxes: setBoxPower(state.boxes, cell, power) })),
+      applyBoxPower: (cell, choice) => {
+        const { boxes, scores, turn } = get();
+        const box = boxes[cell];
+        if (!box?.power || box.result !== null) return;
+        set({
+          scores: applyPower(scores, turn, box.power, choice),
+          boxes: openBox(boxes, cell, "power"),
+        });
+      },
       spin: (rotation) => set({ rotation }),
       next: (sector) => {
         const { game, questions, turn, scores, boxes, played } = get();
@@ -229,7 +246,7 @@ export const useGameStore = create<GameState>()(
         if (!saved || !isGameId(saved.game) || !saved.topic || !Array.isArray(saved.questions)) {
           return current;
         }
-        // Eski versiyadagi (Bonus/Bomba qutili) o'yin tiklanmaydi.
+        // Eski shakldagi quti to'ri tiklanmaydi.
         if (saved.boxes !== undefined && !isBoxBoard(saved.boxes)) return current;
         if (saved.played !== undefined && !Array.isArray(saved.played)) return current;
         // Rasm oynasi ochiq paytda sahifa yangilangan bo'lsa — oyna yo'q, taymer davom etsin.

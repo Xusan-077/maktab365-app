@@ -2,24 +2,26 @@ import { Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { GradeTile } from "@/components/site/GradeTile";
 import { getPathname } from "@/lib/i18n/navigation";
-import type { PdfBook } from "@/lib/pdf-books/api";
 import { ROUTES } from "@/lib/utils/routes";
 import { GRADES } from "@/types/catalog";
-import { HeroCollage } from "./HeroCollage";
+import { HeroPlayground } from "./HeroPlayground";
 
-/** Kollaj uchun 3 ta kitob: muqova rasmi borlari birinchi (generativ muqovalar keyin). */
-const collageBooks = (books: PdfBook[]) =>
-  [...books].sort((a, b) => Number(!!b.cover) - Number(!!a.cover)).slice(0, 3);
-
-/** Hero: nishon, sarlavha (LCP — matn), qidiruv, 1–11 sinf tugmalari va o'ngda muqovalar kollaji. */
-export function HomeHero({ books }: { books: PdfBook[] }) {
+/**
+ * Hero: nishon, sarlavha (LCP — matn), qidiruv, 1–11 sinf tugmalari; o'ngda jonli o'yin namunasi
+ * (`HeroPlayground`) — darslik ham, o'yin ham birinchi ekranda ko'rinsin. Fon suzuvchi sarlavha
+ * (12px + ~65px) ostiga ham cho'ziladi (`-mt`/`pt`).
+ */
+export function HomeHero() {
   const t = useTranslations("home.hero");
   const locale = useLocale();
   const action = getPathname({ href: ROUTES.textbooks, locale });
 
   return (
-    <section aria-labelledby="hero-title" className="bg-hero-bg border-border border-b">
-      <div className="max-w-site mx-auto flex flex-wrap items-center gap-12 px-4 py-12 sm:px-8 sm:py-[4.5rem] lg:pb-20">
+    <section
+      aria-labelledby="hero-title"
+      className="bg-hero-bg border-border -mt-[4.875rem] border-b pt-[4.875rem]"
+    >
+      <div className="max-w-site mx-auto flex flex-wrap items-center justify-between gap-12 px-4 py-12 sm:px-8 sm:py-[4.5rem] lg:pb-20">
         <div className="flex min-w-0 flex-[1_1_32.5rem] flex-col gap-6">
           <span className="bg-surface text-brand-text border-border rounded-pill flex h-8 items-center gap-2 self-start border px-3.5 text-sm font-semibold">
             <span aria-hidden className="bg-brand size-2 rounded-full" />
@@ -69,7 +71,7 @@ export function HomeHero({ books }: { books: PdfBook[] }) {
           </nav>
         </div>
 
-        <HeroCollage books={collageBooks(books)} />
+        <HeroPlayground />
       </div>
     </section>
   );

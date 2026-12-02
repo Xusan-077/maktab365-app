@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Clock, Trophy } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Logo } from "@/components/layout/Logo";
+import { useBackgroundMusic } from "@/hooks/useBackgroundMusic";
 import { useSound } from "@/hooks/useSound";
 import type { GameQuestion } from "@/lib/games/api";
 import { TEAM_COLORS } from "@/lib/games/config";
@@ -38,6 +39,8 @@ type Side = 0 | 1;
 
 /** To'g'ri javobdan keyin yangi savol shuncha vaqtdan keyin. */
 const CORRECT_PAUSE_MS = 650;
+/** Fon musiqasi: "Andijon polkasi". */
+const ROPE_MUSIC_SRC = "/games/music/andijon-polkasi.mp3";
 /** Ikki jamoa bir klaviaturada: ko'k — 1–4, qizil — 7, 8, 9, 0. */
 const KEY_MAPS: Record<Side, (key: string) => number | null> = {
   0: (key) => (key.length === 1 && "1234".includes(key) ? "1234".indexOf(key) : null),
@@ -96,6 +99,7 @@ export function RopeGame() {
   );
   const [gains, setGains] = useState<Record<Side, ScoreGain | null>>({ 0: null, 1: null });
   useCountdownBeep(remaining, ROPE_BEEP_SECONDS, running);
+  useBackgroundMusic(ROPE_MUSIC_SRC, running);
 
   if (!rope) return null;
   const warning = remaining <= ROPE_WARNING_SECONDS;

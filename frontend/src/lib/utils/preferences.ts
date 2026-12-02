@@ -9,9 +9,20 @@ export function resolveTheme(theme: Theme): ResolvedTheme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
+/** Tema almashganda fon ranglari shuncha vaqt silliq o'tadi (`html[data-theme-switching]`, `globals.css`). */
+export const THEME_SWITCH_MS = 600;
+let switchTimer: ReturnType<typeof setTimeout> | undefined;
+
 export function applyPreferences(theme: Theme, textSize: TextSize) {
   const root = document.documentElement;
-  root.dataset.theme = resolveTheme(theme);
+  const next = resolveTheme(theme);
+  // Faqat haqiqiy almashuvda (birinchi yuklanishda emas) — fon animatsiyasi.
+  if (root.dataset.theme && root.dataset.theme !== next) {
+    root.dataset.themeSwitching = "";
+    clearTimeout(switchTimer);
+    switchTimer = setTimeout(() => delete root.dataset.themeSwitching, THEME_SWITCH_MS);
+  }
+  root.dataset.theme = next;
   root.dataset.themePref = theme;
   root.dataset.textSize = textSize;
 }

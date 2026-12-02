@@ -11,8 +11,8 @@
   },
   "home": {
     "hero": {
-      "title": "All school textbooks in one place",
-      "subtitle": "Read the official grade 1–11 textbooks on your phone or computer. The site remembers the page you stopped at.",
+      "title": "Read the textbook, practise the topic in a game",
+      "subtitle": "Grade 1–11 textbooks, a presentation for every topic and games for the whole class in one place. Everything is free and works on your phone.",
       "how": "How does it work?",
       "searchLabel": "Search textbooks by title",
       "searchPlaceholder": "For example: grade 9 algebra",
@@ -55,16 +55,16 @@
       "title": "How does it work?",
       "steps": {
         "one": {
-          "title": "Choose a grade and subject",
-          "text": "Find a textbook by grade and subject or search by title."
+          "title": "Pick your grade",
+          "text": "Find a textbook by grade and subject, or search by name."
         },
         "two": {
-          "title": "Open the textbook",
-          "text": "The textbook opens page by page: turn pages with buttons, arrow keys or by typing a page number."
+          "title": "Read the topic",
+          "text": "Read the textbook and view the topic presentation as slides. Your last page is remembered."
         },
         "three": {
-          "title": "Continue",
-          "text": "Your last page is remembered — sign in to continue on any device."
+          "title": "Practise in a game",
+          "text": "Compete with classmates in teams on questions from that topic."
         }
       }
     },
@@ -138,6 +138,102 @@
       "title": "Find textbooks on Telegram too",
       "text": "Message the bot a subject and grade — the textbook link arrives right away.",
       "cta": "Open the bot"
+    },
+    "offer": {
+      "title": "What you can do here",
+      "books": {
+        "title": "Read textbooks",
+        "text": "Official textbooks for grades 1–11. The site remembers the page where you stopped.",
+        "count": "{count, plural, one {# textbook} other {# textbooks}}",
+        "cta": "Open textbooks"
+      },
+      "games": {
+        "title": "Play with your class",
+        "text": "3 games built on topic questions: 1–3 teams, on a projector with the whole class.",
+        "cta": "Choose a game"
+      },
+      "slides": {
+        "title": "A presentation for every topic",
+        "text": "Every textbook topic has slides: teachers put them on the projector in class, students review them quickly at home."
+      }
+    },
+    "play": {
+      "tabsLabel": "Game type",
+      "score": "{points} pts",
+      "grade": "Grade {grade}",
+      "points": "{points} pts",
+      "correct": "Correct! +{points} pts",
+      "wrong": "Correct answer: {answer}",
+      "next": "Next question",
+      "openGames": "All games",
+      "questions": {
+        "fraction": {
+          "grade": "5",
+          "subject": "Maths",
+          "text": "What is 3/4 + 1/4?",
+          "options": {
+            "a": "1",
+            "b": "4/8",
+            "c": "3/16",
+            "d": "1/2"
+          }
+        },
+        "photosynthesis": {
+          "grade": "6",
+          "subject": "Biology",
+          "text": "Where in a leaf does photosynthesis happen?",
+          "options": {
+            "a": "In chloroplasts",
+            "b": "In the root",
+            "c": "In the petal",
+            "d": "In the seed"
+          }
+        },
+        "speed": {
+          "grade": "7",
+          "subject": "Physics",
+          "text": "Which unit is used for speed?",
+          "options": {
+            "a": "m/s",
+            "b": "kg",
+            "c": "N",
+            "d": "J"
+          }
+        },
+        "water": {
+          "grade": "7",
+          "subject": "Chemistry",
+          "text": "What is the chemical formula of water?",
+          "options": {
+            "a": "H₂O",
+            "b": "CO₂",
+            "c": "O₂",
+            "d": "NaCl"
+          }
+        },
+        "year": {
+          "grade": "5",
+          "subject": "Geography",
+          "text": "About how many days does Earth take to orbit the Sun?",
+          "options": {
+            "a": "365",
+            "b": "30",
+            "c": "24",
+            "d": "7"
+          }
+        },
+        "timur": {
+          "grade": "7",
+          "subject": "History",
+          "text": "In which year was Amir Temur born?",
+          "options": {
+            "a": "1336",
+            "b": "1405",
+            "c": "1370",
+            "d": "1220"
+          }
+        }
+      }
     }
   },
   "ui": {
@@ -2555,13 +2651,19 @@
       "resultsFor": "Results for “{query}”",
       "allTopics": "All topics",
       "errorTitle": "Failed to load",
-      "emptyTitle": "Nothing found"
+      "emptyTitle": "Nothing found",
+      "modesLabel": "Game type",
+      "modesHint": "Pick a game first, or just click a topic",
+      "modeOn": "Click a topic to open “{game}”",
+      "filtersLabel": "Topic search and filters",
+      "random": "Random topic"
     },
     "card": {
       "questions": "{count} questions",
       "play": "Play",
       "playGame": "“{topic}”: {game}",
-      "freeTopic": "Standalone topic"
+      "freeTopic": "Standalone topic",
+      "gradeUnit": "grade"
     },
     "list": {
       "box": {
@@ -2655,13 +2757,65 @@
         "modalLabel": "Box",
         "opened": {
           "correct": "Box {n}: correct answer",
-          "wrong": "Box {n}: wrong answer"
+          "wrong": "Box {n}: wrong answer",
+          "power": "Box {n}: special card"
         },
         "pick": "Pick a box",
         "wrongTag": "X",
         "endTitle": "Game over!",
         "endText": "All boxes are open.",
-        "counter": "Opened: {opened}/{total}"
+        "counter": "Opened: {opened}/{total}",
+        "power": {
+          "special": "Special box",
+          "good": "Bonus!",
+          "bad": "Penalty!",
+          "okay": "Great!",
+          "oops": "Oops!",
+          "pickTeam": "Which team?",
+          "pickAmount": "How many points?",
+          "items": {
+            "treasure": {
+              "title": "Treasure",
+              "text": "+50 points!"
+            },
+            "gift": {
+              "title": "Gift",
+              "text": "+15 points!"
+            },
+            "rocket": {
+              "title": "Rocket",
+              "text": "Blast to first place: swap points with the leader!"
+            },
+            "storm": {
+              "title": "Storm",
+              "text": "Every other team loses 15 points!"
+            },
+            "magnet": {
+              "title": "Magnet",
+              "text": "Pull points from any team!"
+            },
+            "bomb": {
+              "title": "Bomb",
+              "text": "You lose 10 points!"
+            },
+            "banana": {
+              "title": "Banana peel",
+              "text": "Slip to last place: swap points with the last team!"
+            },
+            "swap": {
+              "title": "Swap",
+              "text": "Swap your points with another team!"
+            },
+            "heart": {
+              "title": "Kindness",
+              "text": "Give some of your points to another team!"
+            },
+            "empty": {
+              "title": "Empty box",
+              "text": "No points this time."
+            }
+          }
+        }
       },
       "wheel": {
         "spin": "Spin",
