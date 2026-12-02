@@ -3,6 +3,7 @@ import { BFF_PREFIX } from "@/lib/auth/config";
 import { xhrSender, type Sender } from "@/lib/admin/pdf-upload";
 import { MockTopicMaterialsApi } from "@/mocks/topic-materials";
 import { parseBlocks } from "./blocks";
+import { resolveTopicMaterialsMode } from "./mode";
 import type {
   ConversionState,
   Presentation,
@@ -147,11 +148,13 @@ export class HttpTopicMaterialsApi implements TopicMaterialsApi {
 }
 
 /**
- * `NEXT_PUBLIC_TOPIC_MATERIALS_API=http` — backend; aks holda (standart, backend tayyor bo'lguncha)
- * `src/mocks` dagi xotiradagi mock.
+ * Haqiqiy backend bilan (`NEXT_PUBLIC_API_MODE=http`) doim backend (endpoint yo'q bo'lsa 404 → `null`,
+ * bo'sh holat); `src/mocks` dagi mock faqat butun ilova mock rejimida (`mode.ts`).
  */
-export const TOPIC_MATERIALS_MODE: "mock" | "http" =
-  process.env.NEXT_PUBLIC_TOPIC_MATERIALS_API === "http" ? "http" : "mock";
+export const TOPIC_MATERIALS_MODE = resolveTopicMaterialsMode(
+  process.env.NEXT_PUBLIC_TOPIC_MATERIALS_API,
+  process.env.NEXT_PUBLIC_API_MODE === "http" ? "http" : "mock",
+);
 
 let instance: TopicMaterialsApi | undefined;
 
