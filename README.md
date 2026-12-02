@@ -151,7 +151,7 @@ Yoki ildizdan: `make dev`. Boshqa buyruqlar: `make test`, `make lint`, `make sch
 - **Mavzu materiallari:** mavzu (mundarija bo'limi) uchun tipli bloklardan iborat Xulosa va slaydli Taqdimot
   (`/darsliklar/N/<slug>/taqdimot/<mavzu>`); admin `/admin/kitoblar/<id>/mavzu/<bo'lim>` da muharrir (drag-and-drop,
   avtosaqlash, AI qoralamasi, PPTX/PDF yuklash). Backend shartnomasi — `docs/api-mavzu-materiallari.md`; backend tayyor
-  bo'lguncha frontend mock bilan ishlaydi (`NEXT_PUBLIC_TOPIC_MATERIALS_API=http` — haqiqiy API).
+  bo'lguncha frontend mock bilan faqat butun ilova mock rejimida (`NEXT_PUBLIC_API_MODE=mock`) ishlaydi; `http` rejimida doim haqiqiy API (endpoint yo'q — bo'sh holat).
 - **Boshqa:** bosh sahifada «Davom ettirish» va «Oxirgi ko'rilganlar» (mehmon ham), global qidiruv (Ctrl+K: kitob, sinf, fan,
   mundarija bo'limi) sayt sarlavhasida ham, admin: statistika (`/admin/statistika`), ommaviy yuklash
   (`/admin/kitoblar/ommaviy`), nusxalash va qoralamani o'quvchi ko'rinishida ko'rish (`/admin/kitoblar/{id}/korish`).
