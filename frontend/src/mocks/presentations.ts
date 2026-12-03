@@ -1,5 +1,6 @@
 /** Testlar uchun namunaviy prezentatsiya: 15 slayd turining har biri bittadan. */
 
+import type { PresentationAdmin } from "@/lib/presentations/editor";
 import type { Presentation, Slide } from "@/lib/presentations/types";
 
 export const MOCK_DECK_SLIDES: Slide[] = [
@@ -209,3 +210,16 @@ export const MOCK_DECK: Presentation = {
   published_at: "2026-12-01T10:00:00Z",
   updated_at: "2026-12-01T10:00:00Z",
 };
+
+/** Admin javobi (`GET admin/presentations/{id}/`) — muharrir testlari uchun qoralama. */
+export const mockAdminDeck = (over: Partial<PresentationAdmin> = {}): PresentationAdmin => ({
+  ...MOCK_DECK,
+  status: "draft",
+  published_at: null,
+  theme_override: "",
+  conversion_status: "none",
+  conversion_progress: 0,
+  conversion_error: "",
+  created_at: "2026-12-01T09:00:00Z",
+  ...over,
+});

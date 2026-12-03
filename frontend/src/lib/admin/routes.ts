@@ -14,6 +14,7 @@ export const ADMIN_ROUTES = {
   users: `${ROUTES.admin}/foydalanuvchilar`,
   messages: `${ROUTES.admin}/xabarlar`,
   games: `${ROUTES.admin}/oyinlar`,
+  presentations: `${ROUTES.admin}/taqdimotlar`,
 } as const;
 
 export const adminPdfBookPath = (id: string) => `${ADMIN_ROUTES.pdfBooks}/${id}`;
@@ -29,3 +30,6 @@ export const adminLibraryBookPath = (id: string) => `${ADMIN_ROUTES.library}/${i
 /** O'yin mavzusi: `/admin/oyinlar/<id>`; `returnTo` — "Orqaga" manzili (`?qaytish=`). */
 export const adminGameTopicPath = (id: string, returnTo?: string) =>
   `${ADMIN_ROUTES.games}/${id}${returnTo ? `?qaytish=${encodeURIComponent(returnTo)}` : ""}`;
+
+/** Interaktiv prezentatsiya muharriri: `/admin/taqdimotlar/<id>`. */
+export const adminPresentationPath = (id: string) => `${ADMIN_ROUTES.presentations}/${id}`;

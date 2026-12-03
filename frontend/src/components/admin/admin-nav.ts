@@ -6,6 +6,7 @@ import {
   Inbox,
   LayoutDashboard,
   Library,
+  Presentation,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -53,6 +54,13 @@ const ITEMS: AdminNavItem[] = [
     href: ADMIN_ROUTES.games,
     icon: Gamepad2,
     isActive: within(ADMIN_ROUTES.games),
+    allowed: () => true,
+  },
+  {
+    key: "presentations",
+    href: ADMIN_ROUTES.presentations,
+    icon: Presentation,
+    isActive: within(ADMIN_ROUTES.presentations),
     allowed: () => true,
   },
   {

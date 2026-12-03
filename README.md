@@ -252,4 +252,12 @@ yechim va izohli test. Matnda `**qalin**`, `*kursiv*`, `$LaTeX$` (KaTeX). Naviga
 o'qish oynasiga, swipe; joriy slayd `?slayd=N`. Kirgan foydalanuvchi jarayoni (`me/presentation-progress/`) saqlanadi va oxirgi
 slayddan davom etadi; mehmonda saqlanmaydi. O'qish oynasidagi Mavzu paneli → «Taqdimot» tabida «Interaktiv taqdimot» kartasi.
 Ifoda grammatikasi frontend'da ham (`src/lib/presentations/expr.ts`) — umumiy kontrakt testi bilan. Seed rasmlari
-`frontend/public/presentations/seed/`. Admin muharriri — keyingi bosqich.
+`frontend/public/presentations/seed/`.
+
+**Prezentatsiyalar (3-bosqich, admin muharriri).** `/admin/taqdimotlar` — ro'yxat (holat, fan, qidiruv), `/admin/taqdimotlar/<id>` —
+muharrir: slaydlar ro'yxati (qo'shish — 15 turdan tanlab, tartib, nusxa, o'chirish), har tur uchun forma va jonli ko'rinish
+(o'quvchi pleerining o'zi), saqlash (`PATCH`, xatolar slayd va maydon bo'yicha belgilanadi), «Tekshirish» (nashr qoidalari,
+saqlamasdan), JSON import (avval sintaksis va backend tekshiruvi, xatolar slayd/maydon bo'yicha; faqat xatosiz natija qoralamaga
+qo'llanadi), JSON eksport (saqlanmagan qoralama ham, format backend eksporti bilan bir xil), fan namunasini yuklash, nashr
+(o'zgarishlar saqlangandan keyin) va nashrdan olish/o'chirish (faqat admin). Import va namuna slaydlarni (va fanni) almashtiradi,
+nom mavzuniki qoladi. Yangi taqdimot kitob mavzusi sahifasining «Taqdimot» tabidan yaratiladi («Interaktiv taqdimot» kartasi).
