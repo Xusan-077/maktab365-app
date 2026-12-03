@@ -9,6 +9,7 @@ import { ROUTES } from "@/lib/utils/routes";
 const ITEMS = [
   { key: "home", href: ROUTES.home },
   { key: "textbooks", href: ROUTES.textbooks },
+  { key: "presentations", href: ROUTES.presentations },
   { key: "books", href: ROUTES.books },
   { key: "games", href: ROUTES.games },
 ] as const;

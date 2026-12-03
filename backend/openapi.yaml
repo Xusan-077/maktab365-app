@@ -4593,6 +4593,84 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/presentations/:
+    get:
+      operationId: presentations_list
+      description: 'Ochiq katalog (`/taqdimotlar`): nashr qilingan kitoblardagi nashr
+        qilingan taqdimotlar.'
+      summary: 'Taqdimotlar katalogi: sinf → fan → darslik → mundarija tartibida'
+      parameters:
+      - in: query
+        name: grade
+        schema:
+          type: integer
+        description: Sinf (1–11)
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Mavzu, darslik yoki fan nomi
+      - in: query
+        name: subject
+        schema:
+          type: string
+        description: Fan slug'i
+      tags:
+      - presentations
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPresentationCardList'
+          description: ''
+  /api/v1/presentations/facets/:
+    get:
+      operationId: presentations_facets
+      summary: 'Katalog filtrlari: taqdimoti bor sinflar va fanlar (soni bilan)'
+      parameters:
+      - in: query
+        name: grade
+        schema:
+          type: integer
+        description: Sinf (1–11)
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Mavzu, darslik yoki fan nomi
+      - in: query
+        name: subject
+        schema:
+          type: string
+        description: Fan slug'i
+      tags:
+      - presentations
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresentationFacets'
+          description: ''
   /api/v1/topics/{chapter_id}/presentation/:
     get:
       operationId: topic_presentation_retrieve
@@ -7542,6 +7620,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PresentationAdmin'
+    PaginatedPresentationCardList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationCard'
     PaginatedSubjectAdminList:
       type: object
       required:
@@ -8671,6 +8772,103 @@ components:
       - id
       - slug
       - title
+    PresentationCard:
+      type: object
+      description: 'Ochiq katalog kartasi: slaydlarsiz, faqat ko''rinish uchun yig''ma.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        chapter_id:
+          type: string
+          format: uuid
+          readOnly: true
+        chapter_title:
+          type: string
+          readOnly: true
+        book:
+          allOf:
+          - $ref: '#/components/schemas/PresentationCatalogBook'
+          readOnly: true
+        theme:
+          allOf:
+          - $ref: '#/components/schemas/PresentationThemeEnum'
+          readOnly: true
+        grade:
+          type: integer
+          readOnly: true
+        slide_count:
+          type: integer
+          readOnly: true
+        summary:
+          type: string
+          description: Sarlavha slaydining kirish matni (`**qalin**`, `$…$` bilan
+            — klient tozalaydi).
+          readOnly: true
+        slide_types:
+          type: array
+          items:
+            type: string
+          description: Takrorlanmas turlar, slaydlardagi tartibda.
+          readOnly: true
+        interactive_count:
+          type: integer
+          readOnly: true
+        quiz_questions:
+          type: integer
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - book
+      - chapter_id
+      - chapter_title
+      - grade
+      - id
+      - interactive_count
+      - quiz_questions
+      - slide_count
+      - slide_types
+      - summary
+      - theme
+      - title
+      - updated_at
+    PresentationCatalogBook:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        grade:
+          type: integer
+        title: {}
+        subject:
+          allOf:
+          - $ref: '#/components/schemas/PresentationCatalogSubject'
+          nullable: true
+      required:
+      - grade
+      - id
+      - slug
+      - subject
+      - title
+    PresentationCatalogSubject:
+      type: object
+      properties:
+        slug:
+          type: string
+        title: {}
+      required:
+      - slug
+      - title
     PresentationConversionStatusEnum:
       enum:
       - none
@@ -8710,6 +8908,45 @@ components:
       required:
       - chapter_id
       - title
+    PresentationFacetGrade:
+      type: object
+      properties:
+        grade:
+          type: integer
+        count:
+          type: integer
+      required:
+      - count
+      - grade
+    PresentationFacetSubject:
+      type: object
+      properties:
+        slug:
+          type: string
+        title: {}
+        count:
+          type: integer
+      required:
+      - count
+      - slug
+      - title
+    PresentationFacets:
+      type: object
+      properties:
+        total:
+          type: integer
+        grades:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationFacetGrade'
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationFacetSubject'
+      required:
+      - grades
+      - subjects
+      - total
     PresentationPage:
       type: object
       properties:

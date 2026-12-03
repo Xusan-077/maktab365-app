@@ -234,6 +234,11 @@
           }
         }
       }
+    },
+    "presentations": {
+      "title": "Interaktiv taqdimotlar",
+      "lead": "Darslik mavzularini jonli slaydlarda ko'ring: grafiklarni suring, formulalarni sinang, kartalarni ag'daring va testda o'zingizni tekshiring.",
+      "all": "Barcha taqdimotlar"
     }
   },
   "ui": {
@@ -265,7 +270,8 @@
     "goToCabinet": "Kabinetga o'tish",
     "goToTeacher": "Ustoz paneliga o'tish",
     "games": "O'yinlar",
-    "books": "Kutubxona"
+    "books": "Kutubxona",
+    "presentations": "Taqdimotlar"
   },
   "search": {
     "label": "Saytdan qidirish",
@@ -3522,6 +3528,55 @@
       "none": "Bu mavzuda hali interaktiv taqdimot yo'q.",
       "create": "Taqdimot yaratish",
       "edit": "Muharrirda ochish"
+    }
+  },
+  "presentationsCatalog": {
+    "meta": {
+      "title": "Interaktiv taqdimotlar",
+      "description": "1–11-sinf darsliklari mavzulari bo'yicha bepul interaktiv taqdimotlar: grafiklar, formulalar, kartalar va testlar. Sinf va fan bo'yicha toping."
+    },
+    "badge": "{count, plural, other {# ta taqdimot}}",
+    "badgeLoading": "Taqdimotlar",
+    "title": "Mavzular bo'yicha interaktiv taqdimotlar",
+    "lead": "Darsliklardagi mavzular jonli slaydlarda: grafiklarni suring, formulalarni sinang va oxirida testda o'zingizni tekshiring. Bepul, ro'yxatdan o'tmasdan.",
+    "filtersLabel": "Filtrlar",
+    "search": "Mavzu, darslik yoki fan nomi",
+    "clearSearch": "Qidiruvni tozalash",
+    "gradeLabel": "Sinf",
+    "subjectLabel": "Fan",
+    "all": "Barchasi",
+    "loading": "Yuklanmoqda…",
+    "found": "{count, plural, =0 {Hech narsa topilmadi} other {# ta taqdimot}}",
+    "removeFilter": "«{name}» filtrini olib tashlash",
+    "clearAll": "Filtrlarni tozalash",
+    "error": "Taqdimotlarni yuklab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.",
+    "retry": "Qayta urinish",
+    "empty": "Bu filtrlar bo'yicha taqdimot topilmadi. Boshqa sinf yoki fanni tanlang.",
+    "none": "Hozircha taqdimotlar yo'q — tez orada qo'shiladi.",
+    "more": "Yana ko'rsatish",
+    "card": {
+      "grade": "{grade}-sinf",
+      "typesLabel": "Taqdimotda nimalar bor",
+      "slides": "{count} slayd",
+      "interactive": "{count} interaktiv",
+      "questions": "{count} savol"
+    },
+    "types": {
+      "title": "Sarlavha",
+      "bullets": "Ro'yxat",
+      "glossary": "Belgilar",
+      "steps": "Bosqichlar",
+      "image": "Rasm",
+      "compare": "Taqqoslash",
+      "quiz": "Test",
+      "recap": "Xulosa",
+      "goodbye": "Yakun",
+      "graph": "Grafik",
+      "formulaLab": "Formula",
+      "hotspots": "Rasmdagi nuqtalar",
+      "timeline": "Vaqt chizig'i",
+      "flipcards": "Kartalar",
+      "match": "Juftlash"
     }
   }
 }

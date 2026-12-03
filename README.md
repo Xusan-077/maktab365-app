@@ -261,3 +261,10 @@ saqlamasdan), JSON import (avval sintaksis va backend tekshiruvi, xatolar slayd/
 qo'llanadi), JSON eksport (saqlanmagan qoralama ham, format backend eksporti bilan bir xil), fan namunasini yuklash, nashr
 (o'zgarishlar saqlangandan keyin) va nashrdan olish/o'chirish (faqat admin). Import va namuna slaydlarni (va fanni) almashtiradi,
 nom mavzuniki qoladi. Yangi taqdimot kitob mavzusi sahifasining «Taqdimot» tabidan yaratiladi («Interaktiv taqdimot» kartasi).
+
+**Taqdimotlar katalogi (ochiq).** `/taqdimotlar` — nashr qilingan darsliklardagi barcha nashr qilingan taqdimotlar (sarlavhada
+«Taqdimotlar», bosh sahifada «Interaktiv taqdimotlar» bo'limi — 3 ta karta). Filtrlar URL'da (`?q=&sinf=&fan=`): qidiruv (mavzu,
+darslik, fan; kirill so'rov ham), sinf va fan chiplari — faqat taqdimoti borlari, soni bilan, biri tanlansa ikkinchisi shunga
+qisqaradi. Karta fan temasidagi «mini slayd» (interaktiv turlar va test belgilari), slayd/interaktiv/savol soni; bosilsa pleer.
+Backend: `GET /api/v1/presentations/?q=&grade=&subject=&page=` (sinf → fan → darslik → mundarija beti tartibida, slaydlarsiz
+karta) va `GET /api/v1/presentations/facets/` (`{total, grades, subjects}`); ikkalasi `AllowAny`, `Cache-Control: public, max-age=60`.

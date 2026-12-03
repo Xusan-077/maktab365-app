@@ -7,13 +7,14 @@ from pathlib import Path
 from typing import Any
 
 from django.db import IntegrityError, transaction
+from django.db.models import Count, Q, QuerySet
 from django.utils import timezone
 from django.utils.text import slugify
 from rest_framework.exceptions import APIException, NotFound, ValidationError
 
 from apps.content.cache import is_staff
 from apps.content.models import PdfBookChapter
-from apps.content.pdf_services import visible_pdf_books
+from apps.content.pdf_services import public_pdf_books, visible_pdf_books
 
 from .models import ConversionStatus, Presentation, PresentationProgress, Source, Status
 from .rules import validate_slides
@@ -55,6 +56,93 @@ def visible_presentation(request, chapter_id) -> Presentation:
     if presentation is None:
         raise NotFound()
     return presentation
+
+
+# --- Ochiq katalog (`/taqdimotlar`) ---
+
+
+def public_presentations() -> QuerySet[Presentation]:
+    """Katalog: nashr qilingan kitobdagi nashr qilingan prezentatsiyalar — staff uchun ham
+    (ochiq ro'yxat qoidasi `public_pdf_books` bilan bir xil)."""
+    return Presentation.objects.filter(
+        status=Status.PUBLISHED, chapter__book__in=public_pdf_books()
+    ).select_related("chapter__book__subject")
+
+
+def _search(queryset: QuerySet[Presentation], query: str) -> QuerySet[Presentation]:
+    from apps.games.services import (
+        cyr_to_lat,  # o'zbek kirill → lotin (o'yinlar qidiruvi bilan bir xil)
+    )
+
+    query = query.strip()
+    if not query:
+        return queryset
+    condition = Q()
+    for term in {query, cyr_to_lat(query)}:
+        condition |= (
+            Q(title__icontains=term)
+            | Q(chapter__title__icontains=term)
+            | Q(chapter__book__title__uz__icontains=term)
+            | Q(chapter__book__title__ru__icontains=term)
+            | Q(chapter__book__title__en__icontains=term)
+            | Q(chapter__book__subject__title__uz__icontains=term)
+            | Q(chapter__book__subject__title__ru__icontains=term)
+            | Q(chapter__book__subject__title__en__icontains=term)
+        )
+    return queryset.filter(condition)
+
+
+def search_presentations(
+    query: str = "", grade: int | None = None, subject: str = ""
+) -> QuerySet[Presentation]:
+    """Sinf → fan → kitob → mundarija tartibi (darslikdagi o'rni bilan)."""
+    queryset = _search(public_presentations(), query)
+    if grade is not None:
+        queryset = queryset.filter(chapter__book__grade=grade)
+    if subject:
+        queryset = queryset.filter(chapter__book__subject__slug=subject)
+    return queryset.order_by(
+        "chapter__book__grade",
+        "chapter__book__subject__order",
+        "chapter__book__subject__slug",
+        "chapter__book__slug",
+        "chapter__page",
+        "chapter__order",
+    )
+
+
+def presentation_facets(query: str = "", grade: int | None = None, subject: str = "") -> dict:
+    """Filtrlar uchun sonlar: sinflar fan filtri bilan, fanlar sinf filtri bilan (o'zi hisobga
+    olinmaydi — tanlovni almashtirish doim ko'rinadi). Faqat taqdimoti borlari."""
+    base = _search(public_presentations(), query)
+    by_grade = base.filter(chapter__book__subject__slug=subject) if subject else base
+    by_subject = base.filter(chapter__book__grade=grade) if grade is not None else base
+    grades = (
+        by_grade.values("chapter__book__grade")
+        .annotate(count=Count("pk"))
+        .order_by("chapter__book__grade")
+    )
+    subjects = (
+        by_subject.values(
+            "chapter__book__subject__slug",
+            "chapter__book__subject__title",
+            "chapter__book__subject__order",
+        )
+        .annotate(count=Count("pk"))
+        .order_by("chapter__book__subject__order", "chapter__book__subject__slug")
+    )
+    return {
+        "total": base.count(),
+        "grades": [{"grade": row["chapter__book__grade"], "count": row["count"]} for row in grades],
+        "subjects": [
+            {
+                "slug": row["chapter__book__subject__slug"],
+                "title": row["chapter__book__subject__title"],
+                "count": row["count"],
+            }
+            for row in subjects
+        ],
+    }
 
 
 # --- Yaratish va yangilash ---

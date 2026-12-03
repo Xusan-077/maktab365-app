@@ -1,23 +1,86 @@
 """Ochiq va o'quvchi endpoint'lari: mavzu prezentatsiyasi va shaxsiy jarayon."""
 
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.exceptions import NotFound
+from rest_framework.generics import ListAPIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.content.cache import is_staff
+from apps.content.views import GRADE_PARAM, SUBJECT_PARAM, _int_param
+from apps.core.pagination import DefaultPagination
 from apps.core.permissions import IsLearner
 
 from . import services
 from .models import Presentation, PresentationProgress, Status
 from .serializers import (
+    PresentationCardSerializer,
+    PresentationFacetsSerializer,
     PresentationProgressSerializer,
     PresentationProgressWriteSerializer,
     PresentationSerializer,
 )
 
 TAGS = ["presentations"]
+
+
+CATALOG_PARAMS = [
+    OpenApiParameter("q", OpenApiTypes.STR, description="Mavzu, darslik yoki fan nomi"),
+    GRADE_PARAM,
+    SUBJECT_PARAM,
+]
+CATALOG_CACHE = "public, max-age=60"
+
+
+def _catalog_filters(request) -> dict:
+    params = request.query_params
+    return {
+        "query": params.get("q", "")[:100],
+        "grade": _int_param(request, "grade"),
+        "subject": params.get("subject", "")[:80],
+    }
+
+
+class PresentationCatalogView(ListAPIView):
+    """Ochiq katalog (`/taqdimotlar`): nashr qilingan kitoblardagi nashr qilingan taqdimotlar."""
+
+    permission_classes = [AllowAny]
+    serializer_class = PresentationCardSerializer
+    pagination_class = DefaultPagination
+    filter_backends: list = []
+
+    @extend_schema(
+        operation_id="presentations_list",
+        tags=TAGS,
+        parameters=CATALOG_PARAMS,
+        summary="Taqdimotlar katalogi: sinf → fan → darslik → mundarija tartibida",
+    )
+    def get(self, request, *args, **kwargs):
+        response = super().get(request, *args, **kwargs)
+        response["Cache-Control"] = CATALOG_CACHE
+        return response
+
+    def get_queryset(self):
+        return services.search_presentations(**_catalog_filters(self.request))
+
+
+class PresentationFacetsView(APIView):
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        operation_id="presentations_facets",
+        tags=TAGS,
+        parameters=CATALOG_PARAMS,
+        responses=PresentationFacetsSerializer,
+        summary="Katalog filtrlari: taqdimoti bor sinflar va fanlar (soni bilan)",
+    )
+    def get(self, request):
+        data = services.presentation_facets(**_catalog_filters(request))
+        response = Response(PresentationFacetsSerializer(data).data)
+        response["Cache-Control"] = CATALOG_CACHE
+        return response
 
 
 class TopicPresentationView(APIView):

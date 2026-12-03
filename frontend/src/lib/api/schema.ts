@@ -2313,6 +2313,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/presentations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Taqdimotlar katalogi: sinf → fan → darslik → mundarija tartibida
+         * @description Ochiq katalog (`/taqdimotlar`): nashr qilingan kitoblardagi nashr qilingan taqdimotlar.
+         */
+        get: operations["presentations_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/presentations/facets/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Katalog filtrlari: taqdimoti bor sinflar va fanlar (soni bilan) */
+        get: operations["presentations_facets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/topics/{chapter_id}/presentation/": {
         parameters: {
             query?: never;
@@ -3554,6 +3591,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["PresentationAdmin"][];
         };
+        PaginatedPresentationCardList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PresentationCard"][];
+        };
         PaginatedSubjectAdminList: {
             /** @example 123 */
             count: number;
@@ -3989,6 +4041,39 @@ export interface components {
             grade: number;
             title: unknown;
         };
+        /** @description Ochiq katalog kartasi: slaydlarsiz, faqat ko'rinish uchun yig'ma. */
+        PresentationCard: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly title: string;
+            /** Format: uuid */
+            readonly chapter_id: string;
+            readonly chapter_title: string;
+            readonly book: components["schemas"]["PresentationCatalogBook"];
+            readonly theme: components["schemas"]["PresentationThemeEnum"];
+            readonly grade: number;
+            readonly slide_count: number;
+            /** @description Sarlavha slaydining kirish matni (`**qalin**`, `$…$` bilan — klient tozalaydi). */
+            readonly summary: string;
+            /** @description Takrorlanmas turlar, slaydlardagi tartibda. */
+            readonly slide_types: string[];
+            readonly interactive_count: number;
+            readonly quiz_questions: number;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        PresentationCatalogBook: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            grade: number;
+            title: unknown;
+            subject: components["schemas"]["PresentationCatalogSubject"] | null;
+        };
+        PresentationCatalogSubject: {
+            slug: string;
+            title: unknown;
+        };
         /**
          * @description * `none` - None
          *     * `queued` - Queued
@@ -4007,6 +4092,20 @@ export interface components {
             subject?: components["schemas"]["PresentationThemeEnum"];
             theme_override?: components["schemas"]["PresentationThemeEnum"] | components["schemas"]["BlankEnum"];
             slides?: components["schemas"]["PresentationSlidesRequest"];
+        };
+        PresentationFacetGrade: {
+            grade: number;
+            count: number;
+        };
+        PresentationFacetSubject: {
+            slug: string;
+            title: unknown;
+            count: number;
+        };
+        PresentationFacets: {
+            total: number;
+            grades: components["schemas"]["PresentationFacetGrade"][];
+            subjects: components["schemas"]["PresentationFacetSubject"][];
         };
         PresentationPage: {
             url: string;
@@ -8740,6 +8839,62 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    presentations_list: {
+        parameters: {
+            query?: {
+                /** @description Sinf (1–11) */
+                grade?: number;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description Mavzu, darslik yoki fan nomi */
+                q?: string;
+                /** @description Fan slug'i */
+                subject?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPresentationCardList"];
+                };
+            };
+        };
+    };
+    presentations_facets: {
+        parameters: {
+            query?: {
+                /** @description Sinf (1–11) */
+                grade?: number;
+                /** @description Mavzu, darslik yoki fan nomi */
+                q?: string;
+                /** @description Fan slug'i */
+                subject?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresentationFacets"];
+                };
             };
         };
     };

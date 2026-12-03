@@ -9,7 +9,7 @@ from .models import (
     Status,
     ThemeChoices,
 )
-from .schemas import PresentationSlides
+from .schemas import INTERACTIVE_TYPES, PresentationSlides
 
 
 @extend_schema_field(PresentationSlides)
@@ -82,6 +82,94 @@ class PresentationSerializer(serializers.ModelSerializer):
 
     def get_pdf_download(self, obj: Presentation) -> bool:
         return obj.source == Source.PDF and bool(obj.pdf_file)
+
+
+class PresentationCatalogSubjectSerializer(serializers.Serializer):
+    slug = serializers.CharField()
+    title = serializers.JSONField()
+
+
+class PresentationCatalogBookSerializer(PresentationBookSerializer):
+    subject = PresentationCatalogSubjectSerializer(allow_null=True)
+
+
+class PresentationCardSerializer(serializers.ModelSerializer):
+    """Ochiq katalog kartasi: slaydlarsiz, faqat ko'rinish uchun yig'ma."""
+
+    chapter_id = serializers.UUIDField(read_only=True)
+    chapter_title = serializers.CharField(source="chapter.title", read_only=True)
+    book = serializers.SerializerMethodField()
+    theme = serializers.ChoiceField(choices=ThemeChoices.choices, read_only=True)
+    slide_count = serializers.IntegerField(read_only=True)
+    summary = serializers.SerializerMethodField()
+    slide_types = serializers.SerializerMethodField()
+    interactive_count = serializers.SerializerMethodField()
+    quiz_questions = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Presentation
+        fields = (
+            "id",
+            "title",
+            "chapter_id",
+            "chapter_title",
+            "book",
+            "theme",
+            "grade",
+            "slide_count",
+            "summary",
+            "slide_types",
+            "interactive_count",
+            "quiz_questions",
+            "updated_at",
+        )
+        read_only_fields = fields
+
+    @extend_schema_field(PresentationCatalogBookSerializer)
+    def get_book(self, obj: Presentation) -> dict:
+        book = obj.chapter.book
+        subject = book.subject
+        return {
+            "id": book.pk,
+            "slug": book.slug,
+            "grade": book.grade,
+            "title": book.title,
+            "subject": {"slug": subject.slug, "title": subject.title} if subject else None,
+        }
+
+    def get_summary(self, obj: Presentation) -> str:
+        """Sarlavha slaydining kirish matni (`**qalin**`, `$…$` bilan — klient tozalaydi)."""
+        first = obj.slides[0] if obj.slides else {}
+        return str(first.get("intro", "")) if first.get("type") == "title" else ""
+
+    def get_slide_types(self, obj: Presentation) -> list[str]:
+        """Takrorlanmas turlar, slaydlardagi tartibda."""
+        return list(dict.fromkeys(str(slide.get("type", "")) for slide in obj.slides))
+
+    def get_interactive_count(self, obj: Presentation) -> int:
+        return sum(1 for slide in obj.slides if slide.get("type") in INTERACTIVE_TYPES)
+
+    def get_quiz_questions(self, obj: Presentation) -> int:
+        return sum(
+            len(slide.get("questions", [])) for slide in obj.slides if slide.get("type") == "quiz"
+        )
+
+
+class PresentationFacetGradeSerializer(serializers.Serializer):
+    grade = serializers.IntegerField()
+    count = serializers.IntegerField()
+
+
+class PresentationFacetSubjectSerializer(serializers.Serializer):
+    slug = serializers.CharField()
+    title = serializers.JSONField()
+    count = serializers.IntegerField()
+
+
+class PresentationFacetsSerializer(serializers.Serializer):
+    total = serializers.IntegerField()
+    grades = PresentationFacetGradeSerializer(many=True)
+    subjects = PresentationFacetSubjectSerializer(many=True)
 
 
 class PresentationAdminSerializer(PresentationSerializer):

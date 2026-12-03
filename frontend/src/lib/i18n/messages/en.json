@@ -234,6 +234,11 @@
           }
         }
       }
+    },
+    "presentations": {
+      "title": "Interactive presentations",
+      "lead": "See textbook topics on live slides: drag graphs, try formulas, flip cards and check yourself with a quiz.",
+      "all": "All presentations"
     }
   },
   "ui": {
@@ -265,7 +270,8 @@
     "goToCabinet": "Go to dashboard",
     "goToTeacher": "Go to teacher panel",
     "games": "Games",
-    "books": "Library"
+    "books": "Library",
+    "presentations": "Presentations"
   },
   "search": {
     "label": "Search the site",
@@ -3522,6 +3528,55 @@
       "none": "This topic has no interactive presentation yet.",
       "create": "Create presentation",
       "edit": "Open in editor"
+    }
+  },
+  "presentationsCatalog": {
+    "meta": {
+      "title": "Interactive presentations",
+      "description": "Free interactive presentations for grade 1–11 textbook topics: graphs, formulas, cards and quizzes. Find them by grade and subject."
+    },
+    "badge": "{count, plural, one {# presentation} other {# presentations}}",
+    "badgeLoading": "Presentations",
+    "title": "Interactive presentations by topic",
+    "lead": "Textbook topics on live slides: drag graphs, try formulas and check yourself with a quiz at the end. Free, no sign-up needed.",
+    "filtersLabel": "Filters",
+    "search": "Topic, textbook or subject",
+    "clearSearch": "Clear search",
+    "gradeLabel": "Grade",
+    "subjectLabel": "Subject",
+    "all": "All",
+    "loading": "Loading…",
+    "found": "{count, plural, =0 {Nothing found} one {# presentation} other {# presentations}}",
+    "removeFilter": "Remove the “{name}” filter",
+    "clearAll": "Clear filters",
+    "error": "Couldn't load presentations. Check your connection and try again.",
+    "retry": "Try again",
+    "empty": "No presentations match these filters. Try another grade or subject.",
+    "none": "No presentations yet — they're coming soon.",
+    "more": "Show more",
+    "card": {
+      "grade": "Grade {grade}",
+      "typesLabel": "What's inside",
+      "slides": "{count, plural, one {# slide} other {# slides}}",
+      "interactive": "{count} interactive",
+      "questions": "{count, plural, one {# question} other {# questions}}"
+    },
+    "types": {
+      "title": "Title",
+      "bullets": "List",
+      "glossary": "Notation",
+      "steps": "Steps",
+      "image": "Image",
+      "compare": "Compare",
+      "quiz": "Quiz",
+      "recap": "Recap",
+      "goodbye": "Wrap-up",
+      "graph": "Graph",
+      "formulaLab": "Formula",
+      "hotspots": "Image hotspots",
+      "timeline": "Timeline",
+      "flipcards": "Flip cards",
+      "match": "Matching"
     }
   }
 }

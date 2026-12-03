@@ -28,6 +28,8 @@ export const ROUTES = {
   privacy: "/maxfiylik",
   offline: "/oflayn",
   games: "/games",
+  /** Ochiq taqdimotlar katalogi (darsliklar mavzulari bo'yicha). */
+  presentations: "/taqdimotlar",
   /** Kutubxona (maktab darsliklaridan boshqa barcha kitoblar). */
   books: "/kutubxona",
 } as const;

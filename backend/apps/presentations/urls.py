@@ -3,6 +3,12 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path("presentations/", views.PresentationCatalogView.as_view(), name="presentations"),
+    path(
+        "presentations/facets/",
+        views.PresentationFacetsView.as_view(),
+        name="presentations-facets",
+    ),
     path(
         "topics/<uuid:chapter_id>/presentation/",
         views.TopicPresentationView.as_view(),
