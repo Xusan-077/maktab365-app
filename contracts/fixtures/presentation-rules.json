@@ -1,5 +1,5 @@
 {
-  "description": "Prezentatsiya qoidalari: backend (apps/presentations/rules.py) va frontend (features/presentations/lib/{word-count,deck-rules}.ts) bir xil. So'z — kamida bitta harf yoki raqami bor bo'shliqsiz bo'lak; $…$ formula bitta so'z.",
+  "description": "Prezentatsiya qoidalari: backend (apps/presentations/rules.py) va frontend (frontend/src/lib/presentations/{word-count,deck-rules}.ts — muharrir bosqichida) bir xil. So'z — kamida bitta harf yoki raqami bor bo'shliqsiz bo'lak; $…$ formula bitta so'z.",
   "min_slides": 12,
   "max_slides": 14,
   "max_words_per_slide": 120,

@@ -3164,5 +3164,75 @@
       }
     },
     "intro": "Fiction, study aids and other publications — read online for free."
+  },
+  "deck": {
+    "loading": "Loading the presentation",
+    "loadError": "Couldn’t load the presentation. Please try again a bit later.",
+    "empty": "The interactive presentation for this topic isn’t ready yet.",
+    "back": "Back to reading",
+    "subtitle": "Interactive presentation · {book}",
+    "draft": "Draft",
+    "navigation": "Slide navigation",
+    "slideRole": "slide",
+    "prev": "Previous slide",
+    "next": "Next slide",
+    "positionLabel": "Slide",
+    "position": "{n} / {total}",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "card": {
+      "title": "Interactive presentation",
+      "count": "{count} slides · graphs, quizzes, exercises",
+      "open": "Open"
+    },
+    "slides": {
+      "goals": "Today we’ll learn",
+      "example": "Example:",
+      "tapToExplore": "Tap a symbol to see its meaning and a live example",
+      "nextStep": "Next step",
+      "restart": "Start over",
+      "stepOf": "Step {n} / {total}",
+      "summary": "What we learned today",
+      "viewed": "Slides viewed: {viewed} / {total}",
+      "quizTotal": "Quiz: {score} / {total}",
+      "practice": "Practice",
+      "nextTopic": "Next topic",
+      "hotspotsHint": "Tap the numbers on the picture ({seen} / {total} viewed)",
+      "hotspotsEmpty": "Pick a number or a name to read about that part.",
+      "seen": "Viewed",
+      "timelineHint": "Tap a year to open the event",
+      "prevEvent": "Previous event",
+      "nextEvent": "Next event",
+      "eventOf": "{n} / {total}",
+      "flipHint": "Tap a card to flip it over",
+      "flip": "Flip"
+    },
+    "quiz": {
+      "progress": "Question {n} / {total}",
+      "correct": "Correct!",
+      "wrong": "Not quite.",
+      "next": "Next question",
+      "finish": "See the result",
+      "score": "{score} / {total}",
+      "perfect": "Excellent — all correct!",
+      "done": "Good job! Review the mistakes with the explanations.",
+      "retry": "Try again"
+    },
+    "graph": {
+      "chartLabel": "Function graph: y = {expr}",
+      "point": "x = {x}; y = {y}",
+      "roots": "Roots",
+      "vertex": "Vertex",
+      "noRoots": "no real roots"
+    },
+    "match": {
+      "hint": "First pick a term on the left, then its definition on the right",
+      "terms": "Terms",
+      "definitions": "Definitions",
+      "matched": "Matched",
+      "progress": "{matched} / {total} pairs found",
+      "done": "All pairs matched! Mistakes: {mistakes}",
+      "retry": "Start over"
+    }
   }
 }

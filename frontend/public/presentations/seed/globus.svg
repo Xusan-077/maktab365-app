@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="400" height="400">
+  <title>Daraja to'ri chizilgan Yer shari</title>
+  <defs>
+    <clipPath id="g"><circle cx="50" cy="50" r="43"/></clipPath>
+  </defs>
+  <rect width="100" height="100" fill="#fbf6e6"/>
+  <circle cx="50" cy="50" r="43" fill="#bfe3ee" stroke="#0b6e8a" stroke-width="1.4"/>
+  <g clip-path="url(#g)">
+    <!-- Quruqlik (sxematik) -->
+    <path d="M22 22 q10 -6 20 2 q4 8 -4 12 q-6 6 -2 14 q-8 4 -12 -4 q-6 -10 -2 -24 Z" fill="#a8cf8e"/>
+    <path d="M58 18 q14 -2 22 8 q4 10 -6 12 q-6 2 -8 8 q-10 -2 -10 -12 q-4 -10 2 -16 Z" fill="#a8cf8e"/>
+    <path d="M52 56 q10 -2 14 8 q2 12 -8 18 q-8 -6 -8 -14 q-2 -8 2 -12 Z" fill="#a8cf8e"/>
+    <path d="M26 62 q8 0 10 8 q-2 10 -8 12 q-6 -8 -2 -20 Z" fill="#a8cf8e"/>
+    <path d="M30 90 q20 -6 40 0 v10 h-40 Z" fill="#ffffff"/>
+    <!-- Parallellar -->
+    <g fill="none" stroke="#0b6e8a" stroke-opacity="0.45" stroke-width="0.6">
+      <ellipse cx="50" cy="22" rx="30" ry="3"/>
+      <ellipse cx="50" cy="68" rx="40" ry="3.5"/>
+      <ellipse cx="50" cy="80" rx="31" ry="3"/>
+    </g>
+    <!-- Meridianlar -->
+    <g fill="none" stroke="#0b6e8a" stroke-opacity="0.45" stroke-width="0.6">
+      <ellipse cx="50" cy="50" rx="15" ry="43"/>
+      <ellipse cx="50" cy="50" rx="30" ry="43"/>
+    </g>
+    <!-- Shimoliy tropik -->
+    <ellipse cx="50" cy="32.5" rx="38" ry="3.4" fill="none" stroke="#b8691d" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <!-- Ekvator -->
+    <ellipse cx="50" cy="50" rx="43" ry="4" fill="none" stroke="#c4432c" stroke-width="1.4"/>
+    <!-- Bosh meridian -->
+    <line x1="50" y1="7" x2="50" y2="93" stroke="#2e7d4f" stroke-width="1.2"/>
+  </g>
+  <!-- Qutblar -->
+  <circle cx="50" cy="8" r="1.8" fill="#0b3a4a"/>
+  <circle cx="50" cy="92" r="1.8" fill="#0b3a4a"/>
+</svg>

@@ -244,3 +244,12 @@ API: `GET topics/{bo'lim id}/presentation/`, `GET|PUT me/presentation-progress/{
 saqlamasdan tekshirish, `{id}/export/`, `{id}/publish|unpublish/`, `samples/{math|bio|tarix|geo}/`). Namunalar (13 slayddan):
 `backend/apps/presentations/seeds/*.json`; dev bazaga: `uv run python manage.py seed_presentations` (demo kitoblarga, avval
 `seed_demo_books`). Umumiy kontraktlar: `contracts/fixtures/presentation-{expr,rules}.json`.
+
+**Prezentatsiyalar (2-bosqich, frontend).** O'quvchi pleeri `/darsliklar/<sinf>/<kitob>/taqdimot/<bo'lim id>` (`DeckPlayer`,
+`frontend/src/components/presentations/`): fan temasi (math/bio/tarix/geo/default), 15 slayd turi — jonli grafik (slayderlar,
+ildiz/cho'qqi), formula laboratoriyasi, rasmdagi maydonlar, vaqt chizig'i, ag'dariladigan kartalar, juftlash, bosqichma-bosqich
+yechim va izohli test. Matnda `**qalin**`, `*kursiv*`, `$LaTeX$` (KaTeX). Navigatsiya: ←/→/Space, Home/End, F — to'liq ekran, Esc —
+o'qish oynasiga, swipe; joriy slayd `?slayd=N`. Kirgan foydalanuvchi jarayoni (`me/presentation-progress/`) saqlanadi va oxirgi
+slayddan davom etadi; mehmonda saqlanmaydi. O'qish oynasidagi Mavzu paneli → «Taqdimot» tabida «Interaktiv taqdimot» kartasi.
+Ifoda grammatikasi frontend'da ham (`src/lib/presentations/expr.ts`) — umumiy kontrakt testi bilan. Seed rasmlari
+`frontend/public/presentations/seed/`. Admin muharriri — keyingi bosqich.

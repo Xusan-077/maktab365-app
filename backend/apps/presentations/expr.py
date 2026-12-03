@@ -1,6 +1,6 @@
 """Xavfsiz matematik ifoda grammatikasi (graph, formulaLab, glossary demo). `eval` yo'q.
 
-Grammatika frontend `features/presentations/lib/expr.ts` bilan bir xil; umumiy holatlar
+Grammatika frontend `src/lib/presentations/expr.ts` bilan bir xil; umumiy holatlar
 `contracts/fixtures/presentation-expr.json` da (ikkala tomon testlari o'qiydi):
 
     expr   := term (('+' | '-') term)*

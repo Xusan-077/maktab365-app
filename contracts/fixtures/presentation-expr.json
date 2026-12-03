@@ -1,5 +1,5 @@
 {
-  "description": "Prezentatsiya ifoda grammatikasi: backend (apps/presentations/expr.py) va frontend (features/presentations/lib/expr.ts) bir xil natija berishi shart. `value: null` — aniqlanmagan (NaN). `error` — kompilyatsiya xato kodi.",
+  "description": "Prezentatsiya ifoda grammatikasi: backend (apps/presentations/expr.py) va frontend (frontend/src/lib/presentations/expr.ts) bir xil natija berishi shart. `value: null` — aniqlanmagan (NaN). `error` — kompilyatsiya xato kodi.",
   "cases": [
     { "expr": "2x^2 - 3x + 1", "vars": { "x": 2 }, "value": 3 },
     { "expr": "a x^2 + b x + c", "vars": { "x": 3, "a": 1, "b": -2, "c": -3 }, "value": 0 },

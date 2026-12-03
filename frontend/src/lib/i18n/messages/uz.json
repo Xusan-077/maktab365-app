@@ -3164,5 +3164,75 @@
       }
     },
     "intro": "Badiiy kitoblar, o'quv qo'llanmalar va boshqa nashrlar — onlayn va bepul o'qing."
+  },
+  "deck": {
+    "loading": "Taqdimot yuklanmoqda",
+    "loadError": "Taqdimotni yuklab bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.",
+    "empty": "Bu mavzu uchun interaktiv taqdimot hali tayyor emas.",
+    "back": "O‘qishga qaytish",
+    "subtitle": "Interaktiv taqdimot · {book}",
+    "draft": "Qoralama",
+    "navigation": "Slaydlar bo‘ylab",
+    "slideRole": "slayd",
+    "prev": "Oldingi slayd",
+    "next": "Keyingi slayd",
+    "positionLabel": "Slayd",
+    "position": "{n} / {total}",
+    "fullscreen": "To‘liq ekran",
+    "exitFullscreen": "To‘liq ekrandan chiqish",
+    "card": {
+      "title": "Interaktiv taqdimot",
+      "count": "{count} ta slayd · grafiklar, testlar, mashqlar",
+      "open": "Ochish"
+    },
+    "slides": {
+      "goals": "Bugun o‘rganamiz",
+      "example": "Misol:",
+      "tapToExplore": "Belgini bosing — ma’nosi va jonli misoli ochiladi",
+      "nextStep": "Keyingi qadam",
+      "restart": "Boshidan",
+      "stepOf": "{n} / {total} qadam",
+      "summary": "Bugun nimani o‘rgandik",
+      "viewed": "Ko‘rilgan slaydlar: {viewed} / {total}",
+      "quizTotal": "Test: {score} / {total}",
+      "practice": "Mashq qilish",
+      "nextTopic": "Keyingi mavzu",
+      "hotspotsHint": "Rasmdagi raqamlarni bosing ({seen} / {total} ko‘rildi)",
+      "hotspotsEmpty": "Qism haqida o‘qish uchun raqamni yoki nomini tanlang.",
+      "seen": "Ko‘rildi",
+      "timelineHint": "Yilni bosing — voqea ochiladi",
+      "prevEvent": "Oldingi voqea",
+      "nextEvent": "Keyingi voqea",
+      "eventOf": "{n} / {total}",
+      "flipHint": "Kartani bosing — orqa tomoni ochiladi",
+      "flip": "Ag‘darish"
+    },
+    "quiz": {
+      "progress": "Savol {n} / {total}",
+      "correct": "To‘g‘ri!",
+      "wrong": "Noto‘g‘ri.",
+      "next": "Keyingi savol",
+      "finish": "Natijani ko‘rish",
+      "score": "{score} / {total}",
+      "perfect": "Ajoyib — hammasi to‘g‘ri!",
+      "done": "Yaxshi! Xatolarni izohlar bilan qayta ko‘rib chiqing.",
+      "retry": "Qayta yechish"
+    },
+    "graph": {
+      "chartLabel": "Funksiya grafigi: y = {expr}",
+      "point": "x = {x}; y = {y}",
+      "roots": "Ildizlar",
+      "vertex": "Cho‘qqi",
+      "noRoots": "haqiqiy ildiz yo‘q"
+    },
+    "match": {
+      "hint": "Avval chapdan atamani, so‘ng o‘ngdan uning ta’rifini tanlang",
+      "terms": "Atamalar",
+      "definitions": "Ta’riflar",
+      "matched": "Juftlandi",
+      "progress": "{matched} / {total} juft topildi",
+      "done": "Hammasi juftlandi! Xatolar: {mistakes}",
+      "retry": "Qaytadan"
+    }
   }
 }

@@ -1,8 +1,8 @@
-"""Prezentatsiya temalari. Ro'yxat frontend `features/presentations/themes/registry.ts`
+"""Prezentatsiya temalari. Ro'yxat frontend `src/lib/presentations/themes.ts`
 bilan bir xil.
 
-Yangi fan uchun: shu yerga kalit (va kerak bo'lsa fan slug'i), frontend'da bitta tema papkasi
-(`public/themes/<id>/`) va bitta registry yozuvi."""
+Yangi fan uchun: shu yerga kalit (va kerak bo'lsa fan slug'i), frontend'da `themes.ts` ga
+yozuv va `components/presentations/deck.css` ga bitta tema bloki."""
 
 THEMES: tuple[str, ...] = ("math", "bio", "tarix", "geo", "default")
 DEFAULT_THEME = "default"

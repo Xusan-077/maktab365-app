@@ -3,6 +3,7 @@
 import { ClipboardCheck, NotebookPen, Presentation, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { TopicGamesBlock } from "@/components/games/TopicGamesBlock";
+import { TopicDeckCard, useTopicDeck } from "@/components/presentations/TopicDeckCard";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -34,16 +35,31 @@ export interface TopicPanelProps {
 }
 
 function SlidesTab({
+  topicId,
   slides,
   onOpen,
 }: {
+  topicId: string;
   slides: { page_count: number } | null;
   onOpen: () => void;
 }) {
   const t = useTranslations("topic.slides");
-  if (!slides || slides.page_count === 0) {
+  // Interaktiv prezentatsiya (bo'lsa) PDF slaydlardan oldin.
+  const deck = useTopicDeck(topicId);
+  const hasPdf = Boolean(slides && slides.page_count > 0);
+  if (!deck && !hasPdf) {
     return <EmptyState icon={Presentation}>{t("empty")}</EmptyState>;
   }
+  return (
+    <div className="flex flex-col gap-3">
+      {deck && <TopicDeckCard deck={deck} />}
+      {slides && hasPdf && <PdfSlidesCard slides={slides} onOpen={onOpen} />}
+    </div>
+  );
+}
+
+function PdfSlidesCard({ slides, onOpen }: { slides: { page_count: number }; onOpen: () => void }) {
+  const t = useTranslations("topic.slides");
   return (
     <div
       data-testid="topic-slides-card"
@@ -139,7 +155,7 @@ export function TopicPanel({
               {
                 id: "slides",
                 label: t("tabs.slides"),
-                content: <SlidesTab slides={slides} onOpen={onOpenSlides} />,
+                content: <SlidesTab topicId={topic.id} slides={slides} onOpen={onOpenSlides} />,
               },
               {
                 id: "notes",

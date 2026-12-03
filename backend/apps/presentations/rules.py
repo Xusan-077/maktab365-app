@@ -3,8 +3,8 @@
 Natija `details` uchun yo'l → kodlar lug'ati:
 `{"slides.3.questions.0.answer": ["answer_out_of_range"], "slides": ["deck_too_short"]}`.
 Kodlar barqaror (frontend i18n tanlaydi). So'z sanash va chegaralar frontend
-`features/presentations/lib/{word-count,deck-rules}.ts` bilan bir xil; umumiy holatlar
-`contracts/fixtures/presentation-rules.json`.
+`src/lib/presentations/{word-count,deck-rules}.ts` (muharrir bosqichi) bilan bir xil; umumiy
+holatlar `contracts/fixtures/presentation-rules.json`.
 """
 
 import re
