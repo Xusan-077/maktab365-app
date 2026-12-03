@@ -2665,6 +2665,18 @@ paths:
       operationId: admin_presentations_list
       summary: Prezentatsiyalar (`?status=&subject=&q=`), oxirgi o'zgargan birinchi
       parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
       - in: query
         name: q
         schema:
@@ -2707,9 +2719,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/PresentationAdmin'
+                $ref: '#/components/schemas/PaginatedPresentationAdminList'
           description: ''
     post:
       operationId: admin_presentations_create
@@ -7509,6 +7519,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PdfBook'
+    PaginatedPresentationAdminList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationAdmin'
     PaginatedSubjectAdminList:
       type: object
       required:

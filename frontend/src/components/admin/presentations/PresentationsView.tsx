@@ -4,6 +4,7 @@ import { useDeferredValue, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Presentation, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { Pagination } from "@/components/admin/Pagination";
 import { QueryError } from "@/components/admin/QueryError";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Badge } from "@/components/ui/Badge";
@@ -16,6 +17,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { Link } from "@/lib/i18n/navigation";
 import {
+  PRESENTATIONS_PAGE_SIZE,
   adminPresentationQueries,
   type PresentationListParams,
 } from "@/lib/presentations/admin-api";
@@ -36,11 +38,13 @@ export function PresentationsView() {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<PresentationListParams["status"] | "">("");
   const [subject, setSubject] = useState<PresentationListParams["subject"] | "">("");
+  const [page, setPage] = useState(1);
   const query = useDeferredValue(q.trim());
   const params: PresentationListParams = {
     ...(query && { q: query }),
     ...(status && { status }),
     ...(subject && { subject }),
+    ...(page > 1 && { page }),
   };
   const { data, error, isPending, refetch } = useQuery(adminPresentationQueries.list(params));
 
@@ -59,7 +63,10 @@ export function PresentationsView() {
             type="search"
             value={q}
             className="pl-9"
-            onChange={(event) => setQ(event.target.value)}
+            onChange={(event) => {
+              setQ(event.target.value);
+              setPage(1);
+            }}
           />
         </div>
         <Select
@@ -70,7 +77,10 @@ export function PresentationsView() {
             { value: "draft", label: t("status.draft") },
             { value: "published", label: t("status.published") },
           ]}
-          onChange={(value) => setStatus(value as typeof status)}
+          onChange={(value) => {
+            setStatus(value as typeof status);
+            setPage(1);
+          }}
         />
         <Select
           aria-label={t("list.subject")}
@@ -79,7 +89,10 @@ export function PresentationsView() {
             { value: "", label: t("list.subjectAll") },
             ...DECK_THEMES.map((value) => ({ value, label: t(`themes.${value}`) })),
           ]}
-          onChange={(value) => setSubject(value as typeof subject)}
+          onChange={(value) => {
+            setSubject(value as typeof subject);
+            setPage(1);
+          }}
         />
       </div>
 
@@ -87,44 +100,52 @@ export function PresentationsView() {
         <QueryError error={error} onRetry={() => void refetch()} />
       ) : isPending ? (
         <Skeleton className="h-64" />
-      ) : data.length === 0 ? (
+      ) : data.results.length === 0 ? (
         <EmptyState icon={Presentation}>{t("list.empty")}</EmptyState>
       ) : (
-        <ul className="flex flex-col gap-2" data-testid="presentation-list">
-          {data.map((item) => (
-            <li key={item.id}>
-              <Link
-                href={adminPresentationPath(item.id)}
-                className="border-border bg-surface hover:bg-subtle flex flex-col gap-2 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <span className="min-w-0">
-                  <span className="block truncate font-semibold">{item.title}</span>
-                  <span className="text-muted block truncate text-sm">
-                    {[
-                      t("list.grade", { grade: item.grade }),
-                      bookTitle(item.book.title, locale),
-                      item.chapter_title,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
+        <>
+          <ul className="flex flex-col gap-2" data-testid="presentation-list">
+            {data.results.map((item) => (
+              <li key={item.id}>
+                <Link
+                  href={adminPresentationPath(item.id)}
+                  className="border-border bg-surface hover:bg-subtle flex flex-col gap-2 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold">{item.title}</span>
+                    <span className="text-muted block truncate text-sm">
+                      {[
+                        t("list.grade", { grade: item.grade }),
+                        bookTitle(item.book.title, locale),
+                        item.chapter_title,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
                   </span>
-                </span>
-                <span className="text-muted flex shrink-0 flex-wrap items-center gap-2 text-sm">
-                  <Badge variant={item.status === "published" ? "success" : "neutral"}>
-                    {t(`status.${item.status}`)}
-                  </Badge>
-                  <Badge>{t(`themes.${item.subject}`)}</Badge>
-                  <span className="tabular-nums">
-                    {t("list.slides", { count: item.slide_count })}
+                  <span className="text-muted flex shrink-0 flex-wrap items-center gap-2 text-sm">
+                    <Badge variant={item.status === "published" ? "success" : "neutral"}>
+                      {t(`status.${item.status}`)}
+                    </Badge>
+                    <Badge>{t(`themes.${item.subject}`)}</Badge>
+                    <span className="tabular-nums">
+                      {t("list.slides", { count: item.slide_count })}
+                    </span>
+                    <span>
+                      {t("list.updated", { date: formatDate(item.updated_at, locale, "dayMonth") })}
+                    </span>
                   </span>
-                  <span>
-                    {t("list.updated", { date: formatDate(item.updated_at, locale, "dayMonth") })}
-                  </span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Pagination
+            page={page}
+            pageSize={PRESENTATIONS_PAGE_SIZE}
+            total={data.count}
+            onPageChange={setPage}
+          />
+        </>
       )}
     </div>
   );

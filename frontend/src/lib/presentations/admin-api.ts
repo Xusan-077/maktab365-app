@@ -13,14 +13,26 @@ export interface PresentationListParams {
   q?: string;
   status?: "draft" | "published";
   subject?: PresentationTheme;
+  /** 1 dan; sahifa hajmi `PRESENTATIONS_PAGE_SIZE`. */
+  page?: number;
 }
+
+export const PRESENTATIONS_PAGE_SIZE = 20;
+export type PresentationPage = Schemas["PaginatedPresentationAdminList"];
 
 /** Admin prezentatsiyalar API'si (`/api/v1/admin/presentations/`): editor+admin, o'chirish/yashirish — admin. */
 export class PresentationsAdminApi {
   constructor(private readonly client: HttpClient = createHttpClient()) {}
 
-  async list(params: PresentationListParams = {}): Promise<PresentationAdmin[]> {
-    const query = Object.fromEntries(Object.entries(params).filter(([, value]) => value));
+  /** Sahifalangan ro'yxat (`{count, results}`), oxirgi o'zgargan birinchi. */
+  async list(params: PresentationListParams = {}): Promise<PresentationPage> {
+    const query = {
+      ...(params.q && { q: params.q }),
+      ...(params.status && { status: params.status }),
+      ...(params.subject && { subject: params.subject }),
+      page: params.page ?? 1,
+      page_size: PRESENTATIONS_PAGE_SIZE,
+    };
     return unwrap(await this.client.GET("/api/v1/admin/presentations/", { params: { query } }));
   }
 

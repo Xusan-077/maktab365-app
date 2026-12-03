@@ -3539,6 +3539,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["PdfBook"][];
         };
+        PaginatedPresentationAdminList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PresentationAdmin"][];
+        };
         PaginatedSubjectAdminList: {
             /** @example 123 */
             count: number;
@@ -7045,6 +7060,10 @@ export interface operations {
     admin_presentations_list: {
         parameters: {
             query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
                 q?: string;
                 /**
                  * @description * `draft` - Draft
@@ -7071,7 +7090,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PresentationAdmin"][];
+                    "application/json": components["schemas"]["PaginatedPresentationAdminList"];
                 };
             };
         };

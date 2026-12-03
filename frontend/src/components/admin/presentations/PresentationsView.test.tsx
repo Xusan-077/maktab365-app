@@ -11,6 +11,7 @@ import { stubDialog } from "../games/test-fixtures";
 const api = vi.hoisted(() => ({ list: vi.fn() }));
 
 vi.mock("@/lib/presentations/admin-api", () => ({
+  PRESENTATIONS_PAGE_SIZE: 20,
   adminPresentationQueries: {
     list: (params: object) => ({
       queryKey: ["admin", "presentations", "list", params],
@@ -49,7 +50,7 @@ afterEach(cleanup);
 
 describe("PresentationsView", () => {
   it("ro'yxat: muharrirga havola, holat, kitob va mavzu", async () => {
-    api.list.mockResolvedValue([mockAdminDeck()]);
+    api.list.mockResolvedValue({ count: 1, results: [mockAdminDeck()] });
     setup();
     const link = await screen.findByRole("link", { name: /Kvadrat tenglama/ });
     expect(link.getAttribute("href")).toBe(`/admin/taqdimotlar/${mockAdminDeck().id}`);
@@ -59,7 +60,7 @@ describe("PresentationsView", () => {
   });
 
   it("qidiruv filtri so'rovga ketadi; bo'sh holat", async () => {
-    api.list.mockResolvedValue([]);
+    api.list.mockResolvedValue({ count: 0, results: [] });
     setup();
     expect(await screen.findByText(t.list.empty)).toBeTruthy();
     fireEvent.change(screen.getByRole("searchbox", { name: t.list.search }), {

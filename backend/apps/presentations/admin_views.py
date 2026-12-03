@@ -57,6 +57,8 @@ def _record(request, action: str, presentation: Presentation, before=None) -> No
 
 class PresentationAdminListView(APIView):
     permission_classes = [IsEditor]
+    # drf-spectacular shu orqali javobni `PaginatedPresentationAdminList` deb e'lon qiladi.
+    pagination_class = DefaultPagination
 
     @extend_schema(
         operation_id="admin_presentations_list",
@@ -80,7 +82,7 @@ class PresentationAdminListView(APIView):
             queryset = queryset.filter(
                 Q(title__icontains=params["q"]) | Q(chapter__title__icontains=params["q"])
             )
-        paginator = DefaultPagination()
+        paginator = self.pagination_class()
         page = paginator.paginate_queryset(queryset, request, view=self)
         return paginator.get_paginated_response(PresentationAdminSerializer(page, many=True).data)
 
