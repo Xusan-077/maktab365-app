@@ -2,12 +2,16 @@ import { useTranslations } from "next-intl";
 import { ArrowRight, CheckCircle2, Dumbbell } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "@/lib/i18n/navigation";
+import { safeLink } from "@/lib/presentations/links";
 import type { ProgressSummary } from "@/lib/presentations/progress";
 import type { GoodbyeSlideData } from "@/lib/presentations/types";
 import { RichText } from "../RichText";
 import { DECK_BUTTON_GHOST, DECK_BUTTON_PRIMARY, DECK_CARD } from "../slide-parts";
 
-/** Sayt yo'li (`/…`) — ichki havola (til prefiksi bilan), `https://` — yangi oynada. */
+/**
+ * Sayt yo'li (`/…`) — ichki havola (til prefiksi bilan), `https://` — yangi oynada.
+ * Boshqa sxema (`javascript:`, `data:`, `//…`, `/\…`) — havola chizilmaydi (`safeLink`).
+ */
 function DeckLink({
   href,
   className,
@@ -17,15 +21,17 @@ function DeckLink({
   className: string;
   children: ReactNode;
 }) {
-  if (href.startsWith("/")) {
+  const link = safeLink(href);
+  if (!link) return null;
+  if (link.kind === "internal") {
     return (
-      <Link href={href} className={className}>
+      <Link href={link.href} className={className}>
         {children}
       </Link>
     );
   }
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+    <a href={link.href} target="_blank" rel="noopener noreferrer" className={className}>
       {children}
     </a>
   );

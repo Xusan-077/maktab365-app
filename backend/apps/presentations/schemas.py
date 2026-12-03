@@ -46,7 +46,8 @@ Short = _text(80)
 Line = _text(200)
 Para = _text(600)
 
-_LINK = re.compile(r"^(?:/(?!/)[^\s<>\"']*|https://[^\s<>\"']+)$")
+# Teskari slash taqiqlanadi: brauzer `/\evil.com` ni `//evil.com` (boshqa domen) deb o'qiydi.
+_LINK = re.compile(r"^(?:/(?![/\\])[^\s<>\"'\\]*|https://[^\s<>\"'\\]+)$")
 
 
 def _link(value: str) -> str:

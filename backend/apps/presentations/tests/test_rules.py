@@ -128,7 +128,15 @@ def test_graph_field_errors(patch, path, code):
 
 
 @pytest.mark.parametrize(
-    "link", ["javascript:alert(1)", "//evil.example", "http://plain.example", "data:text/html,x"]
+    "link",
+    [
+        "javascript:alert(1)",
+        "//evil.example",
+        "/\\evil.example",
+        "https://ok.example\\x",
+        "http://plain.example",
+        "data:text/html,x",
+    ],
 )
 def test_bad_links_rejected(link):
     slides = sample_slides()
