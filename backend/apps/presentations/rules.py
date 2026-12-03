@@ -87,7 +87,10 @@ def _pydantic_errors(index: int, raw: dict, exc: ValidationError, errors: dict) 
     for error in exc.errors():
         loc = list(error["loc"])
         # Discriminated union yo'liga teg qo'shadi (`quiz`, `circle`): ular maydon emas.
-        loc = [part for part in loc if part not in (tag, "circle", "rect", "polygon")]
+        # Slayd tegi faqat birinchi element: `title` slaydining `title` maydoni yo'qolmasin.
+        if loc and loc[0] == tag:
+            loc = loc[1:]
+        loc = [part for part in loc if part not in ("circle", "rect", "polygon")]
         if error["type"].startswith("union_tag"):
             loc = ["type"]
         path = ".".join(["slides", str(index), *map(str, loc)])

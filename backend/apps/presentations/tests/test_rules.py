@@ -166,6 +166,12 @@ def test_unknown_type_and_duplicate_id():
     assert errors["slides.4.id"] == ["duplicate_id"]
 
 
+def test_title_slide_field_errors_keep_their_name():
+    # `title` — slayd turi ham, maydon nomi ham: xato yo'li `slides.0` ga qisqarmasin.
+    slide = {"id": "t", "type": "title", "intro": "Kirish", "goals": ["Bir", "Ikki"]}
+    assert _errors([slide], publish=False) == {"slides.0.title": ["required"]}
+
+
 def test_hotspot_shape_errors():
     slides = sample_slides("bio")
     region = slides[3]["regions"][0]
