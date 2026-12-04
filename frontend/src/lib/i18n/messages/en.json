@@ -2122,8 +2122,10 @@
       "allGrades": "All grades",
       "reportHint": "Found a mistake in the book?",
       "meta": {
-        "title": "{title} — grade {grade}, PDF",
-        "description": "{title}: grade {grade}, {subject}. PDF ({size}, {pages} pages) — read online or download."
+        "title": "{title} grade {grade} textbook — PDF, read online",
+        "description": "Grade {grade} {subject} textbook “{title}”: {pages} pages, PDF ({size}). Read online for free or download; games and quizzes by topic.",
+        "descriptionPrefix": "Grade {grade} {subject} textbook, PDF, free.",
+        "keyword": "grade {grade} {subject} textbook pdf"
       },
       "resume": "Continue from page {page}",
       "subtitle": "Textbook for grade {grade}",
@@ -2135,7 +2137,14 @@
       "sameGrade": "More textbooks for grade {grade}",
       "all": "All",
       "shareMore": "More apps…",
-      "quickActions": "Quick actions"
+      "quickActions": "Quick actions",
+      "games": {
+        "title": "Games for this textbook's topics",
+        "lead": "Pick a topic and play with the class: Mystery box, Wheel of luck, Tug of war.",
+        "questions": "{count} questions",
+        "all": "All games",
+        "more": "{count} more topics"
+      }
     },
     "controls": {
       "label": "Reading settings",
@@ -2956,6 +2965,36 @@
       "leader": "Leader",
       "behind": "{points} points behind the leader",
       "fastestTeam": "Fastest answer came from this team: {seconds} s"
+    },
+    "topicPage": {
+      "metaTitle": "{topic} — grade {grade} {subject}: game & quiz",
+      "metaTitleFree": "{topic} — grade {grade}: game & quiz",
+      "metaDescription": "Interactive quiz game on “{topic}” for grade {grade} {subject}: {count} questions. Mystery box, Wheel of luck, Tug of war. Free, play in teams in class.",
+      "metaDescriptionFree": "Interactive quiz game on “{topic}” for grade {grade}: {count} questions. Mystery box, Wheel of luck, Tug of war. Free, play in teams in class.",
+      "eyebrow": "Grade {grade} · interactive game",
+      "lead": "{count} questions on this topic — choose one of three games and play with your class in teams. No sign-up needed.",
+      "statQuestions": "{count} questions",
+      "statGames": "3 games",
+      "statFree": "Free",
+      "chooseTitle": "Choose a game",
+      "playGame": "Play {game}",
+      "textbookTitle": "Topic textbook",
+      "textbookText": "Questions come from this topic of the “{textbook}” textbook.",
+      "openTextbook": "Open textbook",
+      "howTitle": "How to play?",
+      "howStep1": "Choose a game and the number of teams.",
+      "howStep2": "Show the questions on a projector or board — teams answer in turn.",
+      "howStep3": "Correct answers earn points; the winning team is revealed at the end.",
+      "relatedTitle": "More topics in this subject",
+      "allGames": "All games",
+      "metaTitleShort": "{topic} — quiz game"
+    },
+    "groups": {
+      "freeTitle": "Free topics",
+      "topics": "{count, plural, one {# topic} other {# topics}}",
+      "textbook": "Textbook",
+      "showMore": "{count, plural, one {# more topic} other {# more topics}}",
+      "showLess": "Show less"
     }
   },
   "quizzes": {

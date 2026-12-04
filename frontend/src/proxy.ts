@@ -64,6 +64,32 @@ async function bookPageCheck(
   return null;
 }
 
+/** O'yin mavzusi sahifasi (`/games/<slug>`); o'yin ekrani va natija (`/games/<slug>/<...>`) emas. */
+const GAME_TOPIC_PATH = /^\/games\/([^/]+)\/?$/;
+
+/**
+ * O'yin mavzusi sahifasi uchun haqiqiy 404 (sahifa streaming bilan keladi — o'zi status bera olmaydi).
+ * Backend javob bermasa (tarmoq, 5xx) so'rov sahifaga o'tadi.
+ */
+async function gameTopicCheck(
+  slug: string,
+  locale: string,
+  origin: string,
+): Promise<NextResponse | null> {
+  try {
+    const response = await fetch(
+      `${resolveBaseUrl()}/api/v1/games/topics/${encodeURIComponent(slug)}/`,
+      { signal: AbortSignal.timeout(3000) },
+    );
+    if (response.status === 404) {
+      return NextResponse.rewrite(new URL(`/${locale}/not-found-game`, origin));
+    }
+  } catch {
+    // Backend javob bermadi: tekshiruvsiz davom etamiz (sahifa o'zi notFound() qiladi).
+  }
+  return null;
+}
+
 /**
  * Sessiyaga qarab yo'naltirish (`resolveAuthRedirect`), qolgani — faqat til yo'naltirishi.
  * `auth()` o'rami access muddati yaqinlashganda backend tokenlarini yangilaydi va cookie'ni yozadi.
@@ -96,6 +122,11 @@ export default auth(async (request) => {
   const bookRef = bookPageRef(bare);
   if (bookRef) {
     const checked = await bookPageCheck(bookRef, locale, origin);
+    if (checked) return checked;
+  }
+  const gameTopic = GAME_TOPIC_PATH.exec(bare);
+  if (gameTopic) {
+    const checked = await gameTopicCheck(gameTopic[1], locale, origin);
     if (checked) return checked;
   }
   const target = resolveAuthRedirect({

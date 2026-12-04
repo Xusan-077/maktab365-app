@@ -14,6 +14,7 @@ import {
   QUERY_MAX_LENGTH,
   type GameFilters,
 } from "@/lib/games/filters";
+import { groupTopicsByTextbook } from "@/lib/games/groups";
 import { gameQueries } from "@/lib/games/queries";
 import { subjectTone } from "@/lib/games/subject-tone";
 import type { Locale } from "@/lib/i18n/config";
@@ -22,12 +23,11 @@ import { useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { ghostButton, primaryButton } from "./AnswerFeedback";
 import { GameStartModal } from "./GameStartModal";
-import { GameTopicCard } from "./GameTopicCard";
+import { GameTopicGroups } from "./GameTopicGroups";
 
 export const SEARCH_DEBOUNCE_MS = 300;
 
 const smallButton = "h-[46px] min-w-0 rounded-[14px] px-5 text-[15px]";
-const grid = "grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3";
 const stepLabel = "text-muted px-1 text-[13px] font-extrabold tracking-[0.6px] uppercase";
 
 /** Faol filtr belgisi: bosilsa shu filtr olib tashlanadi. */
@@ -156,7 +156,17 @@ export function GamesView() {
   };
 
   const topics = useInfiniteQuery(gameQueries.topics(filters));
-  const items = topics.data?.pages.flatMap((page) => page.results) ?? [];
+  const items = useMemo(
+    () => topics.data?.pages.flatMap((page) => page.results) ?? [],
+    [topics.data],
+  );
+  const groups = useMemo(() => groupTopicsByTextbook(items), [items]);
+  // Darslik ro'yxatlari to'liq (va sonlari to'g'ri) bo'lishi uchun qolgan sahifalar o'zi yuklanadi;
+  // xatoda to'xtaydi — «Yana ko'rsatish» tugmasi qayta urinish uchun qoladi.
+  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = topics;
+  useEffect(() => {
+    if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
   const count = topics.data?.pages[0]?.count ?? 0;
   const failed = topics.isError && !items.length;
   const filtered = Boolean(filters.grade || filters.subject || filters.q);
@@ -461,21 +471,12 @@ export function GamesView() {
             />
           ) : (
             <>
-              <ul
-                className={cn(grid, topics.isPlaceholderData && "opacity-60 transition-opacity")}
-                data-testid="game-topics"
-              >
-                {items.map((topic, index) => (
-                  <li key={topic.id}>
-                    <GameTopicCard
-                      topic={topic}
-                      query={filters.q}
-                      index={index}
-                      onOpen={() => setActive(topic)}
-                    />
-                  </li>
-                ))}
-              </ul>
+              <GameTopicGroups
+                groups={groups}
+                query={filters.q}
+                onOpen={setActive}
+                className={cn(topics.isPlaceholderData && "opacity-60 transition-opacity")}
+              />
               {topics.hasNextPage && (
                 <div className="mt-2 flex justify-center">
                   <button
@@ -590,27 +591,27 @@ function StateCard({
 
 function TopicsSkeleton() {
   return (
-    <ul className={grid} data-testid="game-topics-skeleton">
-      {Array.from({ length: 6 }, (_, index) => (
-        <li
+    <div className="grid items-start gap-5 xl:grid-cols-2" data-testid="game-topics-skeleton">
+      {Array.from({ length: 4 }, (_, index) => (
+        <div
           key={index}
           className="border-border bg-surface flex flex-col overflow-hidden rounded-[22px] border-2"
         >
-          <div className="bg-subtle px-[18px] pt-[18px]">
-            <div className="bg-surface flex min-h-[104px] flex-col gap-3 rounded-t-[14px] p-4">
-              <Skeleton className="h-4 w-1/3 rounded-full" />
-              <Skeleton className="h-[22px] w-[85%] rounded-[8px]" />
-            </div>
+          <div className="bg-subtle flex flex-col gap-2 px-[18px] py-4">
+            <Skeleton className="h-3.5 w-1/3 rounded-full" />
+            <Skeleton className="h-5 w-3/5 rounded-[8px]" />
           </div>
-          <div className="flex flex-col gap-3 p-[18px]">
-            <Skeleton className="h-4 w-3/5 rounded-[8px]" />
-            <div className="flex justify-between">
-              <Skeleton className="h-4 w-20 rounded-[8px]" />
-              <Skeleton className="h-[34px] w-24 rounded-full" />
-            </div>
+          <div className="flex flex-col gap-1 p-3">
+            {Array.from({ length: 4 }, (_, row) => (
+              <div key={row} className="flex items-center gap-3 px-2 py-2.5">
+                <Skeleton className="size-7 rounded-lg" />
+                <Skeleton className="h-4 flex-1 rounded-[8px]" />
+                <Skeleton className="size-8 rounded-full" />
+              </div>
+            ))}
           </div>
-        </li>
+        </div>
       ))}
-    </ul>
+    </div>
   );
 }

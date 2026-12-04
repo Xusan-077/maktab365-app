@@ -2122,8 +2122,10 @@
       "allGrades": "Barcha sinflar",
       "reportHint": "Kitobda xato topdingizmi?",
       "meta": {
-        "title": "{title} — {grade}-sinf, PDF",
-        "description": "{title}: {grade}-sinf, {subject}. PDF ({size}, {pages} bet) — onlayn o'qing yoki yuklab oling."
+        "title": "{title} {grade}-sinf darsligi — PDF, onlayn o'qish",
+        "description": "{grade}-sinf {subject} darsligi «{title}»: {pages} bet, PDF ({size}). Bepul onlayn o'qing yoki yuklab oling, mavzular bo'yicha o'yin va testlar.",
+        "descriptionPrefix": "{grade}-sinf {subject} darsligi, PDF, bepul.",
+        "keyword": "{grade}-sinf {subject} darsligi pdf"
       },
       "resume": "{page}-betdan davom ettirish",
       "subtitle": "{grade}-sinf uchun darslik",
@@ -2135,7 +2137,14 @@
       "sameGrade": "{grade}-sinf uchun boshqa darsliklar",
       "all": "Barchasi",
       "shareMore": "Boshqa ilovalar…",
-      "quickActions": "Tezkor harakatlar"
+      "quickActions": "Tezkor harakatlar",
+      "games": {
+        "title": "Darslik mavzulari bo'yicha o'yinlar",
+        "lead": "Mavzuni tanlang va sinf bilan interaktiv o'yin o'ynang: Sirli quti, Omad charhi, Arqon tortish.",
+        "questions": "{count} ta savol",
+        "all": "Barcha o'yinlar",
+        "more": "Yana {count} ta mavzu"
+      }
     },
     "controls": {
       "label": "O'qish sozlamalari",
@@ -2956,6 +2965,36 @@
       "leader": "Yetakchi",
       "behind": "Yetakchidan {points} ball orqada",
       "fastestTeam": "Eng tez javob shu jamoada: {seconds} soniya"
+    },
+    "topicPage": {
+      "metaTitle": "{topic} — {grade}-sinf {subject}: o'yin va test",
+      "metaTitleFree": "{topic} — {grade}-sinf: o'yin va test",
+      "metaDescription": "«{topic}» mavzusi bo'yicha {grade}-sinf {subject} uchun {count} ta savolli interaktiv o'yin-test: Sirli quti, Omad charhi, Arqon tortish. Bepul, sinfda jamoa bo'lib o'ynang.",
+      "metaDescriptionFree": "«{topic}» mavzusi bo'yicha {grade}-sinf uchun {count} ta savolli interaktiv o'yin-test: Sirli quti, Omad charhi, Arqon tortish. Bepul, sinfda jamoa bo'lib o'ynang.",
+      "eyebrow": "{grade}-sinf · interaktiv o'yin",
+      "lead": "Shu mavzu bo'yicha {count} ta savol — uchta o'yindan birini tanlang va sinf bilan jamoa bo'lib o'ynang. Ro'yxatdan o'tish shart emas.",
+      "statQuestions": "{count} ta savol",
+      "statGames": "3 ta o'yin",
+      "statFree": "Bepul",
+      "chooseTitle": "O'yinni tanlang",
+      "playGame": "{game} — o'ynash",
+      "textbookTitle": "Mavzu darsligi",
+      "textbookText": "Savollar «{textbook}» darsligining shu mavzusidan olingan.",
+      "openTextbook": "Darslikni ochish",
+      "howTitle": "Qanday o'ynaladi?",
+      "howStep1": "O'yinni tanlang va jamoalar sonini belgilang.",
+      "howStep2": "Savollarni proyektor yoki doskada ko'rsating — jamoalar navbat bilan javob beradi.",
+      "howStep3": "To'g'ri javob ball keltiradi; oxirida g'olib jamoa aniqlanadi.",
+      "relatedTitle": "Shu fan bo'yicha boshqa mavzular",
+      "allGames": "Barcha o'yinlar",
+      "metaTitleShort": "{topic} — o'yin-test"
+    },
+    "groups": {
+      "freeTitle": "Erkin mavzular",
+      "topics": "{count} ta mavzu",
+      "textbook": "Darslik",
+      "showMore": "Yana {count} ta mavzu",
+      "showLess": "Yig'ish"
     }
   },
   "quizzes": {

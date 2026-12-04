@@ -2122,8 +2122,10 @@
       "allGrades": "Все классы",
       "reportHint": "Нашли ошибку в книге?",
       "meta": {
-        "title": "{title} — {grade} класс, PDF",
-        "description": "{title}: {grade} класс, {subject}. PDF ({size}, {pages} стр.) — читайте онлайн или скачивайте."
+        "title": "{title} — учебник {grade} класс, PDF онлайн",
+        "description": "Учебник «{title}», {subject}, {grade} класс: {pages} стр., PDF ({size}). Читайте онлайн бесплатно или скачайте; игры и тесты по темам.",
+        "descriptionPrefix": "Учебник {subject}, {grade} класс, PDF, бесплатно.",
+        "keyword": "учебник {subject} {grade} класс pdf"
       },
       "resume": "Продолжить со стр. {page}",
       "subtitle": "Учебник для {grade} класса",
@@ -2135,7 +2137,14 @@
       "sameGrade": "Другие учебники для {grade} класса",
       "all": "Все",
       "shareMore": "Другие приложения…",
-      "quickActions": "Быстрые действия"
+      "quickActions": "Быстрые действия",
+      "games": {
+        "title": "Игры по темам учебника",
+        "lead": "Выберите тему и играйте всем классом: Тайная коробка, Колесо удачи, Перетягивание каната.",
+        "questions": "{count} вопр.",
+        "all": "Все игры",
+        "more": "Ещё {count} тем"
+      }
     },
     "controls": {
       "label": "Настройки чтения",
@@ -2956,6 +2965,36 @@
       "leader": "Лидер",
       "behind": "Отстаёт от лидера на {points} балл.",
       "fastestTeam": "Самый быстрый ответ у этой команды: {seconds} с"
+    },
+    "topicPage": {
+      "metaTitle": "{topic} — {subject}, {grade} класс: игра и тест",
+      "metaTitleFree": "{topic} — {grade} класс: игра и тест",
+      "metaDescription": "Интерактивная игра-тест по теме «{topic}» ({subject}, {grade} класс): {count} вопросов. Тайная коробка, Колесо удачи, Перетягивание каната. Бесплатно, командами в классе.",
+      "metaDescriptionFree": "Интерактивная игра-тест по теме «{topic}» ({grade} класс): {count} вопросов. Тайная коробка, Колесо удачи, Перетягивание каната. Бесплатно, командами в классе.",
+      "eyebrow": "{grade} класс · интерактивная игра",
+      "lead": "{count} вопросов по этой теме — выберите одну из трёх игр и играйте с классом командами. Регистрация не нужна.",
+      "statQuestions": "{count} вопр.",
+      "statGames": "3 игры",
+      "statFree": "Бесплатно",
+      "chooseTitle": "Выберите игру",
+      "playGame": "{game} — играть",
+      "textbookTitle": "Учебник темы",
+      "textbookText": "Вопросы взяты из этой темы учебника «{textbook}».",
+      "openTextbook": "Открыть учебник",
+      "howTitle": "Как играть?",
+      "howStep1": "Выберите игру и количество команд.",
+      "howStep2": "Показывайте вопросы на проекторе или доске — команды отвечают по очереди.",
+      "howStep3": "Правильный ответ приносит баллы; в конце определяется команда-победитель.",
+      "relatedTitle": "Другие темы по этому предмету",
+      "allGames": "Все игры",
+      "metaTitleShort": "{topic} — игра-тест"
+    },
+    "groups": {
+      "freeTitle": "Свободные темы",
+      "topics": "{count, plural, one {# тема} few {# темы} other {# тем}}",
+      "textbook": "Учебник",
+      "showMore": "Ещё {count, plural, one {# тема} few {# темы} other {# тем}}",
+      "showLess": "Свернуть"
     }
   },
   "quizzes": {

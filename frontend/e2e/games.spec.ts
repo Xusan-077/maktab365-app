@@ -84,11 +84,11 @@ test.describe("Interaktiv o'yinlar", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Interaktiv o'yinlar" }),
     ).toBeVisible();
-    await expect(page.getByTestId("game-topics").locator(":scope > li")).toHaveCount(2);
+    await expect(page.getByTestId("game-topics").getByTestId("game-topic-open")).toHaveCount(2);
 
     await page.getByLabel("Mavzu qidirish").fill("ulush");
     await expect(page).toHaveURL(/\/uz\/games\?q=ulush$/);
-    await expect(page.getByTestId("game-topics").locator(":scope > li")).toHaveCount(1);
+    await expect(page.getByTestId("game-topics").getByTestId("game-topic-open")).toHaveCount(1);
     expect(queries.at(-1)?.get("q")).toBe("ulush");
 
     // Filtr paneli: sinf raqamlari (soni bilan), fan qatorlari.
@@ -112,7 +112,7 @@ test.describe("Interaktiv o'yinlar", () => {
   test("modal: o'yin tanlash, sozlash va o'yinni boshlash", async ({ page }) => {
     await mockGamesApi(page);
     await page.goto("/uz/games");
-    await page.getByRole("button", { name: `«${topic.title}» — o'yinni tanlash` }).click();
+    await page.getByRole("link", { name: `«${topic.title}» — o'yinni tanlash` }).click();
 
     const modal = page.getByTestId("game-modal");
     await expect(modal.getByRole("heading", { name: "Qaysi o'yinni o'ynaymiz?" })).toBeVisible();
@@ -140,7 +140,7 @@ test.describe("Interaktiv o'yinlar", () => {
     await page.keyboard.press("Escape");
     await expect(modal.getByTestId("game-pick")).toHaveCount(0);
 
-    await page.getByRole("button", { name: `«${topic.title}» — o'yinni tanlash` }).click();
+    await page.getByRole("link", { name: `«${topic.title}» — o'yinni tanlash` }).click();
     await modal.getByTestId("game-option-sirli-quti").click();
     await modal.getByTestId("game-continue").click();
     await modal.getByTestId("teams-2").click();
@@ -336,7 +336,7 @@ test.describe("Ovoz va harakat", () => {
 
 async function startGame(page: Page, game: "sirli-quti" | "omad-charhi" | "arqon-tortish") {
   await page.goto("/uz/games");
-  await page.getByRole("button", { name: `«${topic.title}» — o'yinni tanlash` }).click();
+  await page.getByRole("link", { name: `«${topic.title}» — o'yinni tanlash` }).click();
   const modal = page.getByTestId("game-modal");
   await modal.getByTestId(`game-option-${game}`).click();
   await modal.getByTestId("game-continue").click();

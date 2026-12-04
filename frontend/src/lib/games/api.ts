@@ -15,13 +15,18 @@ export type GameSessionStart = Schemas["SessionStart"];
 export type GameSession = Schemas["GameSession"];
 export type CheckAnswer = Schemas["CheckAnswer"];
 
-export const GAME_TOPICS_PAGE_SIZE = 24;
+/** Backend chegarasi; `/games` darslik ro'yxatlari to'liq bo'lishi uchun hamma sahifa yuklanadi. */
+export const GAME_TOPICS_PAGE_SIZE = 100;
 
 /** O'yinlar API'si (brauzerda BFF orqali; mehmon uchun ham ochiq qismlari). */
 export class GamesApi {
   constructor(private readonly client: HttpClient = createHttpClient()) {}
 
-  async topics(filters: GameFilters, page = 1): Promise<GameTopicPage> {
+  async topics(
+    filters: GameFilters,
+    page = 1,
+    pageSize = GAME_TOPICS_PAGE_SIZE,
+  ): Promise<GameTopicPage> {
     const result = await this.client.GET("/api/v1/games/topics/", {
       params: {
         query: {
@@ -29,7 +34,7 @@ export class GamesApi {
           grade: filters.grade,
           subject: filters.subject || undefined,
           page,
-          page_size: GAME_TOPICS_PAGE_SIZE,
+          page_size: pageSize,
         },
       },
     });
