@@ -6696,6 +6696,17 @@ components:
       required:
       - id
       - text
+    GameParentChapter:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+      required:
+      - id
+      - title
     GameQuestion:
       type: object
       description: 'Savol o''yin uchun: `is_correct` yo''q, javob `answer_token` bilan
@@ -6809,6 +6820,10 @@ components:
       description: |-
         O'yin mavzusi. Darslik mavzusida nom — bo'lim nomi (kitob tilida, tarjimasiz);
         erkin mavzuda `textbook` va (fan tanlanmagan bo'lsa) `subject` — null.
+
+        `chapter_level`: 0 — bob (mundarijaning yuqori darajasi), 1 — bobning mavzusi; erkin
+        mavzuda null. `parent_chapter` — mavzuning bobi (bob o'zi o'yin mavzusi bo'lmasa ham),
+        aks holda null.
       properties:
         id:
           type: string
@@ -6834,10 +6849,21 @@ components:
           readOnly: true
         question_count:
           type: integer
+        chapter_level:
+          type: integer
+          nullable: true
+          readOnly: true
+        parent_chapter:
+          allOf:
+          - $ref: '#/components/schemas/GameParentChapter'
+          nullable: true
+          readOnly: true
       required:
+      - chapter_level
       - grade
       - id
       - kind
+      - parent_chapter
       - question_count
       - slug
       - subject

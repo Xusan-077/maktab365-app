@@ -74,7 +74,7 @@ def playable_topics() -> QuerySet[GameTopic]:
         )
         .annotate(question_count=Count("questions", filter=Q(questions__is_active=True)))
         .filter(question_count__gte=settings.GAMES_MIN_QUESTIONS)
-        .select_related("chapter__book__subject", "subject")
+        .select_related("chapter__book__subject", "chapter__parent", "subject")
     )
 
 

@@ -1,10 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { BookOpen, ChevronDown, CircleHelp, Play, Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { GameTopic } from "@/lib/games/api";
-import type { GameTopicGroup } from "@/lib/games/groups";
+import {
+  limitSections,
+  sectionRows,
+  sectionsOf,
+  type GameTopicGroup,
+  type TopicSection,
+} from "@/lib/games/groups";
 import { subjectTone } from "@/lib/games/subject-tone";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
@@ -39,20 +45,34 @@ export function GameTopicGroups({
   groups,
   query,
   onOpen,
+  wide = false,
+  lastPartial = false,
   className,
 }: {
   groups: GameTopicGroup[];
   query?: string;
   onOpen: (topic: GameTopic) => void;
+  /** Bitta ustun, to'liq kenglik (bitta fan tanlanganda). */
+  wide?: boolean;
+  /** Oxirgi guruh chala (keyingi sahifa yuklanmagan): soni «N+» bo'lib ko'rinadi. */
+  lastPartial?: boolean;
   className?: string;
 }) {
   return (
     <div
       data-testid="game-topics"
-      className={cn("grid items-start gap-5 xl:grid-cols-2", className)}
+      data-wide={wide || undefined}
+      className={cn("grid items-start gap-5", !wide && "xl:grid-cols-2", className)}
     >
       {groups.map((group, index) => (
-        <TopicGroup key={group.key} group={group} query={query} index={index} onOpen={onOpen} />
+        <TopicGroup
+          key={group.key}
+          group={group}
+          query={query}
+          index={index}
+          partial={lastPartial && index === groups.length - 1}
+          onOpen={onOpen}
+        />
       ))}
     </div>
   );
@@ -62,11 +82,13 @@ function TopicGroup({
   group,
   query,
   index,
+  partial,
   onOpen,
 }: {
   group: GameTopicGroup;
   query?: string;
   index: number;
+  partial: boolean;
   onOpen: (topic: GameTopic) => void;
 }) {
   const t = useTranslations("games");
@@ -74,10 +96,13 @@ function TopicGroup({
   const [expanded, setExpanded] = useState(false);
   const subject = group.subject ? getLocalized(group.subject.title, locale) : null;
   const title = group.textbook ? getLocalized(group.textbook.title, locale) : t("groups.freeTitle");
+  // Ichida boblar: bob qatori ajralib turadi, uning mavzulari ostida chiziq bilan.
+  const sections = useMemo(() => sectionsOf(group.topics), [group.topics]);
+  const total = sectionRows(sections);
   // Qidiruvda hamma topilgan mavzu ko'rinsin.
   const open = expanded || Boolean(query);
-  const visible = open ? group.topics : group.topics.slice(0, COLLAPSED_TOPICS);
-  const hidden = group.topics.length - visible.length;
+  const visible = open ? sections : limitSections(sections, COLLAPSED_TOPICS);
+  const hidden = total - sectionRows(visible);
   const headingId = `game-group-${group.key.replace(/[^a-z0-9-]/gi, "-")}`;
 
   return (
@@ -109,7 +134,9 @@ function TopicGroup({
         </div>
         <div className="flex flex-none flex-col items-end gap-1.5">
           <span className="bg-surface rounded-full px-2.5 py-1 text-xs font-extrabold text-[var(--subject-ink)]">
-            {t("groups.topics", { count: group.topics.length })}
+            {partial
+              ? t("groups.topicsPartial", { count: group.topics.length })
+              : t("groups.topics", { count: group.topics.length })}
           </span>
           {group.textbook && (
             <Link
@@ -123,15 +150,18 @@ function TopicGroup({
         </div>
       </header>
 
-      <ul className="divide-border flex flex-col divide-y px-2 py-1.5">
-        {visible.map((topic) => (
-          <li key={topic.id}>
-            <TopicRow topic={topic} query={query} onOpen={() => onOpen(topic)} />
-          </li>
+      <div className="flex flex-col gap-1 px-2 py-2">
+        {visible.map((section) => (
+          <SectionBlock
+            key={section.key || "free"}
+            section={section}
+            query={query}
+            onOpen={onOpen}
+          />
         ))}
-      </ul>
+      </div>
 
-      {(hidden > 0 || (expanded && !query && group.topics.length > COLLAPSED_TOPICS)) && (
+      {(hidden > 0 || (expanded && !query && total > COLLAPSED_TOPICS)) && (
         <button
           type="button"
           onClick={() => setExpanded((value) => !value)}
@@ -149,13 +179,87 @@ function TopicGroup({
   );
 }
 
+/** Bob: sarlavha (bob o'ynalsa — bosiladigan qator) va uning mavzulari chap chiziq bilan. */
+function SectionBlock({
+  section,
+  query,
+  onOpen,
+}: {
+  section: TopicSection;
+  query?: string;
+  onOpen: (topic: GameTopic) => void;
+}) {
+  const t = useTranslations("games");
+  const nested = section.title !== null;
+  return (
+    <div data-testid="game-topic-section" className="flex flex-col">
+      {section.chapter ? (
+        <TopicRow
+          topic={section.chapter}
+          query={query}
+          chapter
+          onOpen={() => onOpen(section.chapter!)}
+        />
+      ) : (
+        section.title && (
+          <p className="flex min-h-10 items-center gap-2 px-2.5 pt-1.5">
+            <ChapterBadge label={t("groups.chapter")} />
+            <span className="text-foreground min-w-0 text-[15px] leading-snug font-extrabold">
+              <Highlight text={section.title} query={query} />
+            </span>
+          </p>
+        )
+      )}
+      {section.topics.length > 0 && (
+        <ul
+          className={cn(
+            "flex flex-col",
+            nested && "ml-[22px] border-l-2 border-[var(--subject-soft-2)] pl-2",
+          )}
+        >
+          {section.topics.map((topic) => (
+            <li key={topic.id}>
+              <TopicRow topic={topic} query={query} onOpen={() => onOpen(topic)} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function ChapterBadge({ label }: { label: string }) {
+  return (
+    <span className="flex-none rounded-md bg-[var(--subject)] px-1.5 py-0.5 text-[10px] leading-none font-extrabold tracking-[0.6px] text-white uppercase">
+      {label}
+    </span>
+  );
+}
+
+/** Savollar soni — ikonka va raqam (to'liq matn `title` va qator `aria-label` ida). */
+function QuestionCount({ count }: { count: number }) {
+  const t = useTranslations("games");
+  return (
+    <span
+      title={t("card.questions", { count })}
+      className="bg-subtle flex h-7 flex-none items-center gap-1 rounded-full px-2 text-xs font-bold text-[var(--game-text-2)] tabular-nums"
+    >
+      <CircleHelp className="size-3.5" strokeWidth={2.4} aria-hidden />
+      {count}
+    </span>
+  );
+}
+
 function TopicRow({
   topic,
   query,
+  chapter = false,
   onOpen,
 }: {
   topic: GameTopic;
   query?: string;
+  /** Bob qatori: nishon va qalin sarlavha. */
+  chapter?: boolean;
   onOpen: () => void;
 }) {
   const t = useTranslations("games");
@@ -170,19 +274,26 @@ function TopicRow({
       }}
       aria-label={t("card.open", { topic: topic.title })}
       data-testid="game-topic-open"
-      className="group/row hover:bg-subtle focus-visible:ring-game-indigo/50 flex min-h-12 items-center gap-3 rounded-xl px-2.5 py-2 transition-colors focus-visible:ring-4 focus-visible:outline-none"
+      data-chapter={chapter || undefined}
+      className={cn(
+        "group/row hover:bg-subtle focus-visible:ring-game-indigo/50 flex items-center gap-2.5 rounded-xl px-2.5 transition-colors focus-visible:ring-4 focus-visible:outline-none",
+        chapter ? "min-h-12 py-2" : "min-h-11 py-1.5",
+      )}
     >
-      <span aria-hidden className="size-2 flex-none rounded-full bg-[var(--subject)]" />
-      <span className="min-w-0 flex-1 leading-snug font-bold">
+      {chapter ? (
+        <ChapterBadge label={t("groups.chapter")} />
+      ) : (
+        <span aria-hidden className="size-1.5 flex-none rounded-full bg-[var(--subject)]" />
+      )}
+      <span
+        className={cn(
+          "min-w-0 flex-1 text-[15px] leading-snug",
+          chapter ? "text-foreground font-extrabold" : "text-foreground/90 font-medium",
+        )}
+      >
         <Highlight text={topic.title} query={query} />
       </span>
-      <span
-        title={t("card.questions", { count: topic.question_count })}
-        className="flex flex-none items-center gap-1 text-xs text-[var(--game-text-2)]"
-      >
-        <CircleHelp className="size-3.5" aria-hidden />
-        {topic.question_count}
-      </span>
+      <QuestionCount count={topic.question_count} />
       <span
         aria-hidden
         className="bg-game-banner text-game-brand-ink group-hover/row:bg-game-indigo flex size-8 flex-none items-center justify-center rounded-full transition-colors group-hover/row:text-white"

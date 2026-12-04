@@ -1,6 +1,8 @@
 import type { ResolvedTheme, TextSize, Theme } from "@/types/preferences";
 
 export const PREFERENCES_STORAGE_KEY = "maktab365-prefs";
+/** Saqlangan sozlamalar versiyasi: 1 — standart mavzu `light` bo'ldi (v0 dagi `system` → `light`). */
+export const PREFERENCES_VERSION = 1;
 export const THEMES: readonly Theme[] = ["system", "light", "dark"];
 export const TEXT_SIZES: readonly TextSize[] = ["s", "m", "l"];
 
@@ -29,8 +31,9 @@ export function applyPreferences(theme: Theme, textSize: TextSize) {
 
 /**
  * <head> ichida birinchi paintdan oldin ishlaydigan inline skript (flash bo'lmasligi uchun).
- * Zustand persist saqlagan `{ state: { theme, textSize } }` ni o'qiydi.
+ * Zustand persist saqlagan `{ state: { theme, textSize }, version }` ni o'qiydi. Standart — `light`;
+ * eski (v0) yozuvdagi `system` ham `light` (store `migrate` bilan bir xil).
  */
-export const PREFERENCES_INIT_SCRIPT = `(function(){var s={};try{s=JSON.parse(localStorage.getItem(${JSON.stringify(
+export const PREFERENCES_INIT_SCRIPT = `(function(){var s={},v=0;try{var o=JSON.parse(localStorage.getItem(${JSON.stringify(
   PREFERENCES_STORAGE_KEY,
-)})||"{}").state||{}}catch(e){}var p=s.theme==="light"||s.theme==="dark"?s.theme:"system";var z=s.textSize==="s"||s.textSize==="l"?s.textSize:"m";var d=p==="dark"||(p==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.dataset.theme=d?"dark":"light";r.dataset.themePref=p;r.dataset.textSize=z;})();`;
+)})||"{}");s=o.state||{};v=o.version||0}catch(e){}var p=s.theme==="dark"||(s.theme==="system"&&v>=${PREFERENCES_VERSION})?s.theme:"light";var z=s.textSize==="s"||s.textSize==="l"?s.textSize:"m";var d=p==="dark"||(p==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.dataset.theme=d?"dark":"light";r.dataset.themePref=p;r.dataset.textSize=z;})();`;

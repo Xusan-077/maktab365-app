@@ -2994,7 +2994,9 @@
       "topics": "{count} та мавзу",
       "textbook": "Дарслик",
       "showMore": "Яна {count} та мавзу",
-      "showLess": "Йиғиш"
+      "showLess": "Йиғиш",
+      "topicsPartial": "{count}+ та мавзу",
+      "chapter": "Боб"
     }
   },
   "quizzes": {

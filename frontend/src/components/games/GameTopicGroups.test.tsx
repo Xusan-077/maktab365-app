@@ -27,6 +27,8 @@ const topic = (id: string, over: Partial<GameTopic> = {}): GameTopic => ({
   grade: 5,
   textbook: book,
   question_count: 12,
+  chapter_level: 1,
+  parent_chapter: null,
   ...over,
 });
 
@@ -93,5 +95,47 @@ describe("GameTopicGroups", () => {
     );
     expect(screen.getAllByTestId("game-topic-open")).toHaveLength(COLLAPSED_TOPICS + 2);
     expect(container.querySelector("mark")?.textContent).toBe("Mavzu");
+  });
+
+  it("wide — bitta ustun; lastPartial — oxirgi guruh soni «N+»", () => {
+    const other = { id: "b2", slug: "5-tabiat", title: { uz: "Tabiat 5" } };
+    render(
+      <NextIntlClientProvider locale="uz" messages={uz}>
+        <GameTopicGroups
+          groups={groupTopicsByTextbook([topic("a"), topic("b", { textbook: other })])}
+          onOpen={vi.fn()}
+          wide
+          lastPartial
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByTestId("game-topics").getAttribute("data-wide")).toBe("true");
+    const groups = screen.getAllByTestId("game-topic-group");
+    expect(within(groups[0]).getByText("1 ta mavzu")).toBeTruthy();
+    expect(within(groups[1]).getByText("1+ ta mavzu")).toBeTruthy();
+  });
+
+  it("bob va uning mavzulari ajralib turadi: bob qatori — nishon bilan, o'ynalmaydigan bob — sarlavha", () => {
+    show([
+      topic("bob", { chapter_level: 0, title: "I bob. Kasrlar" }),
+      topic("s1", { parent_chapter: { id: "bob", title: "I bob. Kasrlar" }, title: "1-§. Ulush" }),
+      topic("s2", { parent_chapter: { id: "bob2", title: "II bob. Foizlar" }, title: "5-§. Foiz" }),
+    ]);
+    const sections = screen.getAllByTestId("game-topic-section");
+    expect(sections).toHaveLength(2);
+    const chapterRow = within(sections[0]).getAllByTestId("game-topic-open")[0];
+    expect(chapterRow.getAttribute("data-chapter")).toBe("true");
+    expect(within(chapterRow).getByText(uz.games.groups.chapter)).toBeTruthy();
+    expect(within(sections[0]).getByRole("link", { name: /1-§\. Ulush/ })).toBeTruthy();
+    // Ikkinchi bob o'ynalmaydi — sarlavha havola emas, mavzusi esa havola.
+    expect(within(sections[1]).getByText("II bob. Foizlar").closest("a")).toBeNull();
+    expect(within(sections[1]).getAllByTestId("game-topic-open")).toHaveLength(1);
+  });
+
+  it("savollar soni — ikonka va raqam, to'liq matn title'da", () => {
+    show([topic("a")]);
+    const count = screen.getByTitle("12 ta savol");
+    expect(count.textContent).toBe("12");
+    expect(count.querySelector("svg")).toBeTruthy();
   });
 });

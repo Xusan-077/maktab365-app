@@ -2994,7 +2994,9 @@
       "topics": "{count} ta mavzu",
       "textbook": "Darslik",
       "showMore": "Yana {count} ta mavzu",
-      "showLess": "Yig'ish"
+      "showLess": "Yig'ish",
+      "topicsPartial": "{count}+ ta mavzu",
+      "chapter": "Bob"
     }
   },
   "quizzes": {

@@ -40,6 +40,31 @@ def test_topics_require_enough_active_questions(anon, topics):
     assert row["slug"].startswith("kvadrat-tenglamalar-")
 
 
+def test_topics_chapter_level_and_parent(anon, topics, django_assert_max_num_queries):
+    bob = topics.playable(title="I bob. Kvadrat funksiya", page=3, order=0)
+    section = topics.playable(
+        book=bob.chapter.book, title="1-§. Ta'rif", page=4, order=1, parent=bob.chapter
+    )
+    # Bob o'zi o'ynalmasa ham (savolsiz) mavzu uning nomini oladi.
+    quiet = topics.chapter(book=bob.chapter.book, title="II bob. Tengsizliklar", page=9, order=2)
+    lone = topics.playable(
+        book=bob.chapter.book, title="5-§. Oraliq", page=10, order=3, parent=quiet
+    )
+    free = topics.free(questions=8)
+    with django_assert_max_num_queries(4):
+        rows = {row["id"]: row for row in results(anon.get(TOPICS))}
+    assert rows[str(bob.pk)]["chapter_level"] == 0
+    assert rows[str(bob.pk)]["parent_chapter"] is None
+    assert rows[str(section.pk)]["chapter_level"] == 1
+    assert rows[str(section.pk)]["parent_chapter"] == {
+        "id": str(bob.chapter.pk),
+        "title": "I bob. Kvadrat funksiya",
+    }
+    assert rows[str(lone.pk)]["parent_chapter"]["title"] == "II bob. Tengsizliklar"
+    assert rows[str(free.pk)]["chapter_level"] is None
+    assert rows[str(free.pk)]["parent_chapter"] is None
+
+
 def test_topics_hide_draft_books(anon, topics):
     topics.playable(status="draft")
     assert results(anon.get(TOPICS)) == []

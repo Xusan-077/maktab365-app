@@ -37,6 +37,8 @@ const topic = (questionCount = 30): GameTopic => ({
   grade: 5,
   textbook: { id: "b1", slug: "5-matematika", title: { uz: "Matematika 5" } },
   question_count: questionCount,
+  chapter_level: 1,
+  parent_chapter: null,
 });
 const question = {
   id: "q1",

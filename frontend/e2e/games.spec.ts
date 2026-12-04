@@ -18,6 +18,8 @@ const topic = {
     title: { uz: "Matematika 5" },
   },
   question_count: 13,
+  chapter_level: 1,
+  parent_chapter: null,
 };
 const second = {
   ...topic,
