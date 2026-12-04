@@ -6,8 +6,8 @@ import uuid
 from django.conf import settings
 from django.core import signing
 from django.db import transaction
-from django.db.models import Case, Count, F, IntegerField, Q, QuerySet, When
-from django.db.models.functions import Coalesce
+from django.db.models import Case, Count, F, IntegerField, Q, QuerySet, When, Window
+from django.db.models.functions import Coalesce, RowNumber
 from django.utils import timezone
 from django.utils.text import slugify
 from rest_framework import status
@@ -111,25 +111,57 @@ def _filter_query(topics: QuerySet[GameTopic], query: str) -> QuerySet[GameTopic
     return topics.filter(condition)
 
 
-def search_topics(query: str = "", grade: int | None = None, subject: str = ""):
+# Ro'yxat tartibi: sinf, avval darslik mavzulari (keyin erkinlari), fan, darslik, mundarija.
+TOPIC_ORDER = (
+    "sort_grade",
+    "sort_kind",
+    "sort_subject",
+    "chapter__book_id",
+    "chapter__order",
+    "chapter__page",
+    "title",
+)
+
+
+def _sorted(topics: QuerySet[GameTopic]) -> QuerySet[GameTopic]:
+    return topics.annotate(
+        sort_grade=Coalesce(F("chapter__book__grade"), F("grade")),
+        sort_subject=Coalesce(F("chapter__book__subject__order"), F("subject__order")),
+        sort_subject_id=Coalesce(F("chapter__book__subject_id"), F("subject_id")),
+        # Bir sinf ichida avval darslik mavzulari, keyin erkinlari (nom bo'yicha).
+        sort_kind=Case(When(chapter__isnull=True, then=1), default=0, output_field=IntegerField()),
+    )
+
+
+def search_topics(
+    query: str = "",
+    grade: int | None = None,
+    subject: str = "",
+    per_subject: int | None = None,
+):
+    """`per_subject` berilsa — har fandan (filtrlar ichida) faqat birinchi N ta mavzu, fanlar
+    tartibida (`/games` ko'rinishi: fan kartasi va «Yana ko'rsatish»)."""
     topics = _filter_query(playable_topics(), query)
     if grade is not None:
         topics = _filter_grade(topics, grade)
     if subject:
         topics = _filter_subject(topics, subject)
-    return topics.annotate(
-        sort_grade=Coalesce(F("chapter__book__grade"), F("grade")),
-        sort_subject=Coalesce(F("chapter__book__subject__order"), F("subject__order")),
-        # Bir sinf ichida avval darslik mavzulari, keyin erkinlari (nom bo'yicha).
-        sort_kind=Case(When(chapter__isnull=True, then=1), default=0, output_field=IntegerField()),
-    ).order_by(
-        "sort_grade",
-        "sort_kind",
-        "sort_subject",
-        "chapter__book_id",
-        "chapter__order",
-        "chapter__page",
-        "title",
+    topics = _sorted(topics)
+    if not per_subject:
+        return topics.order_by(*TOPIC_ORDER)
+    # Savollar soni agregatli (HAVING) so'rov ustida oyna funksiyasi — id'lar orqali.
+    first = (
+        _sorted(GameTopic.objects.filter(pk__in=topics.values("pk")))
+        .annotate(
+            subject_rank=Window(
+                RowNumber(), partition_by=[F("sort_subject_id")], order_by=list(TOPIC_ORDER)
+            )
+        )
+        .filter(subject_rank__lte=per_subject)
+        .values_list("pk", flat=True)
+    )
+    return topics.filter(pk__in=list(first)).order_by(
+        F("sort_subject").asc(nulls_last=True), "sort_subject_id", *TOPIC_ORDER
     )
 
 

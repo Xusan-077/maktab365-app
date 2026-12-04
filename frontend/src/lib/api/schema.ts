@@ -8262,6 +8262,8 @@ export interface operations {
                 page?: number;
                 /** @description Number of results to return per page. */
                 page_size?: number;
+                /** @description Har fandan faqat birinchi N ta mavzu (1–20), fanlar tartibida */
+                per_subject?: number;
                 /** @description Mavzu, fan yoki darslik nomi (barcha tillarda) */
                 q?: string;
                 /** @description Fan slug'i */

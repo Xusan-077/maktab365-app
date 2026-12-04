@@ -21,6 +21,13 @@ export type CheckAnswer = Schemas["CheckAnswer"];
  */
 export const GAME_TOPICS_PAGE_SIZE = 30;
 
+/** `/games` ro'yxati: har fandan boshidagi shuncha mavzu (fan kartasi). */
+export const GAME_TOPICS_PER_SUBJECT = 4;
+/** Fan kartasida «Yana ko'rsatish» shuncha mavzudan ochadi. */
+export const GAME_SUBJECT_PAGE_SIZE = 10;
+/** Ko'rinish so'rovida bir sahifa (fanlar × `GAME_TOPICS_PER_SUBJECT`; backend chegarasi 100). */
+export const GAME_PREVIEW_PAGE_SIZE = 100;
+
 /** O'yinlar API'si (brauzerda BFF orqali; mehmon uchun ham ochiq qismlari). */
 export class GamesApi {
   constructor(private readonly client: HttpClient = createHttpClient()) {}
@@ -29,6 +36,7 @@ export class GamesApi {
     filters: GameFilters,
     page = 1,
     pageSize = GAME_TOPICS_PAGE_SIZE,
+    perSubject?: number,
   ): Promise<GameTopicPage> {
     const result = await this.client.GET("/api/v1/games/topics/", {
       params: {
@@ -38,6 +46,7 @@ export class GamesApi {
           subject: filters.subject || undefined,
           page,
           page_size: pageSize,
+          per_subject: perSubject,
         },
       },
     });

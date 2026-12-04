@@ -3751,6 +3751,11 @@ paths:
         schema:
           type: integer
       - in: query
+        name: per_subject
+        schema:
+          type: integer
+        description: Har fandan faqat birinchi N ta mavzu (1–20), fanlar tartibida
+      - in: query
         name: q
         schema:
           type: string

@@ -1,12 +1,21 @@
 // @vitest-environment jsdom
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import uz from "@/lib/i18n/messages/uz.json";
+import type * as GamesApiModule from "@/lib/games/api";
 import type { GameTopic } from "@/lib/games/api";
-import { groupTopicsByTextbook } from "@/lib/games/groups";
-import { COLLAPSED_TOPICS, GameTopicGroups } from "./GameTopicGroups";
+import type { GameFilters } from "@/lib/games/filters";
+import { groupTopicsBySubject } from "@/lib/games/groups";
+import { GameTopicGroups } from "./GameTopicGroups";
+
+const api = vi.hoisted(() => ({ topics: vi.fn() }));
+vi.mock("@/lib/games/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof GamesApiModule>()),
+  getGamesApi: () => api,
+}));
 
 vi.mock("@/lib/i18n/navigation", () => ({
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
@@ -32,35 +41,59 @@ const topic = (id: string, over: Partial<GameTopic> = {}): GameTopic => ({
   ...over,
 });
 
-function show(topics: GameTopic[], query?: string) {
+function show(
+  topics: GameTopic[],
+  { filters, totals }: { filters?: GameFilters; totals?: Map<string, number> } = {},
+) {
   const onOpen = vi.fn();
-  render(
-    <NextIntlClientProvider locale="uz" messages={uz}>
-      <GameTopicGroups groups={groupTopicsByTextbook(topics)} query={query} onOpen={onOpen} />
-    </NextIntlClientProvider>,
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const view = render(
+    <QueryClientProvider client={client}>
+      <NextIntlClientProvider locale="uz" messages={uz}>
+        <GameTopicGroups
+          groups={groupTopicsBySubject(topics)}
+          filters={filters}
+          totals={totals}
+          onOpen={onOpen}
+        />
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
   );
-  return { onOpen };
+  return { onOpen, container: view.container };
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  api.topics.mockReset();
+});
+
+const page = (results: GameTopic[], count: number, next: boolean) => ({
+  count,
+  next: next ? "next" : null,
+  previous: null,
+  results,
+});
 
 describe("GameTopicGroups", () => {
-  it("bir darslik mavzulari bitta ro'yxatda, erkin mavzular — alohida", () => {
+  it("har fan — bitta karta, ichida darsliklar (sinf, nom, havola); fansiz erkin mavzular — alohida", () => {
+    const other = { id: "b2", slug: "6-matematika", title: { uz: "Matematika 6" } };
     show([
       topic("a"),
-      topic("b"),
-      topic("c", { kind: "free", textbook: null, title: "Poytaxtlar" }),
+      topic("b", { textbook: other, grade: 6 }),
+      topic("c", { kind: "free", textbook: null, subject: null, title: "Poytaxtlar" }),
     ]);
     const groups = screen.getAllByTestId("game-topic-group");
     expect(groups).toHaveLength(2);
-    expect(within(groups[0]).getByRole("heading", { name: "Matematika 5" })).toBeTruthy();
-    expect(within(groups[0]).getAllByTestId("game-topic-open")).toHaveLength(2);
-    expect(within(groups[0]).getByText("5-sinf")).toBeTruthy();
+    expect(within(groups[0]).getByRole("heading", { name: "Matematika" })).toBeTruthy();
+    const books = within(groups[0]).getAllByTestId("game-topic-book");
+    expect(books).toHaveLength(2);
+    expect(books[0].textContent).toContain("5-sinf");
+    expect(books[0].textContent).toContain("Matematika 5");
     expect(
-      within(groups[0])
+      within(books[1])
         .getByRole("link", { name: /Darslik/ })
         .getAttribute("href"),
-    ).toBe("/darsliklar/5/5-matematika");
+    ).toBe("/darsliklar/6/6-matematika");
     expect(
       within(groups[1]).getByRole("heading", { name: uz.games.groups.freeTitle }),
     ).toBeTruthy();
@@ -76,43 +109,35 @@ describe("GameTopicGroups", () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
-  it("uzun ro'yxat yig'iq: «Yana N ta mavzu» ochadi va qayta yig'adi", () => {
-    const many = Array.from({ length: COLLAPSED_TOPICS + 3 }, (_, i) => topic(`t${i}`));
-    show(many);
-    expect(screen.getAllByTestId("game-topic-open")).toHaveLength(COLLAPSED_TOPICS);
+  it("«Yana N ta mavzu» fan mavzularini 10 tadan ochadi va yig'adi", async () => {
+    const all = Array.from({ length: 23 }, (_, i) => topic(`t${i}`));
+    api.topics.mockImplementation((_filters: GameFilters, n: number) =>
+      Promise.resolve(page(all.slice((n - 1) * 10, n * 10), all.length, n * 10 < all.length)),
+    );
+    show(all.slice(0, 4), { filters: { grade: 5 }, totals: new Map([["matematika", 23]]) });
+    expect(screen.getAllByTestId("game-topic-open")).toHaveLength(4);
+    expect(screen.getByText("23 ta mavzu")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /Yana 10 ta mavzu/ }));
+    await waitFor(() => expect(screen.getAllByTestId("game-topic-open")).toHaveLength(10));
+    expect(api.topics).toHaveBeenLastCalledWith({ grade: 5, subject: "matematika" }, 1, 10);
+
+    fireEvent.click(screen.getByRole("button", { name: /Yana 10 ta mavzu/ }));
+    await waitFor(() => expect(screen.getAllByTestId("game-topic-open")).toHaveLength(20));
     fireEvent.click(screen.getByRole("button", { name: /Yana 3 ta mavzu/ }));
-    expect(screen.getAllByTestId("game-topic-open")).toHaveLength(COLLAPSED_TOPICS + 3);
+    await waitFor(() => expect(screen.getAllByTestId("game-topic-open")).toHaveLength(23));
+
     fireEvent.click(screen.getByRole("button", { name: uz.games.groups.showLess }));
-    expect(screen.getAllByTestId("game-topic-open")).toHaveLength(COLLAPSED_TOPICS);
+    expect(screen.getAllByTestId("game-topic-open")).toHaveLength(4);
   });
 
-  it("qidiruvda hamma mavzu ko'rinadi va so'z belgilanadi", () => {
-    const many = Array.from({ length: COLLAPSED_TOPICS + 2 }, (_, i) => topic(`t${i}`));
-    const { container } = render(
-      <NextIntlClientProvider locale="uz" messages={uz}>
-        <GameTopicGroups groups={groupTopicsByTextbook(many)} query="Mavzu" onOpen={vi.fn()} />
-      </NextIntlClientProvider>,
-    );
-    expect(screen.getAllByTestId("game-topic-open")).toHaveLength(COLLAPSED_TOPICS + 2);
+  it("hamma mavzu ko'rinib tursa — tugma yo'q; qidirilgan so'z belgilanadi", () => {
+    const { container } = show([topic("a"), topic("b")], {
+      filters: { q: "Mavzu" },
+      totals: new Map([["matematika", 2]]),
+    });
+    expect(screen.queryByRole("button")).toBeNull();
     expect(container.querySelector("mark")?.textContent).toBe("Mavzu");
-  });
-
-  it("wide — bitta ustun; lastPartial — oxirgi guruh soni «N+»", () => {
-    const other = { id: "b2", slug: "5-tabiat", title: { uz: "Tabiat 5" } };
-    render(
-      <NextIntlClientProvider locale="uz" messages={uz}>
-        <GameTopicGroups
-          groups={groupTopicsByTextbook([topic("a"), topic("b", { textbook: other })])}
-          onOpen={vi.fn()}
-          wide
-          lastPartial
-        />
-      </NextIntlClientProvider>,
-    );
-    expect(screen.getByTestId("game-topics").getAttribute("data-wide")).toBe("true");
-    const groups = screen.getAllByTestId("game-topic-group");
-    expect(within(groups[0]).getByText("1 ta mavzu")).toBeTruthy();
-    expect(within(groups[1]).getByText("1+ ta mavzu")).toBeTruthy();
   });
 
   it("bob va uning mavzulari ajralib turadi: bob qatori — nishon bilan, o'ynalmaydigan bob — sarlavha", () => {

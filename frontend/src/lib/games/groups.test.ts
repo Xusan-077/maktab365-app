@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GameTopic } from "./api";
-import { groupTopicsByTextbook, limitSections, sectionRows, sectionsOf } from "./groups";
+import { groupTopicsBySubject, groupTopicsByTextbook, sectionsOf } from "./groups";
 
 const algebra = { id: "b1", slug: "9-sinf-algebra", title: { uz: "Algebra" } };
 const geometry = { id: "b2", slug: "9-sinf-geometriya", title: { uz: "Geometriya" } };
@@ -51,7 +51,24 @@ describe("groupTopicsByTextbook", () => {
   });
 });
 
-describe("sectionsOf / limitSections", () => {
+describe("groupTopicsBySubject", () => {
+  it("fan bo'yicha, API tartibida; fansiz erkin mavzular — alohida", () => {
+    const fizika = { slug: "fizika", title: { uz: "Fizika" } };
+    const groups = groupTopicsBySubject([
+      topic("a"),
+      topic("b", { subject: fizika }),
+      topic("c"),
+      topic("d", { subject: null, textbook: null }),
+    ]);
+    expect(groups.map((g) => [g.key, g.topics.map((t) => t.id)])).toEqual([
+      [groups[0].subject?.slug, ["a", "c"]],
+      ["fizika", ["b"]],
+      ["free", ["d"]],
+    ]);
+  });
+});
+
+describe("sectionsOf", () => {
   const bob = topic("bob1", { chapter_level: 0, parent_chapter: null, title: "I bob" });
   const s1 = topic("s1", { parent_chapter: { id: "bob1", title: "I bob" } });
   const s2 = topic("s2", { parent_chapter: { id: "bob1", title: "I bob" } });
@@ -79,12 +96,5 @@ describe("sectionsOf / limitSections", () => {
         topics: [expect.objectContaining({ id: "f1" }), expect.objectContaining({ id: "f2" })],
       },
     ]);
-  });
-
-  it("limitSections bob qatorini ham sanaydi", () => {
-    const limited = limitSections(sectionsOf([bob, s1, s2, s3]), 2);
-    expect(limited.map((s) => s.topics.map((t) => t.id))).toEqual([["s1"]]);
-    expect(sectionRows(limited)).toBe(2);
-    expect(sectionRows(sectionsOf([bob, s1, s2, s3]))).toBe(4);
   });
 });

@@ -321,3 +321,34 @@ def test_facets_cross_filter(anon, topics, catalog):
     assert body["total"] == 2
     body = anon.get(FACETS, {"q": "zzz"}).json()
     assert body == {"total": 0, "grades": [], "subjects": []}
+
+
+def test_topics_per_subject_preview(anon, topics, catalog):
+    first = topics.playable(title="A0", page=1, order=0)
+    algebra = [first] + [
+        topics.playable(book=first.chapter.book, title=f"A{n}", page=n + 1, order=n)
+        for n in range(1, 6)
+    ]
+    physics = catalog.subject("fizika")
+    physics.order = 2  # algebradan keyin (teng tartibda fan id'si — tasodifiy UUID)
+    physics.save(update_fields=["order"])
+    p0 = topics.playable(title="F0", subject=physics, page=1, order=0)
+    phys = [p0, topics.playable(book=p0.chapter.book, title="F1", page=2, order=1)]
+    # Boshqa sinfdagi algebra mavzusi 9-sinfdan keyin keladi (sinf bo'yicha tartib).
+    later = topics.playable(title="A10", grade=10, page=1)
+
+    rows = results(anon.get(TOPICS, {"per_subject": 4, "page_size": 100}))
+    ids = [row["id"] for row in rows]
+    assert ids[:4] == [str(t.pk) for t in algebra[:4]]
+    assert set(ids[4:]) == {str(t.pk) for t in phys}
+    assert str(later.pk) not in ids
+
+    # Sinf filtri bilan — shu sinfdagi har fan boshidan.
+    rows = results(anon.get(TOPICS, {"per_subject": 4, "grade": 10}))
+    assert [row["id"] for row in rows] == [str(later.pk)]
+
+    # Fan bo'yicha keyingi sahifalar oddiy ro'yxatda (preview'siz).
+    rows = results(anon.get(TOPICS, {"subject": "algebra", "page_size": 10}))
+    assert [row["id"] for row in rows] == [str(t.pk) for t in [*algebra, later]]
+
+    assert anon.get(TOPICS, {"per_subject": "x"}).status_code == 400
