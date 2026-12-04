@@ -36,6 +36,8 @@ TOPIC_FILTER_PARAMS = [
     SUBJECT_PARAM,
 ]
 
+PER_SUBJECT_MAX = 20
+
 
 def _topic_filters(request) -> dict:
     params = request.query_params
@@ -56,13 +58,25 @@ class GameTopicListView(ListAPIView):
     @extend_schema(
         operation_id="games_topics_list",
         tags=TAGS,
-        parameters=TOPIC_FILTER_PARAMS,
+        parameters=[
+            *TOPIC_FILTER_PARAMS,
+            OpenApiParameter(
+                "per_subject",
+                OpenApiTypes.INT,
+                description=(
+                    f"Har fandan faqat birinchi N ta mavzu (1–{PER_SUBJECT_MAX}), fanlar tartibida"
+                ),
+            ),
+        ],
     )
     def get(self, request, *args, **kwargs):
         return super().get(request, *args, **kwargs)
 
     def get_queryset(self):
-        return services.search_topics(**_topic_filters(self.request))
+        per_subject = _int_param(self.request, "per_subject")
+        if per_subject is not None:
+            per_subject = min(max(per_subject, 1), PER_SUBJECT_MAX)
+        return services.search_topics(**_topic_filters(self.request), per_subject=per_subject)
 
 
 class GameTopicFacetsView(APIView):

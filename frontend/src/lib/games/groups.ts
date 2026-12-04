@@ -37,6 +37,25 @@ export function groupTopicsByTextbook(topics: readonly GameTopic[]): GameTopicGr
   return [...groups.values()];
 }
 
+/** Fan kartasi: fandagi mavzular (ichida darsliklar bo'yicha). Fansiz erkin mavzular — `subject: null`. */
+export interface GameSubjectGroup {
+  key: string;
+  subject: GameTopic["subject"];
+  topics: GameTopic[];
+}
+
+/** Mavzularni fan bo'yicha guruhlaydi (API tartibida, birinchi uchragan joyida). */
+export function groupTopicsBySubject(topics: readonly GameTopic[]): GameSubjectGroup[] {
+  const groups = new Map<string, GameSubjectGroup>();
+  for (const topic of topics) {
+    const key = topic.subject?.slug ?? "";
+    const group = groups.get(key);
+    if (group) group.topics.push(topic);
+    else groups.set(key, { key: key || "free", subject: topic.subject, topics: [topic] });
+  }
+  return [...groups.values()];
+}
+
 /** Darslik ro'yxati ichidagi bob: sarlavhasi va uning mavzulari. */
 export interface TopicSection {
   key: string;
@@ -69,21 +88,3 @@ export function sectionsOf(topics: readonly GameTopic[]): TopicSection[] {
   }
   return sections;
 }
-
-/** Yig'iq holatda: jami `limit` ta qator (bob qatori ham hisoblanadi) qoladi, bo'sh bo'limlar tushadi. */
-export function limitSections(sections: readonly TopicSection[], limit: number): TopicSection[] {
-  const result: TopicSection[] = [];
-  let left = limit;
-  for (const section of sections) {
-    if (left <= 0) break;
-    const chapterRow = section.chapter ? 1 : 0;
-    const topics = section.topics.slice(0, Math.max(0, left - chapterRow));
-    left -= chapterRow + topics.length;
-    result.push({ ...section, topics });
-  }
-  return result;
-}
-
-/** Bo'limlardagi o'ynasa bo'ladigan qatorlar soni (bob qatori + mavzular). */
-export const sectionRows = (sections: readonly TopicSection[]) =>
-  sections.reduce((sum, section) => sum + (section.chapter ? 1 : 0) + section.topics.length, 0);

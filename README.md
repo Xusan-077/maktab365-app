@@ -181,8 +181,9 @@ Mehmon ma'lumoti kirgach merge qilinadi; xatoda saqlanadi va oshib boruvchi oral
 Rejalar (goals) navbatsiz: optimistic + rollback, offline'da xato ko'rsatiladi.
 
 **Interaktiv o'yinlar (2-bosqich, frontend):** `/games` — mavzu qidiruvi (300 ms debounce) va chapdagi filtr paneli (fan qatorlari, 1–11 sinf raqamlari — sonlari
-`GET games/topics/facets/` dan) URL'da (`?q=&grade=&subject=`), o'yinga tayyor mavzu kartalari (backend `GET games/topics/`;
-kartada fan rangi, fan, sinf va mavzu). Karta 2 qadamli kirish modalini ochadi:
+`GET games/topics/facets/` dan) URL'da (`?q=&grade=&subject=`), o'yinga tayyor mavzular fan kartalarida (backend
+`GET games/topics/?per_subject=4` — har fandan boshidagi 4 ta mavzu, sinf tanlansa shu sinf darsliklaridan; kartadagi «Yana N ta mavzu»
+shu fan mavzularini 10 tadan ochadi). Karta 2 qadamli kirish modalini ochadi:
 o'yin (Sirli quti, Omad charhi, Arqon tortish — faqat 2 jamoa), jamoalar soni va nomlari, savollar soni (8/12/16/24; mavzuda
 yetmaydigani o'chiq). «O'yinni boshlash» savollarni oladi; kirganda statistika uchun server sessiyasi ochiladi (hech narsa sarflamaydi, o'yinni
 bloklamaydi). O'yinlar hamma uchun cheksiz. Holat `stores/game.store.ts`

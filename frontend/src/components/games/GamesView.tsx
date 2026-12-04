@@ -14,7 +14,7 @@ import {
   QUERY_MAX_LENGTH,
   type GameFilters,
 } from "@/lib/games/filters";
-import { groupTopicsByTextbook } from "@/lib/games/groups";
+import { groupTopicsBySubject } from "@/lib/games/groups";
 import { gameQueries } from "@/lib/games/queries";
 import { subjectTone } from "@/lib/games/subject-tone";
 import type { Locale } from "@/lib/i18n/config";
@@ -155,13 +155,23 @@ export function GamesView() {
     return row?.title ? getLocalized(row.title, locale) : slug;
   };
 
-  const topics = useInfiniteQuery(gameQueries.topics(filters));
+  // Har fandan boshidagi 4 ta mavzu; fan kartasidagi «Yana» qolganini 10 tadan ochadi.
+  const topics = useInfiniteQuery(gameQueries.preview(filters));
   const items = useMemo(
     () => topics.data?.pages.flatMap((page) => page.results) ?? [],
     [topics.data],
   );
-  const groups = useMemo(() => groupTopicsByTextbook(items), [items]);
-  const count = topics.data?.pages[0]?.count ?? 0;
+  const groups = useMemo(() => groupTopicsBySubject(items), [items]);
+  const subjectTotals = useMemo(
+    () => new Map((facets.data?.subjects ?? []).map((row) => [row.slug, row.count])),
+    [facets.data],
+  );
+  // Jami — fanlar sonlaridan (ko'rinish so'rovi har fandan faqat boshini beradi).
+  const count = facets.data
+    ? filters.subject
+      ? (subjectTotals.get(filters.subject) ?? 0)
+      : Math.max(subjectTotal, items.length)
+    : items.length;
   const failed = topics.isError && !items.length;
   const filtered = Boolean(filters.grade || filters.subject || filters.q);
 
@@ -468,12 +478,11 @@ export function GamesView() {
             <>
               <GameTopicGroups
                 groups={groups}
-                query={filters.q}
+                filters={filters}
+                totals={subjectTotals}
                 onOpen={setActive}
-                // Bitta fan tanlanganda (yoki bitta darslik bo'lsa) ro'yxat to'liq kenglikda.
+                // Bitta fan tanlanganda (yoki bitta fan bo'lsa) ro'yxat to'liq kenglikda.
                 wide={Boolean(filters.subject) || groups.length === 1}
-                // Keyingi sahifa bor — oxirgi darslik ro'yxati hali to'liq emas.
-                lastPartial={Boolean(topics.hasNextPage)}
                 className={cn(topics.isPlaceholderData && "opacity-60 transition-opacity")}
               />
               {topics.hasNextPage && (
