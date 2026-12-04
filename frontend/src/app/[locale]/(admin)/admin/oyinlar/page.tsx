@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { GameTopicsView } from "@/components/admin/games/GameTopicsView";
+import { GamesAdminView } from "@/components/admin/games/GamesAdminView";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { routing } from "@/lib/i18n/routing";
 
@@ -22,7 +22,7 @@ export default async function AdminGamesPage({ params }: Props) {
   setRequestLocale(locale);
   return (
     <Suspense fallback={<Skeleton className="h-96" />}>
-      <GameTopicsView />
+      <GamesAdminView />
     </Suspense>
   );
 }

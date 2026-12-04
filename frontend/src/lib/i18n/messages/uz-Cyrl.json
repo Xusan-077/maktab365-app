@@ -1787,6 +1787,86 @@
           "deleted": "Мавзу ўчирилди",
           "failed": "Мавзу ўчирилмади."
         }
+      },
+      "tabs": {
+        "label": "Ўйинлар бўлимлари",
+        "dashboard": "Дашборд",
+        "topics": "Мавзулар"
+      },
+      "dashboard": {
+        "period": "Давр",
+        "lastDays": "{days} кун",
+        "guestNote": "Фақат тизимга кирган фойдаланувчилар ўйинлари ҳисобланади — меҳмонлар ўйини ёзилмайди.",
+        "kpi": {
+          "sessions": "Ўйинлар",
+          "sessionsHint": "{finished} таси охиригача ўйналган",
+          "players": "Ўйинчилар",
+          "playersHint": "Турли фойдаланувчилар",
+          "duration": "Ўртача давомийлик",
+          "durationValue": "{minutes} дақ {seconds} с",
+          "noData": "—",
+          "topics": "Ўйналадиган мавзулар",
+          "topicsValue": "{playable} / {total}",
+          "topicsHint": "Камида {min} та фаол савол",
+          "questions": "Саволлар",
+          "questionsHint": "{active} таси фаол",
+          "incomplete": "Тўлиқ эмас",
+          "incompleteHint": "Жавоблари чала саволлар",
+          "incompleteOk": "Ҳаммаси тўлиқ"
+        },
+        "activity": {
+          "title": "Фаоллик",
+          "subtitle": "Кунлик бошланган ўйинлар",
+          "label": "Охирги {days} кундаги кунлик ўйинлар",
+          "tooltip": "{day}: {count, plural, other {# та ўйин}}",
+          "empty": "Бу даврда ўйин ўйналмаган."
+        },
+        "games": {
+          "title": "Ўйин турлари",
+          "empty": "Маълумот йўқ"
+        },
+        "subjects": {
+          "title": "Фанлар бўйича",
+          "free": "Эркин мавзулар (фансиз)",
+          "empty": "Маълумот йўқ"
+        },
+        "grades": {
+          "title": "Синфлар бўйича",
+          "grade": "{grade}-синф",
+          "tooltip": "{grade}-синф: {count, plural, other {# та ўйин}}"
+        },
+        "top": {
+          "title": "Энг кўп ўйналган мавзулар",
+          "topic": "Мавзу",
+          "plays": "Ўйинлар",
+          "empty": "Ҳали ўйналган мавзу йўқ."
+        },
+        "plays": "{count, plural, other {# та}}",
+        "share": "{percent}%",
+        "coverage": {
+          "title": "Саволлар қамрови",
+          "subtitle": "Синф → дарслик → мавзу: нечта савол бор ва жавоблари тўлиқми",
+          "onlyProblems": "Фақат муаммолилар",
+          "empty": "Ҳали ўйин мавзуси йўқ.",
+          "emptyProblems": "Муаммоли мавзу йўқ — ҳаммаси тайёр.",
+          "grade": "{grade}-синф",
+          "gradeSummary": "{topics, plural, other {# та мавзу}} · {questions, plural, other {# та савол}}",
+          "free": "Эркин мавзулар",
+          "chapters": "Мундарижада {count} та бўлим",
+          "topic": "Мавзу",
+          "questions": "Саволлар",
+          "active": "Фаол",
+          "incomplete": "Тўлиқ эмас",
+          "plays": "Ўйинлар",
+          "status": "Ҳолат",
+          "playable": "Ўйналади",
+          "notPlayable": "Ўйналмайди",
+          "needs": "Яна {count} та керак",
+          "incompleteBadge": "{count} та чала",
+          "complete": "Тўлиқ",
+          "open": "«{topic}» мавзусини очиш"
+        },
+        "table": "Жадвал кўриниши"
       }
     }
   },

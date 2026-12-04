@@ -273,6 +273,8 @@ TELEGRAM_AUTH_MAX_AGE_SECONDS = env.int("TELEGRAM_AUTH_MAX_AGE_SECONDS", default
 # Ikkalasi ham bo'sh bo'lmasa yoqiladi.
 TELEGRAM_BOT_USERNAME = env("TELEGRAM_BOT_USERNAME", default="").lstrip("@")
 TELEGRAM_WEBHOOK_SECRET = env("TELEGRAM_WEBHOOK_SECRET", default="")
+# Deploy'da webhook manzili (`set_telegram_webhook --auto`); bo'sh — `RAILWAY_PUBLIC_DOMAIN`.
+TELEGRAM_WEBHOOK_BASE_URL = env("TELEGRAM_WEBHOOK_BASE_URL", default="").rstrip("/")
 TELEGRAM_LOGIN_TTL_SECONDS = env.int("TELEGRAM_LOGIN_TTL_SECONDS", default=300)
 OTP_TTL = timedelta(minutes=env.int("OTP_TTL_MINUTES", default=10))
 OTP_MAX_ATTEMPTS = env.int("OTP_MAX_ATTEMPTS", default=5)

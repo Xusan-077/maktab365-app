@@ -16,7 +16,9 @@ from apps.accounts import audit
 from apps.content.admin_views import AdminViewSet, IsEditor
 from apps.content.models import PdfBook, PdfBookChapter
 
+from . import dashboard
 from .admin_serializers import (
+    GameDashboardSerializer,
     GameTopicAdminSerializer,
     GameTopicCreateSerializer,
     GameTopicUpdateSerializer,
@@ -321,3 +323,24 @@ class GameTopicAdminViewSet(AdminViewSet):
             topic.save()
             self.log("update", topic, before=before, after=self.snap(topic))
         return self._respond(topic)
+
+
+class GameDashboardView(APIView):
+    """O'yinlar dashboard'i: o'ynalish statistikasi (`days` — 7|30|90) va savollar qamrovi."""
+
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_games_dashboard",
+        tags=TAG,
+        parameters=[
+            OpenApiParameter(
+                "days", OpenApiTypes.INT, enum=list(dashboard.PERIODS), description="Davr (kun)"
+            )
+        ],
+        responses=GameDashboardSerializer,
+    )
+    def get(self, request):
+        days = request.query_params.get("days", "")
+        period = int(days) if days.isdigit() else dashboard.DEFAULT_PERIOD
+        return Response(GameDashboardSerializer(dashboard.dashboard(period)).data)

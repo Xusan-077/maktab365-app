@@ -962,6 +962,23 @@ export interface paths {
         patch: operations["admin_support_update"];
         trace?: never;
     };
+    "/api/v1/admin/games/dashboard/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description O'yinlar dashboard'i: o'ynalish statistikasi (`days` — 7|30|90) va savollar qamrovi. */
+        get: operations["admin_games_dashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/game-topics/": {
         parameters: {
             query?: never;
@@ -3027,6 +3044,78 @@ export interface components {
              * @default 2
              */
             decimals: number;
+        };
+        GameDashboard: {
+            days: number;
+            min_questions: number;
+            totals: components["schemas"]["GameDashboardTotals"];
+            daily: components["schemas"]["GameDashboardDay"][];
+            by_game: components["schemas"]["GameDashboardGame"][];
+            by_subject: components["schemas"]["GameDashboardSubject"][];
+            by_grade: components["schemas"]["GameDashboardGrade"][];
+            top_topics: components["schemas"]["GameDashboardTopTopic"][];
+            coverage: components["schemas"]["GameDashboardCoverageGrade"][];
+        };
+        GameDashboardCoverageBook: {
+            /** Format: uuid */
+            id: string | null;
+            title: components["schemas"]["LocalizedText"] | null;
+            subject: components["schemas"]["LocalizedText"] | null;
+            chapters: number;
+            topics: components["schemas"]["GameDashboardCoverageTopic"][];
+        };
+        GameDashboardCoverageGrade: {
+            grade: number;
+            books: components["schemas"]["GameDashboardCoverageBook"][];
+        };
+        GameDashboardCoverageTopic: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            kind: components["schemas"]["GameTopicKindEnum"];
+            questions: number;
+            active_questions: number;
+            incomplete_questions: number;
+            playable: boolean;
+            sessions: number;
+        };
+        GameDashboardDay: {
+            /** Format: date */
+            day: string;
+            sessions: number;
+            finished: number;
+        };
+        GameDashboardGame: {
+            game_type: string;
+            sessions: number;
+        };
+        GameDashboardGrade: {
+            grade: number;
+            sessions: number;
+        };
+        GameDashboardSubject: {
+            slug: string | null;
+            title: components["schemas"]["LocalizedText"] | null;
+            sessions: number;
+        };
+        GameDashboardTopTopic: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            grade: number | null;
+            subject: components["schemas"]["LocalizedText"] | null;
+            sessions: number;
+        };
+        GameDashboardTotals: {
+            sessions: number;
+            finished: number;
+            players: number;
+            avg_duration_seconds: number | null;
+            topics: number;
+            playable_topics: number;
+            questions: number;
+            active_questions: number;
+            incomplete_questions: number;
         };
         GameFacetGrade: {
             grade: number;
@@ -6476,6 +6565,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SupportAdmin"];
+                };
+            };
+        };
+    };
+    admin_games_dashboard: {
+        parameters: {
+            query?: {
+                /** @description Davr (kun) */
+                days?: 30 | 7 | 90;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameDashboard"];
                 };
             };
         };

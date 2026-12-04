@@ -1787,6 +1787,86 @@
           "deleted": "Topic deleted",
           "failed": "The topic was not deleted."
         }
+      },
+      "tabs": {
+        "label": "Games sections",
+        "dashboard": "Dashboard",
+        "topics": "Topics"
+      },
+      "dashboard": {
+        "period": "Period",
+        "lastDays": "{days} days",
+        "guestNote": "Only games of signed-in users are counted — guest games are not recorded.",
+        "kpi": {
+          "sessions": "Games",
+          "sessionsHint": "{finished} played to the end",
+          "players": "Players",
+          "playersHint": "Distinct users",
+          "duration": "Average duration",
+          "durationValue": "{minutes} min {seconds} s",
+          "noData": "—",
+          "topics": "Playable topics",
+          "topicsValue": "{playable} / {total}",
+          "topicsHint": "At least {min} active questions",
+          "questions": "Questions",
+          "questionsHint": "{active} active",
+          "incomplete": "Incomplete",
+          "incompleteHint": "Questions with incomplete answers",
+          "incompleteOk": "All complete"
+        },
+        "activity": {
+          "title": "Activity",
+          "subtitle": "Games started per day",
+          "label": "Games per day over the last {days} days",
+          "tooltip": "{day}: {count, plural, one {# game} other {# games}}",
+          "empty": "No games in this period."
+        },
+        "games": {
+          "title": "Game types",
+          "empty": "No data"
+        },
+        "subjects": {
+          "title": "By subject",
+          "free": "Free topics (no subject)",
+          "empty": "No data"
+        },
+        "grades": {
+          "title": "By grade",
+          "grade": "Grade {grade}",
+          "tooltip": "Grade {grade}: {count, plural, one {# game} other {# games}}"
+        },
+        "top": {
+          "title": "Most played topics",
+          "topic": "Topic",
+          "plays": "Games",
+          "empty": "No topics played yet."
+        },
+        "plays": "{count}",
+        "share": "{percent}%",
+        "coverage": {
+          "title": "Question coverage",
+          "subtitle": "Grade → textbook → topic: how many questions and whether answers are complete",
+          "onlyProblems": "Problems only",
+          "empty": "No game topics yet.",
+          "emptyProblems": "No problem topics — everything is ready.",
+          "grade": "Grade {grade}",
+          "gradeSummary": "{topics, plural, one {# topic} other {# topics}} · {questions, plural, one {# question} other {# questions}}",
+          "free": "Free topics",
+          "chapters": "{count} sections in the contents",
+          "topic": "Topic",
+          "questions": "Questions",
+          "active": "Active",
+          "incomplete": "Incomplete",
+          "plays": "Games",
+          "status": "Status",
+          "playable": "Playable",
+          "notPlayable": "Not playable",
+          "needs": "{count} more needed",
+          "incompleteBadge": "{count} incomplete",
+          "complete": "Complete",
+          "open": "Open topic “{topic}”"
+        },
+        "table": "Table view"
       }
     }
   },

@@ -1,0 +1,161 @@
+// @vitest-environment jsdom
+import type { ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { NextIntlClientProvider } from "next-intl";
+import uz from "@/lib/i18n/messages/uz.json";
+import type { AdminGameDashboard } from "@/lib/admin/types";
+
+const admin = vi.hoisted(() => ({ gameDashboard: vi.fn() }));
+
+vi.mock("@/lib/admin/api", () => ({ getAdminApi: () => admin }));
+vi.mock("@/lib/i18n/navigation", () => ({
+  Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
+import { GamesDashboard } from "./GamesDashboard";
+
+const t = uz.admin.games.dashboard;
+
+const topic = (
+  id: string,
+  over: Partial<AdminGameDashboard["coverage"][0]["books"][0]["topics"][0]> = {},
+) => ({
+  id,
+  title: id,
+  kind: "textbook" as const,
+  questions: 10,
+  active_questions: 10,
+  incomplete_questions: 0,
+  playable: true,
+  sessions: 2,
+  ...over,
+});
+
+function dashboard(over: Partial<AdminGameDashboard> = {}): AdminGameDashboard {
+  return {
+    days: 30,
+    min_questions: 8,
+    totals: {
+      sessions: 5,
+      finished: 4,
+      players: 3,
+      avg_duration_seconds: 125,
+      topics: 2,
+      playable_topics: 1,
+      questions: 13,
+      active_questions: 13,
+      incomplete_questions: 2,
+    },
+    daily: [
+      { day: "2026-12-03", sessions: 2, finished: 2 },
+      { day: "2026-12-04", sessions: 3, finished: 2 },
+    ],
+    by_game: [
+      { game_type: "omad-charhi", sessions: 3 },
+      { game_type: "sirli-quti", sessions: 2 },
+    ],
+    by_subject: [
+      { slug: "algebra", title: { uz: "Algebra" }, sessions: 4 },
+      { slug: null, title: null, sessions: 1 },
+    ],
+    by_grade: Array.from({ length: 11 }, (_, index) => ({
+      grade: index + 1,
+      sessions: index === 8 ? 5 : 0,
+    })),
+    top_topics: [{ id: "t1", title: "Kasrlar", grade: 9, subject: { uz: "Algebra" }, sessions: 4 }],
+    coverage: [
+      {
+        grade: 9,
+        books: [
+          {
+            id: "b1",
+            title: { uz: "Algebra 9" },
+            subject: { uz: "Algebra" },
+            chapters: 12,
+            topics: [
+              topic("Kasrlar"),
+              topic("Tenglamalar", {
+                questions: 3,
+                active_questions: 3,
+                playable: false,
+                incomplete_questions: 2,
+              }),
+            ],
+          },
+        ],
+      },
+    ],
+    ...over,
+  };
+}
+
+function setup() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <NextIntlClientProvider locale="uz" messages={uz}>
+      <QueryClientProvider client={client}>
+        <GamesDashboard returnTo="/admin/oyinlar" />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  admin.gameDashboard.mockResolvedValue(dashboard());
+});
+afterEach(cleanup);
+
+describe("GamesDashboard", () => {
+  it("ko'rsatkichlar va o'yin turlari ulushi", async () => {
+    setup();
+    await screen.findByTestId("games-dashboard");
+    expect(admin.gameDashboard).toHaveBeenCalledWith(30);
+    expect(screen.getByTestId("kpi-sessions").textContent).toContain("5");
+    expect(screen.getByTestId("kpi-duration").textContent).toContain("2 daq 5 s");
+    expect(screen.getByTestId("kpi-incomplete").textContent).toContain(t.kpi.incompleteHint);
+    const games = within(screen.getByTestId("games-by-game")).getAllByRole("listitem");
+    expect(games.map((item) => item.textContent)).toEqual([
+      "Sirli quti2 ta · 40%",
+      "Omad charhi3 ta · 60%",
+      "Arqon tortish0 ta · 0%",
+    ]);
+    expect(screen.getByTestId("games-by-subject").textContent).toContain(t.subjects.free);
+  });
+
+  it("davr almashsa qayta so'raydi", async () => {
+    setup();
+    await screen.findByTestId("games-dashboard");
+    fireEvent.click(screen.getByRole("button", { name: "7 kun" }));
+    expect(admin.gameDashboard).toHaveBeenLastCalledWith(7);
+  });
+
+  it("ustun ustida tooltip", async () => {
+    setup();
+    const chart = await screen.findByTestId("games-activity-chart");
+    const columns = chart.querySelectorAll('[role="img"] > div');
+    fireEvent.mouseEnter(columns[1]);
+    expect(within(chart).getByRole("tooltip").textContent).toBe("4-dek: 3 ta o'yin");
+  });
+
+  it("qamrov: chala savollar va faqat muammolilar", async () => {
+    setup();
+    await screen.findByTestId("games-dashboard");
+    expect(screen.getAllByTestId("coverage-topic")).toHaveLength(2);
+    const broken = screen.getAllByTestId("coverage-topic")[1];
+    expect(within(broken).getByText("2 ta chala")).toBeTruthy();
+    expect(screen.getByText("Yana 5 ta kerak")).toBeTruthy();
+    fireEvent.click(screen.getByTestId("coverage-only-problems"));
+    const rows = screen.getAllByTestId("coverage-topic");
+    expect(rows).toHaveLength(1);
+    expect(rows[0].querySelector("a")?.getAttribute("href")).toBe(
+      "/admin/oyinlar/Tenglamalar?qaytish=%2Fadmin%2Foyinlar",
+    );
+  });
+});

@@ -1,3 +1,4 @@
+import os
 import re
 
 import requests
@@ -11,7 +12,10 @@ SECRET_PATTERN = re.compile(r"^[A-Za-z0-9_-]{1,256}$")
 class Command(BaseCommand):
     help = (
         "Telegram bot webhook'ini `<base_url>/api/v1/auth/telegram/webhook/` ga ulaydi "
-        "(setWebhook + secret_token = TELEGRAM_WEBHOOK_SECRET). `--delete` — webhook'ni o'chiradi."
+        "(setWebhook + secret_token = TELEGRAM_WEBHOOK_SECRET). `--delete` — webhook'ni o'chiradi. "
+        "`--auto` — deploy uchun: manzil `TELEGRAM_WEBHOOK_BASE_URL` yoki Railway "
+        "`RAILWAY_PUBLIC_DOMAIN` dan; sozlanmagan bo'lsa yoki Telegram xato bersa deploy "
+        "to'xtamaydi."
     )
 
     def add_arguments(self, parser):
@@ -20,18 +24,29 @@ class Command(BaseCommand):
         )
         parser.add_argument("--delete", action="store_true", help="deleteWebhook chaqiradi")
         parser.add_argument(
+            "--auto",
+            action="store_true",
+            help="Deploy: manzil env'dan; xato deploy'ni to'xtatmaydi (faqat ogohlantirish)",
+        )
+        parser.add_argument(
             "--drop-pending",
             action="store_true",
             help="Telegram navbatida qolgan eski update'larni tashlab yuboradi",
         )
 
     def handle(self, *args, **options):
+        if options["auto"]:
+            self._auto(options)
+            return
         token = settings.TELEGRAM_BOT_TOKEN
         if not token:
             raise CommandError("TELEGRAM_BOT_TOKEN bo'sh.")
         if options["delete"]:
             self._call(token, "deleteWebhook", {"drop_pending_updates": options["drop_pending"]})
-            self.stdout.write("Webhook o'chirildi.")
+            self.stdout.write(
+                "Webhook o'chirildi. Diqqat: shu bot prod'da ishlatilsa, saytda Telegram orqali "
+                "kirish keyingi deploy'gacha (yoki webhook qayta ulanmaguncha) ishlamaydi."
+            )
             return
 
         secret = settings.TELEGRAM_WEBHOOK_SECRET
@@ -54,6 +69,19 @@ class Command(BaseCommand):
             },
         )
         self.stdout.write(f"Webhook ulandi: {url}")
+
+    def _auto(self, options) -> None:
+        """Deploy (Railway predeploy): webhook har deploy'da qayta ulanadi — qo'lda o'chirilsa ham
+        keyingi deploy tiklaydi. Sozlanmagan muhitda jim o'tadi, xato deploy'ni to'xtatmaydi."""
+        domain = os.environ.get("RAILWAY_PUBLIC_DOMAIN", "").strip()
+        base_url = settings.TELEGRAM_WEBHOOK_BASE_URL or (f"https://{domain}" if domain else "")
+        if not (settings.TELEGRAM_BOT_TOKEN and settings.TELEGRAM_WEBHOOK_SECRET and base_url):
+            self.stdout.write("Telegram webhook: sozlanmagan, o'tkazib yuborildi.")
+            return
+        try:
+            self.handle(base_url=base_url, delete=False, auto=False, drop_pending=False)
+        except CommandError as error:
+            self.stderr.write(f"Telegram webhook ulanmadi (deploy davom etadi): {error}")
 
     def _call(self, token: str, method: str, payload: dict) -> None:
         try:

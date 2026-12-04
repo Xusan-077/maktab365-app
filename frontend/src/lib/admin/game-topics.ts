@@ -72,3 +72,18 @@ export function topicReadiness(topic: {
   if (missing > 0) return { state: "needs", filled, missing };
   return { state: "unpublished", filled, missing };
 }
+
+/** `/admin/oyinlar` bo'limi: standart — dashboard, mavzular ro'yxati `?bolim=mavzular` yoki filtr bilan. */
+export const TOPICS_SECTION = "bolim=mavzular";
+
+export type GamesAdminSection = "dashboard" | "topics";
+
+export function gamesAdminSection(params: Raw): GamesAdminSection {
+  if (params.get("bolim") === "mavzular") return "topics";
+  return serializeGameTopicParams(parseGameTopicParams(params)) ? "topics" : "dashboard";
+}
+
+/** Mavzular ro'yxati manzili: filtrsiz bo'lsa ham ro'yxatda qolishi uchun `?bolim=mavzular`. */
+export function gameTopicsListHref(pathname: string, params: GameTopicListParams): string {
+  return `${pathname}?${serializeGameTopicParams(params) || TOPICS_SECTION}`;
+}

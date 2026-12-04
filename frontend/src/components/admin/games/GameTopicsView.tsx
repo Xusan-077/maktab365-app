@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpen, ChevronRight, Gamepad2, Plus, Search, Sparkles, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -14,8 +14,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
+  gameTopicsListHref,
   parseGameTopicParams,
-  serializeGameTopicParams,
   topicReadiness,
   withGameTopicFilter,
   type GameTopicListParams,
@@ -160,10 +160,11 @@ function Filters({
 }
 
 /**
- * Admin «O'yinlar»: darslik va erkin o'yin mavzulari. Filtrlar URL'da (`?q=&sinf=&tur=&sahifa=`),
+ * Admin «O'yinlar» → «Mavzular»: darslik va erkin o'yin mavzulari. Filtrlar URL'da
+ * (`?q=&sinf=&tur=&sahifa=`, filtrsiz — `?bolim=mavzular`),
  * mavzu sahifasiga o'tishda joriy manzil `?qaytish=` bilan uzatiladi — «Orqaga» shu holatga qaytaradi.
  */
-export function GameTopicsView() {
+export function GameTopicsView({ nav }: { nav?: ReactNode }) {
   const t = useTranslations("admin.games");
   const router = useRouter();
   const pathname = usePathname();
@@ -171,12 +172,9 @@ export function GameTopicsView() {
   const params = useMemo(() => parseGameTopicParams(searchParams), [searchParams]);
   const [creating, setCreating] = useState(false);
   const query = useQuery(adminQueries.gameTopics(params));
-  const serialized = serializeGameTopicParams(params);
-  const here = serialized ? `${pathname}?${serialized}` : pathname;
-  const navigate = (next: GameTopicListParams) => {
-    const value = serializeGameTopicParams(next);
-    router.replace(value ? `${pathname}?${value}` : pathname);
-  };
+  const here = gameTopicsListHref(pathname, params);
+  const navigate = (next: GameTopicListParams) =>
+    router.replace(gameTopicsListHref(pathname, next));
   const update = (patch: Partial<GameTopicListParams>) =>
     navigate(withGameTopicFilter(params, patch));
   const filtered = Boolean(params.search || params.grade || params.kind);
@@ -190,6 +188,7 @@ export function GameTopicsView() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t("title")} description={t("description")} action={addButton} />
+      {nav}
       <Filters params={params} update={update} />
       {filtered && (
         <div className="-mt-2">

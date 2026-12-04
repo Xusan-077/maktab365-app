@@ -1773,6 +1773,32 @@ paths:
               schema:
                 $ref: '#/components/schemas/SupportAdmin'
           description: ''
+  /api/v1/admin/games/dashboard/:
+    get:
+      operationId: admin_games_dashboard
+      description: 'O''yinlar dashboard''i: o''ynalish statistikasi (`days` — 7|30|90)
+        va savollar qamrovi.'
+      parameters:
+      - in: query
+        name: days
+        schema:
+          type: integer
+          enum:
+          - 30
+          - 7
+          - 90
+        description: Davr (kun)
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameDashboard'
+          description: ''
   /api/v1/admin/game-topics/:
     get:
       operationId: admin_game_topics_list
@@ -6360,6 +6386,222 @@ components:
       - label
       title: FormulaResult
       type: object
+    GameDashboard:
+      type: object
+      properties:
+        days:
+          type: integer
+        min_questions:
+          type: integer
+        totals:
+          $ref: '#/components/schemas/GameDashboardTotals'
+        daily:
+          type: array
+          items:
+            $ref: '#/components/schemas/GameDashboardDay'
+        by_game:
+          type: array
+          items:
+            $ref: '#/components/schemas/GameDashboardGame'
+        by_subject:
+          type: array
+          items:
+            $ref: '#/components/schemas/GameDashboardSubject'
+        by_grade:
+          type: array
+          items:
+            $ref: '#/components/schemas/GameDashboardGrade'
+        top_topics:
+          type: array
+          items:
+            $ref: '#/components/schemas/GameDashboardTopTopic'
+        coverage:
+          type: array
+          items:
+            $ref: '#/components/schemas/GameDashboardCoverageGrade'
+      required:
+      - by_game
+      - by_grade
+      - by_subject
+      - coverage
+      - daily
+      - days
+      - min_questions
+      - top_topics
+      - totals
+    GameDashboardCoverageBook:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        title:
+          allOf:
+          - $ref: '#/components/schemas/LocalizedText'
+          nullable: true
+        subject:
+          allOf:
+          - $ref: '#/components/schemas/LocalizedText'
+          nullable: true
+        chapters:
+          type: integer
+        topics:
+          type: array
+          items:
+            $ref: '#/components/schemas/GameDashboardCoverageTopic'
+      required:
+      - chapters
+      - id
+      - subject
+      - title
+      - topics
+    GameDashboardCoverageGrade:
+      type: object
+      properties:
+        grade:
+          type: integer
+        books:
+          type: array
+          items:
+            $ref: '#/components/schemas/GameDashboardCoverageBook'
+      required:
+      - books
+      - grade
+    GameDashboardCoverageTopic:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        kind:
+          $ref: '#/components/schemas/GameTopicKindEnum'
+        questions:
+          type: integer
+        active_questions:
+          type: integer
+        incomplete_questions:
+          type: integer
+        playable:
+          type: boolean
+        sessions:
+          type: integer
+      required:
+      - active_questions
+      - id
+      - incomplete_questions
+      - kind
+      - playable
+      - questions
+      - sessions
+      - title
+    GameDashboardDay:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        sessions:
+          type: integer
+        finished:
+          type: integer
+      required:
+      - day
+      - finished
+      - sessions
+    GameDashboardGame:
+      type: object
+      properties:
+        game_type:
+          type: string
+        sessions:
+          type: integer
+      required:
+      - game_type
+      - sessions
+    GameDashboardGrade:
+      type: object
+      properties:
+        grade:
+          type: integer
+        sessions:
+          type: integer
+      required:
+      - grade
+      - sessions
+    GameDashboardSubject:
+      type: object
+      properties:
+        slug:
+          type: string
+          nullable: true
+        title:
+          allOf:
+          - $ref: '#/components/schemas/LocalizedText'
+          nullable: true
+        sessions:
+          type: integer
+      required:
+      - sessions
+      - slug
+      - title
+    GameDashboardTopTopic:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        grade:
+          type: integer
+          nullable: true
+        subject:
+          allOf:
+          - $ref: '#/components/schemas/LocalizedText'
+          nullable: true
+        sessions:
+          type: integer
+      required:
+      - grade
+      - id
+      - sessions
+      - subject
+      - title
+    GameDashboardTotals:
+      type: object
+      properties:
+        sessions:
+          type: integer
+        finished:
+          type: integer
+        players:
+          type: integer
+        avg_duration_seconds:
+          type: integer
+          nullable: true
+        topics:
+          type: integer
+        playable_topics:
+          type: integer
+        questions:
+          type: integer
+        active_questions:
+          type: integer
+        incomplete_questions:
+          type: integer
+      required:
+      - active_questions
+      - avg_duration_seconds
+      - finished
+      - incomplete_questions
+      - playable_topics
+      - players
+      - questions
+      - sessions
+      - topics
     GameFacetGrade:
       type: object
       properties:
