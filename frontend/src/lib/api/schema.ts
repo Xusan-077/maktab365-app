@@ -3154,6 +3154,11 @@ export interface components {
             id: string;
             text: components["schemas"]["LocalizedText"];
         };
+        GameParentChapter: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+        };
         /** @description Savol o'yin uchun: `is_correct` yo'q, javob `answer_token` bilan serverda tekshiriladi. */
         GameQuestion: {
             /** Format: uuid */
@@ -3194,6 +3199,10 @@ export interface components {
         /**
          * @description O'yin mavzusi. Darslik mavzusida nom — bo'lim nomi (kitob tilida, tarjimasiz);
          *     erkin mavzuda `textbook` va (fan tanlanmagan bo'lsa) `subject` — null.
+         *
+         *     `chapter_level`: 0 — bob (mundarijaning yuqori darajasi), 1 — bobning mavzusi; erkin
+         *     mavzuda null. `parent_chapter` — mavzuning bobi (bob o'zi o'yin mavzusi bo'lmasa ham),
+         *     aks holda null.
          */
         GameTopic: {
             /** Format: uuid */
@@ -3205,6 +3214,8 @@ export interface components {
             grade: number;
             readonly textbook: components["schemas"]["GameTextbook"] | null;
             question_count: number;
+            readonly chapter_level: number | null;
+            readonly parent_chapter: components["schemas"]["GameParentChapter"] | null;
         };
         /** @description Javob shakli. Darslik mavzusida nom, sinf, fan — darslikdan (faqat o'qish). */
         GameTopicAdmin: {

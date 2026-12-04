@@ -154,6 +154,8 @@ describe("jsonld: o'yin mavzusi", () => {
       grade: 5,
       textbook: { id: "b1", slug: "5-matematika", title: { uz: "Matematika 5" } },
       question_count: 12,
+      chapter_level: 0,
+      parent_chapter: null,
     };
     const full = gameTopicJsonLd(SITE, "uz", topic, {
       description: "Tavsif",

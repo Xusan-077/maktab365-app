@@ -25,9 +25,18 @@ class GameTextbookSerializer(serializers.Serializer):
     title = LocalizedField()
 
 
+class GameParentChapterSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    title = serializers.CharField()
+
+
 class GameTopicSerializer(serializers.Serializer):
     """O'yin mavzusi. Darslik mavzusida nom — bo'lim nomi (kitob tilida, tarjimasiz);
-    erkin mavzuda `textbook` va (fan tanlanmagan bo'lsa) `subject` — null."""
+    erkin mavzuda `textbook` va (fan tanlanmagan bo'lsa) `subject` — null.
+
+    `chapter_level`: 0 — bob (mundarijaning yuqori darajasi), 1 — bobning mavzusi; erkin
+    mavzuda null. `parent_chapter` — mavzuning bobi (bob o'zi o'yin mavzusi bo'lmasa ham),
+    aks holda null."""
 
     id = serializers.UUIDField()
     slug = serializers.SerializerMethodField()
@@ -37,6 +46,8 @@ class GameTopicSerializer(serializers.Serializer):
     grade = serializers.IntegerField(source="display_grade")
     textbook = serializers.SerializerMethodField()
     question_count = serializers.IntegerField()
+    chapter_level = serializers.SerializerMethodField()
+    parent_chapter = serializers.SerializerMethodField()
 
     def get_slug(self, topic) -> str:
         return services.topic_slug(topic)
@@ -50,6 +61,17 @@ class GameTopicSerializer(serializers.Serializer):
     def get_textbook(self, topic):
         book = topic.book
         return {"id": book.pk, "slug": book.slug, "title": book.title} if book else None
+
+    @extend_schema_field(serializers.IntegerField(allow_null=True))
+    def get_chapter_level(self, topic) -> int | None:
+        if not topic.chapter_id:
+            return None
+        return 0 if topic.chapter.parent_id is None else 1
+
+    @extend_schema_field(GameParentChapterSerializer(allow_null=True))
+    def get_parent_chapter(self, topic):
+        parent = topic.chapter.parent if topic.chapter_id else None
+        return {"id": parent.pk, "title": parent.title} if parent else None
 
 
 class GameFacetGradeSerializer(serializers.Serializer):

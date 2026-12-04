@@ -15,8 +15,11 @@ export type GameSessionStart = Schemas["SessionStart"];
 export type GameSession = Schemas["GameSession"];
 export type CheckAnswer = Schemas["CheckAnswer"];
 
-/** Backend chegarasi; `/games` darslik ro'yxatlari to'liq bo'lishi uchun hamma sahifa yuklanadi. */
-export const GAME_TOPICS_PAGE_SIZE = 100;
+/**
+ * `/games` da bir so'rovda shuncha mavzu; keyingisi «Yana ko'rsatish» bilan (trafik — hammasi birdan
+ * olinmaydi). API darslik mavzularini ketma-ket beradi, shuning uchun faqat oxirgi guruh chala bo'ladi.
+ */
+export const GAME_TOPICS_PAGE_SIZE = 30;
 
 /** O'yinlar API'si (brauzerda BFF orqali; mehmon uchun ham ochiq qismlari). */
 export class GamesApi {

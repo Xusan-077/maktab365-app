@@ -161,12 +161,6 @@ export function GamesView() {
     [topics.data],
   );
   const groups = useMemo(() => groupTopicsByTextbook(items), [items]);
-  // Darslik ro'yxatlari to'liq (va sonlari to'g'ri) bo'lishi uchun qolgan sahifalar o'zi yuklanadi;
-  // xatoda to'xtaydi — «Yana ko'rsatish» tugmasi qayta urinish uchun qoladi.
-  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = topics;
-  useEffect(() => {
-    if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage();
-  }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
   const count = topics.data?.pages[0]?.count ?? 0;
   const failed = topics.isError && !items.length;
   const filtered = Boolean(filters.grade || filters.subject || filters.q);
@@ -223,7 +217,8 @@ export function GamesView() {
       <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside
           aria-label={t("filtersLabel")}
-          className="border-border bg-surface flex min-w-0 flex-col gap-5 rounded-[22px] border p-4 sm:p-[18px]"
+          // Desktop'da filtr ekranda qoladi (sahifa aylansa ham); juda baland bo'lsa ichida suriladi.
+          className="border-border bg-surface flex min-w-0 flex-col gap-5 rounded-[22px] border p-4 sm:p-[18px] lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:overscroll-contain"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-lg font-extrabold">
@@ -475,6 +470,10 @@ export function GamesView() {
                 groups={groups}
                 query={filters.q}
                 onOpen={setActive}
+                // Bitta fan tanlanganda (yoki bitta darslik bo'lsa) ro'yxat to'liq kenglikda.
+                wide={Boolean(filters.subject) || groups.length === 1}
+                // Keyingi sahifa bor — oxirgi darslik ro'yxati hali to'liq emas.
+                lastPartial={Boolean(topics.hasNextPage)}
                 className={cn(topics.isPlaceholderData && "opacity-60 transition-opacity")}
               />
               {topics.hasNextPage && (
