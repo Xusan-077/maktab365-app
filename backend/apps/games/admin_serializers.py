@@ -237,3 +237,84 @@ class GameTopicCreateSerializer(FreeTopicFields):
 
 class GameTopicUpdateSerializer(FreeTopicFields):
     is_active = serializers.BooleanField(required=False)
+
+
+# --- Dashboard (`GET admin/games/dashboard/`) ---
+
+
+class GameDashboardTotalsSerializer(serializers.Serializer):
+    sessions = serializers.IntegerField()
+    finished = serializers.IntegerField()
+    players = serializers.IntegerField()
+    avg_duration_seconds = serializers.IntegerField(allow_null=True)
+    topics = serializers.IntegerField()
+    playable_topics = serializers.IntegerField()
+    questions = serializers.IntegerField()
+    active_questions = serializers.IntegerField()
+    incomplete_questions = serializers.IntegerField()
+
+
+class GameDashboardDaySerializer(serializers.Serializer):
+    day = serializers.DateField()
+    sessions = serializers.IntegerField()
+    finished = serializers.IntegerField()
+
+
+class GameDashboardGameSerializer(serializers.Serializer):
+    game_type = serializers.CharField()
+    sessions = serializers.IntegerField()
+
+
+class GameDashboardSubjectSerializer(serializers.Serializer):
+    slug = serializers.CharField(allow_null=True)
+    title = LocalizedField(allow_null=True)
+    sessions = serializers.IntegerField()
+
+
+class GameDashboardGradeSerializer(serializers.Serializer):
+    grade = serializers.IntegerField()
+    sessions = serializers.IntegerField()
+
+
+class GameDashboardTopTopicSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    title = serializers.CharField()
+    grade = serializers.IntegerField(allow_null=True)
+    subject = LocalizedField(allow_null=True)
+    sessions = serializers.IntegerField()
+
+
+class GameDashboardCoverageTopicSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    title = serializers.CharField()
+    kind = serializers.ChoiceField(choices=TopicKind.choices)
+    questions = serializers.IntegerField()
+    active_questions = serializers.IntegerField()
+    incomplete_questions = serializers.IntegerField()
+    playable = serializers.BooleanField()
+    sessions = serializers.IntegerField()
+
+
+class GameDashboardCoverageBookSerializer(serializers.Serializer):
+    id = serializers.UUIDField(allow_null=True)
+    title = LocalizedField(allow_null=True)
+    subject = LocalizedField(allow_null=True)
+    chapters = serializers.IntegerField()
+    topics = GameDashboardCoverageTopicSerializer(many=True)
+
+
+class GameDashboardCoverageGradeSerializer(serializers.Serializer):
+    grade = serializers.IntegerField()
+    books = GameDashboardCoverageBookSerializer(many=True)
+
+
+class GameDashboardSerializer(serializers.Serializer):
+    days = serializers.IntegerField()
+    min_questions = serializers.IntegerField()
+    totals = GameDashboardTotalsSerializer()
+    daily = GameDashboardDaySerializer(many=True)
+    by_game = GameDashboardGameSerializer(many=True)
+    by_subject = GameDashboardSubjectSerializer(many=True)
+    by_grade = GameDashboardGradeSerializer(many=True)
+    top_topics = GameDashboardTopTopicSerializer(many=True)
+    coverage = GameDashboardCoverageGradeSerializer(many=True)

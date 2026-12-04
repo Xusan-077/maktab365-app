@@ -1,0 +1,252 @@
+"""Admin «O'yinlar» dashboard'i: o'ynalish statistikasi va savollar qamrovi.
+
+Statistika `GameSession` dan (o'yin faqat kirgan foydalanuvchida yoziladi — mehmon o'yinlari
+hisobga kirmaydi). Qamrov: har sinf → darslik (yoki erkin mavzular) → mavzu bo'yicha savollar,
+faol savollar va «to'liq emas» savollar (variantlar soni 4 emas, to'g'ri javob 1 ta emas yoki
+savol/variant matni bo'sh).
+"""
+
+from collections import defaultdict
+from datetime import timedelta
+from zoneinfo import ZoneInfo
+
+from django.conf import settings
+from django.db.models import Avg, Count, Exists, F, OuterRef, Q
+from django.db.models.functions import Coalesce, TruncDate
+from django.utils import timezone
+
+from apps.content.models import PdfBook, PdfBookChapter, Subject
+
+from .models import OPTIONS_PER_QUESTION, GameSession, GameTopic, Option, Question
+
+PERIODS = (7, 30, 90)
+DEFAULT_PERIOD = 30
+TOP_TOPICS = 10
+
+
+def _incomplete_questions():
+    """To'liq bo'lmagan savollar: variantlar 4 emas, to'g'ri javob 1 emas yoki matn bo'sh."""
+    empty_option = Option.objects.filter(question=OuterRef("pk")).filter(
+        Q(text__uz="") | Q(text__uz__isnull=True)
+    )
+    return (
+        Question.objects.annotate(
+            option_total=Count("options", distinct=True),
+            correct_total=Count("options", filter=Q(options__is_correct=True), distinct=True),
+            has_empty_option=Exists(empty_option),
+        )
+        .filter(
+            ~Q(option_total=OPTIONS_PER_QUESTION)
+            | ~Q(correct_total=1)
+            | Q(has_empty_option=True)
+            | Q(text__uz="")
+            | Q(text__uz__isnull=True)
+        )
+        .values("pk")
+    )
+
+
+def _activity(days: int) -> dict:
+    local = ZoneInfo(settings.LOCAL_TIME_ZONE)
+    today = timezone.now().astimezone(local).date()
+    first = today - timedelta(days=days - 1)
+    sessions = (
+        GameSession.objects.filter(started_at__date__gte=first - timedelta(days=1))
+        .annotate(day=TruncDate("started_at", tzinfo=local))
+        .filter(day__gte=first)
+    )
+
+    totals = sessions.aggregate(
+        sessions=Count("pk"),
+        finished=Count("pk", filter=Q(finished_at__isnull=False)),
+        players=Count("user", distinct=True),
+        avg_duration=Avg("duration_seconds", filter=Q(duration_seconds__isnull=False)),
+    )
+
+    per_day = {
+        row["day"]: row
+        for row in sessions.values("day").annotate(
+            sessions=Count("pk"), finished=Count("pk", filter=Q(finished_at__isnull=False))
+        )
+    }
+    daily = [
+        {
+            "day": day,
+            "sessions": per_day.get(day, {}).get("sessions", 0),
+            "finished": per_day.get(day, {}).get("finished", 0),
+        }
+        for day in (first + timedelta(days=n) for n in range(days))
+    ]
+
+    by_game = list(
+        sessions.values("game_type")
+        .annotate(sessions=Count("pk"))
+        .order_by("-sessions", "game_type")
+    )
+
+    topical = sessions.annotate(
+        topic_grade=Coalesce(F("topic__chapter__book__grade"), F("topic__grade")),
+        topic_subject=Coalesce(F("topic__chapter__book__subject_id"), F("topic__subject_id")),
+    )
+    grade_counts = {
+        row["topic_grade"]: row["sessions"]
+        for row in topical.values("topic_grade").annotate(sessions=Count("pk"))
+    }
+    by_grade = [{"grade": grade, "sessions": grade_counts.get(grade, 0)} for grade in range(1, 12)]
+
+    subject_counts = {
+        row["topic_subject"]: row["sessions"]
+        for row in topical.values("topic_subject").annotate(sessions=Count("pk"))
+    }
+    subjects = Subject.objects.in_bulk([pk for pk in subject_counts if pk is not None])
+    by_subject = [
+        {
+            "slug": subjects[pk].slug if pk is not None else None,
+            "title": subjects[pk].title if pk is not None else None,
+            "sessions": count,
+        }
+        for pk, count in subject_counts.items()
+        if pk is None or pk in subjects
+    ]
+    by_subject.sort(key=lambda row: (-row["sessions"], row["slug"] or "~"))
+
+    top = list(
+        sessions.filter(topic__isnull=False)
+        .values("topic")
+        .annotate(sessions=Count("pk"))
+        .order_by("-sessions")[:TOP_TOPICS]
+    )
+    topics = GameTopic.objects.select_related("chapter__book__subject", "subject").in_bulk(
+        [row["topic"] for row in top]
+    )
+    top_topics = [
+        {
+            "id": row["topic"],
+            "title": topics[row["topic"]].display_title,
+            "grade": topics[row["topic"]].display_grade,
+            "subject": (
+                topics[row["topic"]].display_subject.title
+                if topics[row["topic"]].display_subject
+                else None
+            ),
+            "sessions": row["sessions"],
+        }
+        for row in top
+        if row["topic"] in topics
+    ]
+
+    return {
+        "totals": {
+            "sessions": totals["sessions"],
+            "finished": totals["finished"],
+            "players": totals["players"],
+            "avg_duration_seconds": (
+                round(totals["avg_duration"]) if totals["avg_duration"] is not None else None
+            ),
+        },
+        "daily": daily,
+        "by_game": by_game,
+        "by_subject": by_subject,
+        "by_grade": by_grade,
+        "top_topics": top_topics,
+    }
+
+
+def _coverage(days: int) -> dict:
+    """Sinf → darslik (erkin mavzular — `book: null`) → mavzu: savollar va to'liqligi."""
+    since = timezone.now() - timedelta(days=days)
+    incomplete = _incomplete_questions()
+    public_book = PdfBook.objects.published().filter(pk=OuterRef("chapter__book_id"))
+    min_questions = settings.GAMES_MIN_QUESTIONS
+    topics = (
+        GameTopic.objects.select_related("chapter__book__subject", "subject")
+        .annotate(
+            question_total=Count("questions", distinct=True),
+            active_total=Count("questions", filter=Q(questions__is_active=True), distinct=True),
+            incomplete_total=Count("questions", filter=Q(questions__in=incomplete), distinct=True),
+            played=Count(
+                "game_sessions", filter=Q(game_sessions__started_at__gte=since), distinct=True
+            ),
+            book_public=Exists(public_book),
+            sort_grade=Coalesce(F("chapter__book__grade"), F("grade")),
+        )
+        .order_by(
+            "sort_grade",
+            "chapter__book__subject__order",
+            "chapter__book_id",
+            "chapter__order",
+            "chapter__page",
+            "title",
+        )
+    )
+    chapter_counts = dict(
+        PdfBookChapter.objects.values_list("book")
+        .annotate(total=Count("pk"))
+        .values_list("book", "total")
+    )
+
+    grades: dict[int, dict] = {}
+    books: dict[tuple, dict] = {}
+    totals = defaultdict(int)
+    for topic in topics:
+        grade = topic.sort_grade
+        book = topic.book
+        visible = topic.book_public if topic.chapter_id else topic.is_active
+        playable = visible and topic.active_total >= min_questions
+        group = grades.setdefault(grade, {"grade": grade, "books": []})
+        key = (grade, book.pk if book else None)
+        if key not in books:
+            subject = topic.display_subject
+            books[key] = {
+                "id": book.pk if book else None,
+                "title": book.title if book else None,
+                "subject": subject.title if subject else None,
+                "chapters": chapter_counts.get(book.pk, 0) if book else 0,
+                "topics": [],
+            }
+            group["books"].append(books[key])
+        books[key]["topics"].append(
+            {
+                "id": topic.pk,
+                "title": topic.display_title,
+                "kind": topic.kind,
+                "questions": topic.question_total,
+                "active_questions": topic.active_total,
+                "incomplete_questions": topic.incomplete_total,
+                "playable": playable,
+                "sessions": topic.played,
+            }
+        )
+        totals["topics"] += 1
+        totals["playable_topics"] += int(playable)
+        totals["questions"] += topic.question_total
+        totals["active_questions"] += topic.active_total
+        totals["incomplete_questions"] += topic.incomplete_total
+
+    return {
+        "coverage": [grades[grade] for grade in sorted(grades)],
+        "content": {
+            key: totals[key]
+            for key in (
+                "topics",
+                "playable_topics",
+                "questions",
+                "active_questions",
+                "incomplete_questions",
+            )
+        },
+    }
+
+
+def dashboard(days: int = DEFAULT_PERIOD) -> dict:
+    if days not in PERIODS:
+        days = DEFAULT_PERIOD
+    activity = _activity(days)
+    coverage = _coverage(days)
+    return {
+        "days": days,
+        "min_questions": settings.GAMES_MIN_QUESTIONS,
+        **activity,
+        "totals": {**activity["totals"], **coverage["content"]},
+        "coverage": coverage["coverage"],
+    }

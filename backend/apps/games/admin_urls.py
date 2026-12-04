@@ -12,6 +12,7 @@ game_topic = views.GameTopicAdminViewSet.as_view(
 )
 
 urlpatterns = [
+    path("games/dashboard/", views.GameDashboardView.as_view(), name="admin-games-dashboard"),
     path("game-topics/", game_topics, name="admin-game-topics"),
     path("game-topics/<uuid:pk>/", game_topic, name="admin-game-topic"),
     path(

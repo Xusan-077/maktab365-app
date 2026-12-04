@@ -14,6 +14,8 @@ import {
   type AdminPdfBook,
   type AdminPdfBookInput,
   type AdminStats,
+  type AdminGameDashboard,
+  type GameDashboardPeriod,
   type AdminPdfBookPatch,
   type AdminSubject,
   type AdminSubjectInput,
@@ -286,6 +288,13 @@ export class AdminApi {
   async deleteUser(id: string): Promise<void> {
     this.assertDeleted(
       await this.client.DELETE("/api/v1/admin/users/{id}/", { params: { path: { id } } }),
+    );
+  }
+
+  /** O'yinlar dashboard'i: o'ynalish statistikasi va savollar qamrovi. */
+  async gameDashboard(days: GameDashboardPeriod): Promise<AdminGameDashboard> {
+    return unwrap(
+      await this.client.GET("/api/v1/admin/games/dashboard/", { params: { query: { days } } }),
     );
   }
 

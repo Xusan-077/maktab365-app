@@ -1787,6 +1787,86 @@
           "deleted": "Mavzu o'chirildi",
           "failed": "Mavzu o'chirilmadi."
         }
+      },
+      "tabs": {
+        "label": "O'yinlar bo'limlari",
+        "dashboard": "Dashboard",
+        "topics": "Mavzular"
+      },
+      "dashboard": {
+        "period": "Davr",
+        "lastDays": "{days} kun",
+        "guestNote": "Faqat tizimga kirgan foydalanuvchilar o'yinlari hisoblanadi — mehmonlar o'yini yozilmaydi.",
+        "kpi": {
+          "sessions": "O'yinlar",
+          "sessionsHint": "{finished} tasi oxirigacha o'ynalgan",
+          "players": "O'yinchilar",
+          "playersHint": "Turli foydalanuvchilar",
+          "duration": "O'rtacha davomiylik",
+          "durationValue": "{minutes} daq {seconds} s",
+          "noData": "—",
+          "topics": "O'ynaladigan mavzular",
+          "topicsValue": "{playable} / {total}",
+          "topicsHint": "Kamida {min} ta faol savol",
+          "questions": "Savollar",
+          "questionsHint": "{active} tasi faol",
+          "incomplete": "To'liq emas",
+          "incompleteHint": "Javoblari chala savollar",
+          "incompleteOk": "Hammasi to'liq"
+        },
+        "activity": {
+          "title": "Faollik",
+          "subtitle": "Kunlik boshlangan o'yinlar",
+          "label": "Oxirgi {days} kundagi kunlik o'yinlar",
+          "tooltip": "{day}: {count, plural, other {# ta o'yin}}",
+          "empty": "Bu davrda o'yin o'ynalmagan."
+        },
+        "games": {
+          "title": "O'yin turlari",
+          "empty": "Ma'lumot yo'q"
+        },
+        "subjects": {
+          "title": "Fanlar bo'yicha",
+          "free": "Erkin mavzular (fansiz)",
+          "empty": "Ma'lumot yo'q"
+        },
+        "grades": {
+          "title": "Sinflar bo'yicha",
+          "grade": "{grade}-sinf",
+          "tooltip": "{grade}-sinf: {count, plural, other {# ta o'yin}}"
+        },
+        "top": {
+          "title": "Eng ko'p o'ynalgan mavzular",
+          "topic": "Mavzu",
+          "plays": "O'yinlar",
+          "empty": "Hali o'ynalgan mavzu yo'q."
+        },
+        "plays": "{count, plural, other {# ta}}",
+        "share": "{percent}%",
+        "coverage": {
+          "title": "Savollar qamrovi",
+          "subtitle": "Sinf → darslik → mavzu: nechta savol bor va javoblari to'liqmi",
+          "onlyProblems": "Faqat muammolilar",
+          "empty": "Hali o'yin mavzusi yo'q.",
+          "emptyProblems": "Muammoli mavzu yo'q — hammasi tayyor.",
+          "grade": "{grade}-sinf",
+          "gradeSummary": "{topics, plural, other {# ta mavzu}} · {questions, plural, other {# ta savol}}",
+          "free": "Erkin mavzular",
+          "chapters": "Mundarijada {count} ta bo'lim",
+          "topic": "Mavzu",
+          "questions": "Savollar",
+          "active": "Faol",
+          "incomplete": "To'liq emas",
+          "plays": "O'yinlar",
+          "status": "Holat",
+          "playable": "O'ynaladi",
+          "notPlayable": "O'ynalmaydi",
+          "needs": "Yana {count} ta kerak",
+          "incompleteBadge": "{count} ta chala",
+          "complete": "To'liq",
+          "open": "«{topic}» mavzusini ochish"
+        },
+        "table": "Jadval ko'rinishi"
       }
     }
   },

@@ -1,0 +1,591 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  AlertTriangle,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  Gamepad2,
+  ListChecks,
+  Sparkles,
+  Users,
+} from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { QueryError } from "@/components/admin/QueryError";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { Badge } from "@/components/ui/Badge";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { Switch } from "@/components/ui/Switch";
+import {
+  durationParts,
+  filterCoverage,
+  gradeSummary,
+  sharePercent,
+  type CoverageBook,
+  type CoverageGrade,
+} from "@/lib/admin/game-dashboard";
+import { adminQueries } from "@/lib/admin/queries";
+import { adminGameTopicPath } from "@/lib/admin/routes";
+import type { AdminGameDashboard, GameDashboardPeriod } from "@/lib/admin/types";
+import { GAME_IDS, GAME_KEYS, isGameId } from "@/lib/games/config";
+import type { Locale } from "@/lib/i18n/config";
+import { getLocalized } from "@/lib/i18n/localized";
+import { Link } from "@/lib/i18n/navigation";
+import { cn } from "@/lib/utils/cn";
+import { formatDate } from "@/lib/utils/format-date";
+import { BarList, ColumnChart } from "./DashboardCharts";
+
+const PERIODS: readonly GameDashboardPeriod[] = [7, 30, 90];
+
+/** O'yin turi ranglari (identity; tartib qat'iy — validatsiyadan o'tgan: box → wheel → rope). */
+const GAME_BAR: Record<"box" | "wheel" | "rope", string> = {
+  box: "bg-game-box",
+  wheel: "bg-game-wheel",
+  rope: "bg-game-rope",
+};
+
+function Panel({
+  id,
+  title,
+  subtitle,
+  action,
+  className,
+  children,
+}: {
+  id: string;
+  title: string;
+  subtitle?: string;
+  action?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      aria-labelledby={id}
+      className={cn(
+        "border-border bg-surface flex min-w-0 flex-col gap-4 rounded-xl border p-4 sm:p-5",
+        className,
+      )}
+    >
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-col gap-0.5">
+          <h2 id={id} className="text-lg font-semibold">
+            {title}
+          </h2>
+          {subtitle && <p className="text-muted text-sm">{subtitle}</p>}
+        </div>
+        {action}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+function Kpi({
+  icon: Icon,
+  label,
+  value,
+  hint,
+  tone = "neutral",
+  testId,
+}: {
+  icon: typeof Users;
+  label: string;
+  value: ReactNode;
+  hint: ReactNode;
+  tone?: "neutral" | "danger" | "success";
+  testId: string;
+}) {
+  return (
+    <div
+      className="border-border bg-surface flex flex-col gap-2 rounded-xl border p-4"
+      data-testid={testId}
+    >
+      <dt className="text-muted flex items-center gap-2 text-sm">
+        <Icon
+          aria-hidden
+          className={cn(
+            "size-4",
+            tone === "danger" && "text-danger",
+            tone === "success" && "text-success",
+          )}
+        />
+        {label}
+      </dt>
+      <dd className="flex flex-col gap-0.5">
+        <span className="text-2xl font-bold tabular-nums">{value}</span>
+        <span
+          className={cn(
+            "text-sm",
+            tone === "danger" ? "text-danger" : tone === "success" ? "text-success" : "text-muted",
+          )}
+        >
+          {hint}
+        </span>
+      </dd>
+    </div>
+  );
+}
+
+function Kpis({ data }: { data: AdminGameDashboard }) {
+  const t = useTranslations("admin.games.dashboard.kpi");
+  const { totals } = data;
+  const duration =
+    totals.avg_duration_seconds === null ? null : durationParts(totals.avg_duration_seconds);
+  return (
+    <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <Kpi
+        icon={Gamepad2}
+        label={t("sessions")}
+        value={totals.sessions}
+        hint={t("sessionsHint", { finished: totals.finished })}
+        testId="kpi-sessions"
+      />
+      <Kpi
+        icon={Users}
+        label={t("players")}
+        value={totals.players}
+        hint={t("playersHint")}
+        testId="kpi-players"
+      />
+      <Kpi
+        icon={Clock}
+        label={t("duration")}
+        value={duration ? t("durationValue", duration) : t("noData")}
+        hint={" "}
+        testId="kpi-duration"
+      />
+      <Kpi
+        icon={CheckCircle2}
+        label={t("topics")}
+        value={t("topicsValue", { playable: totals.playable_topics, total: totals.topics })}
+        hint={t("topicsHint", { min: data.min_questions })}
+        testId="kpi-topics"
+      />
+      <Kpi
+        icon={ListChecks}
+        label={t("questions")}
+        value={totals.questions}
+        hint={t("questionsHint", { active: totals.active_questions })}
+        testId="kpi-questions"
+      />
+      <Kpi
+        icon={totals.incomplete_questions > 0 ? AlertTriangle : CheckCircle2}
+        label={t("incomplete")}
+        value={totals.incomplete_questions}
+        hint={totals.incomplete_questions > 0 ? t("incompleteHint") : t("incompleteOk")}
+        tone={totals.incomplete_questions > 0 ? "danger" : "success"}
+        testId="kpi-incomplete"
+      />
+    </dl>
+  );
+}
+
+function SimpleTable({ head, rows }: { head: [string, string]; rows: [string, number][] }) {
+  return (
+    <table className="w-full text-left text-sm">
+      <thead className="text-muted border-border border-b">
+        <tr>
+          <th className="py-1 pr-4 font-medium">{head[0]}</th>
+          <th className="py-1 text-right font-medium">{head[1]}</th>
+        </tr>
+      </thead>
+      <tbody className="divide-border divide-y">
+        {rows.map(([label, value]) => (
+          <tr key={label}>
+            <td className="py-1 pr-4">{label}</td>
+            <td className="py-1 text-right tabular-nums">{value}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function Activity({ data }: { data: AdminGameDashboard }) {
+  const t = useTranslations("admin.games.dashboard");
+  const locale = useLocale() as Locale;
+  const step = data.days <= 7 ? 1 : data.days <= 30 ? 5 : 15;
+  const last = data.daily.length - 1;
+  const days = data.daily.map((day, index) => {
+    const label = formatDate(day.day, locale, "dayMonth");
+    return {
+      key: day.day,
+      value: day.sessions,
+      axisLabel: (last - index) % step === 0 ? label : "",
+      tooltip: t("activity.tooltip", { day: label, count: day.sessions }),
+      label,
+    };
+  });
+  return (
+    <Panel
+      id="games-activity"
+      title={t("activity.title")}
+      subtitle={t("activity.subtitle")}
+      className="lg:col-span-2"
+    >
+      {data.totals.sessions === 0 ? (
+        <p className="text-muted py-10 text-center text-sm">{t("activity.empty")}</p>
+      ) : (
+        <ColumnChart
+          data={days}
+          label={t("activity.label", { days: data.days })}
+          testId="games-activity-chart"
+          tableLabel={t("table")}
+          table={
+            <SimpleTable
+              head={[t("activity.title"), t("kpi.sessions")]}
+              rows={days.map((day) => [day.label, day.value])}
+            />
+          }
+        />
+      )}
+    </Panel>
+  );
+}
+
+function ByGame({ data }: { data: AdminGameDashboard }) {
+  const t = useTranslations("admin.games.dashboard");
+  const tGames = useTranslations("games.list");
+  const counts = new Map(data.by_game.map((row) => [row.game_type, row.sessions]));
+  const total = data.totals.sessions;
+  const ids = [
+    ...GAME_IDS,
+    ...data.by_game.map((row) => row.game_type).filter((id) => !isGameId(id)),
+  ];
+  return (
+    <Panel id="games-by-game" title={t("games.title")}>
+      <BarList
+        testId="games-by-game"
+        data={ids.map((id) => {
+          const value = counts.get(id) ?? 0;
+          const key = isGameId(id) ? GAME_KEYS[id] : null;
+          return {
+            key: id,
+            label: key ? tGames(`${key}.name`) : id,
+            value,
+            valueLabel: `${t("plays", { count: value })} · ${t("share", { percent: sharePercent(value, total) })}`,
+            barClassName: key ? GAME_BAR[key] : "bg-muted",
+            swatch: true,
+          };
+        })}
+      />
+    </Panel>
+  );
+}
+
+function BySubject({ data }: { data: AdminGameDashboard }) {
+  const t = useTranslations("admin.games.dashboard");
+  const locale = useLocale() as Locale;
+  const total = data.totals.sessions;
+  return (
+    <Panel id="games-by-subject" title={t("subjects.title")}>
+      {data.by_subject.length === 0 ? (
+        <p className="text-muted text-sm">{t("subjects.empty")}</p>
+      ) : (
+        <BarList
+          testId="games-by-subject"
+          data={data.by_subject.map((row) => ({
+            key: row.slug ?? "free",
+            label: row.title ? getLocalized(row.title, locale) : t("subjects.free"),
+            value: row.sessions,
+            valueLabel: `${t("plays", { count: row.sessions })} · ${t("share", { percent: sharePercent(row.sessions, total) })}`,
+          }))}
+        />
+      )}
+    </Panel>
+  );
+}
+
+function ByGrade({ data }: { data: AdminGameDashboard }) {
+  const t = useTranslations("admin.games.dashboard");
+  const grades = data.by_grade.map((row) => ({
+    key: String(row.grade),
+    value: row.sessions,
+    axisLabel: String(row.grade),
+    tooltip: t("grades.tooltip", { grade: row.grade, count: row.sessions }),
+  }));
+  return (
+    <Panel id="games-by-grade" title={t("grades.title")}>
+      <ColumnChart
+        data={grades}
+        label={t("grades.title")}
+        testId="games-by-grade"
+        tableLabel={t("table")}
+        table={
+          <SimpleTable
+            head={[t("grades.title"), t("kpi.sessions")]}
+            rows={data.by_grade.map((row) => [
+              t("grades.grade", { grade: row.grade }),
+              row.sessions,
+            ])}
+          />
+        }
+      />
+    </Panel>
+  );
+}
+
+function TopTopics({ data, returnTo }: { data: AdminGameDashboard; returnTo: string }) {
+  const t = useTranslations("admin.games.dashboard");
+  const locale = useLocale() as Locale;
+  return (
+    <Panel id="games-top" title={t("top.title")}>
+      {data.top_topics.length === 0 ? (
+        <p className="text-muted text-sm">{t("top.empty")}</p>
+      ) : (
+        <ol className="divide-border flex flex-col divide-y" data-testid="games-top-topics">
+          {data.top_topics.map((topic, index) => (
+            <li key={topic.id} className="flex items-center gap-3 py-2 text-sm">
+              <span className="text-muted w-5 shrink-0 text-right tabular-nums">{index + 1}</span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <Link
+                  href={adminGameTopicPath(topic.id, returnTo)}
+                  className="text-foreground hover:text-link truncate font-medium"
+                >
+                  {topic.title}
+                </Link>
+                <span className="text-muted truncate text-xs">
+                  {[
+                    topic.grade ? t("grades.grade", { grade: topic.grade }) : null,
+                    topic.subject ? getLocalized(topic.subject, locale) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </span>
+              <span className="shrink-0 font-semibold tabular-nums">{topic.sessions}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </Panel>
+  );
+}
+
+function BookTopics({
+  book,
+  minQuestions,
+  returnTo,
+}: {
+  book: CoverageBook;
+  minQuestions: number;
+  returnTo: string;
+}) {
+  const t = useTranslations("admin.games.dashboard.coverage");
+  const locale = useLocale() as Locale;
+  const Icon = book.id ? BookOpen : Sparkles;
+  return (
+    <div className="flex flex-col gap-2" data-testid="coverage-book">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Icon aria-hidden className="text-muted size-4" />
+        <h4 className="font-semibold">
+          {book.title ? getLocalized(book.title, locale) : t("free")}
+        </h4>
+        {book.subject && (
+          <span className="text-muted text-sm">{getLocalized(book.subject, locale)}</span>
+        )}
+        {book.id && (
+          <span className="text-muted text-sm">· {t("chapters", { count: book.chapters })}</span>
+        )}
+      </div>
+      <div className="border-border overflow-x-auto rounded-lg border">
+        <table className="w-full min-w-[640px] text-left text-sm">
+          <thead className="bg-subtle text-muted">
+            <tr>
+              <th className="px-3 py-2 font-medium">{t("topic")}</th>
+              <th className="px-3 py-2 text-right font-medium">{t("questions")}</th>
+              <th className="px-3 py-2 text-right font-medium">{t("active")}</th>
+              <th className="px-3 py-2 font-medium">{t("incomplete")}</th>
+              <th className="px-3 py-2 text-right font-medium">{t("plays")}</th>
+              <th className="px-3 py-2 font-medium">{t("status")}</th>
+            </tr>
+          </thead>
+          <tbody className="divide-border divide-y">
+            {book.topics.map((topic) => {
+              const missing = Math.max(0, minQuestions - topic.active_questions);
+              return (
+                <tr key={topic.id} data-testid="coverage-topic">
+                  <td className="px-3 py-2">
+                    <Link
+                      href={adminGameTopicPath(topic.id, returnTo)}
+                      aria-label={t("open", { topic: topic.title })}
+                      className="text-link underline-offset-4 hover:underline"
+                    >
+                      {topic.title}
+                    </Link>
+                  </td>
+                  <td className="px-3 py-2 text-right tabular-nums">{topic.questions}</td>
+                  <td className="px-3 py-2 text-right tabular-nums">{topic.active_questions}</td>
+                  <td className="px-3 py-2">
+                    {topic.incomplete_questions > 0 ? (
+                      <Badge variant="danger" className="gap-1">
+                        <AlertTriangle aria-hidden className="size-3" />
+                        {t("incompleteBadge", { count: topic.incomplete_questions })}
+                      </Badge>
+                    ) : (
+                      <span className="text-muted inline-flex items-center gap-1">
+                        <CheckCircle2 aria-hidden className="text-success size-3.5" />
+                        {t("complete")}
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-3 py-2 text-right tabular-nums">{topic.sessions}</td>
+                  <td className="px-3 py-2">
+                    {topic.playable ? (
+                      <Badge variant="success">{t("playable")}</Badge>
+                    ) : (
+                      <Badge variant="neutral">
+                        {missing > 0 ? t("needs", { count: missing }) : t("notPlayable")}
+                      </Badge>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function GradeCoverage({
+  grade,
+  minQuestions,
+  returnTo,
+  open,
+}: {
+  grade: CoverageGrade;
+  minQuestions: number;
+  returnTo: string;
+  open: boolean;
+}) {
+  const t = useTranslations("admin.games.dashboard.coverage");
+  const summary = gradeSummary(grade);
+  return (
+    <details
+      open={open}
+      className="border-border group rounded-xl border"
+      data-testid="coverage-grade"
+    >
+      <summary className="hover:bg-subtle flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 rounded-xl px-4 py-3">
+        <h3 className="font-semibold">{t("grade", { grade: grade.grade })}</h3>
+        <span className="text-muted text-sm">
+          {t("gradeSummary", { topics: summary.topics, questions: summary.questions })}
+        </span>
+        <span className="ml-auto flex flex-wrap gap-2">
+          <Badge variant="success">
+            {summary.playable}/{summary.topics} {t("playable")}
+          </Badge>
+          {summary.incomplete > 0 && (
+            <Badge variant="danger">{t("incompleteBadge", { count: summary.incomplete })}</Badge>
+          )}
+        </span>
+      </summary>
+      <div className="flex flex-col gap-5 px-4 pt-1 pb-4">
+        {grade.books.map((book) => (
+          <BookTopics
+            key={book.id ?? "free"}
+            book={book}
+            minQuestions={minQuestions}
+            returnTo={returnTo}
+          />
+        ))}
+      </div>
+    </details>
+  );
+}
+
+function Coverage({ data, returnTo }: { data: AdminGameDashboard; returnTo: string }) {
+  const t = useTranslations("admin.games.dashboard.coverage");
+  const [onlyProblems, setOnlyProblems] = useState(false);
+  const grades = filterCoverage(data.coverage, onlyProblems);
+  return (
+    <Panel
+      id="games-coverage"
+      title={t("title")}
+      subtitle={t("subtitle")}
+      className="lg:col-span-3"
+      action={
+        <Switch
+          checked={onlyProblems}
+          onCheckedChange={setOnlyProblems}
+          label={t("onlyProblems")}
+          testId="coverage-only-problems"
+        />
+      }
+    >
+      {grades.length === 0 ? (
+        <p className="text-muted py-6 text-center text-sm">
+          {data.coverage.length === 0 ? t("empty") : t("emptyProblems")}
+        </p>
+      ) : (
+        <div className="flex flex-col gap-3">
+          {grades.map((grade) => (
+            <GradeCoverage
+              key={grade.grade}
+              grade={grade}
+              minQuestions={data.min_questions}
+              returnTo={returnTo}
+              open={onlyProblems || grades.length === 1}
+            />
+          ))}
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+/**
+ * Admin «O'yinlar» dashboard'i: davr (7/30/90 kun), ko'rsatkichlar, kunlik faollik, o'yin turlari,
+ * fanlar, sinflar, eng ko'p o'ynalgan mavzular va savollar qamrovi (sinf → darslik → mavzu).
+ */
+export function GamesDashboard({ nav, returnTo }: { nav?: ReactNode; returnTo: string }) {
+  const t = useTranslations("admin.games");
+  const [days, setDays] = useState<GameDashboardPeriod>(30);
+  const { data, error, isPending, refetch } = useQuery(adminQueries.gameDashboard(days));
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader title={t("title")} description={t("description")} />
+      {nav}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div role="group" aria-label={t("dashboard.period")} className="flex gap-2">
+          {PERIODS.map((period) => (
+            <Chip key={period} selected={days === period} onClick={() => setDays(period)}>
+              {t("dashboard.lastDays", { days: period })}
+            </Chip>
+          ))}
+        </div>
+        <p className="text-muted max-w-xl text-sm">{t("dashboard.guestNote")}</p>
+      </div>
+      {error ? (
+        <QueryError error={error} onRetry={() => void refetch()} />
+      ) : isPending ? (
+        <div className="flex flex-col gap-4" aria-busy>
+          <Skeleton className="h-28 w-full rounded-xl" />
+          <Skeleton className="h-72 w-full rounded-xl" />
+        </div>
+      ) : data.totals.topics === 0 && data.totals.sessions === 0 ? (
+        <EmptyState icon={Gamepad2}>{t("dashboard.coverage.empty")}</EmptyState>
+      ) : (
+        <div className="flex flex-col gap-4" data-testid="games-dashboard">
+          <Kpis data={data} />
+          <div className="grid gap-4 lg:grid-cols-3">
+            <Activity data={data} />
+            <ByGame data={data} />
+            <BySubject data={data} />
+            <ByGrade data={data} />
+            <TopTopics data={data} returnTo={returnTo} />
+            <Coverage data={data} returnTo={returnTo} />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

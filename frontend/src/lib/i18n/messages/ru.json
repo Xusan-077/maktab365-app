@@ -1787,6 +1787,86 @@
           "deleted": "Тема удалена",
           "failed": "Тема не удалена."
         }
+      },
+      "tabs": {
+        "label": "Разделы игр",
+        "dashboard": "Дашборд",
+        "topics": "Темы"
+      },
+      "dashboard": {
+        "period": "Период",
+        "lastDays": "{days} дн.",
+        "guestNote": "Учитываются только игры авторизованных пользователей — игры гостей не записываются.",
+        "kpi": {
+          "sessions": "Игры",
+          "sessionsHint": "{finished} доиграно до конца",
+          "players": "Игроки",
+          "playersHint": "Разные пользователи",
+          "duration": "Средняя длительность",
+          "durationValue": "{minutes} мин {seconds} с",
+          "noData": "—",
+          "topics": "Темы для игры",
+          "topicsValue": "{playable} / {total}",
+          "topicsHint": "Минимум {min} активных вопросов",
+          "questions": "Вопросы",
+          "questionsHint": "{active} активных",
+          "incomplete": "Неполные",
+          "incompleteHint": "Вопросы с неполными ответами",
+          "incompleteOk": "Все полные"
+        },
+        "activity": {
+          "title": "Активность",
+          "subtitle": "Начатые игры по дням",
+          "label": "Игры по дням за последние {days} дн.",
+          "tooltip": "{day}: {count, plural, one {# игра} few {# игры} many {# игр} other {# игры}}",
+          "empty": "За этот период игр не было."
+        },
+        "games": {
+          "title": "Типы игр",
+          "empty": "Нет данных"
+        },
+        "subjects": {
+          "title": "По предметам",
+          "free": "Свободные темы (без предмета)",
+          "empty": "Нет данных"
+        },
+        "grades": {
+          "title": "По классам",
+          "grade": "{grade} класс",
+          "tooltip": "{grade} класс: {count, plural, one {# игра} few {# игры} many {# игр} other {# игры}}"
+        },
+        "top": {
+          "title": "Самые популярные темы",
+          "topic": "Тема",
+          "plays": "Игры",
+          "empty": "Пока нет сыгранных тем."
+        },
+        "plays": "{count}",
+        "share": "{percent}%",
+        "coverage": {
+          "title": "Покрытие вопросами",
+          "subtitle": "Класс → учебник → тема: сколько вопросов и полные ли ответы",
+          "onlyProblems": "Только проблемные",
+          "empty": "Пока нет игровых тем.",
+          "emptyProblems": "Проблемных тем нет — всё готово.",
+          "grade": "{grade} класс",
+          "gradeSummary": "{topics, plural, one {# тема} few {# темы} many {# тем} other {# темы}} · {questions, plural, one {# вопрос} few {# вопроса} many {# вопросов} other {# вопроса}}",
+          "free": "Свободные темы",
+          "chapters": "В оглавлении {count} разд.",
+          "topic": "Тема",
+          "questions": "Вопросы",
+          "active": "Активные",
+          "incomplete": "Неполные",
+          "plays": "Игры",
+          "status": "Статус",
+          "playable": "Доступна",
+          "notPlayable": "Недоступна",
+          "needs": "Нужно ещё {count}",
+          "incompleteBadge": "{count} неполных",
+          "complete": "Полные",
+          "open": "Открыть тему «{topic}»"
+        },
+        "table": "Табличный вид"
       }
     }
   },

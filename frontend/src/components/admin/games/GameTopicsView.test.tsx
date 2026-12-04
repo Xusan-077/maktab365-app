@@ -101,6 +101,8 @@ describe("GameTopicsView", () => {
     setup();
     await screen.findByText(t.emptyFiltered);
     fireEvent.click(screen.getAllByRole("button", { name: t.filters.clear })[0]);
-    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/admin/oyinlar"));
+    await waitFor(() =>
+      expect(router.replace).toHaveBeenCalledWith("/admin/oyinlar?bolim=mavzular"),
+    );
   });
 });

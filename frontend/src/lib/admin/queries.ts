@@ -1,7 +1,12 @@
 import type { GameTopicListParams } from "./game-topics";
 import { queryOptions } from "@tanstack/react-query";
 import { getAdminApi } from "./api";
-import type { BookListParams, SupportListParams, UserListParams } from "./types";
+import type {
+  BookListParams,
+  GameDashboardPeriod,
+  SupportListParams,
+  UserListParams,
+} from "./types";
 
 /** Sidebar'dagi yangi xabarlar soni shu oraliqda yangilanadi. */
 const SUMMARY_REFRESH_MS = 60_000;
@@ -12,6 +17,7 @@ export const ADMIN_ROOT_KEY = ["admin"] as const;
 export const adminKeys = {
   dashboard: () => [...ADMIN_ROOT_KEY, "dashboard"] as const,
   stats: (days: number) => [...ADMIN_ROOT_KEY, "stats", days] as const,
+  gameDashboard: (days: number) => [...ADMIN_ROOT_KEY, "game-dashboard", days] as const,
   subjects: () => [...ADMIN_ROOT_KEY, "subjects"] as const,
   pdfBooks: (params: BookListParams) => [...ADMIN_ROOT_KEY, "pdf-books", params] as const,
   support: (params: SupportListParams) => [...ADMIN_ROOT_KEY, "support", params] as const,
@@ -29,6 +35,12 @@ export const adminQueries = {
     queryOptions({ queryKey: adminKeys.dashboard(), queryFn: () => getAdminApi().dashboard() }),
   stats: (days: 7 | 30) =>
     queryOptions({ queryKey: adminKeys.stats(days), queryFn: () => getAdminApi().stats(days) }),
+  gameDashboard: (days: GameDashboardPeriod) =>
+    queryOptions({
+      queryKey: adminKeys.gameDashboard(days),
+      queryFn: () => getAdminApi().gameDashboard(days),
+      placeholderData: (previous) => previous,
+    }),
   subjects: () =>
     queryOptions({
       queryKey: adminKeys.subjects(),
