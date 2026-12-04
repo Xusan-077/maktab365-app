@@ -12,6 +12,7 @@ import {
 } from "./backend";
 import { OTP_PROVIDER, TELEGRAM_BOT_PROVIDER, TELEGRAM_PROVIDER } from "./config";
 import { accountClaims } from "./jwt-callback";
+import { loginModalPath } from "./login-modal";
 import { signInErrorCode } from "./sign-in-errors";
 import { readCookie, TELEGRAM_NONCE_COOKIE } from "./telegram-bot";
 import { toBackendTokens } from "./tokens";
@@ -159,14 +160,14 @@ export interface GoogleSignInDeps {
 /**
  * Auth.js `signIn` callback'i (Google): Google bergan `id_token` backend `/auth/google/` ga
  * almashtiriladi, sessiya backend JWT juftligi bilan quriladi. `true` — davom etish; satr —
- * kirish sahifasiga xato kodi bilan qaytarish (masalan, email boshqa tasdiqlanmagan akkauntda).
+ * bosh sahifadagi kirish modaliga xato kodi bilan qaytarish (masalan, email boshqa tasdiqlanmagan akkauntda).
  */
 export async function googleSignIn(
   { user, account }: GoogleSignInParams,
   deps: GoogleSignInDeps,
 ): Promise<boolean | string> {
   if (account?.provider !== "google") return true;
-  const failure = (code: string) => `/kirish?${new URLSearchParams({ authError: code })}`;
+  const failure = (code: string) => loginModalPath({ authError: code });
   if (!account.id_token) return failure("provider_auth_invalid");
   try {
     const locale = await deps.locale();

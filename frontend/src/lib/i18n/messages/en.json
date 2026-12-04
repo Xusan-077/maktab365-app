@@ -668,7 +668,8 @@
       "provider_not_configured": "This sign-in method isn't available yet.",
       "telegram_nonce_mismatch": "Sign-in was started in another browser. Try again from this page.",
       "telegram_login_expired": "The link has expired. Try again.",
-      "telegram_login_pending": "Sign-in has not been confirmed in Telegram yet."
+      "telegram_login_pending": "Sign-in has not been confirmed in Telegram yet.",
+      "not_staff": "This account has no access to the admin panel. Students and teachers sign in on the site with Google or Telegram."
     },
     "forgot": {
       "title": "Reset password",
@@ -1864,7 +1865,9 @@
           "needs": "{count} more needed",
           "incompleteBadge": "{count} incomplete",
           "complete": "Complete",
-          "open": "Open topic “{topic}”"
+          "open": "Open topic “{topic}”",
+          "emptyBook": "No topics in this textbook.",
+          "emptyBookProblems": "No problem topics in this textbook."
         },
         "table": "Table view"
       }
@@ -2482,49 +2485,15 @@
     "clear": "Clear filters"
   },
   "login": {
-    "pageTitle": "Sign in",
-    "welcome": "Welcome",
-    "subtitleDesktop": "Signing in is optional — textbooks are open to everyone.",
-    "subtitleMobile": "Sign in to keep your last page and favorite textbooks.",
-    "headline": "Grade 1–11 textbooks in one place",
-    "lead": "Read official textbooks for free — on your phone or computer.",
-    "benefits": {
-      "label": "Benefits of signing in",
-      "bookmark": "Your last page is saved",
-      "favorites": "A list of favorite textbooks",
-      "devices": "The same on every device"
-    },
-    "collageLabel": "Recently added textbooks",
-    "coverGrade": "GRADE {grade}",
-    "readWithout": "Read without signing in",
-    "google": "Continue with Google",
-    "telegram": "Continue with Telegram",
-    "methods": "Sign-in methods",
-    "or": "or",
-    "orEmail": "or with email",
-    "emailLabel": "Email",
-    "emailPlaceholder": "you@gmail.com",
-    "sendCode": "Send code",
-    "getCode": "Get code",
-    "codeHint": "We'll email you a 6-digit code. If you have no account, one is created automatically.",
-    "usePassword": "Sign in with password",
-    "legal": "By continuing, you agree to the <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>.",
+    "pageTitle": "Sign in to the admin panel",
+    "title": "Admin panel",
+    "subtitle": "Sign in with your admin or editor account.",
+    "submit": "Sign in",
+    "backToSite": "Back to the site",
     "settingsLabel": "Language and appearance",
     "themeToggle": "Toggle dark and light mode",
-    "verify": {
-      "back": "Back",
-      "title": "Enter the code",
-      "text": "We sent a 6-digit code to {email}.",
-      "change": "Change",
-      "legend": "Verification code",
-      "noCode": "Didn't get the code?",
-      "resendIn": "Resend in {time}",
-      "resend": "Resend",
-      "sent": "A new code has been sent.",
-      "info": "If you have no account, one is created automatically. No password needed.",
-      "submit": "Sign in",
-      "missingEmail": "No email given. Request a code from the sign-in page."
-    }
+    "capsLock": "Caps Lock is on",
+    "success": "Signed in — opening the panel…"
   },
   "site": {
     "menu": "Menu",
@@ -2697,7 +2666,9 @@
     "expiresIn": "The code is valid for {time}",
     "confirming": "Confirmed, signing you in…",
     "expired": "The code has expired.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "short": "Telegram",
+    "qrDivider": "or with a QR code"
   },
   "authModal": {
     "title": "Sign in",
@@ -2709,7 +2680,7 @@
       "resume": "Sign in to continue reading on another device."
     },
     "guestNote": "You can read textbooks without an account.",
-    "otherMethods": "Sign in with email"
+    "google": "Google"
   },
   "games": {
     "meta": {

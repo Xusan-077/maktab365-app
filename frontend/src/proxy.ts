@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { auth } from "@/auth";
+import { adminHostRedirect } from "@/lib/auth/admin-host";
 import { resolveAuthRedirect } from "@/lib/auth/redirects";
 import { isAdminDenied } from "@/lib/auth/staff";
 import { resolveBaseUrl } from "@/lib/api/http-client";
@@ -72,8 +73,19 @@ export default auth(async (request) => {
   const { pathname, search, origin } = request.nextUrl;
   const first = pathname.split("/")[1];
   const locale = isLocale(first) ? first : defaultLocale;
-  // Eski katalog va kitob havolalari yangi manzillarga doimiy (308) yo'naltiriladi.
   const bare = pathname.replace(LOCALE_PREFIX, "") || "/";
+  // Admin paneli `ADMIN_URL` subdomenida: admin hududi u yerga, qolgani asosiy saytga (307).
+  const hostTarget = adminHostRedirect({
+    host: request.headers.get("x-forwarded-host") ?? request.headers.get("host"),
+    pathname,
+    bare,
+    search,
+    locale,
+    adminUrl: process.env.ADMIN_URL,
+    siteUrl: process.env.NEXT_PUBLIC_SITE_URL,
+  });
+  if (hostTarget) return NextResponse.redirect(hostTarget);
+  // Eski katalog va kitob havolalari yangi manzillarga doimiy (308) yo'naltiriladi.
   const gradeTarget = legacyGradeRedirect(bare, search);
   if (gradeTarget) return NextResponse.redirect(new URL(`/${locale}${gradeTarget}`, origin), 308);
   const legacyId = legacyBookId(bare);

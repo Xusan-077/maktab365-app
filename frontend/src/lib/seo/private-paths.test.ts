@@ -27,7 +27,6 @@ describe("noindex sahifalar", () => {
     "(reader)/darsliklar/[sinf]/[slug]/taqdimot/[mavzu]/page.tsx",
     "(reader)/kutubxona/[ref]/oqish/page.tsx",
     "(login)/kirish/page.tsx",
-    "(login)/kod/page.tsx",
     "(auth)/onboarding/page.tsx",
     "(auth)/email-tasdiqlash/page.tsx",
     "(auth)/parolni-tiklash/page.tsx",
