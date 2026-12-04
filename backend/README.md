@@ -64,7 +64,7 @@ Majburiy:
 | `SECRET_KEY` | uzun tasodifiy qiymat (kamida 50 belgi) |
 | `ALLOWED_HOSTS` | `api.maktab365.uz` (vergul bilan) |
 | `CSRF_TRUSTED_ORIGINS` | `https://api.maktab365.uz` |
-| `FRONTEND_ORIGINS` | `https://darslik365.uz,https://www.darslik365.uz,https://darslik365.vercel.app` (CORS, vergul bilan; sxema bilan, oxirida `/` siz) |
+| `FRONTEND_ORIGINS` | `https://darslik365.uz,https://www.darslik365.uz,https://admin.darslik365.uz,https://darslik365.vercel.app` (CORS, vergul bilan; sxema bilan, oxirida `/` siz) |
 | `FRONTEND_URL` | `https://maktab365.uz` (email havolalari) |
 | `DATABASE_URL` | Railway Postgres |
 | `REDIS_URL` | Railway Redis (kesh va Celery) |
@@ -102,11 +102,13 @@ Deploy: `railway.json` pre-deploy'da `scripts/predeploy.sh` (`migrate` + `seed_s
 1. Bucket yarating (maxfiy qoladi: PDF faqat imzolangan URL bilan beriladi), API token oling.
 2. Bucket → Settings → CORS policy'ga quyidagini to'liq qo'ying (`<sayt-domeni>` ni almashtiring). Brauzer PDF'ni
    to'g'ridan-to'g'ri yuklaydi (`PUT`) va Range bilan o'qiydi (`GET`); `ETag` ochiq bo'lmasa multipart yuklash tugamaydi.
+   Admin paneli alohida subdomenda (`admin.darslik365.uz`) — u ham ro'yxatda bo'lishi shart, aks holda admin PDF'ni
+   ocholmaydi va yuklay olmaydi (CORS 403).
 
 ```json
 [
   {
-    "AllowedOrigins": ["https://darslik365.uz", "https://www.darslik365.uz", "https://darslik365.vercel.app", "https://*.vercel.app"],
+    "AllowedOrigins": ["https://darslik365.uz", "https://www.darslik365.uz", "https://admin.darslik365.uz", "https://darslik365.vercel.app", "https://*.vercel.app"],
     "AllowedMethods": ["GET", "HEAD", "PUT"],
     "AllowedHeaders": ["*"],
     "ExposeHeaders": ["ETag", "Content-Length", "Content-Range", "Accept-Ranges"],
