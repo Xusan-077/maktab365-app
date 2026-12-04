@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import { useAuth } from "@/hooks/useAuth";
 import { useMe } from "@/hooks/useMe";
 import { useRouter } from "@/lib/i18n/navigation";
-import { dashboardPath, ROUTES } from "@/lib/utils/routes";
+import { dashboardPath } from "@/lib/utils/routes";
+import { loginModalPath } from "@/lib/auth/login-modal";
 import { GateSkeleton } from "./AccountGate";
 import { ProfileForm } from "./ProfileForm";
 
@@ -20,7 +21,7 @@ export function OnboardingView() {
   const router = useRouter();
 
   useEffect(() => {
-    if (status === "unauthenticated") router.replace(ROUTES.login);
+    if (status === "unauthenticated") router.replace(loginModalPath());
     else if (me) router.replace(dashboardPath(me.role));
   }, [status, me, router]);
 

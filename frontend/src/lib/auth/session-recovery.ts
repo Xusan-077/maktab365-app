@@ -2,6 +2,7 @@ import { getApiSession, setApiSession } from "@/lib/api/session";
 import { broadcastSessionEvent } from "./session-sync";
 import { isLocale } from "@/lib/i18n/config";
 import { ROUTES } from "@/lib/utils/routes";
+import { loginModalPath } from "./login-modal";
 
 /**
  * Brauzerda 401: sessiya (Auth.js cookie) serverda bir marta yangilanadi — bir vaqtda ko'p so'rov 401
@@ -54,7 +55,10 @@ export function endSession(): Promise<void> {
 export const shouldRecover = (status: number) =>
   status === 401 && typeof window !== "undefined" && getApiSession() !== null;
 
-/** Sessiya tugagan: `/kirish?callbackUrl=<joriy sahifa>` (kirish sahifasida bo'lsa — hech narsa). */
+/**
+ * Sessiya tugagan: admin hududida — `/kirish?callbackUrl=<joriy sahifa>`, qolgan joyda — bosh sahifa
+ * va kirish modali (`/?kirish=1&callbackUrl=…`). Kirish sahifasining o'zida — hech narsa.
+ */
 export function redirectToLogin(): void {
   if (typeof window === "undefined") return;
   const { pathname, search } = window.location;
@@ -62,8 +66,10 @@ export function redirectToLogin(): void {
   const locale = isLocale(first) ? first : "uz";
   const login = `/${locale}${ROUTES.login}`;
   if (pathname.startsWith(login)) return;
-  const callbackUrl = new URLSearchParams({ callbackUrl: `${pathname}${search}` });
+  const callbackUrl = `${pathname}${search}`;
+  const target = pathname.startsWith(`/${locale}${ROUTES.admin}`)
+    ? `${login}?${new URLSearchParams({ callbackUrl })}`
+    : `/${locale}${loginModalPath({ callbackUrl })}`;
   // Qattiq o'tish ataylab: eski sessiya holati xotirada qolmasin.
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  window.location.href = `${login}?${callbackUrl}`;
+  window.location.href = target;
 }

@@ -9,8 +9,6 @@ export const PRIVATE_PATHS = [
   "/ustoz",
   "/sozlamalar",
   "/kirish",
-  "/kod",
-  "/royxatdan-otish",
   "/onboarding",
   "/email-tasdiqlash",
   "/parolni-tiklash",

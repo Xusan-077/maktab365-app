@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   BookOpen,
   CheckCircle2,
+  ChevronRight,
   Clock,
   Gamepad2,
   ListChecks,
@@ -23,10 +24,12 @@ import { Switch } from "@/components/ui/Switch";
 import {
   durationParts,
   filterCoverage,
+  filterTopics,
   gradeSummary,
   sharePercent,
   type CoverageBook,
   type CoverageGrade,
+  type CoverageTopic,
 } from "@/lib/admin/game-dashboard";
 import { adminQueries } from "@/lib/admin/queries";
 import { adminGameTopicPath } from "@/lib/admin/routes";
@@ -367,100 +370,198 @@ function TopTopics({ data, returnTo }: { data: AdminGameDashboard; returnTo: str
   );
 }
 
+function TopicsTable({
+  topics,
+  minQuestions,
+  returnTo,
+}: {
+  topics: CoverageTopic[];
+  minQuestions: number;
+  returnTo: string;
+}) {
+  const t = useTranslations("admin.games.dashboard.coverage");
+  return (
+    <div className="border-border overflow-x-auto rounded-lg border">
+      <table className="w-full min-w-[640px] text-left text-sm">
+        <thead className="bg-subtle text-muted">
+          <tr>
+            <th className="px-3 py-2 font-medium">{t("topic")}</th>
+            <th className="px-3 py-2 text-right font-medium">{t("questions")}</th>
+            <th className="px-3 py-2 text-right font-medium">{t("active")}</th>
+            <th className="px-3 py-2 font-medium">{t("incomplete")}</th>
+            <th className="px-3 py-2 text-right font-medium">{t("plays")}</th>
+            <th className="px-3 py-2 font-medium">{t("status")}</th>
+          </tr>
+        </thead>
+        <tbody className="divide-border divide-y">
+          {topics.map((topic) => {
+            const missing = Math.max(0, minQuestions - topic.active_questions);
+            return (
+              <tr key={topic.id} data-testid="coverage-topic">
+                <td className="px-3 py-2">
+                  <Link
+                    href={adminGameTopicPath(topic.id, returnTo)}
+                    aria-label={t("open", { topic: topic.title })}
+                    className="text-link underline-offset-4 hover:underline"
+                  >
+                    {topic.title}
+                  </Link>
+                </td>
+                <td className="px-3 py-2 text-right tabular-nums">{topic.questions}</td>
+                <td className="px-3 py-2 text-right tabular-nums">{topic.active_questions}</td>
+                <td className="px-3 py-2">
+                  {topic.incomplete_questions > 0 ? (
+                    <Badge variant="danger" className="gap-1">
+                      <AlertTriangle aria-hidden className="size-3" />
+                      {t("incompleteBadge", { count: topic.incomplete_questions })}
+                    </Badge>
+                  ) : (
+                    <span className="text-muted inline-flex items-center gap-1">
+                      <CheckCircle2 aria-hidden className="text-success size-3.5" />
+                      {t("complete")}
+                    </span>
+                  )}
+                </td>
+                <td className="px-3 py-2 text-right tabular-nums">{topic.sessions}</td>
+                <td className="px-3 py-2">
+                  {topic.playable ? (
+                    <Badge variant="success">{t("playable")}</Badge>
+                  ) : (
+                    <Badge variant="neutral">
+                      {missing > 0 ? t("needs", { count: missing }) : t("notPlayable")}
+                    </Badge>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Darslik mavzulari — faqat ochiq paytda so'raladi (keyin keshdan). */
 function BookTopics({
   book,
+  grade,
+  days,
+  onlyProblems,
   minQuestions,
   returnTo,
 }: {
   book: CoverageBook;
+  grade: number;
+  days: GameDashboardPeriod;
+  onlyProblems: boolean;
+  minQuestions: number;
+  returnTo: string;
+}) {
+  const t = useTranslations("admin.games.dashboard.coverage");
+  const { data, error, isPending, refetch } = useQuery(
+    adminQueries.gameDashboardTopics(days, grade, book.id),
+  );
+  if (error) return <QueryError error={error} onRetry={() => void refetch()} />;
+  if (isPending) {
+    return (
+      <div className="flex flex-col gap-2" aria-busy data-testid="coverage-book-loading">
+        <Skeleton className="h-8 w-full rounded-lg" />
+        <Skeleton className="h-8 w-full rounded-lg" />
+        <Skeleton className="h-8 w-2/3 rounded-lg" />
+      </div>
+    );
+  }
+  const topics = filterTopics(data, onlyProblems);
+  if (topics.length === 0) {
+    return (
+      <p className="text-muted py-2 text-sm">
+        {onlyProblems ? t("emptyBookProblems") : t("emptyBook")}
+      </p>
+    );
+  }
+  return <TopicsTable topics={topics} minQuestions={minQuestions} returnTo={returnTo} />;
+}
+
+function BookCoverage({
+  book,
+  grade,
+  days,
+  onlyProblems,
+  minQuestions,
+  returnTo,
+}: {
+  book: CoverageBook;
+  grade: number;
+  days: GameDashboardPeriod;
+  onlyProblems: boolean;
   minQuestions: number;
   returnTo: string;
 }) {
   const t = useTranslations("admin.games.dashboard.coverage");
   const locale = useLocale() as Locale;
+  const [open, setOpen] = useState(false);
   const Icon = book.id ? BookOpen : Sparkles;
   return (
-    <div className="flex flex-col gap-2" data-testid="coverage-book">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <Icon aria-hidden className="text-muted size-4" />
+    <details
+      open={open}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+      className="border-border rounded-lg border"
+      data-testid="coverage-book"
+    >
+      <summary className="hover:bg-subtle flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-3 py-2.5 [&::-webkit-details-marker]:hidden">
+        <ChevronRight
+          aria-hidden
+          className={cn("text-muted size-4 shrink-0 transition-transform", open && "rotate-90")}
+        />
+        <Icon aria-hidden className="text-muted size-4 shrink-0" />
         <h4 className="font-semibold">
           {book.title ? getLocalized(book.title, locale) : t("free")}
         </h4>
         {book.subject && (
           <span className="text-muted text-sm">{getLocalized(book.subject, locale)}</span>
         )}
-        {book.id && (
-          <span className="text-muted text-sm">· {t("chapters", { count: book.chapters })}</span>
-        )}
-      </div>
-      <div className="border-border overflow-x-auto rounded-lg border">
-        <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="bg-subtle text-muted">
-            <tr>
-              <th className="px-3 py-2 font-medium">{t("topic")}</th>
-              <th className="px-3 py-2 text-right font-medium">{t("questions")}</th>
-              <th className="px-3 py-2 text-right font-medium">{t("active")}</th>
-              <th className="px-3 py-2 font-medium">{t("incomplete")}</th>
-              <th className="px-3 py-2 text-right font-medium">{t("plays")}</th>
-              <th className="px-3 py-2 font-medium">{t("status")}</th>
-            </tr>
-          </thead>
-          <tbody className="divide-border divide-y">
-            {book.topics.map((topic) => {
-              const missing = Math.max(0, minQuestions - topic.active_questions);
-              return (
-                <tr key={topic.id} data-testid="coverage-topic">
-                  <td className="px-3 py-2">
-                    <Link
-                      href={adminGameTopicPath(topic.id, returnTo)}
-                      aria-label={t("open", { topic: topic.title })}
-                      className="text-link underline-offset-4 hover:underline"
-                    >
-                      {topic.title}
-                    </Link>
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums">{topic.questions}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{topic.active_questions}</td>
-                  <td className="px-3 py-2">
-                    {topic.incomplete_questions > 0 ? (
-                      <Badge variant="danger" className="gap-1">
-                        <AlertTriangle aria-hidden className="size-3" />
-                        {t("incompleteBadge", { count: topic.incomplete_questions })}
-                      </Badge>
-                    ) : (
-                      <span className="text-muted inline-flex items-center gap-1">
-                        <CheckCircle2 aria-hidden className="text-success size-3.5" />
-                        {t("complete")}
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums">{topic.sessions}</td>
-                  <td className="px-3 py-2">
-                    {topic.playable ? (
-                      <Badge variant="success">{t("playable")}</Badge>
-                    ) : (
-                      <Badge variant="neutral">
-                        {missing > 0 ? t("needs", { count: missing }) : t("notPlayable")}
-                      </Badge>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </div>
+        <span className="text-muted text-sm">
+          · {t("gradeSummary", { topics: book.topics, questions: book.questions })}
+          {book.id && <> · {t("chapters", { count: book.chapters })}</>}
+        </span>
+        <span className="ml-auto flex flex-wrap gap-2">
+          <Badge variant="success">
+            {book.playable_topics}/{book.topics} {t("playable")}
+          </Badge>
+          {book.incomplete_questions > 0 && (
+            <Badge variant="danger">
+              {t("incompleteBadge", { count: book.incomplete_questions })}
+            </Badge>
+          )}
+        </span>
+      </summary>
+      {open && (
+        <div className="px-3 pt-1 pb-3">
+          <BookTopics
+            book={book}
+            grade={grade}
+            days={days}
+            onlyProblems={onlyProblems}
+            minQuestions={minQuestions}
+            returnTo={returnTo}
+          />
+        </div>
+      )}
+    </details>
   );
 }
 
 function GradeCoverage({
   grade,
+  days,
+  onlyProblems,
   minQuestions,
   returnTo,
   open,
 }: {
   grade: CoverageGrade;
+  days: GameDashboardPeriod;
+  onlyProblems: boolean;
   minQuestions: number;
   returnTo: string;
   open: boolean;
@@ -487,11 +588,14 @@ function GradeCoverage({
           )}
         </span>
       </summary>
-      <div className="flex flex-col gap-5 px-4 pt-1 pb-4">
+      <div className="flex flex-col gap-2 px-4 pt-1 pb-4">
         {grade.books.map((book) => (
-          <BookTopics
+          <BookCoverage
             key={book.id ?? "free"}
             book={book}
+            grade={grade.grade}
+            days={days}
+            onlyProblems={onlyProblems}
             minQuestions={minQuestions}
             returnTo={returnTo}
           />
@@ -530,6 +634,8 @@ function Coverage({ data, returnTo }: { data: AdminGameDashboard; returnTo: stri
             <GradeCoverage
               key={grade.grade}
               grade={grade}
+              days={data.days as GameDashboardPeriod}
+              onlyProblems={onlyProblems}
               minQuestions={data.min_questions}
               returnTo={returnTo}
               open={onlyProblems || grades.length === 1}
@@ -543,7 +649,8 @@ function Coverage({ data, returnTo }: { data: AdminGameDashboard; returnTo: stri
 
 /**
  * Admin «O'yinlar» dashboard'i: davr (7/30/90 kun), ko'rsatkichlar, kunlik faollik, o'yin turlari,
- * fanlar, sinflar, eng ko'p o'ynalgan mavzular va savollar qamrovi (sinf → darslik → mavzu).
+ * fanlar, sinflar, eng ko'p o'ynalgan mavzular va savollar qamrovi (sinf → darslik → mavzu;
+ * darslik ochiladi-yopiladi, mavzulari faqat ochilganda so'raladi).
  */
 export function GamesDashboard({ nav, returnTo }: { nav?: ReactNode; returnTo: string }) {
   const t = useTranslations("admin.games");

@@ -51,7 +51,9 @@ describe("brauzerda 401", () => {
     await Promise.all([1, 2, 3].map(() => run("http://localhost/api/backend/api/v1/me/")));
     expect(signOut).toHaveBeenCalledTimes(1);
     expect(signOut).toHaveBeenCalledWith({ redirect: false });
-    expect(assigned).toEqual([`/uz/kirish?callbackUrl=${encodeURIComponent("/uz/kabinet?x=1")}`]);
+    expect(assigned).toEqual([
+      `/uz/?kirish=1&callbackUrl=${encodeURIComponent("/uz/kabinet?x=1")}`,
+    ]);
   });
 
   it("mehmon: 401 tegilmaydi", async () => {

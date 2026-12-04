@@ -11,6 +11,7 @@ from .conftest import client_as, make_question
 pytestmark = pytest.mark.django_db
 
 URL = "/api/v1/admin/games/dashboard/"
+TOPICS_URL = "/api/v1/admin/games/dashboard/topics/"
 
 
 def session(user, topic=None, game_type="sirli-quti", days_ago=0, finished=True, duration=60):
@@ -90,22 +91,44 @@ def test_coverage_counts_and_incomplete(editor, topics):
     assert [group["grade"] for group in data["coverage"]] == [6, 9]
     free_book = data["coverage"][0]["books"][0]
     assert free_book["id"] is None
-    free_topic = free_book["topics"][0]
-    assert free_topic["id"] == str(small.pk)
-    assert free_topic["questions"] == 3
-    assert free_topic["playable"] is False
+    assert free_book["topics"] == 1
+    assert free_book["playable_topics"] == 0
+    assert free_book["problem_topics"] == 1
 
     book = data["coverage"][1]["books"][0]
     assert book["title"]["uz"] == "Algebra 9"
     assert book["chapters"] == 1
-    topic = book["topics"][0]
-    assert topic["questions"] == 11
-    assert topic["active_questions"] == 10
-    assert topic["incomplete_questions"] == 2
-    assert topic["playable"] is True
+    assert book["topics"] == 1
+    assert book["questions"] == 11
+    assert book["incomplete_questions"] == 2
+    assert book["problem_topics"] == 1
 
     totals = data["totals"]
     assert totals["topics"] == 2
     assert totals["playable_topics"] == 1
     assert totals["questions"] == 14
     assert totals["incomplete_questions"] == 2
+
+    free_topics = editor.get(TOPICS_URL, {"grade": 6}).json()
+    assert [row["id"] for row in free_topics] == [str(small.pk)]
+    assert free_topics[0]["questions"] == 3
+    assert free_topics[0]["playable"] is False
+
+    rows = editor.get(TOPICS_URL, {"grade": 9, "book": book["id"]}).json()
+    assert len(rows) == 1
+    topic = rows[0]
+    assert topic["id"] == str(algebra.pk)
+    assert topic["questions"] == 11
+    assert topic["active_questions"] == 10
+    assert topic["incomplete_questions"] == 2
+    assert topic["playable"] is True
+
+    assert editor.get(TOPICS_URL, {"grade": 6, "book": book["id"]}).json() == []
+    assert editor.get(TOPICS_URL, {"grade": 9}).json() == []
+
+
+def test_coverage_topics_validation_and_access(editor, student):
+    assert editor.get(TOPICS_URL).status_code == 400
+    assert editor.get(TOPICS_URL, {"grade": 12}).status_code == 400
+    assert editor.get(TOPICS_URL, {"grade": 5, "book": "x"}).status_code == 400
+    assert student.get(TOPICS_URL, {"grade": 5}).status_code == 403

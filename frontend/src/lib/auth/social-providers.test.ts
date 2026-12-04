@@ -185,25 +185,25 @@ describe("googleSignIn", () => {
     expect(loginWithGoogle).not.toHaveBeenCalled();
   });
 
-  it("id_token yo'q → kirish sahifasiga xato kodi bilan", async () => {
+  it("id_token yo'q → bosh sahifadagi kirish modaliga xato kodi bilan", async () => {
     const result = await googleSignIn(
       { user: {} as User, account: { provider: "google" } },
       deps(),
     );
-    expect(result).toBe("/kirish?authError=provider_auth_invalid");
+    expect(result).toBe("/?kirish=1&authError=provider_auth_invalid");
   });
 
   it("tasdiqlanmagan akkaunt to'qnashuvi → xato kodi bilan qaytariladi, sessiya ochilmaydi", async () => {
     vi.mocked(loginWithGoogle).mockRejectedValue(apiError(409, "email_unverified_account"));
     const user = { id: "google-sub" } as User;
     const result = await googleSignIn({ user, account: google }, deps());
-    expect(result).toBe("/kirish?authError=email_unverified_account");
+    expect(result).toBe("/?kirish=1&authError=email_unverified_account");
     expect(user).not.toHaveProperty("backend");
   });
 
   it("backend o'chiq bo'lsa ham xato kodi bilan", async () => {
     vi.mocked(loginWithGoogle).mockRejectedValue(apiError(0, "network_error"));
     const result = await googleSignIn({ user: {} as User, account: google }, deps());
-    expect(result).toBe("/kirish?authError=network_error");
+    expect(result).toBe("/?kirish=1&authError=network_error");
   });
 });

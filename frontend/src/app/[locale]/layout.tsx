@@ -1,9 +1,10 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Inter, Manrope, Nunito, Onest, Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { AuthModal } from "@/components/auth/AuthModal";
+import { AuthModal, AuthModalUrlOpener } from "@/components/auth/AuthModal";
 import { AuthProvider } from "@/components/layout/AuthProvider";
 import { PreferencesProvider } from "@/components/layout/PreferencesProvider";
 import { QueryProvider } from "@/components/layout/QueryProvider";
@@ -138,6 +139,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
                 {children}
                 <Toaster />
                 <AuthModal />
+                <Suspense>
+                  <AuthModalUrlOpener />
+                </Suspense>
               </MotionProvider>
             </AuthProvider>
           </QueryProvider>

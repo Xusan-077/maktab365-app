@@ -6,7 +6,8 @@ import { NextIntlClientProvider } from "next-intl";
 import uz from "@/lib/i18n/messages/uz.json";
 import { useAuthModalStore } from "@/stores/auth-modal.store";
 
-const { getSession, signIn, push, refresh, session } = vi.hoisted(() => ({
+const { getSession, signIn, push, refresh, session, search } = vi.hoisted(() => ({
+  search: { value: "" },
   getSession: vi.fn(),
   signIn: vi.fn(),
   push: vi.fn(),
@@ -19,7 +20,11 @@ vi.mock("next-auth/react", () => ({
   signIn,
   useSession: () => ({ data: null, status: session.status }),
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push, refresh }),
+  usePathname: () => "/uz",
+  useSearchParams: () => new URLSearchParams(search.value),
+}));
 vi.mock("@/lib/i18n/navigation", () => ({
   Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...rest}>
@@ -27,17 +32,27 @@ vi.mock("@/lib/i18n/navigation", () => ({
     </a>
   ),
 }));
-// Panelning o'z holatlari `TelegramLoginPanel.test.tsx` da; bu yerda faqat "kirdi" signali.
+// Panelning o'z holatlari `TelegramLoginPanel.test.tsx` da; bu yerda faqat "kirdi" signali va
+// Telegram tugmasi bilan bir qatordagi `leading` (Google).
 vi.mock("./TelegramLoginPanel", () => ({
-  TelegramLoginPanel: ({ onSignedIn }: { onSignedIn: () => void }) => (
-    <button type="button" onClick={onSignedIn}>
-      signed-in
-    </button>
+  TelegramLoginPanel: ({
+    onSignedIn,
+    leading,
+  }: {
+    onSignedIn: () => void;
+    leading?: React.ReactNode;
+  }) => (
+    <div data-testid="login-buttons">
+      {leading}
+      <button type="button" onClick={onSignedIn}>
+        signed-in
+      </button>
+    </div>
   ),
 }));
 
 import { useRequireAuth } from "@/hooks/useRequireAuth";
-import { AuthModal } from "./AuthModal";
+import { AuthModal, AuthModalUrlOpener } from "./AuthModal";
 
 let mobile = false;
 
@@ -59,11 +74,18 @@ beforeEach(() => {
     removeEventListener: () => {},
   })) as unknown as typeof window.matchMedia;
   session.status = "unauthenticated";
+  search.value = "";
   getSession.mockReset();
   signIn.mockReset();
   push.mockReset();
   refresh.mockReset();
-  useAuthModalStore.setState({ open: false, reason: "default", onSuccess: null });
+  useAuthModalStore.setState({
+    open: false,
+    reason: "default",
+    error: null,
+    returnTo: null,
+    onSuccess: null,
+  });
 });
 
 afterEach(cleanup);
@@ -91,10 +113,16 @@ describe("AuthModal", () => {
     expect(dialog().dataset.placement).toBe("center");
     expect(dialog().className).toContain("max-w-[420px]");
     expect(screen.getByText(uz.authModal.reason.note)).toBeTruthy();
-    expect(screen.getByRole("link", { name: uz.authModal.otherMethods })).toBeTruthy();
+    expect(screen.queryByRole("link")).toBeNull();
   });
 
-  it("Google tugmasi Telegram'dan oldin; bosilsa Google OAuth → onboarding", async () => {
+  it("oldingi urinish xatosi (Google callback'i) oyna tepasida", async () => {
+    renderModal();
+    act(() => useAuthModalStore.getState().openModal({ error: "network_error" }));
+    expect((await screen.findByRole("alert")).textContent).toBe(uz.authForm.errors.network_error);
+  });
+
+  it("Google tugmasi Telegram bilan bir qatorda, undan oldin; bosilsa Google OAuth → onboarding", async () => {
     renderModal();
     act(() => useAuthModalStore.getState().openModal());
     const google = await screen.findByRole("button", { name: uz.authForm.google });
@@ -102,6 +130,7 @@ describe("AuthModal", () => {
     expect(
       google.compareDocumentPosition(telegram) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+    expect(screen.getByTestId("login-buttons").contains(google)).toBe(true);
     await userEvent.click(google);
     expect(signIn).toHaveBeenCalledWith("google", { redirectTo: "/uz/onboarding" });
   });
@@ -134,6 +163,31 @@ describe("AuthModal", () => {
     await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1));
     expect(push).not.toHaveBeenCalled();
     expect(refresh).toHaveBeenCalled();
+    expect(useAuthModalStore.getState().open).toBe(false);
+  });
+});
+
+describe("AuthModalUrlOpener", () => {
+  it("?kirish=1: oynani xato bilan ochadi, parametrlarni olib tashlaydi, kirgach callbackUrl'ga", async () => {
+    search.value = "kirish=1&callbackUrl=%2Fuz%2Fkabinet&authError=network_error&q=a";
+    const replace = vi.spyOn(window.history, "replaceState");
+    getSession.mockResolvedValue({ user: { onboarded: true } });
+    render(
+      <NextIntlClientProvider locale="uz" messages={uz}>
+        <AuthModal />
+        <AuthModalUrlOpener />
+      </NextIntlClientProvider>,
+    );
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(replace.mock.lastCall?.[2]).toBe("/uz?q=a");
+    expect(useAuthModalStore.getState().returnTo).toBe("/uz/kabinet");
+    await userEvent.click(screen.getByRole("button", { name: "signed-in" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/uz/kabinet"));
+    replace.mockRestore();
+  });
+
+  it("parametrsiz — hech narsa qilmaydi", () => {
+    render(<AuthModalUrlOpener />);
     expect(useAuthModalStore.getState().open).toBe(false);
   });
 });

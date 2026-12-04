@@ -75,7 +75,7 @@ function AuthBridge({ children }: { children: ReactNode }) {
             window.location.href = `/${window.location.pathname.split("/")[1]}`;
             return;
           }
-        } else if (isUnder(ROUTES.login) || isUnder(ROUTES.register) || isUnder(ROUTES.otp)) {
+        } else if (isUnder(ROUTES.login)) {
           window.location.reload();
           return;
         }

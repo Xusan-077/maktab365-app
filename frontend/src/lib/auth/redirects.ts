@@ -1,4 +1,5 @@
 import { appBaseOfPath, dashboardPath, PROTECTED_ROUTES, ROUTES } from "@/lib/utils/routes";
+import { loginModalPath } from "./login-modal";
 import type { PanelRole, StaffRole } from "./tokens";
 
 export interface RedirectSession {
@@ -18,7 +19,8 @@ const isProtected = (path: string) => PROTECTED_ROUTES.some((route) => isUnder(p
 
 /**
  * Proxy yo'naltirishi (til prefiksisiz natija yoki `null`):
- * - kirmagan: himoyalangan sahifa va onboarding → `/kirish?callbackUrl=…`;
+ * - kirmagan: `/admin` → admin kirish sahifasi `/kirish?callbackUrl=…`; o'quvchi/ustoz sahifalari va
+ *   onboarding → bosh sahifa + kirish modali (`/?kirish=1&callbackUrl=…`);
  * - admin (`staff: "admin"`): ochiq sayt va `/admin` — yo'naltirilmaydi (saytni oddiy foydalanuvchidek
  *   ko'radi); o'quvchi/ustoz panellari, sozlamalar, kirish va onboarding → `/admin` (onboarding'siz);
  * - sessiya (`onboarded`/`role` sessiyada): onboarding tugamagan → `/onboarding`;
@@ -26,15 +28,17 @@ const isProtected = (path: string) => PROTECTED_ROUTES.some((route) => isUnder(p
  */
 export function resolveAuthRedirect({ path, returnTo, session }: RedirectInput): string | null {
   if (!session) {
-    if (isProtected(path) || isUnder(path, ROUTES.onboarding)) {
+    if (isUnder(path, ROUTES.admin)) {
       return `${ROUTES.login}?${new URLSearchParams({ callbackUrl: returnTo })}`;
+    }
+    if (isProtected(path) || isUnder(path, ROUTES.onboarding)) {
+      return loginModalPath({ callbackUrl: returnTo });
     }
     return null;
   }
 
   const user = session.user;
-  const onAuthPage =
-    isUnder(path, ROUTES.login) || isUnder(path, ROUTES.register) || isUnder(path, ROUTES.otp);
+  const onAuthPage = isUnder(path, ROUTES.login);
   if (user?.staff === "admin") {
     if (isUnder(path, ROUTES.admin)) return null;
     const learnerOnly = isProtected(path) || onAuthPage || isUnder(path, ROUTES.onboarding);

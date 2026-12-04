@@ -979,6 +979,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/games/dashboard/topics/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Qamrovdagi bitta darslik mavzulari (`book` yo'q — sinfning erkin mavzulari); ochilganda. */
+        get: operations["admin_games_dashboard_topics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/game-topics/": {
         parameters: {
             query?: never;
@@ -3062,7 +3079,13 @@ export interface components {
             title: components["schemas"]["LocalizedText"] | null;
             subject: components["schemas"]["LocalizedText"] | null;
             chapters: number;
-            topics: components["schemas"]["GameDashboardCoverageTopic"][];
+            topics: number;
+            playable_topics: number;
+            /** @description O'ynalmaydigan yoki to'liq bo'lmagan savoli bor mavzular */
+            problem_topics: number;
+            questions: number;
+            incomplete_questions: number;
+            sessions: number;
         };
         GameDashboardCoverageGrade: {
             grade: number;
@@ -6587,6 +6610,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GameDashboard"];
+                };
+            };
+        };
+    };
+    admin_games_dashboard_topics: {
+        parameters: {
+            query: {
+                book?: string | null;
+                /**
+                 * @description * `7` - 7
+                 *     * `30` - 30
+                 *     * `90` - 90
+                 */
+                days?: 7 | 30 | 90;
+                grade: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameDashboardCoverageTopic"][];
                 };
             };
         };

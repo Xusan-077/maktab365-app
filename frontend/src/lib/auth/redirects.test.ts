@@ -7,23 +7,15 @@ const go = (path: string, session: RedirectSession | null) =>
   resolveAuthRedirect({ path, returnTo: `/uz${path}`, session });
 
 describe("resolveAuthRedirect", () => {
-  it("kirmagan: himoyalangan sahifa va onboarding → kirish (callbackUrl bilan)", () => {
-    expect(go("/kabinet/fanlar", null)).toBe("/kirish?callbackUrl=%2Fuz%2Fkabinet%2Ffanlar");
-    expect(go("/ustoz", null)).toBe("/kirish?callbackUrl=%2Fuz%2Fustoz");
-    expect(go("/sozlamalar", null)).toMatch(/^\/kirish\?/);
-    expect(go("/onboarding", null)).toMatch(/^\/kirish\?/);
+  it("kirmagan: o'quvchi/ustoz sahifalari va onboarding → bosh sahifa + kirish modali", () => {
+    expect(go("/kabinet/fanlar", null)).toBe("/?kirish=1&callbackUrl=%2Fuz%2Fkabinet%2Ffanlar");
+    expect(go("/ustoz", null)).toBe("/?kirish=1&callbackUrl=%2Fuz%2Fustoz");
+    expect(go("/sozlamalar", null)).toMatch(/^\/\?kirish=1&/);
+    expect(go("/onboarding", null)).toMatch(/^\/\?kirish=1&/);
   });
 
   it("kirmagan: ochiq sahifalarga tegmaydi", () => {
-    for (const path of [
-      "/",
-      "/darsliklar",
-      "/kirish",
-      "/royxatdan-otish",
-      "/kod",
-      "/parolni-unutdim",
-      "/kabinetlar",
-    ]) {
+    for (const path of ["/", "/darsliklar", "/kirish", "/parolni-unutdim", "/kabinetlar"]) {
       expect(go(path, null)).toBeNull();
     }
   });
@@ -33,8 +25,6 @@ describe("resolveAuthRedirect", () => {
     expect(go("/ustoz/mavzular", student(false))).toBe("/onboarding");
     expect(go("/sozlamalar", student(false))).toBe("/onboarding");
     expect(go("/kirish", student(false))).toBe("/onboarding");
-    expect(go("/royxatdan-otish", student(false))).toBe("/onboarding");
-    expect(go("/kod", student(false))).toBe("/onboarding");
     expect(go("/onboarding", student(false))).toBeNull();
     expect(go("/darsliklar", student(false))).toBeNull();
   });
@@ -42,8 +32,6 @@ describe("resolveAuthRedirect", () => {
   it("onboarding tugagan: onboarding va kirishdan rol paneliga", () => {
     expect(go("/onboarding", student())).toBe("/kabinet");
     expect(go("/kirish", teacher)).toBe("/ustoz");
-    expect(go("/royxatdan-otish", teacher)).toBe("/ustoz");
-    expect(go("/kod", student())).toBe("/kabinet");
   });
 
   it("rolga qarab: o'quvchi /ustoz dan /kabinet ga, o'qituvchi aksincha", () => {

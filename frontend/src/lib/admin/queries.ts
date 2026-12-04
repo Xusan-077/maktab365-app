@@ -18,6 +18,8 @@ export const adminKeys = {
   dashboard: () => [...ADMIN_ROOT_KEY, "dashboard"] as const,
   stats: (days: number) => [...ADMIN_ROOT_KEY, "stats", days] as const,
   gameDashboard: (days: number) => [...ADMIN_ROOT_KEY, "game-dashboard", days] as const,
+  gameDashboardTopics: (days: number, grade: number, book: string | null) =>
+    [...ADMIN_ROOT_KEY, "game-dashboard", days, "topics", grade, book] as const,
   subjects: () => [...ADMIN_ROOT_KEY, "subjects"] as const,
   pdfBooks: (params: BookListParams) => [...ADMIN_ROOT_KEY, "pdf-books", params] as const,
   support: (params: SupportListParams) => [...ADMIN_ROOT_KEY, "support", params] as const,
@@ -40,6 +42,12 @@ export const adminQueries = {
       queryKey: adminKeys.gameDashboard(days),
       queryFn: () => getAdminApi().gameDashboard(days),
       placeholderData: (previous) => previous,
+    }),
+  /** Qamrovdagi darslik mavzulari — faqat darslik ochilganda so'raladi. */
+  gameDashboardTopics: (days: GameDashboardPeriod, grade: number, book: string | null) =>
+    queryOptions({
+      queryKey: adminKeys.gameDashboardTopics(days, grade, book),
+      queryFn: () => getAdminApi().gameDashboardTopics(days, grade, book),
     }),
   subjects: () =>
     queryOptions({

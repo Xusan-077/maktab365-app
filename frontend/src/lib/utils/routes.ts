@@ -2,9 +2,8 @@ export const ROUTES = {
   home: "/",
   textbooks: "/darsliklar",
   about: "/loyiha-haqida",
+  /** Admin kirish sahifasi (email + parol). O'quvchi/ustoz — `AuthModal` (Google, Telegram). */
   login: "/kirish",
-  register: "/royxatdan-otish",
-  otp: "/kod",
   forgotPassword: "/parolni-unutdim",
   resetPassword: "/parolni-tiklash",
   verifyEmail: "/email-tasdiqlash",

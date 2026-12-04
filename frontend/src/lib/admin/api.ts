@@ -14,6 +14,7 @@ import {
   type AdminPdfBook,
   type AdminPdfBookInput,
   type AdminStats,
+  type AdminGameCoverageTopic,
   type AdminGameDashboard,
   type GameDashboardPeriod,
   type AdminPdfBookPatch,
@@ -295,6 +296,19 @@ export class AdminApi {
   async gameDashboard(days: GameDashboardPeriod): Promise<AdminGameDashboard> {
     return unwrap(
       await this.client.GET("/api/v1/admin/games/dashboard/", { params: { query: { days } } }),
+    );
+  }
+
+  /** Qamrov: bitta darslik mavzulari (`book` yo'q — sinfning erkin mavzulari). */
+  async gameDashboardTopics(
+    days: GameDashboardPeriod,
+    grade: number,
+    book: string | null,
+  ): Promise<AdminGameCoverageTopic[]> {
+    return unwrap(
+      await this.client.GET("/api/v1/admin/games/dashboard/topics/", {
+        params: { query: { days, grade, book: book ?? undefined } },
+      }),
     );
   }
 

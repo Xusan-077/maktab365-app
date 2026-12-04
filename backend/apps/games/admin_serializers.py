@@ -300,12 +300,25 @@ class GameDashboardCoverageBookSerializer(serializers.Serializer):
     title = LocalizedField(allow_null=True)
     subject = LocalizedField(allow_null=True)
     chapters = serializers.IntegerField()
-    topics = GameDashboardCoverageTopicSerializer(many=True)
+    topics = serializers.IntegerField()
+    playable_topics = serializers.IntegerField()
+    problem_topics = serializers.IntegerField(
+        help_text="O'ynalmaydigan yoki to'liq bo'lmagan savoli bor mavzular"
+    )
+    questions = serializers.IntegerField()
+    incomplete_questions = serializers.IntegerField()
+    sessions = serializers.IntegerField()
 
 
 class GameDashboardCoverageGradeSerializer(serializers.Serializer):
     grade = serializers.IntegerField()
     books = GameDashboardCoverageBookSerializer(many=True)
+
+
+class GameDashboardCoverageTopicsQuerySerializer(serializers.Serializer):
+    days = serializers.ChoiceField(choices=[7, 30, 90], required=False, default=30)
+    grade = serializers.IntegerField(min_value=1, max_value=11)
+    book = serializers.UUIDField(required=False, allow_null=True, default=None)
 
 
 class GameDashboardSerializer(serializers.Serializer):

@@ -5,9 +5,9 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import uz from "@/lib/i18n/messages/uz.json";
-import type { AdminGameDashboard } from "@/lib/admin/types";
+import type { AdminGameCoverageTopic, AdminGameDashboard } from "@/lib/admin/types";
 
-const admin = vi.hoisted(() => ({ gameDashboard: vi.fn() }));
+const admin = vi.hoisted(() => ({ gameDashboard: vi.fn(), gameDashboardTopics: vi.fn() }));
 
 vi.mock("@/lib/admin/api", () => ({ getAdminApi: () => admin }));
 vi.mock("@/lib/i18n/navigation", () => ({
@@ -22,10 +22,7 @@ import { GamesDashboard } from "./GamesDashboard";
 
 const t = uz.admin.games.dashboard;
 
-const topic = (
-  id: string,
-  over: Partial<AdminGameDashboard["coverage"][0]["books"][0]["topics"][0]> = {},
-) => ({
+const topic = (id: string, over: Partial<AdminGameCoverageTopic> = {}): AdminGameCoverageTopic => ({
   id,
   title: id,
   kind: "textbook" as const,
@@ -78,15 +75,12 @@ function dashboard(over: Partial<AdminGameDashboard> = {}): AdminGameDashboard {
             title: { uz: "Algebra 9" },
             subject: { uz: "Algebra" },
             chapters: 12,
-            topics: [
-              topic("Kasrlar"),
-              topic("Tenglamalar", {
-                questions: 3,
-                active_questions: 3,
-                playable: false,
-                incomplete_questions: 2,
-              }),
-            ],
+            topics: 2,
+            playable_topics: 1,
+            problem_topics: 1,
+            questions: 13,
+            incomplete_questions: 2,
+            sessions: 4,
           },
         ],
       },
@@ -109,6 +103,15 @@ function setup() {
 beforeEach(() => {
   vi.clearAllMocks();
   admin.gameDashboard.mockResolvedValue(dashboard());
+  admin.gameDashboardTopics.mockResolvedValue([
+    topic("Kasrlar"),
+    topic("Tenglamalar", {
+      questions: 3,
+      active_questions: 3,
+      playable: false,
+      incomplete_questions: 2,
+    }),
+  ]);
 });
 afterEach(cleanup);
 
@@ -144,18 +147,30 @@ describe("GamesDashboard", () => {
     expect(within(chart).getByRole("tooltip").textContent).toBe("4-dek: 3 ta o'yin");
   });
 
-  it("qamrov: chala savollar va faqat muammolilar", async () => {
+  it("qamrov: darslik ochilgandagina mavzular so'raladi", async () => {
     setup();
     await screen.findByTestId("games-dashboard");
+    const book = screen.getByTestId("coverage-book") as HTMLDetailsElement;
+    expect(book.textContent).toContain("Algebra 9");
+    expect(book.textContent).toContain("1/2");
+    expect(screen.queryAllByTestId("coverage-topic")).toHaveLength(0);
+    expect(admin.gameDashboardTopics).not.toHaveBeenCalled();
+
+    book.open = true;
+    fireEvent(book, new Event("toggle"));
+    await screen.findAllByTestId("coverage-topic");
+    expect(admin.gameDashboardTopics).toHaveBeenCalledWith(30, 9, "b1");
     expect(screen.getAllByTestId("coverage-topic")).toHaveLength(2);
     const broken = screen.getAllByTestId("coverage-topic")[1];
     expect(within(broken).getByText("2 ta chala")).toBeTruthy();
     expect(screen.getByText("Yana 5 ta kerak")).toBeTruthy();
+
     fireEvent.click(screen.getByTestId("coverage-only-problems"));
     const rows = screen.getAllByTestId("coverage-topic");
     expect(rows).toHaveLength(1);
     expect(rows[0].querySelector("a")?.getAttribute("href")).toBe(
       "/admin/oyinlar/Tenglamalar?qaytish=%2Fadmin%2Foyinlar",
     );
+    expect(admin.gameDashboardTopics).toHaveBeenCalledTimes(1);
   });
 });

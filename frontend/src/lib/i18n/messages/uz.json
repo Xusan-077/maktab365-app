@@ -668,7 +668,8 @@
       "provider_not_configured": "Bu kirish usuli hozircha mavjud emas.",
       "telegram_nonce_mismatch": "Kirish boshqa brauzerda boshlangan. Shu sahifadan qayta urinib ko'ring.",
       "telegram_login_expired": "Havola eskirgan. Qayta urinib ko'ring.",
-      "telegram_login_pending": "Kirish hali Telegramda tasdiqlanmagan."
+      "telegram_login_pending": "Kirish hali Telegramda tasdiqlanmagan.",
+      "not_staff": "Bu hisobda boshqaruv paneliga ruxsat yo'q. O'quvchi va ustozlar saytda Google yoki Telegram orqali kiradi."
     },
     "forgot": {
       "title": "Parolni tiklash",
@@ -1864,7 +1865,9 @@
           "needs": "Yana {count} ta kerak",
           "incompleteBadge": "{count} ta chala",
           "complete": "To'liq",
-          "open": "«{topic}» mavzusini ochish"
+          "open": "«{topic}» mavzusini ochish",
+          "emptyBook": "Bu darslikda mavzu yo'q.",
+          "emptyBookProblems": "Bu darslikda muammoli mavzu yo'q."
         },
         "table": "Jadval ko'rinishi"
       }
@@ -2482,49 +2485,15 @@
     "clear": "Filtrlarni tozalash"
   },
   "login": {
-    "pageTitle": "Kirish",
-    "welcome": "Xush kelibsiz",
-    "subtitleDesktop": "Kirish ixtiyoriy — darsliklar hamma uchun ochiq.",
-    "subtitleMobile": "Kirsangiz, oxirgi bet va sevimli darsliklar saqlanadi.",
-    "headline": "1–11-sinf darsliklari bir joyda",
-    "lead": "Rasmiy darsliklarni bepul o'qing — telefonda ham, kompyuterda ham.",
-    "benefits": {
-      "label": "Kirish afzalliklari",
-      "bookmark": "Oxirgi o'qilgan bet saqlanadi",
-      "favorites": "Sevimli darsliklar ro'yxati",
-      "devices": "Barcha qurilmalarda bir xil"
-    },
-    "collageLabel": "Yangi qo'shilgan darsliklar",
-    "coverGrade": "{grade}-SINF",
-    "readWithout": "Kirmasdan o'qish",
-    "google": "Google bilan davom etish",
-    "telegram": "Telegram bilan davom etish",
-    "methods": "Kirish usullari",
-    "or": "yoki",
-    "orEmail": "yoki email orqali",
-    "emailLabel": "Email",
-    "emailPlaceholder": "siz@gmail.com",
-    "sendCode": "Kod yuborish",
-    "getCode": "Kod olish",
-    "codeHint": "Emailga 6 xonali kod keladi. Hisob bo'lmasa, avtomatik yaratiladi.",
-    "usePassword": "Parol bilan kirish",
-    "legal": "Davom etish orqali <terms>Foydalanish shartlari</terms> va <privacy>Maxfiylik siyosati</privacy>ga rozilik bildirasiz.",
+    "pageTitle": "Boshqaruv paneliga kirish",
+    "title": "Boshqaruv paneli",
+    "subtitle": "Admin yoki muharrir hisobingiz bilan kiring.",
+    "submit": "Kirish",
+    "backToSite": "Saytga qaytish",
     "settingsLabel": "Til va ko'rinish",
     "themeToggle": "Qorong'i va yorug' rejimni almashtirish",
-    "verify": {
-      "back": "Orqaga",
-      "title": "Kodni kiriting",
-      "text": "6 xonali kodni {email} manziliga yubordik.",
-      "change": "O'zgartirish",
-      "legend": "Tasdiqlash kodi",
-      "noCode": "Kod kelmadimi?",
-      "resendIn": "Qayta yuborish {time} dan keyin",
-      "resend": "Qayta yuborish",
-      "sent": "Yangi kod yuborildi.",
-      "info": "Hisobingiz bo'lmasa, avtomatik yaratiladi. Parol shart emas.",
-      "submit": "Kirish",
-      "missingEmail": "Email ko'rsatilmagan. Kirish sahifasidan kod so'rang."
-    }
+    "capsLock": "Caps Lock yoqilgan",
+    "success": "Kirildi — panel ochilmoqda…"
   },
   "site": {
     "menu": "Menyu",
@@ -2697,7 +2666,9 @@
     "expiresIn": "Kod {time} amal qiladi",
     "confirming": "Tasdiqlandi, kirilmoqda…",
     "expired": "Kod muddati tugadi.",
-    "retry": "Qayta urinish"
+    "retry": "Qayta urinish",
+    "short": "Telegram",
+    "qrDivider": "yoki QR kod orqali"
   },
   "authModal": {
     "title": "Kirish",
@@ -2709,7 +2680,7 @@
       "resume": "O'qishni boshqa qurilmada davom ettirish uchun hisobingizga kiring."
     },
     "guestNote": "Darsliklarni hisobsiz ham o'qiy olasiz.",
-    "otherMethods": "Email bilan kirish"
+    "google": "Google"
   },
   "games": {
     "meta": {

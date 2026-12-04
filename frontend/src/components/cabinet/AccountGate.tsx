@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useMe } from "@/hooks/useMe";
 import { useRouter } from "@/lib/i18n/navigation";
 import { dashboardPath, ROUTES } from "@/lib/utils/routes";
+import { loginModalPath } from "@/lib/auth/login-modal";
 import type { UserRole } from "@/types/user";
 
 export function GateSkeleton() {
@@ -30,7 +31,7 @@ export function AccountGate({ role, children }: { role?: UserRole; children: Rea
   const router = useRouter();
 
   useEffect(() => {
-    if (status === "unauthenticated") router.replace(ROUTES.login);
+    if (status === "unauthenticated") router.replace(loginModalPath());
     else if (me === null) router.replace(ROUTES.onboarding);
     else if (me && role && me.role !== role) router.replace(dashboardPath(me.role));
   }, [status, me, role, router]);

@@ -152,13 +152,12 @@ def _activity(days: int) -> dict:
     }
 
 
-def _coverage(days: int) -> dict:
-    """Sinf → darslik (erkin mavzular — `book: null`) → mavzu: savollar va to'liqligi."""
+def _topic_rows(days: int):
+    """Mavzular: savollar, faol, to'liq emas, davrdagi o'yinlar va o'ynalishi (tartiblangan)."""
     since = timezone.now() - timedelta(days=days)
     incomplete = _incomplete_questions()
     public_book = PdfBook.objects.published().filter(pk=OuterRef("chapter__book_id"))
-    min_questions = settings.GAMES_MIN_QUESTIONS
-    topics = (
+    return (
         GameTopic.objects.select_related("chapter__book__subject", "subject")
         .annotate(
             question_total=Count("questions", distinct=True),
@@ -179,6 +178,29 @@ def _coverage(days: int) -> dict:
             "title",
         )
     )
+
+
+def _topic_row(topic, min_questions: int) -> dict:
+    visible = topic.book_public if topic.chapter_id else topic.is_active
+    return {
+        "id": topic.pk,
+        "title": topic.display_title,
+        "kind": topic.kind,
+        "questions": topic.question_total,
+        "active_questions": topic.active_total,
+        "incomplete_questions": topic.incomplete_total,
+        "playable": visible and topic.active_total >= min_questions,
+        "sessions": topic.played,
+    }
+
+
+def _has_problem(row: dict) -> bool:
+    return not row["playable"] or row["incomplete_questions"] > 0
+
+
+def _coverage(days: int) -> dict:
+    """Sinf → darslik (erkin — `book: null`): yig'ma sonlar (mavzular — `coverage_topics`)."""
+    min_questions = settings.GAMES_MIN_QUESTIONS
     chapter_counts = dict(
         PdfBookChapter.objects.values_list("book")
         .annotate(total=Count("pk"))
@@ -188,11 +210,10 @@ def _coverage(days: int) -> dict:
     grades: dict[int, dict] = {}
     books: dict[tuple, dict] = {}
     totals = defaultdict(int)
-    for topic in topics:
+    for topic in _topic_rows(days):
         grade = topic.sort_grade
         book = topic.book
-        visible = topic.book_public if topic.chapter_id else topic.is_active
-        playable = visible and topic.active_total >= min_questions
+        row = _topic_row(topic, min_questions)
         group = grades.setdefault(grade, {"grade": grade, "books": []})
         key = (grade, book.pk if book else None)
         if key not in books:
@@ -202,26 +223,26 @@ def _coverage(days: int) -> dict:
                 "title": book.title if book else None,
                 "subject": subject.title if subject else None,
                 "chapters": chapter_counts.get(book.pk, 0) if book else 0,
-                "topics": [],
+                "topics": 0,
+                "playable_topics": 0,
+                "problem_topics": 0,
+                "questions": 0,
+                "incomplete_questions": 0,
+                "sessions": 0,
             }
             group["books"].append(books[key])
-        books[key]["topics"].append(
-            {
-                "id": topic.pk,
-                "title": topic.display_title,
-                "kind": topic.kind,
-                "questions": topic.question_total,
-                "active_questions": topic.active_total,
-                "incomplete_questions": topic.incomplete_total,
-                "playable": playable,
-                "sessions": topic.played,
-            }
-        )
+        summary = books[key]
+        summary["topics"] += 1
+        summary["playable_topics"] += int(row["playable"])
+        summary["problem_topics"] += int(_has_problem(row))
+        summary["questions"] += row["questions"]
+        summary["incomplete_questions"] += row["incomplete_questions"]
+        summary["sessions"] += row["sessions"]
         totals["topics"] += 1
-        totals["playable_topics"] += int(playable)
-        totals["questions"] += topic.question_total
-        totals["active_questions"] += topic.active_total
-        totals["incomplete_questions"] += topic.incomplete_total
+        totals["playable_topics"] += int(row["playable"])
+        totals["questions"] += row["questions"]
+        totals["active_questions"] += row["active_questions"]
+        totals["incomplete_questions"] += row["incomplete_questions"]
 
     return {
         "coverage": [grades[grade] for grade in sorted(grades)],
@@ -236,6 +257,19 @@ def _coverage(days: int) -> dict:
             )
         },
     }
+
+
+def coverage_topics(days: int, grade: int, book_id=None) -> list[dict]:
+    """Bitta darslik (yoki sinfning erkin mavzulari — `book_id=None`) mavzulari."""
+    if days not in PERIODS:
+        days = DEFAULT_PERIOD
+    topics = _topic_rows(days)
+    if book_id is None:
+        topics = topics.filter(chapter__isnull=True, grade=grade)
+    else:
+        topics = topics.filter(chapter__book_id=book_id, chapter__book__grade=grade)
+    min_questions = settings.GAMES_MIN_QUESTIONS
+    return [_topic_row(topic, min_questions) for topic in topics]
 
 
 def dashboard(days: int = DEFAULT_PERIOD) -> dict:

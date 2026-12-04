@@ -1799,6 +1799,51 @@ paths:
               schema:
                 $ref: '#/components/schemas/GameDashboard'
           description: ''
+  /api/v1/admin/games/dashboard/topics/:
+    get:
+      operationId: admin_games_dashboard_topics
+      description: Qamrovdagi bitta darslik mavzulari (`book` yo'q — sinfning erkin
+        mavzulari); ochilganda.
+      parameters:
+      - in: query
+        name: book
+        schema:
+          type: string
+          format: uuid
+          nullable: true
+      - in: query
+        name: days
+        schema:
+          enum:
+          - 7
+          - 30
+          - 90
+          type: integer
+          default: 30
+        description: |-
+          * `7` - 7
+          * `30` - 30
+          * `90` - 90
+      - in: query
+        name: grade
+        schema:
+          type: integer
+          maximum: 11
+          minimum: 1
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GameDashboardCoverageTopic'
+          description: ''
   /api/v1/admin/game-topics/:
     get:
       operationId: admin_game_topics_list
@@ -6447,12 +6492,26 @@ components:
         chapters:
           type: integer
         topics:
-          type: array
-          items:
-            $ref: '#/components/schemas/GameDashboardCoverageTopic'
+          type: integer
+        playable_topics:
+          type: integer
+        problem_topics:
+          type: integer
+          description: O'ynalmaydigan yoki to'liq bo'lmagan savoli bor mavzular
+        questions:
+          type: integer
+        incomplete_questions:
+          type: integer
+        sessions:
+          type: integer
       required:
       - chapters
       - id
+      - incomplete_questions
+      - playable_topics
+      - problem_topics
+      - questions
+      - sessions
       - subject
       - title
       - topics
