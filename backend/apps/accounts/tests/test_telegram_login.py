@@ -312,6 +312,37 @@ class TestSetWebhookCommand:
             with pytest.raises(CommandError, match="bad url"):
                 call_command("set_telegram_webhook", "https://api.example.uz")
 
+    def test_auto_uses_railway_domain(self, monkeypatch, settings):
+        settings.TELEGRAM_WEBHOOK_BASE_URL = ""
+        monkeypatch.setenv("RAILWAY_PUBLIC_DOMAIN", "app.up.railway.app")
+        with mock.patch("requests.post") as post:
+            post.return_value.json.return_value = {"ok": True}
+            call_command("set_telegram_webhook", "--auto")
+        payload = post.call_args.kwargs["json"]
+        assert payload["url"] == "https://app.up.railway.app/api/v1/auth/telegram/webhook/"
+        assert payload["secret_token"] == SECRET
+
+    def test_auto_prefers_explicit_base_url(self, monkeypatch, settings):
+        settings.TELEGRAM_WEBHOOK_BASE_URL = "https://api.example.uz"
+        monkeypatch.setenv("RAILWAY_PUBLIC_DOMAIN", "app.up.railway.app")
+        with mock.patch("requests.post") as post:
+            post.return_value.json.return_value = {"ok": True}
+            call_command("set_telegram_webhook", "--auto")
+        assert post.call_args.kwargs["json"]["url"].startswith("https://api.example.uz/")
+
+    def test_auto_skips_when_not_configured(self, monkeypatch, settings):
+        settings.TELEGRAM_WEBHOOK_BASE_URL = ""
+        monkeypatch.delenv("RAILWAY_PUBLIC_DOMAIN", raising=False)
+        with mock.patch("requests.post") as post:
+            call_command("set_telegram_webhook", "--auto")
+        post.assert_not_called()
+
+    def test_auto_does_not_fail_deploy_on_telegram_error(self, monkeypatch, settings):
+        settings.TELEGRAM_WEBHOOK_BASE_URL = "https://api.example.uz"
+        with mock.patch("requests.post") as post:
+            post.return_value.json.return_value = {"ok": False, "description": "bad url"}
+            call_command("set_telegram_webhook", "--auto")  # xato ko'tarilmaydi
+
 
 class TestPollCommand:
     def updates(self, *results, ok=True, **extra):
