@@ -18,6 +18,8 @@ from apps.content.models import PdfBook, PdfBookChapter
 
 from . import dashboard
 from .admin_serializers import (
+    GameDashboardCoverageTopicSerializer,
+    GameDashboardCoverageTopicsQuerySerializer,
     GameDashboardSerializer,
     GameTopicAdminSerializer,
     GameTopicCreateSerializer,
@@ -344,3 +346,22 @@ class GameDashboardView(APIView):
         days = request.query_params.get("days", "")
         period = int(days) if days.isdigit() else dashboard.DEFAULT_PERIOD
         return Response(GameDashboardSerializer(dashboard.dashboard(period)).data)
+
+
+class GameDashboardTopicsView(APIView):
+    """Qamrovdagi bitta darslik mavzulari (`book` yo'q — sinfning erkin mavzulari); ochilganda."""
+
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_games_dashboard_topics",
+        tags=TAG,
+        parameters=[GameDashboardCoverageTopicsQuerySerializer],
+        responses=GameDashboardCoverageTopicSerializer(many=True),
+    )
+    def get(self, request):
+        query = GameDashboardCoverageTopicsQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        params = query.validated_data
+        rows = dashboard.coverage_topics(params["days"], params["grade"], params["book"])
+        return Response(GameDashboardCoverageTopicSerializer(rows, many=True).data)

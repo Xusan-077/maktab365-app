@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   durationParts,
   filterCoverage,
+  filterTopics,
   gradeSummary,
   sharePercent,
+  type CoverageBook,
   type CoverageGrade,
   type CoverageTopic,
 } from "./game-dashboard";
@@ -21,20 +23,23 @@ const topic = (over: Partial<CoverageTopic> = {}): CoverageTopic => ({
   ...over,
 });
 
+const book = (over: Partial<CoverageBook> = {}): CoverageBook => ({
+  id: "b1",
+  title: { uz: "Kitob" },
+  subject: null,
+  chapters: 3,
+  topics: 2,
+  playable_topics: 2,
+  problem_topics: 1,
+  questions: 20,
+  incomplete_questions: 2,
+  sessions: 0,
+  ...over,
+});
+
 const coverage: CoverageGrade[] = [
-  {
-    grade: 5,
-    books: [
-      {
-        id: "b1",
-        title: { uz: "Kitob" },
-        subject: null,
-        chapters: 3,
-        topics: [topic({ id: "ok" }), topic({ id: "broken", incomplete_questions: 2 })],
-      },
-    ],
-  },
-  { grade: 6, books: [{ id: null, title: null, subject: null, chapters: 0, topics: [topic()] }] },
+  { grade: 5, books: [book(), book({ id: "b2", problem_topics: 0, topics: 1, questions: 5 })] },
+  { grade: 6, books: [book({ id: null, title: null, chapters: 0, problem_topics: 0 })] },
 ];
 
 describe("game dashboard", () => {
@@ -44,25 +49,29 @@ describe("game dashboard", () => {
     expect(durationParts(125)).toEqual({ minutes: 2, seconds: 5 });
   });
 
-  it("faqat muammoli mavzular, bo'sh sinflarsiz", () => {
+  it("faqat muammoli darsliklar, bo'sh sinflarsiz", () => {
     expect(filterCoverage(coverage, false)).toBe(coverage);
     const problems = filterCoverage(coverage, true);
     expect(problems.map((grade) => grade.grade)).toEqual([5]);
-    expect(problems[0].books[0].topics.map((item) => item.id)).toEqual(["broken"]);
-    expect(
-      filterCoverage(
-        [{ grade: 7, books: [{ ...coverage[0].books[0], topics: [topic({ playable: false })] }] }],
-        true,
-      ),
-    ).toHaveLength(1);
+    expect(problems[0].books.map((item) => item.id)).toEqual(["b1"]);
   });
 
-  it("sinf yig'masi", () => {
+  it("ochilgan darslik mavzulari filtri", () => {
+    const topics = [
+      topic({ id: "ok" }),
+      topic({ id: "broken", incomplete_questions: 2 }),
+      topic({ id: "few", playable: false }),
+    ];
+    expect(filterTopics(topics, false)).toBe(topics);
+    expect(filterTopics(topics, true).map((item) => item.id)).toEqual(["broken", "few"]);
+  });
+
+  it("sinf yig'masi darsliklardan", () => {
     expect(gradeSummary(coverage[0])).toEqual({
-      topics: 2,
-      questions: 20,
-      incomplete: 2,
-      playable: 2,
+      topics: 3,
+      questions: 25,
+      incomplete: 4,
+      playable: 4,
     });
   });
 

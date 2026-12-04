@@ -20,6 +20,8 @@ export type AuditEntry = Schemas["AuditEntry"];
 export type AdminStats = Schemas["StatsSummary"];
 export type AdminGameDashboard = Schemas["GameDashboard"];
 export type GameDashboardPeriod = 7 | 30 | 90;
+/** Qamrovdagi mavzu: darslik ochilganda alohida so'raladi. */
+export type AdminGameCoverageTopic = Schemas["GameDashboardCoverageTopic"];
 export type UploadResult = Schemas["UploadResult"];
 export type UploadKind = Schemas["UploadRequestKindEnum"];
 export type AdminPdfBook = Schemas["PdfBookAdmin"];

@@ -1,8 +1,8 @@
-import type { AdminGameDashboard } from "./types";
+import type { AdminGameCoverageTopic, AdminGameDashboard } from "./types";
 
 export type CoverageGrade = AdminGameDashboard["coverage"][number];
 export type CoverageBook = CoverageGrade["books"][number];
-export type CoverageTopic = CoverageBook["topics"][number];
+export type CoverageTopic = AdminGameCoverageTopic;
 
 /** Butun foiz (0 — umumiy 0 bo'lsa). */
 export function sharePercent(value: number, total: number): number {
@@ -19,26 +19,28 @@ export function durationParts(seconds: number): { minutes: number; seconds: numb
 export const topicHasProblem = (topic: CoverageTopic) =>
   !topic.playable || topic.incomplete_questions > 0;
 
-/** «Faqat muammolilar»: bo'sh qolgan darslik va sinflar olib tashlanadi. */
+/** «Faqat muammolilar»: muammoli mavzusi yo'q darslik va bo'sh qolgan sinflar olib tashlanadi. */
 export function filterCoverage(coverage: CoverageGrade[], onlyProblems: boolean): CoverageGrade[] {
   if (!onlyProblems) return coverage;
   return coverage
-    .map((grade) => ({
-      ...grade,
-      books: grade.books
-        .map((book) => ({ ...book, topics: book.topics.filter(topicHasProblem) }))
-        .filter((book) => book.topics.length > 0),
-    }))
+    .map((grade) => ({ ...grade, books: grade.books.filter((book) => book.problem_topics > 0) }))
     .filter((grade) => grade.books.length > 0);
 }
 
-/** Sinf yig'masi: mavzular, savollar, to'liq bo'lmaganlar, o'ynaladiganlar. */
+/** Darslik ochilganda kelgan mavzular — «Faqat muammolilar» bo'lsa faqat muammolilari. */
+export function filterTopics(topics: CoverageTopic[], onlyProblems: boolean): CoverageTopic[] {
+  return onlyProblems ? topics.filter(topicHasProblem) : topics;
+}
+
+/** Sinf yig'masi (darsliklar yig'masidan): mavzular, savollar, to'liq bo'lmaganlar, o'ynaladiganlar. */
 export function gradeSummary(grade: CoverageGrade) {
-  const topics = grade.books.flatMap((book) => book.topics);
-  return {
-    topics: topics.length,
-    questions: topics.reduce((sum, topic) => sum + topic.questions, 0),
-    incomplete: topics.reduce((sum, topic) => sum + topic.incomplete_questions, 0),
-    playable: topics.filter((topic) => topic.playable).length,
-  };
+  return grade.books.reduce(
+    (sum, book) => ({
+      topics: sum.topics + book.topics,
+      questions: sum.questions + book.questions,
+      incomplete: sum.incomplete + book.incomplete_questions,
+      playable: sum.playable + book.playable_topics,
+    }),
+    { topics: 0, questions: 0, incomplete: 0, playable: 0 },
+  );
 }
