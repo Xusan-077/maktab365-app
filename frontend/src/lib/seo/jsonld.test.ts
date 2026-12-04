@@ -141,3 +141,45 @@ describe("jsonld: Organization, WebSite, kutubxona kitobi", () => {
     expect(JSON.parse(text).name).toBe("</script><b>");
   });
 });
+
+describe("jsonld: o'yin mavzusi", () => {
+  it("LearningResource: darslik mavzusi darslikka bog'lanadi, erkin mavzuda isPartOf/about yo'q", async () => {
+    const { gameTopicJsonLd } = await import("./jsonld");
+    const topic = {
+      id: "t1",
+      slug: "kasrlar-000000000001",
+      kind: "textbook" as const,
+      title: "Kasrlar",
+      subject: { slug: "matematika", title: { uz: "Matematika" } },
+      grade: 5,
+      textbook: { id: "b1", slug: "5-matematika", title: { uz: "Matematika 5" } },
+      question_count: 12,
+    };
+    const full = gameTopicJsonLd(SITE, "uz", topic, {
+      description: "Tavsif",
+      subject: "Matematika",
+      textbookPath: "/darsliklar/5/5-matematika",
+    });
+    expect(full).toMatchObject({
+      "@type": "LearningResource",
+      name: "Kasrlar",
+      url: "https://maktab365.uz/uz/games/kasrlar-000000000001",
+      educationalLevel: "5",
+      isAccessibleForFree: true,
+      about: { name: "Matematika" },
+      isPartOf: { "@type": "Book", url: "https://maktab365.uz/uz/darsliklar/5/5-matematika" },
+      publisher: { "@id": "https://maktab365.uz/#organization" },
+    });
+    const free = gameTopicJsonLd(
+      SITE,
+      "uz",
+      { ...topic, kind: "free", subject: null, textbook: null },
+      {
+        description: "Tavsif",
+        subject: null,
+        textbookPath: null,
+      },
+    );
+    expect("isPartOf" in free || "about" in free).toBe(false);
+  });
+});

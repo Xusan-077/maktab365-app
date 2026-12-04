@@ -11,6 +11,8 @@
 		"API_URL": "https://maktab365-app-production.up.railway.app",
 		"NEXT_PUBLIC_API_URL": "https://maktab365-app-production.up.railway.app",
 		"NEXT_PUBLIC_SITE_URL": "https://www.darslik365.uz",
+		// Admin paneli subdomeni: /admin, /kirish, parolni tiklash shu domenga (src/lib/auth/admin-host.ts)
+		"ADMIN_URL": "https://admin.darslik365.uz",
 		"TRUSTED_PROXY_HOPS": "1"
 	},
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],

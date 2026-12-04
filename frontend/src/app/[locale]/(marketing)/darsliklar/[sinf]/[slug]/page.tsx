@@ -11,6 +11,7 @@ import { RecordRecentBook } from "@/components/pdf/RecordRecentBook";
 import { BookActions, BookActionsFallback } from "@/components/pdf/book/BookActions";
 import { OfflineButton } from "@/components/pdf/OfflineButton";
 import { BookStickyBar, BookStickyBarFallback } from "@/components/book/BookStickyBar";
+import { BookGames } from "@/components/pdf/book/BookGames";
 import { BookPreview } from "@/components/pdf/book/BookPreview";
 import { BookContents } from "@/components/pdf/book/contents/BookContents";
 import { ChapterMastery } from "@/components/pdf/book/contents/ChapterMastery";
@@ -31,6 +32,7 @@ import { parseGradeParam } from "@/lib/pdf/grade-groups";
 import { toRecent } from "@/lib/pdf/recent";
 import { formatBytes } from "@/lib/utils/bytes";
 import { getBookBySlug, getGradeBooks, getSubjectBooks } from "@/lib/pdf-books/server";
+import { getTextbookGameTopics } from "@/lib/games/server";
 import { bookJsonLd, breadcrumbList } from "@/lib/seo/jsonld";
 import { gradePath, pdfBookPath, ROUTES } from "@/lib/utils/routes";
 
@@ -54,15 +56,18 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "pdfBooks.page.meta" });
   const title = getLocalized(book.title, locale);
   const pageTitle = t("title", { title, grade: book.grade });
-  const description =
-    book.description.trim().slice(0, 200) ||
-    t("description", {
-      title,
-      grade: book.grade,
-      subject: getLocalized(book.subject_title, locale),
-      size: formatBytes(book.size_bytes),
-      pages: book.page_count,
-    });
+  const subject = getLocalized(book.subject_title, locale);
+  // Tavsif doim sinf/fan/PDF kalit so'zlari bilan boshlanadi; darslikning o'z tavsifi bo'lsa — ortidan.
+  const own = book.description.trim();
+  const description = own
+    ? `${t("descriptionPrefix", { grade: book.grade, subject })} ${own}`
+    : t("description", {
+        title,
+        grade: book.grade,
+        subject,
+        size: formatBytes(book.size_bytes),
+        pages: book.page_count,
+      });
   // OG rasm: 600px muqova (3:4); muqova yo'q bo'lsa saytning umumiy rasmi.
   const cover = book.cover_large ?? book.cover;
   const tm = await getTranslations({ locale, namespace: "meta" });
@@ -72,7 +77,12 @@ export async function generateMetadata({
     title: pageTitle,
     description,
     type: "book",
-    keywords: [title, getLocalized(book.subject_title, locale), ...splitKeywords(tm("keywords"))],
+    keywords: [
+      title,
+      subject,
+      t("keyword", { grade: book.grade, subject }),
+      ...splitKeywords(tm("keywords")),
+    ],
     ...(cover ? { image: { url: cover, width: 600, height: 800, alt: title } } : {}),
   });
   return book.unverified ? { ...metadata, robots: { index: false, follow: true } } : metadata;
@@ -101,11 +111,15 @@ async function BookContent({ params }: Pick<Props, "params">) {
   // Kitob boshqa sinfga ko'chirilgan bo'lsa (slug barqaror): to'g'ri manzilga doimiy yo'naltiriladi.
   if (book.grade !== grade) permanentRedirect(`/${locale}${pdfBookPath(book)}`);
 
-  const [t, tn, gradeBooks, subjectBooks] = await Promise.all([
+  const [t, tn, gradeBooks, subjectBooks, gameTopics] = await Promise.all([
     getTranslations({ locale, namespace: "pdfBooks.page" }),
     getTranslations({ locale, namespace: "nav" }),
     getGradeBooks(grade),
     getSubjectBooks(book.subject),
+    // O'yinlar backend'i javob bermasa ham kitob sahifasi chiqsin (blok shunchaki ko'rinmaydi).
+    getTextbookGameTopics({ slug: book.slug, grade: book.grade, subject: book.subject }).catch(
+      () => [],
+    ),
   ]);
   const title = getLocalized(book.title, locale);
   const subjectTitle = getLocalized(book.subject_title, locale);
@@ -177,6 +191,7 @@ async function BookContent({ params }: Pick<Props, "params">) {
               />
               <BookContents bookId={book.id} book={bookRef} contents={contents} />
             </div>
+            <BookGames topics={gameTopics} grade={book.grade} subject={book.subject} />
           </div>
           {/* O'ng ustun ekranda qoladi; juda baland bo'lsa ichida suriladi. */}
           <aside

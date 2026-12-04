@@ -110,6 +110,9 @@ export function safeCallbackPath(value: string | null | undefined): string | und
 /** Mavzu slug'i bo'limning UUID'sidan: backend nomsiz `3f2a9c1d0b4e` (12 hex) ni ham qabul qiladi. */
 export const gameTopicSlug = (chapterId: string) => chapterId.replaceAll("-", "").slice(0, 12);
 
+/** O'yin mavzusi sahifasi (indekslanadi): `/games/<mavzu slug>`. */
+export const gameTopicPath = (topicSlug: string) => `${ROUTES.games}/${topicSlug}`;
+
 /** O'yin ekrani: `/games/kvadrat-tenglamalar-3f2a9c1d0b4e/sirli-quti`. */
 export const gamePlayPath = (topicSlug: string, game: string) =>
   `${ROUTES.games}/${topicSlug}/${game}`;
