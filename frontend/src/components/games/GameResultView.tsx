@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { RotateCcw, Trophy } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useSound } from "@/hooks/useSound";
 import { ApiError } from "@/lib/api/types";
 import { getGamesApi } from "@/lib/games/api";
@@ -20,10 +20,38 @@ import { GameStartModal } from "./GameStartModal";
 /** Server natijani bir marta qabul qiladi; takror (`session_finished`, 409) — allaqachon saqlangan. */
 const SESSION_FINISHED = "session_finished";
 const COUNT_UP_MS = 900;
-/** Podium ustunlari: o'rin bo'yicha balandlik va chiqish kechikishi (2-1-3 tartibida turadi). */
-const BAR_HEIGHT = [300, 220, 160];
+/**
+ * Podium ustunlari: balandlik — o'rin bo'yicha (teng ball — bir xil o'rin va bir xil balandlik),
+ * chiqish kechikishi — ekrandagi joyi bo'yicha (2-1-3 tartibida turadi).
+ */
+const PLACE_HEIGHT: Record<number, number> = { 1: 300, 2: 220, 3: 160 };
 const BAR_DELAY = [0.5, 0.2, 0];
-const DRAW_HEIGHT = 260;
+/** Hech kim ball olmagan bo'lsa — hammasi bir xil, kubok yo'q. */
+const EMPTY_HEIGHT = 200;
+
+/** O'rin belgisi: 1 — oltin, qolganlari — oddiy. */
+function PlaceBadge({ place, className }: { place: number; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "flex shrink-0 items-center justify-center rounded-full font-extrabold tabular-nums",
+        place === 1 ? "bg-game-gold text-game-gold-deep" : "bg-subtle text-foreground",
+        className,
+      )}
+    >
+      {place}
+    </span>
+  );
+}
+
+/** Jamoa nomlari ro'yxati: «Ko'k jamoa va Qizil jamoa». */
+function joinNames(names: string[], locale: string) {
+  try {
+    return new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
+  } catch {
+    return names.join(", ");
+  }
+}
 
 const percent = (correct: number, total: number) =>
   total > 0 ? Math.round((correct / total) * 100) : 0;
@@ -60,6 +88,7 @@ function CountUp({ to, delay, className }: { to: number; delay: number; classNam
  */
 export function GameResultView({ topicSlug }: { topicSlug: string }) {
   const t = useTranslations("games");
+  const locale = useLocale();
   const { play } = useSound();
   const hydrated = useGameHydrated();
   const { game, topic, scores, session, startedAt, finishedAt, fastest, questionCount } =
@@ -69,6 +98,8 @@ export function GameResultView({ topicSlug }: { topicSlug: string }) {
   // Qayta ko'rsatish — podium va konfetti noldan.
   const [celebration, setCelebration] = useState(0);
   const saved = useRef<string | null>(null);
+  // Tanlangan jamoa (podium ustuni yoki ro'yxat qatori): batafsil natijasi ko'rsatiladi.
+  const [selected, setSelected] = useState<number | null>(null);
 
   const router = useRouter();
   const ready = hydrated && game !== null && topic?.slug === topicSlug && finishedAt !== null;
@@ -105,6 +136,11 @@ export function GameResultView({ topicSlug }: { topicSlug: string }) {
   const won = winners(scores);
   const draw = won.length > 1;
   const top = ranked[0];
+  const active = ranked.find((team) => team.index === selected) ?? top;
+  const select = (index: number) => {
+    if (index !== active.index) play("tick");
+    setSelected(index);
+  };
   const eyebrow = `${t(`list.${GAME_KEYS[game]}.name`)} · ${topic.title}`;
   const minutes = Math.max(1, Math.round(((finishedAt ?? 0) - (startedAt ?? 0)) / 60000));
   const confettiColors =
@@ -139,13 +175,23 @@ export function GameResultView({ topicSlug }: { topicSlug: string }) {
               {won.length === 0
                 ? t("result.noWinner")
                 : draw
-                  ? t("result.drawFull")
+                  ? t("result.drawTeams", {
+                      teams: joinNames(
+                        ranked.filter((team) => team.place === 1).map((team) => team.name),
+                        locale,
+                      ),
+                    })
                   : t("result.winner", { team: top.name })}
             </h1>
             <p className="game-anim-fade-up text-muted mt-1 text-base [--d:.2s]">
               {t("result.subtitle", { score: top.score, correct: top.correct })}
             </p>
-            <Podium ranked={ranked} draw={draw} />
+            <Podium
+              ranked={ranked}
+              scored={won.length > 0}
+              selected={active.index}
+              onSelect={select}
+            />
           </>
         )}
       </section>
@@ -153,37 +199,54 @@ export function GameResultView({ topicSlug }: { topicSlug: string }) {
       <aside className="game-anim-fade-up flex flex-col gap-4 [--d:.5s]">
         <div className="border-border bg-surface rounded-[26px] border p-[22px]">
           <h2 className="mb-4 text-lg font-extrabold">{t("result.teamsTitle")}</h2>
-          <ol className="flex flex-col gap-4" data-testid="game-ranking">
+          <ol className="flex flex-col gap-2" data-testid="game-ranking">
             {ranked.map((team, index) => {
               const value = percent(team.correct, team.total);
+              const current = team.index === active.index;
               return (
-                <li
-                  key={team.index}
-                  data-team={TEAM_COLORS[team.index]}
-                  className="flex flex-col gap-2"
-                >
-                  <div className="flex items-center justify-between gap-2 text-[15px] font-bold">
-                    <span className="flex min-w-0 items-center gap-2">
-                      <i aria-hidden className="size-3 shrink-0 rounded-full bg-[var(--team)]" />
-                      <span className="truncate">{team.name}</span>
+                <li key={team.index} data-team={TEAM_COLORS[team.index]}>
+                  <button
+                    type="button"
+                    onClick={() => select(team.index)}
+                    aria-pressed={current}
+                    aria-label={t("result.showTeam", { team: team.name, place: team.place })}
+                    data-testid="ranking-team"
+                    data-place={team.place}
+                    className={cn(
+                      "flex w-full flex-col gap-2 rounded-[16px] border-2 px-3 py-2.5 text-left transition-[background-color,border-color] duration-200 focus-visible:ring-4 focus-visible:ring-[var(--team)]/30 focus-visible:outline-none",
+                      current
+                        ? "border-[var(--team)] bg-[color-mix(in_srgb,var(--team)_8%,transparent)]"
+                        : "hover:bg-subtle border-transparent",
+                    )}
+                  >
+                    <span className="flex items-center justify-between gap-2 text-[15px] font-bold">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <PlaceBadge place={team.place} className="size-7 text-sm" />
+                        <i aria-hidden className="size-3 shrink-0 rounded-full bg-[var(--team)]" />
+                        <span className="truncate">{team.name}</span>
+                      </span>
+                      <span className="shrink-0 text-base font-extrabold tabular-nums">
+                        {t("play.wheel.points", { points: team.score })}
+                      </span>
                     </span>
-                    <span className="text-muted shrink-0 text-sm font-semibold">
-                      {t("result.accuracy", { correct: team.correct, total: team.total })} ·{" "}
-                      <b className="text-foreground">{value}%</b>
+                    <span className="bg-subtle block h-2.5 overflow-hidden rounded-full">
+                      <span
+                        className="game-anim-grow block h-full rounded-full bg-[var(--team)]"
+                        style={
+                          { width: `${value}%`, "--d": `${0.8 + index * 0.15}s` } as CSSProperties
+                        }
+                      />
                     </span>
-                  </div>
-                  <div className="bg-subtle h-2.5 overflow-hidden rounded-full">
-                    <span
-                      className="game-anim-grow block h-full rounded-full bg-[var(--team)]"
-                      style={
-                        { width: `${value}%`, "--d": `${0.8 + index * 0.15}s` } as CSSProperties
-                      }
-                    />
-                  </div>
+                  </button>
                 </li>
               );
             })}
           </ol>
+          <TeamDetail
+            team={active}
+            leader={top}
+            fastest={fastest?.team === active.index ? fastest.seconds : null}
+          />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div
@@ -245,7 +308,73 @@ export function GameResultView({ topicSlug }: { topicSlug: string }) {
   );
 }
 
-function Podium({ ranked, draw }: { ranked: RankedTeam[]; draw: boolean }) {
+/** Tanlangan jamoa: o'rin, ball, to'g'ri/xato javoblar, aniqlik va yetakchidan farq. */
+function TeamDetail({
+  team,
+  leader,
+  fastest,
+}: {
+  team: RankedTeam;
+  leader: RankedTeam;
+  fastest: number | null;
+}) {
+  const t = useTranslations("games.result");
+  const gap = leader.score - team.score;
+  const stats = [
+    { label: t("statCorrect"), value: `${team.correct}/${team.total}` },
+    { label: t("statWrong"), value: String(Math.max(0, team.total - team.correct)) },
+    { label: t("statAccuracy"), value: `${percent(team.correct, team.total)}%` },
+  ];
+  return (
+    <div
+      key={team.index}
+      data-team={TEAM_COLORS[team.index]}
+      aria-live="polite"
+      className="game-anim-fade-up mt-4 rounded-[18px] bg-[color-mix(in_srgb,var(--team)_8%,transparent)] p-4"
+      data-testid="result-team-detail"
+    >
+      <div className="flex items-center gap-3">
+        <PlaceBadge place={team.place} className="size-10 text-lg" />
+        <div className="min-w-0">
+          <b className="block truncate text-base font-extrabold">{team.name}</b>
+          <span className="text-muted text-[13px]">
+            {team.place === 1 && gap === 0 ? t("leader") : t("behind", { points: gap })}
+          </span>
+        </div>
+        <span className="ml-auto text-right">
+          <b className="block text-[26px] leading-none font-extrabold text-[var(--team)] tabular-nums">
+            {team.score}
+          </b>
+          <small className="text-muted text-xs">{t("unit")}</small>
+        </span>
+      </div>
+      <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+        {stats.map((stat) => (
+          <div key={stat.label} className="bg-surface rounded-[12px] px-2 py-2">
+            <dt className="text-muted text-xs">{stat.label}</dt>
+            <dd className="text-base font-extrabold tabular-nums">{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
+      {fastest !== null && (
+        <p className="text-muted mt-2.5 text-[13px]">{t("fastestTeam", { seconds: fastest })}</p>
+      )}
+    </div>
+  );
+}
+
+function Podium({
+  ranked,
+  scored,
+  selected,
+  onSelect,
+}: {
+  ranked: RankedTeam[];
+  /** Kamida bitta jamoa ball olgan (aks holda kubok yo'q, ustunlar teng). */
+  scored: boolean;
+  selected: number;
+  onSelect: (index: number) => void;
+}) {
   const t = useTranslations("games.result");
   // Tartib ekranda: 2-o'rin, 1-o'rin, 3-o'rin.
   const order = ranked.length === 3 ? [1, 0, 2] : [1, 0];
@@ -256,36 +385,49 @@ function Podium({ ranked, draw }: { ranked: RankedTeam[]; draw: boolean }) {
     >
       {order.map((position) => {
         const team = ranked[position];
-        const first = team.place === 1;
+        const first = scored && team.place === 1;
         const delay = BAR_DELAY[position];
+        const current = team.index === selected;
         return (
-          <div
+          <button
+            type="button"
             key={team.index}
+            onClick={() => onSelect(team.index)}
+            aria-pressed={current}
+            aria-label={t("showTeam", { team: team.name, place: team.place })}
             data-team={TEAM_COLORS[team.index]}
-            className="flex w-[31%] flex-col items-center gap-3 min-[1001px]:w-[210px]"
+            data-place={team.place}
+            data-testid="podium-team"
+            className="group/podium flex w-[31%] cursor-pointer flex-col items-center gap-3 rounded-t-[22px] focus-visible:ring-4 focus-visible:ring-[var(--team)]/40 focus-visible:outline-none min-[1001px]:w-[210px]"
           >
-            {position === 0 && (
+            {first && (
               <span className="game-anim-pop-in bg-game-gold text-game-gold-deep flex size-[72px] items-center justify-center rounded-full [animation-delay:1.1s] [animation-duration:.6s] min-[1001px]:size-[92px]">
                 <Trophy className="game-anim-bob size-12" strokeWidth={2} aria-hidden />
               </span>
             )}
-            <div
+            <span
               className="game-anim-fade-up flex flex-col items-center gap-1"
               style={{ "--d": `${delay + 0.5}s` } as CSSProperties}
             >
               <span
                 aria-hidden
-                className="flex size-14 items-center justify-center rounded-[18px] bg-[var(--team)] text-2xl font-extrabold text-white"
+                className={cn(
+                  "flex size-14 items-center justify-center rounded-[18px] bg-[var(--team)] text-2xl font-extrabold text-white transition-transform duration-200 group-hover/podium:-translate-y-1",
+                  current && "ring-4 ring-[var(--team)]/30",
+                )}
               >
                 {team.name[0]}
               </span>
               <b className="text-center text-lg font-extrabold">{team.name}</b>
-            </div>
-            <div
-              className="game-anim-rise flex w-full flex-col items-center overflow-hidden rounded-t-[22px] bg-[var(--team)] pt-5 text-white"
+            </span>
+            <span
+              className={cn(
+                "game-anim-rise flex w-full flex-col items-center overflow-hidden rounded-t-[22px] bg-[var(--team)] pt-5 text-white transition-[filter,box-shadow] duration-200 group-hover/podium:brightness-110",
+                current && "shadow-[0_0_0_4px_var(--color-surface),0_0_0_8px_var(--team)]",
+              )}
               style={
                 {
-                  height: draw ? DRAW_HEIGHT : BAR_HEIGHT[position],
+                  height: scored ? (PLACE_HEIGHT[team.place] ?? PLACE_HEIGHT[3]) : EMPTY_HEIGHT,
                   "--d": `${delay}s`,
                 } as CSSProperties
               }
@@ -302,11 +444,17 @@ function Podium({ ranked, draw }: { ranked: RankedTeam[]; draw: boolean }) {
                 )}
               />
               <span className="mt-1.5 text-sm font-bold opacity-90">{t("unit")}</span>
-              <span className="mt-3.5 flex size-11 items-center justify-center rounded-full bg-white/20 text-xl font-extrabold">
-                {team.place}
+              <span className="mt-3.5 flex flex-col items-center">
+                <PlaceBadge
+                  place={team.place}
+                  className={cn("size-11 text-xl", team.place !== 1 && "bg-white/20 text-white")}
+                />
+                <span className="mt-1 text-xs font-bold opacity-90">
+                  {t("place", { place: team.place })}
+                </span>
               </span>
-            </div>
-          </div>
+            </span>
+          </button>
         );
       })}
     </div>

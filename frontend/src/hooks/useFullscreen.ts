@@ -12,6 +12,8 @@ export function useFullscreen(ref: RefObject<HTMLElement | null>) {
 
   useEffect(() => {
     const onChange = () => setActive(document.fullscreenElement === ref.current);
+    // Element allaqachon to'liq ekranda bo'lishi mumkin (masalan, sahifa o'tishidan oldin yoqilgan).
+    onChange();
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);
   }, [ref]);

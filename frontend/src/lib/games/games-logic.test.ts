@@ -25,7 +25,14 @@ import {
   winners,
   type TeamResult,
 } from "./scoring";
-import { pickSector, sectorAt, sectorColors, spinRotation, wheelGradient } from "./wheel";
+import {
+  pickSector,
+  remainingQuestions,
+  sectorAt,
+  sectorColors,
+  spinRotation,
+  wheelGradient,
+} from "./wheel";
 
 const team = (name: string, score = 0, correct = 0, total = 0): TeamResult => ({
   name,
@@ -94,6 +101,11 @@ describe("wheel", () => {
 });
 
 describe("wheel sectors", () => {
+  it("keeps only unplayed questions on the wheel, in order", () => {
+    expect(remainingQuestions(5, [1, 3])).toEqual([0, 2, 4]);
+    expect(remainingQuestions(3, [0, 1, 2])).toEqual([]);
+  });
+
   it("has one sector per question and never repeats a colour next to itself", () => {
     for (const count of [8, 9, 12, 13, 16, 17, 24]) {
       const colors = sectorColors(count);

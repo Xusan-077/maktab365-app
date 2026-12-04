@@ -180,8 +180,9 @@ brauzerda (`maktab365-writes:<user>`) navbatga tushadi va internet qaytganda/tay
 Mehmon ma'lumoti kirgach merge qilinadi; xatoda saqlanadi va oshib boruvchi oraliq bilan qayta uriniladi. E2E: `frontend/e2e/learning.spec.ts`.
 Rejalar (goals) navbatsiz: optimistic + rollback, offline'da xato ko'rsatiladi.
 
-**Interaktiv o'yinlar (2-bosqich, frontend):** `/games` — mavzu qidiruvi (300 ms debounce) va sinf/fan chiplari URL'da
-(`?q=&grade=&subject=`), o'yinga tayyor mavzu kartalari (backend `GET games/topics/`). Karta 2 qadamli kirish modalini ochadi:
+**Interaktiv o'yinlar (2-bosqich, frontend):** `/games` — mavzu qidiruvi (300 ms debounce) va chapdagi filtr paneli (fan qatorlari, 1–11 sinf raqamlari — sonlari
+`GET games/topics/facets/` dan) URL'da (`?q=&grade=&subject=`), o'yinga tayyor mavzu kartalari (backend `GET games/topics/`;
+kartada fan rangi, fan, sinf va mavzu). Karta 2 qadamli kirish modalini ochadi:
 o'yin (Sirli quti, Omad charhi, Arqon tortish — faqat 2 jamoa), jamoalar soni va nomlari, savollar soni (8/12/16/24; mavzuda
 yetmaydigani o'chiq). «O'yinni boshlash» savollarni oladi; kirganda statistika uchun server sessiyasi ochiladi (hech narsa sarflamaydi, o'yinni
 bloklamaydi). O'yinlar hamma uchun cheksiz. Holat `stores/game.store.ts`
@@ -194,9 +195,14 @@ javob serverda `answer_token` bilan tekshiriladi, klaviatura 1–4/A–D. Mavzu 
 faqat savollar o'ynaladi.
 - *Sirli quti* — 4 ustunli raqamli qutilar, har quti — bitta savol (qutilar soni = kelgan savollar soni); savol modali (vaqt
   cheklanmagan, ball belgisi bilan); bannerda «Ochilgan: N/M» hisoblagichi; hamma quti ochilsa natija.
-- *Omad charhi* — sektorlar = savollar (8–24, raqamli), 4 s aylanish; charx faqat hali o'ynalmagan sektorga tushadi, o'ynalgani
-  kulrang (`game.store` `played`); o'ng panelda barcha savollar xaritasi va jarayon; savol Sirli quti kabi modalda, vaqt
-  cheklanmagan; navbat 1→2→3; hamma sektor o'ynalsa natija.
+- *Omad charhi* — sektorlar = hali o'ynalmagan savollar (8–24, yozuvi — savol raqami), 4 s aylanish; javobdan keyin tushgan
+  sektor charxdan uzilib tushadi va charx qolganlarga bo'linadi (`game.store` `played`, `wheel.ts` `remainingQuestions`);
+  ballar tepadagi bannerda (Sirli qutidagi bilan bir xil, `ScoreBanner`); o'ng panelda barcha savollar xaritasi va jarayon;
+  savol oynasi Sirli qutidagi bilan bir xil (`QuestionCard.tsx`), vaqt
+  cheklanmagan, javobgacha yopilsa savol charxda qoladi; navbat 1→2→3; charxda savol qolmasa natija.
+- *Natija sahifasi* — podium balandligi o'rin bo'yicha (teng ball — bir xil o'rin va balandlik, kubok har bir g'olibda;
+  durangda g'oliblar nomi bilan); podium ustuni yoki ro'yxat qatori bosilganda jamoaning batafsil natijasi (o'rin, ball,
+  to'g'ri/xato, aniqlik, yetakchidan farq).
 - *Arqon tortish* — ikki jamoa bir vaqtda, har biriga o'z savoli (juft/toq), chap 1–4, o'ng 6–9 klavishlari; xato — 1.5 s blok;
   5 qadam yoki 3:00 tugaganda oldindagi jamoa yutadi (teng — durang), g'olib modali. Bolalar rasmi — vaqtinchalik SVG
   (`components/games/RopeScene.tsx`, rasm bilan almashtiriladi).

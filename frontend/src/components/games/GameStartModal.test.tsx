@@ -139,6 +139,23 @@ describe("GameStartModal", () => {
     expect(state.session).toBeNull();
   });
 
+  it("switches the page to fullscreen when the game starts", async () => {
+    const request = vi.fn(() => Promise.resolve());
+    Object.defineProperty(document.documentElement, "requestFullscreen", {
+      configurable: true,
+      value: request,
+    });
+    try {
+      setup();
+      const form = await pickAndContinue("omad-charhi");
+      expect(request).not.toHaveBeenCalled();
+      fireEvent.click(within(form).getByTestId("game-start"));
+      await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+    } finally {
+      delete (document.documentElement as Partial<HTMLElement>).requestFullscreen;
+    }
+  });
+
   it("never blocks a guest: any number of games starts", async () => {
     for (let game = 0; game < 25; game++) {
       setup();

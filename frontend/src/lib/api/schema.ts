@@ -1860,6 +1860,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/games/topics/facets/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `/games` filtrlari: o'ynasa bo'ladigan mavzusi bor sinflar va fanlar (soni bilan). */
+        get: operations["games_topics_facets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/games/topics/{slug}/": {
         parameters: {
             query?: never;
@@ -3011,6 +3028,15 @@ export interface components {
              */
             decimals: number;
         };
+        GameFacetGrade: {
+            grade: number;
+            count: number;
+        };
+        GameFacetSubject: {
+            slug: string;
+            title: components["schemas"]["LocalizedText"];
+            count: number;
+        };
         GameOption: {
             /** Format: uuid */
             id: string;
@@ -3097,6 +3123,11 @@ export interface components {
             subject?: string | null;
             /** Format: uuid */
             chapter_id?: string;
+        };
+        GameTopicFacets: {
+            total: number;
+            grades: components["schemas"]["GameFacetGrade"][];
+            subjects: components["schemas"]["GameFacetSubject"][];
         };
         /**
          * @description * `textbook` - Textbook
@@ -8075,6 +8106,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedGameTopicList"];
+                };
+            };
+        };
+    };
+    games_topics_facets: {
+        parameters: {
+            query?: {
+                /** @description Sinf (1–11) */
+                grade?: number;
+                /** @description Mavzu, fan yoki darslik nomi (barcha tillarda) */
+                q?: string;
+                /** @description Fan slug'i */
+                subject?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameTopicFacets"];
                 };
             };
         };

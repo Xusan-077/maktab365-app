@@ -258,3 +258,41 @@ def test_topics_ordered_by_grade_across_kinds(anon, topics):
     a = topics.playable(grade=9)
     b = topics.free(grade=5, questions=8)
     assert [r["id"] for r in results(anon.get(TOPICS))] == [str(b.pk), str(a.pk)]
+
+
+FACETS = "/api/v1/games/topics/facets/"
+
+
+def test_facets_count_playable_topics(anon, topics, catalog):
+    physics = catalog.subject("fizika")
+    topics.playable(grade=9)
+    topics.playable(grade=9, title="Parabola")
+    topics.playable(grade=7, subject=physics)
+    topics.playable(7, grade=7, title="Kam savolli")
+    topics.free(title="Poytaxtlar", grade=6, questions=8)
+    body = anon.get(FACETS).json()
+    assert body["total"] == 4
+    assert body["grades"] == [
+        {"grade": 6, "count": 1},
+        {"grade": 7, "count": 1},
+        {"grade": 9, "count": 2},
+    ]
+    # Fansiz erkin mavzu fanlar ro'yxatiga kirmaydi.
+    assert sorted((row["slug"], row["count"]) for row in body["subjects"]) == [
+        ("algebra", 2),
+        ("fizika", 1),
+    ]
+
+
+def test_facets_cross_filter(anon, topics, catalog):
+    physics = catalog.subject("fizika")
+    topics.playable(grade=9)
+    topics.playable(grade=7, subject=physics)
+    body = anon.get(FACETS, {"grade": 7}).json()
+    assert [row["slug"] for row in body["subjects"]] == ["fizika"]
+    assert [row["grade"] for row in body["grades"]] == [7, 9]
+    body = anon.get(FACETS, {"subject": "algebra"}).json()
+    assert body["grades"] == [{"grade": 9, "count": 1}]
+    assert body["total"] == 2
+    body = anon.get(FACETS, {"q": "zzz"}).json()
+    assert body == {"total": 0, "grades": [], "subjects": []}

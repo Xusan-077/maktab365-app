@@ -122,16 +122,17 @@ export function RopeGame() {
   return (
     <GameShell
       game="arqon-tortish"
-      toolsAtBottom
       onImageZoom={(open) => {
         const store = useGameStore.getState();
         if (open) store.pauseRope();
         else store.resumeRope();
       }}
       className="overflow-hidden"
-      header={() => (
+      header={
+        // Yon tomonlar umumiy boshqaruv tugmalari (`GameShell`, o'ng tepa) bilan to'qnashmasin:
+        // telefonda sarlavha ulardan pastda, kengroq ekranda ikki chetdan teng joy qoldiriladi.
         <header
-          className="grid grid-cols-[1fr_auto_1fr] items-start px-4 pt-[22px]"
+          className="grid grid-cols-[1fr_auto_1fr] items-start px-4 pt-12 min-[721px]:px-[160px] min-[721px]:pt-[22px]"
           aria-label={t("scoresLabel")}
         >
           {side(0)}
@@ -155,9 +156,9 @@ export function RopeGame() {
           </div>
           {side(1)}
         </header>
-      )}
+      }
     >
-      <main className="grid min-h-0 flex-1 grid-cols-1 gap-4 p-4 pb-[72px] min-[641px]:grid-cols-2 min-[1001px]:grid-cols-[minmax(300px,340px)_1fr_minmax(300px,340px)]">
+      <main className="grid min-h-0 flex-1 grid-cols-1 gap-4 p-4 min-[641px]:grid-cols-2 min-[1001px]:grid-cols-[minmax(300px,340px)_1fr_minmax(300px,340px)]">
         <RopePanel
           side={0}
           disabled={finished}

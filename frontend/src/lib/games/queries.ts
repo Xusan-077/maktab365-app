@@ -7,6 +7,7 @@ export const gameKeys = {
   root: ["games"] as const,
   topics: (filters: GameFilters) => ["games", "topics", filters] as const,
   topic: (slug: string) => ["games", "topic", slug] as const,
+  facets: (filters: GameFilters) => ["games", "facets", filters] as const,
 };
 
 export const gameQueries = {
@@ -16,6 +17,13 @@ export const gameQueries = {
       queryFn: ({ pageParam }) => getGamesApi().topics(filters, pageParam),
       initialPageParam: 1,
       getNextPageParam: (last, pages) => (last.next ? pages.length + 1 : undefined),
+      staleTime: 60_000,
+      placeholderData: (previous) => previous,
+    }),
+  facets: (filters: GameFilters) =>
+    queryOptions({
+      queryKey: gameKeys.facets(filters),
+      queryFn: () => getGamesApi().facets(filters),
       staleTime: 60_000,
       placeholderData: (previous) => previous,
     }),

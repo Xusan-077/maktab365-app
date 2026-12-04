@@ -260,6 +260,43 @@
   --game-team-red-soft: #fef2f2;
   --game-team-green-soft: #ecfdf5;
   --game-neutral-bg: #f8fafc;
+  /* O'yin kartalarida fan ohanglari (`data-subject-tone`, `lib/games/subject-tone.ts`). */
+  --subject-0: #4f5be0;
+  --subject-0-ink: #3730a3;
+  --subject-0-soft: #eef0ff;
+  --subject-0-soft-2: #dde1ff;
+  --subject-1: #2563eb;
+  --subject-1-ink: #1d4ed8;
+  --subject-1-soft: #e3edff;
+  --subject-1-soft-2: #cddcff;
+  --subject-2: #ea580c;
+  --subject-2-ink: #c2410c;
+  --subject-2-soft: #ffedde;
+  --subject-2-soft-2: #ffdcc2;
+  --subject-3: #ca8a04;
+  --subject-3-ink: #92400e;
+  --subject-3-soft: #fdf3d3;
+  --subject-3-soft-2: #f9e6ad;
+  --subject-4: #16a34a;
+  --subject-4-ink: #15803d;
+  --subject-4-soft: #ddf6e6;
+  --subject-4-soft-2: #c2eed2;
+  --subject-5: #e11d48;
+  --subject-5-ink: #be123c;
+  --subject-5-soft: #ffe4ea;
+  --subject-5-soft-2: #ffccd7;
+  --subject-6: #7c3aed;
+  --subject-6-ink: #6d28d9;
+  --subject-6-soft: #efe7ff;
+  --subject-6-soft-2: #e0d0ff;
+  --subject-7: #0891b2;
+  --subject-7-ink: #0e7490;
+  --subject-7-soft: #ddf4f9;
+  --subject-7-soft-2: #bfe9f3;
+  --subject-8: #db2777;
+  --subject-8-ink: #be185d;
+  --subject-8-soft: #fde5f1;
+  --subject-8-soft-2: #fbcde3;
   --game-neutral-surface: #ffffff;
   --game-neutral-subtle: #f1f5f9;
   --game-neutral-border: #e2e8f0;
@@ -382,6 +419,42 @@
   --game-team-red-soft: #3a0d0d;
   --game-team-green-soft: #052e22;
   --game-neutral-bg: #0b1120;
+  --subject-0: #818cf8;
+  --subject-0-ink: #c7d2fe;
+  --subject-0-soft: #1e2250;
+  --subject-0-soft-2: #2a3070;
+  --subject-1: #60a5fa;
+  --subject-1-ink: #bfdbfe;
+  --subject-1-soft: #0f1e3d;
+  --subject-1-soft-2: #18305e;
+  --subject-2: #fb923c;
+  --subject-2-ink: #fed7aa;
+  --subject-2-soft: #3a1a08;
+  --subject-2-soft-2: #55260c;
+  --subject-3: #facc15;
+  --subject-3-ink: #fde68a;
+  --subject-3-soft: #2d2305;
+  --subject-3-soft-2: #45350a;
+  --subject-4: #4ade80;
+  --subject-4-ink: #bbf7d0;
+  --subject-4-soft: #052e1a;
+  --subject-4-soft-2: #0a4527;
+  --subject-5: #fb7185;
+  --subject-5-ink: #fecdd3;
+  --subject-5-soft: #3a0d16;
+  --subject-5-soft-2: #561322;
+  --subject-6: #a78bfa;
+  --subject-6-ink: #ddd6fe;
+  --subject-6-soft: #24124a;
+  --subject-6-soft-2: #34196b;
+  --subject-7: #22d3ee;
+  --subject-7-ink: #a5f3fc;
+  --subject-7-soft: #062c35;
+  --subject-7-soft-2: #0b4350;
+  --subject-8: #f472b6;
+  --subject-8-ink: #fbcfe8;
+  --subject-8-soft: #3a0a24;
+  --subject-8-soft-2: #551035;
   --game-neutral-surface: #111827;
   --game-neutral-subtle: #1e293b;
   --game-neutral-border: #1f2a3d;
@@ -1318,6 +1391,61 @@ html[data-reader-open] body {
   --game-ink: var(--game-rope-ink);
   --game-ring: var(--game-rope-ring);
 }
+/* Fan ohangi: o'yin kartasi va filtrlar `var(--subject*)` bilan. */
+[data-subject-tone="0"] {
+  --subject: var(--subject-0);
+  --subject-ink: var(--subject-0-ink);
+  --subject-soft: var(--subject-0-soft);
+  --subject-soft-2: var(--subject-0-soft-2);
+}
+[data-subject-tone="1"] {
+  --subject: var(--subject-1);
+  --subject-ink: var(--subject-1-ink);
+  --subject-soft: var(--subject-1-soft);
+  --subject-soft-2: var(--subject-1-soft-2);
+}
+[data-subject-tone="2"] {
+  --subject: var(--subject-2);
+  --subject-ink: var(--subject-2-ink);
+  --subject-soft: var(--subject-2-soft);
+  --subject-soft-2: var(--subject-2-soft-2);
+}
+[data-subject-tone="3"] {
+  --subject: var(--subject-3);
+  --subject-ink: var(--subject-3-ink);
+  --subject-soft: var(--subject-3-soft);
+  --subject-soft-2: var(--subject-3-soft-2);
+}
+[data-subject-tone="4"] {
+  --subject: var(--subject-4);
+  --subject-ink: var(--subject-4-ink);
+  --subject-soft: var(--subject-4-soft);
+  --subject-soft-2: var(--subject-4-soft-2);
+}
+[data-subject-tone="5"] {
+  --subject: var(--subject-5);
+  --subject-ink: var(--subject-5-ink);
+  --subject-soft: var(--subject-5-soft);
+  --subject-soft-2: var(--subject-5-soft-2);
+}
+[data-subject-tone="6"] {
+  --subject: var(--subject-6);
+  --subject-ink: var(--subject-6-ink);
+  --subject-soft: var(--subject-6-soft);
+  --subject-soft-2: var(--subject-6-soft-2);
+}
+[data-subject-tone="7"] {
+  --subject: var(--subject-7);
+  --subject-ink: var(--subject-7-ink);
+  --subject-soft: var(--subject-7-soft);
+  --subject-soft-2: var(--subject-7-soft-2);
+}
+[data-subject-tone="8"] {
+  --subject: var(--subject-8);
+  --subject-ink: var(--subject-8-ink);
+  --subject-soft: var(--subject-8-soft);
+  --subject-soft-2: var(--subject-8-soft-2);
+}
 [data-team="blue"] {
   --team: var(--color-team-blue);
   --team-deep: var(--color-team-blue-deep);
@@ -1634,6 +1762,25 @@ html[data-reader-open] body {
 }
 .game-anim-flash {
   animation: game-flash 0.8s ease-out;
+}
+/* Omad charhi: o'ynalgan sektor charxdan uzilib pastga tushib ketadi. */
+@keyframes game-sector-drop {
+  0% {
+    transform: translateY(0) rotate(0);
+    opacity: 1;
+  }
+  18% {
+    transform: translateY(-4%) rotate(-4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(85%) rotate(28deg);
+    opacity: 0;
+  }
+}
+.game-anim-sector-drop {
+  animation: game-sector-drop 1.1s cubic-bezier(0.5, 0, 0.75, 0.4) both;
+  transform-origin: 50% 25%;
 }
 .game-anim-rise {
   animation: game-rise 0.7s var(--d, 0s) cubic-bezier(0.2, 0.9, 0.3, 1.15) both;

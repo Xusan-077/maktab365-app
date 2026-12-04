@@ -3701,6 +3701,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedGameTopicList'
           description: ''
+  /api/v1/games/topics/facets/:
+    get:
+      operationId: games_topics_facets
+      description: '`/games` filtrlari: o''ynasa bo''ladigan mavzusi bor sinflar va
+        fanlar (soni bilan).'
+      parameters:
+      - in: query
+        name: grade
+        schema:
+          type: integer
+        description: Sinf (1–11)
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Mavzu, fan yoki darslik nomi (barcha tillarda)
+      - in: query
+        name: subject
+        schema:
+          type: string
+        description: Fan slug'i
+      tags:
+      - games
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameTopicFacets'
+          description: ''
   /api/v1/games/topics/{slug}/:
     get:
       operationId: games_topic_retrieve
@@ -6327,6 +6360,30 @@ components:
       - label
       title: FormulaResult
       type: object
+    GameFacetGrade:
+      type: object
+      properties:
+        grade:
+          type: integer
+        count:
+          type: integer
+      required:
+      - count
+      - grade
+    GameFacetSubject:
+      type: object
+      properties:
+        slug:
+          type: string
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        count:
+          type: integer
+      required:
+      - count
+      - slug
+      - title
     GameOption:
       type: object
       properties:
@@ -6570,6 +6627,23 @@ components:
         chapter_id:
           type: string
           format: uuid
+    GameTopicFacets:
+      type: object
+      properties:
+        total:
+          type: integer
+        grades:
+          type: array
+          items:
+            $ref: '#/components/schemas/GameFacetGrade'
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/GameFacetSubject'
+      required:
+      - grades
+      - subjects
+      - total
     GameTopicKindEnum:
       enum:
       - textbook

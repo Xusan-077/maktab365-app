@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import {
   ArrowLeftRight,
   Banana,
@@ -16,9 +16,8 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useSound } from "@/hooks/useSound";
-import type { GameQuestion } from "@/lib/games/api";
 import { allOpened, isPowerBox, openedCount, type BoxCell } from "@/lib/games/box";
 import { TEAM_COLORS, type TeamColor } from "@/lib/games/config";
 import {
@@ -33,19 +32,17 @@ import {
   type PowerId,
 } from "@/lib/games/power-ups";
 import { difficultyPoints, type TeamResult } from "@/lib/games/scoring";
-import type { Locale } from "@/lib/i18n/config";
-import { getLocalized } from "@/lib/i18n/localized";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { gameResultPath } from "@/lib/utils/routes";
 import { useGameStore } from "@/stores/game.store";
-import { AnswerFeedback, OptionGrid, primaryButton, Sparks, whiteButton } from "./AnswerFeedback";
+import { primaryButton, Sparks } from "./AnswerFeedback";
 import { Confetti } from "./Confetti";
 import { GameDialog } from "./GameDialog";
 import { GameShell } from "./GameShell";
-import { ScoreNumber, nextGainId } from "./TeamScore";
-import { QuestionImage } from "./QuestionImage";
-import { useQuestionRound } from "./useQuestionRound";
+import { QuestionCard, QuestionModal } from "./QuestionCard";
+import { ScoreBanner, type Gains } from "./ScoreBanner";
+import { nextGainId } from "./TeamScore";
 
 /**
  * To'r doim bitta ekranga sig'adi: ustunlar soni qutilar soniga qarab (24 tada keng ekranda 6×4),
@@ -91,11 +88,6 @@ function PowerArt({ power, className }: { power: PowerId; className?: string }) 
 }
 
 /** Bir hodisada bir nechta jamoa bali o'zgarishi mumkin (bo'ron, almashuv). */
-interface Gains {
-  id: number;
-  list: { team: number; points: number }[];
-}
-
 interface Flash {
   cell: number;
   /** Savol: olingan ball; karta: uning belgisi. */
@@ -170,9 +162,19 @@ export function BoxGame() {
   return (
     <GameShell
       game="sirli-quti"
-      variant="round"
       className="bg-surface game-box-type h-dvh overflow-hidden"
-      header={(controls) => <BoxBanner controls={controls} gains={gains} finished={finished} />}
+      header={
+        <ScoreBanner
+          gains={gains}
+          finished={finished}
+          hint={t("box.pick")}
+          counter={t("box.counter", {
+            opened: openedCount(state.boxes),
+            total: state.boxes.length,
+          })}
+          counterTestId="box-counter"
+        />
+      }
     >
       <main
         style={
@@ -208,7 +210,10 @@ export function BoxGame() {
         ))}
       </main>
       {openCell !== null && team && question && (
-        <BoxQuestion
+        <QuestionModal
+          kind="box"
+          numberLabel={t("box.modalLabel")}
+          continueLabel={t("continue")}
           key={openCell}
           number={openCell + 1}
           question={question}
@@ -240,86 +245,6 @@ export function BoxGame() {
       )}
       {finished && <BoxEnd />}
     </GameShell>
-  );
-}
-
-function BoxBanner({
-  controls,
-  gains,
-  finished,
-}: {
-  controls: ReactNode;
-  gains: Gains | null;
-  finished: boolean;
-}) {
-  const t = useTranslations("games.play");
-  const { scores, turn, boxes } = useGameStore();
-  const active = scores[turn];
-  const counter = t("box.counter", { opened: openedCount(boxes), total: boxes.length });
-
-  return (
-    <header className="bg-game-banner sticky top-0 z-10 flex h-[110px] flex-none items-center justify-center pt-[22px] min-[721px]:h-[130px] min-[721px]:pt-0">
-      {active && !finished && (
-        <div className="absolute top-[22px] left-6 hidden flex-col gap-1.5 min-[1101px]:flex">
-          <b
-            className="text-game-boot rounded-full bg-white/90 px-4 py-1.5 text-lg font-bold"
-            data-testid="game-turn"
-          >
-            {t("turnLabel")} <span className="text-game-indigo">{active.name}</span>
-          </b>
-          <span className="text-muted pl-2 text-sm">{t("box.pick")}</span>
-        </div>
-      )}
-      <span
-        className="text-game-boot absolute top-2 left-2 rounded-full bg-white/90 px-3 py-1 text-xs font-bold tabular-nums min-[721px]:top-[22px] min-[721px]:right-[172px] min-[721px]:left-auto min-[721px]:px-4 min-[721px]:py-1.5 min-[721px]:text-base"
-        data-testid="box-counter"
-      >
-        {counter}
-      </span>
-      <ul
-        className={cn(
-          "flex justify-center min-[721px]:gap-[clamp(40px,12vw,220px)]",
-          scores.length === 3 ? "gap-2" : "gap-6",
-        )}
-        aria-label={t("scoresLabel")}
-      >
-        {scores.map((item, index) => {
-          const current = index === turn && !finished;
-          const gain = gains?.list.find((entry) => entry.team === index);
-          return (
-            <li
-              key={index}
-              data-team={TEAM_COLORS[index]}
-              data-active={current || undefined}
-              data-testid="team-score"
-              className="flex min-w-0 flex-col items-center gap-1 min-[721px]:min-w-[180px]"
-            >
-              <span
-                className={cn(
-                  "rounded-[12px] px-2.5 py-0.5 text-center text-xl font-black transition-[background-color,color,transform] duration-300 min-[721px]:px-4 min-[721px]:text-[clamp(24px,3vw,38px)]",
-                  scores.length === 3 && "max-[720px]:px-1.5 max-[720px]:text-[15px]",
-                  "leading-[1.15]",
-                  current && "scale-105 bg-[var(--team)] text-white",
-                )}
-              >
-                {item.name}
-              </span>
-              <span className="sr-only" aria-live="polite">
-                {t("score", { team: item.name, score: item.score })}
-              </span>
-              <ScoreNumber
-                score={item.score}
-                gain={gains && gain ? { id: gains.id, points: gain.points } : null}
-                className="text-[32px] font-black min-[721px]:text-[44px]"
-              />
-            </li>
-          );
-        })}
-      </ul>
-      <div className="absolute top-2 right-2 flex gap-1.5 min-[721px]:top-[18px] min-[721px]:right-[18px] min-[721px]:gap-2.5">
-        {controls}
-      </div>
-    </header>
   );
 }
 
@@ -436,179 +361,6 @@ function TileFlash({ flash }: { flash: Flash }) {
   );
 }
 
-const CARD_HEAD = {
-  question: "bg-game-indigo",
-  good: "bg-game-ok-dark",
-  bad: "bg-game-err-dark",
-} as const;
-
-/** Savol/karta oynasi: yuqori rangli chiziq (jamoa, quti raqami, yopish) va jamoa rangidagi chiziq. */
-function BoxCard({
-  titleId,
-  testId,
-  head = "question",
-  badge,
-  teamName,
-  teamColor,
-  onDismiss,
-  children,
-}: {
-  titleId: string;
-  testId: string;
-  head?: keyof typeof CARD_HEAD;
-  badge: ReactNode;
-  teamName: string;
-  teamColor: TeamColor;
-  /** Yo'q bo'lsa — yopish tugmasi ham, Esc ham yo'q (karta albatta qo'llanadi). */
-  onDismiss?: () => void;
-  children: ReactNode;
-}) {
-  const t = useTranslations("games");
-  useEffect(() => {
-    if (!onDismiss) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onDismiss();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onDismiss]);
-
-  return (
-    <GameDialog
-      underBanner
-      labelledBy={titleId}
-      className="game-box-type max-w-[1400px] rounded-[20px]"
-      testId={testId}
-    >
-      <div className={cn("relative flex h-[74px] items-center justify-center", CARD_HEAD[head])}>
-        <span
-          data-team={teamColor}
-          className="absolute top-5 left-[18px] hidden items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-[15px] font-bold text-white min-[721px]:flex"
-        >
-          <i aria-hidden className="size-3 rounded-full bg-[var(--team)] ring-2 ring-white" />
-          {teamName}
-        </span>
-        {badge}
-        {onDismiss && (
-          <button
-            type="button"
-            onClick={onDismiss}
-            aria-label={t("modal.close")}
-            data-testid="box-close"
-            className="absolute top-[18px] right-4 flex size-[38px] items-center justify-center rounded-full bg-white/20 text-white focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none"
-          >
-            <X className="size-5" strokeWidth={3} aria-hidden />
-          </button>
-        )}
-        <i
-          aria-hidden
-          data-team={teamColor}
-          className="absolute bottom-0 left-0 h-[5px] w-full bg-[var(--team)]"
-        />
-      </div>
-      {children}
-    </GameDialog>
-  );
-}
-
-function BoxQuestion({
-  number,
-  question,
-  points,
-  teamName,
-  teamColor,
-  onResolved,
-  onCancel,
-  onContinue,
-}: {
-  number: number;
-  question: GameQuestion;
-  points: number;
-  teamName: string;
-  teamColor: TeamColor;
-  onResolved: (correct: boolean, ms: number) => void;
-  onCancel: () => void;
-  onContinue: () => void;
-}) {
-  const t = useTranslations("games.play");
-  const locale = useLocale() as Locale;
-  const titleId = useId();
-  const round = useQuestionRound({ question, onResolved });
-  const continueRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (round.outcome) continueRef.current?.focus();
-  }, [round.outcome]);
-  const correct = round.outcome?.correct === true;
-
-  return (
-    <BoxCard
-      titleId={titleId}
-      testId="box-question"
-      badge={
-        <>
-          <span className="text-game-gold text-[42px] font-extrabold">
-            <span className="sr-only">{t("box.modalLabel")} </span>
-            {number}
-          </span>
-          <span
-            className="border-game-gold-ring bg-game-gold-soft text-game-gold-ink ml-3 rounded-full border px-3 py-1 text-[15px] font-bold"
-            data-testid="box-points"
-          >
-            {t("wheel.points", { points })}
-          </span>
-        </>
-      }
-      teamName={teamName}
-      teamColor={teamColor}
-      onDismiss={() => {
-        if (round.outcome) onContinue();
-        else if (!round.locked) onCancel();
-      }}
-    >
-      {correct && <Sparks />}
-      <div
-        className={cn(
-          "flex flex-col gap-[22px] p-[18px] min-[721px]:px-8 min-[721px]:pt-[26px] min-[721px]:pb-7",
-          round.outcome && !correct && "game-anim-shake",
-        )}
-      >
-        {question.image && <QuestionImage src={question.image} className="max-h-[220px]" />}
-        <h1
-          id={titleId}
-          className="text-center text-[clamp(26px,3.2vw,42px)] leading-[1.25] font-bold"
-        >
-          {getLocalized(question.text, locale)}
-        </h1>
-        <OptionGrid question={question} round={round} large />
-        {round.outcome ? (
-          <AnswerFeedback
-            outcome={round.outcome}
-            question={question}
-            correctIndex={round.correctIndex}
-            points={points}
-          >
-            <button
-              ref={continueRef}
-              type="button"
-              onClick={onContinue}
-              className={whiteButton}
-              data-testid="game-next"
-            >
-              {t("continue")}
-            </button>
-          </AnswerFeedback>
-        ) : (
-          round.error && (
-            <p role="alert" className="text-game-err-dark text-center text-lg font-semibold">
-              {t("checkError")}
-            </p>
-          )
-        )}
-      </div>
-    </BoxCard>
-  );
-}
-
 const choiceButton =
   "game-press rounded-[14px] border-2 px-5 py-2.5 text-xl font-black transition-colors focus-visible:ring-4 focus-visible:ring-game-gold focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40";
 
@@ -665,9 +417,10 @@ function BoxPower({
   }, [ready]);
 
   return (
-    <BoxCard
+    <QuestionCard
       titleId={titleId}
       testId="box-power"
+      closeTestId="box-close"
       head={good ? "good" : "bad"}
       badge={
         <span className="flex items-center gap-3 text-white">
@@ -804,7 +557,7 @@ function BoxPower({
           {t(good ? "power.okay" : "power.oops")}
         </button>
       </div>
-    </BoxCard>
+    </QuestionCard>
   );
 }
 

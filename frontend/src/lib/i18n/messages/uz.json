@@ -2638,12 +2638,10 @@
     },
     "page": {
       "title": "Interaktiv o'yinlar",
-      "lead": "Mavzu yoki darslik nomini yozing va sinf bilan birga o'ynang. Savollar mavzu testlaridan olinadi.",
+      "lead": "Fan va sinfni tanlang, mavzuni toping — sinf bilan birga o'ynang. Savollar mavzu testlaridan olinadi.",
       "searchLabel": "Mavzu qidirish",
       "searchPlaceholder": "Mavzu yoki darslik nomini yozing…",
       "clearSearch": "Qidiruvni tozalash",
-      "gradeFilter": "Sinf",
-      "subjectFilter": "Fan",
       "grade": "{grade}-sinf",
       "results": "{count, plural, =0 {Mavzu topilmadi} other {# ta mavzu}}",
       "empty": "Bu filtrlar bo'yicha o'yinga tayyor mavzu yo'q. Boshqa so'z yoki filtrni sinab ko'ring.",
@@ -2659,18 +2657,25 @@
       "allTopics": "Barcha mavzular",
       "errorTitle": "Yuklashda xatolik",
       "emptyTitle": "Hech narsa topilmadi",
-      "modesLabel": "O'yin turi",
-      "modesHint": "Avval o'yinni tanlang yoki to'g'ridan-to'g'ri mavzuni bosing",
-      "modeOn": "Mavzuni bosing — «{game}» ochiladi",
       "filtersLabel": "Mavzu qidirish va filtrlar",
-      "random": "Tasodifiy mavzu"
+      "random": "Tasodifiy mavzu",
+      "gradeAll": "Barcha sinflar",
+      "subjectAll": "Barcha fanlar",
+      "removeFilter": "Filtrni olib tashlash: {name}",
+      "badge": "{count, plural, other {# ta mavzu}} · 3 ta o'yin",
+      "badgeLoading": "3 ta o'yin",
+      "filtersTitle": "Filtrlar",
+      "clear": "Tozalash",
+      "subjectStep": "1. Fanni tanlang",
+      "gradeStep": "2. Sinfni tanlang",
+      "gradeOption": "{grade}-sinf: {count, plural, other {# ta mavzu}}"
     },
     "card": {
       "questions": "{count} ta savol",
       "play": "O'ynash",
-      "playGame": "«{topic}»: {game}",
       "freeTopic": "Erkin mavzu",
-      "gradeUnit": "sinf"
+      "gradeUnit": "sinf",
+      "open": "«{topic}» — o'yinni tanlash"
     },
     "list": {
       "box": {
@@ -2832,7 +2837,7 @@
         "spinLabel": "Charxni aylantirish",
         "spinning": "Aylanmoqda…",
         "prompt": "Charx tushgan raqamdagi savol o'ynaladi.",
-        "sector": "Sektor {label}",
+        "questionLabel": "Savol",
         "points": "{points} ball",
         "progress": "{topic} · {grade}-sinf · Topshiriq {asked}/{total}",
         "hint": "Har sektor — bitta savol. To'g'ri javob: oson — 10, o'rta — 15, qiyin — 20 ball.",
@@ -2875,7 +2880,6 @@
       "accuracy": "{correct}/{total} to'g'ri",
       "playAgain": "Qayta o'ynash",
       "saveError": "Natijani saqlab bo'lmadi, lekin u shu yerda ko'rinib turadi.",
-      "drawFull": "Durang! Ikkala jamoa teng",
       "subtitle": "{score} ball · {correct} ta to'g'ri javob",
       "unit": "ball",
       "teamsTitle": "Jamoalar natijasi",
@@ -2891,7 +2895,16 @@
       "soloStat": "ball · {correct}/{total} to'g'ri ({percent}%)",
       "stars3": "Zo'r! Mavzuni a'lo bilasiz.",
       "stars2": "Yaxshi! Yana bir oz mashq qiling.",
-      "stars1": "Mavzuni qayta o'qib chiqing va yana urinib ko'ring."
+      "stars1": "Mavzuni qayta o'qib chiqing va yana urinib ko'ring.",
+      "drawTeams": "Durang! {teams} teng",
+      "showTeam": "{team} — {place}-o'rin, natijani ko'rish",
+      "place": "{place}-o'rin",
+      "statCorrect": "To'g'ri",
+      "statWrong": "Xato",
+      "statAccuracy": "Aniqlik",
+      "leader": "Yetakchi",
+      "behind": "Yetakchidan {points} ball orqada",
+      "fastestTeam": "Eng tez javob shu jamoada: {seconds} soniya"
     }
   },
   "quizzes": {
