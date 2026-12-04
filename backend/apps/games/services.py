@@ -13,6 +13,7 @@ from django.utils.text import slugify
 from rest_framework import status
 from rest_framework.exceptions import APIException, NotFound
 
+from apps.content.models import Subject
 from apps.content.pdf_services import public_pdf_books
 
 from .models import GameSession, GameTopic, Option, Question
@@ -77,33 +78,45 @@ def playable_topics() -> QuerySet[GameTopic]:
     )
 
 
-def search_topics(query: str = "", grade: int | None = None, subject: str = ""):
-    topics = playable_topics()
-    if grade is not None:
-        topics = topics.filter(Q(chapter__book__grade=grade) | Q(chapter__isnull=True, grade=grade))
-    if subject:
-        topics = topics.filter(
-            Q(chapter__book__subject__slug=subject) | Q(chapter__isnull=True, subject__slug=subject)
-        )
+def _filter_grade(topics: QuerySet[GameTopic], grade: int) -> QuerySet[GameTopic]:
+    return topics.filter(Q(chapter__book__grade=grade) | Q(chapter__isnull=True, grade=grade))
+
+
+def _filter_subject(topics: QuerySet[GameTopic], subject: str) -> QuerySet[GameTopic]:
+    return topics.filter(
+        Q(chapter__book__subject__slug=subject) | Q(chapter__isnull=True, subject__slug=subject)
+    )
+
+
+def _filter_query(topics: QuerySet[GameTopic], query: str) -> QuerySet[GameTopic]:
     query = query.strip()
-    if query:
-        condition = Q()
-        # Lotin va kirill yozuvi: uz-Cyrl matnlari bazada lotinda (frontend runtime'da o'giradi).
-        for term in {query, cyr_to_lat(query)}:
-            condition |= (
-                Q(title__icontains=term)
-                | Q(chapter__title__icontains=term)
-                | Q(chapter__book__title__uz__icontains=term)
-                | Q(chapter__book__title__ru__icontains=term)
-                | Q(chapter__book__title__en__icontains=term)
-                | Q(chapter__book__subject__title__uz__icontains=term)
-                | Q(chapter__book__subject__title__ru__icontains=term)
-                | Q(chapter__book__subject__title__en__icontains=term)
-                | Q(subject__title__uz__icontains=term)
-                | Q(subject__title__ru__icontains=term)
-                | Q(subject__title__en__icontains=term)
-            )
-        topics = topics.filter(condition)
+    if not query:
+        return topics
+    condition = Q()
+    # Lotin va kirill yozuvi: uz-Cyrl matnlari bazada lotinda (frontend runtime'da o'giradi).
+    for term in {query, cyr_to_lat(query)}:
+        condition |= (
+            Q(title__icontains=term)
+            | Q(chapter__title__icontains=term)
+            | Q(chapter__book__title__uz__icontains=term)
+            | Q(chapter__book__title__ru__icontains=term)
+            | Q(chapter__book__title__en__icontains=term)
+            | Q(chapter__book__subject__title__uz__icontains=term)
+            | Q(chapter__book__subject__title__ru__icontains=term)
+            | Q(chapter__book__subject__title__en__icontains=term)
+            | Q(subject__title__uz__icontains=term)
+            | Q(subject__title__ru__icontains=term)
+            | Q(subject__title__en__icontains=term)
+        )
+    return topics.filter(condition)
+
+
+def search_topics(query: str = "", grade: int | None = None, subject: str = ""):
+    topics = _filter_query(playable_topics(), query)
+    if grade is not None:
+        topics = _filter_grade(topics, grade)
+    if subject:
+        topics = _filter_subject(topics, subject)
     return topics.annotate(
         sort_grade=Coalesce(F("chapter__book__grade"), F("grade")),
         sort_subject=Coalesce(F("chapter__book__subject__order"), F("subject__order")),
@@ -118,6 +131,46 @@ def search_topics(query: str = "", grade: int | None = None, subject: str = ""):
         "chapter__page",
         "title",
     )
+
+
+def topic_facets(query: str = "", grade: int | None = None, subject: str = "") -> dict:
+    """`/games` filtrlari uchun sonlar: sinflar fan filtri bilan, fanlar sinf filtri bilan (o'zi
+    hisobga olinmaydi — tanlovni almashtirish doim ko'rinadi). Faqat o'ynasa bo'ladigan
+    mavzular; fansiz erkin mavzu fanlar ro'yxatiga kirmaydi."""
+    base = _filter_query(playable_topics(), query)
+    by_grade = _filter_subject(base, subject) if subject else base
+    by_subject = _filter_grade(base, grade) if grade is not None else base
+
+    def grouped(topics: QuerySet[GameTopic]) -> QuerySet[GameTopic]:
+        # Savollar soni agregatli (HAVING) so'rovni qayta guruhlab bo'lmaydi — id'lar orqali.
+        return GameTopic.objects.filter(pk__in=topics.values("pk")).annotate(
+            facet_grade=Coalesce(F("chapter__book__grade"), F("grade")),
+            facet_subject=Coalesce(F("chapter__book__subject_id"), F("subject_id")),
+        )
+
+    grades = (
+        grouped(by_grade).values("facet_grade").annotate(count=Count("pk")).order_by("facet_grade")
+    )
+    subject_counts = {
+        row["facet_subject"]: row["count"]
+        for row in grouped(by_subject)
+        .exclude(facet_subject__isnull=True)
+        .values("facet_subject")
+        .annotate(count=Count("pk"))
+    }
+    subjects = Subject.objects.filter(pk__in=subject_counts).order_by("order", "slug")
+    return {
+        "total": base.count(),
+        "grades": [
+            {"grade": row["facet_grade"], "count": row["count"]}
+            for row in grades
+            if row["facet_grade"] is not None
+        ],
+        "subjects": [
+            {"slug": item.slug, "title": item.title, "count": subject_counts[item.pk]}
+            for item in subjects
+        ],
+    }
 
 
 def get_playable_topic(slug: str) -> GameTopic:

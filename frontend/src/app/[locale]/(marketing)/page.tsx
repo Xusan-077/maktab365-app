@@ -7,6 +7,7 @@ import { ContinueSection } from "@/components/home/ContinueSection";
 import { HomeHero } from "@/components/home/HomeHero";
 import { HomeOffer } from "@/components/home/HomeOffer";
 import { HomeSkeleton } from "@/components/home/HomeSkeleton";
+import { PresentationsSection } from "@/components/home/PresentationsSection";
 import {
   GradesSection,
   GroupsSection,
@@ -20,6 +21,7 @@ import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 import { buildMetadata, splitKeywords } from "@/lib/seo/metadata";
 import { countBooksByGrade } from "@/lib/pdf/grade-groups";
 import { getAllBooks, getLatestBooks, getSubjects } from "@/lib/pdf-books/server";
+import { getFeaturedPresentations } from "@/lib/presentations/server";
 import { ROUTES } from "@/lib/utils/routes";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
@@ -39,6 +41,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]">): Prom
 /** Ro'yxatga 6 ta; "nima qilsa bo'ladi" paneli muqovasi borlarini birinchi tanlaydi, shuning uchun ko'proq olinadi. */
 const LATEST_COUNT = 6;
 const POOL_COUNT = 12;
+const PRESENTATIONS_COUNT = 3;
 
 /** Backend javob bermasa sahifa baribir chiziladi: bo'limlar o'z xato/bo'sh holatini ko'rsatadi. */
 async function settled<T>(promise: Promise<T>): Promise<T | null> {
@@ -63,10 +66,11 @@ async function HomeContent({ params }: Pick<PageProps<"/[locale]">, "params">) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  const [books, subjects, allBooks] = await Promise.all([
+  const [books, subjects, allBooks, presentations] = await Promise.all([
     settled(getLatestBooks(POOL_COUNT)),
     settled(getSubjects()),
     settled(getAllBooks()),
+    settled(getFeaturedPresentations(PRESENTATIONS_COUNT)),
   ]);
   const gradeCounts = allBooks ? countBooksByGrade(allBooks) : null;
   const tm = await getTranslations({ locale, namespace: "meta" });
@@ -84,6 +88,7 @@ async function HomeContent({ params }: Pick<PageProps<"/[locale]">, "params">) {
       <div className="home-reveal-children max-w-site mx-auto flex w-full flex-col gap-16 px-4 pt-12 pb-20 sm:gap-[5.5rem] sm:px-8 sm:pt-[4.5rem] sm:pb-24">
         <HomeOffer books={books ?? []} bookCount={allBooks?.length ?? null} />
         <GradesSection gradeCounts={gradeCounts} />
+        <PresentationsSection items={presentations} />
         <GroupsSection subjects={subjects} />
         <LatestSection books={books?.slice(0, LATEST_COUNT) ?? null} />
         <TelegramBand />

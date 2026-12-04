@@ -52,6 +52,23 @@ class GameTopicSerializer(serializers.Serializer):
         return {"id": book.pk, "slug": book.slug, "title": book.title} if book else None
 
 
+class GameFacetGradeSerializer(serializers.Serializer):
+    grade = serializers.IntegerField()
+    count = serializers.IntegerField()
+
+
+class GameFacetSubjectSerializer(serializers.Serializer):
+    slug = serializers.SlugField()
+    title = LocalizedField()
+    count = serializers.IntegerField()
+
+
+class GameTopicFacetsSerializer(serializers.Serializer):
+    total = serializers.IntegerField()
+    grades = GameFacetGradeSerializer(many=True)
+    subjects = GameFacetSubjectSerializer(many=True)
+
+
 class GameOptionSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     text = LocalizedField()

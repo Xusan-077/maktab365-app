@@ -1294,6 +1294,124 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/presentations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Prezentatsiyalar (`?status=&subject=&q=`), oxirgi o'zgargan birinchi */
+        get: operations["admin_presentations_list"];
+        put?: never;
+        /** Yaratish (qoralama). Bir bo'limga bitta — aks holda 409 `presentation_exists` */
+        post: operations["admin_presentations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/import/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** JSON importni tekshirish va ko'rinishi (hech narsa saqlanmaydi) */
+        post: operations["admin_presentations_import_preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/samples/{subject}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Namuna JSON (fan bo'yicha 13 slaydli to'plam) */
+        get: operations["admin_presentations_sample"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin_presentations_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["admin_presentations_destroy"];
+        options?: never;
+        head?: never;
+        /** Tahrirlash; nashr qilinganda slaydlar nashr qoidalaridan o'tishi shart */
+        patch: operations["admin_presentations_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/{id}/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin_presentations_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/{id}/publish/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Nashr: to'plam qoidalari (12–14 slayd, sarlavha/xayrlashuv, interaktiv, test) */
+        post: operations["admin_presentations_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/{id}/unpublish/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin_presentations_unpublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bot/books/": {
         parameters: {
             query?: never;
@@ -1734,6 +1852,23 @@ export interface paths {
         };
         /** @description O'yin uchun mavzular: kamida `GAMES_MIN_QUESTIONS` faol savol, nashr qilingan kitobda. */
         get: operations["games_topics_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/topics/facets/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `/games` filtrlari: o'ynasa bo'ladigan mavzusi bor sinflar va fanlar (soni bilan). */
+        get: operations["games_topics_facets"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2195,6 +2330,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/presentations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Taqdimotlar katalogi: sinf → fan → darslik → mundarija tartibida
+         * @description Ochiq katalog (`/taqdimotlar`): nashr qilingan kitoblardagi nashr qilingan taqdimotlar.
+         */
+        get: operations["presentations_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/presentations/facets/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Katalog filtrlari: taqdimoti bor sinflar va fanlar (soni bilan) */
+        get: operations["presentations_facets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/topics/{chapter_id}/presentation/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mavzu (bo'lim) prezentatsiyasi: nashr qilingani; staff — qoralama ham */
+        get: operations["topic_presentation_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/presentation-progress/{presentation_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Prezentatsiya bo'yicha shaxsiy jarayon; yozuv bo'lmasa 404 */
+        get: operations["me_presentation_progress_retrieve"];
+        /** Jarayonni yozish (idempotent; qat'iy yangiroq mijoz vaqti yutadi) */
+        put: operations["me_presentation_progress_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2490,6 +2697,20 @@ export interface components {
              */
             read_url: string;
         };
+        /** BulletsSlide */
+        BulletsSlide: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "bullets";
+            /** Heading */
+            heading: string;
+            /** Items */
+            items: string[];
+        };
         Category: {
             /** Format: uuid */
             readonly id: string;
@@ -2592,6 +2813,47 @@ export interface components {
          * @enum {string}
          */
         CheckStatusEnum: "ok" | "error";
+        /** CircleShape */
+        CircleShape: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            shape: "circle";
+            /** Cx */
+            cx: number;
+            /** Cy */
+            cy: number;
+            /** R */
+            r: number;
+        };
+        /** CompareRow */
+        CompareRow: {
+            /** Label */
+            label?: string | null;
+            /** Left */
+            left: string;
+            /** Right */
+            right: string;
+        };
+        /** CompareSlide */
+        CompareSlide: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "compare";
+            /** Heading */
+            heading: string;
+            /** Left Title */
+            left_title: string;
+            /** Right Title */
+            right_title: string;
+            /** Rows */
+            rows: components["schemas"]["CompareRow"][];
+        };
         /**
          * @description * `auto` - Generated
          *     * `first_page` - First page
@@ -2614,6 +2876,27 @@ export interface components {
             books_total: number;
             books_opened: number;
             books_read: number;
+        };
+        DeckExport: {
+            format: string;
+            version: number;
+            title: string;
+            subject: components["schemas"]["PresentationThemeEnum"];
+            slides: components["schemas"]["PresentationSlides"];
+        };
+        DeckImportPreview: {
+            valid: boolean;
+            title: string;
+            subject: (components["schemas"]["PresentationThemeEnum"] | components["schemas"]["NullEnum"]) | null;
+            slides: components["schemas"]["PresentationSlides"];
+            slide_count: number;
+            errors: {
+                [key: string]: string[];
+            };
+        };
+        DeckImportRequestRequest: {
+            /** @description Eksport formati yoki slaydlar ro'yxati. */
+            deck: unknown;
         };
         /**
          * @description * `easy` - Easy
@@ -2672,6 +2955,7 @@ export interface components {
             pdf_progress: components["schemas"]["PdfProgress"][];
             pdf_bookmarks: components["schemas"]["PdfBookmark"][];
             goals: components["schemas"]["Goal"][];
+            presentation_progress: components["schemas"]["PresentationProgress"][];
         };
         ExportUser: {
             /** Format: uuid */
@@ -2685,6 +2969,73 @@ export interface components {
             date_joined: string;
             /** Format: date-time */
             last_login: string | null;
+        };
+        /** FlipCard */
+        FlipCard: {
+            /** Front */
+            front: string;
+            /** Back */
+            back: string;
+        };
+        /** FlipcardsSlide */
+        FlipcardsSlide: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "flipcards";
+            /** Heading */
+            heading: string;
+            /** Cards */
+            cards: components["schemas"]["FlipCard"][];
+        };
+        /**
+         * FormulaLabSlide
+         * @description Formula + slayderlar → jonli natija (masalan, xarita masshtabi: sm → km).
+         */
+        FormulaLabSlide: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "formulaLab";
+            /** Heading */
+            heading: string;
+            /** Formula Latex */
+            formula_latex: string;
+            /** Inputs */
+            inputs: components["schemas"]["Param"][];
+            /** Expr */
+            expr: string;
+            result: components["schemas"]["FormulaResult"];
+        };
+        /** FormulaResult */
+        FormulaResult: {
+            /** Label */
+            label: string;
+            /**
+             * Unit
+             * @default
+             */
+            unit: string;
+            /**
+             * Decimals
+             * @default 2
+             */
+            decimals: number;
+        };
+        GameFacetGrade: {
+            grade: number;
+            count: number;
+        };
+        GameFacetSubject: {
+            slug: string;
+            title: components["schemas"]["LocalizedText"];
+            count: number;
         };
         GameOption: {
             /** Format: uuid */
@@ -2773,12 +3124,65 @@ export interface components {
             /** Format: uuid */
             chapter_id?: string;
         };
+        GameTopicFacets: {
+            total: number;
+            grades: components["schemas"]["GameFacetGrade"][];
+            subjects: components["schemas"]["GameFacetSubject"][];
+        };
         /**
          * @description * `textbook` - Textbook
          *     * `free` - Free
          * @enum {string}
          */
         GameTopicKindEnum: "textbook" | "free";
+        /**
+         * GlossaryDemo
+         * @description Slayder bilan jonli misol: `expr` da o'zgaruvchi `n`; `template` da `{n}`, `{result}`
+         *     va (berilsa `sign_labels`) `{sign}` o'rniga qiymat qo'yiladi.
+         */
+        GlossaryDemo: {
+            /** Label */
+            label: string;
+            /** Min */
+            min: number;
+            /** Max */
+            max: number;
+            /** Step */
+            step: number;
+            /** Value */
+            value: number;
+            /** Expr */
+            expr: string;
+            /** Template */
+            template: string;
+            sign_labels?: components["schemas"]["SignLabels"] | null;
+        };
+        /** GlossaryItem */
+        GlossaryItem: {
+            /** Symbol */
+            symbol: string;
+            /** Name */
+            name: string;
+            /** Rule */
+            rule: string;
+            /** Example */
+            example?: string | null;
+            demo?: components["schemas"]["GlossaryDemo"] | null;
+        };
+        /** GlossarySlide */
+        GlossarySlide: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "glossary";
+            /** Heading */
+            heading: string;
+            /** Items */
+            items: components["schemas"]["GlossaryItem"][];
+        };
         Goal: {
             /** Format: uuid */
             readonly id: string;
@@ -2800,9 +3204,74 @@ export interface components {
             due_date?: string | null;
             done?: boolean;
         };
+        /** GoodbyeSlide */
+        GoodbyeSlide: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "goodbye";
+            /** Summary */
+            summary: string[];
+            /** Practice Link */
+            practice_link?: string | null;
+            /** Next Topic Link */
+            next_topic_link?: string | null;
+            /** Farewell */
+            farewell: string;
+        };
         GoogleAuthRequest: {
             locale?: components["schemas"]["LocaleEnum"];
             id_token: string;
+        };
+        /**
+         * GraphSlide
+         * @description `y = expr(x, params…)` grafigi, parametr slayderlari, ildiz/cho'qqi tugmalari.
+         */
+        GraphSlide: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "graph";
+            /** Heading */
+            heading: string;
+            /** Caption */
+            caption?: string | null;
+            /** Params */
+            params?: components["schemas"]["Param"][];
+            /** Expr */
+            expr: string;
+            /**
+             * X Range
+             * @default [
+             *       -6,
+             *       6
+             *     ]
+             */
+            x_range: number[];
+            /**
+             * Y Range
+             * @default [
+             *       -6,
+             *       10
+             *     ]
+             */
+            y_range: number[];
+            /**
+             * Show Roots
+             * @default true
+             */
+            show_roots: boolean;
+            /**
+             * Show Vertex
+             * @default false
+             */
+            show_vertex: boolean;
         };
         /**
          * @description * `exact` - Exact sciences
@@ -2842,6 +3311,38 @@ export interface components {
             api_revision: number;
             environment: string;
         };
+        /**
+         * HotspotRegion
+         * @description Koordinatalar rasm o'lchamiga nisbatan foizda (0–100).
+         */
+        HotspotRegion: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Text */
+            text: string;
+            /** Area */
+            area: components["schemas"]["CircleShape"] | components["schemas"]["RectShape"] | components["schemas"]["PolygonShape"];
+        };
+        /** HotspotsSlide */
+        HotspotsSlide: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "hotspots";
+            /** Heading */
+            heading: string;
+            /** Image Url */
+            image_url: string;
+            /** Alt */
+            alt: string;
+            /** Regions */
+            regions: components["schemas"]["HotspotRegion"][];
+        };
         Identity: {
             /** Format: uuid */
             readonly id: string;
@@ -2855,6 +3356,24 @@ export interface components {
         IdentityList: {
             identities: components["schemas"]["Identity"][];
             has_password: boolean;
+        };
+        /** ImageSlide */
+        ImageSlide: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "image";
+            /** Heading */
+            heading: string;
+            /** Image Url */
+            image_url: string;
+            /** Alt */
+            alt: string;
+            /** Caption */
+            caption?: string | null;
         };
         /**
          * @description * `uz` - Uzbek
@@ -2888,6 +3407,27 @@ export interface components {
             /** Format: email */
             email: string;
             password: string;
+        };
+        /** MatchPair */
+        MatchPair: {
+            /** Term */
+            term: string;
+            /** Definition */
+            definition: string;
+        };
+        /** MatchSlide */
+        MatchSlide: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "match";
+            /** Heading */
+            heading: string;
+            /** Pairs */
+            pairs: components["schemas"]["MatchPair"][];
         };
         Me: {
             /** Format: uuid */
@@ -3067,6 +3607,36 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["PdfBook"][];
         };
+        PaginatedPresentationAdminList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PresentationAdmin"][];
+        };
+        PaginatedPresentationCardList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PresentationCard"][];
+        };
         PaginatedSubjectAdminList: {
             /** @example 123 */
             count: number;
@@ -3127,6 +3697,29 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["UserAdmin"][];
         };
+        /**
+         * Param
+         * @description Slayder: `key` ifodada o'zgaruvchi nomi (`a`, `t0`), `label` — ekrandagi nomi.
+         */
+        Param: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /**
+             * Unit
+             * @default
+             */
+            unit: string;
+            /** Min */
+            min: number;
+            /** Max */
+            max: number;
+            /** Step */
+            step: number;
+            /** Value */
+            value: number;
+        };
         PasswordChangeRequest: {
             current_password?: string;
             new_password: string;
@@ -3181,6 +3774,12 @@ export interface components {
             subject?: string;
             cover?: string;
             cover_mode?: components["schemas"]["CoverModeEnum"];
+        };
+        PatchedPresentationUpdateRequest: {
+            title?: string;
+            subject?: components["schemas"]["PresentationThemeEnum"];
+            theme_override?: components["schemas"]["PresentationThemeEnum"] | components["schemas"]["BlankEnum"];
+            slides?: components["schemas"]["PresentationSlidesRequest"];
         };
         PatchedProfileUpdateRequest: {
             display_name?: string;
@@ -3402,6 +4001,193 @@ export interface components {
             part_urls: string[];
             expires_in: number;
         };
+        /** PolygonShape */
+        PolygonShape: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            shape: "polygon";
+            /** Points */
+            points: number[][];
+        };
+        /** @description Ochiq javob (o'quvchi ham ko'radi). */
+        Presentation: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly slug: string;
+            readonly title: string;
+            /** Format: uuid */
+            readonly chapter_id: string;
+            readonly chapter_title: string;
+            readonly book: components["schemas"]["PresentationBook"];
+            readonly subject: components["schemas"]["PresentationThemeEnum"];
+            readonly theme: components["schemas"]["PresentationThemeEnum"];
+            readonly grade: number;
+            readonly source: components["schemas"]["PresentationSourceEnum"];
+            readonly status: components["schemas"]["PdfBookAdminStatusEnum"];
+            readonly slides: components["schemas"]["PresentationSlides"];
+            readonly slide_count: number;
+            readonly pages: components["schemas"]["PresentationPage"][];
+            readonly pdf_download: boolean;
+            /** Format: date-time */
+            readonly published_at: string | null;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /** @description Ochiq javob (o'quvchi ham ko'radi). */
+        PresentationAdmin: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly slug: string;
+            readonly title: string;
+            /** Format: uuid */
+            readonly chapter_id: string;
+            readonly chapter_title: string;
+            readonly book: components["schemas"]["PresentationBook"];
+            readonly subject: components["schemas"]["PresentationThemeEnum"];
+            readonly theme: components["schemas"]["PresentationThemeEnum"];
+            readonly grade: number;
+            readonly source: components["schemas"]["PresentationSourceEnum"];
+            readonly status: components["schemas"]["PdfBookAdminStatusEnum"];
+            readonly slides: components["schemas"]["PresentationSlides"];
+            readonly slide_count: number;
+            readonly pages: components["schemas"]["PresentationPage"][];
+            readonly pdf_download: boolean;
+            /** Format: date-time */
+            readonly published_at: string | null;
+            /** Format: date-time */
+            readonly updated_at: string;
+            readonly theme_override: string;
+            readonly conversion_status: components["schemas"]["PresentationConversionStatusEnum"];
+            readonly conversion_progress: number;
+            readonly conversion_error: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        PresentationBook: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            grade: number;
+            title: unknown;
+        };
+        /** @description Ochiq katalog kartasi: slaydlarsiz, faqat ko'rinish uchun yig'ma. */
+        PresentationCard: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly title: string;
+            /** Format: uuid */
+            readonly chapter_id: string;
+            readonly chapter_title: string;
+            readonly book: components["schemas"]["PresentationCatalogBook"];
+            readonly theme: components["schemas"]["PresentationThemeEnum"];
+            readonly grade: number;
+            readonly slide_count: number;
+            /** @description Sarlavha slaydining kirish matni (`**qalin**`, `$…$` bilan — klient tozalaydi). */
+            readonly summary: string;
+            /** @description Takrorlanmas turlar, slaydlardagi tartibda. */
+            readonly slide_types: string[];
+            readonly interactive_count: number;
+            readonly quiz_questions: number;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        PresentationCatalogBook: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            grade: number;
+            title: unknown;
+            subject: components["schemas"]["PresentationCatalogSubject"] | null;
+        };
+        PresentationCatalogSubject: {
+            slug: string;
+            title: unknown;
+        };
+        /**
+         * @description * `none` - None
+         *     * `queued` - Queued
+         *     * `processing` - Processing
+         *     * `ready` - Ready
+         *     * `failed` - Failed
+         * @enum {string}
+         */
+        PresentationConversionStatusEnum: "none" | "queued" | "processing" | "ready" | "failed";
+        PresentationCreateRequest: {
+            /** Format: uuid */
+            chapter_id: string;
+            title: string;
+            /** @default template */
+            source: components["schemas"]["PresentationSourceEnum"];
+            subject?: components["schemas"]["PresentationThemeEnum"];
+            theme_override?: components["schemas"]["PresentationThemeEnum"] | components["schemas"]["BlankEnum"];
+            slides?: components["schemas"]["PresentationSlidesRequest"];
+        };
+        PresentationFacetGrade: {
+            grade: number;
+            count: number;
+        };
+        PresentationFacetSubject: {
+            slug: string;
+            title: unknown;
+            count: number;
+        };
+        PresentationFacets: {
+            total: number;
+            grades: components["schemas"]["PresentationFacetGrade"][];
+            subjects: components["schemas"]["PresentationFacetSubject"][];
+        };
+        PresentationPage: {
+            url: string;
+            width: number;
+            height: number;
+        };
+        PresentationProgress: {
+            /** Format: uuid */
+            readonly presentation_id: string;
+            readonly last_slide: number;
+            readonly completed_slides: string[];
+            readonly quiz_scores: {
+                [key: string]: components["schemas"]["QuizScore"];
+            };
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        PresentationProgressWriteRequest: {
+            last_slide: number;
+            completed_slides?: string[];
+            quiz_scores?: {
+                [key: string]: components["schemas"]["QuizScoreRequest"];
+            };
+            /** Format: date-time */
+            updated_at?: string;
+        };
+        /**
+         * PresentationSlides
+         * @description OpenAPI uchun: slaydlar ro'yxati (discriminated union).
+         */
+        PresentationSlides: (components["schemas"]["TitleSlide"] | components["schemas"]["BulletsSlide"] | components["schemas"]["GlossarySlide"] | components["schemas"]["StepsSlide"] | components["schemas"]["QuizSlide"] | components["schemas"]["RecapSlide"] | components["schemas"]["GoodbyeSlide"] | components["schemas"]["ImageSlide"] | components["schemas"]["CompareSlide"] | components["schemas"]["GraphSlide"] | components["schemas"]["FormulaLabSlide"] | components["schemas"]["HotspotsSlide"] | components["schemas"]["TimelineSlide"] | components["schemas"]["FlipcardsSlide"] | components["schemas"]["MatchSlide"])[];
+        /**
+         * PresentationSlides
+         * @description OpenAPI uchun: slaydlar ro'yxati (discriminated union).
+         */
+        PresentationSlidesRequest: (components["schemas"]["TitleSlide"] | components["schemas"]["BulletsSlide"] | components["schemas"]["GlossarySlide"] | components["schemas"]["StepsSlide"] | components["schemas"]["QuizSlide"] | components["schemas"]["RecapSlide"] | components["schemas"]["GoodbyeSlide"] | components["schemas"]["ImageSlide"] | components["schemas"]["CompareSlide"] | components["schemas"]["GraphSlide"] | components["schemas"]["FormulaLabSlide"] | components["schemas"]["HotspotsSlide"] | components["schemas"]["TimelineSlide"] | components["schemas"]["FlipcardsSlide"] | components["schemas"]["MatchSlide"])[];
+        /**
+         * @description * `template` - Template
+         *     * `pdf` - PDF
+         * @enum {string}
+         */
+        PresentationSourceEnum: "template" | "pdf";
+        /**
+         * @description * `math` - Math
+         *     * `bio` - Bio
+         *     * `tarix` - Tarix
+         *     * `geo` - Geo
+         *     * `default` - Default
+         * @enum {string}
+         */
+        PresentationThemeEnum: "math" | "bio" | "tarix" | "geo" | "default";
         Profile: {
             readonly display_name: string;
             /** Format: uri */
@@ -3571,6 +4357,17 @@ export interface components {
          * @enum {integer}
          */
         QuizListTimePerQuestionEnum: 15 | 30 | 60;
+        /** QuizQuestion */
+        QuizQuestion: {
+            /** Question */
+            question: string;
+            /** Options */
+            options: string[];
+            /** Answer */
+            answer: number;
+            /** Explanation */
+            explanation: string;
+        };
         /** @description To'liq test (ustoz): savollar va variantlar `is_correct` bilan, nested yoziladi. */
         QuizRequest: {
             title: string;
@@ -3583,6 +4380,28 @@ export interface components {
             shuffle_questions?: boolean;
             shuffle_options?: boolean;
             questions: components["schemas"]["QuestionRequest"][];
+        };
+        QuizScore: {
+            score: number;
+            total: number;
+        };
+        QuizScoreRequest: {
+            score: number;
+            total: number;
+        };
+        /** QuizSlide */
+        QuizSlide: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "quiz";
+            /** Heading */
+            heading: string;
+            /** Questions */
+            questions: components["schemas"]["QuizQuestion"][];
         };
         /**
          * @description * `15` - 15
@@ -3613,6 +4432,29 @@ export interface components {
          * @enum {string}
          */
         ReadingModeEnum: "standard" | "fiction" | "math" | "test";
+        /** RecapCard */
+        RecapCard: {
+            /** Big */
+            big: string;
+            /** Title */
+            title: string;
+            /** Text */
+            text: string;
+        };
+        /** RecapSlide */
+        RecapSlide: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "recap";
+            /** Heading */
+            heading: string;
+            /** Cards */
+            cards: components["schemas"]["RecapCard"][];
+        };
         RecentMessage: {
             /** Format: uuid */
             readonly id: string;
@@ -3620,6 +4462,22 @@ export interface components {
             message: string;
             /** Format: date-time */
             readonly created_at: string;
+        };
+        /** RectShape */
+        RectShape: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            shape: "rect";
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** W */
+            w: number;
+            /** H */
+            h: number;
         };
         RefreshRequest: {
             refresh: string;
@@ -3658,6 +4516,15 @@ export interface components {
         SessionStartRequestRequest: {
             game_type: string;
             topic?: string | null;
+        };
+        /** SignLabels */
+        SignLabels: {
+            /** Negative */
+            negative: string;
+            /** Zero */
+            zero: string;
+            /** Positive */
+            positive: string;
         };
         /** @description Bo'lim prezentatsiyasi (admin): fayl nomi, slaydlar soni, hajm. Fayl kaliti chiqmaydi. */
         SlidesAdmin: {
@@ -3724,6 +4591,32 @@ export interface components {
             books: components["schemas"]["StatBook"][];
             daily: components["schemas"]["StatDay"][];
             top_pages: components["schemas"]["StatPage"][];
+        };
+        /** Step */
+        Step: {
+            /** Title */
+            title: string;
+            /** Body */
+            body: string;
+            /**
+             * Final
+             * @default false
+             */
+            final: boolean;
+        };
+        /** StepsSlide */
+        StepsSlide: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "steps";
+            /** Heading */
+            heading: string;
+            /** Steps */
+            steps: components["schemas"]["Step"][];
         };
         Subject: {
             slug: string;
@@ -3923,6 +4816,47 @@ export interface components {
          * @enum {string}
          */
         TelegramLoginStatusStatusEnum: "pending" | "confirmed" | "expired";
+        /** TimelineEvent */
+        TimelineEvent: {
+            /** Year */
+            year: string;
+            /** Title */
+            title: string;
+            /** Text */
+            text: string;
+        };
+        /** TimelineSlide */
+        TimelineSlide: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "timeline";
+            /** Heading */
+            heading: string;
+            /** Events */
+            events: components["schemas"]["TimelineEvent"][];
+        };
+        /** TitleSlide */
+        TitleSlide: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "title";
+            /** Kicker */
+            kicker?: string | null;
+            /** Title */
+            title: string;
+            /** Intro */
+            intro: string;
+            /** Goals */
+            goals: string[];
+        };
         /**
          * @description * `draft` - draft
          *     * `published` - published
@@ -6253,6 +7187,246 @@ export interface operations {
             };
         };
     };
+    admin_presentations_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                q?: string;
+                /**
+                 * @description * `draft` - Draft
+                 *     * `published` - Published
+                 */
+                status?: "draft" | "published";
+                /**
+                 * @description * `math` - Math
+                 *     * `bio` - Bio
+                 *     * `tarix` - Tarix
+                 *     * `geo` - Geo
+                 *     * `default` - Default
+                 */
+                subject?: "math" | "bio" | "tarix" | "geo" | "default";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPresentationAdminList"];
+                };
+            };
+        };
+    };
+    admin_presentations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresentationCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PresentationCreateRequest"];
+                "multipart/form-data": components["schemas"]["PresentationCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresentationAdmin"];
+                };
+            };
+        };
+    };
+    admin_presentations_import_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeckImportRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeckImportRequestRequest"];
+                "multipart/form-data": components["schemas"]["DeckImportRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckImportPreview"];
+                };
+            };
+        };
+    };
+    admin_presentations_sample: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject: "bio" | "geo" | "math" | "tarix";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckExport"];
+                };
+            };
+        };
+    };
+    admin_presentations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresentationAdmin"];
+                };
+            };
+        };
+    };
+    admin_presentations_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_presentations_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPresentationUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPresentationUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPresentationUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresentationAdmin"];
+                };
+            };
+        };
+    };
+    admin_presentations_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckExport"];
+                };
+            };
+        };
+    };
+    admin_presentations_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresentationAdmin"];
+                };
+            };
+        };
+    };
+    admin_presentations_unpublish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresentationAdmin"];
+                };
+            };
+        };
+    };
     bot_books_search: {
         parameters: {
             query?: {
@@ -6932,6 +8106,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedGameTopicList"];
+                };
+            };
+        };
+    };
+    games_topics_facets: {
+        parameters: {
+            query?: {
+                /** @description Sinf (1–11) */
+                grade?: number;
+                /** @description Mavzu, fan yoki darslik nomi (barcha tillarda) */
+                q?: string;
+                /** @description Fan slug'i */
+                subject?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameTopicFacets"];
                 };
             };
         };
@@ -7696,6 +8896,131 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    presentations_list: {
+        parameters: {
+            query?: {
+                /** @description Sinf (1–11) */
+                grade?: number;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description Mavzu, darslik yoki fan nomi */
+                q?: string;
+                /** @description Fan slug'i */
+                subject?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPresentationCardList"];
+                };
+            };
+        };
+    };
+    presentations_facets: {
+        parameters: {
+            query?: {
+                /** @description Sinf (1–11) */
+                grade?: number;
+                /** @description Mavzu, darslik yoki fan nomi */
+                q?: string;
+                /** @description Fan slug'i */
+                subject?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresentationFacets"];
+                };
+            };
+        };
+    };
+    topic_presentation_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chapter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Presentation"];
+                };
+            };
+        };
+    };
+    me_presentation_progress_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presentation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresentationProgress"];
+                };
+            };
+        };
+    };
+    me_presentation_progress_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presentation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresentationProgressWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PresentationProgressWriteRequest"];
+                "multipart/form-data": components["schemas"]["PresentationProgressWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresentationProgress"];
+                };
             };
         };
     };

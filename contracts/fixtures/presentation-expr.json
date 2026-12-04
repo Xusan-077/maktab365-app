@@ -1,0 +1,28 @@
+{
+  "description": "Prezentatsiya ifoda grammatikasi: backend (apps/presentations/expr.py) va frontend (frontend/src/lib/presentations/expr.ts) bir xil natija berishi shart. `value: null` — aniqlanmagan (NaN). `error` — kompilyatsiya xato kodi.",
+  "cases": [
+    { "expr": "2x^2 - 3x + 1", "vars": { "x": 2 }, "value": 3 },
+    { "expr": "a x^2 + b x + c", "vars": { "x": 3, "a": 1, "b": -2, "c": -3 }, "value": 0 },
+    { "expr": "-x^2", "vars": { "x": 3 }, "value": -9 },
+    { "expr": "2^3^2", "vars": {}, "value": 512 },
+    { "expr": "(x+1)(x-1)", "vars": { "x": 4 }, "value": 15 },
+    { "expr": "3(x+1)", "vars": { "x": 1 }, "value": 6 },
+    { "expr": "2pi", "vars": {}, "value": 6.283185307179586 },
+    { "expr": "sqrt(16) + abs(-2)", "vars": {}, "value": 6 },
+    { "expr": "b^2 - 4*a*c", "vars": { "a": 1, "b": -2, "c": -3 }, "value": 16 },
+    { "expr": "d * m / 100000", "vars": { "d": 3, "m": 100000 }, "value": 3 },
+    { "expr": "t0 - 6x", "vars": { "t0": 20, "x": 2 }, "value": 8 },
+    { "expr": "log(100) + ln(e)", "vars": {}, "value": 3 },
+    { "expr": ".5x", "vars": { "x": 4 }, "value": 2 },
+    { "expr": "1/x", "vars": { "x": 0 }, "value": null },
+    { "expr": "sqrt(x)", "vars": { "x": -1 }, "value": null },
+    { "expr": "", "vars": {}, "error": "expr_empty" },
+    { "expr": "x +", "vars": { "x": 1 }, "error": "expr_syntax" },
+    { "expr": "(x", "vars": { "x": 1 }, "error": "expr_syntax" },
+    { "expr": "sin x", "vars": { "x": 1 }, "error": "expr_syntax" },
+    { "expr": "y + 1", "vars": { "x": 1 }, "error": "expr_unknown_name" },
+    { "expr": "alert(1)", "vars": {}, "error": "expr_unknown_name" },
+    { "expr": "x; 1", "vars": { "x": 1 }, "error": "expr_invalid_char" },
+    { "expr": "x = 1", "vars": { "x": 1 }, "error": "expr_invalid_char" }
+  ]
+}

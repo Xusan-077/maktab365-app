@@ -4,7 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageSkeleton } from "@/components/layout/PageSkeleton";
-import { PresentationViewer } from "@/components/topic/PresentationViewer";
+import { DeckPlayer } from "@/components/presentations/DeckPlayer";
 import { getLocalized } from "@/lib/i18n/localized";
 import { NOINDEX } from "@/lib/seo/metadata";
 import { routing } from "@/lib/i18n/routing";
@@ -66,8 +66,8 @@ async function PresentationContent({ params }: Pick<Props, "params">) {
   if (!topic) notFound();
 
   return (
-    <PresentationViewer
-      topicId={topic.id}
+    <DeckPlayer
+      chapterId={topic.id}
       topicTitle={topic.title}
       bookTitle={getLocalized(book.title, locale)}
       backHref={readerPath(book, topic.page)}

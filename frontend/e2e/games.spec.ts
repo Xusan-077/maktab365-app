@@ -48,6 +48,15 @@ async function mockGamesApi(page: Page) {
     );
     return route.fulfill({ json: { count: results.length, next: null, previous: null, results } });
   });
+  await page.route("**/api/backend/api/v1/games/topics/facets**", (route) =>
+    route.fulfill({
+      json: {
+        total: 2,
+        grades: [{ grade: 5, count: 2 }],
+        subjects: [{ slug: "matematika", title: { uz: "Matematika" }, count: 2 }],
+      },
+    }),
+  );
   await page.route(`**/api/backend/api/v1/games/topics/${SLUG}/questions?**`, (route) => {
     const count = Number(new URL(route.request().url()).searchParams.get("count"));
     return route.fulfill({
@@ -82,22 +91,33 @@ test.describe("Interaktiv o'yinlar", () => {
     await expect(page.getByTestId("game-topics").locator(":scope > li")).toHaveCount(1);
     expect(queries.at(-1)?.get("q")).toBe("ulush");
 
-    await page.getByRole("button", { name: "5-sinf", exact: true }).click();
+    // Filtr paneli: sinf raqamlari (soni bilan), fan qatorlari.
+    await page
+      .getByTestId("games-grades")
+      .getByRole("button", { name: /^5-sinf/ })
+      .click();
     await expect(page).toHaveURL(/q=ulush&grade=5/);
 
     await page.getByLabel("Qidiruvni tozalash").click();
     await expect(page).toHaveURL(/\/uz\/games\?grade=5$/);
+
+    await page
+      .getByTestId("games-subjects")
+      .getByRole("button", { name: /Matematika/ })
+      .click();
+    await expect(page).toHaveURL(/grade=5&subject=matematika/);
+    await expect(page.getByRole("heading", { name: "Matematika, 5-sinf" })).toBeVisible();
   });
 
   test("modal: o'yin tanlash, sozlash va o'yinni boshlash", async ({ page }) => {
     await mockGamesApi(page);
     await page.goto("/uz/games");
-    await page.getByRole("button", { name: `«${topic.title}»: Sirli quti` }).click();
+    await page.getByRole("button", { name: `«${topic.title}» — o'yinni tanlash` }).click();
 
     const modal = page.getByTestId("game-modal");
     await expect(modal.getByRole("heading", { name: "Qaysi o'yinni o'ynaymiz?" })).toBeVisible();
     await expect(modal.getByTestId("game-modal-step")).toHaveText("1-qadam / 2");
-    // Kartadagi o'yin oldindan tanlangan.
+    // Kartada o'yin tugmalari yo'q: o'yin modalda tanlanadi (standart — birinchisi).
     await expect(modal.getByTestId("game-option-sirli-quti")).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -120,7 +140,7 @@ test.describe("Interaktiv o'yinlar", () => {
     await page.keyboard.press("Escape");
     await expect(modal.getByTestId("game-pick")).toHaveCount(0);
 
-    await page.getByRole("button", { name: `«${topic.title}»: Sirli quti` }).click();
+    await page.getByRole("button", { name: `«${topic.title}» — o'yinni tanlash` }).click();
     await modal.getByTestId("game-option-sirli-quti").click();
     await modal.getByTestId("game-continue").click();
     await modal.getByTestId("teams-2").click();
@@ -202,7 +222,7 @@ test.describe("Interaktiv o'yinlar", () => {
     await expect(page.getByTestId("game-headline")).toBeVisible();
   });
 
-  test("Omad charhi: sektor = savol, o'ynalgani qaytmaydi, bonussiz", async ({ page }) => {
+  test("Omad charhi: sektor = savol, o'ynalgani charxdan tushadi, bonussiz", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     // 0.01 → har safar qolgan sektorlarning birinchisi: 1, 2, 3, …
     await page.addInitScript(() => {
@@ -210,7 +230,7 @@ test.describe("Interaktiv o'yinlar", () => {
     });
     await mockGamesApi(page);
     await startGame(page, "omad-charhi");
-    await expect(page.getByTestId("game-turn")).toHaveText("Ko'k jamoa navbati");
+    await expect(page.getByTestId("game-turn")).toHaveText("Navbat: Ko'k jamoa");
     // Charxda tanlangan 8 savolning hammasi bor.
     await expect(page.getByTestId("wheel")).toHaveAttribute("data-sectors", "8");
     await expect(page.getByTestId("wheel-sector-label")).toHaveCount(8);
@@ -218,10 +238,10 @@ test.describe("Interaktiv o'yinlar", () => {
 
     for (let round = 0; round < 8; round++) {
       await page.getByTestId("wheel-spin").click();
-      // Charx to'xtagach savol modalda ochiladi; taymer yo'q — javob kutib turadi.
-      const panel = page.getByRole("dialog").filter({ has: page.getByTestId("wheel-question") });
+      // Charx to'xtagach savol Sirli qutidagi bilan bir xil oynada ochiladi; taymer yo'q.
+      const panel = page.getByTestId("wheel-question");
       await expect(panel).toBeVisible();
-      await expect(panel.getByTestId("wheel-sector")).toHaveText(`Sektor ${round + 1}`);
+      await expect(panel.getByTestId("wheel-number")).toHaveText(`Savol ${round + 1}`);
       await expect(panel.getByTestId("wheel-points")).toHaveText("10 ball");
       await expect(panel.getByTestId("question-timer")).toHaveCount(0);
       // Qizil jamoa 2-raundda xato javob beradi ("a").
@@ -231,18 +251,29 @@ test.describe("Interaktiv o'yinlar", () => {
       }
       await panel.getByTestId("game-next").click();
       if (round === 0) {
-        await expect(page.getByTestId("game-turn")).toHaveText("Qizil jamoa navbati");
+        await expect(page.getByTestId("game-turn")).toHaveText("Navbat: Qizil jamoa");
         await expect(page.getByTestId("wheel-progress")).toContainText("Topshiriq 2/8");
         await expect(page.getByTestId("wheel-played")).toHaveText("1/8 o'ynaldi");
-        await expect(page.getByTestId("wheel-sector-label").first()).toHaveAttribute(
-          "data-played",
-          "true",
-        );
+        await expect(page.getByTestId("wheel-counter")).toHaveText("1/8 o'ynaldi");
+        // O'ynalgan savol charxdan tushib ketdi: 7 sektor, birinchisi — 2-savol.
+        await expect(page.getByTestId("wheel")).toHaveAttribute("data-sectors", "7");
+        await expect(page.getByTestId("wheel-sector-label")).toHaveCount(7);
+        await expect(page.getByTestId("wheel-sector-label").first()).toHaveText("2");
       }
     }
     await expect(page).toHaveURL(new RegExp(`/uz/games/${SLUG}/natija$`));
     // Ko'k: 4 × 10 = 40, Qizil: 3 × 10 = 30.
     await expect(page.getByTestId("game-headline")).toHaveText("Ko'k jamoa g'olib!");
+    // Natijalar interaktiv: o'rinlar to'g'ri, jamoani bosganda batafsil natijasi.
+    await expect(page.getByTestId("podium-team").filter({ hasText: "Ko'k jamoa" })).toHaveAttribute(
+      "data-place",
+      "1",
+    );
+    await expect(page.getByTestId("result-team-detail")).toContainText("Yetakchi");
+    await page.getByTestId("podium-team").filter({ hasText: "Qizil jamoa" }).click();
+    await expect(page.getByTestId("result-team-detail")).toContainText(
+      "Yetakchidan 10 ball orqada",
+    );
   });
 
   test("Arqon tortish: ikki panel, blok va g'olib modali", async ({ page }) => {
@@ -305,7 +336,7 @@ test.describe("Ovoz va harakat", () => {
 
 async function startGame(page: Page, game: "sirli-quti" | "omad-charhi" | "arqon-tortish") {
   await page.goto("/uz/games");
-  await page.getByRole("button", { name: `«${topic.title}»: Sirli quti` }).click();
+  await page.getByRole("button", { name: `«${topic.title}» — o'yinni tanlash` }).click();
   const modal = page.getByTestId("game-modal");
   await modal.getByTestId(`game-option-${game}`).click();
   await modal.getByTestId("game-continue").click();

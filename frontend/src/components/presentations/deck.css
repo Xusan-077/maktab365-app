@@ -1,0 +1,188 @@
+/*
+ * Prezentatsiya temalari (fan bo'yicha). Slayd — «qog'oz»: sayt temasi (light/dark) dan qat'i nazar
+ * yorug' (proyektorda o'qiladi). Ro'yxat `lib/presentations/themes.ts` va backend `themes.py` bilan bir xil.
+ * Komponentlar faqat `var(--deck-*)` ishlatadi.
+ */
+
+.deck {
+  --deck-good: #16794a;
+  --deck-good-soft: #e3f4ea;
+  --deck-bad: #b42318;
+  --deck-bad-soft: #fdeae8;
+  --deck-page: #f4f4ef;
+  --deck-bg: #ffffff;
+  --deck-ink: #1b1f4b;
+  --deck-muted: #565b80;
+  --deck-line: #dfe2f3;
+  --deck-surface: #ffffffeb;
+  --deck-accent: #2f3fb5;
+  --deck-accent-soft: #e8ebfb;
+  --deck-on-accent: #ffffff;
+  --deck-hl: #fbb017;
+  --deck-ca: #2f3fb5;
+  --deck-cb: #c2530f;
+  --deck-cc: #0f7f75;
+  --deck-display: var(--font-jakarta), var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  color-scheme: light;
+}
+
+.deck[data-deck-theme="bio"] {
+  --deck-page: #f1e8d0;
+  --deck-bg: #fdf6e3;
+  --deck-ink: #1c1c1c;
+  --deck-muted: #625c4d;
+  --deck-line: #ecdfbd;
+  --deck-surface: #fffdf6f0;
+  --deck-accent: #0b7a58;
+  --deck-accent-soft: #d9f3e8;
+  --deck-hl: #fcc933;
+  --deck-ca: #0b7a58;
+  --deck-cb: #c4432c;
+  --deck-cc: #1679ab;
+}
+
+.deck[data-deck-theme="tarix"] {
+  --deck-page: #dfcca6;
+  --deck-bg: #f6ead0;
+  --deck-ink: #3b2a1a;
+  --deck-muted: #6a5539;
+  --deck-line: #d7c196;
+  --deck-surface: #faf1dbed;
+  --deck-accent: #8a4b1f;
+  --deck-accent-soft: #ecd9b0;
+  --deck-on-accent: #fff7e6;
+  --deck-hl: #e9c98f;
+  --deck-ca: #8a4b1f;
+  --deck-cb: #2f6f74;
+  --deck-cc: #7a5c1e;
+  --deck-display: var(--font-source-serif), Georgia, "Times New Roman", serif;
+}
+
+.deck[data-deck-theme="geo"] {
+  --deck-page: #e8dfc3;
+  --deck-bg: #fbf6e6;
+  --deck-ink: #0b3a4a;
+  --deck-muted: #48656f;
+  --deck-line: #e0d2a6;
+  --deck-surface: #fdf8e8f0;
+  --deck-accent: #0b6e8a;
+  --deck-accent-soft: #d8ecf1;
+  --deck-hl: #f2b01e;
+  --deck-ca: #0b6e8a;
+  --deck-cb: #b8691d;
+  --deck-cc: #2e7d4f;
+  --deck-display: var(--font-source-serif), Georgia, "Times New Roman", serif;
+}
+
+/* Matematika: katak daftar fon. */
+.deck[data-deck-theme="math"] .deck-paper {
+  background-image:
+    linear-gradient(#1b1f4b0d 1px, transparent 1px),
+    linear-gradient(90deg, #1b1f4b0d 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+.deck-display {
+  font-family: var(--deck-display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* Interaktiv elementga ishora: pulsatsiyalanuvchi nuqta. */
+.deck-hint::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--deck-accent);
+  animation: deck-pulse 1.6s infinite;
+}
+
+@keyframes deck-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--deck-accent) 50%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+.deck-enter {
+  animation: deck-rise 0.35s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+@keyframes deck-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.deck-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: deck-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes deck-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+.deck-shake {
+  animation: deck-shake 0.35s;
+}
+
+@keyframes deck-shake {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+/* Ag'dariladigan karta. */
+.deck-flip {
+  perspective: 900px;
+}
+.deck-flip-inner {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.deck-flip[aria-pressed="true"] .deck-flip-inner {
+  transform: rotateY(180deg);
+}
+.deck-flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.deck-flip-back {
+  transform: rotateY(180deg);
+}
+
+.deck input[type="range"] {
+  accent-color: var(--deck-accent);
+}
+
+.deck .katex {
+  font-size: 1.08em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-enter,
+  .deck-pop,
+  .deck-shake,
+  .deck-hint::before {
+    animation: none;
+  }
+  .deck-flip-inner {
+    transition: none;
+  }
+}

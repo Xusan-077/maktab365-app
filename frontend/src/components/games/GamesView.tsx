@@ -2,12 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { Dices, Search, SearchX, X } from "lucide-react";
+import { Check, Dices, Gamepad2, ListFilter, Search, SearchX, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { GameTopic } from "@/lib/games/api";
-import { GAME_KEYS, type GameId } from "@/lib/games/config";
 import {
   gamesHref,
   GRADES,
@@ -16,69 +15,76 @@ import {
   type GameFilters,
 } from "@/lib/games/filters";
 import { gameQueries } from "@/lib/games/queries";
+import { subjectTone } from "@/lib/games/subject-tone";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { useRouter } from "@/lib/i18n/navigation";
-import { pdfQueries } from "@/lib/pdf-books/queries";
 import { cn } from "@/lib/utils/cn";
 import { ghostButton, primaryButton } from "./AnswerFeedback";
-import { GameModePicker } from "./GameModePicker";
 import { GameStartModal } from "./GameStartModal";
 import { GameTopicCard } from "./GameTopicCard";
 
 export const SEARCH_DEBOUNCE_MS = 300;
 
 const smallButton = "h-[46px] min-w-0 rounded-[14px] px-5 text-[15px]";
+const grid = "grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3";
+const stepLabel = "text-muted px-1 text-[13px] font-extrabold tracking-[0.6px] uppercase";
 
-function FilterButton({
-  selected,
+/** Faol filtr belgisi: bosilsa shu filtr olib tashlanadi. */
+function FilterChip({
   label,
-  onClick,
-  children,
+  removeLabel,
+  onRemove,
+  tone,
 }: {
-  selected: boolean;
-  label?: string;
-  onClick: () => void;
-  children: ReactNode;
+  label: string;
+  removeLabel: string;
+  onRemove: () => void;
+  /** Fan chipi — fan rangida. */
+  tone?: number;
 }) {
   return (
     <button
       type="button"
-      aria-pressed={selected}
-      aria-label={label}
-      onClick={onClick}
+      onClick={onRemove}
+      aria-label={removeLabel}
+      data-subject-tone={tone}
       className={cn(
-        "focus-visible:ring-game-indigo/50 h-10 min-w-11 flex-none rounded-[12px] border-2 px-3.5 text-[15px] font-bold whitespace-nowrap transition-colors duration-150 focus-visible:ring-4 focus-visible:outline-none active:translate-y-[2px]",
-        selected
-          ? "border-game-indigo bg-game-indigo text-white shadow-[0_3px_0_var(--color-game-indigo-deep)]"
-          : "border-border bg-surface hover:border-game-brand-ring hover:text-foreground text-[var(--game-text-2)]",
+        "game-anim-pop-in focus-visible:ring-game-indigo/50 flex h-8 items-center gap-1.5 rounded-full pr-1.5 pl-3 text-[13px] font-bold text-white transition-transform duration-150 [animation-duration:.25s] hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:outline-none",
+        tone === undefined ? "bg-game-indigo" : "bg-[var(--subject)]",
       )}
     >
-      {children}
+      {label}
+      <span className="flex size-5 items-center justify-center rounded-full bg-white/20">
+        <X className="size-3" strokeWidth={3} aria-hidden />
+      </span>
     </button>
   );
 }
 
-function FilterRow({ label, children }: { label: string; children: ReactNode }) {
+/** Tanlov doirachasi (fan qatorining o'ng chetida). */
+function CheckMark({ on }: { on: boolean }) {
   return (
-    <div
-      role="group"
-      aria-label={label}
-      className="flex [scrollbar-width:none] items-center gap-2 overflow-x-auto pb-1"
+    <span
+      aria-hidden
+      className={cn(
+        "flex size-5 flex-none items-center justify-center rounded-full border-2 transition-colors",
+        on ? "border-[var(--subject)] bg-[var(--subject)] text-white" : "border-border bg-surface",
+      )}
     >
-      <span className="text-muted w-11 flex-none text-[13px]">{label}</span>
-      {children}
-    </div>
+      {on && <Check className="size-3" strokeWidth={4} />}
+    </span>
   );
 }
 
 /**
- * `/games`: qidiruv (300ms debounce), sinf va fan filtrlari — hammasi URL'da (`?q=&grade=&subject=`),
- * natijada mavzu kartalari; kartadagi o'yin tugmasi shu o'yin tanlangan modalni ochadi.
+ * `/games`: chapda filtr paneli (1. fan — ro'yxat, 2. sinf — raqamlar; sonlari `facets` dan,
+ * telefonda panel natijalar ustida, fanlar gorizontal aylanadi), o'ngda qidiruv (300 ms) va
+ * mavzu kartalari. Hammasi URL'da (`?q=&grade=&subject=`). Kartani bosish — modal, o'yinni
+ * foydalanuvchi o'sha yerda tanlaydi.
  */
 export function GamesView() {
   const t = useTranslations("games.page");
-  const tg = useTranslations("games");
   const locale = useLocale() as Locale;
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -93,9 +99,7 @@ export function GamesView() {
     latest.current = filters;
   });
   useEffect(() => () => clearTimeout(timer.current), []);
-  const [active, setActive] = useState<{ topic: GameTopic; game: GameId | null } | null>(null);
-  // Tepada tanlangan o'yin: kartani bosish modalni shu o'yin bilan ochadi (URL'ga yozilmaydi).
-  const [mode, setMode] = useState<GameId | null>(null);
+  const [active, setActive] = useState<GameTopic | null>(null);
   const [rolling, setRolling] = useState(false);
 
   // "/" — qidiruvga o'tish.
@@ -136,265 +140,415 @@ export function GamesView() {
     if (filters.q !== pushedQ) setQuery(filters.q ?? "");
   }
 
-  const subjects = useQuery(pdfQueries.subjects(filters.grade));
+  const facets = useQuery(gameQueries.facets(filters));
+  const gradeCounts = new Map((facets.data?.grades ?? []).map((row) => [row.grade, row.count]));
+  const gradeTotal = [...gradeCounts.values()].reduce((sum, count) => sum + count, 0);
+  const subjectRows = facets.data?.subjects ?? [];
+  // URL'dagi fan ro'yxatda bo'lmasa ham (0 ta) qator ko'rinib, olib tashlanadigan bo'lsin.
+  const subjects =
+    filters.subject && !subjectRows.some((row) => row.slug === filters.subject)
+      ? [...subjectRows, { slug: filters.subject, title: null, count: 0 }]
+      : subjectRows;
+  const subjectTotal = subjectRows.reduce((sum, row) => sum + row.count, 0);
+  const subjectName = (slug: string) => {
+    const row = subjects.find((item) => item.slug === slug);
+    return row?.title ? getLocalized(row.title, locale) : slug;
+  };
+
   const topics = useInfiniteQuery(gameQueries.topics(filters));
   const items = topics.data?.pages.flatMap((page) => page.results) ?? [];
   const count = topics.data?.pages[0]?.count ?? 0;
   const failed = topics.isError && !items.length;
+  const filtered = Boolean(filters.grade || filters.subject || filters.q);
 
-  // Yuklangan mavzulardan tasodifiysi — modal shu mavzu (va tanlangan o'yin) bilan ochiladi.
+  // Yuklangan mavzulardan tasodifiysi — modal shu mavzu bilan ochiladi.
   const playRandom = () => {
     if (!items.length) return;
-    const topic = items[Math.floor(Math.random() * items.length)];
     setRolling(true);
-    setActive({ topic, game: mode });
+    setActive(items[Math.floor(Math.random() * items.length)]);
   };
 
+  const heading = [
+    filters.subject && subjectName(filters.subject),
+    filters.grade && t("grade", { grade: filters.grade }),
+  ]
+    .filter(Boolean)
+    .join(", ");
+
   return (
-    <div className="font-game text-foreground max-w-site mx-auto w-full px-5 pb-20 font-semibold">
-      <section className="bg-game-banner relative mt-6 overflow-hidden rounded-[24px] px-4 pt-7 pb-8 sm:rounded-[32px] sm:px-10 sm:pt-11 sm:pb-14">
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-          <div className="max-w-[600px]">
-            <h1 className="text-[30px] leading-[1.05] font-extrabold tracking-[-1.2px] sm:text-[48px] sm:tracking-[-1.8px]">
-              {t("title")}
-            </h1>
-            <p className="mt-3 text-[17px] text-[var(--game-text-2)]">{t("lead")}</p>
-          </div>
-          <p className="text-game-brand-ink text-sm font-bold" aria-live="polite">
-            {mode ? t("modeOn", { game: tg(`list.${GAME_KEYS[mode]}.name`) }) : t("modesHint")}
+    <div className="font-game text-foreground max-w-site mx-auto flex w-full flex-col gap-7 px-4 pt-8 pb-20 font-semibold sm:px-6 sm:pt-10">
+      <header className="flex flex-wrap items-end justify-between gap-5">
+        <div className="flex max-w-[680px] flex-col gap-3">
+          <span className="bg-game-banner text-game-brand-ink inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-sm font-bold">
+            <Gamepad2 className="size-4" strokeWidth={2.4} aria-hidden />
+            {facets.data ? t("badge", { count: facets.data.total }) : t("badgeLoading")}
+          </span>
+          <h1 className="text-[32px] leading-[1.05] font-extrabold tracking-[-1.2px] sm:text-[44px] sm:tracking-[-1.5px]">
+            {t("title")}
+          </h1>
+          <p className="text-[17px] leading-normal text-[var(--game-text-2)] sm:text-lg">
+            {t("lead")}
           </p>
         </div>
-        <div className="mt-6 sm:mt-8">
-          <GameModePicker value={mode} onChange={setMode} />
-        </div>
-      </section>
-
-      <section
-        aria-label={t("filtersLabel")}
-        className="border-border bg-surface relative z-[1] mx-2 -mt-3 rounded-[22px] border-2 p-3 shadow-[0_4px_0_var(--color-border)] sm:mx-6 sm:-mt-5 sm:p-4"
-      >
-        <search className="relative block">
-          <form
-            role="search"
-            onSubmit={(event) => {
-              event.preventDefault();
-              navigate({ ...filters, q: query.trim() || undefined });
-            }}
+        {items.length > 1 && (
+          <button
+            type="button"
+            onClick={playRandom}
+            data-testid="games-random"
+            className="group/dice border-border bg-surface hover:border-game-brand-ring focus-visible:ring-game-indigo/50 flex h-[46px] items-center gap-2 rounded-[14px] border-2 px-[18px] text-[15px] font-bold shadow-[0_3px_0_var(--color-border)] transition-[transform,box-shadow,border-color] duration-150 focus-visible:ring-4 focus-visible:outline-none active:translate-y-[2px] active:shadow-none"
           >
-            <label htmlFor="games-search" className="sr-only">
-              {t("searchLabel")}
-            </label>
-            <Search
-              className="text-muted pointer-events-none absolute top-[17px] left-5 size-6 sm:top-[21px]"
-              strokeWidth={2.4}
+            <Dices
+              className={cn(
+                "text-game-indigo size-5 transition-transform duration-500 group-hover/dice:rotate-[200deg]",
+                rolling && "game-anim-shake",
+              )}
+              onAnimationEnd={() => setRolling(false)}
               aria-hidden
             />
-            <input
-              id="games-search"
-              ref={input}
-              type="search"
-              value={query}
-              maxLength={QUERY_MAX_LENGTH}
-              onChange={(event) => onQueryChange(event.target.value)}
-              placeholder={t("searchPlaceholder")}
-              autoComplete="off"
-              enterKeyHint="search"
-              className="bg-subtle placeholder:text-muted focus:border-game-indigo focus:bg-surface h-14 w-full rounded-[18px] border-2 border-transparent pr-14 pl-[58px] text-base font-semibold transition-colors duration-150 outline-none placeholder:font-medium sm:h-16 sm:pr-[120px] sm:text-lg [&::-webkit-search-cancel-button]:hidden"
-            />
-            {query ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery("");
-                  navigate({ ...filters, q: undefined });
-                  input.current?.focus();
-                }}
-                aria-label={t("clearSearch")}
-                className="bg-surface hover:bg-background absolute top-2.5 right-3.5 flex size-9 items-center justify-center rounded-[10px] sm:top-3.5"
-              >
-                <X className="size-[18px]" strokeWidth={2.6} aria-hidden />
-              </button>
-            ) : (
-              <kbd
-                aria-hidden
-                className="border-border bg-surface text-muted absolute top-[18px] right-4 hidden rounded-lg border px-2 py-1 text-[13px] font-semibold sm:block"
-              >
-                /
-              </kbd>
-            )}
-          </form>
-        </search>
-        <div className="mt-4 flex flex-col gap-2.5">
-          <FilterRow label={t("gradeFilter")}>
-            <FilterButton
-              selected={!filters.grade}
-              onClick={() => navigate({ ...filters, grade: undefined, subject: undefined })}
-            >
-              {t("all")}
-            </FilterButton>
-            {GRADES.map((grade) => (
-              <FilterButton
-                key={grade}
-                selected={filters.grade === grade}
-                label={t("grade", { grade })}
-                onClick={() =>
-                  navigate({
-                    ...filters,
-                    grade: filters.grade === grade ? undefined : grade,
-                    subject: undefined,
-                  })
-                }
-              >
-                {grade}
-              </FilterButton>
-            ))}
-          </FilterRow>
-          {(subjects.data?.length ?? 0) > 0 && (
-            <FilterRow label={t("subjectFilter")}>
-              <FilterButton
-                selected={!filters.subject}
-                onClick={() => navigate({ ...filters, subject: undefined })}
-              >
-                {t("all")}
-              </FilterButton>
-              {subjects.data?.map((subject) => (
-                <FilterButton
-                  key={subject.slug}
-                  selected={filters.subject === subject.slug}
-                  onClick={() =>
-                    navigate({
-                      ...filters,
-                      subject: filters.subject === subject.slug ? undefined : subject.slug,
-                    })
-                  }
-                >
-                  {getLocalized(subject.title, locale)}
-                </FilterButton>
-              ))}
-            </FilterRow>
-          )}
-        </div>
-      </section>
+            {t("random")}
+          </button>
+        )}
+      </header>
 
-      <section aria-labelledby="games-results" aria-busy={topics.isFetching}>
-        <div className="mt-[34px] mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="games-results" className="text-[22px] font-extrabold" aria-live="polite">
-            {topics.isPending
-              ? t("searching")
-              : failed
-                ? t("resultsTitle")
-                : filters.q
-                  ? t("resultsFor", { query: filters.q })
-                  : t("allTopics")}
-          </h2>
-          {!topics.isPending && !failed && (
-            <div className="flex items-center gap-3">
-              <span className="text-muted text-sm">{t("results", { count })}</span>
-              {items.length > 1 && (
-                <button
-                  type="button"
-                  onClick={playRandom}
-                  data-testid="games-random"
-                  className="group/dice border-border bg-surface hover:border-game-brand-ring focus-visible:ring-game-indigo/50 flex h-10 items-center gap-2 rounded-[12px] border-2 px-3.5 text-[15px] font-bold shadow-[0_3px_0_var(--color-border)] transition-[transform,box-shadow,border-color] duration-150 focus-visible:ring-4 focus-visible:outline-none active:translate-y-[2px] active:shadow-none"
-                >
-                  <Dices
-                    className={cn(
-                      "text-game-indigo size-5 transition-transform duration-500 group-hover/dice:rotate-[200deg]",
-                      rolling && "game-anim-shake",
-                    )}
-                    onAnimationEnd={() => setRolling(false)}
-                    aria-hidden
-                  />
-                  {t("random")}
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-        {topics.isPending ? (
-          <TopicsSkeleton />
-        ) : failed ? (
-          <StateCard
-            role="alert"
-            tone="error"
-            title={t("errorTitle")}
-            text={t("error")}
-            action={
-              <button
-                type="button"
-                onClick={() => void topics.refetch()}
-                className={cn(
-                  primaryButton,
-                  smallButton,
-                  "bg-game-indigo [--press-deep:var(--color-game-indigo-deep)]",
-                )}
-              >
-                {t("retry")}
-              </button>
-            }
-          />
-        ) : items.length === 0 ? (
-          <StateCard
-            tone="empty"
-            title={t("emptyTitle")}
-            text={t("empty")}
-            action={
+      <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <aside
+          aria-label={t("filtersLabel")}
+          className="border-border bg-surface flex min-w-0 flex-col gap-5 rounded-[22px] border p-4 sm:p-[18px]"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-lg font-extrabold">
+              <ListFilter className="text-game-indigo size-5" strokeWidth={2.4} aria-hidden />
+              {t("filtersTitle")}
+            </h2>
+            {filtered && (
               <button
                 type="button"
                 onClick={() => {
                   setQuery("");
                   navigate({});
                 }}
-                className={cn(ghostButton, smallButton)}
+                className="text-game-indigo focus-visible:ring-game-indigo/50 rounded-md px-1.5 py-1 text-sm font-bold hover:underline focus-visible:ring-4 focus-visible:outline-none"
               >
-                {t("resetFilters")}
+                {t("clear")}
               </button>
-            }
-          />
-        ) : (
-          <>
-            <ul
-              className={cn(
-                "grid grid-cols-1 gap-5 min-[721px]:grid-cols-2 min-[1001px]:grid-cols-3",
-                topics.isPlaceholderData && "opacity-60 transition-opacity",
-              )}
-              data-testid="game-topics"
+            )}
+          </div>
+
+          <div role="group" aria-labelledby="games-subject-step" className="flex flex-col gap-2">
+            <span id="games-subject-step" className={stepLabel}>
+              {t("subjectStep")}
+            </span>
+            <div
+              className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 sm:-mx-[18px] sm:px-[18px] lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0 lg:pb-0"
+              data-testid="games-subjects"
             >
-              {items.map((topic, index) => (
-                <li key={topic.id}>
-                  <GameTopicCard
-                    topic={topic}
-                    query={filters.q}
-                    index={index}
-                    mode={mode}
-                    onPlay={(game) => setActive({ topic, game })}
-                    onOpen={() => setActive({ topic, game: mode })}
+              <SubjectRow
+                label={t("subjectAll")}
+                count={subjectTotal}
+                selected={!filters.subject}
+                onClick={() => navigate({ ...filters, subject: undefined })}
+              />
+              {subjects.map((row) => {
+                const selected = filters.subject === row.slug;
+                return (
+                  <SubjectRow
+                    key={row.slug}
+                    tone={subjectTone(row.slug)}
+                    label={subjectName(row.slug)}
+                    count={row.count}
+                    selected={selected}
+                    onClick={() =>
+                      navigate({ ...filters, subject: selected ? undefined : row.slug })
+                    }
                   />
-                </li>
-              ))}
-            </ul>
-            {topics.hasNextPage && (
-              <div className="mt-7 flex justify-center">
+                );
+              })}
+            </div>
+          </div>
+
+          <div
+            role="group"
+            aria-labelledby="games-grade-step"
+            className="border-border flex flex-col gap-2.5 border-t-2 border-dashed pt-[18px]"
+          >
+            <span id="games-grade-step" className={stepLabel}>
+              {t("gradeStep")}
+            </span>
+            <button
+              type="button"
+              aria-pressed={!filters.grade}
+              onClick={() => navigate({ ...filters, grade: undefined })}
+              className={cn(gradeButton(!filters.grade), "h-11 text-[15px] font-extrabold")}
+            >
+              {t("gradeAll")} · {gradeTotal}
+            </button>
+            <div className="grid grid-cols-6 gap-2 lg:grid-cols-4" data-testid="games-grades">
+              {GRADES.map((grade) => {
+                const selected = filters.grade === grade;
+                const n = gradeCounts.get(grade) ?? 0;
+                return (
+                  <button
+                    key={grade}
+                    type="button"
+                    aria-pressed={selected}
+                    aria-label={t("gradeOption", { grade, count: n })}
+                    onClick={() => navigate({ ...filters, grade: selected ? undefined : grade })}
+                    className={cn(
+                      gradeButton(selected),
+                      "flex h-[52px] flex-col items-center justify-center",
+                      !n && !selected && "opacity-45",
+                    )}
+                  >
+                    <span className="text-lg leading-tight font-extrabold">{grade}</span>
+                    <span
+                      className={cn(
+                        "text-[11px] font-bold",
+                        selected ? "text-white/80" : "text-muted",
+                      )}
+                    >
+                      {n}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </aside>
+
+        <section
+          aria-labelledby="games-results"
+          aria-busy={topics.isFetching}
+          className="flex min-w-0 flex-col gap-[18px]"
+        >
+          <search className="relative block">
+            <form
+              role="search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                navigate({ ...filters, q: query.trim() || undefined });
+              }}
+            >
+              <label htmlFor="games-search" className="sr-only">
+                {t("searchLabel")}
+              </label>
+              <Search
+                className="text-muted pointer-events-none absolute top-1/2 left-[18px] size-[22px] -translate-y-1/2"
+                strokeWidth={2.4}
+                aria-hidden
+              />
+              <input
+                id="games-search"
+                ref={input}
+                type="search"
+                value={query}
+                maxLength={QUERY_MAX_LENGTH}
+                onChange={(event) => onQueryChange(event.target.value)}
+                placeholder={t("searchPlaceholder")}
+                autoComplete="off"
+                enterKeyHint="search"
+                className="border-border bg-surface placeholder:text-muted focus:border-game-indigo focus:ring-game-indigo/15 h-14 w-full rounded-[16px] border-2 pr-14 pl-[54px] text-base font-semibold transition-colors duration-150 outline-none placeholder:font-medium focus:ring-4 sm:pr-[110px] sm:text-[17px] [&::-webkit-search-cancel-button]:hidden"
+              />
+              {query ? (
                 <button
                   type="button"
-                  onClick={() => void topics.fetchNextPage()}
-                  disabled={topics.isFetchingNextPage}
-                  className={cn(ghostButton, smallButton, "disabled:opacity-60")}
+                  onClick={() => {
+                    setQuery("");
+                    navigate({ ...filters, q: undefined });
+                    input.current?.focus();
+                  }}
+                  aria-label={t("clearSearch")}
+                  className="bg-subtle hover:bg-border absolute top-1/2 right-2.5 flex size-9 -translate-y-1/2 items-center justify-center rounded-[10px]"
                 >
-                  {topics.isFetchingNextPage ? t("loading") : t("loadMore")}
+                  <X className="size-[18px]" strokeWidth={2.6} aria-hidden />
                 </button>
+              ) : (
+                <kbd
+                  aria-hidden
+                  className="border-border bg-subtle text-muted absolute top-1/2 right-4 hidden -translate-y-1/2 rounded-lg border px-2 py-1 text-[13px] font-semibold sm:block"
+                >
+                  /
+                </kbd>
+              )}
+            </form>
+          </search>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h2 id="games-results" className="text-[22px] font-extrabold" aria-live="polite">
+                {topics.isPending
+                  ? t("searching")
+                  : failed
+                    ? t("resultsTitle")
+                    : heading ||
+                      (filters.q ? t("resultsFor", { query: filters.q }) : t("allTopics"))}
+              </h2>
+              {!topics.isPending && !failed && (
+                <span className="text-muted text-sm">{t("results", { count })}</span>
+              )}
+            </div>
+            {filtered && (
+              <div className="flex flex-wrap items-center gap-2" data-testid="games-active-filters">
+                {filters.q && (
+                  <FilterChip
+                    label={`«${filters.q}»`}
+                    removeLabel={t("removeFilter", { name: filters.q })}
+                    onRemove={() => {
+                      setQuery("");
+                      navigate({ ...filters, q: undefined });
+                    }}
+                  />
+                )}
+                {filters.subject && (
+                  <FilterChip
+                    label={subjectName(filters.subject)}
+                    tone={subjectTone(filters.subject)}
+                    removeLabel={t("removeFilter", { name: subjectName(filters.subject) })}
+                    onRemove={() => navigate({ ...filters, subject: undefined })}
+                  />
+                )}
+                {filters.grade && (
+                  <FilterChip
+                    label={t("grade", { grade: filters.grade })}
+                    removeLabel={t("removeFilter", {
+                      name: t("grade", { grade: filters.grade }),
+                    })}
+                    onRemove={() => navigate({ ...filters, grade: undefined })}
+                  />
+                )}
               </div>
             )}
-          </>
-        )}
-      </section>
+          </div>
 
-      <GameStartModal
-        topic={active?.topic ?? null}
-        initialGame={active?.game ?? null}
-        onClose={() => setActive(null)}
-      />
+          {topics.isPending ? (
+            <TopicsSkeleton />
+          ) : failed ? (
+            <StateCard
+              role="alert"
+              tone="error"
+              title={t("errorTitle")}
+              text={t("error")}
+              action={
+                <button
+                  type="button"
+                  onClick={() => void topics.refetch()}
+                  className={cn(
+                    primaryButton,
+                    smallButton,
+                    "bg-game-indigo [--press-deep:var(--color-game-indigo-deep)]",
+                  )}
+                >
+                  {t("retry")}
+                </button>
+              }
+            />
+          ) : items.length === 0 ? (
+            <StateCard
+              tone="empty"
+              title={t("emptyTitle")}
+              text={t("empty")}
+              action={
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    navigate({});
+                  }}
+                  className={cn(ghostButton, smallButton)}
+                >
+                  {t("resetFilters")}
+                </button>
+              }
+            />
+          ) : (
+            <>
+              <ul
+                className={cn(grid, topics.isPlaceholderData && "opacity-60 transition-opacity")}
+                data-testid="game-topics"
+              >
+                {items.map((topic, index) => (
+                  <li key={topic.id}>
+                    <GameTopicCard
+                      topic={topic}
+                      query={filters.q}
+                      index={index}
+                      onOpen={() => setActive(topic)}
+                    />
+                  </li>
+                ))}
+              </ul>
+              {topics.hasNextPage && (
+                <div className="mt-2 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => void topics.fetchNextPage()}
+                    disabled={topics.isFetchingNextPage}
+                    className={cn(ghostButton, smallButton, "disabled:opacity-60")}
+                  >
+                    {topics.isFetchingNextPage ? t("loading") : t("loadMore")}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </section>
+      </div>
+
+      <GameStartModal topic={active} onClose={() => setActive(null)} />
     </div>
+  );
+}
+
+const gradeButton = (selected: boolean) =>
+  cn(
+    "focus-visible:ring-game-indigo/50 rounded-[12px] border-2 transition-[transform,border-color,background-color] duration-150 hover:-translate-y-px focus-visible:ring-4 focus-visible:outline-none",
+    selected
+      ? "border-game-indigo bg-game-indigo text-white"
+      : "border-border bg-surface text-foreground hover:border-game-indigo",
+  );
+
+/** Fan qatori: rangli belgi (bosh harf), nom, son va tanlov doirachasi. */
+function SubjectRow({
+  label,
+  count,
+  selected,
+  tone,
+  onClick,
+}: {
+  label: string;
+  count: number;
+  selected: boolean;
+  /** Yo'q — «Barcha fanlar» (brend rangi). */
+  tone?: number;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      data-subject-tone={tone ?? 0}
+      className={cn(
+        "focus-visible:ring-game-indigo/50 flex min-h-11 shrink-0 items-center gap-2.5 rounded-[12px] border-2 py-1.5 pr-2.5 pl-1.5 text-left transition-colors duration-150 focus-visible:ring-4 focus-visible:outline-none lg:w-full",
+        selected
+          ? "border-[var(--subject)] bg-[var(--subject-soft)]"
+          : "border-border hover:bg-subtle lg:border-transparent",
+        !count && !selected && "opacity-45",
+      )}
+    >
+      <span
+        aria-hidden
+        className="flex size-7 flex-none items-center justify-center rounded-[8px] bg-[var(--subject)] text-[13px] font-extrabold text-white"
+      >
+        {tone === undefined ? <Gamepad2 className="size-4" /> : label.slice(0, 1)}
+      </span>
+      <span className="min-w-0 flex-1 text-[15px] font-bold whitespace-nowrap lg:truncate">
+        {label}
+      </span>
+      <span className="text-muted text-[13px] font-bold tabular-nums">{count}</span>
+      <span className="hidden lg:contents">
+        <CheckMark on={selected} />
+      </span>
+    </button>
   );
 }
 
@@ -436,24 +590,23 @@ function StateCard({
 
 function TopicsSkeleton() {
   return (
-    <ul
-      className="grid grid-cols-1 gap-5 min-[721px]:grid-cols-2 min-[1001px]:grid-cols-3"
-      data-testid="game-topics-skeleton"
-    >
+    <ul className={grid} data-testid="game-topics-skeleton">
       {Array.from({ length: 6 }, (_, index) => (
         <li
           key={index}
-          className="border-border bg-surface flex flex-col gap-3.5 rounded-[24px] border p-5 shadow-[0_4px_0_var(--color-border)]"
+          className="border-border bg-surface flex flex-col overflow-hidden rounded-[22px] border-2"
         >
-          <Skeleton className="h-[22px] w-2/5 rounded-[10px]" />
-          <Skeleton className="h-[26px] w-[85%] rounded-[10px]" />
-          <Skeleton className="h-4 w-3/5 rounded-[10px]" />
-          <div className="border-border mt-auto flex items-center justify-between border-t border-dashed pt-3.5">
-            <Skeleton className="h-4 w-20 rounded-[10px]" />
-            <div className="flex gap-2">
-              <Skeleton className="size-11 rounded-[14px]" />
-              <Skeleton className="size-11 rounded-[14px]" />
-              <Skeleton className="size-11 rounded-[14px]" />
+          <div className="bg-subtle px-[18px] pt-[18px]">
+            <div className="bg-surface flex min-h-[104px] flex-col gap-3 rounded-t-[14px] p-4">
+              <Skeleton className="h-4 w-1/3 rounded-full" />
+              <Skeleton className="h-[22px] w-[85%] rounded-[8px]" />
+            </div>
+          </div>
+          <div className="flex flex-col gap-3 p-[18px]">
+            <Skeleton className="h-4 w-3/5 rounded-[8px]" />
+            <div className="flex justify-between">
+              <Skeleton className="h-4 w-20 rounded-[8px]" />
+              <Skeleton className="h-[34px] w-24 rounded-full" />
             </div>
           </div>
         </li>

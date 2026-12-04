@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "apps.games",
     "apps.quizzes",
     "apps.books",
+    "apps.presentations",
 ]
 
 MIDDLEWARE = [
@@ -298,6 +299,7 @@ SPECTACULAR_SETTINGS = {
     "POSTPROCESSING_HOOKS": [
         "drf_spectacular.hooks.postprocess_schema_enums",
         "apps.core.openapi.sort_path_methods",
+        "apps.presentations.openapi.downgrade_pydantic_schemas",
     ],
     "ENUM_NAME_OVERRIDES": {
         "CheckStatusEnum": "apps.core.views.CHECK_STATUS_CHOICES",
@@ -309,6 +311,10 @@ SPECTACULAR_SETTINGS = {
         "SupportStatusEnum": "apps.support.models.Status.choices",
         "ReadingModeEnum": "apps.books.models.ReadingMode.choices",
         "BookStatusEnum": "apps.books.models.BookStatus.choices",
+        "PresentationThemeEnum": "apps.presentations.models.ThemeChoices.choices",
+        "PresentationSourceEnum": "apps.presentations.models.Source.choices",
+        "PdfBookAdminStatusEnum": "apps.content.models.PdfBookStatus.choices",
+        "PresentationConversionStatusEnum": "apps.presentations.models.ConversionStatus.choices",
     },
 }
 

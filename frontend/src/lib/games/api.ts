@@ -8,6 +8,7 @@ type Schemas = components["schemas"];
 
 export type GameTopic = Schemas["GameTopic"];
 export type GameTopicPage = Schemas["PaginatedGameTopicList"];
+export type GameTopicFacets = Schemas["GameTopicFacets"];
 export type GameQuestion = Schemas["GameQuestion"];
 export type GameQuestions = Schemas["GameQuestions"];
 export type GameSessionStart = Schemas["SessionStart"];
@@ -29,6 +30,20 @@ export class GamesApi {
           subject: filters.subject || undefined,
           page,
           page_size: GAME_TOPICS_PAGE_SIZE,
+        },
+      },
+    });
+    return unwrap(result);
+  }
+
+  /** Filtr sonlari: sinflar fan filtri bilan, fanlar sinf filtri bilan (o'zi hisobga olinmaydi). */
+  async facets(filters: GameFilters): Promise<GameTopicFacets> {
+    const result = await this.client.GET("/api/v1/games/topics/facets/", {
+      params: {
+        query: {
+          q: filters.q || undefined,
+          grade: filters.grade,
+          subject: filters.subject || undefined,
         },
       },
     });

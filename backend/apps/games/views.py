@@ -17,6 +17,7 @@ from .serializers import (
     CheckAnswerSerializer,
     GameQuestionsSerializer,
     GameSessionSerializer,
+    GameTopicFacetsSerializer,
     GameTopicSerializer,
     SessionFinishRequestSerializer,
     SessionStartRequestSerializer,
@@ -25,6 +26,24 @@ from .serializers import (
 
 TAGS = ["games"]
 NO_STORE = "private, no-store"
+
+
+TOPIC_FILTER_PARAMS = [
+    OpenApiParameter(
+        "q", OpenApiTypes.STR, description="Mavzu, fan yoki darslik nomi (barcha tillarda)"
+    ),
+    GRADE_PARAM,
+    SUBJECT_PARAM,
+]
+
+
+def _topic_filters(request) -> dict:
+    params = request.query_params
+    return {
+        "query": params.get("q", "")[:100],
+        "grade": _int_param(request, "grade"),
+        "subject": params.get("subject", ""),
+    }
 
 
 class GameTopicListView(ListAPIView):
@@ -37,23 +56,29 @@ class GameTopicListView(ListAPIView):
     @extend_schema(
         operation_id="games_topics_list",
         tags=TAGS,
-        parameters=[
-            OpenApiParameter(
-                "q", OpenApiTypes.STR, description="Mavzu, fan yoki darslik nomi (barcha tillarda)"
-            ),
-            GRADE_PARAM,
-            SUBJECT_PARAM,
-        ],
+        parameters=TOPIC_FILTER_PARAMS,
     )
     def get(self, request, *args, **kwargs):
         return super().get(request, *args, **kwargs)
 
     def get_queryset(self):
-        params = self.request.query_params
-        return services.search_topics(
-            query=params.get("q", "")[:100],
-            grade=_int_param(self.request, "grade"),
-            subject=params.get("subject", ""),
+        return services.search_topics(**_topic_filters(self.request))
+
+
+class GameTopicFacetsView(APIView):
+    """`/games` filtrlari: o'ynasa bo'ladigan mavzusi bor sinflar va fanlar (soni bilan)."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        operation_id="games_topics_facets",
+        tags=TAGS,
+        parameters=TOPIC_FILTER_PARAMS,
+        responses=GameTopicFacetsSerializer,
+    )
+    def get(self, request):
+        return Response(
+            GameTopicFacetsSerializer(services.topic_facets(**_topic_filters(request))).data
         )
 
 

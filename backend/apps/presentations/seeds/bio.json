@@ -1,0 +1,373 @@
+{
+  "format": "darslik365.presentation",
+  "version": 1,
+  "title": "Hujayra tuzilishi",
+  "subject": "bio",
+  "slides": [
+    {
+      "id": "kirish",
+      "type": "title",
+      "kicker": "9-sinf · Biologiya",
+      "title": "Hujayra — hayotning qurilish bloki",
+      "intro": "Hujayra tuzilishi, organoidlar va bo'linish bosqichlari bilan tanishamiz.",
+      "goals": [
+        "Asosiy organoidlar va ularning vazifasini bilish",
+        "O'simlik va hayvon hujayrasini solishtirish",
+        "Mitoz bosqichlarini ketma-ket aytib berish"
+      ]
+    },
+    {
+      "id": "belgilar",
+      "type": "glossary",
+      "heading": "Biologiya belgilari va qisqartmalari",
+      "items": [
+        {
+          "symbol": "DNK",
+          "name": "Dezoksiribonuklein kislota",
+          "rule": "Irsiy ma'lumotni saqlaydi va avloddan avlodga uzatadi.",
+          "example": "Qo'sh spiral shakliga ega."
+        },
+        {
+          "symbol": "RNK",
+          "name": "Ribonuklein kislota",
+          "rule": "DNKdagi ma'lumotni oqsil sintezi uchun olib keladi.",
+          "example": "Odatda bir zanjirli bo'ladi."
+        },
+        {
+          "symbol": "ATF",
+          "name": "Adenozintrifosfat",
+          "rule": "Hujayra uchun universal energiya manbai.",
+          "example": "Asosan mitoxondriyada hosil bo'ladi."
+        },
+        {
+          "symbol": "H₂O",
+          "name": "Suv",
+          "rule": "Hujayra tarkibining katta qismini tashkil etadi, moddalarni eritadi.",
+          "example": "Barcha hayot jarayonlari suv ishtirokida boradi."
+        }
+      ]
+    },
+    {
+      "id": "nazariya",
+      "type": "bullets",
+      "heading": "Hujayra nazariyasi",
+      "items": [
+        "Barcha tirik organizmlar hujayralardan tashkil topgan.",
+        "Hujayra — tirik organizmning **tuzilish va faoliyat birligi**.",
+        "Yangi hujayra faqat mavjud hujayraning **bo'linishi** natijasida paydo bo'ladi.",
+        "Barcha hujayralar tuzilishi va kimyoviy tarkibi jihatidan o'xshash."
+      ]
+    },
+    {
+      "id": "organoidlar",
+      "type": "hotspots",
+      "heading": "Hujayra ichini o'rganamiz",
+      "image_url": "/presentations/seed/hujayra.svg",
+      "alt": "Hayvon hujayrasi sxemasi",
+      "regions": [
+        {
+          "id": "yadro",
+          "label": "Yadro",
+          "text": "Irsiy ma'lumot (DNK) saqlanadi va hujayra faoliyati boshqariladi.",
+          "area": {
+            "shape": "circle",
+            "cx": 49,
+            "cy": 50,
+            "r": 11
+          }
+        },
+        {
+          "id": "mitoxondriya",
+          "label": "Mitoxondriya",
+          "text": "Oziq moddalardan energiya (ATF) hosil qiladi — hujayraning energiya stansiyasi.",
+          "area": {
+            "shape": "circle",
+            "cx": 24,
+            "cy": 32,
+            "r": 8
+          }
+        },
+        {
+          "id": "golji",
+          "label": "Golji apparati",
+          "text": "Moddalarni qadoqlaydi va hujayraning kerakli joyiga yuboradi.",
+          "area": {
+            "shape": "circle",
+            "cx": 76,
+            "cy": 32,
+            "r": 8
+          }
+        },
+        {
+          "id": "ribosoma",
+          "label": "Ribosoma",
+          "text": "Oqsil sintezlanadigan mayda zarrachalar.",
+          "area": {
+            "shape": "circle",
+            "cx": 40,
+            "cy": 65,
+            "r": 5
+          }
+        },
+        {
+          "id": "membrana",
+          "label": "Hujayra membranasi",
+          "text": "Hujayrani o'rab turadi va moddalarning kirib-chiqishini boshqaradi.",
+          "area": {
+            "shape": "circle",
+            "cx": 5,
+            "cy": 50,
+            "r": 5
+          }
+        },
+        {
+          "id": "sitoplazma",
+          "label": "Sitoplazma",
+          "text": "Organoidlar joylashgan yarim suyuq ichki muhit.",
+          "area": {
+            "shape": "circle",
+            "cx": 72,
+            "cy": 64,
+            "r": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "solishtirish",
+      "type": "compare",
+      "heading": "O'simlik va hayvon hujayrasi",
+      "left_title": "O'simlik",
+      "right_title": "Hayvon",
+      "rows": [
+        {
+          "label": "Hujayra devori",
+          "left": "Bor (sellyulozadan)",
+          "right": "Yo'q"
+        },
+        {
+          "label": "Xloroplast",
+          "left": "Bor — fotosintez boradi",
+          "right": "Yo'q"
+        },
+        {
+          "label": "Vakuola",
+          "left": "Yirik markaziy vakuola",
+          "right": "Mayda, vaqtinchalik"
+        },
+        {
+          "label": "Zaxira modda",
+          "left": "Kraxmal",
+          "right": "Glikogen"
+        }
+      ]
+    },
+    {
+      "id": "mitoz",
+      "type": "steps",
+      "heading": "Hujayra qanday bo'linadi?",
+      "steps": [
+        {
+          "title": "1. Profaza",
+          "body": "Xromosomalar qisqarib, aniq ko'rina boshlaydi. Yadro qobig'i yo'qoladi."
+        },
+        {
+          "title": "2. Metafaza",
+          "body": "Xromosomalar hujayraning o'rtasida (ekvatorida) bir qatorga saflanadi."
+        },
+        {
+          "title": "3. Anafaza",
+          "body": "Xromatidlar ajralib, hujayraning qarama-qarshi qutblariga tortiladi."
+        },
+        {
+          "title": "4. Telofaza",
+          "body": "Qutblarda yangi yadrolar hosil bo'ladi, hujayra ikkita qiz hujayraga bo'linadi.",
+          "final": true
+        }
+      ]
+    },
+    {
+      "id": "vazifalar",
+      "type": "flipcards",
+      "heading": "Organoid nima ish qiladi?",
+      "cards": [
+        {
+          "front": "Yadro",
+          "back": "Irsiy ma'lumotni saqlaydi va hujayrani boshqaradi."
+        },
+        {
+          "front": "Mitoxondriya",
+          "back": "ATF ko'rinishida energiya hosil qiladi."
+        },
+        {
+          "front": "Ribosoma",
+          "back": "Aminokislotalardan oqsil yig'adi."
+        },
+        {
+          "front": "Xloroplast",
+          "back": "O'simlik hujayrasida fotosintez boradigan organoid."
+        }
+      ]
+    },
+    {
+      "id": "mikroskop",
+      "type": "formulaLab",
+      "heading": "Mikroskop necha marta kattalashtiradi?",
+      "formula_latex": "K = K_{ok} \\times K_{ob}",
+      "inputs": [
+        {
+          "key": "ok",
+          "label": "Okulyar",
+          "unit": "×",
+          "min": 5,
+          "max": 20,
+          "step": 5,
+          "value": 10
+        },
+        {
+          "key": "ob",
+          "label": "Obyektiv",
+          "unit": "×",
+          "min": 4,
+          "max": 100,
+          "step": 4,
+          "value": 40
+        }
+      ],
+      "expr": "ok * ob",
+      "result": {
+        "label": "Umumiy kattalashtirish",
+        "unit": "marta",
+        "decimals": 0
+      }
+    },
+    {
+      "id": "kashfiyot",
+      "type": "timeline",
+      "heading": "Hujayra qanday kashf etilgan?",
+      "events": [
+        {
+          "year": "1665",
+          "title": "Robert Guk",
+          "text": "Po'kak kesmasida mayda kataklarni ko'rib, ularni «hujayra» deb atadi."
+        },
+        {
+          "year": "1674",
+          "title": "Antoni van Levenguk",
+          "text": "O'zi yasagan mikroskopda bir hujayrali organizmlarni kuzatdi."
+        },
+        {
+          "year": "1831",
+          "title": "Robert Broun",
+          "text": "O'simlik hujayrasida yadroni tasvirlab berdi."
+        },
+        {
+          "year": "1839",
+          "title": "Shleyden va Shvann",
+          "text": "Hujayra nazariyasini yaratdi: barcha organizmlar hujayradan iborat."
+        },
+        {
+          "year": "1855",
+          "title": "Rudolf Virxov",
+          "text": "«Har bir hujayra hujayradan» degan xulosani berdi."
+        }
+      ]
+    },
+    {
+      "id": "juftlar",
+      "type": "match",
+      "heading": "Mos juftlarni toping",
+      "pairs": [
+        {
+          "term": "DNK",
+          "definition": "Irsiy ma'lumotni saqlaydi"
+        },
+        {
+          "term": "ATF",
+          "definition": "Energiya manbai"
+        },
+        {
+          "term": "Ribosoma",
+          "definition": "Oqsil sintezi"
+        },
+        {
+          "term": "Membrana",
+          "definition": "Moddalarning kirib-chiqishini boshqaradi"
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "type": "quiz",
+      "heading": "Mini-test",
+      "questions": [
+        {
+          "question": "Hujayraning «energiya stansiyasi» qaysi organoid?",
+          "options": [
+            "Yadro",
+            "Mitoxondriya",
+            "Ribosoma",
+            "Golji apparati"
+          ],
+          "answer": 1,
+          "explanation": "Mitoxondriyada oziq moddalardan ATF — hujayra energiyasi hosil bo'ladi."
+        },
+        {
+          "question": "Irsiy ma'lumot (DNK) asosan qayerda saqlanadi?",
+          "options": [
+            "Yadroda",
+            "Membranada",
+            "Vakuolada",
+            "Ribosomada"
+          ],
+          "answer": 0,
+          "explanation": "DNK asosan yadro ichida joylashgan va hujayra faoliyatini boshqaradi."
+        },
+        {
+          "question": "Oqsil sintezi qaysi organoidda boradi?",
+          "options": [
+            "Golji apparati",
+            "Mitoxondriya",
+            "Ribosoma",
+            "Yadro qobig'i"
+          ],
+          "answer": 2,
+          "explanation": "Ribosomalar aminokislotalardan oqsil yig'adi."
+        }
+      ]
+    },
+    {
+      "id": "xulosa",
+      "type": "recap",
+      "heading": "Eslab qoling",
+      "cards": [
+        {
+          "big": "Yadro",
+          "title": "Boshqaradi",
+          "text": "DNK shu yerda saqlanadi va hujayra faoliyatini boshqaradi."
+        },
+        {
+          "big": "ATF",
+          "title": "Energiya beradi",
+          "text": "Mitoxondriyada hosil bo'lib, hujayraning har bir ishiga sarflanadi."
+        },
+        {
+          "big": "4",
+          "title": "Mitoz bosqichi",
+          "text": "Profaza, metafaza, anafaza va telofaza ketma-ket o'tadi."
+        }
+      ]
+    },
+    {
+      "id": "xayr",
+      "type": "goodbye",
+      "summary": [
+        "Hujayra — tiriklikning tuzilish va faoliyat birligi.",
+        "Har bir organoid o'z vazifasini bajaradi.",
+        "Mitoz to'rt bosqichda o'tadi va ikkita qiz hujayra beradi."
+      ],
+      "practice_link": "/games",
+      "farewell": "Ajoyib! Keyingi darsda hujayra kimyoviy tarkibini o'rganamiz."
+    }
+  ]
+}

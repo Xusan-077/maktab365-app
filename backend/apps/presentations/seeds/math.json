@@ -1,0 +1,349 @@
+{
+  "format": "darslik365.presentation",
+  "version": 1,
+  "title": "Kvadrat tenglama",
+  "subject": "math",
+  "slides": [
+    {
+      "id": "kirish",
+      "type": "title",
+      "kicker": "9-sinf · Algebra",
+      "title": "Kvadrat tenglama",
+      "intro": "Belgilarni taniymiz, diskriminantni topamiz va parabolani jonli ko'ramiz.",
+      "goals": [
+        "Kvadrat tenglamaning koeffitsiyentlarini aniqlash",
+        "Diskriminant orqali ildizlar sonini topish",
+        "Ildizlarni formula bilan hisoblash"
+      ]
+    },
+    {
+      "id": "belgilar",
+      "type": "glossary",
+      "heading": "Belgilarni bosib ko'ring",
+      "items": [
+        {
+          "symbol": "x²",
+          "name": "Kvadrat",
+          "rule": "Sonni o'ziga ko'paytirish: $x^2 = x \\cdot x$.",
+          "demo": {
+            "label": "x",
+            "min": 1,
+            "max": 9,
+            "step": 1,
+            "value": 3,
+            "expr": "n^2",
+            "template": "x = {n} → x² = {result}"
+          }
+        },
+        {
+          "symbol": "√",
+          "name": "Kvadrat ildiz",
+          "rule": "Kvadrati berilgan songa teng bo'lgan manfiy bo'lmagan son.",
+          "demo": {
+            "label": "Son",
+            "min": 1,
+            "max": 100,
+            "step": 1,
+            "value": 16,
+            "expr": "sqrt(n)",
+            "template": "√{n} = {result}"
+          }
+        },
+        {
+          "symbol": "±",
+          "name": "Plyus-minus",
+          "rule": "Ikki qiymat birga yoziladi: $x = \\pm 3$ — bu $3$ yoki $-3$.",
+          "example": "$x^2 = 9$ bo'lsa, $x = \\pm 3$."
+        },
+        {
+          "symbol": "D",
+          "name": "Diskriminant",
+          "rule": "$D = b^2 - 4ac$. Uning ishorasi ildizlar sonini ko'rsatadi.",
+          "demo": {
+            "label": "D",
+            "min": -4,
+            "max": 4,
+            "step": 1,
+            "value": 1,
+            "expr": "n",
+            "template": "D = {n} → {sign}",
+            "sign_labels": {
+              "negative": "haqiqiy ildiz yo'q",
+              "zero": "bitta ildiz",
+              "positive": "ikkita ildiz"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tarif",
+      "type": "bullets",
+      "heading": "Kvadrat tenglama nima?",
+      "items": [
+        "Umumiy ko'rinishi: $ax^2 + bx + c = 0$, bu yerda $a \\neq 0$.",
+        "**a** — bosh koeffitsiyent, **b** — ikkinchi koeffitsiyent, **c** — ozod had.",
+        "Agar $b = 0$ yoki $c = 0$ bo'lsa, tenglama **chala** deyiladi.",
+        "Ildiz — tenglamani to'g'ri tenglikka aylantiruvchi $x$ qiymati."
+      ]
+    },
+    {
+      "id": "turlari",
+      "type": "compare",
+      "heading": "To'liq va chala tenglamalar",
+      "left_title": "To'liq",
+      "right_title": "Chala",
+      "rows": [
+        {
+          "label": "Misol",
+          "left": "$x^2 - 5x + 6 = 0$",
+          "right": "$x^2 - 9 = 0$"
+        },
+        {
+          "label": "Koeffitsiyentlar",
+          "left": "$a$, $b$, $c$ — hammasi noldan farqli",
+          "right": "$b = 0$ yoki $c = 0$"
+        },
+        {
+          "label": "Yechish",
+          "left": "Diskriminant formulasi",
+          "right": "Ko'paytuvchilarga ajratish yoki ildiz chiqarish"
+        }
+      ]
+    },
+    {
+      "id": "diskriminant",
+      "type": "formulaLab",
+      "heading": "Diskriminantni hisoblang",
+      "formula_latex": "D = b^2 - 4ac",
+      "inputs": [
+        {
+          "key": "a",
+          "label": "a",
+          "min": -3,
+          "max": 3,
+          "step": 0.5,
+          "value": 1
+        },
+        {
+          "key": "b",
+          "label": "b",
+          "min": -6,
+          "max": 6,
+          "step": 1,
+          "value": -2
+        },
+        {
+          "key": "c",
+          "label": "c",
+          "min": -6,
+          "max": 6,
+          "step": 1,
+          "value": -3
+        }
+      ],
+      "expr": "b^2 - 4*a*c",
+      "result": {
+        "label": "Diskriminant D",
+        "decimals": 2
+      }
+    },
+    {
+      "id": "parabola",
+      "type": "graph",
+      "heading": "Parabolani o'zgartiring",
+      "caption": "Slayderlarni suring: ildizlar — parabola Ox o'qini kesgan nuqtalar.",
+      "params": [
+        {
+          "key": "a",
+          "label": "a",
+          "min": -3,
+          "max": 3,
+          "step": 0.5,
+          "value": 1
+        },
+        {
+          "key": "b",
+          "label": "b",
+          "min": -6,
+          "max": 6,
+          "step": 1,
+          "value": -2
+        },
+        {
+          "key": "c",
+          "label": "c",
+          "min": -6,
+          "max": 6,
+          "step": 1,
+          "value": -3
+        }
+      ],
+      "expr": "a x^2 + b x + c",
+      "x_range": [
+        -6,
+        6
+      ],
+      "y_range": [
+        -8,
+        10
+      ],
+      "show_roots": true,
+      "show_vertex": true
+    },
+    {
+      "id": "misol",
+      "type": "steps",
+      "heading": "Yechamiz: $x^2 - 5x + 6 = 0$",
+      "steps": [
+        {
+          "title": "Koeffitsiyentlarni yozamiz",
+          "body": "$a = 1$, $b = -5$, $c = 6$"
+        },
+        {
+          "title": "Diskriminantni hisoblaymiz",
+          "body": "$D = (-5)^2 - 4 \\cdot 1 \\cdot 6 = 25 - 24 = 1$"
+        },
+        {
+          "title": "D > 0: ikkita ildiz",
+          "body": "$x_{1,2} = \\frac{5 \\pm \\sqrt{1}}{2}$"
+        },
+        {
+          "title": "Ildizlar",
+          "body": "$x_1 = 3$, $x_2 = 2$"
+        },
+        {
+          "title": "Tekshiramiz",
+          "body": "$3^2 - 5 \\cdot 3 + 6 = 0$ — to'g'ri.",
+          "final": true
+        }
+      ]
+    },
+    {
+      "id": "ishora",
+      "type": "flipcards",
+      "heading": "Diskriminant ishorasi nimani bildiradi?",
+      "cards": [
+        {
+          "front": "$D > 0$",
+          "back": "Ikkita turli ildiz: $x_{1,2} = \\frac{-b \\pm \\sqrt{D}}{2a}$."
+        },
+        {
+          "front": "$D = 0$",
+          "back": "Bitta ildiz: $x = -\\frac{b}{2a}$."
+        },
+        {
+          "front": "$D < 0$",
+          "back": "Haqiqiy ildiz yo'q: parabola Ox o'qini kesmaydi."
+        }
+      ]
+    },
+    {
+      "id": "viyet",
+      "type": "bullets",
+      "heading": "Viyet teoremasi",
+      "items": [
+        "Keltirilgan tenglama: $x^2 + px + q = 0$.",
+        "Ildizlar yig'indisi: $x_1 + x_2 = -p$.",
+        "Ildizlar ko'paytmasi: $x_1 \\cdot x_2 = q$.",
+        "Misol: $x^2 - 5x + 6 = 0$ uchun $2 + 3 = 5$ va $2 \\cdot 3 = 6$."
+      ]
+    },
+    {
+      "id": "juftlar",
+      "type": "match",
+      "heading": "Mos juftlarni toping",
+      "pairs": [
+        {
+          "term": "$a$",
+          "definition": "Bosh koeffitsiyent ($x^2$ oldidagi son)"
+        },
+        {
+          "term": "$c$",
+          "definition": "Ozod had"
+        },
+        {
+          "term": "$D$",
+          "definition": "$b^2 - 4ac$"
+        },
+        {
+          "term": "$x_1 + x_2$",
+          "definition": "Keltirilgan tenglamada $-p$"
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "type": "quiz",
+      "heading": "Mini-test",
+      "questions": [
+        {
+          "question": "$x^2 - 4x + 4 = 0$ tenglamaning diskriminanti nechaga teng?",
+          "options": [
+            "$-8$",
+            "$0$",
+            "$8$",
+            "$16$"
+          ],
+          "answer": 1,
+          "explanation": "$D = (-4)^2 - 4 \\cdot 1 \\cdot 4 = 0$, demak bitta ildiz bor: $x = 2$."
+        },
+        {
+          "question": "$x^2 - 9 = 0$ tenglamaning ildizlari qaysi?",
+          "options": [
+            "faqat $3$",
+            "$3$ va $-3$",
+            "$9$ va $-9$",
+            "ildiz yo'q"
+          ],
+          "answer": 1,
+          "explanation": "$x^2 = 9$, shuning uchun $x = \\pm 3$."
+        },
+        {
+          "question": "$2x^2 + x + 3 = 0$ tenglama nechta ildizga ega?",
+          "options": [
+            "ikkita",
+            "bitta",
+            "ildiz yo'q",
+            "aniqlab bo'lmaydi"
+          ],
+          "answer": 2,
+          "explanation": "$D = 1 - 4 \\cdot 2 \\cdot 3 = -23 < 0$, haqiqiy ildiz yo'q."
+        }
+      ]
+    },
+    {
+      "id": "xulosa",
+      "type": "recap",
+      "heading": "Uch qadamni eslab qoling",
+      "cards": [
+        {
+          "big": "a, b, c",
+          "title": "1. Koeffitsiyentlar",
+          "text": "Tenglamadan $a$, $b$, $c$ ni ishorasi bilan yozing."
+        },
+        {
+          "big": "D",
+          "title": "2. Diskriminant",
+          "text": "$D = b^2 - 4ac$ ni hisoblang va ishorasiga qarang."
+        },
+        {
+          "big": "x₁, x₂",
+          "title": "3. Ildizlar",
+          "text": "$D > 0$ — ikkita, $D = 0$ — bitta, $D < 0$ — ildiz yo'q."
+        }
+      ]
+    },
+    {
+      "id": "xayr",
+      "type": "goodbye",
+      "summary": [
+        "Kvadrat tenglama: $ax^2 + bx + c = 0$, $a \\neq 0$.",
+        "Ildizlar soni diskriminant ishorasiga bog'liq.",
+        "Ildizlar parabola Ox o'qini kesgan nuqtalarda yotadi."
+      ],
+      "practice_link": "/games",
+      "farewell": "Barakalla! Endi mashqlarda o'zingizni sinab ko'ring."
+    }
+  ]
+}

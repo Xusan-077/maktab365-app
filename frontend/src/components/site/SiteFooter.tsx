@@ -16,6 +16,7 @@ const legalLink = "hover:text-foreground flex min-h-11 items-center rounded-md t
 
 export function SiteFooter({ variant = "compact" }: { variant?: "full" | "compact" }) {
   const t = useTranslations("site.footer");
+  const tn = useTranslations("nav");
   const telegramHref = TELEGRAM_BOT_USERNAME ? `https://t.me/${TELEGRAM_BOT_USERNAME}` : null;
   const copyright = t("copyright", { year: COPYRIGHT_YEAR });
 
@@ -53,6 +54,9 @@ export function SiteFooter({ variant = "compact" }: { variant?: "full" | "compac
           </span>
           <Link href={ROUTES.textbooks} className={linkClasses}>
             {t("textbooks")}
+          </Link>
+          <Link href={ROUTES.presentations} className={linkClasses}>
+            {tn("presentations")}
           </Link>
           <Link href={ROUTES.books} className={linkClasses}>
             {t("library")}

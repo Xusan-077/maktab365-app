@@ -7,6 +7,7 @@ from apps.learning.serializers import (
     PdfBookmarkSerializer,
     PdfProgressSerializer,
 )
+from apps.presentations.serializers import PresentationProgressSerializer
 
 from . import services
 from .models import Locale, Profile, Role, User
@@ -134,6 +135,7 @@ class ExportLearningSerializer(serializers.Serializer):
     pdf_progress = PdfProgressSerializer(many=True)
     pdf_bookmarks = PdfBookmarkSerializer(many=True)
     goals = GoalSerializer(many=True)
+    presentation_progress = PresentationProgressSerializer(many=True)
 
 
 class ExportGamesSerializer(serializers.Serializer):

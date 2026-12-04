@@ -180,8 +180,9 @@ brauzerda (`maktab365-writes:<user>`) navbatga tushadi va internet qaytganda/tay
 Mehmon ma'lumoti kirgach merge qilinadi; xatoda saqlanadi va oshib boruvchi oraliq bilan qayta uriniladi. E2E: `frontend/e2e/learning.spec.ts`.
 Rejalar (goals) navbatsiz: optimistic + rollback, offline'da xato ko'rsatiladi.
 
-**Interaktiv o'yinlar (2-bosqich, frontend):** `/games` — mavzu qidiruvi (300 ms debounce) va sinf/fan chiplari URL'da
-(`?q=&grade=&subject=`), o'yinga tayyor mavzu kartalari (backend `GET games/topics/`). Karta 2 qadamli kirish modalini ochadi:
+**Interaktiv o'yinlar (2-bosqich, frontend):** `/games` — mavzu qidiruvi (300 ms debounce) va chapdagi filtr paneli (fan qatorlari, 1–11 sinf raqamlari — sonlari
+`GET games/topics/facets/` dan) URL'da (`?q=&grade=&subject=`), o'yinga tayyor mavzu kartalari (backend `GET games/topics/`;
+kartada fan rangi, fan, sinf va mavzu). Karta 2 qadamli kirish modalini ochadi:
 o'yin (Sirli quti, Omad charhi, Arqon tortish — faqat 2 jamoa), jamoalar soni va nomlari, savollar soni (8/12/16/24; mavzuda
 yetmaydigani o'chiq). «O'yinni boshlash» savollarni oladi; kirganda statistika uchun server sessiyasi ochiladi (hech narsa sarflamaydi, o'yinni
 bloklamaydi). O'yinlar hamma uchun cheksiz. Holat `stores/game.store.ts`
@@ -194,9 +195,14 @@ javob serverda `answer_token` bilan tekshiriladi, klaviatura 1–4/A–D. Mavzu 
 faqat savollar o'ynaladi.
 - *Sirli quti* — 4 ustunli raqamli qutilar, har quti — bitta savol (qutilar soni = kelgan savollar soni); savol modali (vaqt
   cheklanmagan, ball belgisi bilan); bannerda «Ochilgan: N/M» hisoblagichi; hamma quti ochilsa natija.
-- *Omad charhi* — sektorlar = savollar (8–24, raqamli), 4 s aylanish; charx faqat hali o'ynalmagan sektorga tushadi, o'ynalgani
-  kulrang (`game.store` `played`); o'ng panelda barcha savollar xaritasi va jarayon; savol Sirli quti kabi modalda, vaqt
-  cheklanmagan; navbat 1→2→3; hamma sektor o'ynalsa natija.
+- *Omad charhi* — sektorlar = hali o'ynalmagan savollar (8–24, yozuvi — savol raqami), 4 s aylanish; javobdan keyin tushgan
+  sektor charxdan uzilib tushadi va charx qolganlarga bo'linadi (`game.store` `played`, `wheel.ts` `remainingQuestions`);
+  ballar tepadagi bannerda (Sirli qutidagi bilan bir xil, `ScoreBanner`); o'ng panelda barcha savollar xaritasi va jarayon;
+  savol oynasi Sirli qutidagi bilan bir xil (`QuestionCard.tsx`), vaqt
+  cheklanmagan, javobgacha yopilsa savol charxda qoladi; navbat 1→2→3; charxda savol qolmasa natija.
+- *Natija sahifasi* — podium balandligi o'rin bo'yicha (teng ball — bir xil o'rin va balandlik, kubok har bir g'olibda;
+  durangda g'oliblar nomi bilan); podium ustuni yoki ro'yxat qatori bosilganda jamoaning batafsil natijasi (o'rin, ball,
+  to'g'ri/xato, aniqlik, yetakchidan farq).
 - *Arqon tortish* — ikki jamoa bir vaqtda, har biriga o'z savoli (juft/toq), chap 1–4, o'ng 6–9 klavishlari; xato — 1.5 s blok;
   5 qadam yoki 3:00 tugaganda oldindagi jamoa yutadi (teng — durang), g'olib modali. Bolalar rasmi — vaqtinchalik SVG
   (`components/games/RopeScene.tsx`, rasm bilan almashtiriladi).
@@ -233,3 +239,38 @@ va qaytiladi. O'quvchi Mavzu panelida Xulosa yo'q (Taqdimot | Konspekt | Test). 
 
 **Sirli quti — maxsus qutilar** (`lib/games/power-ups.ts`). Savolli qutilardan tashqari ~har 3 savolga bitta savolsiz quti (4 tadan kam savolda yo'q), to'rda tasodifiy joyda. Karta quti ochilgan paytda tanlanadi va saqlanadi (yangilansa o'zgarmaydi): yetakchi jamoaga 75% jarima, oxirgisiga 75% bonus, aks holda 50/50; befoyda karta (masalan, 0 ballda bomba) tushmaydi. Bonuslar: Xazina +50, Sovg'a +15, Raketa (yetakchi bilan ball almashish), Bo'ron (boshqalar −15), Magnit (tanlangan jamoadan 5–25 ball olish). Jarimalar: Bomba −10, Banan po'chog'i (oxirgi bilan almashish), Almashuv (tanlangan jamoa bilan), Saxiylik (5–25 ball berish), Bo'sh quti. Ball 0 dan pastga tushmaydi; karta yopilmaydi — albatta qo'llanadi, so'ng navbat o'tadi.
 
+
+**Prezentatsiyalar (1-bosqich, backend: `apps/presentations`).** Mavzu (mundarija bo'limi) uchun interaktiv slaydlar to'plami:
+shablon (12–14 slayd, qo'lda yoki JSON import) yoki PDF (5-bosqich). Hech qanday AI/LLM integratsiyasi yo'q — kontent qo'lda yoki
+odam tayyorlagan JSON bilan kiritiladi. Slayd turlari (Pydantic discriminated union, `schemas.py`): `title`, `bullets`, `glossary`,
+`steps`, `quiz`, `recap`, `goodbye`, `image`, `compare`; interaktiv — `graph`, `formulaLab`, `hotspots`, `timeline`, `flipcards`,
+`match`. Nashr qoidalari: 1-slayd `title`, oxirgisi `goodbye`, kamida bitta interaktiv va bitta `quiz`, slaydda ≤ 120 so'z; matnda faqat
+`**qalin**`, `*kursiv*`, `$LaTeX$` (HTML yozishda olib tashlanadi). Xatolar `details` da yo'l bo'yicha (`slides.3.questions.0.answer`).
+API: `GET topics/{bo'lim id}/presentation/`, `GET|PUT me/presentation-progress/{id}/`, admin `admin/presentations/` (CRUD, `import/` —
+saqlamasdan tekshirish, `{id}/export/`, `{id}/publish|unpublish/`, `samples/{math|bio|tarix|geo}/`). Namunalar (13 slayddan):
+`backend/apps/presentations/seeds/*.json`; dev bazaga: `uv run python manage.py seed_presentations` (demo kitoblarga, avval
+`seed_demo_books`). Umumiy kontraktlar: `contracts/fixtures/presentation-{expr,rules}.json`.
+
+**Prezentatsiyalar (2-bosqich, frontend).** O'quvchi pleeri `/darsliklar/<sinf>/<kitob>/taqdimot/<bo'lim id>` (`DeckPlayer`,
+`frontend/src/components/presentations/`): fan temasi (math/bio/tarix/geo/default), 15 slayd turi — jonli grafik (slayderlar,
+ildiz/cho'qqi), formula laboratoriyasi, rasmdagi maydonlar, vaqt chizig'i, ag'dariladigan kartalar, juftlash, bosqichma-bosqich
+yechim va izohli test. Matnda `**qalin**`, `*kursiv*`, `$LaTeX$` (KaTeX). Navigatsiya: ←/→/Space, Home/End, F — to'liq ekran, Esc —
+o'qish oynasiga, swipe; joriy slayd `?slayd=N`. Kirgan foydalanuvchi jarayoni (`me/presentation-progress/`) saqlanadi va oxirgi
+slayddan davom etadi; mehmonda saqlanmaydi. O'qish oynasidagi Mavzu paneli → «Taqdimot» tabida «Interaktiv taqdimot» kartasi.
+Ifoda grammatikasi frontend'da ham (`src/lib/presentations/expr.ts`) — umumiy kontrakt testi bilan. Seed rasmlari
+`frontend/public/presentations/seed/`.
+
+**Prezentatsiyalar (3-bosqich, admin muharriri).** `/admin/taqdimotlar` — ro'yxat (holat, fan, qidiruv), `/admin/taqdimotlar/<id>` —
+muharrir: slaydlar ro'yxati (qo'shish — 15 turdan tanlab, tartib, nusxa, o'chirish), har tur uchun forma va jonli ko'rinish
+(o'quvchi pleerining o'zi), saqlash (`PATCH`, xatolar slayd va maydon bo'yicha belgilanadi), «Tekshirish» (nashr qoidalari,
+saqlamasdan), JSON import (avval sintaksis va backend tekshiruvi, xatolar slayd/maydon bo'yicha; faqat xatosiz natija qoralamaga
+qo'llanadi), JSON eksport (saqlanmagan qoralama ham, format backend eksporti bilan bir xil), fan namunasini yuklash, nashr
+(o'zgarishlar saqlangandan keyin) va nashrdan olish/o'chirish (faqat admin). Import va namuna slaydlarni (va fanni) almashtiradi,
+nom mavzuniki qoladi. Yangi taqdimot kitob mavzusi sahifasining «Taqdimot» tabidan yaratiladi («Interaktiv taqdimot» kartasi).
+
+**Taqdimotlar katalogi (ochiq).** `/taqdimotlar` — nashr qilingan darsliklardagi barcha nashr qilingan taqdimotlar (sarlavhada
+«Taqdimotlar», bosh sahifada «Interaktiv taqdimotlar» bo'limi — 3 ta karta). Filtrlar URL'da (`?q=&sinf=&fan=`): qidiruv (mavzu,
+darslik, fan; kirill so'rov ham), sinf va fan chiplari — faqat taqdimoti borlari, soni bilan, biri tanlansa ikkinchisi shunga
+qisqaradi. Karta fan temasidagi «mini slayd» (interaktiv turlar va test belgilari), slayd/interaktiv/savol soni; bosilsa pleer.
+Backend: `GET /api/v1/presentations/?q=&grade=&subject=&page=` (sinf → fan → darslik → mundarija beti tartibida, slaydlarsiz
+karta) va `GET /api/v1/presentations/facets/` (`{total, grades, subjects}`); ikkalasi `AllowAny`, `Cache-Control: public, max-age=60`.

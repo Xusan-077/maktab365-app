@@ -11,6 +11,7 @@ import {
   rotationFromTransform,
   sectorAngle,
   sectorAt,
+  sectorFill,
   stepPointer,
   WHEEL_SPIN_EASE,
   WHEEL_SPIN_SECONDS,
@@ -43,14 +44,15 @@ interface Drag {
 }
 
 /**
- * Charx: har sektor — bitta savol, `conic-gradient` keskin chegarali; o'ynalgan sektor kulrang.
+ * Charx: har sektor — hali o'ynalmagan bitta savol (yozuvi — savol raqami), `conic-gradient` keskin
+ * chegarali. O'ynalgan savol charxdan tushib ketadi (`dropped` — tepada uzilib tushadigan bo'lak).
  * Interaktiv: markazdagi tugma, charxning o'zini bosish yoki sudrab turtish (qo'yib yuborish tezligi
  * aylanishlar sonini va yo'nalishini belgilaydi). Tepadagi strelkani chegaralardagi pinlar itaradi va
  * u prujina kabi qaytadi (`lib/games/wheel.ts` strelka fizikasi); "tik" — pin o'tganda.
  */
 export function WheelDisc({
-  sectorCount,
-  played,
+  labels,
+  dropped,
   current,
   rotation,
   spinning,
@@ -59,8 +61,10 @@ export function WheelDisc({
   onRest,
   onTick,
 }: {
-  sectorCount: number;
-  played: readonly number[];
+  /** Sektor yozuvlari (savol raqamlari) tartibda. */
+  labels: readonly number[];
+  /** Hozirgina o'ynalgan sektor: tepada charxdan uzilib tushadi (`id` — animatsiya kaliti). */
+  dropped?: { id: number; label: number; color: number; size: number } | null;
   /** Hozir o'ynalayotgan (tushgan) sektor — ajratib ko'rsatiladi. */
   current: number | null;
   rotation: number;
@@ -74,7 +78,7 @@ export function WheelDisc({
   onTick: () => void;
 }) {
   const t = useTranslations("games.play.wheel");
-  const count = Math.max(1, sectorCount);
+  const count = Math.max(1, labels.length);
   const size = sectorAngle(count);
   const sectors = Array.from({ length: count }, (_, index) => index);
   const discRef = useRef<HTMLDivElement>(null);
@@ -199,7 +203,7 @@ export function WheelDisc({
 
   return (
     <div
-      className="@container relative mt-[4%] aspect-square w-[min(760px,100%,calc(100dvh-190px))] min-w-[260px]"
+      className="@container relative mt-[5%] aspect-square w-[min(760px,100%,calc(100dvh-210px))] min-w-[260px]"
       data-testid="wheel"
       data-rotation={rotation}
       data-sectors={count}
@@ -264,7 +268,7 @@ export function WheelDisc({
           canSpin && (dragging ? "cursor-grabbing" : "cursor-grab"),
         )}
         style={{
-          background: wheelGradient(count, played),
+          background: wheelGradient(count),
           transform: `rotate(${shown}deg)`,
           transition: spinning
             ? `transform ${WHEEL_SPIN_SECONDS}s cubic-bezier(${WHEEL_SPIN_EASE.join(",")})`
@@ -279,31 +283,24 @@ export function WheelDisc({
             }}
           />
         )}
-        {sectors.map((index) => {
-          const done = played.includes(index);
-          return (
-            <div
-              key={index}
-              className="absolute inset-0"
-              style={{ transform: `rotate(${index * size + size / 2}deg)` }}
+        {sectors.map((index) => (
+          <div
+            key={index}
+            className="absolute inset-0"
+            style={{ transform: `rotate(${index * size + size / 2}deg)` }}
+          >
+            <span
+              data-testid="wheel-sector-label"
+              className={cn(
+                "absolute top-[11%] left-1/2 -translate-x-1/2 -translate-y-1/2 font-black text-white tabular-nums transition-[scale] duration-300 [text-shadow:0_2px_0_rgb(0_0_0/0.22)]",
+                labelSize(count),
+                current === index && "scale-[1.35]",
+              )}
             >
-              <span
-                data-testid="wheel-sector-label"
-                data-played={done || undefined}
-                className={cn(
-                  "absolute top-[11%] left-1/2 -translate-x-1/2 -translate-y-1/2 font-black tabular-nums transition-[scale] duration-300",
-                  labelSize(count),
-                  done
-                    ? "text-slate-500 line-through decoration-2"
-                    : "text-white [text-shadow:0_2px_0_rgb(0_0_0/0.22)]",
-                  current === index && "scale-[1.35]",
-                )}
-              >
-                {index + 1}
-              </span>
-            </div>
-          );
-        })}
+              {labels[index] ?? index + 1}
+            </span>
+          </div>
+        ))}
         {count > 1 &&
           sectors.map((index) => (
             <div
@@ -315,6 +312,27 @@ export function WheelDisc({
             </div>
           ))}
       </div>
+      {dropped && (
+        // Strelka ostidagi bo'lak (o'ynalgan sektor kattaligida) charxdan uzilib pastga tushadi.
+        <div
+          key={dropped.id}
+          aria-hidden
+          data-testid="wheel-dropped"
+          className="game-wheel-disc game-anim-sector-drop pointer-events-none absolute inset-[2.4cqw] z-[2] rounded-full"
+          style={{
+            background: `conic-gradient(from ${-dropped.size / 2}deg, ${sectorFill(dropped.color)} 0 ${dropped.size}deg, transparent 0)`,
+          }}
+        >
+          <span
+            className={cn(
+              "absolute top-[11%] left-1/2 -translate-x-1/2 -translate-y-1/2 font-black text-white tabular-nums [text-shadow:0_2px_0_rgb(0_0_0/0.22)]",
+              labelSize(count + 1),
+            )}
+          >
+            {dropped.label}
+          </span>
+        </div>
+      )}
       <button
         type="button"
         onClick={() => onSpin()}

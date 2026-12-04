@@ -38,9 +38,13 @@ export function spinRotation(
 }
 
 /*
- * Sektorlar = o'yin savollari: `i`-sektor (yozuvi `i + 1`) `i`-savol. Bonus/×2 sektorlari yo'q —
- * faqat savollar o'ynaladi; o'ynalgan sektor kulrang bo'ladi va qayta tushmaydi.
+ * Sektorlar = hali o'ynalmagan savollar (tartibda): o'ynalgan savol charxdan tushib ketadi, charx
+ * qolganlarga qayta bo'linadi. Bonus/×2 sektorlari yo'q.
  */
+
+/** Charxdagi savollar: o'ynalmaganlarining indekslari, tartibda. */
+export const remainingQuestions = (total: number, played: readonly number[]) =>
+  Array.from({ length: total }, (_, i) => i).filter((i) => !played.includes(i));
 
 export const WHEEL_SPIN_SECONDS = 4;
 /** Aylanish egri chizig'i: tez boshlanib, sekin to'xtaydi. */
@@ -75,6 +79,10 @@ const SECTOR_FALLBACK: Record<number, string> = {
 };
 const PLAYED_FALLBACK = "#cbd5e1";
 
+/** Sektor rangi (1…4) uchun CSS qiymati (`.game-wheel-disc` ichida token, aks holda zaxira). */
+export const sectorFill = (color: number) =>
+  `var(--sector-${color}, ${SECTOR_FALLBACK[color] ?? SECTOR_FALLBACK[1]})`;
+
 /** Charx foni: o'ynalgan sektorlar kulrang; har biri `conic-gradient` (keskin chegaralar, o'tishsiz). */
 export function wheelGradient(sectorCount: number, played: readonly number[] = []): string {
   const size = sectorAngle(sectorCount);
@@ -82,7 +90,7 @@ export function wheelGradient(sectorCount: number, played: readonly number[] = [
   const stops = colors.map((color, i) => {
     const fill = played.includes(i)
       ? `var(--sector-played, ${PLAYED_FALLBACK})`
-      : `var(--sector-${color}, ${SECTOR_FALLBACK[color]})`;
+      : sectorFill(color);
     return `${fill} ${i * size}deg ${(i + 1) * size}deg`;
   });
   return `conic-gradient(${stops.join(", ")})`;

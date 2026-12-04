@@ -17,6 +17,13 @@ import { GamePickStep } from "./GamePickStep";
 import { GameSetupStep, type GameSetupResult } from "./GameSetupStep";
 
 const TOTAL_STEPS = 2;
+
+/** Qo'llab-quvvatlanmasa yoki rad etilsa (iOS Safari) — jim, o'yin oddiy oynada davom etadi. */
+function enterFullscreen() {
+  const page = document.documentElement;
+  if (document.fullscreenElement || typeof page.requestFullscreen !== "function") return;
+  void page.requestFullscreen().catch(() => undefined);
+}
 const iconButton =
   "bg-subtle text-foreground hover:bg-border inline-flex size-11 items-center justify-center rounded-[14px] transition-colors focus-visible:ring-4 focus-visible:ring-game-indigo/50 focus-visible:outline-none";
 
@@ -121,6 +128,9 @@ function ModalBody({
 
   const start = async ({ teamNames, questionCount }: GameSetupResult) => {
     if (pending || status === "loading") return;
+    // O'yin to'liq ekranda: so'rov foydalanuvchi bosishidan darhol (birinchi `await` dan oldin)
+    // ketadi, aks holda brauzer rad etadi. Butun sahifa — sahifa o'tishida ham saqlanadi.
+    enterFullscreen();
     setPending(true);
     setError(false);
     try {
@@ -139,6 +149,8 @@ function ModalBody({
       onClose();
       router.push(gamePlayPath(topic.slug, game));
     } catch {
+      // O'yin boshlanmadi — modal oddiy oynada qolsin.
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
       setError(true);
     } finally {
       setPending(false);

@@ -115,6 +115,7 @@ def delete_account(user: User, request=None) -> None:
     user.pdf_progress.all().delete()
     user.pdf_bookmarks.all().delete()
     user.study_goals.all().delete()
+    user.presentation_progress.all().delete()
     games.delete_user_data(user)
     Profile.objects.filter(user=user).update(
         display_name="",
@@ -182,6 +183,7 @@ def export_data(user: User, request=None) -> dict:
             "pdf_progress": user.pdf_progress.select_related("pdf_book"),
             "pdf_bookmarks": user.pdf_bookmarks.select_related("pdf_book"),
             "goals": user.study_goals.all(),
+            "presentation_progress": user.presentation_progress.all(),
         },
         "games": games.export_user_data(user),
     }
