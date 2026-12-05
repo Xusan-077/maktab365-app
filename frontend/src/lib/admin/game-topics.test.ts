@@ -8,17 +8,25 @@ describe("o'yin mavzulari filtrlari (URL)", () => {
     expect(parse("sinf=5&tur=erkin&sahifa=2&q=%20poy%20")).toEqual({
       search: "poy",
       grade: 5,
+      subject: undefined,
       kind: "free",
+      status: undefined,
       page: 2,
     });
     expect(parse("tur=darslik").kind).toBe("textbook");
+    expect(parse("fan=ona-tili&holat=savol-kerak")).toMatchObject({
+      subject: "ona-tili",
+      status: "needs",
+    });
   });
 
   it("yaroqsizlarini tashlaydi", () => {
-    expect(parse("sinf=14&tur=x&sahifa=0")).toEqual({
+    expect(parse("sinf=14&tur=x&sahifa=0&fan=Bad%20Slug&holat=x")).toEqual({
       search: undefined,
       grade: undefined,
+      subject: undefined,
       kind: undefined,
+      status: undefined,
       page: undefined,
     });
   });
@@ -31,6 +39,9 @@ describe("o'yin mavzulari filtrlari (URL)", () => {
       "q=a&tur=erkin&sahifa=3",
     );
     expect(serializeGameTopicParams({})).toBe("");
+    expect(
+      serializeGameTopicParams({ grade: 7, subject: "fizika", kind: "free", status: "playable" }),
+    ).toBe("sinf=7&fan=fizika&tur=erkin&holat=oynaladi");
   });
 
   it("filtr o'zgarsa sahifa tushadi", () => {

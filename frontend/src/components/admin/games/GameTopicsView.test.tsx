@@ -57,6 +57,16 @@ describe("GameTopicsView", () => {
     expect(screen.getByRole("button", { name: "5" }).getAttribute("aria-pressed")).toBe("true");
   });
 
+  it("fan va holat filtrlari URL'dan so'rovga ketadi", async () => {
+    search.value = "sinf=9&fan=algebra&holat=savol-kerak";
+    setup();
+    await screen.findByText("Poytaxtlar");
+    expect(admin.gameTopics).toHaveBeenCalledWith(
+      expect.objectContaining({ grade: 9, subject: "algebra", status: "needs" }),
+    );
+    expect(screen.getByRole("button", { name: t.filters.clear })).toBeTruthy();
+  });
+
   it("sinf tanlansa URL yangilanadi, sahifa tushadi", async () => {
     search.value = "sinf=5&sahifa=3";
     setup();

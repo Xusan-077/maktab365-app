@@ -197,6 +197,22 @@ def test_admin_list_filters(decks):
     assert editor.get(f"{ADMIN_URL}?q=hujay").json()["count"] == 1
 
 
+def test_admin_list_filters_by_book(decks):
+    algebra = decks.deck(title="Kvadrat tenglama")
+    bio = decks.deck(chapter=decks.chapter(subject_slug="biologiya"), title="Hujayra")
+    editor = client_as("editor")
+
+    def titles(query):
+        return [d["title"] for d in editor.get(f"{ADMIN_URL}?{query}").json()["results"]]
+
+    assert titles("book_subject=biologiya") == ["Hujayra"]
+    assert titles(f"book={algebra.chapter.book_id}") == ["Kvadrat tenglama"]
+    assert sorted(titles("grade=9")) == ["Hujayra", "Kvadrat tenglama"]
+    assert titles("grade=5") == []
+    assert editor.get(f"{ADMIN_URL}?grade=12").status_code == 400
+    assert bio.chapter.book.grade == 9
+
+
 # --- Import / eksport ---
 
 

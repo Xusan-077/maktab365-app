@@ -221,7 +221,8 @@ bor bo'limlar belgilangan), erkin uchun forma. Mavzu sahifasi (`/admin/oyinlar/<
 «Orqaga» kelgan joyga qaytaradi (faqat `/admin…` yo'llari qabul qilinadi). Darslik mavzu muharriri endi faqat
 Asosiy | Taqdimot | O'yin testlari (Xulosa va Konspekt olib tashlandi); «O'yin testlari» tabidan O'yinlar sahifasiga o'tiladi
 va qaytiladi. O'quvchi Mavzu panelida Xulosa yo'q (Taqdimot | Konspekt | Test). API: `GET/POST /api/v1/admin/game-topics/`,
-`GET/PATCH/DELETE /api/v1/admin/game-topics/<id>/`; ochiq `/games` erkin mavzularni ham ko'rsatadi.
+`GET/PATCH/DELETE /api/v1/admin/game-topics/<id>/` (ro'yxat filtrlari `?q=&grade=&subject=&kind=&status=&book=`,
+admin URL'ida `?q=&sinf=&fan=&tur=&holat=&sahifa=`); ochiq `/games` erkin mavzularni ham ko'rsatadi.
 
 **Interaktiv o'yinlar: dizayn va ovoz.** Tekis ranglar (gradient, nuqtali naqsh, rangli glow yo'q; charx sektorlari — keskin chegarali `conic-gradient`, `lib/games/wheel.ts` `wheelGradient`). Animatsiyalar `globals.css` da (`game-*`), `prefers-reduced-motion` da o'chadi, ovoz qoladi. Ovoz — `hooks/useSound.ts` (WebAudio, fayllarsiz): tugma har o'yin ekranida, holat `localStorage` `d365-sound`, `AudioContext` birinchi bosishda ochiladi, balandlik 0.35.
 
@@ -261,7 +262,9 @@ slayddan davom etadi; mehmonda saqlanmaydi. O'qish oynasidagi Mavzu paneli → �
 Ifoda grammatikasi frontend'da ham (`src/lib/presentations/expr.ts`) — umumiy kontrakt testi bilan. Seed rasmlari
 `frontend/public/presentations/seed/`.
 
-**Prezentatsiyalar (3-bosqich, admin muharriri).** `/admin/taqdimotlar` — ro'yxat (holat, fan, qidiruv), `/admin/taqdimotlar/<id>` —
+**Prezentatsiyalar (3-bosqich, admin muharriri).** `/admin/taqdimotlar` — ro'yxat (filtrlar URL'da
+`?q=&sinf=&fan=&tema=&holat=&sahifa=`; «Yangi taqdimot» — sinf → darslik → mavzu tanlab shablon qoralama yaratadi, taqdimoti
+bor mavzular belgilangan), `/admin/taqdimotlar/<id>` —
 muharrir: slaydlar ro'yxati (qo'shish — 15 turdan tanlab, tartib, nusxa, o'chirish), har tur uchun forma va jonli ko'rinish
 (o'quvchi pleerining o'zi), saqlash (`PATCH`, xatolar slayd va maydon bo'yicha belgilanadi), «Tekshirish» (nashr qoidalari,
 saqlamasdan), JSON import (avval sintaksis va backend tekshiruvi, xatolar slayd/maydon bo'yicha; faqat xatosiz natija qoralamaga

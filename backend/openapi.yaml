@@ -1885,6 +1885,21 @@ paths:
         schema:
           type: string
         description: Mavzu yoki darslik nomi
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - hidden
+          - needs
+          - playable
+          - unpublished
+        description: 'Holat: o''ynaladi, savol kerak, yashirin (erkin), nashr qilinmagan'
+      - in: query
+        name: subject
+        schema:
+          type: string
+        description: Fan slug'i (darslikdan yoki erkin mavzudan)
       tags:
       - admin
       security:
@@ -2734,8 +2749,29 @@ paths:
   /api/v1/admin/presentations/:
     get:
       operationId: admin_presentations_list
-      summary: Prezentatsiyalar (`?status=&subject=&q=`), oxirgi o'zgargan birinchi
+      summary: Prezentatsiyalar (`?status=&subject=&grade=&book_subject=&book=&q=`),
+        oxirgi o'zgargan birinchi
       parameters:
+      - in: query
+        name: book
+        schema:
+          type: string
+          format: uuid
+        description: Darslik id'si
+      - in: query
+        name: book_subject
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        description: Kitob fanining slug'i (tema emas)
+      - in: query
+        name: grade
+        schema:
+          type: integer
+          maximum: 11
+          minimum: 1
       - name: page
         required: false
         in: query

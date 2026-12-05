@@ -220,6 +220,24 @@ def admin_topics():
     )
 
 
+# Frontend `topicReadiness` bilan bir xil holatlar.
+TOPIC_STATUSES = ("playable", "needs", "hidden", "unpublished")
+
+
+def filter_topic_status(qs, value: str):
+    """`admin_topics()` annotatsiyalari bo'yicha holat filtri; noma'lum qiymat — e'tiborsiz."""
+    if value not in TOPIC_STATUSES:
+        return qs
+    if value == "playable":
+        return qs.filter(playable=True)
+    hidden = Q(chapter__isnull=True, is_active=False)
+    if value == "hidden":
+        return qs.filter(hidden, playable=False)
+    qs = qs.filter(playable=False).exclude(hidden)
+    enough = Q(active_question_count__gte=settings.GAMES_MIN_QUESTIONS)
+    return qs.exclude(enough) if value == "needs" else qs.filter(enough)
+
+
 @extend_schema_view(
     list=extend_schema(
         operation_id="admin_game_topics_list",
@@ -229,6 +247,17 @@ def admin_topics():
             OpenApiParameter("grade", OpenApiTypes.INT, description="Sinf (1..11)"),
             OpenApiParameter("kind", OpenApiTypes.STR, enum=list(TopicKind.values)),
             OpenApiParameter("book", OpenApiTypes.UUID, description="Darslik id'si"),
+            OpenApiParameter(
+                "subject",
+                OpenApiTypes.STR,
+                description="Fan slug'i (darslikdan yoki erkin mavzudan)",
+            ),
+            OpenApiParameter(
+                "status",
+                OpenApiTypes.STR,
+                enum=list(TOPIC_STATUSES),
+                description="Holat: o'ynaladi, savol kerak, yashirin (erkin), nashr qilinmagan",
+            ),
         ],
     ),
     retrieve=extend_schema(operation_id="admin_game_topics_retrieve", tags=TAG),
@@ -273,6 +302,10 @@ class GameTopicAdminViewSet(AdminViewSet):
             qs = qs.filter(chapter__isnull=False)
         with contextlib.suppress(KeyError, ValueError):
             qs = qs.filter(chapter__book_id=uuid.UUID(params["book"]))
+        subject = params.get("subject", "").strip()[:80]
+        if subject:
+            qs = qs.filter(Q(chapter__book__subject__slug=subject) | Q(subject__slug=subject))
+        qs = filter_topic_status(qs, params.get("status", ""))
         query = params.get("q", "").strip()[:100]
         if query:
             qs = qs.filter(

@@ -1705,7 +1705,17 @@
         "all": "Hammasi",
         "textbook": "Darslik",
         "free": "Erkin",
-        "clear": "Filtrlarni tozalash"
+        "clear": "Filtrlarni tozalash",
+        "subject": "Fan",
+        "allSubjects": "Barcha fanlar",
+        "status": "Holat",
+        "allStatuses": "Barcha holatlar",
+        "statuses": {
+          "playable": "O'ynaladi",
+          "needs": "Savol kerak",
+          "hidden": "Yashirilgan",
+          "unpublished": "Darslik nashr qilinmagan"
+        }
       },
       "empty": "Hali o'yin mavzusi yo'q. Birinchisini qo'shing — savollar shu mavzu ichida yoziladi.",
       "emptyFiltered": "Bu filtrlarga mos mavzu topilmadi.",
@@ -3360,11 +3370,18 @@
       "statusAll": "Barcha holatlar",
       "subject": "Fan",
       "subjectAll": "Barcha fanlar",
-      "empty": "Taqdimot topilmadi. Yangisi kitob mavzusi sahifasidagi «Taqdimot» tabidan yaratiladi.",
+      "empty": "Hali taqdimot yo'q. «Yangi taqdimot» tugmasi bilan mavzuni tanlab yarating.",
       "slides": "{count, plural, one {# slayd} other {# slayd}}",
       "updated": "Yangilangan: {date}",
       "open": "Tahrirlash",
-      "grade": "{grade}-sinf"
+      "grade": "{grade}-sinf",
+      "grades": "Sinf bo'yicha",
+      "allGrades": "Barcha sinflar",
+      "theme": "Tema",
+      "themeAll": "Barcha temalar",
+      "clear": "Filtrlarni tozalash",
+      "emptyFiltered": "Filtrlarga mos taqdimot topilmadi.",
+      "create": "Yangi taqdimot"
     },
     "status": {
       "draft": "Qoralama",
@@ -3633,6 +3650,13 @@
       "none": "Bu mavzuda hali interaktiv taqdimot yo'q.",
       "create": "Taqdimot yaratish",
       "edit": "Muharrirda ochish"
+    },
+    "create": {
+      "title": "Yangi taqdimot",
+      "description": "Sinf, darslik va mavzuni tanlang — shablon slaydlari bilan qoralama yaratiladi.",
+      "existsDraft": "Bor · qoralama",
+      "existsPublished": "Bor · nashr qilingan",
+      "failed": "Taqdimotni yaratib bo'lmadi. Qayta urinib ko'ring."
     }
   },
   "presentationsCatalog": {

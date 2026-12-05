@@ -18,7 +18,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { useRouter } from "@/lib/i18n/navigation";
 import { freeTopicSchema, type FreeTopicValues } from "@/lib/validation/game-topic";
-import { ChapterPicker } from "./ChapterPicker";
+import { ChapterPicker, gameTopicMarks } from "./ChapterPicker";
 import { GradeChips } from "./GradeChips";
 
 type Step = "choose" | "textbook" | "free";
@@ -224,7 +224,9 @@ export function NewGameTopicDialog({
             ) : (
               <ChapterPicker
                 pending={create.isPending}
-                onPick={(chapterId) => create.mutate({ chapter_id: chapterId })}
+                marks={gameTopicMarks}
+                markLabel={(count) => t("textbook.exists", { count })}
+                onPick={(chapter) => create.mutate({ chapter_id: chapter.id })}
               />
             )}
           </>
