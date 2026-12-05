@@ -227,8 +227,9 @@ export function GamesView() {
       <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside
           aria-label={t("filtersLabel")}
-          // Desktop'da filtr ekranda qoladi (sahifa aylansa ham); juda baland bo'lsa ichida suriladi.
-          className="border-border bg-surface flex min-w-0 flex-col gap-5 rounded-[22px] border p-4 sm:p-[18px] lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:overscroll-contain"
+          // Desktop'da filtr header ostida (u `top-3`, ~64px) ekranda qoladi va ekranga sig'adi:
+          // fanlar ko'p bo'lsa faqat ular ro'yxati ichida suriladi, sinflar doim ko'rinadi.
+          className="border-border bg-surface flex min-w-0 flex-col gap-5 rounded-[22px] border p-4 sm:p-[18px] lg:sticky lg:top-[92px] lg:max-h-[calc(100dvh-108px)] lg:gap-4"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-lg font-extrabold">
@@ -249,12 +250,16 @@ export function GamesView() {
             )}
           </div>
 
-          <div role="group" aria-labelledby="games-subject-step" className="flex flex-col gap-2">
+          <div
+            role="group"
+            aria-labelledby="games-subject-step"
+            className="flex flex-col gap-2 lg:min-h-0"
+          >
             <span id="games-subject-step" className={stepLabel}>
               {t("subjectStep")}
             </span>
             <div
-              className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 sm:-mx-[18px] sm:px-[18px] lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0 lg:pb-0"
+              className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 sm:-mx-[18px] sm:px-[18px] lg:-mx-1 lg:min-h-0 lg:[scrollbar-width:thin] lg:flex-col lg:gap-0.5 lg:overflow-x-visible lg:overflow-y-auto lg:overscroll-contain lg:px-1 lg:py-1"
               data-testid="games-subjects"
             >
               <SubjectRow
@@ -284,7 +289,7 @@ export function GamesView() {
           <div
             role="group"
             aria-labelledby="games-grade-step"
-            className="border-border flex flex-col gap-2.5 border-t-2 border-dashed pt-[18px]"
+            className="border-border flex flex-none flex-col gap-2.5 border-t-2 border-dashed pt-[18px] lg:pt-4"
           >
             <span id="games-grade-step" className={stepLabel}>
               {t("gradeStep")}
