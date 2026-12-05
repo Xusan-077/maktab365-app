@@ -5,6 +5,7 @@ import {
   filterTopics,
   gradeSummary,
   sharePercent,
+  topicPageRange,
   type CoverageBook,
   type CoverageGrade,
   type CoverageTopic,
@@ -17,6 +18,8 @@ const topic = (over: Partial<CoverageTopic> = {}): CoverageTopic => ({
   kind: "textbook",
   level: 0,
   has_topic: true,
+  page: 3,
+  end_page: 5,
   questions: 10,
   active_questions: 10,
   incomplete_questions: 0,
@@ -46,6 +49,13 @@ const coverage: CoverageGrade[] = [
 ];
 
 describe("game dashboard", () => {
+  it("mavzu betlari oralig'i hujjat chegarasida", () => {
+    expect(topicPageRange(3, 5)).toEqual({ first: 3, last: 5 });
+    expect(topicPageRange(3, 2)).toEqual({ first: 3, last: 3 });
+    expect(topicPageRange(10, 40, 12)).toEqual({ first: 10, last: 12 });
+    expect(topicPageRange(20, 25, 12)).toEqual({ first: 12, last: 12 });
+  });
+
   it("foiz va davomiylik", () => {
     expect(sharePercent(1, 3)).toBe(33);
     expect(sharePercent(5, 0)).toBe(0);

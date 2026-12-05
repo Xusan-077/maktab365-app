@@ -1878,7 +1878,19 @@
           "open": "«{topic}» mavzusini ochish",
           "add": "«{topic}» mavzusiga o'yin savollari qo'shish",
           "emptyBook": "Bu darslikda mavzu yo'q.",
-          "emptyBookProblems": "Bu darslikda muammoli mavzu yo'q."
+          "emptyBookProblems": "Bu darslikda muammoli mavzu yo'q.",
+          "openPages": "«{topic}» mavzusini darslikda ochish",
+          "openPagesShort": "Darslikda ochish",
+          "pages": {
+            "range": "Darslikdagi {from}–{to}-betlar",
+            "single": "Darslikdagi {page}-bet",
+            "position": "{page}-bet · {index}/{total}",
+            "prev": "Oldingi bet",
+            "next": "Keyingi bet",
+            "pageLabel": "{page}-bet",
+            "error": "Darslikni ochib bo'lmadi.",
+            "retry": "Qayta urinish"
+          }
         },
         "table": "Jadval ko'rinishi"
       }

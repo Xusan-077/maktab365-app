@@ -294,6 +294,12 @@ class GameDashboardCoverageTopicSerializer(serializers.Serializer):
     has_topic = serializers.BooleanField(
         help_text="O'yin mavzusi yaratilganmi (yo'q bo'lsa — id darslik bo'limi id'si)"
     )
+    page = serializers.IntegerField(
+        allow_null=True, help_text="Mavzuning darslikdagi birinchi beti (erkin mavzuda null)"
+    )
+    end_page = serializers.IntegerField(
+        allow_null=True, help_text="Mavzuning oxirgi beti (keyingi mavzudan oldingi bet)"
+    )
     questions = serializers.IntegerField()
     active_questions = serializers.IntegerField()
     incomplete_questions = serializers.IntegerField()

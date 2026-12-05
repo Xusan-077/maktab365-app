@@ -3103,6 +3103,10 @@ export interface components {
             level: number;
             /** @description O'yin mavzusi yaratilganmi (yo'q bo'lsa — id darslik bo'limi id'si) */
             has_topic: boolean;
+            /** @description Mavzuning darslikdagi birinchi beti (erkin mavzuda null) */
+            page: number | null;
+            /** @description Mavzuning oxirgi beti (keyingi mavzudan oldingi bet) */
+            end_page: number | null;
             questions: number;
             active_questions: number;
             incomplete_questions: number;

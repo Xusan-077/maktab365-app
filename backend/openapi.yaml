@@ -6590,6 +6590,14 @@ components:
           type: boolean
           description: O'yin mavzusi yaratilganmi (yo'q bo'lsa — id darslik bo'limi
             id'si)
+        page:
+          type: integer
+          nullable: true
+          description: Mavzuning darslikdagi birinchi beti (erkin mavzuda null)
+        end_page:
+          type: integer
+          nullable: true
+          description: Mavzuning oxirgi beti (keyingi mavzudan oldingi bet)
         questions:
           type: integer
         active_questions:
@@ -6602,11 +6610,13 @@ components:
           type: integer
       required:
       - active_questions
+      - end_page
       - has_topic
       - id
       - incomplete_questions
       - kind
       - level
+      - page
       - playable
       - questions
       - sessions
