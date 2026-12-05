@@ -17,7 +17,7 @@ from django.utils import timezone
 
 from apps.content.models import PdfBook, PdfBookChapter, Subject
 
-from .models import OPTIONS_PER_QUESTION, GameSession, GameTopic, Option, Question
+from .models import OPTIONS_PER_QUESTION, GameSession, GameTopic, Option, Question, TopicKind
 
 PERIODS = (7, 30, 90)
 DEFAULT_PERIOD = 30
@@ -180,12 +180,14 @@ def _topic_rows(days: int):
     )
 
 
-def _topic_row(topic, min_questions: int) -> dict:
+def _topic_row(topic, min_questions: int, level: int = 0) -> dict:
     visible = topic.book_public if topic.chapter_id else topic.is_active
     return {
         "id": topic.pk,
         "title": topic.display_title,
         "kind": topic.kind,
+        "level": level,
+        "has_topic": True,
         "questions": topic.question_total,
         "active_questions": topic.active_total,
         "incomplete_questions": topic.incomplete_total,
@@ -195,20 +197,48 @@ def _topic_row(topic, min_questions: int) -> dict:
 
 
 def _has_problem(row: dict) -> bool:
-    return not row["playable"] or row["incomplete_questions"] > 0
+    """Savoli bor, lekin o'ynalmaydi yoki to'liq bo'lmagan savoli bor (savolsiz — o'yini yo'q)."""
+    return row["questions"] > 0 and (not row["playable"] or row["incomplete_questions"] > 0)
+
+
+def _book_summary(book_id, title, subject, chapters: int) -> dict:
+    return {
+        "id": book_id,
+        "title": title,
+        "subject": subject,
+        "chapters": chapters,
+        "covered_chapters": 0,
+        "topics": 0,
+        "playable_topics": 0,
+        "problem_topics": 0,
+        "questions": 0,
+        "incomplete_questions": 0,
+        "sessions": 0,
+    }
 
 
 def _coverage(days: int) -> dict:
-    """Sinf → darslik (erkin — `book: null`): yig'ma sonlar (mavzular — `coverage_topics`)."""
-    min_questions = settings.GAMES_MIN_QUESTIONS
-    chapter_counts = dict(
-        PdfBookChapter.objects.values_list("book")
-        .annotate(total=Count("pk"))
-        .values_list("book", "total")
-    )
+    """Sinf → darslik (erkin — `book: null`): yig'ma sonlar (mavzular — `coverage_topics`).
 
+    Mundarijasi bor har bir darslik ko'rsatiladi (o'yin mavzusi bo'lmasa ham): `chapters` —
+    darslikdagi mavzular (bo'limlar), `covered_chapters` — savoli bor mavzular (erkinlarda ham).
+    """
+    min_questions = settings.GAMES_MIN_QUESTIONS
     grades: dict[int, dict] = {}
     books: dict[tuple, dict] = {}
+    book_rows = (
+        PdfBook.objects.annotate(chapter_total=Count("chapters"))
+        .filter(chapter_total__gt=0)
+        .select_related("subject")
+        .order_by("grade", "subject__order", "pk")
+    )
+    for book in book_rows:
+        group = grades.setdefault(book.grade, {"grade": book.grade, "books": []})
+        books[(book.grade, book.pk)] = _book_summary(
+            book.pk, book.title, book.subject.title, book.chapter_total
+        )
+        group["books"].append(books[(book.grade, book.pk)])
+
     totals = defaultdict(int)
     for topic in _topic_rows(days):
         grade = topic.sort_grade
@@ -218,20 +248,15 @@ def _coverage(days: int) -> dict:
         key = (grade, book.pk if book else None)
         if key not in books:
             subject = topic.display_subject
-            books[key] = {
-                "id": book.pk if book else None,
-                "title": book.title if book else None,
-                "subject": subject.title if subject else None,
-                "chapters": chapter_counts.get(book.pk, 0) if book else 0,
-                "topics": 0,
-                "playable_topics": 0,
-                "problem_topics": 0,
-                "questions": 0,
-                "incomplete_questions": 0,
-                "sessions": 0,
-            }
+            books[key] = _book_summary(
+                book.pk if book else None,
+                book.title if book else None,
+                subject.title if subject else None,
+                0,
+            )
             group["books"].append(books[key])
         summary = books[key]
+        summary["covered_chapters"] += int(row["questions"] > 0)
         summary["topics"] += 1
         summary["playable_topics"] += int(row["playable"])
         summary["problem_topics"] += int(_has_problem(row))
@@ -259,17 +284,63 @@ def _coverage(days: int) -> dict:
     }
 
 
+def _chapter_tree(book_id) -> list[tuple[PdfBookChapter, int]]:
+    """Darslik mundarijasi daraxt tartibida: (bo'lim, daraja) — bob, keyin uning bo'limlari."""
+    chapters = list(PdfBookChapter.objects.filter(book_id=book_id).order_by("order", "page"))
+    children = defaultdict(list)
+    for chapter in chapters:
+        children[chapter.parent_id].append(chapter)
+    ordered: list[tuple[PdfBookChapter, int]] = []
+
+    def walk(parent_id, level):
+        for chapter in children.get(parent_id, []):
+            ordered.append((chapter, level))
+            walk(chapter.pk, level + 1)
+
+    walk(None, 0)
+    seen = {chapter.pk for chapter, _ in ordered}
+    # Ota-onasi topilmagan bo'limlar (buzilgan daraxt) oxirida.
+    ordered += [(chapter, 0) for chapter in chapters if chapter.pk not in seen]
+    return ordered
+
+
+def _empty_chapter_row(chapter: PdfBookChapter, level: int) -> dict:
+    """O'yin mavzusi hali qo'shilmagan darslik bo'limi (id — bo'lim id'si, pk'lar bir xil)."""
+    return {
+        "id": chapter.pk,
+        "title": chapter.title,
+        "kind": TopicKind.TEXTBOOK,
+        "level": level,
+        "has_topic": False,
+        "questions": 0,
+        "active_questions": 0,
+        "incomplete_questions": 0,
+        "playable": False,
+        "sessions": 0,
+    }
+
+
 def coverage_topics(days: int, grade: int, book_id=None) -> list[dict]:
-    """Bitta darslik (yoki sinfning erkin mavzulari — `book_id=None`) mavzulari."""
+    """Bitta darslik (yoki sinfning erkin mavzulari — `book_id=None`) mavzulari.
+
+    Darslik uchun mundarijadagi **barcha** bo'limlar qaytadi (o'yin mavzusi yo'qlari — 0 savol).
+    """
     if days not in PERIODS:
         days = DEFAULT_PERIOD
     topics = _topic_rows(days)
+    min_questions = settings.GAMES_MIN_QUESTIONS
     if book_id is None:
         topics = topics.filter(chapter__isnull=True, grade=grade)
-    else:
-        topics = topics.filter(chapter__book_id=book_id, chapter__book__grade=grade)
-    min_questions = settings.GAMES_MIN_QUESTIONS
-    return [_topic_row(topic, min_questions) for topic in topics]
+        return [_topic_row(topic, min_questions) for topic in topics]
+    if not PdfBook.objects.filter(pk=book_id, grade=grade).exists():
+        return []
+    by_chapter = {topic.chapter_id: topic for topic in topics.filter(chapter__book_id=book_id)}
+    return [
+        _topic_row(by_chapter[chapter.pk], min_questions, level)
+        if chapter.pk in by_chapter
+        else _empty_chapter_row(chapter, level)
+        for chapter, level in _chapter_tree(book_id)
+    ]
 
 
 def dashboard(days: int = DEFAULT_PERIOD) -> dict:

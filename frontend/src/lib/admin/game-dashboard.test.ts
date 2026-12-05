@@ -15,6 +15,8 @@ const topic = (over: Partial<CoverageTopic> = {}): CoverageTopic => ({
   id: "t",
   title: "Mavzu",
   kind: "textbook",
+  level: 0,
+  has_topic: true,
   questions: 10,
   active_questions: 10,
   incomplete_questions: 0,
@@ -28,6 +30,7 @@ const book = (over: Partial<CoverageBook> = {}): CoverageBook => ({
   title: { uz: "Kitob" },
   subject: null,
   chapters: 3,
+  covered_chapters: 2,
   topics: 2,
   playable_topics: 2,
   problem_topics: 1,
@@ -61,14 +64,23 @@ describe("game dashboard", () => {
       topic({ id: "ok" }),
       topic({ id: "broken", incomplete_questions: 2 }),
       topic({ id: "few", playable: false }),
+      topic({
+        id: "missing",
+        has_topic: false,
+        questions: 0,
+        active_questions: 0,
+        playable: false,
+      }),
+      topic({ id: "empty", questions: 0, active_questions: 0, playable: false }),
     ];
     expect(filterTopics(topics, false)).toBe(topics);
     expect(filterTopics(topics, true).map((item) => item.id)).toEqual(["broken", "few"]);
   });
 
-  it("sinf yig'masi darsliklardan", () => {
+  it("sinf yig'masi darsliklardan (darslik mavzulari — mundarija bo'limlari)", () => {
     expect(gradeSummary(coverage[0])).toEqual({
-      topics: 3,
+      topics: 6,
+      covered: 4,
       questions: 25,
       incomplete: 4,
       playable: 4,
