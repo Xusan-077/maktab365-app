@@ -6532,6 +6532,10 @@ components:
           nullable: true
         chapters:
           type: integer
+          description: Darslikdagi mavzular (mundarija bo'limlari)
+        covered_chapters:
+          type: integer
+          description: O'yin savollari bor mavzular
         topics:
           type: integer
         playable_topics:
@@ -6547,6 +6551,7 @@ components:
           type: integer
       required:
       - chapters
+      - covered_chapters
       - id
       - incomplete_questions
       - playable_topics
@@ -6578,6 +6583,13 @@ components:
           type: string
         kind:
           $ref: '#/components/schemas/GameTopicKindEnum'
+        level:
+          type: integer
+          description: 'Mundarijadagi daraja: 0 — bob, 1 — bob ichidagi bo''lim'
+        has_topic:
+          type: boolean
+          description: O'yin mavzusi yaratilganmi (yo'q bo'lsa — id darslik bo'limi
+            id'si)
         questions:
           type: integer
         active_questions:
@@ -6590,9 +6602,11 @@ components:
           type: integer
       required:
       - active_questions
+      - has_topic
       - id
       - incomplete_questions
       - kind
+      - level
       - playable
       - questions
       - sessions

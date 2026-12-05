@@ -3078,7 +3078,10 @@ export interface components {
             id: string | null;
             title: components["schemas"]["LocalizedText"] | null;
             subject: components["schemas"]["LocalizedText"] | null;
+            /** @description Darslikdagi mavzular (mundarija bo'limlari) */
             chapters: number;
+            /** @description O'yin savollari bor mavzular */
+            covered_chapters: number;
             topics: number;
             playable_topics: number;
             /** @description O'ynalmaydigan yoki to'liq bo'lmagan savoli bor mavzular */
@@ -3096,6 +3099,10 @@ export interface components {
             id: string;
             title: string;
             kind: components["schemas"]["GameTopicKindEnum"];
+            /** @description Mundarijadagi daraja: 0 — bob, 1 — bob ichidagi bo'lim */
+            level: number;
+            /** @description O'yin mavzusi yaratilganmi (yo'q bo'lsa — id darslik bo'limi id'si) */
+            has_topic: boolean;
             questions: number;
             active_questions: number;
             incomplete_questions: number;

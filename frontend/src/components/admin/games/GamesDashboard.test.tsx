@@ -7,7 +7,12 @@ import { NextIntlClientProvider } from "next-intl";
 import uz from "@/lib/i18n/messages/uz.json";
 import type { AdminGameCoverageTopic, AdminGameDashboard } from "@/lib/admin/types";
 
-const admin = vi.hoisted(() => ({ gameDashboard: vi.fn(), gameDashboardTopics: vi.fn() }));
+const admin = vi.hoisted(() => ({
+  gameDashboard: vi.fn(),
+  gameDashboardTopics: vi.fn(),
+  createGameTopic: vi.fn(),
+}));
+const push = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/admin/api", () => ({ getAdminApi: () => admin }));
 vi.mock("@/lib/i18n/navigation", () => ({
@@ -16,6 +21,7 @@ vi.mock("@/lib/i18n/navigation", () => ({
       {children}
     </a>
   ),
+  useRouter: () => ({ push }),
 }));
 
 import { GamesDashboard } from "./GamesDashboard";
@@ -26,6 +32,8 @@ const topic = (id: string, over: Partial<AdminGameCoverageTopic> = {}): AdminGam
   id,
   title: id,
   kind: "textbook" as const,
+  level: 0,
+  has_topic: true,
   questions: 10,
   active_questions: 10,
   incomplete_questions: 0,
@@ -75,6 +83,7 @@ function dashboard(over: Partial<AdminGameDashboard> = {}): AdminGameDashboard {
             title: { uz: "Algebra 9" },
             subject: { uz: "Algebra" },
             chapters: 12,
+            covered_chapters: 2,
             topics: 2,
             playable_topics: 1,
             problem_topics: 1,
@@ -110,6 +119,20 @@ beforeEach(() => {
       active_questions: 3,
       playable: false,
       incomplete_questions: 2,
+    }),
+    topic("Bob 2", {
+      has_topic: false,
+      questions: 0,
+      active_questions: 0,
+      playable: false,
+      sessions: 0,
+    }),
+    topic("Bo'lim 2.1", {
+      level: 1,
+      questions: 0,
+      active_questions: 0,
+      playable: false,
+      sessions: 0,
     }),
   ]);
 });
@@ -152,7 +175,8 @@ describe("GamesDashboard", () => {
     await screen.findByTestId("games-dashboard");
     const book = screen.getByTestId("coverage-book") as HTMLDetailsElement;
     expect(book.textContent).toContain("Algebra 9");
-    expect(book.textContent).toContain("1/2");
+    expect(book.textContent).toContain("12 ta mavzu · 2 tasida o'yin bor · 13 ta savol");
+    expect(book.textContent).toContain("1/12");
     expect(screen.queryAllByTestId("coverage-topic")).toHaveLength(0);
     expect(admin.gameDashboardTopics).not.toHaveBeenCalled();
 
@@ -160,10 +184,17 @@ describe("GamesDashboard", () => {
     fireEvent(book, new Event("toggle"));
     await screen.findAllByTestId("coverage-topic");
     expect(admin.gameDashboardTopics).toHaveBeenCalledWith(30, 9, "b1");
-    expect(screen.getAllByTestId("coverage-topic")).toHaveLength(2);
-    const broken = screen.getAllByTestId("coverage-topic")[1];
+    const all = screen.getAllByTestId("coverage-topic");
+    expect(all).toHaveLength(4);
+    const broken = all[1];
     expect(within(broken).getByText("2 ta chala")).toBeTruthy();
     expect(screen.getByText("Yana 5 ta kerak")).toBeTruthy();
+    // O'yini yo'q mavzular kulrang: qo'shilmagani ham, savolsizi ham.
+    expect(all.map((row) => row.dataset.game)).toEqual(["yes", "yes", "no", "no"]);
+    expect(within(all[2]).getByText(t.coverage.noGame)).toBeTruthy();
+    expect(all[3].querySelector("a")?.getAttribute("href")).toBe(
+      "/admin/oyinlar/Bo'lim 2.1?qaytish=%2Fadmin%2Foyinlar",
+    );
 
     fireEvent.click(screen.getByTestId("coverage-only-problems"));
     const rows = screen.getAllByTestId("coverage-topic");
@@ -172,5 +203,22 @@ describe("GamesDashboard", () => {
       "/admin/oyinlar/Tenglamalar?qaytish=%2Fadmin%2Foyinlar",
     );
     expect(admin.gameDashboardTopics).toHaveBeenCalledTimes(1);
+  });
+
+  it("qamrov: qo'shilmagan mavzu bosilganda o'yin mavzusi yaratiladi", async () => {
+    admin.createGameTopic.mockResolvedValue({ id: "Bob 2" });
+    setup();
+    await screen.findByTestId("games-dashboard");
+    const book = screen.getByTestId("coverage-book") as HTMLDetailsElement;
+    book.open = true;
+    fireEvent(book, new Event("toggle"));
+    await screen.findAllByTestId("coverage-topic");
+    fireEvent.click(
+      screen.getByRole("button", { name: "«Bob 2» mavzusiga o'yin savollari qo'shish" }),
+    );
+    await vi.waitFor(() =>
+      expect(push).toHaveBeenCalledWith("/admin/oyinlar/Bob 2?qaytish=%2Fadmin%2Foyinlar"),
+    );
+    expect(admin.createGameTopic).toHaveBeenCalledWith({ chapter_id: "Bob 2" });
   });
 });

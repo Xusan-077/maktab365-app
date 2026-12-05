@@ -4,7 +4,8 @@ import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from apps.games.models import GameSession, Option
+from apps.content.models import PdfBookChapter
+from apps.games.models import GameSession, GameTopic, Option
 
 from .conftest import client_as, make_question
 
@@ -94,10 +95,12 @@ def test_coverage_counts_and_incomplete(editor, topics):
     assert free_book["topics"] == 1
     assert free_book["playable_topics"] == 0
     assert free_book["problem_topics"] == 1
+    assert free_book["covered_chapters"] == 1
 
     book = data["coverage"][1]["books"][0]
     assert book["title"]["uz"] == "Algebra 9"
     assert book["chapters"] == 1
+    assert book["covered_chapters"] == 1
     assert book["topics"] == 1
     assert book["questions"] == 11
     assert book["incomplete_questions"] == 2
@@ -122,9 +125,52 @@ def test_coverage_counts_and_incomplete(editor, topics):
     assert topic["active_questions"] == 10
     assert topic["incomplete_questions"] == 2
     assert topic["playable"] is True
+    assert topic["level"] == 0
 
     assert editor.get(TOPICS_URL, {"grade": 6, "book": book["id"]}).json() == []
     assert editor.get(TOPICS_URL, {"grade": 9}).json() == []
+
+
+def test_coverage_lists_all_book_chapters(editor, topics):
+    """Darslikdagi hamma mavzular: o'yini yo'qlari ham (0 savol), daraxt tartibida."""
+    algebra = topics.playable(questions=8, title="1-bob", page=1)
+    book = algebra.chapter.book
+    second = PdfBookChapter.objects.create(book=book, title="2-bob", page=10, order=2)
+    child = PdfBookChapter.objects.create(
+        book=book, parent=second, title="2.1-bo'lim", page=11, order=3
+    )
+    empty = GameTopic.for_chapter(
+        PdfBookChapter.objects.create(book=book, parent=second, title="2.2", page=12, order=4)
+    )
+    # Mavzusi umuman yo'q darslik ham ro'yxatda.
+    other = topics.chapter(book_title={"uz": "Geometriya 9"}, title="Uchburchak").book
+
+    data = editor.get(URL).json()
+    books = {row["title"]["uz"]: row for row in data["coverage"][0]["books"]}
+    assert books["Algebra 9"]["chapters"] == 4
+    assert books["Algebra 9"]["covered_chapters"] == 1
+    assert books["Algebra 9"]["topics"] == 2
+    assert books["Algebra 9"]["problem_topics"] == 0  # savolsiz mavzu — muammo emas
+    assert books["Geometriya 9"]["chapters"] == 1
+    assert books["Geometriya 9"]["covered_chapters"] == 0
+    assert books["Geometriya 9"]["topics"] == 0
+
+    rows = editor.get(TOPICS_URL, {"grade": 9, "book": str(book.pk)}).json()
+    assert [(row["title"], row["level"], row["questions"]) for row in rows] == [
+        ("1-bob", 0, 8),
+        ("2-bob", 0, 0),
+        ("2.1-bo'lim", 1, 0),
+        ("2.2", 1, 0),
+    ]
+    assert rows[1]["id"] == str(second.pk)
+    assert rows[2]["id"] == str(child.pk)
+    assert rows[3]["id"] == str(empty.pk)
+    assert [row["has_topic"] for row in rows] == [True, False, False, True]
+    assert all(row["playable"] is False for row in rows[1:])
+
+    other_rows = editor.get(TOPICS_URL, {"grade": 9, "book": str(other.pk)}).json()
+    assert [row["title"] for row in other_rows] == ["Uchburchak"]
+    assert editor.get(TOPICS_URL, {"grade": 8, "book": str(other.pk)}).json() == []
 
 
 def test_coverage_topics_validation_and_access(editor, student):

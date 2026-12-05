@@ -288,6 +288,12 @@ class GameDashboardCoverageTopicSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     title = serializers.CharField()
     kind = serializers.ChoiceField(choices=TopicKind.choices)
+    level = serializers.IntegerField(
+        help_text="Mundarijadagi daraja: 0 — bob, 1 — bob ichidagi bo'lim"
+    )
+    has_topic = serializers.BooleanField(
+        help_text="O'yin mavzusi yaratilganmi (yo'q bo'lsa — id darslik bo'limi id'si)"
+    )
     questions = serializers.IntegerField()
     active_questions = serializers.IntegerField()
     incomplete_questions = serializers.IntegerField()
@@ -299,7 +305,8 @@ class GameDashboardCoverageBookSerializer(serializers.Serializer):
     id = serializers.UUIDField(allow_null=True)
     title = LocalizedField(allow_null=True)
     subject = LocalizedField(allow_null=True)
-    chapters = serializers.IntegerField()
+    chapters = serializers.IntegerField(help_text="Darslikdagi mavzular (mundarija bo'limlari)")
+    covered_chapters = serializers.IntegerField(help_text="O'yin savollari bor mavzular")
     topics = serializers.IntegerField()
     playable_topics = serializers.IntegerField()
     problem_topics = serializers.IntegerField(

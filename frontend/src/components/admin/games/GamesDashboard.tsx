@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   BookOpen,
@@ -10,6 +10,8 @@ import {
   Clock,
   Gamepad2,
   ListChecks,
+  Loader2,
+  Plus,
   Sparkles,
   Users,
 } from "lucide-react";
@@ -21,23 +23,26 @@ import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
+import { getAdminApi } from "@/lib/admin/api";
 import {
+  bookTopicTotal,
   durationParts,
   filterCoverage,
   filterTopics,
   gradeSummary,
   sharePercent,
+  topicHasGame,
   type CoverageBook,
   type CoverageGrade,
   type CoverageTopic,
 } from "@/lib/admin/game-dashboard";
-import { adminQueries } from "@/lib/admin/queries";
+import { adminKeys, adminQueries } from "@/lib/admin/queries";
 import { adminGameTopicPath } from "@/lib/admin/routes";
 import type { AdminGameDashboard, GameDashboardPeriod } from "@/lib/admin/types";
 import { GAME_IDS, GAME_KEYS, isGameId } from "@/lib/games/config";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
-import { Link } from "@/lib/i18n/navigation";
+import { Link, useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { formatDate } from "@/lib/utils/format-date";
 import { BarList, ColumnChart } from "./DashboardCharts";
@@ -370,6 +375,39 @@ function TopTopics({ data, returnTo }: { data: AdminGameDashboard; returnTo: str
   );
 }
 
+/**
+ * O'yin mavzusi hali yaratilmagan darslik bo'limi: bosilganda mavzu yaratiladi (id — bo'lim id'si,
+ * mavjud bo'lsa backend o'shani qaytaradi) va mavzu sahifasiga o'tiladi.
+ */
+function AddTopicButton({ topic, returnTo }: { topic: CoverageTopic; returnTo: string }) {
+  const t = useTranslations("admin.games.dashboard.coverage");
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const create = useMutation({
+    mutationFn: () => getAdminApi().createGameTopic({ chapter_id: topic.id }),
+    onSuccess: (created) => {
+      void queryClient.invalidateQueries({ queryKey: adminKeys.gameTopicsAll() });
+      router.push(adminGameTopicPath(created.id, returnTo));
+    },
+  });
+  return (
+    <button
+      type="button"
+      onClick={() => create.mutate()}
+      disabled={create.isPending}
+      aria-label={t("add", { topic: topic.title })}
+      className="hover:text-link inline-flex items-center gap-1.5 text-left underline-offset-4 hover:underline disabled:opacity-60"
+    >
+      {create.isPending ? (
+        <Loader2 aria-hidden className="size-3.5 shrink-0 animate-spin" />
+      ) : (
+        <Plus aria-hidden className="size-3.5 shrink-0" />
+      )}
+      {topic.title}
+    </button>
+  );
+}
+
 function TopicsTable({
   topics,
   minQuestions,
@@ -396,21 +434,37 @@ function TopicsTable({
         <tbody className="divide-border divide-y">
           {topics.map((topic) => {
             const missing = Math.max(0, minQuestions - topic.active_questions);
+            const hasGame = topicHasGame(topic);
             return (
-              <tr key={topic.id} data-testid="coverage-topic">
-                <td className="px-3 py-2">
-                  <Link
-                    href={adminGameTopicPath(topic.id, returnTo)}
-                    aria-label={t("open", { topic: topic.title })}
-                    className="text-link underline-offset-4 hover:underline"
-                  >
-                    {topic.title}
-                  </Link>
+              <tr
+                key={topic.id}
+                data-testid="coverage-topic"
+                data-game={hasGame ? "yes" : "no"}
+                className={cn(!hasGame && "bg-subtle/60 text-muted")}
+              >
+                <td className={cn("py-2 pr-3", topic.level > 0 ? "pl-8" : "pl-3")}>
+                  {topic.has_topic ? (
+                    <Link
+                      href={adminGameTopicPath(topic.id, returnTo)}
+                      aria-label={t("open", { topic: topic.title })}
+                      className={cn(
+                        "underline-offset-4 hover:underline",
+                        hasGame ? "text-link" : "text-muted",
+                        topic.level === 0 && "font-medium",
+                      )}
+                    >
+                      {topic.title}
+                    </Link>
+                  ) : (
+                    <AddTopicButton topic={topic} returnTo={returnTo} />
+                  )}
                 </td>
                 <td className="px-3 py-2 text-right tabular-nums">{topic.questions}</td>
                 <td className="px-3 py-2 text-right tabular-nums">{topic.active_questions}</td>
                 <td className="px-3 py-2">
-                  {topic.incomplete_questions > 0 ? (
+                  {!hasGame ? (
+                    <span aria-hidden>—</span>
+                  ) : topic.incomplete_questions > 0 ? (
                     <Badge variant="danger" className="gap-1">
                       <AlertTriangle aria-hidden className="size-3" />
                       {t("incompleteBadge", { count: topic.incomplete_questions })}
@@ -424,7 +478,9 @@ function TopicsTable({
                 </td>
                 <td className="px-3 py-2 text-right tabular-nums">{topic.sessions}</td>
                 <td className="px-3 py-2">
-                  {topic.playable ? (
+                  {!hasGame ? (
+                    <Badge variant="neutral">{t("noGame")}</Badge>
+                  ) : topic.playable ? (
                     <Badge variant="success">{t("playable")}</Badge>
                   ) : (
                     <Badge variant="neutral">
@@ -521,12 +577,16 @@ function BookCoverage({
           <span className="text-muted text-sm">{getLocalized(book.subject, locale)}</span>
         )}
         <span className="text-muted text-sm">
-          · {t("gradeSummary", { topics: book.topics, questions: book.questions })}
-          {book.id && <> · {t("chapters", { count: book.chapters })}</>}
+          ·{" "}
+          {t("gradeSummary", {
+            topics: bookTopicTotal(book),
+            covered: book.covered_chapters,
+            questions: book.questions,
+          })}
         </span>
         <span className="ml-auto flex flex-wrap gap-2">
           <Badge variant="success">
-            {book.playable_topics}/{book.topics} {t("playable")}
+            {book.playable_topics}/{bookTopicTotal(book)} {t("playable")}
           </Badge>
           {book.incomplete_questions > 0 && (
             <Badge variant="danger">
@@ -577,7 +637,11 @@ function GradeCoverage({
       <summary className="hover:bg-subtle flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 rounded-xl px-4 py-3">
         <h3 className="font-semibold">{t("grade", { grade: grade.grade })}</h3>
         <span className="text-muted text-sm">
-          {t("gradeSummary", { topics: summary.topics, questions: summary.questions })}
+          {t("gradeSummary", {
+            topics: summary.topics,
+            covered: summary.covered,
+            questions: summary.questions,
+          })}
         </span>
         <span className="ml-auto flex flex-wrap gap-2">
           <Badge variant="success">
