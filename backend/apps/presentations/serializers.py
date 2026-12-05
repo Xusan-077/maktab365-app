@@ -214,6 +214,11 @@ class PresentationListQuerySerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=Status.choices, required=False)
     subject = serializers.ChoiceField(choices=ThemeChoices.choices, required=False)
     q = serializers.CharField(required=False, allow_blank=True, max_length=100)
+    grade = serializers.IntegerField(required=False, min_value=1, max_value=11)
+    book_subject = serializers.SlugField(
+        required=False, max_length=80, help_text="Kitob fanining slug'i (tema emas)"
+    )
+    book = serializers.UUIDField(required=False, help_text="Darslik id'si")
 
 
 class DeckExportSerializer(serializers.Serializer):

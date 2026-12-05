@@ -12,7 +12,12 @@ export type PresentationPatch = Schemas["PatchedPresentationUpdateRequest"];
 export interface PresentationListParams {
   q?: string;
   status?: "draft" | "published";
+  /** Tema kaliti (math|bio|…), kitob fani emas. */
   subject?: PresentationTheme;
+  grade?: number;
+  /** Kitob fanining slug'i. */
+  book_subject?: string;
+  book?: string;
   /** 1 dan; sahifa hajmi `PRESENTATIONS_PAGE_SIZE`. */
   page?: number;
 }
@@ -25,13 +30,19 @@ export class PresentationsAdminApi {
   constructor(private readonly client: HttpClient = createHttpClient()) {}
 
   /** Sahifalangan ro'yxat (`{count, results}`), oxirgi o'zgargan birinchi. */
-  async list(params: PresentationListParams = {}): Promise<PresentationPage> {
+  async list(
+    params: PresentationListParams = {},
+    pageSize = PRESENTATIONS_PAGE_SIZE,
+  ): Promise<PresentationPage> {
     const query = {
       ...(params.q && { q: params.q }),
       ...(params.status && { status: params.status }),
       ...(params.subject && { subject: params.subject }),
+      ...(params.grade && { grade: params.grade }),
+      ...(params.book_subject && { book_subject: params.book_subject }),
+      ...(params.book && { book: params.book }),
       page: params.page ?? 1,
-      page_size: PRESENTATIONS_PAGE_SIZE,
+      page_size: pageSize,
     };
     return unwrap(await this.client.GET("/api/v1/admin/presentations/", { params: { query } }));
   }

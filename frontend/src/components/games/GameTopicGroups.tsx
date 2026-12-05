@@ -64,7 +64,13 @@ export function GameTopicGroups({
     <div
       data-testid="game-topics"
       data-wide={wide || undefined}
-      className={cn("grid items-start gap-5", !wide && "xl:grid-cols-2", className)}
+      // Bir qatordagi kartalar bir xil balandlikda (stretch), «Yana» tugmasi pastda. Karta ochilganda
+      // qo'shnisi u bilan birga bo'sh cho'zilmasin — shunda kartalar o'z balandligida.
+      className={cn(
+        "grid gap-5 [&:has([data-expanded])]:items-start",
+        !wide && "xl:grid-cols-2",
+        className,
+      )}
     >
       {groups.map((group, index) => (
         <SubjectCard
@@ -125,6 +131,7 @@ function SubjectCard({
       aria-busy={loading || undefined}
       data-subject-tone={subjectTone(slug)}
       data-testid="game-topic-group"
+      data-expanded={expanded || undefined}
       className="game-anim-up border-border bg-surface flex min-w-0 flex-col overflow-hidden rounded-[22px] border-2"
       style={{ animationDelay: `${Math.min(index, 7) * 50}ms`, animationFillMode: "both" }}
     >
@@ -152,7 +159,7 @@ function SubjectCard({
         </span>
       </header>
 
-      <div className="flex flex-col gap-1 px-2 py-2">
+      <div className="flex flex-1 flex-col gap-1 px-2 py-2">
         {books.map((book) => (
           <div key={book.key} data-testid="game-topic-book" className="flex flex-col">
             <BookHeading group={book} query={query} />

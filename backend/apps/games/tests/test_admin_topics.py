@@ -198,3 +198,27 @@ def test_list_filter_by_book(editor, topics):
     ids = {row["id"] for row in rows(editor.get(URL, {"book": str(a.chapter.book_id)}))}
     assert ids == {str(a.pk)}
     assert len(rows(editor.get(URL, {"book": "not-a-uuid"}))) == 2
+
+
+def test_list_filter_by_subject(editor, topics, catalog):
+    textbook = topics.playable()  # algebra
+    free_geo = topics.free(subject=catalog.subject("geografiya"))
+    topics.free(title="Fansiz")
+    ids = lambda params: {row["id"] for row in rows(editor.get(URL, params))}  # noqa: E731
+    assert ids({"subject": "algebra"}) == {str(textbook.pk)}
+    assert ids({"subject": "geografiya"}) == {str(free_geo.pk)}
+    assert ids({"subject": "yoq"}) == set()
+
+
+def test_list_filter_by_status(editor, topics):
+    playable = topics.playable(title="A")
+    needs = topics.playable(title="B", questions=3)
+    unpublished = topics.playable(title="C", status="draft")
+    hidden = topics.free(questions=8, is_active=False)
+    needs_free = topics.free(title="Bo'sh")
+    ids = lambda params: {row["id"] for row in rows(editor.get(URL, params))}  # noqa: E731
+    assert ids({"status": "playable"}) == {str(playable.pk)}
+    assert ids({"status": "needs"}) == {str(needs.pk), str(needs_free.pk)}
+    assert ids({"status": "unpublished"}) == {str(unpublished.pk)}
+    assert ids({"status": "hidden"}) == {str(hidden.pk)}
+    assert len(ids({"status": "x"})) == 5

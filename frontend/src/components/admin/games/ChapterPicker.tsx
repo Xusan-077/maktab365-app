@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type QueryKey } from "@tanstack/react-query";
 import { BookOpen, Check, Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { getAdminApi } from "@/lib/admin/api";
@@ -35,34 +35,42 @@ function CoverThumb({ src }: { src: string | null | undefined }) {
   );
 }
 
+/** Tanlovchidagi belgilar so'rovi: darslik id → (bo'lim id → qiymat). */
+export type ChapterMarksQuery<V> = (bookId: string) => {
+  queryKey: QueryKey;
+  queryFn: () => Promise<Map<string | null, V>>;
+};
+
 /** Darslikdagi mavjud o'yin mavzulari: bo'lim id → savollar soni. */
-function useExistingTopics(bookId: string | null) {
-  return useQuery({
-    queryKey: [...adminKeys.gameTopicsAll(), "book", bookId],
-    queryFn: async () => {
-      const page = await getAdminApi().gameTopics({ book: bookId!, pageSize: 100 });
-      return new Map(page.results.map((topic) => [topic.chapter_id, topic.question_count]));
-    },
-    enabled: bookId !== null,
-  });
+export const gameTopicMarks: ChapterMarksQuery<number> = (bookId) => ({
+  queryKey: [...adminKeys.gameTopicsAll(), "book", bookId],
+  queryFn: async () => {
+    const page = await getAdminApi().gameTopics({ book: bookId, pageSize: 100 });
+    return new Map(page.results.map((topic) => [topic.chapter_id, topic.question_count]));
+  },
+});
+
+/** Tanlangan bo'lim: id va nomi (yaratishda sarlavha sifatida). */
+export interface PickedChapter {
+  id: string;
+  title: string;
 }
 
 function ChapterButton({
   chapter,
   position,
   nested,
-  existing,
+  mark,
   pending,
   onPick,
 }: {
   chapter: AdminChapter;
   position: string;
   nested: boolean;
-  existing: number | undefined;
+  mark: string | undefined;
   pending: boolean;
   onPick: () => void;
 }) {
-  const t = useTranslations("admin.games.create.textbook");
   return (
     <button
       type="button"
@@ -77,10 +85,10 @@ function ChapterButton({
       <span className={cn("min-w-0 flex-1", nested ? "text-sm" : "font-medium")}>
         {chapter.title}
       </span>
-      {existing !== undefined && (
+      {mark !== undefined && (
         <span className="bg-success-soft text-success-soft-foreground flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold">
           <Check className="size-3" aria-hidden />
-          {t("exists", { count: existing })}
+          {mark}
         </span>
       )}
       <span className="text-faint shrink-0 text-xs tabular-nums">{chapter.page}</span>
@@ -89,15 +97,19 @@ function ChapterButton({
 }
 
 /**
- * Darslik mavzusini tanlash: sinf → darslik → mundarija bo'limi. Allaqachon o'yin mavzusi bor
- * bo'limlar belgilanadi (tanlansa — o'sha mavzu ochiladi; yaratish idempotent).
+ * Darslik mavzusini tanlash: sinf → darslik → mundarija bo'limi. `marks` — darslikdagi mavjud
+ * yozuvlar (o'yin mavzusi, taqdimot…), `markLabel` ularning belgisi.
  */
-export function ChapterPicker({
+export function ChapterPicker<V>({
   pending,
   onPick,
+  marks,
+  markLabel,
 }: {
   pending: boolean;
-  onPick: (chapterId: string) => void;
+  onPick: (chapter: PickedChapter) => void;
+  marks: ChapterMarksQuery<V>;
+  markLabel: (value: V) => string;
 }) {
   const t = useTranslations("admin.games.create.textbook");
   const locale = useLocale() as Locale;
@@ -108,7 +120,11 @@ export function ChapterPicker({
     enabled: grade !== null,
   });
   const book = useQuery({ ...adminQueries.pdfBook(bookId ?? ""), enabled: bookId !== null });
-  const existing = useExistingTopics(bookId);
+  const existing = useQuery({ ...marks(bookId ?? ""), enabled: bookId !== null });
+  const markOf = (id: string | undefined) => {
+    const value = existing.data?.get(id ?? null);
+    return value === undefined ? undefined : markLabel(value);
+  };
   // Darslik tanlangach bo'limlar ro'yxati ko'rinadigan joyga keladi.
   const chaptersRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -185,9 +201,9 @@ export function ChapterPicker({
                     chapter={chapter}
                     position={String(index + 1)}
                     nested={false}
-                    existing={existing.data?.get(chapter.id ?? null)}
+                    mark={markOf(chapter.id)}
                     pending={pending}
-                    onPick={() => chapter.id && onPick(chapter.id)}
+                    onPick={() => chapter.id && onPick({ id: chapter.id, title: chapter.title })}
                   />
                   {(chapter.children ?? []).length > 0 && (
                     <ul>
@@ -197,9 +213,9 @@ export function ChapterPicker({
                             chapter={child}
                             position={`${index + 1}.${childIndex + 1}`}
                             nested
-                            existing={existing.data?.get(child.id ?? null)}
+                            mark={markOf(child.id)}
                             pending={pending}
-                            onPick={() => child.id && onPick(child.id)}
+                            onPick={() => child.id && onPick({ id: child.id, title: child.title })}
                           />
                         </li>
                       ))}

@@ -13,9 +13,11 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Select } from "@/components/ui/Select";
 import {
   gameTopicsListHref,
   parseGameTopicParams,
+  TOPIC_STATUSES,
   topicReadiness,
   withGameTopicFilter,
   type GameTopicListParams,
@@ -32,6 +34,7 @@ import { NewGameTopicDialog } from "./NewGameTopicDialog";
 import { ReadinessMeter } from "./ReadinessMeter";
 
 type KindFilter = "all" | GameTopicKind;
+const ALL = "all";
 
 function TopicRow({ topic, returnTo }: { topic: AdminGameTopic; returnTo: string }) {
   const t = useTranslations("admin.games.row");
@@ -117,6 +120,19 @@ function Filters({
   update: (patch: Partial<GameTopicListParams>) => void;
 }) {
   const t = useTranslations("admin.games");
+  const locale = useLocale() as Locale;
+  const subjects = useQuery(adminQueries.subjects());
+  const subjectOptions = [
+    { value: ALL, label: t("filters.allSubjects") },
+    ...(subjects.data ?? [])
+      .filter(
+        (subject) =>
+          !params.grade ||
+          subject.slug === params.subject ||
+          (subject.grades ?? []).includes(params.grade),
+      )
+      .map((subject) => ({ value: subject.slug, label: getLocalized(subject.title, locale) })),
+  ];
   const [search, setSearch] = useDebouncedSearch(params.search, (value) =>
     update({ search: value || undefined }),
   );
@@ -143,6 +159,30 @@ function Filters({
             className="border-input-border bg-surface placeholder:text-muted h-11 w-full rounded-lg border pr-3 pl-10 text-base shadow-xs sm:h-10 sm:text-sm"
           />
         </div>
+        <div className="grid grid-cols-2 gap-3 sm:w-[24rem]">
+          <Select
+            aria-label={t("filters.subject")}
+            value={params.subject ?? ALL}
+            options={subjectOptions}
+            onChange={(value) => update({ subject: value === ALL ? undefined : value })}
+          />
+          <Select
+            aria-label={t("filters.status")}
+            value={params.status ?? ALL}
+            options={[
+              { value: ALL, label: t("filters.allStatuses") },
+              ...TOPIC_STATUSES.map((value) => ({
+                value,
+                label: t(`filters.statuses.${value}`),
+              })),
+            ]}
+            onChange={(value) =>
+              update({
+                status: value === ALL ? undefined : (value as (typeof TOPIC_STATUSES)[number]),
+              })
+            }
+          />
+        </div>
         <SegmentedControl<KindFilter>
           legend={t("filters.kind")}
           hideLegend
@@ -161,7 +201,7 @@ function Filters({
 
 /**
  * Admin «O'yinlar» → «Mavzular»: darslik va erkin o'yin mavzulari. Filtrlar URL'da
- * (`?q=&sinf=&tur=&sahifa=`, filtrsiz — `?bolim=mavzular`),
+ * (`?q=&sinf=&fan=&tur=&holat=&sahifa=`, filtrsiz — `?bolim=mavzular`),
  * mavzu sahifasiga o'tishda joriy manzil `?qaytish=` bilan uzatiladi — «Orqaga» shu holatga qaytaradi.
  */
 export function GameTopicsView({ nav }: { nav?: ReactNode }) {
@@ -177,7 +217,9 @@ export function GameTopicsView({ nav }: { nav?: ReactNode }) {
     router.replace(gameTopicsListHref(pathname, next));
   const update = (patch: Partial<GameTopicListParams>) =>
     navigate(withGameTopicFilter(params, patch));
-  const filtered = Boolean(params.search || params.grade || params.kind);
+  const filtered = Boolean(
+    params.search || params.grade || params.subject || params.kind || params.status,
+  );
   const addButton = (
     <Button onClick={() => setCreating(true)}>
       <Plus className="size-4" aria-hidden />

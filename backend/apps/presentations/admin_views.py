@@ -65,7 +65,8 @@ class PresentationAdminListView(APIView):
         tags=TAG,
         parameters=[PresentationListQuerySerializer],
         responses=PresentationAdminSerializer(many=True),
-        summary="Prezentatsiyalar (`?status=&subject=&q=`), oxirgi o'zgargan birinchi",
+        summary="Prezentatsiyalar (`?status=&subject=&grade=&book_subject=&book=&q=`), "
+        "oxirgi o'zgargan birinchi",
     )
     def get(self, request):
         query = PresentationListQuerySerializer(data=request.query_params)
@@ -78,6 +79,12 @@ class PresentationAdminListView(APIView):
             queryset = queryset.filter(status=params["status"])
         if params.get("subject"):
             queryset = queryset.filter(subject=params["subject"])
+        if params.get("grade"):
+            queryset = queryset.filter(chapter__book__grade=params["grade"])
+        if params.get("book_subject"):
+            queryset = queryset.filter(chapter__book__subject__slug=params["book_subject"])
+        if params.get("book"):
+            queryset = queryset.filter(chapter__book_id=params["book"])
         if params.get("q"):
             queryset = queryset.filter(
                 Q(title__icontains=params["q"]) | Q(chapter__title__icontains=params["q"])

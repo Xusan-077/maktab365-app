@@ -1705,7 +1705,17 @@
         "all": "All",
         "textbook": "Textbook",
         "free": "Standalone",
-        "clear": "Clear filters"
+        "clear": "Clear filters",
+        "subject": "Subject",
+        "allSubjects": "All subjects",
+        "status": "Status",
+        "allStatuses": "All statuses",
+        "statuses": {
+          "playable": "Playable",
+          "needs": "Needs questions",
+          "hidden": "Hidden",
+          "unpublished": "Textbook not published"
+        }
       },
       "empty": "No game topics yet. Add the first one — questions are written inside a topic.",
       "emptyFiltered": "No topics match these filters.",
@@ -3360,11 +3370,18 @@
       "statusAll": "All statuses",
       "subject": "Subject",
       "subjectAll": "All subjects",
-      "empty": "No presentations found. A new one is created from a textbook topic page, in the “Presentation” tab.",
+      "empty": "No presentations yet. Create one with «New presentation» by picking a topic.",
       "slides": "{count, plural, one {# slide} other {# slides}}",
       "updated": "Updated: {date}",
       "open": "Edit",
-      "grade": "Grade {grade}"
+      "grade": "Grade {grade}",
+      "grades": "By grade",
+      "allGrades": "All grades",
+      "theme": "Theme",
+      "themeAll": "All themes",
+      "clear": "Clear filters",
+      "emptyFiltered": "No presentations match these filters.",
+      "create": "New presentation"
     },
     "status": {
       "draft": "Draft",
@@ -3633,6 +3650,13 @@
       "none": "This topic has no interactive presentation yet.",
       "create": "Create presentation",
       "edit": "Open in editor"
+    },
+    "create": {
+      "title": "New presentation",
+      "description": "Pick a grade, textbook and topic — a draft with template slides will be created.",
+      "existsDraft": "Exists · draft",
+      "existsPublished": "Exists · published",
+      "failed": "Couldn't create the presentation. Please try again."
     }
   },
   "presentationsCatalog": {

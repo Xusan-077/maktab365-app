@@ -2,15 +2,31 @@ import type { GameTopicKind } from "./types";
 
 type Raw = { get(name: string): string | null };
 
-/** `/admin/oyinlar` filtrlari: URL'da `?q=&sinf=&tur=darslik|erkin&sahifa=`. */
+/**
+ * `/admin/oyinlar` filtrlari: URL'da
+ * `?q=&sinf=&fan=<slug>&tur=darslik|erkin&holat=oynaladi|savol-kerak|yashirin|nashrsiz&sahifa=`.
+ */
 export interface GameTopicListParams {
   search?: string;
   grade?: number;
+  subject?: string;
   kind?: GameTopicKind;
+  status?: TopicReadinessState;
   page?: number;
 }
 
 const KIND_TO_URL: Record<GameTopicKind, string> = { textbook: "darslik", free: "erkin" };
+
+const STATUS_TO_URL: Record<TopicReadinessState, string> = {
+  playable: "oynaladi",
+  needs: "savol-kerak",
+  hidden: "yashirin",
+  unpublished: "nashrsiz",
+};
+
+export const TOPIC_STATUSES = Object.keys(STATUS_TO_URL) as TopicReadinessState[];
+
+const SLUG = /^[a-z0-9-]{1,80}$/;
 
 function positiveInt(value: string | null): number | undefined {
   if (!value || !/^\d+$/.test(value)) return undefined;
@@ -24,10 +40,14 @@ export function parseGameTopicParams(params: Raw): GameTopicListParams {
   const kind = (Object.keys(KIND_TO_URL) as GameTopicKind[]).find(
     (key) => KIND_TO_URL[key] === kindRaw,
   );
+  const statusRaw = params.get("holat");
+  const subject = params.get("fan") ?? "";
   return {
     search: params.get("q")?.trim() || undefined,
     grade: grade !== undefined && grade <= 11 ? grade : undefined,
+    subject: SLUG.test(subject) ? subject : undefined,
     kind,
+    status: TOPIC_STATUSES.find((key) => STATUS_TO_URL[key] === statusRaw),
     page: positiveInt(params.get("sahifa")),
   };
 }
@@ -37,7 +57,9 @@ export function serializeGameTopicParams(params: GameTopicListParams): string {
   const query = new URLSearchParams();
   if (params.search) query.set("q", params.search);
   if (params.grade) query.set("sinf", String(params.grade));
+  if (params.subject) query.set("fan", params.subject);
   if (params.kind) query.set("tur", KIND_TO_URL[params.kind]);
+  if (params.status) query.set("holat", STATUS_TO_URL[params.status]);
   if (params.page && params.page > 1) query.set("sahifa", String(params.page));
   return query.toString();
 }

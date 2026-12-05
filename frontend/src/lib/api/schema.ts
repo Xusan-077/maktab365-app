@@ -1335,7 +1335,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Prezentatsiyalar (`?status=&subject=&q=`), oxirgi o'zgargan birinchi */
+        /** Prezentatsiyalar (`?status=&subject=&grade=&book_subject=&book=&q=`), oxirgi o'zgargan birinchi */
         get: operations["admin_presentations_list"];
         put?: never;
         /** Yaratish (qoralama). Bir bo'limga bitta — aks holda 409 `presentation_exists` */
@@ -6667,6 +6667,10 @@ export interface operations {
                 page_size?: number;
                 /** @description Mavzu yoki darslik nomi */
                 q?: string;
+                /** @description Holat: o'ynaladi, savol kerak, yashirin (erkin), nashr qilinmagan */
+                status?: "hidden" | "needs" | "playable" | "unpublished";
+                /** @description Fan slug'i (darslikdan yoki erkin mavzudan) */
+                subject?: string;
             };
             header?: never;
             path?: never;
@@ -7363,6 +7367,11 @@ export interface operations {
     admin_presentations_list: {
         parameters: {
             query?: {
+                /** @description Darslik id'si */
+                book?: string;
+                /** @description Kitob fanining slug'i (tema emas) */
+                book_subject?: string;
+                grade?: number;
                 /** @description A page number within the paginated result set. */
                 page?: number;
                 /** @description Number of results to return per page. */

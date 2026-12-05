@@ -316,10 +316,19 @@ export class AdminApi {
   async gameTopics(
     params: GameTopicListParams & { book?: string; pageSize?: number } = {},
   ): Promise<Page<AdminGameTopic>> {
-    const { page, search, grade, kind, book, pageSize = PAGE_SIZE } = params;
+    const { page, search, grade, subject, kind, status, book, pageSize = PAGE_SIZE } = params;
     const result = await this.client.GET("/api/v1/admin/game-topics/", {
       params: {
-        query: { page, page_size: pageSize, q: search || undefined, grade, kind, book },
+        query: {
+          page,
+          page_size: pageSize,
+          q: search || undefined,
+          grade,
+          subject,
+          kind,
+          status,
+          book,
+        },
       },
     });
     return unwrap(result);
