@@ -116,6 +116,7 @@ def test_coverage_counts_and_incomplete(editor, topics):
     assert [row["id"] for row in free_topics] == [str(small.pk)]
     assert free_topics[0]["questions"] == 3
     assert free_topics[0]["playable"] is False
+    assert free_topics[0]["page"] is None
 
     rows = editor.get(TOPICS_URL, {"grade": 9, "book": book["id"]}).json()
     assert len(rows) == 1
@@ -166,6 +167,13 @@ def test_coverage_lists_all_book_chapters(editor, topics):
     assert rows[2]["id"] == str(child.pk)
     assert rows[3]["id"] == str(empty.pk)
     assert [row["has_topic"] for row in rows] == [True, False, False, True]
+    # Betlar: bob o'z bo'limlarini qamraydi, oxirgisi kitob oxirigacha (12 bet).
+    assert [(row["page"], row["end_page"]) for row in rows] == [
+        (1, 9),
+        (10, 12),
+        (11, 11),
+        (12, 12),
+    ]
     assert all(row["playable"] is False for row in rows[1:])
 
     other_rows = editor.get(TOPICS_URL, {"grade": 9, "book": str(other.pk)}).json()

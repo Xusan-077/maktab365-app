@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock,
+  FileText,
   Gamepad2,
   ListChecks,
   Loader2,
@@ -43,6 +44,7 @@ import { GAME_IDS, GAME_KEYS, isGameId } from "@/lib/games/config";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { Link, useRouter } from "@/lib/i18n/navigation";
+import { TopicPagesDialog, type TopicPagesTarget } from "./TopicPagesDialog";
 import { cn } from "@/lib/utils/cn";
 import { formatDate } from "@/lib/utils/format-date";
 import { BarList, ColumnChart } from "./DashboardCharts";
@@ -410,16 +412,21 @@ function AddTopicButton({ topic, returnTo }: { topic: CoverageTopic; returnTo: s
 
 function TopicsTable({
   topics,
+  bookId,
   minQuestions,
   returnTo,
 }: {
   topics: CoverageTopic[];
+  /** Darslik id'si (erkin mavzularda `null` — darslikda ochish yo'q). */
+  bookId: string | null;
   minQuestions: number;
   returnTo: string;
 }) {
   const t = useTranslations("admin.games.dashboard.coverage");
+  const [pages, setPages] = useState<TopicPagesTarget | null>(null);
   return (
     <div className="border-border overflow-x-auto rounded-lg border">
+      <TopicPagesDialog target={pages} onClose={() => setPages(null)} />
       <table className="w-full min-w-[640px] text-left text-sm">
         <thead className="bg-subtle text-muted">
           <tr>
@@ -429,6 +436,11 @@ function TopicsTable({
             <th className="px-3 py-2 font-medium">{t("incomplete")}</th>
             <th className="px-3 py-2 text-right font-medium">{t("plays")}</th>
             <th className="px-3 py-2 font-medium">{t("status")}</th>
+            {bookId && (
+              <th className="px-3 py-2">
+                <span className="sr-only">{t("openPagesShort")}</span>
+              </th>
+            )}
           </tr>
         </thead>
         <tbody className="divide-border divide-y">
@@ -440,9 +452,15 @@ function TopicsTable({
                 key={topic.id}
                 data-testid="coverage-topic"
                 data-game={hasGame ? "yes" : "no"}
-                className={cn(!hasGame && "bg-subtle/60 text-muted")}
+                className={cn(!hasGame && "bg-border/45 text-muted")}
               >
-                <td className={cn("py-2 pr-3", topic.level > 0 ? "pl-8" : "pl-3")}>
+                <td
+                  className={cn(
+                    "border-l-4 py-2 pr-3",
+                    hasGame ? "border-l-success" : "border-l-muted/40",
+                    topic.level > 0 ? "pl-8" : "pl-3",
+                  )}
+                >
                   {topic.has_topic ? (
                     <Link
                       href={adminGameTopicPath(topic.id, returnTo)}
@@ -488,6 +506,29 @@ function TopicsTable({
                     </Badge>
                   )}
                 </td>
+                {bookId && (
+                  <td className="px-2 py-1 text-right">
+                    {topic.page !== null && topic.end_page !== null && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPages({
+                            bookId,
+                            title: topic.title,
+                            page: topic.page ?? 1,
+                            endPage: topic.end_page ?? topic.page ?? 1,
+                          })
+                        }
+                        aria-label={t("openPages", { topic: topic.title })}
+                        title={t("openPagesShort")}
+                        data-testid="coverage-open-pages"
+                        className="text-muted hover:bg-subtle hover:text-foreground inline-flex size-9 items-center justify-center rounded-lg transition-colors"
+                      >
+                        <FileText aria-hidden className="size-4" />
+                      </button>
+                    )}
+                  </td>
+                )}
               </tr>
             );
           })}
@@ -535,7 +576,9 @@ function BookTopics({
       </p>
     );
   }
-  return <TopicsTable topics={topics} minQuestions={minQuestions} returnTo={returnTo} />;
+  return (
+    <TopicsTable topics={topics} bookId={book.id} minQuestions={minQuestions} returnTo={returnTo} />
+  );
 }
 
 function BookCoverage({

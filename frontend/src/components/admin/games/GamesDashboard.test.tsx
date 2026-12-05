@@ -24,6 +24,21 @@ vi.mock("@/lib/i18n/navigation", () => ({
   useRouter: () => ({ push }),
 }));
 
+vi.mock("@/components/pdf/usePdfDocument", () => ({
+  usePdfDocument: (bookId: string) => ({
+    doc: { numPages: 40, bookId },
+    loading: false,
+    error: null,
+    reload: vi.fn(),
+  }),
+}));
+vi.mock("@/components/pdf/PdfPageCanvas", () => ({
+  PdfPageCanvas: ({ pageNumber, onRendered }: { pageNumber: number; onRendered?: () => void }) => {
+    onRendered?.();
+    return <canvas data-testid="pdf-page" data-page={pageNumber} />;
+  },
+}));
+
 import { GamesDashboard } from "./GamesDashboard";
 
 const t = uz.admin.games.dashboard;
@@ -34,6 +49,8 @@ const topic = (id: string, over: Partial<AdminGameCoverageTopic> = {}): AdminGam
   kind: "textbook" as const,
   level: 0,
   has_topic: true,
+  page: 1,
+  end_page: 1,
   questions: 10,
   active_questions: 10,
   incomplete_questions: 0,
@@ -122,6 +139,8 @@ beforeEach(() => {
     }),
     topic("Bob 2", {
       has_topic: false,
+      page: 10,
+      end_page: 13,
       questions: 0,
       active_questions: 0,
       playable: false,
@@ -203,6 +222,32 @@ describe("GamesDashboard", () => {
       "/admin/oyinlar/Tenglamalar?qaytish=%2Fadmin%2Foyinlar",
     );
     expect(admin.gameDashboardTopics).toHaveBeenCalledTimes(1);
+  });
+
+  it("qamrov: mavzuni darslikda ochish — modalda faqat shu mavzu betlari", async () => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.open = true;
+    };
+    setup();
+    await screen.findByTestId("games-dashboard");
+    const book = screen.getByTestId("coverage-book") as HTMLDetailsElement;
+    book.open = true;
+    fireEvent(book, new Event("toggle"));
+    await screen.findAllByTestId("coverage-topic");
+    fireEvent.click(screen.getByRole("button", { name: "«Bob 2» mavzusini darslikda ochish" }));
+
+    const viewer = await screen.findByTestId("topic-pages");
+    expect(screen.getByText("Darslikdagi 10–13-betlar")).toBeTruthy();
+    expect(within(viewer).getByTestId("pdf-page").dataset.page).toBe("10");
+    const prev = within(viewer).getByRole("button", { name: "Oldingi bet" }) as HTMLButtonElement;
+    const next = within(viewer).getByRole("button", { name: "Keyingi bet" }) as HTMLButtonElement;
+    expect(prev.disabled).toBe(true);
+    for (let i = 0; i < 5; i += 1) fireEvent.click(next);
+    expect(within(viewer).getByTestId("pdf-page").dataset.page).toBe("13");
+    expect(next.disabled).toBe(true);
+    expect(within(viewer).getByTestId("topic-pages-position").textContent).toBe("13-bet · 4/4");
+    fireEvent.keyDown(viewer, { key: "ArrowLeft" });
+    expect(within(viewer).getByTestId("pdf-page").dataset.page).toBe("12");
   });
 
   it("qamrov: qo'shilmagan mavzu bosilganda o'yin mavzusi yaratiladi", async () => {

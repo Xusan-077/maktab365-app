@@ -188,6 +188,8 @@ def _topic_row(topic, min_questions: int, level: int = 0) -> dict:
         "kind": topic.kind,
         "level": level,
         "has_topic": True,
+        "page": None,
+        "end_page": None,
         "questions": topic.question_total,
         "active_questions": topic.active_total,
         "incomplete_questions": topic.incomplete_total,
@@ -312,6 +314,8 @@ def _empty_chapter_row(chapter: PdfBookChapter, level: int) -> dict:
         "kind": TopicKind.TEXTBOOK,
         "level": level,
         "has_topic": False,
+        "page": None,
+        "end_page": None,
         "questions": 0,
         "active_questions": 0,
         "incomplete_questions": 0,
@@ -320,10 +324,26 @@ def _empty_chapter_row(chapter: PdfBookChapter, level: int) -> dict:
     }
 
 
+def _page_ranges(tree: list[tuple[PdfBookChapter, int]], page_count: int) -> list[tuple[int, int]]:
+    """Har bo'limning betlari: boshi — o'z beti, oxiri — keyingi shu yoki yuqoriroq darajali
+    bo'lim betidan bittasi oldin (bob o'z bo'limlarini qamraydi); oxirgisi — kitob oxirigacha.
+    Oxiri boshidan kichik bo'lmaydi (keyingi mavzu shu betda boshlansa — bitta bet)."""
+    ranges = []
+    for index, (chapter, level) in enumerate(tree):
+        following = next(
+            (other.page for other, depth in tree[index + 1 :] if depth <= level),
+            None,
+        )
+        end = following - 1 if following is not None else max(page_count, chapter.page)
+        ranges.append((chapter.page, max(end, chapter.page)))
+    return ranges
+
+
 def coverage_topics(days: int, grade: int, book_id=None) -> list[dict]:
     """Bitta darslik (yoki sinfning erkin mavzulari — `book_id=None`) mavzulari.
 
-    Darslik uchun mundarijadagi **barcha** bo'limlar qaytadi (o'yin mavzusi yo'qlari — 0 savol).
+    Darslik uchun mundarijadagi **barcha** bo'limlar qaytadi (o'yin mavzusi yo'qlari — 0 savol),
+    har biri betlari bilan (`page`–`end_page`, admin modalda faqat shu betlarni ochadi).
     """
     if days not in PERIODS:
         days = DEFAULT_PERIOD
@@ -332,15 +352,22 @@ def coverage_topics(days: int, grade: int, book_id=None) -> list[dict]:
     if book_id is None:
         topics = topics.filter(chapter__isnull=True, grade=grade)
         return [_topic_row(topic, min_questions) for topic in topics]
-    if not PdfBook.objects.filter(pk=book_id, grade=grade).exists():
+    book = PdfBook.objects.filter(pk=book_id, grade=grade).only("page_count").first()
+    if book is None:
         return []
     by_chapter = {topic.chapter_id: topic for topic in topics.filter(chapter__book_id=book_id)}
-    return [
-        _topic_row(by_chapter[chapter.pk], min_questions, level)
-        if chapter.pk in by_chapter
-        else _empty_chapter_row(chapter, level)
-        for chapter, level in _chapter_tree(book_id)
-    ]
+    tree = _chapter_tree(book_id)
+    rows = []
+    for (chapter, level), (page, end_page) in zip(
+        tree, _page_ranges(tree, book.page_count), strict=True
+    ):
+        row = (
+            _topic_row(by_chapter[chapter.pk], min_questions, level)
+            if chapter.pk in by_chapter
+            else _empty_chapter_row(chapter, level)
+        )
+        rows.append({**row, "page": page, "end_page": end_page})
+    return rows
 
 
 def dashboard(days: int = DEFAULT_PERIOD) -> dict:

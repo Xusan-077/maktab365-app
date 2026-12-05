@@ -1878,7 +1878,19 @@
           "open": "Open topic “{topic}”",
           "add": "Add game questions to “{topic}”",
           "emptyBook": "No topics in this textbook.",
-          "emptyBookProblems": "No problem topics in this textbook."
+          "emptyBookProblems": "No problem topics in this textbook.",
+          "openPages": "Open “{topic}” in the textbook",
+          "openPagesShort": "Open in textbook",
+          "pages": {
+            "range": "Textbook pages {from}–{to}",
+            "single": "Textbook page {page}",
+            "position": "Page {page} · {index}/{total}",
+            "prev": "Previous page",
+            "next": "Next page",
+            "pageLabel": "Page {page}",
+            "error": "Couldn't open the textbook.",
+            "retry": "Try again"
+          }
         },
         "table": "Table view"
       }

@@ -57,3 +57,18 @@ export function gradeSummary(grade: CoverageGrade) {
     { topics: 0, covered: 0, questions: 0, incomplete: 0, playable: 0 },
   );
 }
+
+/**
+ * Mavzu betlari oralig'i (modalda faqat shular ochiladi): `end` boshidan kichik bo'lmaydi,
+ * hujjat ochilgach (`numPages`) uning chegarasiga keltiriladi.
+ */
+export function topicPageRange(
+  page: number,
+  endPage: number,
+  numPages?: number,
+): { first: number; last: number } {
+  const limit = numPages && numPages > 0 ? numPages : Number.POSITIVE_INFINITY;
+  const first = Math.max(1, Math.min(page, limit));
+  const last = Math.max(first, Math.min(endPage, limit));
+  return { first, last };
+}
