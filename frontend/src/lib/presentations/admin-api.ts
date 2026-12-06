@@ -140,12 +140,21 @@ export class PresentationsAdminApi {
   }
 
   /** PDF sahifalarini rasmga qayta aylantirish (xato bo'lsa yoki eski taqdimot uchun). */
-  async renderPdf(id: string): Promise<PresentationAdmin> {
-    return unwrap(
-      await this.client.POST("/api/v1/admin/presentations/{id}/pdf/render/", {
-        params: { path: { id } },
-      }),
-    );
+  /**
+   * PDF 1-sahifasidan avtomatik muqova: admin brauzeri uni pdf.js bilan chizib yuboradi (server
+   * rasm tayyorlamaydi). Admin muqovasi (`uploadCover`) baribir ustun.
+   */
+  async uploadPageCover(id: string, cover: File): Promise<PresentationAdmin> {
+    const result = await this.client.POST("/api/v1/admin/presentations/{id}/page-cover/", {
+      params: { path: { id } },
+      body: { cover: "" },
+      bodySerializer: () => {
+        const form = new FormData();
+        form.set("cover", cover);
+        return form;
+      },
+    });
+    return unwrap(result);
   }
 
   /** Admin muqovasi (screen): katalog kartasida PDF 1-sahifasi o'rniga. */

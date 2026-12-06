@@ -54,9 +54,9 @@ urlpatterns = [
         name="admin-presentation-pdf-upload",
     ),
     path(
-        "presentations/<uuid:pk>/pdf/render/",
-        views.PresentationPdfRenderView.as_view(),
-        name="admin-presentation-pdf-render",
+        "presentations/<uuid:pk>/page-cover/",
+        views.PresentationPageCoverView.as_view(),
+        name="admin-presentation-page-cover",
     ),
     path(
         "presentations/<uuid:pk>/cover/",

@@ -1,18 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  AlertCircle,
   CheckCircle2,
   Circle,
   Download,
-  Loader2,
   ExternalLink,
   Eye,
   FileText,
   ImageIcon,
-  RefreshCw,
   Rocket,
   RotateCcw,
   Save,
@@ -40,6 +38,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { adminPresentationKeys, getPresentationsAdminApi } from "@/lib/presentations/admin-api";
 import type { PresentationAdmin } from "@/lib/presentations/editor";
+import { renderCover } from "@/lib/pdf/thumbnail";
 import { DECK_THEMES } from "@/lib/presentations/themes";
 import type { PresentationTheme } from "@/lib/presentations/types";
 import { cn } from "@/lib/utils/cn";
@@ -54,10 +53,13 @@ const FILE_INPUT =
 const MAX_PDF_BYTES = 50 * 1024 * 1024;
 const MAX_COVER_BYTES = 5 * 1024 * 1024;
 const COVER_TYPES = ["image/jpeg", "image/png", "image/webp"];
-/** Slaydlar rasmga aylanayotganda holat shu oraliqda so'raladi. */
-const RENDER_POLL_MS = 2500;
 /** `run()` xatosi → `deckEditor.pdf.errors.*` (qolgani umumiy xato). */
-const ACTION_ERRORS = ["pdf_missing", "pdf_not_ready", "render_in_progress"];
+const ACTION_ERRORS = ["pdf_missing"];
+
+/** Eskizlar (pdf.js) faqat brauzerda va faqat fayl bo'lganda yuklanadi — asosiy bundle'ga kirmaydi. */
+const PdfThumbGrid = dynamic(() => import("./PdfThumbGrid").then((mod) => mod.PdfThumbGrid), {
+  ssr: false,
+});
 
 /** Lokal (dev) `proxy` rejimi: BFF orqali backend'ga, oxirgi `/` siz. */
 const pdfProxyUrl = (id: string) => `${BFF_PREFIX}/api/v1/admin/presentations/${id}/pdf/upload`;
@@ -74,28 +76,19 @@ function uploadError(error: unknown): string {
 }
 
 const formatSize = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-/** Muharrirda ko'rsatiladigan slayd eskizlari (qolgani «Yana N ta» — ko'rgichda). */
-const MAX_THUMBS = 12;
 
-type StepState = "done" | "active" | "error" | "todo";
+type StepState = "done" | "todo";
 
 function StepIcon({ state }: { state: StepState }) {
   if (state === "done")
     return <CheckCircle2 className="text-success size-5 shrink-0" aria-hidden />;
-  if (state === "active")
-    return (
-      <Loader2
-        className="text-primary-600 size-5 shrink-0 animate-spin motion-reduce:animate-none"
-        aria-hidden
-      />
-    );
-  if (state === "error") return <AlertCircle className="text-danger size-5 shrink-0" aria-hidden />;
   return <Circle className="text-muted size-5 shrink-0" aria-hidden />;
 }
 
 /**
- * PDF taqdimot (`source: "pdf"`): nom, fan va PDF fayl. Slaydlar — PDF sahifalari; o'quvchi ularni
- * brauzerda pdf.js bilan bittadan ko'radi (shablon muharriri ishlatilmaydi).
+ * PDF taqdimot (`source: "pdf"`): nom, fan va PDF fayl. Slaydlar — PDF sahifalari; o'quvchi ham,
+ * admin ham ularni brauzerda pdf.js bilan ko'radi (server rasm tayyorlamaydi — kutish yo'q).
+ * Katalog muqovasi: admin rasmi yoki 1-sahifa — uni shu sahifa brauzerda chizib yuklaydi.
  */
 export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
   const t = useTranslations("deckEditor");
@@ -117,9 +110,9 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
   // Sahifadan chiqilsa davom etayotgan yuklash bekor qilinadi (tugallanmagan multipart tozalanadi).
   useEffect(() => () => uploadAbort.current?.abort(), []);
   const [problem, setProblem] = useState<string | null>(null);
-  const [busy, setBusy] = useState<
-    null | "save" | "upload" | "publish" | "unpublish" | "delete" | "render"
-  >(null);
+  const [busy, setBusy] = useState<null | "save" | "upload" | "publish" | "unpublish" | "delete">(
+    null,
+  );
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewPage, setPreviewPage] = useState(1);
@@ -131,9 +124,6 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
 
   const published = presentation.status === "published";
   const hasFile = Boolean(presentation.pdf_url);
-  const conversion = presentation.conversion_status;
-  const rendering = conversion === "queued" || conversion === "processing";
-  const pagesReady = conversion === "ready" && presentation.pages.length > 0;
   const changed = title !== presentation.title || subject !== presentation.subject;
   const backHref = safeAdminReturn(searchParams.get("qaytish"), ADMIN_ROUTES.presentations);
 
@@ -146,23 +136,22 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
     [queryClient],
   );
 
-  // Slaydlar fonda rasmga aylanadi (backend Celery): tugaguncha holat so'rab turiladi.
+  // Avtomatik muqova (katalog kartasi): PDF'ning 1-sahifasi shu brauzerda chiziladi va yuklanadi.
+  // Har fayl uchun bir marta; yangi yuklangan faylda — tarmoqsiz, tanlangan fayldan.
+  const uploadedFile = useRef<{ url: string; file: File } | null>(null);
+  const coverAttempted = useRef<string | null>(null);
+  const pdfUrl = presentation.pdf_url;
+  const needsPageCover = Boolean(pdfUrl) && !presentation.page_cover;
   useEffect(() => {
-    if (!rendering) return;
-    const timer = window.setInterval(() => {
-      api
-        .get(presentation.id)
-        .then((next) => {
-          if (next.conversion_status !== "queued" && next.conversion_status !== "processing") {
-            accept(next);
-          } else {
-            setPresentation(next);
-          }
-        })
-        .catch(() => undefined);
-    }, RENDER_POLL_MS);
-    return () => window.clearInterval(timer);
-  }, [rendering, api, presentation.id, accept]);
+    if (!needsPageCover || !pdfUrl || coverAttempted.current === pdfUrl) return;
+    coverAttempted.current = pdfUrl;
+    const local = uploadedFile.current?.url === pdfUrl ? uploadedFile.current.file : null;
+    void renderCover(local ? { file: local } : { url: pdfUrl })
+      .then((cover) => api.uploadPageCover(presentation.id, cover))
+      .then(accept)
+      // Muqova ixtiyoriy: xato taqdimotni to'xtatmaydi (keyingi ochilishda qayta urinadi).
+      .catch((error) => console.warn("[presentations] 1-sahifa muqovasi chizilmadi", error));
+  }, [needsPageCover, pdfUrl, api, presentation.id, accept]);
 
   const run = async (
     kind: NonNullable<typeof busy>,
@@ -217,6 +206,7 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
         onProgress: setProgress,
         signal: controller.signal,
       });
+      if (next.pdf_url) uploadedFile.current = { url: next.pdf_url, file };
       accept(next);
       toast({ variant: "success", title: t("pdf.uploaded") });
       setReplaceOpen(false);
@@ -299,23 +289,6 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
         : undefined,
     },
     {
-      key: "pages",
-      state: pagesReady
-        ? "done"
-        : rendering
-          ? "active"
-          : conversion === "failed"
-            ? "error"
-            : "todo",
-      label: pagesReady
-        ? t("pdf.render.ready", { count: presentation.pages.length })
-        : rendering
-          ? t("pdf.render.processing")
-          : conversion === "failed"
-            ? t("pdf.steps.pagesFailed")
-            : t("pdf.render.none"),
-    },
-    {
       key: "cover",
       state: presentation.cover_url ? "done" : "todo",
       label: presentation.custom_cover
@@ -330,18 +303,7 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
       label: t(published ? "pdf.steps.published" : "pdf.steps.draft"),
     },
   ];
-  const nextStep = !hasFile
-    ? "upload"
-    : rendering
-      ? "wait"
-      : !pagesReady
-        ? "retry"
-        : published
-          ? "done"
-          : "publish";
-
-  const thumbs = presentation.pages.slice(0, MAX_THUMBS);
-  const hiddenThumbs = presentation.pages.length - thumbs.length;
+  const nextStep = !hasFile ? "upload" : published ? "done" : "publish";
   const showUpload = !hasFile || replaceOpen || busy === "upload";
 
   const main = (
@@ -385,7 +347,7 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
             <h2 id="pdf-slides" className="text-sm font-semibold">
               {t("pdf.slides.title")}
             </h2>
-            <p className="text-muted text-xs">{t("pdf.render.note")}</p>
+            <p className="text-muted text-xs">{t("pdf.slides.note")}</p>
           </div>
           {hasFile && (
             <div className="flex flex-wrap gap-2">
@@ -408,91 +370,13 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
           )}
         </div>
 
-        {hasFile && (
-          <div data-testid="pdf-render-status" data-status={conversion}>
-            {pagesReady ? (
-              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
-                {thumbs.map((page, index) => (
-                  <li key={page.url}>
-                    <button
-                      type="button"
-                      onClick={() => openPreview(index + 1)}
-                      aria-label={t("pdf.slides.openAt", { n: index + 1 })}
-                      className="group border-border bg-subtle focus-visible:ring-ring relative block w-full overflow-hidden rounded-lg border focus-visible:ring-4 focus-visible:outline-none"
-                      data-testid="pdf-thumb"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element -- tashqi saqlash domeni */}
-                      <img
-                        src={page.url}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        width={page.width}
-                        height={page.height}
-                        className="aspect-video w-full object-contain transition-transform group-hover:scale-[1.03] motion-reduce:transition-none"
-                      />
-                      <span className="absolute bottom-1 left-1 rounded bg-black/65 px-1.5 text-xs font-semibold text-white tabular-nums">
-                        {index + 1}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-                {hiddenThumbs > 0 && (
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => openPreview(MAX_THUMBS + 1)}
-                      className="border-border bg-subtle text-muted hover:text-foreground flex aspect-video w-full items-center justify-center rounded-lg border text-sm font-semibold"
-                    >
-                      {t("pdf.slides.more", { count: hiddenThumbs })}
-                    </button>
-                  </li>
-                )}
-              </ul>
-            ) : (
-              <div className="border-border flex flex-col gap-3 rounded-lg border border-dashed p-4">
-                {rendering ? (
-                  <>
-                    <p className="text-sm">
-                      {t(conversion === "queued" ? "pdf.render.queued" : "pdf.render.processing")}
-                    </p>
-                    <ProgressBar
-                      value={presentation.conversion_progress}
-                      label={t("pdf.render.progress")}
-                      showValue
-                    />
-                  </>
-                ) : (
-                  <>
-                    <p
-                      role={conversion === "failed" ? "alert" : undefined}
-                      className={cn(
-                        "text-sm",
-                        conversion === "failed" ? "text-danger" : "text-muted",
-                      )}
-                    >
-                      {conversion === "failed" ? t("pdf.render.failed") : t("pdf.render.none")}
-                    </p>
-                    <Button
-                      variant="secondary"
-                      className="self-start"
-                      loading={busy === "render"}
-                      onClick={() =>
-                        void run(
-                          "render",
-                          () => api.renderPdf(presentation.id),
-                          t("pdf.render.started"),
-                        )
-                      }
-                    >
-                      <RefreshCw className="size-4" aria-hidden />
-                      {t("pdf.render.retry")}
-                    </Button>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
+        {hasFile && pdfUrl && (
+          <PdfThumbGrid
+            key={pdfUrl}
+            src={pdfUrl}
+            pageCount={presentation.slide_count}
+            onOpen={openPreview}
+          />
         )}
 
         {hasFile && !showUpload && (
@@ -686,7 +570,7 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
         ) : (
           <>
             <Button
-              disabled={!pagesReady}
+              disabled={!hasFile}
               loading={busy === "publish"}
               onClick={() =>
                 void run("publish", () => api.publish(presentation.id), t("actions.published"))
@@ -696,11 +580,7 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
               {t("actions.publish")}
             </Button>
             <p className="text-muted text-xs">
-              {!hasFile
-                ? t("pdf.errors.pdf_missing")
-                : pagesReady
-                  ? t("pdf.publishHint")
-                  : t("pdf.errors.pdf_not_ready")}
+              {hasFile ? t("pdf.publishHint") : t("pdf.errors.pdf_missing")}
             </p>
           </>
         )}
@@ -755,12 +635,8 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
           open={previewOpen}
           onClose={() => setPreviewOpen(false)}
           title={presentation.title || presentation.chapter_title}
-          // Tayyor bo'lsa — o'quvchi ko'radigan rasmlar (tez); aks holda asl PDF (pdf.js).
-          source={
-            pagesReady
-              ? { kind: "images", pages: presentation.pages }
-              : { kind: "pdf", src: presentation.pdf_url!, pageCount: presentation.slide_count }
-          }
+          src={presentation.pdf_url!}
+          pageCount={presentation.slide_count}
           downloadUrl={presentation.pdf_url}
           initialPage={previewPage}
         />

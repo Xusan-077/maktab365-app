@@ -1,4 +1,5 @@
-"""PDF manba: sahifalar rasmga aylanadi, PDF fayl o'quvchiga berilmaydi, muqova (avto/admin)."""
+"""PDF manba: fayl to'g'ridan-to'g'ri ko'rsatiladi (pdf.js), server rasm chizmaydi; muqova
+(admin brauzeri chizgan avtomatik yoki admin yuklagan)."""
 
 import io
 
@@ -54,63 +55,162 @@ def upload(client, deck, capture, pages: int = 2):
     return response
 
 
-def test_upload_renders_pages_and_auto_cover(pdf_deck, editor, django_capture_on_commit_callbacks):
-    response = upload(editor, pdf_deck, django_capture_on_commit_callbacks)
-    assert response.data["conversion_status"] == ConversionStatus.QUEUED
+def set_page_cover(client, deck, capture):
+    with capture(execute=True):
+        response = client.post(
+            admin_url(deck.pk, "page-cover/"),
+            {"cover": SimpleUploadedFile("p1.webp", _webp(), "image/webp")},
+            format="multipart",
+        )
+    assert response.status_code == 200, response.data
+    return response.data
+
+
+def _webp() -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGB", (32, 18), "white").save(buffer, "WEBP")
+    return buffer.getvalue()
+
+
+def test_upload_stores_pdf_without_rendering(pdf_deck, editor, django_capture_on_commit_callbacks):
+    response = upload(editor, pdf_deck, django_capture_on_commit_callbacks, pages=3)
+    assert response.data["pdf_url"]
+    assert response.data["slide_count"] == 3
+    assert response.data["page_cover"] is False
+    assert "pages" not in response.data
+    assert "conversion_status" not in response.data
 
     pdf_deck.refresh_from_db()
-    assert pdf_deck.conversion_status == ConversionStatus.READY
-    assert pdf_deck.conversion_progress == 100
-    assert pdf_deck.page_count == 2
-    assert len(pdf_deck.page_images) == 2
-    storage = covers_storage()
-    for item in pdf_deck.page_images:
-        assert storage.exists(item["key"])
-        assert item["width"] == 1920
-    assert pdf_deck.page_cover and storage.exists(pdf_deck.page_cover)
-
-    detail = editor.get(admin_url(pdf_deck.pk)).data
-    assert detail["pdf_url"]
-    assert detail["cover_url"]
-    assert detail["custom_cover"] is False
-    assert len(detail["pages"]) == 2
+    assert pdf_deck.page_count == 3
+    # Server hech narsa chizmaydi: rasm ham, holat ham yo'q.
+    assert pdf_deck.page_images == []
+    assert pdf_deck.page_cover == ""
+    assert pdf_deck.conversion_status == ConversionStatus.NONE
+    assert not covers_storage().listdir(f"presentations/{pdf_deck.pk}")[0]
 
 
-def test_publish_requires_rendered_pages(pdf_deck, editor):
-    pdf_deck.pdf_file.name = "presentations/x/file.pdf"
-    pdf_deck.page_count = 3
-    pdf_deck.conversion_status = ConversionStatus.PROCESSING
-    pdf_deck.save()
-    response = editor.post(admin_url(pdf_deck.pk, "publish/"))
-    assert response.status_code == 409
-    assert response.data["code"] == "pdf_not_ready"
+def test_publish_needs_only_uploaded_pdf(pdf_deck, editor, django_capture_on_commit_callbacks):
+    missing = editor.post(admin_url(pdf_deck.pk, "publish/"))
+    assert missing.status_code == 409
+    assert missing.data["code"] == "pdf_missing"
+
+    upload(editor, pdf_deck, django_capture_on_commit_callbacks)
+    assert editor.post(admin_url(pdf_deck.pk, "publish/")).status_code == 200
 
 
-def test_public_response_never_exposes_pdf_file(
+def test_public_response_gives_pdf_url_and_page_count(
     pdf_deck, editor, django_capture_on_commit_callbacks
 ):
     upload(editor, pdf_deck, django_capture_on_commit_callbacks)
+    set_page_cover(editor, pdf_deck, django_capture_on_commit_callbacks)
     assert editor.post(admin_url(pdf_deck.pk, "publish/")).status_code == 200
 
     topic = client_as().get(f"/api/v1/topics/{pdf_deck.chapter_id}/presentation/")
     assert topic.status_code == 200
-    assert "pdf_url" not in topic.data
-    assert "pdf_download" not in topic.data
-    assert len(topic.data["pages"]) == 2
-    assert topic.data["cover_url"]
     pdf_deck.refresh_from_db()
-    assert pdf_deck.pdf_file.name not in str(topic.data)
+    assert topic.data["pdf_url"].endswith(pdf_deck.pdf_file.name)
+    assert topic.data["slide_count"] == 2
+    assert "pages" not in topic.data
+    assert topic.data["cover_url"]
+    # Nashr qilingan taqdimot darrov keshlanadi (tayyorlanish holati yo'q).
+    assert topic["Cache-Control"] == "public, max-age=60"
 
     card = client_as().get("/api/v1/presentations/").data["results"][0]
     assert card["cover_url"] == topic.data["cover_url"]
     assert "pdf_url" not in card
 
 
+def test_legacy_deck_without_images_opens_immediately(decks):
+    """Rasmi hech chizilmagan eski taqdimot: ochilganda hech narsa navbatga qo'yilmaydi."""
+    from django.core.files.base import ContentFile
+
+    deck = decks.deck(status=Status.PUBLISHED, slides=[], source=Source.PDF)
+    deck.pdf_file.name = covers_storage().save(
+        f"presentations/{deck.pk}/legacy.pdf", ContentFile(_pdf(3))
+    )
+    deck.page_count = 3
+    deck.save()
+
+    response = client_as().get(f"/api/v1/topics/{deck.chapter_id}/presentation/")
+    assert response.status_code == 200
+    assert response.data["pdf_url"]
+    assert response.data["slide_count"] == 3
+    deck.refresh_from_db()
+    assert deck.conversion_status == ConversionStatus.NONE
+
+
+def test_page_cover_upload_and_replace_pdf_clears_it(
+    pdf_deck, editor, django_capture_on_commit_callbacks
+):
+    upload(editor, pdf_deck, django_capture_on_commit_callbacks)
+    data = set_page_cover(editor, pdf_deck, django_capture_on_commit_callbacks)
+    assert data["page_cover"] is True
+    assert data["custom_cover"] is False
+    pdf_deck.refresh_from_db()
+    old_cover = pdf_deck.page_cover
+    assert covers_storage().exists(old_cover)
+
+    # Yangi PDF: eski avtomatik muqova mos emas — o'chadi, admin sahifasi yangisini chizadi.
+    replaced = upload(editor, pdf_deck, django_capture_on_commit_callbacks, pages=4)
+    assert replaced.data["page_cover"] is False
+    assert replaced.data["cover_url"] is None
+    assert not covers_storage().exists(old_cover)
+
+
+def test_replace_pdf_drops_legacy_page_images(pdf_deck, editor, django_capture_on_commit_callbacks):
+    from django.core.files.base import ContentFile
+
+    upload(editor, pdf_deck, django_capture_on_commit_callbacks)
+    legacy = covers_storage().save(
+        f"presentations/{pdf_deck.pk}/pages-old/001.webp", ContentFile(_webp())
+    )
+    Presentation.objects.filter(pk=pdf_deck.pk).update(
+        page_images=[{"key": legacy, "width": 32, "height": 18}]
+    )
+    upload(editor, pdf_deck, django_capture_on_commit_callbacks)
+    pdf_deck.refresh_from_db()
+    assert pdf_deck.page_images == []
+    assert not covers_storage().exists(legacy)
+
+
+def test_page_cover_requires_pdf(pdf_deck, editor, decks):
+    response = editor.post(
+        admin_url(pdf_deck.pk, "page-cover/"),
+        {"cover": SimpleUploadedFile("p1.webp", _webp(), "image/webp")},
+        format="multipart",
+    )
+    assert response.status_code == 409
+    assert response.data["code"] == "pdf_missing"
+
+    template = decks.deck(status=Status.DRAFT)
+    response = editor.post(
+        admin_url(template.pk, "page-cover/"),
+        {"cover": SimpleUploadedFile("p1.webp", _webp(), "image/webp")},
+        format="multipart",
+    )
+    assert response.status_code == 409
+    assert response.data["code"] == "not_pdf_source"
+
+
+def test_page_cover_permissions(pdf_deck):
+    for role in (None, "student", "teacher"):
+        response = client_as(role, email=f"{role}-pc@example.com").post(
+            admin_url(pdf_deck.pk, "page-cover/"),
+            {"cover": SimpleUploadedFile("p1.webp", _webp(), "image/webp")},
+            format="multipart",
+        )
+        assert response.status_code in (401, 403)
+
+
+def test_render_endpoint_removed(pdf_deck, editor):
+    assert editor.post(admin_url(pdf_deck.pk, "pdf/render/")).status_code == 404
+
+
 def test_custom_cover_overrides_and_can_be_removed(
     pdf_deck, editor, django_capture_on_commit_callbacks
 ):
     upload(editor, pdf_deck, django_capture_on_commit_callbacks)
-    auto = editor.get(admin_url(pdf_deck.pk)).data["cover_url"]
+    auto = set_page_cover(editor, pdf_deck, django_capture_on_commit_callbacks)["cover_url"]
 
     with django_capture_on_commit_callbacks(execute=True):
         response = editor.post(
@@ -148,98 +248,71 @@ def test_cover_permissions(pdf_deck):
         assert response.status_code in (401, 403)
 
 
-def test_rerender_replaces_old_images(pdf_deck, editor, django_capture_on_commit_callbacks):
-    upload(editor, pdf_deck, django_capture_on_commit_callbacks)
-    pdf_deck.refresh_from_db()
-    old = [item["key"] for item in pdf_deck.page_images] + [pdf_deck.page_cover]
-
-    with django_capture_on_commit_callbacks(execute=True):
-        response = editor.post(admin_url(pdf_deck.pk, "pdf/render/"))
-    assert response.status_code == 200
-
-    pdf_deck.refresh_from_db()
-    assert pdf_deck.conversion_status == ConversionStatus.READY
-    new = [item["key"] for item in pdf_deck.page_images]
-    assert len(new) == 2 and not set(new) & set(old)
-    assert not any(covers_storage().exists(key) for key in old)
-
-
-def test_rerender_while_busy_rejected(pdf_deck, editor):
-    pdf_deck.pdf_file.name = "presentations/x/file.pdf"
-    pdf_deck.conversion_status = ConversionStatus.PROCESSING
-    pdf_deck.save()
-    response = editor.post(admin_url(pdf_deck.pk, "pdf/render/"))
-    assert response.status_code == 409
-    assert response.data["code"] == "render_in_progress"
-
-
-def test_broken_pdf_marks_failed(pdf_deck, editor, django_capture_on_commit_callbacks):
-    upload(editor, pdf_deck, django_capture_on_commit_callbacks)
-    pdf_deck.refresh_from_db()
-    with covers_storage().open(pdf_deck.pdf_file.name, "wb") as handle:
-        handle.write(b"%PDF-1.7 broken")
-
-    with django_capture_on_commit_callbacks(execute=True):
-        editor.post(admin_url(pdf_deck.pk, "pdf/render/"))
-    pdf_deck.refresh_from_db()
-    assert pdf_deck.conversion_status == ConversionStatus.FAILED
-    assert pdf_deck.conversion_error == "invalid_pdf"
-    # Oldingi rasmlar saqlanib qoladi (nashr qilingan taqdimot ko'rinishda davom etadi).
-    assert len(pdf_deck.page_images) == 2
-
-
-def test_delete_removes_page_images(pdf_deck, django_capture_on_commit_callbacks):
+def test_delete_removes_files(pdf_deck, django_capture_on_commit_callbacks):
     admin = client_as("admin")
     upload(admin, pdf_deck, django_capture_on_commit_callbacks)
+    set_page_cover(admin, pdf_deck, django_capture_on_commit_callbacks)
     pdf_deck.refresh_from_db()
-    keys = [item["key"] for item in pdf_deck.page_images] + [pdf_deck.page_cover]
+    keys = [pdf_deck.pdf_file.name, pdf_deck.page_cover]
 
     with django_capture_on_commit_callbacks(execute=True):
         assert admin.delete(admin_url(pdf_deck.pk)).status_code == 204
     assert not any(covers_storage().exists(key) for key in keys)
 
 
-def _legacy_pdf_deck(decks, status=Status.PUBLISHED, **over):
-    """Rasmlashdan oldin yuklangan taqdimot: fayl bor, rasmlar va holat yo'q."""
-    from django.core.files.base import ContentFile
-
-    deck = decks.deck(status=status, slides=[], source=Source.PDF, **over)
-    key = covers_storage().save(f"presentations/{deck.pk}/legacy.pdf", ContentFile(_pdf(3)))
-    deck.pdf_file.name = key
-    deck.page_count = 3
-    deck.save()
-    return deck
+def _stored(deck) -> bytes:
+    with covers_storage().open(deck.pdf_file.name, "rb") as handle:
+        return handle.read()
 
 
-def test_public_open_queues_rendering_for_legacy_deck(decks, django_capture_on_commit_callbacks):
-    deck = _legacy_pdf_deck(decks)
-    with django_capture_on_commit_callbacks(execute=True):
-        response = client_as().get(f"/api/v1/topics/{deck.chapter_id}/presentation/")
-    assert response.status_code == 200
-    # Shu javobda hali rasm yo'q — natija keshlanmaydi, pleer qayta so'raydi.
-    assert response.data["pages"] == []
-    assert response["Cache-Control"] == "private, no-store"
-
-    deck.refresh_from_db()
-    assert deck.conversion_status == ConversionStatus.READY
-    again = client_as().get(f"/api/v1/topics/{deck.chapter_id}/presentation/")
-    assert len(again.data["pages"]) == 3
-    assert again["Cache-Control"] == "public, max-age=60"
-
-
-def test_public_open_does_not_retry_failed_render(decks):
-    deck = _legacy_pdf_deck(decks, conversion_status=ConversionStatus.FAILED)
-    client_as().get(f"/api/v1/topics/{deck.chapter_id}/presentation/")
-    deck.refresh_from_db()
-    assert deck.conversion_status == ConversionStatus.FAILED
+def test_upload_optimizes_pdf_for_range_loading(
+    pdf_deck, editor, django_capture_on_commit_callbacks
+):
+    """Yuklangan PDF qayta yoziladi (object streams): pdf.js uni butun faylni o'qimay ochadi."""
+    original = _pdf(4)
+    assert b"/ObjStm" not in original
+    upload(editor, pdf_deck, django_capture_on_commit_callbacks, pages=4)
+    pdf_deck.refresh_from_db()
+    data = _stored(pdf_deck)
+    assert b"/ObjStm" in data
+    assert pdf_deck.pdf_size == len(data)
+    assert len(pdfium.PdfDocument(data)) == 4
+    # Faqat bitta PDF qoladi — yuklangan asl nusxa o'chirilgan.
+    files = covers_storage().listdir(f"presentations/{pdf_deck.pk}")[1]
+    assert files == [pdf_deck.pdf_file.name.rsplit("/", 1)[1]]
 
 
-def test_render_command_renders_missing(decks, django_capture_on_commit_callbacks):
+def test_upload_keeps_original_when_optimize_fails(
+    pdf_deck, editor, django_capture_on_commit_callbacks, monkeypatch
+):
+    monkeypatch.setattr("apps.books.pdfmeta.optimize", lambda handle, dest: False)
+    upload(editor, pdf_deck, django_capture_on_commit_callbacks, pages=2)
+    pdf_deck.refresh_from_db()
+    assert _stored(pdf_deck).startswith(b"%PDF-")
+    assert b"/ObjStm" not in _stored(pdf_deck)
+    assert pdf_deck.page_count == 2
+
+
+def test_optimize_command_dry_run_then_apply(pdf_deck, django_capture_on_commit_callbacks):
     from django.core.management import call_command
 
-    deck = _legacy_pdf_deck(decks)
+    key = covers_storage().save(f"presentations/{pdf_deck.pk}/old.pdf", io.BytesIO(_pdf(3)))
+    pdf_deck.pdf_file.name, pdf_deck.pdf_size, pdf_deck.page_count = key, 1, 3
+    pdf_deck.save()
+
+    out = io.StringIO()
+    call_command("optimize_presentation_pdfs", stdout=out)
+    pdf_deck.refresh_from_db()
+    assert pdf_deck.pdf_file.name == key  # standart — hech narsa o'zgarmaydi
+    assert "1 ta optimallashtiriladi" in out.getvalue()
+
     with django_capture_on_commit_callbacks(execute=True):
-        call_command("render_presentation_pages")
-    deck.refresh_from_db()
-    assert deck.conversion_status == ConversionStatus.READY
-    assert len(deck.page_images) == 3
+        call_command("optimize_presentation_pdfs", "--apply", stdout=io.StringIO())
+    pdf_deck.refresh_from_db()
+    assert pdf_deck.pdf_file.name != key
+    assert b"/ObjStm" in _stored(pdf_deck)
+    assert not covers_storage().exists(key)
+
+    out = io.StringIO()
+    call_command("optimize_presentation_pdfs", "--apply", stdout=out)
+    assert "0 ta optimallashtirildi, 1 ta o'tkazildi" in out.getvalue()

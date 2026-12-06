@@ -3142,11 +3142,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/PresentationAdmin'
           description: ''
-  /api/v1/admin/presentations/{id}/pdf/render/:
+  /api/v1/admin/presentations/{id}/page-cover/:
     post:
-      operationId: admin_presentations_pdf_render
-      summary: 'PDF sahifalarini rasmga qayta aylantirish (xato bo''lsa yoki eski
-        taqdimot). Xatolar: 409 `not_pdf_source`, `pdf_missing`, `render_in_progress`'
+      operationId: admin_presentations_page_cover_upload
+      summary: 'PDF 1-sahifasidan avtomatik muqova (admin brauzeri pdf.js bilan chizib
+        yuboradi). Admin yuklagan muqova (`cover/`) ustun. Xatolar: 409 `not_pdf_source`,
+        `pdf_missing`, 413 `file_too_large`, 415 `unsupported_type`'
       parameters:
       - in: path
         name: id
@@ -3156,6 +3157,12 @@ paths:
         required: true
       tags:
       - admin
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CoverUploadRequest'
+        required: true
       security:
       - jwtAuth: []
       responses:
@@ -9318,14 +9325,13 @@ components:
         slide_count:
           type: integer
           readOnly: true
-        pages:
-          type: array
-          items:
-            $ref: '#/components/schemas/PresentationPage'
+        pdf_url:
+          type: string
+          nullable: true
           readOnly: true
-          description: 'PDF manba: slaydlar rasmlari (WebP). PDF faylning o''zi ochiq
-            javobda yo''q — o''quvchi uni yuklab ololmaydi (fayl faqat admin javobida,
-            `pdf_url`)'
+          description: 'PDF manba: fayl (ommaviy saqlash, Range so''rovlari bilan)
+            — pleer uni brauzerda pdf.js bilan sahifama-sahifa chizadi; sahifalar
+            soni `slide_count` da'
         html_url:
           type: string
           nullable: true
@@ -9354,7 +9360,7 @@ components:
       - grade
       - html_url
       - id
-      - pages
+      - pdf_url
       - published_at
       - slide_count
       - slides
@@ -9417,14 +9423,13 @@ components:
         slide_count:
           type: integer
           readOnly: true
-        pages:
-          type: array
-          items:
-            $ref: '#/components/schemas/PresentationPage'
+        pdf_url:
+          type: string
+          nullable: true
           readOnly: true
-          description: 'PDF manba: slaydlar rasmlari (WebP). PDF faylning o''zi ochiq
-            javobda yo''q — o''quvchi uni yuklab ololmaydi (fayl faqat admin javobida,
-            `pdf_url`)'
+          description: 'PDF manba: fayl (ommaviy saqlash, Range so''rovlari bilan)
+            — pleer uni brauzerda pdf.js bilan sahifama-sahifa chizadi; sahifalar
+            soni `slide_count` da'
         html_url:
           type: string
           nullable: true
@@ -9445,28 +9450,17 @@ components:
           type: string
           format: date-time
           readOnly: true
-        pdf_url:
-          type: string
-          nullable: true
-          readOnly: true
-          description: 'PDF manba: asl fayl — faqat admin panelida (ko''rish va yuklab
-            olish)'
         custom_cover:
           type: boolean
           readOnly: true
           description: Muqova admin yuklagan rasmmi (`false` — PDF'ning 1-sahifasi
             yoki yo'q)
+        page_cover:
+          type: boolean
+          readOnly: true
+          description: PDF 1-sahifasidan avtomatik muqova bormi (`false` — admin sahifasi
+            uni brauzerda chizib `page-cover/` ga yuklaydi)
         theme_override:
-          type: string
-          readOnly: true
-        conversion_status:
-          allOf:
-          - $ref: '#/components/schemas/PresentationConversionStatusEnum'
-          readOnly: true
-        conversion_progress:
-          type: integer
-          readOnly: true
-        conversion_error:
           type: string
           readOnly: true
         html_size:
@@ -9483,9 +9477,6 @@ components:
       - book
       - chapter_id
       - chapter_title
-      - conversion_error
-      - conversion_progress
-      - conversion_status
       - cover_url
       - created_at
       - custom_cover
@@ -9493,7 +9484,7 @@ components:
       - html_size
       - html_url
       - id
-      - pages
+      - page_cover
       - pdf_size
       - pdf_url
       - published_at
@@ -9632,20 +9623,6 @@ components:
       required:
       - slug
       - title
-    PresentationConversionStatusEnum:
-      enum:
-      - none
-      - queued
-      - processing
-      - ready
-      - failed
-      type: string
-      description: |-
-        * `none` - None
-        * `queued` - Queued
-        * `processing` - Processing
-        * `ready` - Ready
-        * `failed` - Failed
     PresentationCreateRequest:
       type: object
       properties:
@@ -9710,19 +9687,6 @@ components:
       - grades
       - subjects
       - total
-    PresentationPage:
-      type: object
-      properties:
-        url:
-          type: string
-        width:
-          type: integer
-        height:
-          type: integer
-      required:
-      - height
-      - url
-      - width
     PresentationProgress:
       type: object
       properties:

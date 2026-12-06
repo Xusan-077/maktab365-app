@@ -19,7 +19,6 @@ import { presentationQueries } from "@/lib/presentations/queries";
 import { deckTheme } from "@/lib/presentations/themes";
 import { cn } from "@/lib/utils/cn";
 import { viewerTheme } from "@/lib/presentation-demo/theme";
-import { DeckLoading } from "./DeckLoading";
 import { DeckSlide } from "./DeckSlide";
 
 /** Tayyor HTML taqdimot ko'rgichi (kollaj shriftlari bilan) faqat kerak bo'lganda yuklanadi. */
@@ -27,17 +26,10 @@ const HtmlDeckViewer = dynamic(() =>
   import("@/components/presentation-demo/HtmlDeckViewer").then((mod) => mod.HtmlDeckViewer),
 );
 
-/** PDF taqdimot ko'rgichi (sahifa rasmlari) faqat brauzerda va faqat kerak bo'lganda yuklanadi. */
+/** PDF taqdimot ko'rgichi (pdf.js) faqat brauzerda va faqat kerak bo'lganda yuklanadi. */
 const PdfDeckViewer = dynamic(() => import("./PdfDeckViewer").then((mod) => mod.PdfDeckViewer), {
   ssr: false,
 });
-
-/** PDF slaydlari tayyorlanayotganda holat shu oraliqda so'raladi. */
-const PREPARING_POLL_MS = 4000;
-
-const isPdfPreparing = (
-  presentation: { source: string; pages: readonly unknown[] } | null | undefined,
-) => presentation?.source === "pdf" && presentation.pages.length === 0;
 
 export interface DeckPlayerProps {
   /** Mavzu = mundarija bo'limi id'si. */
@@ -70,11 +62,7 @@ export function DeckPlayer({ chapterId, topicTitle, bookTitle, backHref }: DeckP
   const searchParams = useSearchParams();
   const stageRef = useRef<HTMLDivElement>(null);
   const fullscreen = useFullscreen(stageRef);
-  const query = useQuery({
-    ...presentationQueries.topic(chapterId),
-    // PDF slaydlari serverda rasmga aylanayotgan bo'lsa — tayyor bo'lguncha qayta so'raladi.
-    refetchInterval: (current) => (isPdfPreparing(current.state.data) ? PREPARING_POLL_MS : false),
-  });
+  const query = useQuery(presentationQueries.topic(chapterId));
   const presentation = query.data ?? null;
   const slides = presentation?.slides ?? [];
   const count = slides.length;
@@ -184,11 +172,12 @@ export function DeckPlayer({ chapterId, topicTitle, bookTitle, backHref }: DeckP
     [ready, recordQuiz],
   );
 
-  // Admin yuklagan PDF taqdimot: sahifalar rasmlari (PDF faylning o'zi o'quvchiga berilmaydi).
-  if (presentation?.source === "pdf" && presentation.pages.length > 0) {
+  // Admin yuklagan PDF taqdimot: fayl brauzerda pdf.js bilan darrov ochiladi (kutish yo'q).
+  if (presentation?.source === "pdf" && presentation.pdf_url) {
     return (
       <PdfDeckViewer
-        source={{ kind: "images", pages: presentation.pages }}
+        src={presentation.pdf_url}
+        pageCount={presentation.slide_count}
         title={topicTitle}
         backHref={backHref}
       />
@@ -216,22 +205,6 @@ export function DeckPlayer({ chapterId, topicTitle, bookTitle, backHref }: DeckP
     body = (
       <div role="status" aria-label={t("loading")} className="flex flex-1 items-center p-4">
         <Skeleton className="mx-auto aspect-video w-full max-w-5xl" />
-      </div>
-    );
-  } else if (isPdfPreparing(presentation)) {
-    body = (
-      <div
-        role="status"
-        className="flex flex-1 flex-col items-center justify-center gap-4 p-6"
-        data-testid="deck-preparing"
-      >
-        <DeckLoading />
-        <Link
-          href={backHref}
-          className="text-sm font-semibold text-(--deck-accent) underline-offset-4 hover:underline"
-        >
-          {t("back")}
-        </Link>
       </div>
     );
   } else if (query.error || !slide) {

@@ -1498,7 +1498,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/presentations/{id}/pdf/render/": {
+    "/api/v1/admin/presentations/{id}/page-cover/": {
         parameters: {
             query?: never;
             header?: never;
@@ -1507,8 +1507,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** PDF sahifalarini rasmga qayta aylantirish (xato bo'lsa yoki eski taqdimot). Xatolar: 409 `not_pdf_source`, `pdf_missing`, `render_in_progress` */
-        post: operations["admin_presentations_pdf_render"];
+        /** PDF 1-sahifasidan avtomatik muqova (admin brauzeri pdf.js bilan chizib yuboradi). Admin yuklagan muqova (`cover/`) ustun. Xatolar: 409 `not_pdf_source`, `pdf_missing`, 413 `file_too_large`, 415 `unsupported_type` */
+        post: operations["admin_presentations_page_cover_upload"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4301,8 +4301,8 @@ export interface components {
             readonly status: components["schemas"]["PdfBookAdminStatusEnum"];
             readonly slides: components["schemas"]["PresentationSlides"];
             readonly slide_count: number;
-            /** @description PDF manba: slaydlar rasmlari (WebP). PDF faylning o'zi ochiq javobda yo'q — o'quvchi uni yuklab ololmaydi (fayl faqat admin javobida, `pdf_url`) */
-            readonly pages: components["schemas"]["PresentationPage"][];
+            /** @description PDF manba: fayl (ommaviy saqlash, Range so'rovlari bilan) — pleer uni brauzerda pdf.js bilan sahifama-sahifa chizadi; sahifalar soni `slide_count` da */
+            readonly pdf_url: string | null;
             /** @description HTML manba: o'z-o'zidan ishlaydigan taqdimot fayli (`?embed=1` bilan ochiladi) */
             readonly html_url: string | null;
             /** @description Muqova: admin yuklagan rasm, bo'lmasa PDF'ning 1-sahifasi */
@@ -4329,8 +4329,8 @@ export interface components {
             readonly status: components["schemas"]["PdfBookAdminStatusEnum"];
             readonly slides: components["schemas"]["PresentationSlides"];
             readonly slide_count: number;
-            /** @description PDF manba: slaydlar rasmlari (WebP). PDF faylning o'zi ochiq javobda yo'q — o'quvchi uni yuklab ololmaydi (fayl faqat admin javobida, `pdf_url`) */
-            readonly pages: components["schemas"]["PresentationPage"][];
+            /** @description PDF manba: fayl (ommaviy saqlash, Range so'rovlari bilan) — pleer uni brauzerda pdf.js bilan sahifama-sahifa chizadi; sahifalar soni `slide_count` da */
+            readonly pdf_url: string | null;
             /** @description HTML manba: o'z-o'zidan ishlaydigan taqdimot fayli (`?embed=1` bilan ochiladi) */
             readonly html_url: string | null;
             /** @description Muqova: admin yuklagan rasm, bo'lmasa PDF'ning 1-sahifasi */
@@ -4339,14 +4339,11 @@ export interface components {
             readonly published_at: string | null;
             /** Format: date-time */
             readonly updated_at: string;
-            /** @description PDF manba: asl fayl — faqat admin panelida (ko'rish va yuklab olish) */
-            readonly pdf_url: string | null;
             /** @description Muqova admin yuklagan rasmmi (`false` — PDF'ning 1-sahifasi yoki yo'q) */
             readonly custom_cover: boolean;
+            /** @description PDF 1-sahifasidan avtomatik muqova bormi (`false` — admin sahifasi uni brauzerda chizib `page-cover/` ga yuklaydi) */
+            readonly page_cover: boolean;
             readonly theme_override: string;
-            readonly conversion_status: components["schemas"]["PresentationConversionStatusEnum"];
-            readonly conversion_progress: number;
-            readonly conversion_error: string;
             readonly html_size: number;
             readonly pdf_size: number;
             /** Format: date-time */
@@ -4395,15 +4392,6 @@ export interface components {
             slug: string;
             title: unknown;
         };
-        /**
-         * @description * `none` - None
-         *     * `queued` - Queued
-         *     * `processing` - Processing
-         *     * `ready` - Ready
-         *     * `failed` - Failed
-         * @enum {string}
-         */
-        PresentationConversionStatusEnum: "none" | "queued" | "processing" | "ready" | "failed";
         PresentationCreateRequest: {
             /** Format: uuid */
             chapter_id: string;
@@ -4427,11 +4415,6 @@ export interface components {
             total: number;
             grades: components["schemas"]["PresentationFacetGrade"][];
             subjects: components["schemas"]["PresentationFacetSubject"][];
-        };
-        PresentationPage: {
-            url: string;
-            width: number;
-            height: number;
         };
         PresentationProgress: {
             /** Format: uuid */
@@ -7858,7 +7841,7 @@ export interface operations {
             };
         };
     };
-    admin_presentations_pdf_render: {
+    admin_presentations_page_cover_upload: {
         parameters: {
             query?: never;
             header?: never;
@@ -7867,7 +7850,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["CoverUploadRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {

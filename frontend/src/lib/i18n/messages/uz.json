@@ -3371,8 +3371,10 @@
     },
     "retry": "Qayta urinish",
     "pageLabel": "{n}-sahifa, jami {total}",
-    "preparing": "Taqdimot yuklanmoqda",
-    "preparingHint": "Bir necha soniya — slaydlar o‘zi ochiladi."
+    "pdfError": "Taqdimot faylini yuklab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.",
+    "backToBook": "Darslikka qaytish",
+    "thumbnails": "Slaydlar ro‘yxati",
+    "goToSlide": "{n}-slaydga o‘tish"
   },
   "deckEditor": {
     "metaTitle": "Taqdimot muharriri",
@@ -3707,7 +3709,7 @@
       "replace": "Almashtirish",
       "uploaded": "Fayl yuklandi",
       "save": "Saqlash",
-      "publishHint": "Slaydlar tayyor — nashr qilish mumkin.",
+      "publishHint": "PDF yuklangan — nashr qilish mumkin.",
       "errors": {
         "pdf_missing": "Avval PDF faylni yuklang.",
         "invalid_pdf": "PDF fayl buzilgan yoki o'qib bo'lmaydi.",
@@ -3715,9 +3717,7 @@
         "file_too_large": "Fayl juda katta (50 MB gacha).",
         "unsupported_type": "Fayl turi noto'g'ri: faqat .pdf fayl qabul qilinadi.",
         "file_empty": "Fayl bo'sh.",
-        "generic": "Yuklab bo'lmadi. Qayta urinib ko'ring.",
-        "pdf_not_ready": "Slaydlar hali tayyor emas — biroz kuting.",
-        "render_in_progress": "Slaydlar allaqachon tayyorlanmoqda."
+        "generic": "Yuklab bo'lmadi. Qayta urinib ko'ring."
       },
       "progress": "Yuklanmoqda",
       "cancel": "Bekor qilish",
@@ -3725,22 +3725,11 @@
       "view": {
         "open": "Slaydlarni ko'rish"
       },
-      "render": {
-        "queued": "Slaydlar navbatda — tez orada tayyorlanadi.",
-        "processing": "Slaydlar tayyorlanmoqda…",
-        "progress": "Slaydlar tayyorlanishi",
-        "ready": "{count, plural, other {# ta slayd tayyor}}",
-        "failed": "Slaydlarni tayyorlab bo'lmadi. Qayta urinib ko'ring yoki boshqa PDF yuklang.",
-        "none": "Slaydlar hali tayyorlanmagan.",
-        "retry": "Slaydlarni tayyorlash",
-        "started": "Slaydlar tayyorlanmoqda",
-        "note": "O'quvchilar PDF faylni emas, slaydlar rasmini ko'radi — faylni yuklab olish faqat admin panelida."
-      },
       "cover": {
         "title": "Muqova (katalog kartasi)",
         "auto": "Taqdimotning 1-sahifasi muqova sifatida ko'rsatiladi. O'zingiz rasm (screen) yuklashingiz mumkin.",
         "custom": "Siz yuklagan rasm muqova sifatida ko'rsatilmoqda.",
-        "none": "Slaydlar tayyor bo'lgach 1-sahifa muqova bo'ladi. Yoki o'zingiz rasm yuklang.",
+        "none": "Muqova PDF'ning 1-sahifasidan avtomatik olinadi. Yoki o'zingiz rasm yuklang.",
         "file": "Muqova rasmi (JPG, PNG yoki WebP, 5 MB gacha)",
         "upload": "Muqovani yuklash",
         "reset": "1-sahifaga qaytarish",
@@ -3756,7 +3745,6 @@
         "title": "Tayyorlik",
         "file": "PDF fayl yuklangan",
         "fileMissing": "PDF fayl yuklanmagan",
-        "pagesFailed": "Slaydlarni tayyorlab bo'lmadi",
         "cover": "Muqova: taqdimotning 1-sahifasi",
         "coverCustom": "Muqova: siz yuklagan rasm",
         "coverNone": "Muqova hali yo'q",
@@ -3764,8 +3752,6 @@
         "draft": "Saytda hali ko'rinmaydi (qoralama)",
         "next": {
           "upload": "Keyingi qadam: pastdagi «Slaydlar» bo'limida PDF faylni yuklang.",
-          "wait": "Keyingi qadam: slaydlar tayyor bo'lishini kuting — sahifani yopsangiz ham davom etadi.",
-          "retry": "Keyingi qadam: «Slaydlarni tayyorlash» tugmasini bosing yoki boshqa PDF yuklang.",
           "publish": "Hammasi tayyor — o'ngdagi «Nashr qilish» tugmasini bosing.",
           "done": "Taqdimot saytda ko'rinmoqda."
         }
@@ -3774,7 +3760,8 @@
         "title": "Slaydlar",
         "openAt": "{n}-slaydni ko'rish",
         "more": "Yana {count} ta",
-        "replace": "Boshqa PDF bilan almashtirish"
+        "replace": "Boshqa PDF bilan almashtirish",
+        "note": "O'quvchilar PDF faylni saytda slaydma-slayd ko'radi — yuklanishi bilan darrov ochiladi."
       }
     }
   },

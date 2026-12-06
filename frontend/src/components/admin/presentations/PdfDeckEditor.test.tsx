@@ -15,7 +15,7 @@ const api = vi.hoisted(() => ({
   publish: vi.fn(),
   unpublish: vi.fn(),
   remove: vi.fn(),
-  renderPdf: vi.fn(),
+  uploadPageCover: vi.fn(),
   uploadCover: vi.fn(),
   removeCover: vi.fn(),
 }));
@@ -40,6 +40,28 @@ vi.mock("@/lib/i18n/navigation", () => ({
   ),
 }));
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));
+const cover = vi.hoisted(() => ({ render: vi.fn() }));
+vi.mock("@/lib/pdf/thumbnail", () => ({ renderCover: cover.render }));
+// Eskizlar to'ri (pdf.js) — `PdfThumbGrid.test.tsx`; bu yerda faqat unga nima berilishi.
+vi.mock("./PdfThumbGrid", () => ({
+  PdfThumbGrid: ({
+    src,
+    pageCount,
+    onOpen,
+  }: {
+    src: string;
+    pageCount: number;
+    onOpen: (page: number) => void;
+  }) => (
+    <button
+      type="button"
+      data-testid="thumb-grid"
+      data-src={src}
+      data-count={pageCount}
+      onClick={() => onOpen(5)}
+    />
+  ),
+}));
 vi.mock("./PdfPreviewDialog", () => ({
   PdfPreviewDialog: ({ open, initialPage }: { open: boolean; initialPage?: number }) =>
     open ? <div data-testid="preview-open" data-page={initialPage} /> : null,
@@ -48,22 +70,14 @@ vi.mock("./PdfPreviewDialog", () => ({
 import { PdfDeckEditor } from "./PdfDeckEditor";
 
 const t = uz.deckEditor.pdf;
-const PAGES = Array.from({ length: 14 }, (_, index) => ({
-  url: `https://cdn.test/p/${index + 1}.webp`,
-  width: 1920,
-  height: 1080,
-}));
-
 const pdfDeck = (over: Partial<PresentationAdmin> = {}) =>
   mockAdminDeck({
     source: "pdf",
     slides: [],
-    slide_count: PAGES.length,
+    slide_count: 14,
     pdf_url: "https://cdn.test/deck.pdf",
     pdf_size: 3 * 1024 * 1024,
-    conversion_status: "ready",
-    conversion_progress: 100,
-    pages: PAGES,
+    page_cover: true,
     cover_url: "https://cdn.test/cover.webp",
     ...over,
   });
@@ -86,57 +100,65 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("PdfDeckEditor", () => {
-  it("tayyor taqdimot: hamma qadam bajarilgan, keyingi qadam — nashr", () => {
+  it("PDF yuklangan — tayyor: «Slaydlar tayyor» qadami yo'q, keyingi qadam — nashr", () => {
     setup(pdfDeck());
-    for (const key of ["file", "pages", "cover"]) {
+    for (const key of ["file", "cover"]) {
       expect(screen.getByTestId(`pdf-step-${key}`).dataset.state).toBe("done");
     }
+    expect(screen.queryByTestId("pdf-step-pages")).toBeNull();
     expect(screen.getByTestId("pdf-step-publish").dataset.state).toBe("todo");
     expect(screen.getByTestId("pdf-next-step").textContent).toBe(t.steps.next.publish);
+    const publish = screen.getByRole("button", { name: uz.deckEditor.actions.publish });
+    expect((publish as HTMLButtonElement).disabled).toBe(false);
     expect(screen.getByTestId("pdf-download").getAttribute("href")).toBe(
       "https://cdn.test/deck.pdf",
     );
+    expect(cover.render).not.toHaveBeenCalled();
   });
 
-  it("eskizlar: 12 tasi ko'rinadi, bosilgan slayd ko'rgichda ochiladi", () => {
+  it("eskizlar PDF'dan (pdf.js), bosilgan slayd ko'rgichda ochiladi", async () => {
     setup(pdfDeck());
-    const thumbs = screen.getAllByTestId("pdf-thumb");
-    expect(thumbs).toHaveLength(12);
-    expect(screen.getByText(t.slides.more.replace("{count}", "2"))).toBeTruthy();
-    fireEvent.click(thumbs[4]!);
+    const grid = await screen.findByTestId("thumb-grid");
+    expect(grid.dataset.src).toBe("https://cdn.test/deck.pdf");
+    expect(grid.dataset.count).toBe("14");
+    fireEvent.click(grid);
     expect(screen.getByTestId("preview-open").dataset.page).toBe("5");
   });
 
   it("fayl yo'q: yuklash formasi va keyingi qadam — yuklash; nashr o'chiq", () => {
-    setup(pdfDeck({ pdf_url: null, pages: [], conversion_status: "none", cover_url: null }));
+    setup(pdfDeck({ pdf_url: null, page_cover: false, cover_url: null }));
     expect(screen.getByTestId("pdf-upload-form")).toBeTruthy();
     expect(screen.getByTestId("pdf-next-step").textContent).toBe(t.steps.next.upload);
     expect(screen.queryByTestId("pdf-download")).toBeNull();
+    expect(screen.queryByTestId("thumb-grid")).toBeNull();
     const publish = screen.getByRole("button", { name: uz.deckEditor.actions.publish });
     expect((publish as HTMLButtonElement).disabled).toBe(true);
+    expect(cover.render).not.toHaveBeenCalled();
   });
 
-  it("tayyorlanmoqda: progress va kutish maslahati, so'ng polling natijani qabul qiladi", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    api.get.mockResolvedValue(pdfDeck());
-    setup(pdfDeck({ conversion_status: "processing", conversion_progress: 40, pages: [] }));
-    expect(screen.getByTestId("pdf-step-pages").dataset.state).toBe("active");
-    expect(screen.getByTestId("pdf-next-step").textContent).toBe(t.steps.next.wait);
-    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("40");
-    await vi.advanceTimersByTimeAsync(3000);
-    await waitFor(() => expect(screen.getAllByTestId("pdf-thumb")).toHaveLength(12));
-    vi.useRealTimers();
-  });
-
-  it("xato: qayta tayyorlash tugmasi", async () => {
-    api.renderPdf.mockResolvedValue(
-      pdfDeck({ conversion_status: "queued", conversion_progress: 0, pages: [] }),
+  it("avtomatik muqova yo'q: 1-sahifa brauzerda chizilib yuklanadi (bir marta)", async () => {
+    const file = new File(["x"], "cover.webp", { type: "image/webp" });
+    cover.render.mockResolvedValue(file);
+    api.uploadPageCover.mockResolvedValue(
+      pdfDeck({ page_cover: true, cover_url: "https://cdn.test/auto.webp" }),
     );
-    setup(pdfDeck({ conversion_status: "failed", pages: [] }));
-    expect(screen.getByTestId("pdf-step-pages").dataset.state).toBe("error");
-    fireEvent.click(screen.getByRole("button", { name: t.render.retry }));
-    await waitFor(() => expect(api.renderPdf).toHaveBeenCalledWith(pdfDeck().id));
-    expect(await screen.findByText(t.render.queued)).toBeTruthy();
+    setup(pdfDeck({ page_cover: false, cover_url: null }));
+    await waitFor(() => expect(api.uploadPageCover).toHaveBeenCalledWith(pdfDeck().id, file));
+    expect(cover.render).toHaveBeenCalledWith({ url: "https://cdn.test/deck.pdf" });
+    expect(
+      ((await screen.findByTestId("pdf-cover-image")) as HTMLImageElement).getAttribute("src"),
+    ).toBe("https://cdn.test/auto.webp");
+    expect(cover.render).toHaveBeenCalledTimes(1);
+  });
+
+  it("muqova chizilmasa ham sahifa ishlayveradi", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    cover.render.mockRejectedValue(new Error("pdf"));
+    setup(pdfDeck({ page_cover: false, cover_url: null }));
+    await waitFor(() => expect(warn).toHaveBeenCalled());
+    expect(api.uploadPageCover).not.toHaveBeenCalled();
+    expect(screen.getByTestId("pdf-step-cover").dataset.state).toBe("todo");
+    warn.mockRestore();
   });
 
   it("almashtirish formasi faqat so'ralganda ochiladi", () => {

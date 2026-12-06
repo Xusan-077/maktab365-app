@@ -49,6 +49,17 @@ vi.mock("@/hooks/useAuth", () => ({
   }),
 }));
 vi.mock("@/lib/presentations/api", () => ({ getPresentationsApi: () => api }));
+// Ko'rgichning o'zi (pdf.js) `PdfDeckViewer.test.tsx` da; bu yerda faqat unga nima berilishi.
+vi.mock("./PdfDeckViewer", () => ({
+  PdfDeckViewer: (props: { src: string; pageCount?: number; backHref?: string }) => (
+    <div
+      data-testid="pdf-viewer-mock"
+      data-src={props.src}
+      data-count={props.pageCount}
+      data-back={props.backHref}
+    />
+  ),
+}));
 
 import { DeckPlayer } from "./DeckPlayer";
 
@@ -130,51 +141,28 @@ describe("DeckPlayer", () => {
     expect((await screen.findByRole("alert")).textContent).toContain(uz.deck.empty);
   });
 
-  it("PDF taqdimot: faqat sahifa rasmlari ko'rsatiladi (PDF fayl yo'q), ←/→ almashtiradi", async () => {
-    const pages = [1, 2, 3].map((n) => ({
-      url: `https://cdn.test/presentations/p/00${n}.webp`,
-      width: 1920,
-      height: 1080,
-    }));
-    api.topicPresentation.mockResolvedValue({
-      ...MOCK_DECK,
-      source: "pdf",
-      slides: [],
-      slide_count: 3,
-      pages,
-    });
-    setup();
-    const image = (await screen.findByTestId("pdf-deck-image")) as HTMLImageElement;
-    expect(image.src).toBe(pages[0]!.url);
-    expect(screen.getByTestId("pdf-deck-position").textContent).toContain("1 / 3");
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    await waitFor(() =>
-      expect((screen.getByTestId("pdf-deck-image") as HTMLImageElement).src).toBe(pages[1]!.url),
-    );
-    expect(document.querySelector("canvas")).toBeNull();
-  });
-
-  it("PDF slaydlari hali tayyorlanmagan — «tayyorlanmoqda», tayyor bo'lgach o'zi ochiladi", async () => {
+  it("PDF taqdimot: darrov pdf.js ko'rgichida ochiladi — «tayyorlanmoqda» va polling yo'q", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    const preparing = {
-      ...MOCK_DECK,
-      source: "pdf" as const,
-      slides: [],
-      slide_count: 2,
-      pages: [],
-    };
-    const ready = {
-      ...preparing,
-      pages: [{ url: "https://cdn.test/p/001.webp", width: 1920, height: 1080 }],
-    };
-    api.topicPresentation.mockResolvedValueOnce(preparing).mockResolvedValue(ready);
-    setup();
-    expect((await screen.findByTestId("deck-preparing")).textContent).toContain(uz.deck.preparing);
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(4500);
-    });
-    expect(await screen.findByTestId("pdf-deck-image")).toBeTruthy();
-    vi.useRealTimers();
+    try {
+      api.topicPresentation.mockResolvedValue({
+        ...MOCK_DECK,
+        source: "pdf",
+        slides: [],
+        slide_count: 3,
+        pdf_url: "https://cdn.test/presentations/p/deck.pdf",
+      });
+      setup();
+      const viewer = await screen.findByTestId("pdf-viewer-mock");
+      expect(viewer.dataset.src).toBe("https://cdn.test/presentations/p/deck.pdf");
+      expect(viewer.dataset.count).toBe("3");
+      expect(viewer.dataset.back).toBe("/darsliklar/9/algebra-9/oqish?page=40");
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(10_000);
+      });
+      expect(api.topicPresentation).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("qoralama (staff) belgisi", async () => {
