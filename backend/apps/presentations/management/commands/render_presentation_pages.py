@@ -1,12 +1,12 @@
 """Mavjud PDF taqdimotlar uchun sahifa rasmlarini tayyorlash (o'quvchi PDF'ni emas, rasmlarni
-ko'radi). Standart — faqat rasmi yo'qlari; `--all` — hammasi; `--sync` — Celery'siz.
-Celery'siz rejim shu jarayonda ishlaydi."""
+ko'radi). Standart — faqat rasmi yo'qlari (predeploy'da ham ishlaydi); `--all` — hammasi;
+`--sync` — Celery'siz, shu jarayonda."""
 
 from django.core.management.base import BaseCommand
 
+from apps.presentations import services
 from apps.presentations.models import Presentation, Source
 from apps.presentations.pages import render_pdf_pages
-from apps.presentations.tasks import render_pdf_pages as render_task
 
 
 class Command(BaseCommand):
@@ -21,15 +21,20 @@ class Command(BaseCommand):
         queryset = Presentation.objects.filter(source=Source.PDF).exclude(pdf_file="")
         if not options["all"]:
             queryset = queryset.filter(page_images=[])
-        count = 0
-        for presentation in queryset.only("id", "title", "pdf_file"):
-            count += 1
-            key = presentation.pdf_file.name
+        queued = skipped = 0
+        for presentation in queryset:
             self.stdout.write(f"{presentation.pk} {presentation.title}")
             if options["dry_run"]:
                 continue
             if options["sync"]:
-                render_pdf_pages(presentation.pk, key)
-            else:
-                render_task.delay(str(presentation.pk), key)
-        self.stdout.write(self.style.SUCCESS(f"{count} ta taqdimot"))
+                render_pdf_pages(presentation.pk, presentation.pdf_file.name)
+                queued += 1
+                continue
+            try:
+                services.rerender_pdf(presentation)
+                queued += 1
+            except services.RenderInProgress:
+                skipped += 1  # allaqachon tayyorlanmoqda
+        self.stdout.write(
+            self.style.SUCCESS(f"{queued} ta navbatga qo'yildi, {skipped} tasi jarayonda")
+        )

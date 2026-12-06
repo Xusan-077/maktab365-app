@@ -3370,7 +3370,8 @@
       "retry": "Qaytadan"
     },
     "retry": "Qayta urinish",
-    "pageLabel": "{n}-sahifa, jami {total}"
+    "pageLabel": "{n}-sahifa, jami {total}",
+    "preparing": "Slaydlar tayyorlanmoqda — bir necha soniyadan keyin o‘zi ochiladi."
   },
   "deckEditor": {
     "metaTitle": "Taqdimot muharriri",
@@ -3705,7 +3706,7 @@
       "replace": "Almashtirish",
       "uploaded": "Fayl yuklandi",
       "save": "Saqlash",
-      "publishHint": "Fayl yuklangan — nashr qilish mumkin.",
+      "publishHint": "Slaydlar tayyor — nashr qilish mumkin.",
       "errors": {
         "pdf_missing": "Avval PDF faylni yuklang.",
         "invalid_pdf": "PDF fayl buzilgan yoki o'qib bo'lmaydi.",
@@ -3721,7 +3722,6 @@
       "cancel": "Bekor qilish",
       "download": "PDF'ni yuklab olish",
       "view": {
-        "title": "Ko'rish",
         "open": "Slaydlarni ko'rish"
       },
       "render": {
@@ -3750,6 +3750,30 @@
           "file_too_large": "Rasm juda katta (5 MB gacha).",
           "unsupported_type": "Faqat JPG, PNG yoki WebP rasm."
         }
+      },
+      "steps": {
+        "title": "Tayyorlik",
+        "file": "PDF fayl yuklangan",
+        "fileMissing": "PDF fayl yuklanmagan",
+        "pagesFailed": "Slaydlarni tayyorlab bo'lmadi",
+        "cover": "Muqova: taqdimotning 1-sahifasi",
+        "coverCustom": "Muqova: siz yuklagan rasm",
+        "coverNone": "Muqova hali yo'q",
+        "published": "Saytda e'lon qilingan",
+        "draft": "Saytda hali ko'rinmaydi (qoralama)",
+        "next": {
+          "upload": "Keyingi qadam: pastdagi «Slaydlar» bo'limida PDF faylni yuklang.",
+          "wait": "Keyingi qadam: slaydlar tayyor bo'lishini kuting — sahifani yopsangiz ham davom etadi.",
+          "retry": "Keyingi qadam: «Slaydlarni tayyorlash» tugmasini bosing yoki boshqa PDF yuklang.",
+          "publish": "Hammasi tayyor — o'ngdagi «Nashr qilish» tugmasini bosing.",
+          "done": "Taqdimot saytda ko'rinmoqda."
+        }
+      },
+      "slides": {
+        "title": "Slaydlar",
+        "openAt": "{n}-slaydni ko'rish",
+        "more": "Yana {count} ta",
+        "replace": "Boshqa PDF bilan almashtirish"
       }
     }
   },

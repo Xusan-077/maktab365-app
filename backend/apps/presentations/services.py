@@ -458,6 +458,19 @@ def rerender_pdf(presentation: Presentation) -> Presentation:
     return presentation
 
 
+def ensure_pdf_pages(presentation: Presentation) -> None:
+    """Rasmi hali hech tayyorlanmagan PDF taqdimot (rasmlashdan oldin yuklangan) ochilganda
+    tayyorlashni o'zi navbatga qo'yadi. Faqat `none` holatda — xato (`failed`) qayta-qayta
+    urinilmaydi, uni admin qayta ishga tushiradi."""
+    if (
+        presentation.source == Source.PDF
+        and presentation.pdf_file
+        and not presentation.page_images
+        and presentation.conversion_status == ConversionStatus.NONE
+    ):
+        rerender_pdf(presentation)
+
+
 def set_cover(presentation: Presentation, cover) -> Presentation:
     """Admin yuklagan muqova (har qanday manba): PDF'ning avtomatik muqovasidan ustun."""
     data, ext = _read_cover(cover)
