@@ -1,0 +1,12 @@
+{
+  "description": "Slaydni sahifalarga bo'lish: backend `deck_split.py` (PPTX) va frontend `split.ts` (JSON renderer) bir xil. `parts` — har sahifadagi band/qator soni.",
+  "cases": [
+    { "type": "points", "count": 4, "parts": [4] },
+    { "type": "points", "count": 5, "parts": [3, 2] },
+    { "type": "plan", "count": 7, "parts": [4, 3] },
+    { "type": "summary", "count": 8, "parts": [4, 4] },
+    { "type": "table", "count": 6, "parts": [6] },
+    { "type": "table", "count": 7, "parts": [4, 3] },
+    { "type": "table", "count": 12, "parts": [6, 6] }
+  ]
+}

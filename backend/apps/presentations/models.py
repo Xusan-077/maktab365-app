@@ -29,6 +29,48 @@ class ConversionStatus(models.TextChoices):
     FAILED = "failed", "Failed"
 
 
+class RenderStatus(models.TextChoices):
+    """PPTX shablonli taqdimot: `.pptx` yasash va PDF'ga aylantirish (Celery)."""
+
+    NONE = "none", "None"
+    QUEUED = "queued", "Queued"
+    PROCESSING = "processing", "Processing"
+    READY = "ready", "Ready"
+    FAILED = "failed", "Failed"
+
+
+def template_upload_to(instance: "PptxTemplate", _filename: str) -> str:
+    return f"deck-templates/{instance.pk}/{uuid.uuid4().hex}.pptx"
+
+
+class PptxTemplate(UUIDModel, TimeStampedModel):
+    """Admin yuklagan PowerPoint shablon (`pptx_rules` qoidalari bo'yicha tekshirilgan).
+
+    Fayl ommaviy `covers` saqlashida (taxmin qilib bo'lmaydigan nom), metadata shu yerda."""
+
+    name = models.CharField(max_length=120)
+    subject_slug = models.CharField(max_length=80, db_index=True)
+    file = models.FileField(storage=covers_storage, upload_to=template_upload_to, max_length=255)
+    size = models.PositiveIntegerField(default=0)
+    # Maket → topilgan matn joylari; shablondagi shriftlar va serverda yo'qlari.
+    layouts = models.JSONField(default=dict, blank=True)
+    fonts = models.JSONField(default=list, blank=True)
+    missing_fonts = models.JSONField(default=list, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+
+    class Meta:
+        ordering = ["name", "id"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
 ThemeChoices = models.TextChoices("ThemeChoices", [(theme, theme) for theme in THEMES])
 
 
@@ -59,6 +101,23 @@ class Presentation(UUIDModel, TimeStampedModel):
     topic = models.CharField(max_length=200, blank=True, default="")
     subject_slug = models.CharField(max_length=80, blank=True, default="", db_index=True)
     template_id = models.CharField(max_length=40, blank=True, default="")
+    # PPTX shablon (kod shabloni `template_id` o'rniga): JSON shu shablonga joylanadi, natija
+    # `.pptx` (`pptx_file`) va undan PDF (`pdf_file`, `page_count`, `page_cover`) — fonda.
+    pptx_template = models.ForeignKey(
+        PptxTemplate,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="decks",
+    )
+    pptx_file = models.TextField(blank=True, default="", editable=False)
+    pptx_size = models.PositiveIntegerField(default=0, editable=False)
+    render_status = models.CharField(
+        max_length=12, choices=RenderStatus.choices, default=RenderStatus.NONE
+    )
+    render_error = models.CharField(max_length=64, blank=True, default="")
+    # Har yangi navbatga yangi token: eski (kechikkan) task natijasi yozilmaydi.
+    render_token = models.CharField(max_length=32, blank=True, default="", editable=False)
     title = models.CharField(max_length=200)
     slug = models.SlugField(max_length=80, unique=True, editable=False)
     subject = models.CharField(max_length=16, choices=ThemeChoices.choices, default="default")
@@ -121,6 +180,8 @@ class Presentation(UUIDModel, TimeStampedModel):
 
     @property
     def slide_count(self) -> int:
+        if self.pptx_template_id and self.page_count:
+            return self.page_count
         return (
             len(self.slides) if self.source in (Source.TEMPLATE, Source.JSON) else self.page_count
         )

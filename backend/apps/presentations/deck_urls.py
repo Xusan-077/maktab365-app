@@ -13,6 +13,18 @@ public_urlpatterns = [
 admin_urlpatterns = [
     path("decks/", views.DeckAdminListView.as_view(), name="admin-decks"),
     path("decks/validate/", views.DeckValidateView.as_view(), name="admin-decks-validate"),
+    path("deck-templates/", views.PptxTemplateListView.as_view(), name="admin-deck-templates"),
+    path(
+        "deck-templates/sample/",
+        views.PptxTemplateSampleView.as_view(),
+        name="admin-deck-templates-sample",
+    ),
+    path(
+        "deck-templates/<uuid:pk>/",
+        views.PptxTemplateDetailView.as_view(),
+        name="admin-deck-template",
+    ),
+    path("decks/<uuid:pk>/render/", views.DeckRenderView.as_view(), name="admin-deck-render"),
     path("decks/<uuid:pk>/", views.DeckAdminDetailView.as_view(), name="admin-deck"),
     path("decks/<uuid:pk>/publish/", views.DeckPublishView.as_view(), name="admin-deck-publish"),
     path(

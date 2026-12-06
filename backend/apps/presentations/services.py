@@ -539,6 +539,7 @@ def delete_presentation(presentation: Presentation) -> None:
         presentation.pdf_file.name if presentation.pdf_file else "",
         presentation.pdf_pending_file,
         presentation.page_cover,
+        presentation.pptx_file,
         *_legacy_page_keys(presentation.page_images),
     )
     presentation.delete()

@@ -12,9 +12,11 @@ from rest_framework.exceptions import ValidationError
 
 from apps.content.models import Subject
 
+from . import pptx_services
 from .deck_rules import validate_deck
 from .deck_templates import TEMPLATE_IDS
-from .models import Presentation, Source, Status
+from .models import PptxTemplate, Presentation, RenderStatus, Source, Status
+from .services import _drop_files
 
 MAX_TOPIC = 200
 
@@ -27,7 +29,10 @@ def _slug(topic: str) -> str:
 def public_decks() -> QuerySet[Presentation]:
     """Saytda ochiq: JSON (slaydlari bor) yoki fayli yuklangan PDF; faqat nashr qilingan."""
     return Presentation.objects.filter(status=Status.PUBLISHED).filter(
-        Q(source=Source.JSON) | Q(source=Source.PDF, page_count__gt=0)
+        Q(source=Source.JSON, pptx_template__isnull=True)
+        # PPTX shablonli: PDF tayyor bo'lgach (qayta tayyorlanayotganda eski PDF ko'rinadi).
+        | Q(source=Source.JSON, pptx_template__isnull=False, page_count__gt=0)
+        | Q(source=Source.PDF, page_count__gt=0)
     )
 
 
@@ -94,6 +99,13 @@ def validate_template(template_id: str) -> None:
         raise ValidationError({"template_id": ["unknown_template"]})
 
 
+def get_pptx_template(template_id) -> PptxTemplate:
+    template = PptxTemplate.objects.filter(pk=template_id).first()
+    if template is None:
+        raise ValidationError({"pptx_template": ["unknown_template"]})
+    return template
+
+
 def create_deck(user, data: dict) -> Presentation:
     errors = validate_meta(data)
     if errors:
@@ -110,9 +122,16 @@ def create_deck(user, data: dict) -> Presentation:
         "created_by": user,
     }
     if data["source"] == Source.JSON:
-        validate_template(data.get("template_id", ""))
-        fields.update(template_id=data["template_id"], slides=clean_deck(data.get("deck")))
-    return Presentation.objects.create(**fields)
+        if data.get("pptx_template"):
+            fields["pptx_template"] = get_pptx_template(data["pptx_template"])
+        else:
+            validate_template(data.get("template_id", ""))
+            fields["template_id"] = data["template_id"]
+        fields["slides"] = clean_deck(data.get("deck"))
+    deck = Presentation.objects.create(**fields)
+    if deck.pptx_template_id:
+        pptx_services.queue_render(deck)
+    return deck
 
 
 def update_deck(deck: Presentation, data: dict) -> Presentation:
@@ -125,16 +144,29 @@ def update_deck(deck: Presentation, data: dict) -> Presentation:
         deck.grade = data["grade"]
     if "topic" in data:
         deck.topic, deck.title = data["topic"], data["topic"][:200]
-    if "template_id" in data:
-        if deck.source != Source.JSON:
-            raise ValidationError({"template_id": ["not_json_source"]})
+    stale: list[str] = []
+    rerender = False
+    for key in ("template_id", "pptx_template", "deck"):
+        if key in data and deck.source != Source.JSON:
+            raise ValidationError({key: ["not_json_source"]})
+    if data.get("pptx_template"):
+        template = get_pptx_template(data["pptx_template"])
+        rerender = rerender or template.pk != deck.pptx_template_id
+        deck.pptx_template, deck.template_id = template, ""
+    elif data.get("template_id"):
         validate_template(data["template_id"])
+        if deck.pptx_template_id:
+            stale = pptx_services.drop_rendered(deck)
+            deck.pptx_template = None
         deck.template_id = data["template_id"]
     if "deck" in data:
-        if deck.source != Source.JSON:
-            raise ValidationError({"deck": ["not_json_source"]})
-        deck.slides = clean_deck(data["deck"])
+        slides = clean_deck(data["deck"])
+        rerender = rerender or slides != deck.slides
+        deck.slides = slides
     deck.save()
+    _drop_files(*stale)
+    if deck.pptx_template_id and (rerender or deck.render_status == RenderStatus.NONE):
+        pptx_services.queue_render(deck)
     return deck
 
 

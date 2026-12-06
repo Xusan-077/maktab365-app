@@ -4,10 +4,11 @@ Mavjud PDF yuklash servislari (`services`) qayta ishlatiladi. Audit `presentatio
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Count, Q
+from django.http import HttpResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework.exceptions import NotFound
+from rest_framework.exceptions import APIException, NotFound
 from rest_framework.generics import ListAPIView
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny
@@ -26,7 +27,7 @@ from apps.content.views import GRADE_PARAM, SUBJECT_PARAM, _int_param
 from apps.core.pagination import DefaultPagination
 from apps.core.throttling import PdfUploadThrottle
 
-from . import deck_services, services
+from . import deck_services, pptx_services, services
 from .deck_rules import validate_deck
 from .deck_serializers import (
     DeckAdminSerializer,
@@ -38,14 +39,26 @@ from .deck_serializers import (
     DeckUpdateSerializer,
     DeckValidateRequestSerializer,
     DeckValidateResponseSerializer,
+    PptxTemplateSerializer,
+    PptxTemplateUploadSerializer,
 )
-from .models import Presentation, Source
+from .models import PptxTemplate, Presentation, Source
+from .pptx_rules import PPTX_MIME
+from .pptx_sample import build_template
 from .serializers import CoverUploadSerializer
 
 PUBLIC_TAG = ["decks"]
 ADMIN_TAG = ["admin"]
 TARGET = "presentation"
-SNAPSHOT_FIELDS = ("topic", "subject_slug", "grade", "status", "source", "template_id")
+SNAPSHOT_FIELDS = (
+    "topic",
+    "subject_slug",
+    "grade",
+    "status",
+    "source",
+    "template_id",
+    "pptx_template_id",
+)
 CATALOG_CACHE = "public, max-age=60"
 CATALOG_PARAMS = [
     OpenApiParameter("q", OpenApiTypes.STR, description="Mavzu yoki fan"),
@@ -412,3 +425,115 @@ class DeckPageCoverView(APIView):
             deck = _get(pk)
             services.set_page_cover(deck, body.validated_data["cover"])
         return Response(_serialize(deck))
+
+
+class DeckRenderView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_decks_render",
+        tags=ADMIN_TAG,
+        request=None,
+        responses=DeckAdminSerializer,
+        summary="PPTX shablonli taqdimotni qayta tayyorlash (xato bo'lganda). Shablonsiz — 409 "
+        "`not_pptx_deck`",
+    )
+    def post(self, request, pk):
+        with transaction.atomic():
+            deck = _get(pk)
+            if not deck.pptx_template_id:
+                raise NotPptxDeck()
+            pptx_services.queue_render(deck)
+        return Response(_serialize(deck))
+
+
+# --- PPTX shablonlar ---
+
+
+class NotPptxDeck(APIException):
+    status_code = 409
+    default_code = "not_pptx_deck"
+    default_detail = "Taqdimot PPTX shablonda emas."
+
+
+def _templates():
+    return PptxTemplate.objects.annotate(deck_count=Count("decks"))
+
+
+class PptxTemplateListView(APIView):
+    permission_classes = [IsEditor]
+    parser_classes = [MultiPartParser]
+
+    @extend_schema(
+        operation_id="admin_deck_templates_list",
+        tags=ADMIN_TAG,
+        responses=PptxTemplateSerializer(many=True),
+        summary="PPTX shablonlar (paginatsiyasiz)",
+    )
+    def get(self, request):
+        return Response(PptxTemplateSerializer(_templates(), many=True).data)
+
+    @extend_schema(
+        operation_id="admin_deck_templates_create",
+        tags=ADMIN_TAG,
+        request={"multipart/form-data": PptxTemplateUploadSerializer},
+        responses={201: PptxTemplateSerializer},
+        summary="PPTX shablon yuklash. Tekshiruv xatolari 400 `details.file`: "
+        "`layout_missing:<maket>`, `placeholder_missing:<maket>:<joy>`, `invalid_file`, "
+        "`unsafe_archive`, `file_too_large`",
+    )
+    def post(self, request):
+        body = PptxTemplateUploadSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        data = body.validated_data
+        with transaction.atomic():
+            template = pptx_services.create_template(
+                request.user, name=data["name"], subject=data["subject"], upload=data["file"]
+            )
+            audit.record(
+                request.user,
+                "create",
+                "deck_template",
+                template.pk,
+                label=template.name[:60],
+                request=request,
+            )
+        return Response(PptxTemplateSerializer(_templates().get(pk=template.pk)).data, status=201)
+
+
+class PptxTemplateDetailView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="admin_deck_templates_destroy",
+        tags=ADMIN_TAG,
+        responses={204: None},
+        summary="O'chirish (faqat admin). Taqdimotlarda ishlatilsa — 409 `template_in_use`",
+    )
+    def delete(self, request, pk):
+        with transaction.atomic():
+            template = PptxTemplate.objects.select_for_update().filter(pk=pk).first()
+            if template is None:
+                raise NotFound()
+            audit.record(
+                request.user, "delete", "deck_template", template.pk, label=template.name[:60],
+                request=request,
+            )  # fmt: skip
+            pptx_services.delete_template(template)
+        return Response(status=204)
+
+
+class PptxTemplateSampleView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_deck_templates_sample",
+        tags=ADMIN_TAG,
+        responses={(200, PPTX_MIME): OpenApiTypes.BINARY},
+        summary="Namuna shablon: 8 ta maket, matn joylari belgilangan bo'sh `.pptx`",
+    )
+    def get(self, request):
+        response = HttpResponse(build_template(), content_type=PPTX_MIME)
+        response["Content-Disposition"] = 'attachment; filename="darslik365-shablon.pptx"'
+        response["Cache-Control"] = "private, max-age=300"
+        return response

@@ -1,0 +1,30 @@
+# Celery worker: asosiy image + LibreOffice (PPTX → PDF, `apps/presentations/pptx_convert.py`).
+# Web servis `Dockerfile` bilan qoladi (LibreOffice'siz, ~590 MB kichik). Railway: `railway.worker.json`.
+# Shriftlar ro'yxati `apps/presentations/pptx_rules.SERVER_FONTS` bilan mos bo'lishi kerak.
+FROM python:3.12-slim AS base
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    PATH="/app/.venv/bin:$PATH" \
+    SOFFICE_BIN=soffice
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libreoffice-impress-nogui \
+        fonts-dejavu-core fonts-liberation2 fonts-crosextra-carlito fonts-crosextra-caladea \
+        fonts-open-sans fonts-roboto-unhinted fonts-lato fonts-montserrat \
+        fonts-inter \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
+
+WORKDIR /app
+
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-install-project
+
+COPY . .
+
+CMD ["celery", "-A", "config", "worker", "-l", "info", "--concurrency=2", "--max-tasks-per-child=50"]

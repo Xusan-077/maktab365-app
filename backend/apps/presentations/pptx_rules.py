@@ -1,0 +1,164 @@
+"""PPTX shablon qoidalari va yuklangan faylni tekshirish.
+
+Shablon — `.pptx`: har slayd turi uchun Slide Master'da bitta maket (layout), maket nomi turning
+o'zi (`title`, `plan`, …). Maket ichidagi matn joylari (placeholder) Selection Pane'dagi nom bilan
+topiladi (`title`, `item_1` …). Nomlar katta-kichik harf va chetdagi bo'shliqlarsiz solishtiriladi.
+Qoida hujjati: `docs/pptx-templates.md`.
+
+Xatolar barqaror kodlar (`details.file`), matnni frontend i18n tanlaydi:
+`layout_missing:<maket>`, `placeholder_missing:<maket>:<joy>`, `invalid_file`, `unsafe_archive`.
+"""
+
+import io
+import zipfile
+from dataclasses import dataclass, field
+
+from django.conf import settings
+from lxml import etree
+from pptx import Presentation as PptxFile
+from pptx.oxml.ns import qn
+
+from .deck_schemas import DECK_SLIDE_TYPES
+
+ITEMS = tuple(f"item_{n}" for n in range(1, 5))
+STATS = tuple(f"stat_{n}_{part}" for n in range(1, 5) for part in ("value", "label"))
+OPTIONS = tuple(f"option_{n}" for n in range(1, 5))
+
+# Maket → (majburiy, ixtiyoriy) matn joylari.
+LAYOUT_RULES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "title": (("title",), ("subtitle",)),
+    "plan": (ITEMS, ("title",)),
+    "definition": (("term", "text"), ()),
+    "points": (("title", *ITEMS), ()),
+    "facts": (("title", *STATS), ()),
+    "table": (("title", "table"), ()),
+    "quiz": (("question", *OPTIONS), ("answer",)),
+    "summary": (ITEMS, ("title",)),
+}
+assert tuple(LAYOUT_RULES) == DECK_SLIDE_TYPES
+
+PPTX_MIME = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+# Zip bomb'ga qarshi: ochilgan hajm va fayllar soni chegarasi.
+MAX_ARCHIVE_ENTRIES = 3000
+MAX_UNPACKED_RATIO = 20
+
+# Worker image'ida (`Dockerfile.worker`) bor shriftlar va LibreOffice metrik o'rinbosarlari bor
+# keng tarqalgan nomlar. Boshqa shrift PDF'da o'xshashi bilan almashadi — admin ogohlantiriladi.
+SERVER_FONTS = frozenset(
+    name.lower()
+    for name in (
+        "Arial", "Calibri", "Calibri Light", "Cambria", "Courier New",
+        "Times New Roman", "Liberation Sans", "Liberation Serif", "Liberation Mono",
+        "Carlito", "Caladea", "DejaVu Sans", "DejaVu Serif", "DejaVu Sans Mono",
+        "Open Sans", "Roboto", "Roboto Condensed", "Lato", "Montserrat", "Inter",
+        "Symbol", "Wingdings",
+    )
+)  # fmt: skip
+
+
+def norm(name: str) -> str:
+    return (name or "").strip().lower()
+
+
+@dataclass
+class TemplateReport:
+    errors: list[str] = field(default_factory=list)
+    # Maket → topilgan joylar (frontend kartada ko'rsatadi).
+    layouts: dict[str, list[str]] = field(default_factory=dict)
+    fonts: list[str] = field(default_factory=list)
+    missing_fonts: list[str] = field(default_factory=list)
+    slide_size: tuple[int, int] = (0, 0)
+
+
+def layouts_by_type(prs) -> dict:
+    """Nomi slayd turiga mos birinchi maket (barcha Slide Master'lar bo'yicha)."""
+    found: dict = {}
+    for master in prs.slide_masters:
+        for layout in master.slide_layouts:
+            key = norm(layout.name)
+            if key in LAYOUT_RULES and key not in found:
+                found[key] = layout
+    return found
+
+
+def placeholders_by_name(layout) -> dict:
+    found: dict = {}
+    for placeholder in layout.placeholders:
+        found.setdefault(norm(placeholder.name), placeholder)
+    return found
+
+
+def _fonts(prs) -> list[str]:
+    names: set[str] = set()
+    parts = []
+    for master in prs.slide_masters:
+        parts.append(master.part)
+        parts.extend(layout.part for layout in master.slide_layouts)
+        theme = next(
+            (
+                rel.target_part
+                for rel in master.part.rels.values()
+                if rel.reltype.endswith("/theme")
+            ),
+            None,
+        )
+        if theme is not None:
+            root = etree.fromstring(theme.blob)
+            for tag in ("a:majorFont", "a:minorFont"):
+                for latin in root.iter(qn(tag)):
+                    face = latin.find(qn("a:latin"))
+                    if face is not None and face.get("typeface"):
+                        names.add(face.get("typeface"))
+    for part in parts:
+        for latin in part._element.iter(qn("a:latin")):
+            face = latin.get("typeface", "")
+            if face and not face.startswith("+"):
+                names.add(face)
+    return sorted(names)
+
+
+def _check_archive(data: bytes) -> bool:
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            entries = archive.infolist()
+    except zipfile.BadZipFile:
+        return False
+    unpacked = sum(entry.file_size for entry in entries)
+    return len(entries) <= MAX_ARCHIVE_ENTRIES and unpacked <= len(data) * MAX_UNPACKED_RATIO + (
+        50 * 1024 * 1024
+    )
+
+
+def inspect_template(data: bytes) -> TemplateReport:
+    """Shablonni tekshiradi: 8 ta maket va har biridagi majburiy matn joylari."""
+    report = TemplateReport()
+    if len(data) > settings.PPTX_TEMPLATE_MAX_BYTES:
+        report.errors.append("file_too_large")
+        return report
+    if not data.startswith(b"PK"):
+        report.errors.append("invalid_file")
+        return report
+    if not _check_archive(data):
+        report.errors.append("unsafe_archive")
+        return report
+    try:
+        prs = PptxFile(io.BytesIO(data))
+    except Exception:  # noqa: BLE001 — python-pptx turli xato beradi; mijozga bitta kod
+        report.errors.append("invalid_file")
+        return report
+
+    report.slide_size = (prs.slide_width or 0, prs.slide_height or 0)
+    layouts = layouts_by_type(prs)
+    for kind, (required, optional) in LAYOUT_RULES.items():
+        layout = layouts.get(kind)
+        if layout is None:
+            report.errors.append(f"layout_missing:{kind}")
+            continue
+        names = placeholders_by_name(layout)
+        report.layouts[kind] = [name for name in (*required, *optional) if name in names]
+        report.errors.extend(
+            f"placeholder_missing:{kind}:{name}" for name in required if name not in names
+        )
+    report.fonts = _fonts(prs)
+    report.missing_fonts = [name for name in report.fonts if norm(name) not in SERVER_FONTS]
+    return report

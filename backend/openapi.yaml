@@ -3378,6 +3378,101 @@ paths:
               schema:
                 $ref: '#/components/schemas/DeckValidateResponse'
           description: ''
+  /api/v1/admin/deck-templates/:
+    get:
+      operationId: admin_deck_templates_list
+      summary: PPTX shablonlar (paginatsiyasiz)
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PptxTemplate'
+          description: ''
+    post:
+      operationId: admin_deck_templates_create
+      summary: 'PPTX shablon yuklash. Tekshiruv xatolari 400 `details.file`: `layout_missing:<maket>`,
+        `placeholder_missing:<maket>:<joy>`, `invalid_file`, `unsafe_archive`, `file_too_large`'
+      tags:
+      - admin
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PptxTemplateUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PptxTemplate'
+          description: ''
+  /api/v1/admin/deck-templates/sample/:
+    get:
+      operationId: admin_deck_templates_sample
+      summary: 'Namuna shablon: 8 ta maket, matn joylari belgilangan bo''sh `.pptx`'
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.presentationml.presentation:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/admin/deck-templates/{id}/:
+    delete:
+      operationId: admin_deck_templates_destroy
+      summary: O'chirish (faqat admin). Taqdimotlarda ishlatilsa — 409 `template_in_use`
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/decks/{id}/render/:
+    post:
+      operationId: admin_decks_render
+      summary: PPTX shablonli taqdimotni qayta tayyorlash (xato bo'lganda). Shablonsiz
+        — 409 `not_pptx_deck`
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeckAdmin'
+          description: ''
   /api/v1/admin/decks/{id}/:
     get:
       operationId: admin_decks_retrieve
@@ -6849,6 +6944,12 @@ components:
         template_id:
           type: string
           readOnly: true
+        pptx_template:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+          description: PPTX shablon (bo'lsa `template_id` bo'sh, sayt PDF'ni ko'rsatadi)
         slide_count:
           type: integer
           readOnly: true
@@ -6856,8 +6957,8 @@ components:
           type: string
           nullable: true
           readOnly: true
-          description: 'PDF: 1-sahifadan muqova (bo''lsa); JSON: yo''q — karta tema
-            bilan chiziladi'
+          description: 'PDF va PPTX shablonli: 1-sahifadan muqova (bo''lsa); kod shablonli
+            JSON: yo''q — karta tema bilan chiziladi'
         updated_at:
           type: string
           format: date-time
@@ -6870,11 +6971,20 @@ components:
           type: string
           nullable: true
           readOnly: true
+          description: PDF manba yoki PPTX shablondan tayyorlangan PDF (bo'lsa — sayt
+            shuni ko'rsatadi)
+        pptx_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'PPTX shablonli: tayyor `.pptx` fayl'
       required:
       - cover_url
       - grade
       - id
       - pdf_url
+      - pptx_template
+      - pptx_url
       - slide_count
       - slides
       - source
@@ -6909,6 +7019,12 @@ components:
         template_id:
           type: string
           readOnly: true
+        pptx_template:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+          description: PPTX shablon (bo'lsa `template_id` bo'sh, sayt PDF'ni ko'rsatadi)
         slide_count:
           type: integer
           readOnly: true
@@ -6916,8 +7032,8 @@ components:
           type: string
           nullable: true
           readOnly: true
-          description: 'PDF: 1-sahifadan muqova (bo''lsa); JSON: yo''q — karta tema
-            bilan chiziladi'
+          description: 'PDF va PPTX shablonli: 1-sahifadan muqova (bo''lsa); kod shablonli
+            JSON: yo''q — karta tema bilan chiziladi'
         updated_at:
           type: string
           format: date-time
@@ -6930,6 +7046,13 @@ components:
           type: string
           nullable: true
           readOnly: true
+          description: PDF manba yoki PPTX shablondan tayyorlangan PDF (bo'lsa — sayt
+            shuni ko'rsatadi)
+        pptx_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'PPTX shablonli: tayyor `.pptx` fayl'
         status:
           allOf:
           - $ref: '#/components/schemas/PdfBookAdminStatusEnum'
@@ -6942,6 +7065,13 @@ components:
           readOnly: true
           description: PDF 1-sahifasidan avtomatik muqova bormi (`false` — admin sahifasi
             uni brauzerda chizib `page-cover/` ga yuklaydi)
+        render_status:
+          allOf:
+          - $ref: '#/components/schemas/DeckRenderStatusEnum'
+          readOnly: true
+        render_error:
+          type: string
+          readOnly: true
         created_at:
           type: string
           format: date-time
@@ -6954,6 +7084,10 @@ components:
       - page_cover
       - pdf_size
       - pdf_url
+      - pptx_template
+      - pptx_url
+      - render_error
+      - render_status
       - slide_count
       - slides
       - source
@@ -6989,6 +7123,12 @@ components:
         template_id:
           type: string
           readOnly: true
+        pptx_template:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+          description: PPTX shablon (bo'lsa `template_id` bo'sh, sayt PDF'ni ko'rsatadi)
         slide_count:
           type: integer
           readOnly: true
@@ -6996,8 +7136,8 @@ components:
           type: string
           nullable: true
           readOnly: true
-          description: 'PDF: 1-sahifadan muqova (bo''lsa); JSON: yo''q — karta tema
-            bilan chiziladi'
+          description: 'PDF va PPTX shablonli: 1-sahifadan muqova (bo''lsa); kod shablonli
+            JSON: yo''q — karta tema bilan chiziladi'
         updated_at:
           type: string
           format: date-time
@@ -7006,6 +7146,7 @@ components:
       - cover_url
       - grade
       - id
+      - pptx_template
       - slide_count
       - source
       - subject
@@ -7034,6 +7175,10 @@ components:
           $ref: '#/components/schemas/DeckCreateSourceEnum'
         template_id:
           $ref: '#/components/schemas/TemplateIdEnum'
+        pptx_template:
+          type: string
+          format: uuid
+          description: PPTX shablon id'si (`template_id` o'rniga)
         deck:
           description: 'JSON manba: `{subject, grade, topic, slides: [...]}`'
       required:
@@ -7274,6 +7419,20 @@ components:
       - answer
       title: DeckQuizSlide
       type: object
+    DeckRenderStatusEnum:
+      enum:
+      - none
+      - queued
+      - processing
+      - ready
+      - failed
+      type: string
+      description: |-
+        * `none` - None
+        * `queued` - Queued
+        * `processing` - Processing
+        * `ready` - Ready
+        * `failed` - Failed
     DeckSlides:
       description: 'OpenAPI uchun: slaydlar ro''yxati (discriminated union).'
       items:
@@ -9661,6 +9820,9 @@ components:
           maxLength: 200
         template_id:
           $ref: '#/components/schemas/TemplateIdEnum'
+        pptx_template:
+          type: string
+          format: uuid
         deck: {}
     PatchedGameTopicUpdateRequest:
       type: object
@@ -10357,6 +10519,86 @@ components:
       - points
       title: PolygonShape
       type: object
+    PptxTemplate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        subject:
+          type: string
+          readOnly: true
+        size:
+          type: integer
+          readOnly: true
+        file_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Yuklangan shablon fayli
+        layouts:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          readOnly: true
+          description: Maket → topilgan matn joylari
+        fonts:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        missing_fonts:
+          type: array
+          items:
+            type: string
+          readOnly: true
+          description: 'Serverda yo''q shriftlar: PDF''da o''xshashi bilan almashadi'
+        deck_count:
+          type: integer
+          readOnly: true
+          description: Shu shablondagi taqdimotlar
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - deck_count
+      - file_url
+      - fonts
+      - id
+      - layouts
+      - missing_fonts
+      - name
+      - size
+      - subject
+    PptxTemplateUploadRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        subject:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        file:
+          type: string
+          format: binary
+          description: '`.pptx`, maketlar: title, plan, definition, points, facts,
+            table, quiz, summary'
+      required:
+      - file
+      - name
+      - subject
     Presentation:
       type: object
       description: Ochiq javob (o'quvchi ham ko'radi).
