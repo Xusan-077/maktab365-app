@@ -1,0 +1,68 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
+import { Download } from "lucide-react";
+import { useTranslations } from "next-intl";
+
+/** pdf.js faqat brauzerda va faqat oyna ochilganda yuklanadi. */
+const PdfDeckViewer = dynamic(
+  () => import("@/components/presentations/PdfDeckViewer").then((mod) => mod.PdfDeckViewer),
+  { ssr: false },
+);
+
+export interface PdfPreviewDialogProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  /** Asl PDF (admin javobidagi `pdf_url`). */
+  src: string;
+  pageCount: number;
+}
+
+/**
+ * Admin: yuklangan PDF taqdimotni to'liq ekranli oynada slaydma-slayd ko'rish va yuklab olish.
+ * Native `<dialog>` (`showModal`): fokus ichida qoladi, Esc yopadi.
+ */
+export function PdfPreviewDialog({ open, onClose, title, src, pageCount }: PdfPreviewDialogProps) {
+  const t = useTranslations("deckEditor.pdf");
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    else if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  return (
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onClose={onClose}
+      className="m-0 h-dvh max-h-none w-full max-w-none bg-neutral-950 p-0"
+      data-testid="pdf-preview-dialog"
+    >
+      {open && (
+        <PdfDeckViewer
+          source={{ kind: "pdf", src, pageCount }}
+          title={title}
+          onBack={onClose}
+          actions={
+            <a
+              href={src}
+              download
+              target="_blank"
+              rel="noopener"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-white/10 px-4 text-sm font-medium text-white hover:bg-white/20 focus-visible:outline-white"
+              data-testid="pdf-preview-download"
+            >
+              <Download className="size-4" aria-hidden />
+              <span className="hidden sm:inline">{t("download")}</span>
+            </a>
+          }
+        />
+      )}
+    </dialog>
+  );
+}

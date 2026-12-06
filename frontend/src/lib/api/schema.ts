@@ -1498,6 +1498,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/presentations/{id}/pdf/render/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** PDF sahifalarini rasmga qayta aylantirish (xato bo'lsa yoki eski taqdimot). Xatolar: 409 `not_pdf_source`, `pdf_missing`, `render_in_progress` */
+        post: operations["admin_presentations_pdf_render"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/{id}/cover/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Muqova (screen) yuklash: katalog kartasida PDF 1-sahifasi o'rniga. Xatolar: 413 `file_too_large`, 415 `unsupported_type` */
+        post: operations["admin_presentations_cover_upload"];
+        /** Admin muqovasini olib tashlash (PDF'da 1-sahifa muqovasi qaytadi) */
+        delete: operations["admin_presentations_cover_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/presentations/{id}/publish/": {
         parameters: {
             query?: never;
@@ -2980,6 +3015,13 @@ export interface components {
          * @enum {string}
          */
         CoverModeEnum: "auto" | "first_page" | "custom";
+        CoverUploadRequest: {
+            /**
+             * Format: binary
+             * @description Muqova (JPEG/PNG/WebP), katalog kartasida
+             */
+            cover: string;
+        };
         Dashboard: {
             continue: components["schemas"]["PdfLibraryItem"] | null;
             subjects: components["schemas"]["DashboardSubject"][];
@@ -4259,12 +4301,11 @@ export interface components {
             readonly status: components["schemas"]["PdfBookAdminStatusEnum"];
             readonly slides: components["schemas"]["PresentationSlides"];
             readonly slide_count: number;
+            /** @description PDF manba: slaydlar rasmlari (WebP). PDF faylning o'zi ochiq javobda yo'q — o'quvchi uni yuklab ololmaydi (fayl faqat admin javobida, `pdf_url`) */
             readonly pages: components["schemas"]["PresentationPage"][];
-            readonly pdf_download: boolean;
             /** @description HTML manba: o'z-o'zidan ishlaydigan taqdimot fayli (`?embed=1` bilan ochiladi) */
             readonly html_url: string | null;
-            /** @description PDF manba: taqdimot fayli (brauzerda pdf.js bilan sahifama-sahifa chiziladi) */
-            readonly pdf_url: string | null;
+            /** @description Muqova: admin yuklagan rasm, bo'lmasa PDF'ning 1-sahifasi */
             readonly cover_url: string | null;
             /** Format: date-time */
             readonly published_at: string | null;
@@ -4288,17 +4329,20 @@ export interface components {
             readonly status: components["schemas"]["PdfBookAdminStatusEnum"];
             readonly slides: components["schemas"]["PresentationSlides"];
             readonly slide_count: number;
+            /** @description PDF manba: slaydlar rasmlari (WebP). PDF faylning o'zi ochiq javobda yo'q — o'quvchi uni yuklab ololmaydi (fayl faqat admin javobida, `pdf_url`) */
             readonly pages: components["schemas"]["PresentationPage"][];
-            readonly pdf_download: boolean;
             /** @description HTML manba: o'z-o'zidan ishlaydigan taqdimot fayli (`?embed=1` bilan ochiladi) */
             readonly html_url: string | null;
-            /** @description PDF manba: taqdimot fayli (brauzerda pdf.js bilan sahifama-sahifa chiziladi) */
-            readonly pdf_url: string | null;
+            /** @description Muqova: admin yuklagan rasm, bo'lmasa PDF'ning 1-sahifasi */
             readonly cover_url: string | null;
             /** Format: date-time */
             readonly published_at: string | null;
             /** Format: date-time */
             readonly updated_at: string;
+            /** @description PDF manba: asl fayl — faqat admin panelida (ko'rish va yuklab olish) */
+            readonly pdf_url: string | null;
+            /** @description Muqova admin yuklagan rasmmi (`false` — PDF'ning 1-sahifasi yoki yo'q) */
+            readonly custom_cover: boolean;
             readonly theme_override: string;
             readonly conversion_status: components["schemas"]["PresentationConversionStatusEnum"];
             readonly conversion_progress: number;
@@ -4334,7 +4378,7 @@ export interface components {
             readonly interactive_count: number;
             readonly quiz_questions: number;
             readonly source: components["schemas"]["PresentationSourceEnum"];
-            /** @description Muqova rasmi (HTML taqdimot); bo'lmasa karta fan temasida chiziladi */
+            /** @description Muqova: admin yuklagan rasm yoki PDF'ning 1-sahifasi; bo'lmasa karta fan temasida chiziladi */
             readonly cover_url: string | null;
             /** Format: date-time */
             readonly updated_at: string;
@@ -7803,6 +7847,73 @@ export interface operations {
                 "multipart/form-data": components["schemas"]["PdfUploadFileRequest"];
             };
         };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresentationAdmin"];
+                };
+            };
+        };
+    };
+    admin_presentations_pdf_render: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresentationAdmin"];
+                };
+            };
+        };
+    };
+    admin_presentations_cover_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["CoverUploadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresentationAdmin"];
+                };
+            };
+        };
+    };
+    admin_presentations_cover_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {

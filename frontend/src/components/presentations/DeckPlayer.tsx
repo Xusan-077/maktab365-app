@@ -26,7 +26,7 @@ const HtmlDeckViewer = dynamic(() =>
   import("@/components/presentation-demo/HtmlDeckViewer").then((mod) => mod.HtmlDeckViewer),
 );
 
-/** PDF taqdimot ko'rgichi (pdf.js) faqat brauzerda va faqat kerak bo'lganda yuklanadi. */
+/** PDF taqdimot ko'rgichi (sahifa rasmlari) faqat brauzerda va faqat kerak bo'lganda yuklanadi. */
 const PdfDeckViewer = dynamic(() => import("./PdfDeckViewer").then((mod) => mod.PdfDeckViewer), {
   ssr: false,
 });
@@ -101,7 +101,10 @@ export function DeckPlayer({ chapterId, topicTitle, bookTitle, backHref }: DeckP
   }, [index]);
 
   const toggleFullscreen = fullscreen.toggle;
+  // PDF/HTML taqdimotning o'z ko'rgichi klaviaturani o'zi boshqaradi (bu yerdagisi ularni bosardi).
+  const ownKeys = presentation !== null && presentation.source !== "template";
   useEffect(() => {
+    if (ownKeys) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       if (isTypingTarget(event.target)) return;
@@ -129,6 +132,7 @@ export function DeckPlayer({ chapterId, topicTitle, bookTitle, backHref }: DeckP
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [
+    ownKeys,
     go,
     index,
     count,
@@ -168,13 +172,12 @@ export function DeckPlayer({ chapterId, topicTitle, bookTitle, backHref }: DeckP
     [ready, recordQuiz],
   );
 
-  // Admin yuklagan PDF taqdimot: sahifalar slayd sifatida (pdf.js, canvas).
-  if (presentation?.source === "pdf" && presentation.pdf_url) {
+  // Admin yuklagan PDF taqdimot: sahifalar rasmlari (PDF faylning o'zi o'quvchiga berilmaydi).
+  if (presentation?.source === "pdf" && presentation.pages.length > 0) {
     return (
       <PdfDeckViewer
-        src={presentation.pdf_url}
+        source={{ kind: "images", pages: presentation.pages }}
         title={topicTitle}
-        pageCount={presentation.slide_count}
         backHref={backHref}
       />
     );

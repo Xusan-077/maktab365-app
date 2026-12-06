@@ -139,6 +139,38 @@ export class PresentationsAdminApi {
     if (result.error) unwrap(result);
   }
 
+  /** PDF sahifalarini rasmga qayta aylantirish (xato bo'lsa yoki eski taqdimot uchun). */
+  async renderPdf(id: string): Promise<PresentationAdmin> {
+    return unwrap(
+      await this.client.POST("/api/v1/admin/presentations/{id}/pdf/render/", {
+        params: { path: { id } },
+      }),
+    );
+  }
+
+  /** Admin muqovasi (screen): katalog kartasida PDF 1-sahifasi o'rniga. */
+  async uploadCover(id: string, cover: File): Promise<PresentationAdmin> {
+    const result = await this.client.POST("/api/v1/admin/presentations/{id}/cover/", {
+      params: { path: { id } },
+      body: { cover: "" },
+      bodySerializer: () => {
+        const form = new FormData();
+        form.set("cover", cover);
+        return form;
+      },
+    });
+    return unwrap(result);
+  }
+
+  /** Admin muqovasini olib tashlash: PDF'da 1-sahifa muqovasi qaytadi. */
+  async removeCover(id: string): Promise<PresentationAdmin> {
+    return unwrap(
+      await this.client.DELETE("/api/v1/admin/presentations/{id}/cover/", {
+        params: { path: { id } },
+      }),
+    );
+  }
+
   /** Tekshiruv (nashr qoidalari bilan); hech narsa saqlanmaydi. */
   async importPreview(deck: unknown): Promise<DeckImportPreview> {
     return unwrap(

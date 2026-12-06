@@ -130,6 +130,30 @@ describe("DeckPlayer", () => {
     expect((await screen.findByRole("alert")).textContent).toContain(uz.deck.empty);
   });
 
+  it("PDF taqdimot: faqat sahifa rasmlari ko'rsatiladi (PDF fayl yo'q), ←/→ almashtiradi", async () => {
+    const pages = [1, 2, 3].map((n) => ({
+      url: `https://cdn.test/presentations/p/00${n}.webp`,
+      width: 1920,
+      height: 1080,
+    }));
+    api.topicPresentation.mockResolvedValue({
+      ...MOCK_DECK,
+      source: "pdf",
+      slides: [],
+      slide_count: 3,
+      pages,
+    });
+    setup();
+    const image = (await screen.findByTestId("pdf-deck-image")) as HTMLImageElement;
+    expect(image.src).toBe(pages[0]!.url);
+    expect(screen.getByTestId("pdf-deck-position").textContent).toContain("1 / 3");
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    await waitFor(() =>
+      expect((screen.getByTestId("pdf-deck-image") as HTMLImageElement).src).toBe(pages[1]!.url),
+    );
+    expect(document.querySelector("canvas")).toBeNull();
+  });
+
   it("qoralama (staff) belgisi", async () => {
     api.topicPresentation.mockResolvedValue({ ...MOCK_DECK, status: "draft" });
     setup();

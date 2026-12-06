@@ -88,6 +88,9 @@ class Presentation(UUIDModel, TimeStampedModel):
     html_file = models.TextField(blank=True, default="", editable=False)
     html_size = models.PositiveIntegerField(default=0, editable=False)
     cover_image = models.TextField(blank=True, default="", editable=False)
+    # PDF manba: 1-sahifadan avtomatik muqova (`render_pdf_pages`); `cover_image` (admin yuklagan
+    # rasm) bo'lsa u ustun. O'quvchi PDF faylni olmaydi — faqat `page_images` (WebP) ni ko'radi.
+    page_cover = models.TextField(blank=True, default="", editable=False)
 
     class Meta:
         ordering = ["-updated_at"]

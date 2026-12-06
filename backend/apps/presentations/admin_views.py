@@ -27,6 +27,7 @@ from . import services
 from .models import Presentation, Source, Status
 from .rules import validate_slides
 from .serializers import (
+    CoverUploadSerializer,
     DeckExportSerializer,
     DeckImportPreviewSerializer,
     DeckImportRequestSerializer,
@@ -281,6 +282,61 @@ class PresentationPdfUploadView(APIView):
         before = audit.snapshot(presentation, SNAPSHOT_FIELDS)
         services.upload_pdf(presentation, body.validated_data["file"])
         _record(request, "pdf_upload", presentation, before)
+        return Response(PresentationAdminSerializer(presentation).data)
+
+
+class PresentationPdfRenderView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_presentations_pdf_render",
+        tags=TAG,
+        request=None,
+        responses=PresentationAdminSerializer,
+        summary="PDF sahifalarini rasmga qayta aylantirish (xato bo'lsa yoki eski taqdimot). "
+        "Xatolar: 409 `not_pdf_source`, `pdf_missing`, `render_in_progress`",
+    )
+    def post(self, request, pk):
+        with transaction.atomic():
+            presentation = _get(pk)
+            services.rerender_pdf(presentation)
+            _record(request, "pdf_render", presentation)
+        return Response(PresentationAdminSerializer(presentation).data)
+
+
+class PresentationCoverView(APIView):
+    permission_classes = [IsEditor]
+    parser_classes = [MultiPartParser]
+
+    @extend_schema(
+        operation_id="admin_presentations_cover_upload",
+        tags=TAG,
+        request={"multipart/form-data": CoverUploadSerializer},
+        responses=PresentationAdminSerializer,
+        summary="Muqova (screen) yuklash: katalog kartasida PDF 1-sahifasi o'rniga. "
+        "Xatolar: 413 `file_too_large`, 415 `unsupported_type`",
+    )
+    def post(self, request, pk):
+        body = CoverUploadSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        with transaction.atomic():
+            presentation = _get(pk)
+            services.set_cover(presentation, body.validated_data["cover"])
+            _record(request, "cover_upload", presentation)
+        return Response(PresentationAdminSerializer(presentation).data)
+
+    @extend_schema(
+        operation_id="admin_presentations_cover_remove",
+        tags=TAG,
+        request=None,
+        responses={200: PresentationAdminSerializer},
+        summary="Admin muqovasini olib tashlash (PDF'da 1-sahifa muqovasi qaytadi)",
+    )
+    def delete(self, request, pk):
+        with transaction.atomic():
+            presentation = _get(pk)
+            services.remove_cover(presentation)
+            _record(request, "cover_remove", presentation)
         return Response(PresentationAdminSerializer(presentation).data)
 
 
