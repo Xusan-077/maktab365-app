@@ -791,7 +791,9 @@
       "textbooks": "Maktab darsliklari",
       "library": "Kutubxona",
       "games": "O'yinlar",
-      "presentations": "Taqdimotlar"
+      "presentations": "Taqdimotlar",
+      "deckAdd": "Taqdimot qo'shish",
+      "templates": "Shablonlar"
     },
     "roles": {
       "student": "O'quvchi",
@@ -3838,6 +3840,206 @@
     "catalog": {
       "slides": "{count, plural, other {# ta slayd}}",
       "cards": "{count, plural, other {# ta karta slaydi}}"
+    }
+  },
+  "templateDecks": {
+    "card": {
+      "grade": "{grade}-sinf",
+      "slides": "{count} slayd",
+      "pages": "{count} bet"
+    },
+    "slide": {
+      "plan": "Reja",
+      "summary": "Xulosa",
+      "definition": "Ta'rif",
+      "quiz": "Savol",
+      "quizOptions": "Javob variantlari",
+      "correct": "To'g'ri javob!",
+      "wrong": "Noto'g'ri",
+      "wrongWithAnswer": "Noto'g'ri. To'g'ri javob: {answer}"
+    },
+    "player": {
+      "carousel": "Taqdimot",
+      "label": "{topic} taqdimoti",
+      "prev": "Oldingi slayd",
+      "next": "Keyingi slayd",
+      "fullscreen": "To'liq ekran",
+      "exitFullscreen": "To'liq ekrandan chiqish",
+      "counter": "{current} / {total}"
+    },
+    "page": {
+      "metaTitle": "Taqdimot",
+      "toCatalog": "Barcha taqdimotlar",
+      "notFound": "Taqdimot topilmadi yoki hali e'lon qilinmagan.",
+      "broken": "Bu taqdimotni ko'rsatib bo'lmadi."
+    },
+    "catalog": {
+      "metaTitle": "Taqdimotlar — fanlar va sinflar bo'yicha",
+      "metaDescription": "Maktab fanlari bo'yicha tayyor taqdimotlar: sinf va fan tanlang, telefondan ham qulay ko'ring.",
+      "badge": "Taqdimotlar",
+      "title": "Tayyor taqdimotlar",
+      "lead": "Mavzu bo'yicha qisqa, rasmli va savolli slaydlar. Sinf va fanni tanlang.",
+      "filtersLabel": "Filtrlar",
+      "search": "Mavzu yoki fan bo'yicha qidirish",
+      "clearSearch": "Qidiruvni tozalash",
+      "gradeLabel": "Sinf",
+      "subjectLabel": "Fan",
+      "all": "Hammasi",
+      "loading": "Yuklanmoqda…",
+      "found": "{count} ta taqdimot",
+      "error": "Taqdimotlarni yuklab bo'lmadi.",
+      "retry": "Qayta urinish",
+      "empty": "Bu filtrlar bo'yicha taqdimot topilmadi.",
+      "none": "Hozircha taqdimotlar yo'q.",
+      "clearAll": "Filtrlarni tozalash",
+      "more": "Yana ko'rsatish"
+    },
+    "errors": {
+      "required": "{slide}-slayd: {type} turida {field} to'ldirilmagan",
+      "too_long": "{slide}-slayd: {type} turida {field} {max} belgidan oshmasligi kerak",
+      "too_many": "{slide}-slayd: {type} turida {field} {max} tadan oshmasligi kerak",
+      "too_few": "{slide}-slayd: {type} turida {field} kamida {min} ta bo'lishi kerak",
+      "exact_count": "{slide}-slayd: {type} turida {field} aynan {max} ta bo'lishi kerak",
+      "out_of_range": "{slide}-slayd: {type} turida {field} {min} dan {max} gacha bo'lishi kerak",
+      "invalid_type": "{slide}-slayd: {type} turida {field} noto'g'ri turda",
+      "unknown_field": "{slide}-slayd: {type} turida {field} maydoni mavjud emas",
+      "unknown_type": "{slide}-slayd: noma'lum slayd turi",
+      "type_required": "{slide}-slayd: slayd turi (type) ko'rsatilmagan",
+      "first_must_be_title": "{slide}-slayd: birinchi slayd title turida bo'lishi kerak (hozir: {type})",
+      "last_must_be_summary": "{slide}-slayd: oxirgi slayd summary turida bo'lishi kerak (hozir: {type})",
+      "row_length_mismatch": "{slide}-slayd: {type} turida {row}-qatordagi kataklar soni ustunlar soniga teng emas",
+      "deck": {
+        "too_few": "Slaydlar soni kamida {min} ta bo'lishi kerak",
+        "too_many": "Slaydlar soni {max} tadan oshmasligi kerak",
+        "required": "JSON'da slides ro'yxati yo'q",
+        "invalid_type": "JSON noto'g'ri tuzilgan: {field}",
+        "not_found": "Bunday fan topilmadi",
+        "unknown_template": "Noma'lum shablon",
+        "pdf_missing": "Avval PDF faylni yuklang",
+        "not_json_source": "Bu taqdimot JSON emas"
+      }
+    },
+    "admin": {
+      "add": {
+        "metaTitle": "Taqdimot qo'shish",
+        "title": "Taqdimot qo'shish",
+        "lead": "Fan, sinf va mavzuni tanlang, so'ng JSON shablon yoki PDF faylni yuklang.",
+        "editing": "Tahrirlash: {topic}",
+        "cancelEdit": "Tahrirlashni bekor qilish",
+        "form": {
+          "subject": "Fan",
+          "subjectPlaceholder": "Fanni tanlang",
+          "grade": "Sinf",
+          "gradePlaceholder": "Sinfni tanlang",
+          "topic": "Mavzu nomi",
+          "topicPlaceholder": "Masalan: Okeanlar va dengizlar",
+          "source": "Manba",
+          "sourceJson": "Shablon (JSON)",
+          "sourcePdf": "PDF fayl",
+          "template": "Shablon",
+          "templatePlaceholder": "Shablonni tanlang",
+          "templateHint": "Shablonlar kodda saqlanadi; yangisini qo'shish — «Shablonlar» sahifasida.",
+          "json": "Taqdimot JSON'i",
+          "jsonFile": "JSON fayl tanlash",
+          "jsonFileName": "Fayl: {name}",
+          "jsonPaste": "yoki JSON matnini shu yerga qo'ying",
+          "jsonSample": "Namunani qo'yish",
+          "jsonHint": "Tuzilma va qoidalar — «Shablonlar» sahifasidagi «AI uchun prompt» da.",
+          "jsonReadError": "Faylni o'qib bo'lmadi",
+          "pdf": "PDF fayl",
+          "pdfChoose": "PDF tanlash",
+          "pdfReplace": "Faylni almashtirish",
+          "pdfHint": "Taqdimot PDF holida saytda sahifama-sahifa ko'rsatiladi.",
+          "pdfCurrent": "Joriy fayl: {count} bet",
+          "pdfNone": "Fayl hali yuklanmagan",
+          "required": "To'ldirish shart",
+          "topicTooLong": "Mavzu nomi 200 belgidan oshmasin",
+          "pdfRequired": "PDF faylni tanlang",
+          "jsonRequired": "JSON'ni yuklang yoki qo'ying"
+        },
+        "actions": {
+          "check": "Tekshirish",
+          "preview": "Ko'rib chiqish",
+          "save": "Saqlash",
+          "saveChanges": "O'zgarishlarni saqlash",
+          "uploading": "Yuklanmoqda…",
+          "hidePreview": "Ko'rib chiqishni yopish"
+        },
+        "result": {
+          "valid": "JSON to'g'ri: {count} slayd.",
+          "invalid": "JSON'da xatolar bor ({count}):",
+          "parse": "JSON o'qilmadi: matn to'g'ri JSON emas.",
+          "checking": "Tekshirilmoqda…",
+          "serverErrors": "Server tekshiruvi xatolari ({count}):",
+          "serverFailed": "Server bilan bog'lanib bo'lmadi."
+        },
+        "preview": {
+          "title": "Ko'rib chiqish",
+          "hint": "Saqlashdan oldin shu ko'rinishda saytda chiqadi."
+        },
+        "saved": "Taqdimot saqlandi",
+        "updated": "O'zgarishlar saqlandi",
+        "saveFailed": "Saqlab bo'lmadi",
+        "openOnSite": "Saytda ochish",
+        "list": {
+          "title": "Saqlangan taqdimotlar",
+          "empty": "Hali taqdimot qo'shilmagan.",
+          "error": "Ro'yxatni yuklab bo'lmadi.",
+          "search": "Mavzu bo'yicha qidirish",
+          "topic": "Mavzu",
+          "subject": "Fan",
+          "grade": "Sinf",
+          "source": "Manba",
+          "slides": "{count} slayd",
+          "pages": "{count} bet",
+          "noFile": "Fayl yuklanmagan",
+          "hidden": "Yashirin",
+          "updatedAt": "O'zgargan",
+          "actions": "Amallar",
+          "open": "Saytda ochish",
+          "edit": "Tahrirlash",
+          "delete": "O'chirish",
+          "publish": "Saytda ko'rsatish",
+          "unpublish": "Yashirish",
+          "deleteTitle": "Taqdimotni o'chirasizmi?",
+          "deleteText": "«{topic}» butunlay o'chadi, sayt havolasi ishlamay qoladi.",
+          "deleted": "Taqdimot o'chirildi",
+          "published": "Taqdimot saytda ko'rinadi",
+          "unpublished": "Taqdimot yashirildi"
+        }
+      },
+      "templates": {
+        "metaTitle": "Shablonlar",
+        "title": "Shablonlar",
+        "lead": "Taqdimotlar shu shablonlar asosida chiziladi. Shablon kodda saqlanadi — admin faqat ko'radi va tanlaydi.",
+        "forSubject": "Fan: {subject}",
+        "id": "ID: {id}",
+        "palette": "Rang palitrasi",
+        "samples": "Namuna slaydlar",
+        "download": "Namuna JSON yuklab olish",
+        "none": "Hozircha shablon yo'q.",
+        "how": {
+          "title": "Yangi shablon qanday qo'shiladi",
+          "lead": "Shablon — kod. Tayyor bo'lgach deploy qiling: u avtomatik kartalarda va «Taqdimot qo'shish» ro'yxatida chiqadi.",
+          "step1": "Papka yarating",
+          "step1Text": "{path} ichida yangi papka oching (masalan, geografiya).",
+          "step2": "Tema faylini yozing",
+          "step2Text": "theme.tsx da rang, shrift, fon va ikonkalarni belgilang. Slayd komponentlari hammasini shu yerdan oladi.",
+          "step3": "Registry'ga qo'shing",
+          "step3Text": "{registry} ga shablonni (id, nomi, fan, tema, namuna JSON) yozing va backend'da {backend} ga id'ni qo'shing.",
+          "step4": "Deploy qiling",
+          "step4Text": "Frontend va backend'ni deploy qiling — shablon avtomatik cardlarda va dropdown'da paydo bo'ladi.",
+          "contractNote": "Id'lar mosligini testlar tekshiradi (contracts/fixtures/template-deck-templates.json)."
+        },
+        "prompt": {
+          "title": "AI uchun prompt",
+          "lead": "Shu matnni ChatGPT yoki Claude'ga bering — u tayyor JSON qaytaradi. Uni «Taqdimot qo'shish» sahifasiga qo'ying.",
+          "copy": "Nusxalash",
+          "copied": "Nusxalandi",
+          "copyFailed": "Nusxalab bo'lmadi",
+          "label": "AI uchun prompt matni"
+        }
+      }
     }
   }
 }

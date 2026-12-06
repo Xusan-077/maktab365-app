@@ -791,7 +791,9 @@
       "textbooks": "School textbooks",
       "library": "Library",
       "games": "Games",
-      "presentations": "Presentations"
+      "presentations": "Presentations",
+      "deckAdd": "Add presentation",
+      "templates": "Templates"
     },
     "roles": {
       "student": "Student",
@@ -3838,6 +3840,206 @@
     "catalog": {
       "slides": "{count, plural, one {# slide} other {# slides}}",
       "cards": "{count, plural, one {# card slide} other {# card slides}}"
+    }
+  },
+  "templateDecks": {
+    "card": {
+      "grade": "Grade {grade}",
+      "slides": "{count, plural, one {# slide} other {# slides}}",
+      "pages": "{count, plural, one {# page} other {# pages}}"
+    },
+    "slide": {
+      "plan": "Plan",
+      "summary": "Summary",
+      "definition": "Definition",
+      "quiz": "Question",
+      "quizOptions": "Answer options",
+      "correct": "Correct!",
+      "wrong": "Wrong",
+      "wrongWithAnswer": "Wrong. The correct answer is {answer}"
+    },
+    "player": {
+      "carousel": "Presentation",
+      "label": "Presentation: {topic}",
+      "prev": "Previous slide",
+      "next": "Next slide",
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen",
+      "counter": "{current} / {total}"
+    },
+    "page": {
+      "metaTitle": "Presentation",
+      "toCatalog": "All presentations",
+      "notFound": "Presentation not found or not published yet.",
+      "broken": "This presentation can't be displayed."
+    },
+    "catalog": {
+      "metaTitle": "Presentations by subject and grade",
+      "metaDescription": "Ready-made presentations for school subjects: pick a grade and subject, great on phones too.",
+      "badge": "Presentations",
+      "title": "Ready-made presentations",
+      "lead": "Short slides with questions for each topic. Pick a grade and subject.",
+      "filtersLabel": "Filters",
+      "search": "Search by topic or subject",
+      "clearSearch": "Clear search",
+      "gradeLabel": "Grade",
+      "subjectLabel": "Subject",
+      "all": "All",
+      "loading": "Loading…",
+      "found": "{count, plural, one {# presentation} other {# presentations}}",
+      "error": "Couldn't load presentations.",
+      "retry": "Retry",
+      "empty": "No presentations match these filters.",
+      "none": "No presentations yet.",
+      "clearAll": "Clear filters",
+      "more": "Show more"
+    },
+    "errors": {
+      "required": "Slide {slide}: {field} is missing in type {type}",
+      "too_long": "Slide {slide}: {field} in type {type} must not exceed {max} characters",
+      "too_many": "Slide {slide}: {field} in type {type} must have at most {max} items",
+      "too_few": "Slide {slide}: {field} in type {type} must have at least {min} items",
+      "exact_count": "Slide {slide}: {field} in type {type} must have exactly {max} items",
+      "out_of_range": "Slide {slide}: {field} in type {type} must be between {min} and {max}",
+      "invalid_type": "Slide {slide}: {field} in type {type} has the wrong type",
+      "unknown_field": "Slide {slide}: type {type} has no field {field}",
+      "unknown_type": "Slide {slide}: unknown slide type",
+      "type_required": "Slide {slide}: slide type (type) is missing",
+      "first_must_be_title": "Slide {slide}: the first slide must be of type title (now: {type})",
+      "last_must_be_summary": "Slide {slide}: the last slide must be of type summary (now: {type})",
+      "row_length_mismatch": "Slide {slide}: in type {type}, row {row} doesn't have as many cells as there are columns",
+      "deck": {
+        "too_few": "There must be at least {min} slides",
+        "too_many": "There must be at most {max} slides",
+        "required": "The JSON has no slides list",
+        "invalid_type": "The JSON is malformed: {field}",
+        "not_found": "Subject not found",
+        "unknown_template": "Unknown template",
+        "pdf_missing": "Upload the PDF file first",
+        "not_json_source": "This presentation is not a JSON one"
+      }
+    },
+    "admin": {
+      "add": {
+        "metaTitle": "Add presentation",
+        "title": "Add presentation",
+        "lead": "Pick the subject, grade and topic, then upload a JSON template or a PDF file.",
+        "editing": "Editing: {topic}",
+        "cancelEdit": "Cancel editing",
+        "form": {
+          "subject": "Subject",
+          "subjectPlaceholder": "Choose a subject",
+          "grade": "Grade",
+          "gradePlaceholder": "Choose a grade",
+          "topic": "Topic name",
+          "topicPlaceholder": "For example: Oceans and seas",
+          "source": "Source",
+          "sourceJson": "Template (JSON)",
+          "sourcePdf": "PDF file",
+          "template": "Template",
+          "templatePlaceholder": "Choose a template",
+          "templateHint": "Templates live in code; see the “Templates” page to add a new one.",
+          "json": "Presentation JSON",
+          "jsonFile": "Choose JSON file",
+          "jsonFileName": "File: {name}",
+          "jsonPaste": "or paste the JSON text here",
+          "jsonSample": "Insert the sample",
+          "jsonHint": "Structure and rules are in the “AI prompt” block on the “Templates” page.",
+          "jsonReadError": "Couldn't read the file",
+          "pdf": "PDF file",
+          "pdfChoose": "Choose PDF",
+          "pdfReplace": "Replace file",
+          "pdfHint": "A PDF presentation is shown page by page on the site.",
+          "pdfCurrent": "Current file: {count} pages",
+          "pdfNone": "No file uploaded yet",
+          "required": "Required",
+          "topicTooLong": "The topic name must be 200 characters or fewer",
+          "pdfRequired": "Choose a PDF file",
+          "jsonRequired": "Upload or paste the JSON"
+        },
+        "actions": {
+          "check": "Check",
+          "preview": "Preview",
+          "save": "Save",
+          "saveChanges": "Save changes",
+          "uploading": "Uploading…",
+          "hidePreview": "Close preview"
+        },
+        "result": {
+          "valid": "JSON is valid: {count} slides.",
+          "invalid": "The JSON has errors ({count}):",
+          "parse": "Couldn't read the JSON: the text is not valid JSON.",
+          "checking": "Checking…",
+          "serverErrors": "Server validation errors ({count}):",
+          "serverFailed": "Couldn't reach the server."
+        },
+        "preview": {
+          "title": "Preview",
+          "hint": "This is how it will look on the site."
+        },
+        "saved": "Presentation saved",
+        "updated": "Changes saved",
+        "saveFailed": "Couldn't save",
+        "openOnSite": "Open on site",
+        "list": {
+          "title": "Saved presentations",
+          "empty": "No presentations added yet.",
+          "error": "Couldn't load the list.",
+          "search": "Search by topic",
+          "topic": "Topic",
+          "subject": "Subject",
+          "grade": "Grade",
+          "source": "Source",
+          "slides": "{count, plural, one {# slide} other {# slides}}",
+          "pages": "{count, plural, one {# page} other {# pages}}",
+          "noFile": "No file uploaded",
+          "hidden": "Hidden",
+          "updatedAt": "Updated",
+          "actions": "Actions",
+          "open": "Open on site",
+          "edit": "Edit",
+          "delete": "Delete",
+          "publish": "Show on site",
+          "unpublish": "Hide",
+          "deleteTitle": "Delete this presentation?",
+          "deleteText": "“{topic}” will be removed completely and its site link will stop working.",
+          "deleted": "Presentation deleted",
+          "published": "Presentation is visible on the site",
+          "unpublished": "Presentation hidden"
+        }
+      },
+      "templates": {
+        "metaTitle": "Templates",
+        "title": "Templates",
+        "lead": "Presentations are drawn from these templates. A template lives in code — admins only view and choose it.",
+        "forSubject": "Subject: {subject}",
+        "id": "ID: {id}",
+        "palette": "Color palette",
+        "samples": "Sample slides",
+        "download": "Download sample JSON",
+        "none": "No templates yet.",
+        "how": {
+          "title": "How to add a new template",
+          "lead": "A template is code. After deploy it appears on the cards and in the “Add presentation” dropdown automatically.",
+          "step1": "Create a folder",
+          "step1Text": "Create a new folder inside {path} (for example, geografiya).",
+          "step2": "Write the theme file",
+          "step2Text": "Set colors, fonts, background and icons in theme.tsx. Slide components take everything from here.",
+          "step3": "Add it to the registry",
+          "step3Text": "Register the template (id, name, subject, theme, sample JSON) in {registry} and add the id to {backend} on the backend.",
+          "step4": "Deploy",
+          "step4Text": "Deploy frontend and backend — the template appears on the cards and in the dropdown automatically.",
+          "contractNote": "Tests check that the ids match (contracts/fixtures/template-deck-templates.json)."
+        },
+        "prompt": {
+          "title": "AI prompt",
+          "lead": "Give this text to ChatGPT or Claude and it returns ready JSON. Paste it on the “Add presentation” page.",
+          "copy": "Copy",
+          "copied": "Copied",
+          "copyFailed": "Couldn't copy",
+          "label": "AI prompt text"
+        }
+      }
     }
   }
 }
