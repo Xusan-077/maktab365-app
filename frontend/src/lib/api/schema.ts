@@ -1566,6 +1566,177 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/decks/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Taqdimotlar (`?q=&grade=&subject=&source=`), oxirgi o'zgargan birinchi */
+        get: operations["admin_decks_list"];
+        put?: never;
+        /** Yaratish. JSON: `deck` tekshiriladi (400, `details` — yo'l → kodlar) va darhol nashr qilinadi. PDF: fayl keyin yuklanadi (`pdf/upload-*`), yuklangach saytda ko'rinadi */
+        post: operations["admin_decks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/decks/validate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** JSON'ni saqlamasdan tekshirish (HTML tozalanadi); xatolar 200 javobda */
+        post: operations["admin_decks_validate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/decks/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin_decks_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["admin_decks_destroy"];
+        options?: never;
+        head?: never;
+        /** Tahrirlash; `deck` (JSON almashtirish) qayta tekshiriladi */
+        patch: operations["admin_decks_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/decks/{id}/publish/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Saytda ko'rsatish (PDF uchun fayl yuklangan bo'lishi shart: 400 `pdf_missing`) */
+        post: operations["admin_decks_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/decks/{id}/unpublish/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Saytdan yashirish (faqat admin) */
+        post: operations["admin_decks_unpublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/decks/{id}/pdf/upload-init/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** PDF yuklashni boshlash (R2/S3 multipart yoki lokal `proxy`). Xatolar: 409 `not_pdf_source`, 413 `file_too_large`, 415 `unsupported_type` */
+        post: operations["admin_decks_pdf_upload_init"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/decks/{id}/pdf/upload-complete/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Multipart'ni yakunlash: PDF tekshiriladi, eski fayl almashtiriladi */
+        post: operations["admin_decks_pdf_upload_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/decks/{id}/pdf/upload-abort/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tugallanmagan PDF yuklashni bekor qilish */
+        post: operations["admin_decks_pdf_upload_abort"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/decks/{id}/pdf/upload/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lokal (dev): PDF'ni backend orqali yuklash (R2/S3 da 409 `direct_upload_required`) */
+        post: operations["admin_decks_pdf_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/decks/{id}/page-cover/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** PDF 1-sahifasidan muqova (admin brauzeri pdf.js bilan chizib yuboradi) */
+        post: operations["admin_decks_page_cover_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bot/books/": {
         parameters: {
             query?: never;
@@ -2556,6 +2727,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/decks/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Taqdimotlar katalogi (`?q=&grade=&subject=`): sinf → fan → mavzu tartibida */
+        get: operations["decks_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/decks/facets/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Katalog filtrlari: taqdimoti bor sinflar va fanlar (soni bilan) */
+        get: operations["decks_facets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/decks/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Taqdimot sahifasi: JSON slaydlar yoki PDF manzili. Nashr qilinmagan — 404 */
+        get: operations["decks_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3038,12 +3260,123 @@ export interface components {
             books_opened: number;
             books_read: number;
         };
+        /** @description Ochiq sahifa: slaydlar (JSON) yoki PDF manzili. */
+        Deck: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly subject: string;
+            readonly subject_title: unknown;
+            readonly grade: number;
+            readonly topic: string;
+            readonly source: components["schemas"]["PresentationSourceEnum"];
+            readonly template_id: string;
+            readonly slide_count: number;
+            /** @description PDF: 1-sahifadan muqova (bo'lsa); JSON: yo'q — karta tema bilan chiziladi */
+            readonly cover_url: string | null;
+            /** Format: date-time */
+            readonly updated_at: string;
+            readonly slides: components["schemas"]["DeckSlides"];
+            readonly pdf_url: string | null;
+        };
+        /** @description Ochiq sahifa: slaydlar (JSON) yoki PDF manzili. */
+        DeckAdmin: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly subject: string;
+            readonly subject_title: unknown;
+            readonly grade: number;
+            readonly topic: string;
+            readonly source: components["schemas"]["PresentationSourceEnum"];
+            readonly template_id: string;
+            readonly slide_count: number;
+            /** @description PDF: 1-sahifadan muqova (bo'lsa); JSON: yo'q — karta tema bilan chiziladi */
+            readonly cover_url: string | null;
+            /** Format: date-time */
+            readonly updated_at: string;
+            readonly slides: components["schemas"]["DeckSlides"];
+            readonly pdf_url: string | null;
+            readonly status: components["schemas"]["PdfBookAdminStatusEnum"];
+            readonly pdf_size: number;
+            /** @description PDF 1-sahifasidan avtomatik muqova bormi (`false` — admin sahifasi uni brauzerda chizib `page-cover/` ga yuklaydi) */
+            readonly page_cover: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /** @description Katalog kartasi (slaydlarsiz). */
+        DeckCard: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly subject: string;
+            readonly subject_title: unknown;
+            readonly grade: number;
+            readonly topic: string;
+            readonly source: components["schemas"]["PresentationSourceEnum"];
+            readonly template_id: string;
+            readonly slide_count: number;
+            /** @description PDF: 1-sahifadan muqova (bo'lsa); JSON: yo'q — karta tema bilan chiziladi */
+            readonly cover_url: string | null;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        DeckCreateRequest: {
+            /** @description Fan slug'i (`content.Subject`) */
+            subject: string;
+            grade: number;
+            topic: string;
+            source: components["schemas"]["DeckCreateSourceEnum"];
+            template_id?: components["schemas"]["TemplateIdEnum"];
+            /** @description JSON manba: `{subject, grade, topic, slides: [...]}` */
+            deck?: unknown;
+        };
+        /**
+         * @description * `json` - JSON
+         *     * `pdf` - PDF
+         * @enum {string}
+         */
+        DeckCreateSourceEnum: "json" | "pdf";
+        /** DeckDefinitionSlide */
+        DeckDefinitionSlide: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "definition";
+            /** Term */
+            term: string;
+            /** Text */
+            text: string;
+        };
         DeckExport: {
             format: string;
             version: number;
             title: string;
             subject: components["schemas"]["PresentationThemeEnum"];
             slides: components["schemas"]["PresentationSlides"];
+        };
+        DeckFacetGrade: {
+            grade: number;
+            count: number;
+        };
+        DeckFacetSubject: {
+            slug: string;
+            title: unknown;
+            count: number;
+        };
+        DeckFacets: {
+            grades: components["schemas"]["DeckFacetGrade"][];
+            subjects: components["schemas"]["DeckFacetSubject"][];
+        };
+        /** DeckFactsSlide */
+        DeckFactsSlide: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "facts";
+            /** Title */
+            title: string;
+            /** Stats */
+            stats: components["schemas"]["DeckStat"][];
         };
         DeckImportPreview: {
             valid: boolean;
@@ -3058,6 +3391,101 @@ export interface components {
         DeckImportRequestRequest: {
             /** @description Eksport formati yoki slaydlar ro'yxati. */
             deck: unknown;
+        };
+        /** DeckPlanSlide */
+        DeckPlanSlide: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "plan";
+            /** Items */
+            items: string[];
+        };
+        /** DeckPointsSlide */
+        DeckPointsSlide: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "points";
+            /** Title */
+            title: string;
+            /** Items */
+            items: string[];
+        };
+        /** DeckQuizSlide */
+        DeckQuizSlide: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "quiz";
+            /** Question */
+            question: string;
+            /** Options */
+            options: string[];
+            /** Answer */
+            answer: number;
+        };
+        /**
+         * DeckSlides
+         * @description OpenAPI uchun: slaydlar ro'yxati (discriminated union).
+         */
+        DeckSlides: (components["schemas"]["DeckTitleSlide"] | components["schemas"]["DeckPlanSlide"] | components["schemas"]["DeckDefinitionSlide"] | components["schemas"]["DeckPointsSlide"] | components["schemas"]["DeckFactsSlide"] | components["schemas"]["DeckTableSlide"] | components["schemas"]["DeckQuizSlide"] | components["schemas"]["DeckSummarySlide"])[];
+        /** DeckStat */
+        DeckStat: {
+            /** Value */
+            value: string;
+            /** Label */
+            label: string;
+        };
+        /** DeckSummarySlide */
+        DeckSummarySlide: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "summary";
+            /** Items */
+            items: string[];
+        };
+        /** DeckTableSlide */
+        DeckTableSlide: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "table";
+            /** Title */
+            title: string;
+            /** Columns */
+            columns: string[];
+            /** Rows */
+            rows: string[][];
+        };
+        /** DeckTitleSlide */
+        DeckTitleSlide: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "title";
+            /** Title */
+            title: string;
+            /** Subtitle */
+            subtitle?: string | null;
+        };
+        DeckValidateRequestRequest: {
+            deck: unknown;
+        };
+        DeckValidateResponse: {
+            valid: boolean;
+            slides: components["schemas"]["DeckSlides"];
+            slide_count: number;
+            errors: {
+                [key: string]: string[];
+            };
         };
         /**
          * @description * `easy` - Easy
@@ -3820,6 +4248,36 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Book"][];
         };
+        PaginatedDeckAdminList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["DeckAdmin"][];
+        };
+        PaginatedDeckCardList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["DeckCard"][];
+        };
         PaginatedGameTopicAdminList: {
             /** @example 123 */
             count: number;
@@ -4022,6 +4480,13 @@ export interface components {
             name?: components["schemas"]["LocalizedTextRequest"];
             order?: number;
             is_active?: boolean;
+        };
+        PatchedDeckUpdateRequest: {
+            subject?: string;
+            grade?: number;
+            topic?: string;
+            template_id?: components["schemas"]["TemplateIdEnum"];
+            deck?: unknown;
         };
         PatchedGameTopicUpdateRequest: {
             title?: string;
@@ -4448,11 +4913,12 @@ export interface components {
         PresentationSlidesRequest: (components["schemas"]["TitleSlide"] | components["schemas"]["BulletsSlide"] | components["schemas"]["GlossarySlide"] | components["schemas"]["StepsSlide"] | components["schemas"]["QuizSlide"] | components["schemas"]["RecapSlide"] | components["schemas"]["GoodbyeSlide"] | components["schemas"]["ImageSlide"] | components["schemas"]["CompareSlide"] | components["schemas"]["GraphSlide"] | components["schemas"]["FormulaLabSlide"] | components["schemas"]["HotspotsSlide"] | components["schemas"]["TimelineSlide"] | components["schemas"]["FlipcardsSlide"] | components["schemas"]["MatchSlide"])[];
         /**
          * @description * `template` - Template
+         *     * `json` - JSON
          *     * `pdf` - PDF
          *     * `html` - HTML
          * @enum {string}
          */
-        PresentationSourceEnum: "template" | "pdf" | "html";
+        PresentationSourceEnum: "template" | "json" | "pdf" | "html";
         /**
          * @description * `math` - Math
          *     * `bio` - Bio
@@ -5090,6 +5556,11 @@ export interface components {
          * @enum {string}
          */
         TelegramLoginStatusStatusEnum: "pending" | "confirmed" | "expired";
+        /**
+         * @description * `geografiya` - geografiya
+         * @enum {string}
+         */
+        TemplateIdEnum: "geografiya";
         /** TimelineEvent */
         TimelineEvent: {
             /** Year */
@@ -7954,6 +8425,321 @@ export interface operations {
             };
         };
     };
+    admin_decks_list: {
+        parameters: {
+            query?: {
+                grade?: number;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                q?: string;
+                /**
+                 * @description * `json` - JSON
+                 *     * `pdf` - PDF
+                 */
+                source?: "json" | "pdf";
+                subject?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedDeckAdminList"];
+                };
+            };
+        };
+    };
+    admin_decks_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeckCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeckCreateRequest"];
+                "multipart/form-data": components["schemas"]["DeckCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckAdmin"];
+                };
+            };
+        };
+    };
+    admin_decks_validate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeckValidateRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeckValidateRequestRequest"];
+                "multipart/form-data": components["schemas"]["DeckValidateRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckValidateResponse"];
+                };
+            };
+        };
+    };
+    admin_decks_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckAdmin"];
+                };
+            };
+        };
+    };
+    admin_decks_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_decks_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedDeckUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedDeckUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedDeckUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckAdmin"];
+                };
+            };
+        };
+    };
+    admin_decks_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckAdmin"];
+                };
+            };
+        };
+    };
+    admin_decks_unpublish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckAdmin"];
+                };
+            };
+        };
+    };
+    admin_decks_pdf_upload_init: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PdfUploadInitRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PdfUploadInitRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PdfUploadPlan"];
+                };
+            };
+        };
+    };
+    admin_decks_pdf_upload_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PdfUploadCompleteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PdfUploadCompleteRequest"];
+                "multipart/form-data": components["schemas"]["PdfUploadCompleteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckAdmin"];
+                };
+            };
+        };
+    };
+    admin_decks_pdf_upload_abort: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_decks_pdf_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PdfUploadFileRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckAdmin"];
+                };
+            };
+        };
+    };
+    admin_decks_page_cover_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["CoverUploadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckAdmin"];
+                };
+            };
+        };
+    };
     bot_books_search: {
         parameters: {
             query?: {
@@ -9549,6 +10335,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PresentationProgress"];
+                };
+            };
+        };
+    };
+    decks_list: {
+        parameters: {
+            query?: {
+                /** @description Sinf (1–11) */
+                grade?: number;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description Mavzu yoki fan */
+                q?: string;
+                /** @description Fan slug'i */
+                subject?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedDeckCardList"];
+                };
+            };
+        };
+    };
+    decks_facets: {
+        parameters: {
+            query?: {
+                /** @description Sinf (1–11) */
+                grade?: number;
+                /** @description Mavzu yoki fan */
+                q?: string;
+                /** @description Fan slug'i */
+                subject?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckFacets"];
+                };
+            };
+        };
+    };
+    decks_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Deck"];
                 };
             };
         };

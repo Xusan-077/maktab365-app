@@ -11,6 +11,7 @@ from .themes import THEMES
 
 class Source(models.TextChoices):
     TEMPLATE = "template", "Template"
+    JSON = "json", "JSON"
     PDF = "pdf", "PDF"
     HTML = "html", "HTML"
 
@@ -45,9 +46,19 @@ class Presentation(UUIDModel, TimeStampedModel):
     `theme_override` bo'lsa u ustun.
     """
 
+    # ESKIRGAN (0007 da olib tashlanadi): yangi (`json`/`pdf`) taqdimotlar mundarijaga bog'lanmaydi.
     chapter = models.ForeignKey(
-        "content.PdfBookChapter", on_delete=models.CASCADE, related_name="presentations"
+        "content.PdfBookChapter",
+        on_delete=models.CASCADE,
+        related_name="presentations",
+        null=True,
+        blank=True,
     )
+    # Yangi tizim: erkin mavzu nomi, fan slug'i (`content.Subject.slug`) va JSON shablon id'si.
+    # 0007 da `subject_slug` -> `subject`, `grade` va `topic` yagona manba bo'ladi.
+    topic = models.CharField(max_length=200, blank=True, default="")
+    subject_slug = models.CharField(max_length=80, blank=True, default="", db_index=True)
+    template_id = models.CharField(max_length=40, blank=True, default="")
     title = models.CharField(max_length=200)
     slug = models.SlugField(max_length=80, unique=True, editable=False)
     subject = models.CharField(max_length=16, choices=ThemeChoices.choices, default="default")
@@ -110,7 +121,9 @@ class Presentation(UUIDModel, TimeStampedModel):
 
     @property
     def slide_count(self) -> int:
-        return len(self.slides) if self.source == Source.TEMPLATE else self.page_count
+        return (
+            len(self.slides) if self.source in (Source.TEMPLATE, Source.JSON) else self.page_count
+        )
 
 
 class PresentationProgress(TimeStampedModel):

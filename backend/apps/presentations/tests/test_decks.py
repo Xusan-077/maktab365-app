@@ -1,0 +1,193 @@
+"""Shablonli (JSON) va PDF taqdimotlar: validatsiya kontrakti, API, ochiq ko'rinish."""
+
+import copy
+import json
+from pathlib import Path
+
+import pytest
+
+from apps.content.models import Subject
+from apps.presentations import backfill
+from apps.presentations.deck_rules import validate_deck
+from apps.presentations.deck_templates import TEMPLATE_IDS
+from apps.presentations.models import Presentation, Source, Status
+
+from .conftest import client_as, contract
+
+SAMPLE = (
+    Path(__file__).resolve().parents[4]
+    / "frontend/src/presentation-templates/geografiya/sample.json"
+)
+RULE_CASES = contract("template-deck-rules.json")["cases"]
+
+
+def sample() -> dict:
+    return json.loads(SAMPLE.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("case", RULE_CASES, ids=[case["name"] for case in RULE_CASES])
+def test_rules_contract(case):
+    slides, errors = validate_deck(copy.deepcopy(case["deck"]))
+    assert errors == case["errors"]
+    if case.get("no_html"):
+        assert "<" not in json.dumps(slides)
+
+
+def test_sample_is_valid_and_complete():
+    slides, errors = validate_deck(sample())
+    assert errors == {}
+    assert len(slides) == 12
+    assert {slide["type"] for slide in slides} == {
+        "title", "plan", "definition", "points", "facts", "table", "quiz", "summary"
+    }  # fmt: skip
+    assert max(len(s["items"]) for s in slides if s["type"] == "points") == 7
+
+
+def test_template_ids_match_contract():
+    assert list(TEMPLATE_IDS) == contract("template-deck-templates.json")["ids"]
+
+
+@pytest.fixture
+def subject(db):
+    return Subject.objects.create(slug="geografiya", title={"uz": "Geografiya"}, order=1)
+
+
+def payload(**over) -> dict:
+    return {
+        "subject": "geografiya",
+        "grade": 9,
+        "topic": "Okeanlar va dengizlar",
+        "source": "json",
+        "template_id": "geografiya",
+        "deck": sample(),
+        **over,
+    }
+
+
+def create(client, **over):
+    return client.post("/api/v1/admin/decks/", payload(**over), format="json")
+
+
+def test_create_json_deck_is_public(subject):
+    editor = client_as("editor")
+    response = create(editor)
+    assert response.status_code == 201, response.data
+    assert response.data["slide_count"] == 12
+    deck_id = response.data["id"]
+
+    guest = client_as()
+    public = guest.get(f"/api/v1/decks/{deck_id}/")
+    assert public.status_code == 200
+    assert public.data["slides"][0]["type"] == "title"
+    assert public.data["subject_title"] == {"uz": "Geografiya"}
+    listing = guest.get("/api/v1/decks/?grade=9&subject=geografiya")
+    assert [row["id"] for row in listing.data["results"]] == [deck_id]
+    assert "slides" not in listing.data["results"][0]
+    assert guest.get("/api/v1/decks/?grade=8").data["count"] == 0
+    facets = guest.get("/api/v1/decks/facets/").data
+    assert facets["grades"] == [{"grade": 9, "count": 1}]
+    assert facets["subjects"][0]["slug"] == "geografiya"
+
+
+def test_create_rejects_invalid_deck_with_paths(subject):
+    deck = sample()
+    deck["slides"][6]["items"] = deck["slides"][6]["items"] * 2
+    response = create(client_as("editor"), deck=deck)
+    assert response.status_code == 400
+    assert response.data["details"]["slides.6.items"] == ["too_many"]
+    assert Presentation.objects.count() == 0
+
+
+def test_create_rejects_unknown_subject_and_template(subject):
+    editor = client_as("editor")
+    assert create(editor, subject="yoq").data["details"]["subject"] == ["not_found"]
+    assert create(editor, template_id="yoq").status_code == 400
+
+
+def test_validate_endpoint_does_not_save(subject):
+    editor = client_as("editor")
+    ok = editor.post("/api/v1/admin/decks/validate/", {"deck": sample()}, format="json")
+    assert ok.data["valid"] is True and ok.data["slide_count"] == 12
+    bad = editor.post("/api/v1/admin/decks/validate/", {"deck": {"slides": []}}, format="json")
+    assert bad.status_code == 200 and bad.data["valid"] is False
+    assert bad.data["errors"] == {"slides": ["too_few"]}
+    assert Presentation.objects.count() == 0
+
+
+def test_admin_permissions(subject):
+    editor = client_as("editor")
+    assert create(client_as()).status_code in (401, 403)
+    assert create(client_as("student")).status_code == 403
+    deck_id = create(editor).data["id"]
+    assert editor.delete(f"/api/v1/admin/decks/{deck_id}/").status_code == 403
+    assert client_as("admin").delete(f"/api/v1/admin/decks/{deck_id}/").status_code == 204
+    assert client_as().get(f"/api/v1/decks/{deck_id}/").status_code == 404
+
+
+def test_patch_replaces_json_and_revalidates(subject):
+    editor = client_as("editor")
+    deck_id = create(editor).data["id"]
+    url = f"/api/v1/admin/decks/{deck_id}/"
+    changed = sample()
+    changed["slides"][0]["title"] = "Yangi sarlavha"
+    response = editor.patch(url, {"deck": changed, "topic": "Yangi mavzu"}, format="json")
+    assert response.status_code == 200
+    assert response.data["topic"] == "Yangi mavzu"
+    assert response.data["slides"][0]["title"] == "Yangi sarlavha"
+    broken = editor.patch(url, {"deck": {"slides": []}}, format="json")
+    assert broken.status_code == 400
+    assert Presentation.objects.get(pk=deck_id).slides[0]["title"] == "Yangi sarlavha"
+
+
+def test_pdf_deck_hidden_until_file_uploaded(subject):
+    editor = client_as("editor")
+    response = editor.post(
+        "/api/v1/admin/decks/",
+        {"subject": "geografiya", "grade": 9, "topic": "PDF mavzu", "source": "pdf"},
+        format="json",
+    )
+    assert response.status_code == 201, response.data
+    deck_id = response.data["id"]
+    guest = client_as()
+    assert guest.get(f"/api/v1/decks/{deck_id}/").status_code == 404
+    assert guest.get("/api/v1/decks/").data["count"] == 0
+    Presentation.objects.filter(pk=deck_id).update(pdf_file="presentations/x/a.pdf", page_count=5)
+    assert guest.get(f"/api/v1/decks/{deck_id}/").data["slide_count"] == 5
+
+
+def test_unpublish_hides_deck_and_is_admin_only(subject):
+    editor = client_as("editor")
+    deck_id = create(editor).data["id"]
+    assert editor.post(f"/api/v1/admin/decks/{deck_id}/unpublish/").status_code == 403
+    assert client_as("admin").post(f"/api/v1/admin/decks/{deck_id}/unpublish/").status_code == 200
+    assert client_as().get(f"/api/v1/decks/{deck_id}/").status_code == 404
+    again = editor.post(f"/api/v1/admin/decks/{deck_id}/publish/")
+    assert again.data["status"] == Status.PUBLISHED
+
+
+def test_old_template_decks_stay_out_of_new_api(subject, decks):
+    decks.deck()  # eski (mundarijaga bog'langan, source=template)
+    assert client_as().get("/api/v1/decks/").data["count"] == 0
+    assert client_as("editor").get("/api/v1/admin/decks/").data["count"] == 0
+
+
+def test_old_admin_list_survives_new_decks(subject):
+    editor = client_as("editor")
+    create(editor)
+    response = editor.get("/api/v1/admin/presentations/")
+    assert response.status_code == 200
+    assert response.data["count"] == 0
+    assert Presentation.objects.filter(source=Source.JSON).count() == 1
+
+
+def test_backfill_report_counts_blank_fields():
+    rows = [
+        ("pdf", "Mavzu", "algebra", 9),
+        ("pdf", "", "algebra", 9),
+        ("template", "Mavzu", None, 7),
+    ]
+    data = backfill.report(rows)
+    assert data["by_source"] == {"pdf": 2, "template": 1}
+    assert data["filled"]["pdf"] == 1
+    assert data["blank_fields"][("pdf", "topic")] == 1
+    assert data["blank_fields"][("template", "subject")] == 1

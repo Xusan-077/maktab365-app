@@ -46,7 +46,9 @@ SNAPSHOT_FIELDS = ("title", "subject", "theme_override", "status", "source")
 
 def _get(pk) -> Presentation:
     presentation = (
-        Presentation.objects.select_related("chapter__book__subject").filter(pk=pk).first()
+        Presentation.objects.select_related("chapter__book__subject")
+        .filter(pk=pk, chapter__isnull=False)  # yangi (`json`/`pdf`) taqdimotlar `deck_views` da
+        .first()
     )
     if presentation is None:
         raise NotFound()
@@ -83,8 +85,10 @@ class PresentationAdminListView(APIView):
         query = PresentationListQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
         params = query.validated_data
-        queryset = Presentation.objects.select_related("chapter__book__subject").order_by(
-            "-updated_at"
+        queryset = (
+            Presentation.objects.select_related("chapter__book__subject")
+            .filter(chapter__isnull=False)
+            .order_by("-updated_at")
         )
         if params.get("status"):
             queryset = queryset.filter(status=params["status"])

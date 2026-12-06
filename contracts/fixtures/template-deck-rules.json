@@ -1,0 +1,2749 @@
+{
+ "_comment": "Shablonli taqdimot qoidalari: backend (deck_rules.validate_deck) va frontend (zod) bir xil yo'l → kodlar beradi. `no_html` — tozalangan slaydlarda `<` bo'lmasligi kerak.",
+ "cases": [
+  {
+   "name": "valid_minimum",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {}
+  },
+  {
+   "name": "valid_html_is_stripped",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "<b>Sarlavha</b>",
+      "items": [
+       "<script>x</script>Matn",
+       "<i>Ikkinchi</i>"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {},
+   "no_html": true
+  },
+  {
+   "name": "too_few_slides",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides": [
+     "too_few"
+    ]
+   }
+  },
+  {
+   "name": "too_many_slides",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides": [
+     "too_many"
+    ]
+   }
+  },
+  {
+   "name": "first_not_title",
+   "deck": {
+    "slides": [
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides.0.type": [
+     "first_must_be_title"
+    ]
+   }
+  },
+  {
+   "name": "last_not_summary",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides.9.type": [
+     "last_must_be_summary"
+    ]
+   }
+  },
+  {
+   "name": "unknown_type",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "video",
+      "title": "x"
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides.3.type": [
+     "unknown_type"
+    ]
+   }
+  },
+  {
+   "name": "points_title_too_long",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides.3.title": [
+     "too_long"
+    ]
+   }
+  },
+  {
+   "name": "points_title_at_limit",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {}
+  },
+  {
+   "name": "points_9_items",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3",
+       "Band 4",
+       "Band 5",
+       "Band 6",
+       "Band 7",
+       "Band 8",
+       "Band 9"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides.3.items": [
+     "too_many"
+    ]
+   }
+  },
+  {
+   "name": "points_8_items",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3",
+       "Band 4",
+       "Band 5",
+       "Band 6",
+       "Band 7",
+       "Band 8"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {}
+  },
+  {
+   "name": "points_empty_items",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": []
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides.3.items": [
+     "too_few"
+    ]
+   }
+  },
+  {
+   "name": "point_item_too_long",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+       "ok"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides.3.items.0": [
+     "too_long"
+    ]
+   }
+  },
+  {
+   "name": "point_item_empty",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "ok",
+       "   "
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides.3.items.1": [
+     "required"
+    ]
+   }
+  },
+  {
+   "name": "definition_text_too_long",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides.2.text": [
+     "too_long"
+    ]
+   }
+  },
+  {
+   "name": "definition_text_at_limit",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {}
+  },
+  {
+   "name": "quiz_three_options",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides.6.options": [
+     "exact_count"
+    ]
+   }
+  },
+  {
+   "name": "quiz_five_options",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides.6.options": [
+     "exact_count"
+    ]
+   }
+  },
+  {
+   "name": "quiz_answer_out_of_range",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 4
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides.6.answer": [
+     "out_of_range"
+    ]
+   }
+  },
+  {
+   "name": "quiz_answer_negative",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": -1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides.6.answer": [
+     "out_of_range"
+    ]
+   }
+  },
+  {
+   "name": "quiz_answer_not_int",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": "1"
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides.6.answer": [
+     "invalid_type"
+    ]
+   }
+  },
+  {
+   "name": "table_row_length_mismatch",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2",
+        "3"
+       ],
+       [
+        "4",
+        "5"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides.5.rows.0": [
+     "row_length_mismatch"
+    ]
+   }
+  },
+  {
+   "name": "table_13_rows",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "1",
+        "2"
+       ],
+       [
+        "1",
+        "2"
+       ],
+       [
+        "1",
+        "2"
+       ],
+       [
+        "1",
+        "2"
+       ],
+       [
+        "1",
+        "2"
+       ],
+       [
+        "1",
+        "2"
+       ],
+       [
+        "1",
+        "2"
+       ],
+       [
+        "1",
+        "2"
+       ],
+       [
+        "1",
+        "2"
+       ],
+       [
+        "1",
+        "2"
+       ],
+       [
+        "1",
+        "2"
+       ],
+       [
+        "1",
+        "2"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides.5.rows": [
+     "too_many"
+    ]
+   }
+  },
+  {
+   "name": "facts_five_stats",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "1",
+        "label": "a"
+       },
+       {
+        "value": "1",
+        "label": "a"
+       },
+       {
+        "value": "1",
+        "label": "a"
+       },
+       {
+        "value": "1",
+        "label": "a"
+       },
+       {
+        "value": "1",
+        "label": "a"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides.4.stats": [
+     "too_many"
+    ]
+   }
+  },
+  {
+   "name": "missing_items",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "Bandlar"
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides.3.items": [
+     "required"
+    ]
+   }
+  },
+  {
+   "name": "unknown_field",
+   "deck": {
+    "slides": [
+     {
+      "type": "title",
+      "title": "Sarlavha",
+      "subtitle": "Kichik sarlavha"
+     },
+     {
+      "type": "plan",
+      "items": [
+       "Bir",
+       "Ikki"
+      ]
+     },
+     {
+      "type": "definition",
+      "term": "Atama",
+      "text": "Ta'rif matni."
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ],
+      "extra": "x"
+     },
+     {
+      "type": "facts",
+      "title": "Raqamlar",
+      "stats": [
+       {
+        "value": "71%",
+        "label": "Okean"
+       }
+      ]
+     },
+     {
+      "type": "table",
+      "title": "Jadval",
+      "columns": [
+       "A",
+       "B"
+      ],
+      "rows": [
+       [
+        "1",
+        "2"
+       ],
+       [
+        "3",
+        "4"
+       ]
+      ]
+     },
+     {
+      "type": "quiz",
+      "question": "Savol?",
+      "options": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "answer": 1
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "points",
+      "title": "Bandlar",
+      "items": [
+       "Band 1",
+       "Band 2",
+       "Band 3"
+      ]
+     },
+     {
+      "type": "summary",
+      "items": [
+       "Xulosa"
+      ]
+     }
+    ]
+   },
+   "errors": {
+    "slides.3.extra": [
+     "unknown_field"
+    ]
+   }
+  },
+  {
+   "name": "slides_not_list",
+   "deck": {
+    "slides": "yo'q"
+   },
+   "errors": {
+    "slides": [
+     "invalid_type"
+    ]
+   }
+  },
+  {
+   "name": "slides_missing",
+   "deck": {},
+   "errors": {
+    "slides": [
+     "required"
+    ]
+   }
+  }
+ ]
+}

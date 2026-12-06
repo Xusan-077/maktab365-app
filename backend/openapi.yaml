@@ -3266,6 +3266,372 @@ paths:
               schema:
                 $ref: '#/components/schemas/PresentationAdmin'
           description: ''
+  /api/v1/admin/decks/:
+    get:
+      operationId: admin_decks_list
+      summary: Taqdimotlar (`?q=&grade=&subject=&source=`), oxirgi o'zgargan birinchi
+      parameters:
+      - in: query
+        name: grade
+        schema:
+          type: integer
+          maximum: 11
+          minimum: 1
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 100
+      - in: query
+        name: source
+        schema:
+          enum:
+          - json
+          - pdf
+          type: string
+          minLength: 1
+        description: |-
+          * `json` - JSON
+          * `pdf` - PDF
+      - in: query
+        name: subject
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDeckAdminList'
+          description: ''
+    post:
+      operationId: admin_decks_create
+      summary: 'Yaratish. JSON: `deck` tekshiriladi (400, `details` — yo''l → kodlar)
+        va darhol nashr qilinadi. PDF: fayl keyin yuklanadi (`pdf/upload-*`), yuklangach
+        saytda ko''rinadi'
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeckCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeckCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeckCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeckAdmin'
+          description: ''
+  /api/v1/admin/decks/validate/:
+    post:
+      operationId: admin_decks_validate
+      summary: JSON'ni saqlamasdan tekshirish (HTML tozalanadi); xatolar 200 javobda
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeckValidateRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeckValidateRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeckValidateRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeckValidateResponse'
+          description: ''
+  /api/v1/admin/decks/{id}/:
+    get:
+      operationId: admin_decks_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeckAdmin'
+          description: ''
+    patch:
+      operationId: admin_decks_update
+      summary: Tahrirlash; `deck` (JSON almashtirish) qayta tekshiriladi
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDeckUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDeckUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDeckUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeckAdmin'
+          description: ''
+    delete:
+      operationId: admin_decks_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/decks/{id}/publish/:
+    post:
+      operationId: admin_decks_publish
+      summary: 'Saytda ko''rsatish (PDF uchun fayl yuklangan bo''lishi shart: 400
+        `pdf_missing`)'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeckAdmin'
+          description: ''
+  /api/v1/admin/decks/{id}/unpublish/:
+    post:
+      operationId: admin_decks_unpublish
+      summary: Saytdan yashirish (faqat admin)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeckAdmin'
+          description: ''
+  /api/v1/admin/decks/{id}/pdf/upload-init/:
+    post:
+      operationId: admin_decks_pdf_upload_init
+      summary: 'PDF yuklashni boshlash (R2/S3 multipart yoki lokal `proxy`). Xatolar:
+        409 `not_pdf_source`, 413 `file_too_large`, 415 `unsupported_type`'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PdfUploadInitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PdfUploadInitRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PdfUploadPlan'
+          description: ''
+  /api/v1/admin/decks/{id}/pdf/upload-complete/:
+    post:
+      operationId: admin_decks_pdf_upload_complete
+      summary: 'Multipart''ni yakunlash: PDF tekshiriladi, eski fayl almashtiriladi'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PdfUploadCompleteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PdfUploadCompleteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PdfUploadCompleteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeckAdmin'
+          description: ''
+  /api/v1/admin/decks/{id}/pdf/upload-abort/:
+    post:
+      operationId: admin_decks_pdf_upload_abort
+      summary: Tugallanmagan PDF yuklashni bekor qilish
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/decks/{id}/pdf/upload/:
+    post:
+      operationId: admin_decks_pdf_upload
+      summary: 'Lokal (dev): PDF''ni backend orqali yuklash (R2/S3 da 409 `direct_upload_required`)'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PdfUploadFileRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeckAdmin'
+          description: ''
+  /api/v1/admin/decks/{id}/page-cover/:
+    post:
+      operationId: admin_decks_page_cover_upload
+      summary: PDF 1-sahifasidan muqova (admin brauzeri pdf.js bilan chizib yuboradi)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CoverUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeckAdmin'
+          description: ''
   /api/v1/bot/books/:
     get:
       operationId: bot_books_search
@@ -5120,6 +5486,106 @@ paths:
               schema:
                 $ref: '#/components/schemas/PresentationProgress'
           description: ''
+  /api/v1/decks/:
+    get:
+      operationId: decks_list
+      summary: 'Taqdimotlar katalogi (`?q=&grade=&subject=`): sinf → fan → mavzu tartibida'
+      parameters:
+      - in: query
+        name: grade
+        schema:
+          type: integer
+        description: Sinf (1–11)
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Mavzu yoki fan
+      - in: query
+        name: subject
+        schema:
+          type: string
+        description: Fan slug'i
+      tags:
+      - decks
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDeckCardList'
+          description: ''
+  /api/v1/decks/facets/:
+    get:
+      operationId: decks_facets
+      summary: 'Katalog filtrlari: taqdimoti bor sinflar va fanlar (soni bilan)'
+      parameters:
+      - in: query
+        name: grade
+        schema:
+          type: integer
+        description: Sinf (1–11)
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Mavzu yoki fan
+      - in: query
+        name: subject
+        schema:
+          type: string
+        description: Fan slug'i
+      tags:
+      - decks
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeckFacets'
+          description: ''
+  /api/v1/decks/{id}/:
+    get:
+      operationId: decks_retrieve
+      summary: 'Taqdimot sahifasi: JSON slaydlar yoki PDF manzili. Nashr qilinmagan
+        — 404'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - decks
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deck'
+          description: ''
 components:
   schemas:
     AdminDashboard:
@@ -6357,6 +6823,256 @@ components:
       - icon
       - slug
       - title
+    Deck:
+      type: object
+      description: 'Ochiq sahifa: slaydlar (JSON) yoki PDF manzili.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        subject:
+          type: string
+          readOnly: true
+        subject_title:
+          readOnly: true
+        grade:
+          type: integer
+          readOnly: true
+        topic:
+          type: string
+          readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/PresentationSourceEnum'
+          readOnly: true
+        template_id:
+          type: string
+          readOnly: true
+        slide_count:
+          type: integer
+          readOnly: true
+        cover_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'PDF: 1-sahifadan muqova (bo''lsa); JSON: yo''q — karta tema
+            bilan chiziladi'
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        slides:
+          allOf:
+          - $ref: '#/components/schemas/DeckSlides'
+          readOnly: true
+        pdf_url:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - cover_url
+      - grade
+      - id
+      - pdf_url
+      - slide_count
+      - slides
+      - source
+      - subject
+      - subject_title
+      - template_id
+      - topic
+      - updated_at
+    DeckAdmin:
+      type: object
+      description: 'Ochiq sahifa: slaydlar (JSON) yoki PDF manzili.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        subject:
+          type: string
+          readOnly: true
+        subject_title:
+          readOnly: true
+        grade:
+          type: integer
+          readOnly: true
+        topic:
+          type: string
+          readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/PresentationSourceEnum'
+          readOnly: true
+        template_id:
+          type: string
+          readOnly: true
+        slide_count:
+          type: integer
+          readOnly: true
+        cover_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'PDF: 1-sahifadan muqova (bo''lsa); JSON: yo''q — karta tema
+            bilan chiziladi'
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        slides:
+          allOf:
+          - $ref: '#/components/schemas/DeckSlides'
+          readOnly: true
+        pdf_url:
+          type: string
+          nullable: true
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PdfBookAdminStatusEnum'
+          readOnly: true
+        pdf_size:
+          type: integer
+          readOnly: true
+        page_cover:
+          type: boolean
+          readOnly: true
+          description: PDF 1-sahifasidan avtomatik muqova bormi (`false` — admin sahifasi
+            uni brauzerda chizib `page-cover/` ga yuklaydi)
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - cover_url
+      - created_at
+      - grade
+      - id
+      - page_cover
+      - pdf_size
+      - pdf_url
+      - slide_count
+      - slides
+      - source
+      - status
+      - subject
+      - subject_title
+      - template_id
+      - topic
+      - updated_at
+    DeckCard:
+      type: object
+      description: Katalog kartasi (slaydlarsiz).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        subject:
+          type: string
+          readOnly: true
+        subject_title:
+          readOnly: true
+        grade:
+          type: integer
+          readOnly: true
+        topic:
+          type: string
+          readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/PresentationSourceEnum'
+          readOnly: true
+        template_id:
+          type: string
+          readOnly: true
+        slide_count:
+          type: integer
+          readOnly: true
+        cover_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'PDF: 1-sahifadan muqova (bo''lsa); JSON: yo''q — karta tema
+            bilan chiziladi'
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - cover_url
+      - grade
+      - id
+      - slide_count
+      - source
+      - subject
+      - subject_title
+      - template_id
+      - topic
+      - updated_at
+    DeckCreateRequest:
+      type: object
+      properties:
+        subject:
+          type: string
+          minLength: 1
+          description: Fan slug'i (`content.Subject`)
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        grade:
+          type: integer
+          maximum: 11
+          minimum: 1
+        topic:
+          type: string
+          minLength: 1
+          maxLength: 200
+        source:
+          $ref: '#/components/schemas/DeckCreateSourceEnum'
+        template_id:
+          $ref: '#/components/schemas/TemplateIdEnum'
+        deck:
+          description: 'JSON manba: `{subject, grade, topic, slides: [...]}`'
+      required:
+      - grade
+      - source
+      - subject
+      - topic
+    DeckCreateSourceEnum:
+      enum:
+      - json
+      - pdf
+      type: string
+      description: |-
+        * `json` - JSON
+        * `pdf` - PDF
+    DeckDefinitionSlide:
+      additionalProperties: false
+      properties:
+        type:
+          title: Type
+          type: string
+          enum:
+          - definition
+        term:
+          maxLength: 60
+          minLength: 1
+          title: Term
+          type: string
+        text:
+          maxLength: 300
+          minLength: 1
+          title: Text
+          type: string
+      required:
+      - type
+      - term
+      - text
+      title: DeckDefinitionSlide
+      type: object
     DeckExport:
       type: object
       properties:
@@ -6376,6 +7092,68 @@ components:
       - subject
       - title
       - version
+    DeckFacetGrade:
+      type: object
+      properties:
+        grade:
+          type: integer
+        count:
+          type: integer
+      required:
+      - count
+      - grade
+    DeckFacetSubject:
+      type: object
+      properties:
+        slug:
+          type: string
+        title: {}
+        count:
+          type: integer
+      required:
+      - count
+      - slug
+      - title
+    DeckFacets:
+      type: object
+      properties:
+        grades:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeckFacetGrade'
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeckFacetSubject'
+      required:
+      - grades
+      - subjects
+    DeckFactsSlide:
+      additionalProperties: false
+      properties:
+        type:
+          title: Type
+          type: string
+          enum:
+          - facts
+        title:
+          maxLength: 60
+          minLength: 1
+          title: Title
+          type: string
+        stats:
+          items:
+            $ref: '#/components/schemas/DeckStat'
+          maxItems: 4
+          minItems: 1
+          title: Stats
+          type: array
+      required:
+      - type
+      - title
+      - stats
+      title: DeckFactsSlide
+      type: object
     DeckImportPreview:
       type: object
       properties:
@@ -6412,6 +7190,247 @@ components:
           description: Eksport formati yoki slaydlar ro'yxati.
       required:
       - deck
+    DeckPlanSlide:
+      additionalProperties: false
+      properties:
+        type:
+          title: Type
+          type: string
+          enum:
+          - plan
+        items:
+          items:
+            maxLength: 120
+            minLength: 1
+            type: string
+          maxItems: 8
+          minItems: 1
+          title: Items
+          type: array
+      required:
+      - type
+      - items
+      title: DeckPlanSlide
+      type: object
+    DeckPointsSlide:
+      additionalProperties: false
+      properties:
+        type:
+          title: Type
+          type: string
+          enum:
+          - points
+        title:
+          maxLength: 60
+          minLength: 1
+          title: Title
+          type: string
+        items:
+          items:
+            maxLength: 120
+            minLength: 1
+            type: string
+          maxItems: 8
+          minItems: 1
+          title: Items
+          type: array
+      required:
+      - type
+      - title
+      - items
+      title: DeckPointsSlide
+      type: object
+    DeckQuizSlide:
+      additionalProperties: false
+      properties:
+        type:
+          title: Type
+          type: string
+          enum:
+          - quiz
+        question:
+          maxLength: 160
+          minLength: 1
+          title: Question
+          type: string
+        options:
+          items:
+            maxLength: 80
+            minLength: 1
+            type: string
+          maxItems: 4
+          minItems: 4
+          title: Options
+          type: array
+        answer:
+          maximum: 3
+          minimum: 0
+          title: Answer
+          type: integer
+      required:
+      - type
+      - question
+      - options
+      - answer
+      title: DeckQuizSlide
+      type: object
+    DeckSlides:
+      description: 'OpenAPI uchun: slaydlar ro''yxati (discriminated union).'
+      items:
+        discriminator:
+          mapping:
+            definition: '#/components/schemas/DeckDefinitionSlide'
+            facts: '#/components/schemas/DeckFactsSlide'
+            plan: '#/components/schemas/DeckPlanSlide'
+            points: '#/components/schemas/DeckPointsSlide'
+            quiz: '#/components/schemas/DeckQuizSlide'
+            summary: '#/components/schemas/DeckSummarySlide'
+            table: '#/components/schemas/DeckTableSlide'
+            title: '#/components/schemas/DeckTitleSlide'
+          propertyName: type
+        oneOf:
+        - $ref: '#/components/schemas/DeckTitleSlide'
+        - $ref: '#/components/schemas/DeckPlanSlide'
+        - $ref: '#/components/schemas/DeckDefinitionSlide'
+        - $ref: '#/components/schemas/DeckPointsSlide'
+        - $ref: '#/components/schemas/DeckFactsSlide'
+        - $ref: '#/components/schemas/DeckTableSlide'
+        - $ref: '#/components/schemas/DeckQuizSlide'
+        - $ref: '#/components/schemas/DeckSummarySlide'
+      title: DeckSlides
+      type: array
+    DeckStat:
+      additionalProperties: false
+      properties:
+        value:
+          maxLength: 20
+          minLength: 1
+          title: Value
+          type: string
+        label:
+          maxLength: 60
+          minLength: 1
+          title: Label
+          type: string
+      required:
+      - value
+      - label
+      title: DeckStat
+      type: object
+    DeckSummarySlide:
+      additionalProperties: false
+      properties:
+        type:
+          title: Type
+          type: string
+          enum:
+          - summary
+        items:
+          items:
+            maxLength: 120
+            minLength: 1
+            type: string
+          maxItems: 8
+          minItems: 1
+          title: Items
+          type: array
+      required:
+      - type
+      - items
+      title: DeckSummarySlide
+      type: object
+    DeckTableSlide:
+      additionalProperties: false
+      properties:
+        type:
+          title: Type
+          type: string
+          enum:
+          - table
+        title:
+          maxLength: 60
+          minLength: 1
+          title: Title
+          type: string
+        columns:
+          items:
+            maxLength: 40
+            minLength: 1
+            type: string
+          maxItems: 5
+          minItems: 2
+          title: Columns
+          type: array
+        rows:
+          items:
+            items:
+              maxLength: 60
+              minLength: 1
+              type: string
+            maxItems: 5
+            minItems: 2
+            type: array
+          maxItems: 12
+          minItems: 1
+          title: Rows
+          type: array
+      required:
+      - type
+      - title
+      - columns
+      - rows
+      title: DeckTableSlide
+      type: object
+    DeckTitleSlide:
+      additionalProperties: false
+      properties:
+        type:
+          title: Type
+          type: string
+          enum:
+          - title
+        title:
+          maxLength: 60
+          minLength: 1
+          title: Title
+          type: string
+        subtitle:
+          maxLength: 120
+          minLength: 1
+          type: string
+          title: Subtitle
+          nullable: true
+      required:
+      - type
+      - title
+      title: DeckTitleSlide
+      type: object
+    DeckValidateRequestRequest:
+      type: object
+      properties:
+        deck: {}
+      required:
+      - deck
+    DeckValidateResponse:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        slides:
+          $ref: '#/components/schemas/DeckSlides'
+        slide_count:
+          type: integer
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+      required:
+      - errors
+      - slide_count
+      - slides
+      - valid
     DifficultyEnum:
       enum:
       - easy
@@ -8218,6 +9237,52 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Book'
+    PaginatedDeckAdminList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeckAdmin'
+    PaginatedDeckCardList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeckCard'
     PaginatedGameTopicAdminList:
       type: object
       required:
@@ -8578,6 +9643,25 @@ components:
           minimum: 0
         is_active:
           type: boolean
+    PatchedDeckUpdateRequest:
+      type: object
+      properties:
+        subject:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        grade:
+          type: integer
+          maximum: 11
+          minimum: 1
+        topic:
+          type: string
+          minLength: 1
+          maxLength: 200
+        template_id:
+          $ref: '#/components/schemas/TemplateIdEnum'
+        deck: {}
     PatchedGameTopicUpdateRequest:
       type: object
       properties:
@@ -9821,11 +10905,13 @@ components:
     PresentationSourceEnum:
       enum:
       - template
+      - json
       - pdf
       - html
       type: string
       description: |-
         * `template` - Template
+        * `json` - JSON
         * `pdf` - PDF
         * `html` - HTML
     PresentationThemeEnum:
@@ -11510,6 +12596,11 @@ components:
         * `pending` - pending
         * `confirmed` - confirmed
         * `expired` - expired
+    TemplateIdEnum:
+      enum:
+      - geografiya
+      type: string
+      description: '* `geografiya` - geografiya'
     TimelineEvent:
       additionalProperties: false
       properties:
