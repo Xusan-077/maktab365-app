@@ -8,7 +8,6 @@ import {
   Library,
   LayoutTemplate,
   Presentation,
-  FilePlus2,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -63,13 +62,6 @@ const ITEMS: AdminNavItem[] = [
     href: ADMIN_ROUTES.presentations,
     icon: Presentation,
     isActive: within(ADMIN_ROUTES.presentations),
-    allowed: () => true,
-  },
-  {
-    key: "deckAdd",
-    href: ADMIN_ROUTES.deckAdd,
-    icon: FilePlus2,
-    isActive: within(ADMIN_ROUTES.deckAdd),
     allowed: () => true,
   },
   {

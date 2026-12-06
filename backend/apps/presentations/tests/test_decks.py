@@ -166,9 +166,11 @@ def test_unpublish_hides_deck_and_is_admin_only(subject):
 
 
 def test_old_template_decks_stay_out_of_new_api(subject, decks):
-    decks.deck()  # eski (mundarijaga bog'langan, source=template)
+    old = decks.deck()  # eski (mundarijaga bog'langan, source=template)
+    editor = client_as("editor")
     assert client_as().get("/api/v1/decks/").data["count"] == 0
-    assert client_as("editor").get("/api/v1/admin/decks/").data["count"] == 0
+    assert editor.get("/api/v1/admin/decks/").data["count"] == 0
+    assert editor.get(f"/api/v1/admin/decks/{old.id}/").status_code == 404
 
 
 def test_old_admin_list_survives_new_decks(subject):

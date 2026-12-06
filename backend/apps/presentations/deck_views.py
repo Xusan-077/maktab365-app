@@ -147,7 +147,9 @@ class DeckDetailView(APIView):
 
 
 def _get(pk) -> Presentation:
-    deck = Presentation.objects.filter(pk=pk, source__in=[Source.JSON, Source.PDF]).first()
+    deck = Presentation.objects.filter(
+        pk=pk, source__in=[Source.JSON, Source.PDF], chapter__isnull=True
+    ).first()
     if deck is None:
         raise NotFound()
     return deck
@@ -186,9 +188,10 @@ class DeckAdminListView(APIView):
         query = DeckListQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
         params = query.validated_data
-        queryset = Presentation.objects.filter(source__in=[Source.JSON, Source.PDF]).order_by(
-            "-updated_at"
-        )
+        # Faqat shablon (JSON) va PDF taqdimotlar; darslik mavzusiga bog'langanlari kirmaydi.
+        queryset = Presentation.objects.filter(
+            source__in=[Source.JSON, Source.PDF], chapter__isnull=True
+        ).order_by("-updated_at")
         if params.get("grade"):
             queryset = queryset.filter(grade=params["grade"])
         if params.get("subject"):

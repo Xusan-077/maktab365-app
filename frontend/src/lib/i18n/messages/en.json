@@ -793,7 +793,8 @@
       "games": "Games",
       "presentations": "Presentations",
       "deckAdd": "Add presentation",
-      "templates": "Templates"
+      "templates": "Templates",
+      "decks": "Presentations"
     },
     "roles": {
       "student": "Student",
@@ -3935,7 +3936,7 @@
           "topic": "Topic name",
           "topicPlaceholder": "For example: Oceans and seas",
           "source": "Source",
-          "sourceJson": "Template (JSON)",
+          "sourceJson": "Template",
           "sourcePdf": "PDF file",
           "template": "Template",
           "templatePlaceholder": "Choose a template",
@@ -3966,7 +3967,8 @@
           "save": "Save",
           "saveChanges": "Save changes",
           "uploading": "Uploading…",
-          "hidePreview": "Close preview"
+          "hidePreview": "Close preview",
+          "cancel": "Cancel"
         },
         "result": {
           "valid": "JSON is valid: {count} slides.",
@@ -4119,6 +4121,32 @@
             "tip2": "Leave room for text: long text shrinks automatically, but it shouldn't get too small.",
             "tip3": "If the quiz layout has no answer box, the correct answer goes into the slide notes.",
             "tip4": "Canva has no Slide Master and Canva exports are not tested yet — PowerPoint is recommended."
+          }
+        }
+      },
+      "decks": {
+        "metaTitle": "Presentations",
+        "title": "Presentations",
+        "lead": "Presentations on the site: add, edit, hide and delete.",
+        "add": "Add presentation",
+        "typeTitle": "What kind of presentation?",
+        "typeLead": "Choose a type — the form opens in the next step.",
+        "newTitle": "New presentation: {type}",
+        "editTitle": "Editing: {topic}",
+        "changeType": "Change type",
+        "discardTitle": "Your changes won’t be saved",
+        "discardText": "Changes in the form will be lost. Continue?",
+        "discardConfirm": "Yes, discard",
+        "type": {
+          "json": {
+            "title": "Template",
+            "text": "A code template or an uploaded PPTX template: prepare the JSON text with AI and the site places it into the template.",
+            "meta": "Code or PPTX template · 10–16 slides"
+          },
+          "pdf": {
+            "title": "PDF file",
+            "text": "Upload a ready presentation as a PDF — shown page by page on the site.",
+            "meta": "PDF · up to 200 MB"
           }
         }
       }

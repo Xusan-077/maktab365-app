@@ -45,6 +45,10 @@ const MOVED: { source: string; destination: string }[] = [
   // Admin: PDF kitoblar `/admin/kitoblar` ga ko'chdi, mavzu sahifalari yo'q
   { source: `/${LOCALE}/admin/pdf-kitoblar/:path*`, destination: "/:locale/admin/kitoblar/:path*" },
   { source: `/${LOCALE}/admin/mavzular/:path*`, destination: "/:locale/admin/kitoblar" },
+  // «Taqdimot qo'shish» sahifasi «Taqdimotlar» ichidagi modalga aylandi; darslik mavzusi
+  // (interaktiv) taqdimot muharriri olib tashlandi — eski havolalar ro'yxatga.
+  { source: `/${LOCALE}/admin/taqdimot`, destination: "/:locale/admin/taqdimotlar" },
+  { source: `/${LOCALE}/admin/taqdimotlar/:id`, destination: "/:locale/admin/taqdimotlar" },
 ];
 
 /**

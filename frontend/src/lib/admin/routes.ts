@@ -15,8 +15,6 @@ export const ADMIN_ROUTES = {
   messages: `${ROUTES.admin}/xabarlar`,
   games: `${ROUTES.admin}/oyinlar`,
   presentations: `${ROUTES.admin}/taqdimotlar`,
-  /** Shablonli (JSON) va PDF taqdimotlar: qo'shish + saqlanganlar ro'yxati. */
-  deckAdd: `${ROUTES.admin}/taqdimot`,
   /** Shablonlar: kartalar, qo'llanma, AI prompt. */
   templates: `${ROUTES.admin}/shablonlar`,
 } as const;

@@ -793,7 +793,8 @@
       "games": "O'yinlar",
       "presentations": "Taqdimotlar",
       "deckAdd": "Taqdimot qo'shish",
-      "templates": "Shablonlar"
+      "templates": "Shablonlar",
+      "decks": "Taqdimotlar"
     },
     "roles": {
       "student": "O'quvchi",
@@ -3935,7 +3936,7 @@
           "topic": "Mavzu nomi",
           "topicPlaceholder": "Masalan: Okeanlar va dengizlar",
           "source": "Manba",
-          "sourceJson": "Shablon (JSON)",
+          "sourceJson": "Shablon",
           "sourcePdf": "PDF fayl",
           "template": "Shablon",
           "templatePlaceholder": "Shablonni tanlang",
@@ -3966,7 +3967,8 @@
           "save": "Saqlash",
           "saveChanges": "O'zgarishlarni saqlash",
           "uploading": "Yuklanmoqda…",
-          "hidePreview": "Ko'rib chiqishni yopish"
+          "hidePreview": "Ko'rib chiqishni yopish",
+          "cancel": "Bekor qilish"
         },
         "result": {
           "valid": "JSON to'g'ri: {count} slayd.",
@@ -4119,6 +4121,32 @@
             "tip2": "Matn uchun joyni keng qoldiring: uzun matn avtomatik kichrayadi, lekin juda kichik bo'lib ketmasin.",
             "tip3": "quiz maketida answer joyi bo'lmasa, to'g'ri javob slayd izohiga (Notes) yoziladi.",
             "tip4": "Canva'da Slide Master yo'q, Canva'dan eksport qilingan fayl hali sinalmagan — PowerPoint tavsiya etiladi."
+          }
+        }
+      },
+      "decks": {
+        "metaTitle": "Taqdimotlar",
+        "title": "Taqdimotlar",
+        "lead": "Saytdagi taqdimotlar: qo‘shish, tahrirlash, yashirish va o‘chirish.",
+        "add": "Taqdimot qo‘shish",
+        "typeTitle": "Qanday taqdimot qo‘shasiz?",
+        "typeLead": "Turini tanlang — keyingi qadamda forma ochiladi.",
+        "newTitle": "Yangi taqdimot: {type}",
+        "editTitle": "Tahrirlash: {topic}",
+        "changeType": "Turni almashtirish",
+        "discardTitle": "Kiritilganlar saqlanmaydi",
+        "discardText": "Formadagi o‘zgarishlar o‘chadi. Davom etasizmi?",
+        "discardConfirm": "Ha, tashlab yuborish",
+        "type": {
+          "json": {
+            "title": "Shablon",
+            "text": "Kod shabloni yoki yuklangan PPTX shablon: JSON matnni AI yordamida tayyorlaysiz, sayt uni shablonga joylaydi.",
+            "meta": "Kod yoki PPTX shablon · 10–16 slayd"
+          },
+          "pdf": {
+            "title": "PDF fayl",
+            "text": "Tayyor taqdimotni PDF holida yuklang — saytda sahifama-sahifa ko‘rsatiladi.",
+            "meta": "PDF · 200 MB gacha"
           }
         }
       }

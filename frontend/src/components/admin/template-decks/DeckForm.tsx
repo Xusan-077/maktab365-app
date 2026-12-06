@@ -3,13 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
-import { FileJson, FileText, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Controller, useForm, useWatch, type Resolver } from "react-hook-form";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { useToast } from "@/hooks/useToast";
@@ -32,21 +31,45 @@ import type { DeckAdmin } from "@/lib/template-decks/types";
 import { deckFormSchema, type DeckFormValues } from "@/lib/validation/template-deck";
 import { TEMPLATES, getTemplate, templateForSubject } from "@/presentation-templates/registry";
 import type { LocalizedText } from "@/types/i18n";
-import { ConfirmDialog } from "../ConfirmDialog";
 import { useAdminErrorText } from "../useAdminErrorText";
 import { DeckPlayer } from "@/components/template-decks/DeckPlayer";
 import { DeckErrorList } from "./DeckErrorList";
-import { DeckList } from "./DeckList";
 
 const MAX_PDF_BYTES = 200 * 1024 * 1024;
 const GRADES = Array.from({ length: 11 }, (_, index) => String(index + 1));
 const pdfProxyUrl = (id: string) => `${BFF_PREFIX}/api/v1/admin/decks/${id}/pdf/upload`;
 const isAbort = (error: unknown) => error instanceof DOMException && error.name === "AbortError";
 
-const EMPTY: DeckFormValues = { subject: "", grade: "", topic: "", source: "json", templateId: "" };
+export type DeckSourceKind = "json" | "pdf";
 
-/** «Taqdimot qo'shish»: forma + JSON/PDF + ko'rib chiqish + saqlash; pastda saqlangan ro'yxat. */
-export function DeckAddView() {
+export interface DeckFormProps {
+  /** Tanlangan tur (yangi taqdimot) yoki tahrirlanayotganniki. */
+  source: DeckSourceKind;
+  /** Tahrirlash; `null` — yangi taqdimot. */
+  editing: DeckAdmin | null;
+  /** Saqlangach (modal yopiladi, forma tozalanadi). */
+  onSaved: () => void;
+  onCancel: () => void;
+  /** Kiritilgan narsa bormi — yopish/almashtirishdan oldin so'rash uchun. */
+  onDirtyChange?: (dirty: boolean) => void;
+}
+
+const initialValues = (source: DeckSourceKind, editing: DeckAdmin | null): DeckFormValues =>
+  editing
+    ? {
+        subject: editing.subject,
+        grade: String(editing.grade),
+        topic: editing.topic,
+        source,
+        templateId: editing.pptx_template ? pptxValue(editing.pptx_template) : editing.template_id,
+      }
+    : { subject: "", grade: "", topic: "", source, templateId: "" };
+
+/**
+ * Taqdimot formasi (modal ichida): fan, sinf, mavzu + JSON (shablon, fayl/matn, tekshirish,
+ * ko'rib chiqish) yoki PDF (fayl, yuklash jarayoni). Tur oldingi qadamda tanlanadi.
+ */
+export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: DeckFormProps) {
   const t = useTranslations("templateDecks.admin.add");
   const tf = useTranslations("templateDecks.admin.add.form");
   const ta = useTranslations("templateDecks.admin.add.actions");
@@ -62,20 +85,19 @@ export function DeckAddView() {
     register,
     control,
     handleSubmit,
-    reset,
     setValue,
     getValues,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<DeckFormValues>({
     resolver: yupResolver(deckFormSchema) as unknown as Resolver<DeckFormValues>,
-    defaultValues: EMPTY,
+    defaultValues: initialValues(source, editing),
   });
-  const source = useWatch({ control, name: "source" });
   const templateId = useWatch({ control, name: "templateId" });
   const topicValue = useWatch({ control, name: "topic" });
 
-  const [editing, setEditing] = useState<DeckAdmin | null>(null);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(() =>
+    editing && source === "json" ? draftTextFrom(editing) : "",
+  );
   const [fileName, setFileName] = useState("");
   const [pdf, setPdf] = useState<File | null>(null);
   const [pdfProblem, setPdfProblem] = useState<string | null>(null);
@@ -83,11 +105,16 @@ export function DeckAddView() {
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState(false);
   const [serverErrors, setServerErrors] = useState<Record<string, string[]> | null>(null);
-  const [confirmLeave, setConfirmLeave] = useState(false);
   const abort = useRef<AbortController | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const pdfInput = useRef<HTMLInputElement>(null);
+  const formTop = useRef<HTMLDivElement>(null);
+  const createdPdf = useRef<DeckAdmin | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
+
+  const [initialText] = useState(text);
+  const dirty = isDirty || text !== initialText || pdf !== null;
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
 
   const analysis: DraftAnalysis = useMemo(() => analyzeDraft(text), [text]);
   // Kod shabloni (JSON renderer bilan ko'rib chiqiladi) yoki PPTX shablon (`pptx:<id>`).
@@ -134,35 +161,6 @@ export function DeckAddView() {
     } catch {
       toast({ variant: "error", title: tf("jsonReadError") });
     }
-  };
-
-  const startEdit = (deck: DeckAdmin) => {
-    setEditing(deck);
-    reset({
-      subject: deck.subject,
-      grade: String(deck.grade),
-      topic: deck.topic,
-      source: deck.source === "pdf" ? "pdf" : "json",
-      templateId: deck.pptx_template ? pptxValue(deck.pptx_template) : deck.template_id,
-    });
-    setText(deck.source === "json" ? draftTextFrom(deck) : "");
-    setFileName("");
-    setPdf(null);
-    setPreview(false);
-    setServerErrors(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const clear = () => {
-    setEditing(null);
-    reset(EMPTY);
-    setText("");
-    setFileName("");
-    setPdf(null);
-    setPdfProblem(null);
-    setProgress(0);
-    setPreview(false);
-    setServerErrors(null);
   };
 
   const refresh = () =>
@@ -228,8 +226,11 @@ export function DeckAddView() {
           ? api.update(editing.id, { ...base, ...choice, deck })
           : api.create({ ...base, source: "json", ...choice, deck });
       }
-      const created = editing ?? (await api.create({ ...base, source: "pdf" }));
-      if (editing) await api.update(editing.id, base);
+      // Yuklash uzilsa qayta urinishda ikkinchi taqdimot yaratilmasin: yaratilgani eslab qolinadi.
+      const existing = editing ?? createdPdf.current;
+      const created = existing ?? (await api.create({ ...base, source: "pdf" }));
+      if (!editing) createdPdf.current = created;
+      if (existing) await api.update(existing.id, base);
       return pdf ? uploadFile(created, pdf) : created;
     },
     onSuccess: async (deck) => {
@@ -240,7 +241,7 @@ export function DeckAddView() {
         description: queued ? `${deck.topic} — ${t("renderQueued")}` : deck.topic,
       });
       await refresh();
-      clear();
+      onSaved();
     },
     onError: (error) => {
       if (isAbort(error)) return;
@@ -279,17 +280,24 @@ export function DeckAddView() {
   const sample = sampleTemplate ? JSON.stringify(sampleTemplate.sample, null, 2) : "";
 
   return (
-    <div className="flex flex-col gap-10">
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5" data-testid="deck-form">
-        {editing && (
-          <div className="bg-subtle flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm">
-            <span className="font-semibold">{t("editing", { topic: editing.topic })}</span>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmLeave(true)}>
-              {t("cancelEdit")}
-            </Button>
+    <div ref={formTop} className="flex flex-col gap-6">
+      {preview && template && analysis.status === "ok" && (
+        <section aria-labelledby="deck-preview-title" className="flex flex-col gap-3">
+          <div>
+            <h3 id="deck-preview-title" className="font-bold">
+              {t("preview.title")}
+            </h3>
+            <p className="text-muted text-sm">{t("preview.hint")}</p>
           </div>
-        )}
-
+          <DeckPlayer
+            slides={analysis.slides}
+            template={template}
+            topic={topicValue}
+            keyboard="focus"
+          />
+        </section>
+      )}
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5" data-testid="deck-form">
         <div className="grid gap-4 sm:grid-cols-2">
           <Controller
             control={control}
@@ -326,35 +334,6 @@ export function DeckAddView() {
           placeholder={tf("topicPlaceholder")}
           {...register("topic")}
           error={errors.topic?.message ? tf(errors.topic.message as never) : undefined}
-        />
-
-        <Controller
-          control={control}
-          name="source"
-          render={({ field }) => (
-            <SegmentedControl
-              legend={tf("source")}
-              value={field.value}
-              onChange={(value) => {
-                field.onChange(value);
-                setServerErrors(null);
-              }}
-              options={[
-                {
-                  value: "json",
-                  label: tf("sourceJson"),
-                  icon: <FileJson className="size-4" aria-hidden="true" />,
-                  disabled: Boolean(editing),
-                },
-                {
-                  value: "pdf",
-                  label: tf("sourcePdf"),
-                  icon: <FileText className="size-4" aria-hidden="true" />,
-                  disabled: Boolean(editing),
-                },
-              ]}
-            />
-          )}
         />
 
         {source === "json" ? (
@@ -490,7 +469,7 @@ export function DeckAddView() {
           </div>
         )}
 
-        <div className="flex flex-wrap gap-2">
+        <div className="bg-surface border-border sticky -bottom-5 -mx-5 -mb-5 flex flex-wrap items-center gap-2 border-t px-5 py-3">
           {source === "json" && (
             <>
               <Button
@@ -506,12 +485,20 @@ export function DeckAddView() {
                 type="button"
                 variant="secondary"
                 disabled={analysis.status !== "ok" || !template}
-                onClick={() => setPreview((open) => !open)}
+                onClick={() => {
+                  setPreview((open) => !open);
+                  // Ko'rib chiqish modal tepasida: unga qaytamiz.
+                  formTop.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                }}
               >
                 {preview ? ta("hidePreview") : ta("preview")}
               </Button>
             </>
           )}
+          <span className="flex-1" />
+          <Button type="button" variant="ghost" onClick={onCancel} disabled={save.isPending}>
+            {ta("cancel")}
+          </Button>
           <Button
             type="submit"
             loading={busy}
@@ -521,37 +508,6 @@ export function DeckAddView() {
           </Button>
         </div>
       </form>
-
-      {preview && template && analysis.status === "ok" && (
-        <section aria-labelledby="deck-preview-title" className="flex flex-col gap-3">
-          <div>
-            <h2 id="deck-preview-title" className="text-lg font-bold">
-              {t("preview.title")}
-            </h2>
-            <p className="text-muted text-sm">{t("preview.hint")}</p>
-          </div>
-          <DeckPlayer
-            slides={analysis.slides}
-            template={template}
-            topic={topicValue}
-            keyboard="focus"
-          />
-        </section>
-      )}
-
-      <DeckList editingId={editing?.id ?? null} onEdit={startEdit} />
-
-      <ConfirmDialog
-        open={confirmLeave}
-        onOpenChange={setConfirmLeave}
-        title={t("cancelEdit")}
-        description={t("editing", { topic: editing?.topic ?? "" })}
-        confirmLabel={t("cancelEdit")}
-        onConfirm={() => {
-          setConfirmLeave(false);
-          clear();
-        }}
-      />
     </div>
   );
 }
