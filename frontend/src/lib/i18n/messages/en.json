@@ -4026,7 +4026,7 @@
       "templates": {
         "metaTitle": "Templates",
         "title": "Templates",
-        "lead": "Presentations are drawn from these templates. A template lives in code — admins only view and choose it.",
+        "lead": "Presentations are drawn from templates: code templates (added by a developer) and PPTX templates you upload.",
         "forSubject": "Subject: {subject}",
         "id": "ID: {id}",
         "palette": "Color palette",

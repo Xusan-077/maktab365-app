@@ -1,0 +1,23 @@
+# PPTX taqdimotlarni lokal sinash: worker LibreOffice bilan (`backend/Dockerfile.worker`),
+# shablon, PPTX va PDF fayllari R2 emas, `backend/media/` ga yoziladi (http://localhost:8000/media/…).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.pptx.yml up -d --build backend worker
+#
+# Oddiy holatga qaytarish: `docker compose up -d --build backend worker`.
+# Eslatma: bu rejimda R2'dagi mavjud muqova/rasmlarning yangi yuklanishi ham lokal diskka tushadi.
+services:
+  backend:
+    environment:
+      COVERS_BUCKET_NAME: ""
+      MEDIA_PUBLIC_URL: http://localhost:8000/media/
+      # Frontend 3000 dan tashqari portda (masalan e2e 3100) ishlasa ham PDF'ni o'qiy olsin.
+      FRONTEND_ORIGINS: http://localhost:3000,http://localhost:3100
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.worker
+    image: maktab365-app-worker-lo
+    command: celery -A config worker -l info --concurrency=2
+    environment:
+      COVERS_BUCKET_NAME: ""
+      MEDIA_PUBLIC_URL: http://localhost:8000/media/

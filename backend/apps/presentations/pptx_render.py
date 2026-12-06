@@ -15,7 +15,7 @@ import io
 import math
 
 from pptx import Presentation as PptxFile
-from pptx.enum.text import MSO_AUTO_SIZE
+from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE
 from pptx.oxml import parse_xml
 from pptx.oxml.ns import qn
 from pptx.util import Emu, Pt
@@ -143,24 +143,43 @@ def _attach_look(shape, look: list) -> None:
         sp_pr.append(copy.deepcopy(child))
 
 
+TABLE_MAX_PT = 24
+TABLE_MIN_PT = 12
+
+
+def table_font_size(width: int, height: int, columns: list[str], rows: list[list[str]]) -> float:
+    """Jadval shrifti (pt): qator balandligining ~45%, 12..24; eng uzun katak 2 qatorga sig'sin."""
+    count = len(rows) + 1
+    row_pt = Emu(height).pt / count
+    size = min(TABLE_MAX_PT, row_pt * 0.45)
+    column_pt = Emu(width).pt / max(len(columns), 1) - 14  # katak ichki chetlari
+    longest = max((len(text) for text in [*columns, *(c for r in rows for c in r)]), default=1)
+    # Belgining o'rtacha eni ~0.5 em; 2 qatordan oshmasin.
+    size = min(size, column_pt * 2 / max(longest * 0.5, 1))
+    return max(TABLE_MIN_PT, round(size * 2) / 2)
+
+
 def _table(slide, shape, columns: list[str], rows: list[list[str]]) -> None:
     """Jadval joyi o'rniga shu o'lchamdagi jadval (uslubi — shablon temasidan)."""
     left, top, width, height = shape.left, shape.top, shape.width, shape.height
     shape._element.getparent().remove(shape._element)
     count = len(rows) + 1
     table = slide.shapes.add_table(count, len(columns), left, top, width, height).table
-    size = Pt(16 if count <= 4 and len(columns) <= 3 else 14 if count <= 6 else 12)
+    size = Pt(table_font_size(width, height, columns, rows))
     for column, name in enumerate(columns):
         table.cell(0, column).text = name
     for row_index, row in enumerate(rows, start=1):
         for column, value in enumerate(row):
             table.cell(row_index, column).text = value
-    for row in table.rows:
+    for row_index, row in enumerate(table.rows):
         row.height = int(height / count)
         for cell in row.cells:
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+            cell.margin_left = cell.margin_right = Pt(7)
             for paragraph in cell.text_frame.paragraphs:
                 for run in paragraph.runs:
                     run.font.size = size
+                    run.font.bold = row_index == 0
 
 
 def _page_texts(page: DeckPage) -> tuple[dict[str, list[str]], str]:

@@ -4026,7 +4026,7 @@
       "templates": {
         "metaTitle": "Shablonlar",
         "title": "Shablonlar",
-        "lead": "Taqdimotlar shu shablonlar asosida chiziladi. Shablon kodda saqlanadi — admin faqat ko'radi va tanlaydi.",
+        "lead": "Taqdimotlar shu shablonlar asosida chiziladi: kod shablonlari (dasturchi qo'shadi) va siz yuklagan PPTX shablonlar.",
         "forSubject": "Fan: {subject}",
         "id": "ID: {id}",
         "palette": "Rang palitrasi",

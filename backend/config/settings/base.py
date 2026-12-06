@@ -125,6 +125,15 @@ if env("AWS_STORAGE_BUCKET_NAME", default=""):
 # bo'lsa `default` dan foydalanadi (dev/test). `AWS_S3_CUSTOM_DOMAIN` ni bu yerda ishlatmang:
 # u `default` (PDF) saqlashga ham tushadi.
 STORAGES["covers"] = STORAGES["default"]
+# Lokal disk (R2'siz) sinovi: `MEDIA_PUBLIC_URL=http://localhost:8000/media/` berilsa ommaviy
+# fayl URL'lari to'liq bo'ladi — frontend boshqa portda bo'lgani uchun nisbiy `/media/…` ochilmaydi.
+if env("MEDIA_PUBLIC_URL", default="") and STORAGES["default"]["BACKEND"].endswith(
+    "FileSystemStorage"
+):
+    STORAGES["covers"] = {
+        **STORAGES["default"],
+        "OPTIONS": {"base_url": env("MEDIA_PUBLIC_URL")},
+    }
 if env("COVERS_BUCKET_NAME", default=""):
     STORAGES["covers"] = {
         "BACKEND": "storages.backends.s3.S3Storage",

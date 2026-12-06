@@ -64,22 +64,25 @@ class _Layout:
             f'<a:ext cx="{int(w * EMU)}" cy="{int(h * EMU)}"/></a:xfrm>'
         )
 
-    def shape(self, x, y, w, h, fill, geom="rect", text="", size=14, color=None, bold=False):
-        """Dekorativ shakl (joy emas): fon bloklari, belgilar."""
+    def shape(
+        self, x, y, w, h, fill, geom="rect", text="", size=14, color=None, bold=False, align="ctr"
+    ):
+        """Dekorativ shakl (joy emas): fon bloklari, belgilar. `fill=None` — fonsiz (faqat matn)."""
         body = ""
         if text:
             body = (
-                '<p:txBody><a:bodyPr anchor="ctr"/><a:lstStyle/><a:p><a:pPr algn="ctr"/>'
+                f'<p:txBody><a:bodyPr anchor="ctr"/><a:lstStyle/><a:p><a:pPr algn="{align}"/>'
                 f'<a:r><a:rPr lang="uz-UZ" sz="{size * 100}" b="{int(bold)}">'
                 f'<a:solidFill><a:srgbClr val="{color or self.p.on_primary}"/></a:solidFill>'
                 f"</a:rPr><a:t>{escape(text)}</a:t></a:r></a:p></p:txBody>"
             )
+        paint = f'<a:solidFill><a:srgbClr val="{fill}"/></a:solidFill>' if fill else "<a:noFill/>"
         shape_id = self._id()
         self.items.append(
             f'<p:sp {NS}><p:nvSpPr><p:cNvPr id="{shape_id}" name="decor {shape_id}"/><p:cNvSpPr/>'
             f'<p:nvPr userDrawn="1"/></p:nvSpPr><p:spPr>{self._xfrm(x, y, w, h)}'
             f'<a:prstGeom prst="{geom}"><a:avLst/></a:prstGeom>'
-            f'<a:solidFill><a:srgbClr val="{fill}"/></a:solidFill><a:ln><a:noFill/></a:ln>'
+            f"{paint}<a:ln><a:noFill/></a:ln>"
             f"</p:spPr>{body}</p:sp>"
         )
 
@@ -164,7 +167,7 @@ def _design(kind: str, palette: Palette) -> tuple[str, list[str]]:
             "title", 0.9, 2.0, 10.5, 2.0, 48, p.on_primary, True, anchor="b", kind="title"
         )
         lay.placeholder("subtitle", 0.9, 4.2, 10.5, 1.2, 22, p.tint)
-        lay.shape(0.9, 6.55, 3.0, 0.4, p.primary, text="darslik365.uz", size=12, color=p.tint)
+        lay.shape(0.9, 6.55, 3.0, 0.4, None, text="darslik365.uz", size=12, color=p.tint, align="l")
     elif kind == "plan":
         lay.heading()
         for number in range(4):

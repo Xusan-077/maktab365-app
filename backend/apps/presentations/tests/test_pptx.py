@@ -378,3 +378,17 @@ def test_theme_with_entities_is_rejected(template_bytes):
 
     report = inspect_template(_edit(template_bytes, change))
     assert report.errors == ["invalid_file"]
+
+
+def test_table_font_is_readable():
+    from pptx.util import Inches
+
+    from apps.presentations.pptx_render import table_font_size
+
+    columns = ["Okean", "Maydoni (mln km²)", "O'rtacha chuqurlik (m)"]
+    rows = [["Tinch", "178,7", "4028"]] * 6
+    # Namuna shablondagi jadval joyi 12.1 × 5.0 dyuym, 7 qator.
+    assert table_font_size(Inches(12.1), Inches(5.0), columns, rows) >= 20
+    assert table_font_size(Inches(12.1), Inches(5.0), columns, rows[:3]) == 24
+    long = [["juda uzun matn " * 6] * 3] * 6
+    assert table_font_size(Inches(6), Inches(3), columns, long) == 12

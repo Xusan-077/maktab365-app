@@ -41,7 +41,8 @@ kontrakti ikkala tomonda tekshiradi.
 - `quiz` variantlari `A) …` ko'rinishida. To'g'ri javob doim slayd izohiga (Notes) yoziladi,
   `answer` joyi bo'lsa slaydda ham chiqadi.
 - `table` joyi o'rniga kerakli o'lchamdagi jadval qo'yiladi. Uning uslubi shablon temasidan
-  olinadi (accent ranglari).
+  olinadi (accent ranglari). Shrift qator balandligidan hisoblanadi (`table_font_size`: ~45%,
+  12–24 pt, eng uzun katak 2 qatorga sig'adi), sarlavha qatori qalin.
 - Ishlatilmagan joy (masalan 3 band bo'lsa `item_4`) slayddan o'chiriladi.
 - **Karta foni matn joyining o'zida bo'lsin** (Shape Fill). Unda joy o'chirilganda karta ham
   yo'qoladi. Alohida shakl bo'lsa, bo'sh karta qoladi.
@@ -121,6 +122,20 @@ Sozlamalar:
 | `SOFFICE_BIN`             | `soffice`  | LibreOffice buyrug'i           |
 | `PPTX_CONVERT_TIMEOUT`    | 120        | aylantirish vaqt chegarasi (s) |
 | `PPTX_TEMPLATE_MAX_BYTES` | 50 MB      | shablon fayli chegarasi        |
+
+## Lokal sinov
+
+```
+docker compose -f docker-compose.yml -f docker-compose.pptx.yml up -d --build backend worker
+```
+
+- Worker `Dockerfile.worker` bilan (LibreOffice bor), aks holda tayyorlash `converter_unavailable`
+  bilan tugaydi.
+- `COVERS_BUCKET_NAME=""` — shablon, PPTX, PDF va muqovalar R2'ga emas, `backend/media/` ga
+  yoziladi; `MEDIA_PUBLIC_URL=http://localhost:8000/media/` ularning URL'ini to'liq qiladi
+  (frontend boshqa portda, nisbiy `/media/…` ochilmaydi).
+- Bu rejimda R2'dagi eski muqovalar ko'rinadi, yangi yuklanganlari esa lokal diskka tushadi.
+- Oddiy holatga qaytarish: `docker compose up -d --build backend worker`.
 
 ## API
 
