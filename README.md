@@ -253,6 +253,13 @@ saqlamasdan tekshirish, `{id}/export/`, `{id}/publish|unpublish/`, `samples/{mat
 `backend/apps/presentations/seeds/*.json`; dev bazaga: `uv run python manage.py seed_presentations` (demo kitoblarga, avval
 `seed_demo_books`). Umumiy kontraktlar: `contracts/fixtures/presentation-{expr,rules}.json`.
 
+**Prezentatsiyalar: tayyor HTML taqdimot.** Admin «Yangi taqdimot» oynasida «Tayyor HTML fayl» turini tanlaydi, so'ng
+muharrirda (`HtmlDeckEditor`) o'z-o'zidan ishlaydigan `.html` faylni (≤ 10 MB, slaydlar `<section class="slide">`) va muqovani
+yuklaydi va nashr qiladi (`POST admin/presentations/{id}/html/`). Fayl ommaviy saqlashda (taxmin qilinmaydigan nom) turadi,
+o'quvchi uni `DeckPlayer` ichida `HtmlDeckViewer` bilan `sandbox="allow-scripts"` iframe'da ko'radi (cookie/saqlashga kirish yo'q);
+boshqaruv `postMessage` protokoli bilan (`src/lib/presentation-demo/embed.ts`; xabar manbasi tekshiriladi). Katalog kartasida
+muqova rasmi. Taqdimot fayllari `docs/prototype/gen_*.py` bilan generatsiya qilinadi (`frontend/public/presentations/*/`).
+
 **Prezentatsiyalar (2-bosqich, frontend).** O'quvchi pleeri `/darsliklar/<sinf>/<kitob>/taqdimot/<bo'lim id>` (`DeckPlayer`,
 `frontend/src/components/presentations/`): fan temasi (math/bio/tarix/geo/default), 15 slayd turi — jonli grafik (slayderlar,
 ildiz/cho'qqi), formula laboratoriyasi, rasmdagi maydonlar, vaqt chizig'i, ag'dariladigan kartalar, juftlash, bosqichma-bosqich

@@ -2997,6 +2997,151 @@ paths:
               schema:
                 $ref: '#/components/schemas/DeckExport'
           description: ''
+  /api/v1/admin/presentations/{id}/html/:
+    post:
+      operationId: admin_presentations_html_upload
+      summary: 'HTML manba: taqdimot fayli va ixtiyoriy muqova (eskisi almashtiriladi).
+        Xatolar: 409 `not_html_source`, 413 `file_too_large`, 415 `unsupported_type`,
+        400 `file.no_slides`'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HtmlUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresentationAdmin'
+          description: ''
+  /api/v1/admin/presentations/{id}/pdf/upload-init/:
+    post:
+      operationId: admin_presentations_pdf_upload_init
+      summary: 'PDF yuklashni boshlash (darsliklar kabi): `direct` — R2/S3 multipart
+        imzolangan URL''lari, `proxy` — lokal (dev). Xatolar: 409 `not_pdf_source`,
+        413 `file_too_large`, 415 `unsupported_type`'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PdfUploadInitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PdfUploadInitRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PdfUploadPlan'
+          description: ''
+  /api/v1/admin/presentations/{id}/pdf/upload-complete/:
+    post:
+      operationId: admin_presentations_pdf_upload_complete
+      summary: 'R2/S3 multipart''ni yakunlash: fayl o''qilib `%PDF-` imzosi va sahifalar
+        soni tekshiriladi, eski fayl almashtiriladi. Xatolar: 409 `no_pending_upload`,
+        400 `file.invalid_pdf` / `file.pdf_encrypted`, 413, 415'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PdfUploadCompleteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PdfUploadCompleteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PdfUploadCompleteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresentationAdmin'
+          description: ''
+  /api/v1/admin/presentations/{id}/pdf/upload-abort/:
+    post:
+      operationId: admin_presentations_pdf_upload_abort
+      summary: Tugallanmagan PDF yuklashni bekor qilish (joriy faylga tegmaydi)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/presentations/{id}/pdf/upload/:
+    post:
+      operationId: admin_presentations_pdf_upload
+      summary: 'Lokal (dev) rejim: PDF''ni backend orqali yuklash (R2/S3 da 409 `direct_upload_required`)'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PdfUploadFileRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresentationAdmin'
+          description: ''
   /api/v1/admin/presentations/{id}/publish/:
     post:
       operationId: admin_presentations_publish
@@ -7504,6 +7649,19 @@ components:
       - regions
       title: HotspotsSlide
       type: object
+    HtmlUploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: To'liq HTML hujjat (`<!doctype html>`), UTF-8
+        cover:
+          type: string
+          format: binary
+          description: Muqova (JPEG/PNG/WebP), katalog kartasida
+      required:
+      - file
     Identity:
       type: object
       properties:
@@ -9086,6 +9244,22 @@ components:
         pdf_download:
           type: boolean
           readOnly: true
+        html_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'HTML manba: o''z-o''zidan ishlaydigan taqdimot fayli (`?embed=1`
+            bilan ochiladi)'
+        pdf_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'PDF manba: taqdimot fayli (brauzerda pdf.js bilan sahifama-sahifa
+            chiziladi)'
+        cover_url:
+          type: string
+          nullable: true
+          readOnly: true
         published_at:
           type: string
           format: date-time
@@ -9099,10 +9273,13 @@ components:
       - book
       - chapter_id
       - chapter_title
+      - cover_url
       - grade
+      - html_url
       - id
       - pages
       - pdf_download
+      - pdf_url
       - published_at
       - slide_count
       - slides
@@ -9173,6 +9350,22 @@ components:
         pdf_download:
           type: boolean
           readOnly: true
+        html_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'HTML manba: o''z-o''zidan ishlaydigan taqdimot fayli (`?embed=1`
+            bilan ochiladi)'
+        pdf_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'PDF manba: taqdimot fayli (brauzerda pdf.js bilan sahifama-sahifa
+            chiziladi)'
+        cover_url:
+          type: string
+          nullable: true
+          readOnly: true
         published_at:
           type: string
           format: date-time
@@ -9195,6 +9388,12 @@ components:
         conversion_error:
           type: string
           readOnly: true
+        html_size:
+          type: integer
+          readOnly: true
+        pdf_size:
+          type: integer
+          readOnly: true
         created_at:
           type: string
           format: date-time
@@ -9206,11 +9405,16 @@ components:
       - conversion_error
       - conversion_progress
       - conversion_status
+      - cover_url
       - created_at
       - grade
+      - html_size
+      - html_url
       - id
       - pages
       - pdf_download
+      - pdf_size
+      - pdf_url
       - published_at
       - slide_count
       - slides
@@ -9287,6 +9491,15 @@ components:
         quiz_questions:
           type: integer
           readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/PresentationSourceEnum'
+          readOnly: true
+        cover_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Muqova rasmi (HTML taqdimot); bo'lmasa karta fan temasida chiziladi
         updated_at:
           type: string
           format: date-time
@@ -9295,12 +9508,14 @@ components:
       - book
       - chapter_id
       - chapter_title
+      - cover_url
       - grade
       - id
       - interactive_count
       - quiz_questions
       - slide_count
       - slide_types
+      - source
       - summary
       - theme
       - title
@@ -9561,10 +9776,12 @@ components:
       enum:
       - template
       - pdf
+      - html
       type: string
       description: |-
         * `template` - Template
         * `pdf` - PDF
+        * `html` - HTML
     PresentationThemeEnum:
       enum:
       - math

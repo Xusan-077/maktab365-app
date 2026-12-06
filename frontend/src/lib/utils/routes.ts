@@ -141,3 +141,6 @@ export const libraryReaderPath = (slug: string, page?: number) =>
 export const bookPath = (idOrSlug: string) => `${ROUTES.books}/${idOrSlug}`;
 export const bookReaderPath = (idOrSlug: string, page?: number) =>
   libraryReaderPath(idOrSlug, page);
+
+/** Yangi formatdagi taqdimot demosi (faqat lokal test): `/presentation-demo/<slug>`. */
+export const presentationDemoPath = (slug: string) => `/presentation-demo/${slug}`;

@@ -66,7 +66,7 @@ describe("TopicDeckAdminCard", () => {
     expect(adminApi.create).toHaveBeenCalledWith({
       chapter_id: "c1",
       title: "Kvadrat tenglama",
-      source: "template",
+      source: "pdf",
     });
   });
 

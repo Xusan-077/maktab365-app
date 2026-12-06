@@ -20,19 +20,19 @@ export interface SendResult {
 
 export type Sender = (request: SendRequest) => Promise<SendResult>;
 
-/** Yuklash uchun kerak bo'lgan admin API qismi. */
-export interface PdfUploadApi {
+/** Yuklash uchun kerak bo'lgan admin API qismi (`T` — yakunlangach qaytadigan yozuv). */
+export interface PdfUploadApi<T = AdminPdfBook> {
   initPdfUpload(
     id: string,
     file: { name: string; size: number; type: string },
   ): Promise<PdfUploadPlan>;
-  completePdfUpload(id: string, parts: PdfUploadPart[]): Promise<AdminPdfBook>;
+  completePdfUpload(id: string, parts: PdfUploadPart[]): Promise<T>;
   /** Ixtiyoriy: bo'laklab yuklash yiqilsa/bekor qilinsa chaqiriladi (tugallanmagan yuklashni tozalaydi). */
   abortPdfUpload?(id: string): Promise<void>;
 }
 
-export interface UploadPdfOptions {
-  api: PdfUploadApi;
+export interface UploadPdfOptions<T = AdminPdfBook> {
+  api: PdfUploadApi<T>;
   send: Sender;
   bookId: string;
   file: File;
@@ -82,7 +82,7 @@ function abortError(): DOMException {
  * - `direct` (R2/S3): fayl bo'laklarga bo'linib imzolangan URL'larga PUT qilinadi (progress, qayta
  *   urinish bilan), so'ng `upload-complete` ETag'lar bilan chaqiriladi. Baytlar BFF/backend'dan o'tmaydi.
  */
-export async function uploadPdf(options: UploadPdfOptions): Promise<AdminPdfBook> {
+export async function uploadPdf<T = AdminPdfBook>(options: UploadPdfOptions<T>): Promise<T> {
   const { api, send, bookId, file, signal, onProgress } = options;
   const plan = await api.initPdfUpload(bookId, {
     name: file.name,
@@ -103,7 +103,7 @@ export async function uploadPdf(options: UploadPdfOptions): Promise<AdminPdfBook
     });
     if (result.status < 200 || result.status >= 300) throw toApiError(result);
     onProgress?.(1);
-    return result.json as AdminPdfBook;
+    return result.json as T;
   }
 
   try {
@@ -115,13 +115,13 @@ export async function uploadPdf(options: UploadPdfOptions): Promise<AdminPdfBook
   }
 }
 
-interface PartsOptions extends UploadPdfOptions {
+interface PartsOptions<T> extends UploadPdfOptions<T> {
   plan: PdfUploadPlan;
   report: (loaded: number) => void;
 }
 
 /** S3/R2 (`direct`): bo'laklarni parallel yuboradi va `upload-complete` ni ETag'lar bilan chaqiradi. */
-async function uploadParts(options: PartsOptions): Promise<AdminPdfBook> {
+async function uploadParts<T>(options: PartsOptions<T>): Promise<T> {
   const { api, send, bookId, file, signal, onProgress, plan, report } = options;
   const partCount = plan.part_urls.length;
   const loadedByPart = new Array<number>(partCount).fill(0);

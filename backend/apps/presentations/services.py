@@ -1,22 +1,29 @@
 """Prezentatsiya mantiqi: ko'rinish, yaratish, nashr, import/eksport, o'quvchi jarayoni."""
 
 import json
+import re
 import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import structlog
+from django.conf import settings
+from django.core.files.base import ContentFile
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Q, QuerySet
 from django.utils import timezone
 from django.utils.text import slugify
 from rest_framework.exceptions import APIException, NotFound, ValidationError
 
+from apps.content.admin_services import UploadError, sniff_mime
 from apps.content.cache import is_staff
 from apps.content.models import PdfBookChapter
 from apps.content.pdf_services import public_pdf_books, visible_pdf_books
+from apps.content.storage import covers_storage
 
-from .models import ConversionStatus, Presentation, PresentationProgress, Source, Status
+from . import storage as pdf_storage
+from .models import Presentation, PresentationProgress, Source, Status
 from .rules import validate_slides
 from .themes import THEMES, subject_theme
 
@@ -33,10 +40,28 @@ class PresentationExists(APIException):
     default_detail = "This topic already has a presentation."
 
 
-class ConversionNotReady(APIException):
+class HtmlMissing(APIException):
     status_code = 409
-    default_code = "conversion_not_ready"
-    default_detail = "PDF pages are not ready yet."
+    default_code = "html_missing"
+    default_detail = "Upload the HTML file first."
+
+
+class NotHtmlSource(APIException):
+    status_code = 409
+    default_code = "not_html_source"
+    default_detail = "This presentation does not use an HTML file."
+
+
+class PdfMissing(APIException):
+    status_code = 409
+    default_code = "pdf_missing"
+    default_detail = "Upload the PDF file first."
+
+
+class NotPdfSource(APIException):
+    status_code = 409
+    default_code = "not_pdf_source"
+    default_detail = "This presentation does not use a PDF file."
 
 
 # --- Ko'rinish ---
@@ -186,10 +211,253 @@ def create_presentation(user, data: dict) -> Presentation:
         raise PresentationExists() from exc
 
 
+# --- HTML manba ---
+
+# `<section class="slide ...">` — taqdimot slaydlari (docs/prototype/gen_*.py shablonlari).
+SLIDE_RE = re.compile(r"<section\b[^>]*\bclass=[\"'][^\"']*\bslide\b", re.IGNORECASE)
+COVER_TYPES = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
+MAX_HTML_SLIDES = 100
+
+
+def _read_html(file) -> tuple[bytes, int]:
+    """HTML faylni tekshiradi: hajm, UTF-8, `<!doctype html>` boshi, slaydlar soni."""
+    if file.size == 0:
+        raise UploadError("file_empty")
+    if file.size > settings.PRESENTATION_HTML_MAX_BYTES:
+        raise UploadError("file_too_large", 413)
+    data = file.read()
+    try:
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise UploadError("unsupported_type", 415) from exc
+    if not text.lstrip()[:15].lower().startswith("<!doctype html"):
+        raise UploadError("unsupported_type", 415)
+    slides = len(SLIDE_RE.findall(text))
+    if not 1 <= slides <= MAX_HTML_SLIDES:
+        raise ValidationError({"file": ["no_slides" if slides == 0 else "too_many"]})
+    return data, slides
+
+
+def _read_cover(file) -> tuple[bytes, str]:
+    if file.size == 0:
+        raise UploadError("file_empty")
+    if file.size > settings.ADMIN_UPLOAD_MAX_IMAGE_BYTES:
+        raise UploadError("file_too_large", 413)
+    data = file.read()
+    mime = sniff_mime(data[:16])
+    if mime not in COVER_TYPES:
+        raise UploadError("unsupported_type", 415)
+    return data, COVER_TYPES[mime]
+
+
+def _drop_files(*keys: str) -> None:
+    """Eski fayllar tranzaksiyadan keyin o'chiriladi (xato bo'lsa ham asosiy amal saqlanadi)."""
+    storage = covers_storage()
+
+    def run() -> None:
+        for key in keys:
+            if key:
+                try:
+                    storage.delete(key)
+                except Exception:  # saqlash xatosi amalni buzmasin — faqat log
+                    structlog.get_logger().warning("presentation_file_delete_failed", key=key)
+
+    transaction.on_commit(run)
+
+
+def upload_html(presentation: Presentation, html_file, cover=None) -> Presentation:
+    """HTML taqdimot (va ixtiyoriy muqova) yuklash: eski fayllar almashtiriladi."""
+    if presentation.source != Source.HTML:
+        raise NotHtmlSource()
+    data, slides = _read_html(html_file)
+    cover_data = _read_cover(cover) if cover is not None else None
+    storage = covers_storage()
+    folder = f"presentations/{presentation.pk}"
+    old = [presentation.html_file]
+    presentation.html_file = storage.save(f"{folder}/{uuid.uuid4().hex}.html", ContentFile(data))
+    presentation.html_size = len(data)
+    presentation.page_count = slides
+    if cover_data is not None:
+        old.append(presentation.cover_image)
+        presentation.cover_image = storage.save(
+            f"{folder}/{uuid.uuid4().hex}.{cover_data[1]}", ContentFile(cover_data[0])
+        )
+    presentation.save(
+        update_fields=["html_file", "html_size", "page_count", "cover_image", "updated_at"]
+    )
+    _drop_files(*old)
+    return presentation
+
+
+# --- PDF manba (darsliklar andozasi: `apps/content/pdf_services.py`) ---
+
+PDF_MAGIC = b"%PDF-"
+
+
+def _pdf_pages(handle) -> int:
+    """Sahifalar soni (faqat o'qiladi, fayl o'zgarmaydi). Shifrlangan/buzuq PDF rad etiladi."""
+    from pypdf import PdfReader
+    from pypdf.errors import PyPdfError
+
+    try:
+        reader = PdfReader(handle, strict=False)
+        if reader.is_encrypted:
+            raise ValidationError({"file": ["pdf_encrypted"]})
+        pages = len(reader.pages)
+    except (PyPdfError, ValueError, KeyError, RecursionError, OSError) as exc:
+        raise ValidationError({"file": ["invalid_pdf"]}) from exc
+    if pages < 1:
+        raise ValidationError({"file": ["invalid_pdf"]})
+    return pages
+
+
+def _validate_declared_pdf(filename: str, size: int, content_type: str) -> None:
+    """Mijoz aytgan nom, tur va hajm (≤ `ADMIN_UPLOAD_MAX_PDF_BYTES`): yuklashdan oldin."""
+    if not (filename or "").lower().endswith(".pdf"):
+        raise UploadError("unsupported_type", 415)
+    if (content_type or "").split(";")[0].strip().lower() != "application/pdf":
+        raise UploadError("unsupported_type", 415)
+    if size <= 0:
+        raise UploadError("file_empty")
+    if size > settings.ADMIN_UPLOAD_MAX_PDF_BYTES:
+        raise UploadError("file_too_large", 413)
+
+
+def _require_pdf_source(presentation: Presentation) -> None:
+    if presentation.source != Source.PDF:
+        raise NotPdfSource()
+
+
+def begin_pdf_upload(
+    presentation: Presentation, filename: str, size: int, content_type: str
+) -> pdf_storage.UploadPlan:
+    _require_pdf_source(presentation)
+    _validate_declared_pdf(filename, size, content_type)
+    plan = pdf_storage.start_upload(presentation.pk, size)
+    with transaction.atomic():
+        row = Presentation.objects.select_for_update().get(pk=presentation.pk)
+        old_key, old_upload = row.pdf_pending_file, row.pdf_pending_upload_id
+        row.pdf_pending_file, row.pdf_pending_upload_id = plan.key, plan.upload_id
+        row.save(update_fields=["pdf_pending_file", "pdf_pending_upload_id", "updated_at"])
+    if old_key:  # oldingi tugallanmagan urinish
+        pdf_storage.abort_upload(old_key, old_upload)
+        pdf_storage.delete(old_key)
+    return plan
+
+
+def _drop_pending(presentation: Presentation, key: str, upload_id: str = "") -> None:
+    pdf_storage.abort_upload(key, upload_id)
+    pdf_storage.delete(key)
+    Presentation.objects.filter(pk=presentation.pk).update(
+        pdf_pending_file="", pdf_pending_upload_id=""
+    )
+
+
+def _inspect_stored_pdf(key: str) -> tuple[int, int]:
+    """Saqlashdagi faylni o'qib tekshiradi: hajm, `%PDF-` imzosi, sahifalar soni (pypdf)."""
+    storage = covers_storage()
+    if not key or not storage.exists(key):
+        raise UploadError("upload_incomplete")
+    size = storage.size(key)
+    if size <= 0:
+        raise UploadError("file_empty")
+    if size > settings.ADMIN_UPLOAD_MAX_PDF_BYTES:
+        raise UploadError("file_too_large", 413)
+    with storage.open(key, "rb") as handle:
+        if not handle.read(len(PDF_MAGIC)).startswith(PDF_MAGIC):
+            raise UploadError("unsupported_type", 415)
+        handle.seek(0)
+        pages = _pdf_pages(handle)
+    return size, pages
+
+
+def _activate_pdf(presentation: Presentation, key: str, upload_id: str = "") -> Presentation:
+    """Saqlangan faylni tekshirib taqdimotga biriktiradi; eski fayl tranzaksiyadan keyin o'chadi."""
+    try:
+        size, pages = _inspect_stored_pdf(key)
+    except (UploadError, ValidationError):
+        _drop_pending(presentation, key, upload_id)
+        raise
+    with transaction.atomic():
+        row = Presentation.objects.select_for_update().get(pk=presentation.pk)
+        old_key = row.pdf_file.name if row.pdf_file else ""
+        row.pdf_file.name = key
+        row.pdf_size, row.page_count = size, pages
+        row.pdf_pending_file = row.pdf_pending_upload_id = ""
+        row.save(
+            update_fields=[
+                "pdf_file",
+                "pdf_size",
+                "page_count",
+                "pdf_pending_file",
+                "pdf_pending_upload_id",
+                "updated_at",
+            ]
+        )
+        if old_key and old_key != key:
+            _drop_files(old_key)
+    for field in ("pdf_file", "pdf_size", "page_count", "pdf_pending_file", "updated_at"):
+        setattr(presentation, field, getattr(row, field))
+    presentation.pdf_pending_upload_id = ""
+    return presentation
+
+
+def complete_pdf_upload(presentation: Presentation, parts: list[dict]) -> Presentation:
+    """R2/S3 multipart'ni yakunlaydi, so'ng faylni tekshirib biriktiradi."""
+    _require_pdf_source(presentation)
+    key, upload_id = presentation.pdf_pending_file, presentation.pdf_pending_upload_id
+    if not key or not upload_id:
+        raise UploadError("no_pending_upload", 409)
+    try:
+        pdf_storage.finish_multipart(key, upload_id, parts)
+    except UploadError:
+        _drop_pending(presentation, key, upload_id)
+        raise
+    return _activate_pdf(presentation, key)
+
+
+def abort_pdf_upload(presentation: Presentation) -> None:
+    """Tugallanmagan yuklashni bekor qiladi (joriy faylga tegmaydi)."""
+    key, upload_id = presentation.pdf_pending_file, presentation.pdf_pending_upload_id
+    if key:
+        _drop_pending(presentation, key, upload_id)
+
+
+def upload_pdf(presentation: Presentation, pdf) -> Presentation:
+    """Lokal (dev) rejim: fayl backend orqali keladi; R2/S3 da — faqat to'g'ridan-to'g'ri."""
+    if pdf_storage.is_remote():
+        raise UploadError("direct_upload_required", 409)
+    _require_pdf_source(presentation)
+    _validate_declared_pdf(
+        pdf.name or "", pdf.size, getattr(pdf, "content_type", "") or "application/pdf"
+    )
+    head = pdf.read(len(PDF_MAGIC))
+    pdf.seek(0)
+    if not head.startswith(PDF_MAGIC):
+        raise UploadError("unsupported_type", 415)
+    key = covers_storage().save(pdf_storage.pdf_key(presentation.pk), pdf)
+    return _activate_pdf(presentation, key)
+
+
+def delete_presentation(presentation: Presentation) -> None:
+    pdf_storage.abort_upload(presentation.pdf_pending_file, presentation.pdf_pending_upload_id)
+    keys = (
+        presentation.html_file,
+        presentation.cover_image,
+        presentation.pdf_file.name if presentation.pdf_file else "",
+        presentation.pdf_pending_file,
+    )
+    presentation.delete()
+    _drop_files(*keys)
+
+
 def publish(presentation: Presentation) -> None:
-    if presentation.source == Source.PDF:
-        if presentation.conversion_status != ConversionStatus.READY or not presentation.page_count:
-            raise ConversionNotReady()
+    if presentation.source == Source.HTML:
+        if not presentation.html_file or not presentation.page_count:
+            raise HtmlMissing()
+    elif presentation.source == Source.PDF:
+        if not presentation.pdf_file or not presentation.page_count:
+            raise PdfMissing()
     else:
         _slides, errors = validate_slides(presentation.slides, publish=True)
         if errors:

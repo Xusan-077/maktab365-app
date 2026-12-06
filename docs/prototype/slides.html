@@ -1,0 +1,3776 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Darslik slayd shabloni</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Baloo+2:wght@600;700;800&family=Rubik:wght@600;700;800&family=Cormorant+Garamond:wght@600;700&family=Fraunces:opsz,wght@9..144,700;9..144,800&family=STIX+Two+Text:ital,wght@0,500;0,600;0,700;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Reja: bitta ttartib, to'rt fan. Har fan o'z ranglari, shrifti va chizilgan fon rasmiga ega; slayd ichidagi komponentlar umumiy. */
+      :root {
+        --font: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --math: "STIX Two Text", "Cambria Math", Georgia, serif;
+        --good: #16794a;
+        --good-soft: #e3f4ea;
+        --bad: #b42318;
+        --bad-soft: #fdeae8;
+        color-scheme: light;
+      }
+      .deck,
+      .deck[data-s="math"] {
+        --display: "Baloo 2", var(--font);
+        --slide-bg: #ffffff;
+        --ink: #1b1f4b;
+        --muted: #5a5f86;
+        --line: #dfe2f3;
+        --surface: rgba(255, 255, 255, 0.92);
+        --accent: #2f3fb5;
+        --accent-soft: #e8ebfb;
+        --on-accent: #fff;
+        --hl: #fbb017;
+        --ca: #2f3fb5;
+        --cb: #e8641a;
+        --cc: #0f9488;
+      }
+      .deck[data-s="bio"] {
+        --display: "Rubik", var(--font);
+        --slide-bg: #fdf6e3;
+        --ink: #1c1c1c;
+        --muted: #686253;
+        --line: #ecdfbd;
+        --surface: rgba(255, 253, 246, 0.94);
+        --accent: #0f8f67;
+        --accent-soft: #d9f3e8;
+        --on-accent: #fff;
+        --hl: #fcc933;
+        --ca: #0f8f67;
+        --cb: #e2573f;
+        --cc: #1e9bd7;
+      }
+      .deck[data-s="tarix"] {
+        --display: "Cormorant Garamond", Georgia, serif;
+        --slide-bg: #b9985f;
+        --ink: #3b2a1a;
+        --muted: #6f5a3c;
+        --line: #d7c196;
+        --surface: rgba(250, 241, 219, 0.93);
+        --accent: #8a4b1f;
+        --accent-soft: #ecd9b0;
+        --on-accent: #fff7e6;
+        --hl: rgba(138, 75, 31, 0.14);
+        --ca: #8a4b1f;
+        --cb: #2f6f74;
+        --cc: #7a5c1e;
+      }
+      .deck[data-s="geo"] {
+        --display: "Fraunces", Georgia, serif;
+        --slide-bg: #d8c38f;
+        --ink: #0b3a4a;
+        --muted: #4c6a75;
+        --line: #e0d2a6;
+        --surface: rgba(253, 248, 232, 0.94);
+        --accent: #0b6e8a;
+        --accent-soft: #d8ecf1;
+        --on-accent: #fff;
+        --hl: #f2b01e;
+        --ca: #0b6e8a;
+        --cb: #d9822b;
+        --cc: #2e8b57;
+      }
+      body {
+        --tabc: #2f3fb5;
+        --pg: #f4f4ef;
+      }
+      body[data-s="bio"] {
+        --tabc: #0f8f67;
+        --pg: #f1e8d0;
+      }
+      body[data-s="tarix"] {
+        --tabc: #8a4b1f;
+        --pg: #dfcca6;
+      }
+      body[data-s="geo"] {
+        --tabc: #0b6e8a;
+        --pg: #e8dfc3;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background-color: var(--pg);
+        color: #23252b;
+        font-family: var(--font);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        transition: background-color 0.3s;
+      }
+      body[data-s="math"] {
+        background-image:
+          linear-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+        background-size: 26px 26px;
+      }
+      #bg {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
+      .page {
+        position: relative;
+        z-index: 1;
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 18px 16px 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .tab {
+        font: inherit;
+        font-weight: 600;
+        font-size: 14px;
+        border: 1.5px solid rgba(0, 0, 0, 0.14);
+        background: rgba(255, 255, 255, 0.75);
+        border-radius: 999px;
+        padding: 7px 16px;
+        cursor: pointer;
+        color: #33363d;
+      }
+      .tab:hover {
+        border-color: var(--tabc);
+      }
+      .tab[aria-pressed="true"] {
+        background: var(--tabc);
+        border-color: var(--tabc);
+        color: #fff;
+      }
+      .counter {
+        font-variant-numeric: tabular-nums;
+        font-size: 14px;
+        color: #555;
+      }
+
+      .deck {
+        background: var(--slide-bg);
+        color: var(--ink);
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 22px 50px -30px rgba(30, 25, 10, 0.5);
+      }
+      .scroller {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
+      }
+      .scroller::-webkit-scrollbar {
+        display: none;
+      }
+      .slide {
+        position: relative;
+        flex: 0 0 100%;
+        min-width: 0;
+        scroll-snap-align: start;
+        padding: 34px 44px;
+        min-height: 560px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        overflow: hidden;
+      }
+      .slide > .art {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
+      .slide > *:not(.art) {
+        position: relative;
+        z-index: 1;
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--accent);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .eyebrow .sym {
+        min-width: 30px;
+        height: 30px;
+        padding: 0 6px;
+        border-radius: 9px;
+        background: var(--accent-soft);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--math);
+        font-size: 17px;
+        letter-spacing: 0;
+        text-transform: none;
+        font-weight: 700;
+      }
+      h1,
+      h2 {
+        margin: 0;
+        font-family: var(--display);
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        text-wrap: balance;
+        color: var(--ink);
+      }
+      .deck[data-s="tarix"] h1,
+      .deck[data-s="tarix"] h2 {
+        font-weight: 700;
+      }
+      h1 {
+        font-size: clamp(38px, 6.4vw, 68px);
+        line-height: 1.02;
+      }
+      h2 {
+        font-size: clamp(25px, 3.6vw, 36px);
+        line-height: 1.12;
+      }
+      h1 em {
+        font-style: normal;
+        color: var(--accent);
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 18px;
+        margin: 0;
+        max-width: 48ch;
+      }
+      .hint {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .hint::before {
+        content: "";
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        animation: pulse 1.6s infinite;
+      }
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent);
+        }
+        100% {
+          box-shadow: 0 0 0 10px transparent;
+        }
+      }
+      .math {
+        font-family: var(--math);
+        font-weight: 500;
+      }
+      .math i {
+        font-style: italic;
+      }
+      .math .frac {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        vertical-align: middle;
+        line-height: 1.15;
+        margin: 0 0.1em;
+      }
+      .math .frac > span:first-child {
+        border-bottom: 2px solid currentColor;
+        padding: 0 0.35em 0.08em;
+      }
+      .math .frac > span:last-child {
+        padding-top: 0.08em;
+      }
+      .math .sqrt {
+        display: inline-flex;
+        align-items: stretch;
+      }
+      .math .sqrt > span {
+        border-top: 2px solid currentColor;
+        padding: 0 0.15em;
+        margin-left: 0.05em;
+      }
+
+      /* Sarlavha */
+      .hero2 {
+        flex: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: 28px;
+        align-items: center;
+      }
+      .hero-text {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        align-items: flex-start;
+      }
+      .hero3 {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 16px;
+        padding: 20px 40px;
+      }
+      .hero3 .sub {
+        margin: 0 auto;
+      }
+      .mark {
+        background: var(--hl);
+        color: #1c1c1c;
+        padding: 8px 26px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 17px;
+      }
+      .deck[data-s="tarix"] .mark {
+        color: var(--ink);
+      }
+      .liveEq {
+        font-size: clamp(26px, 4vw, 40px);
+        padding: 12px 20px;
+        border-radius: 16px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        font-variant-numeric: tabular-nums;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: inherit;
+      }
+      .chip {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .plotbox {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .plot {
+        width: 100%;
+        height: auto;
+        display: block;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--surface);
+        touch-action: none;
+        cursor: crosshair;
+      }
+      .plot .grid {
+        stroke: var(--line);
+        stroke-width: 1;
+      }
+      .plot .axis {
+        stroke: var(--muted);
+        stroke-width: 1.5;
+      }
+      .plot .curve {
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: 3.2;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .plot .sym {
+        stroke: var(--cb);
+        stroke-width: 1.5;
+        stroke-dasharray: 5 5;
+      }
+      .plot .vtx {
+        fill: var(--cb);
+      }
+      .plot .root {
+        fill: #fff;
+        stroke: var(--cc);
+        stroke-width: 3.5;
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+      }
+      .plot .hov {
+        fill: var(--accent);
+        stroke: #fff;
+        stroke-width: 2;
+      }
+      .plot text {
+        fill: var(--muted);
+        font-size: 11px;
+        font-family: var(--font);
+      }
+      @keyframes pop {
+        from {
+          transform: scale(0);
+        }
+        to {
+          transform: scale(1);
+        }
+      }
+
+      /* Lug'at */
+      .gloss {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        gap: 20px;
+        align-items: stretch;
+      }
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .tile {
+        font-family: var(--math);
+        font-size: 36px;
+        font-weight: 600;
+        aspect-ratio: 1;
+        border: 1.5px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        border-radius: 18px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 4px;
+        transition:
+          transform 0.15s,
+          border-color 0.15s,
+          background 0.15s;
+      }
+      .tile.txt {
+        font-family: var(--font);
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+      .tile:hover {
+        transform: translateY(-3px) rotate(-2deg);
+        border-color: var(--accent);
+      }
+      .tile[aria-pressed="true"] {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .detail {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 20px;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .detail .bigsym {
+        font-family: var(--math);
+        font-size: 72px;
+        line-height: 1.05;
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .detail .bigsym.txt {
+        font-family: var(--display);
+        font-size: 44px;
+        font-weight: 700;
+      }
+      .detail h3 {
+        margin: 0;
+        font-size: 22px;
+        font-family: var(--display);
+      }
+      .detail p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 16px;
+      }
+      .demo {
+        margin-top: auto;
+        border-radius: 14px;
+        background: var(--accent-soft);
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .demo .res {
+        font-family: var(--math);
+        font-size: 23px;
+        font-variant-numeric: tabular-nums;
+      }
+      .demo label {
+        font-size: 13px;
+        color: var(--muted);
+        display: flex;
+        justify-content: space-between;
+      }
+
+      /* Tenglama */
+      .eqbox {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 20px;
+        padding: 26px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        align-items: center;
+      }
+      .eq {
+        font-family: var(--math);
+        font-size: clamp(34px, 7vw, 68px);
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        max-width: 100%;
+        overflow-x: auto;
+      }
+      .term {
+        --ck: var(--ink);
+        color: var(--ck);
+        cursor: pointer;
+        border-radius: 12px;
+        padding: 0 0.1em;
+        transition: background 0.15s;
+        outline-offset: 3px;
+      }
+      .term[data-k="a"] {
+        --ck: var(--ca);
+      }
+      .term[data-k="b"] {
+        --ck: var(--cb);
+      }
+      .term[data-k="c"] {
+        --ck: var(--cc);
+      }
+      .term:hover,
+      .term.on {
+        background: color-mix(in srgb, var(--ck) 16%, transparent);
+      }
+      .cap {
+        min-height: 30px;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .coefs {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .coef {
+        --ck: var(--ink);
+        font: inherit;
+        font-family: var(--math);
+        font-size: 24px;
+        font-weight: 600;
+        border: 2px solid color-mix(in srgb, var(--ck) 35%, transparent);
+        background: transparent;
+        color: var(--ck);
+        border-radius: 14px;
+        padding: 6px 18px;
+        cursor: pointer;
+        font-variant-numeric: tabular-nums;
+      }
+      .coef[data-k="a"] {
+        --ck: var(--ca);
+      }
+      .coef[data-k="b"] {
+        --ck: var(--cb);
+      }
+      .coef[data-k="c"] {
+        --ck: var(--cc);
+      }
+      .coef.on {
+        background: color-mix(in srgb, var(--ck) 16%, transparent);
+        border-color: var(--ck);
+      }
+      .examples {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .ex {
+        font: inherit;
+        font-size: 18px;
+        border: 1.5px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        border-radius: 12px;
+        padding: 6px 14px;
+        cursor: pointer;
+      }
+      .ex.math {
+        font-family: var(--math);
+      }
+      .ex:hover {
+        border-color: var(--accent);
+      }
+      .ex[aria-pressed="true"] {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      /* Holatlar */
+      .cases2 {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+        gap: 20px;
+        align-items: start;
+      }
+      .casebtns {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .casebtn {
+        font: inherit;
+        text-align: left;
+        border: 1.5px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        border-radius: 16px;
+        padding: 12px 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+      }
+      .casebtn:hover {
+        border-color: var(--accent);
+      }
+      .casebtn[aria-pressed="true"] {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .casebtn .num {
+        flex: none;
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        background: var(--accent);
+        color: var(--on-accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--math);
+        font-size: 28px;
+        font-weight: 700;
+      }
+      .casebtn .cond {
+        font-family: var(--math);
+        font-size: 24px;
+        font-weight: 600;
+        display: block;
+      }
+      .casebtn .tx {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .dform {
+        font-size: clamp(22px, 3.4vw, 30px);
+        padding: 10px 16px;
+        border-radius: 14px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        align-self: flex-start;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Tadqiqot (matematika) */
+      .explorer {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+      .controls {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .ctl {
+        --ck: var(--accent);
+      }
+      .ctl[data-k="a"] {
+        --ck: var(--ca);
+      }
+      .ctl[data-k="b"] {
+        --ck: var(--cb);
+      }
+      .ctl[data-k="c"] {
+        --ck: var(--cc);
+      }
+      .ctl label {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--math);
+        font-size: 22px;
+        font-weight: 600;
+        color: var(--ck);
+      }
+      .ctl output {
+        font-variant-numeric: tabular-nums;
+        font-family: var(--font);
+        font-size: 15px;
+        color: var(--muted);
+      }
+      input[type="range"] {
+        width: 100%;
+        accent-color: var(--ck, var(--accent));
+        height: 26px;
+        margin: 0;
+      }
+      .readout {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 14px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .readout .row {
+        font-family: var(--math);
+        font-size: 20px;
+        font-variant-numeric: tabular-nums;
+      }
+      .pill {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 3px 12px;
+        font-size: 14px;
+        font-weight: 700;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .pill.warn {
+        background: var(--bad-soft);
+        color: var(--bad);
+      }
+      .presets {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .chk {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .chk input {
+        accent-color: var(--cb);
+        width: 18px;
+        height: 18px;
+      }
+
+      /* Qadamlar */
+      .steps {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .step {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 14px;
+        padding: 10px 16px;
+        animation: rise 0.28s ease-out;
+      }
+      .step .n {
+        flex: none;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: var(--on-accent);
+        font-weight: 700;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .step .n svg {
+        width: 16px;
+        height: 16px;
+      }
+      .step .t {
+        font-size: 13px;
+        color: var(--muted);
+        display: block;
+        font-weight: 600;
+      }
+      .step .m {
+        font-family: var(--math);
+        font-size: 22px;
+      }
+      .step .m.plain {
+        font-family: var(--font);
+        font-size: 17px;
+      }
+      .step.final {
+        background: var(--good-soft);
+        border-color: transparent;
+      }
+      .step.final .n {
+        background: var(--good);
+        color: #fff;
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .nline {
+        width: 100%;
+        height: auto;
+        display: block;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 14px;
+      }
+      .nline line {
+        stroke: var(--muted);
+        stroke-width: 2;
+      }
+      .nline text {
+        fill: var(--muted);
+        font-size: 13px;
+        font-family: var(--font);
+        text-anchor: middle;
+      }
+      .nline .rt {
+        fill: var(--cc);
+        transform-box: fill-box;
+        transform-origin: center;
+        transform: scale(0);
+        transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+      }
+      .nline .rt.on {
+        transform: scale(1);
+      }
+      .nline .rl {
+        fill: var(--cc);
+        font-weight: 700;
+        font-size: 15px;
+        opacity: 0;
+        transition: opacity 0.3s 0.15s;
+      }
+      .nline .rl.on {
+        opacity: 1;
+      }
+
+      /* Hujayra (biologiya) */
+      .cell {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+      .cellsvg {
+        width: 100%;
+        height: auto;
+        display: block;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 20px;
+      }
+      .cellsvg [data-k] {
+        cursor: pointer;
+        transition: filter 0.15s;
+      }
+      .cellsvg [data-k]:hover {
+        filter: brightness(1.06);
+      }
+      .cellsvg [data-k].sel {
+        filter: drop-shadow(0 0 7px rgba(15, 143, 103, 0.9));
+      }
+      .cellsvg [data-k].sel.mem-g ellipse {
+        stroke-width: 7;
+      }
+      .cellside {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .info {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 16px;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-height: 120px;
+      }
+      .info h3 {
+        margin: 0;
+        font-family: var(--display);
+        font-size: 22px;
+        color: var(--accent);
+      }
+      .info p {
+        margin: 0;
+        font-size: 16px;
+      }
+
+      /* Xronologiya (tarix) */
+      .tl {
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+        position: relative;
+        padding: 10px 0;
+      }
+      .tl::before {
+        content: "";
+        position: absolute;
+        left: 6%;
+        right: 6%;
+        top: 33px;
+        height: 3px;
+        background: var(--line);
+      }
+      .tnode {
+        position: relative;
+        font: inherit;
+        background: none;
+        border: 0;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        flex: 1;
+        padding: 0;
+      }
+      .tnode .dotn {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: var(--surface);
+        border: 3px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--display);
+        font-weight: 700;
+        font-size: 15px;
+        color: var(--ink);
+        transition:
+          transform 0.2s,
+          background 0.2s,
+          border-color 0.2s;
+      }
+      .tnode:hover .dotn {
+        border-color: var(--accent);
+      }
+      .tnode[aria-pressed="true"] .dotn {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+        transform: scale(1.18);
+      }
+      .tnode .lb {
+        font-size: 13px;
+        font-weight: 600;
+        max-width: 120px;
+        text-align: center;
+      }
+      .evt {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 20px;
+        padding: 20px 24px;
+        display: flex;
+        gap: 22px;
+        align-items: center;
+        min-height: 150px;
+        animation: rise 0.3s ease-out;
+      }
+      .evt .yr {
+        font-family: var(--display);
+        font-size: clamp(46px, 8vw, 76px);
+        font-weight: 700;
+        color: var(--accent);
+        line-height: 1;
+      }
+      .evt h3 {
+        margin: 0 0 6px;
+        font-family: var(--display);
+        font-size: 24px;
+      }
+      .evt p {
+        margin: 0;
+        font-size: 17px;
+        color: var(--ink);
+      }
+
+      /* Masshtab (geografiya) */
+      .scale {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+      .scalesvg {
+        width: 100%;
+        height: auto;
+        display: block;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 18px;
+      }
+      .scalesvg text {
+        font-family: var(--font);
+        fill: var(--muted);
+        font-size: 12px;
+        text-anchor: middle;
+      }
+      .scalesvg .ln {
+        stroke: var(--accent);
+        stroke-width: 4;
+        stroke-linecap: round;
+      }
+      .scalesvg .pt {
+        fill: var(--cb);
+        stroke: #fff;
+        stroke-width: 3;
+      }
+      .scalesvg .tick {
+        stroke: var(--muted);
+        stroke-width: 1.5;
+      }
+      .big {
+        font-family: var(--display);
+        font-size: 42px;
+        font-weight: 800;
+        color: var(--accent);
+        line-height: 1.1;
+      }
+
+      /* Test */
+      .qdots {
+        display: flex;
+        gap: 6px;
+      }
+      .qdots span {
+        width: 28px;
+        height: 6px;
+        border-radius: 4px;
+        background: var(--line);
+      }
+      .qdots span.ok {
+        background: var(--good);
+      }
+      .qdots span.no {
+        background: var(--bad);
+      }
+      .qdots span.cur {
+        background: var(--accent);
+      }
+      .q {
+        font-size: clamp(20px, 3vw, 26px);
+        margin: 0;
+        font-weight: 600;
+      }
+      .q.math {
+        font-family: var(--math);
+      }
+      .opts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .opt {
+        font: inherit;
+        font-size: 19px;
+        font-weight: 500;
+        text-align: left;
+        border: 1.5px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        border-radius: 14px;
+        padding: 14px 16px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .math-opts .opt {
+        font-family: var(--math);
+        font-size: 21px;
+      }
+      .opt:hover:not(:disabled) {
+        border-color: var(--accent);
+        transform: translateY(-2px);
+      }
+      .opt svg {
+        width: 20px;
+        height: 20px;
+        flex: none;
+      }
+      .opt.right {
+        border-color: var(--good);
+        background: var(--good-soft);
+        color: var(--good);
+      }
+      .opt.wrong {
+        border-color: var(--bad);
+        background: var(--bad-soft);
+        color: var(--bad);
+      }
+      .opt:disabled {
+        cursor: default;
+      }
+      .explain {
+        border-radius: 14px;
+        padding: 12px 16px;
+        background: var(--accent-soft);
+        font-size: 17px;
+      }
+      .score {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        align-items: flex-start;
+        margin: auto 0;
+      }
+      .score .big {
+        font-size: 84px;
+      }
+
+      /* Xulosa */
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .fcard {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 18px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .fcard .bg {
+        font-family: var(--display);
+        font-size: 46px;
+        font-weight: 800;
+        line-height: 1.05;
+      }
+      .fcard .bg.math {
+        font-family: var(--math);
+        font-weight: 700;
+      }
+      .fcard p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .fcard b {
+        font-size: 17px;
+      }
+
+      .btn {
+        font: inherit;
+        font-weight: 600;
+        font-size: 15px;
+        border: 1.5px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        border-radius: 12px;
+        padding: 9px 16px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+      }
+      .btn.primary:hover {
+        color: var(--on-accent);
+        filter: brightness(1.08);
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .btn svg {
+        width: 18px;
+        height: 18px;
+      }
+      .btnrow {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        border-top: 1px solid rgba(0, 0, 0, 0.1);
+        background: rgba(255, 255, 255, 0.55);
+      }
+      .dots {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        border: 0;
+        padding: 0;
+        background: rgba(0, 0, 0, 0.18);
+        cursor: pointer;
+        font-size: 0;
+      }
+      .dot[aria-current="true"] {
+        background: var(--accent);
+        width: 28px;
+        border-radius: 6px;
+      }
+      .bar {
+        height: 4px;
+        background: rgba(0, 0, 0, 0.08);
+      }
+      .bar > div {
+        height: 100%;
+        background: var(--accent);
+        width: 0;
+        transition: width 0.25s;
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      @media (max-width: 760px) {
+        .slide {
+          padding: 24px 18px;
+        }
+        .hero2,
+        .gloss,
+        .cases2,
+        .explorer,
+        .opts,
+        .flow,
+        .cell,
+        .scale {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .hero3 {
+          padding: 10px 0;
+        }
+        .tl .lb {
+          display: none;
+        }
+        .evt {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 10px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .step,
+        .plot .root,
+        .hint::before,
+        .evt {
+          animation: none;
+        }
+        .bar > div,
+        .nline .rt {
+          transition: none;
+        }
+        .tile:hover {
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body data-s="math">
+    <canvas id="bg" aria-hidden="true"></canvas>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol
+          id="i-check"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M20 6 9 17l-5-5" />
+        </symbol>
+        <symbol
+          id="i-x"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M18 6 6 18M6 6l12 12" />
+        </symbol>
+        <symbol
+          id="i-next"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m9 18 6-6-6-6" />
+        </symbol>
+        <symbol
+          id="i-prev"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m15 18-6-6 6-6" />
+        </symbol>
+        <symbol
+          id="i-redo"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />
+        </symbol>
+        <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"
+          />
+        </symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="6" y="4" width="4.5" height="16" rx="1" />
+          <rect x="13.5" y="4" width="4.5" height="16" rx="1" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <main class="page">
+      <div class="topbar">
+        <div class="tabs" id="tabs" role="group" aria-label="Fan tanlash"></div>
+        <div class="counter" id="counter" aria-live="polite"></div>
+      </div>
+      <section
+        class="deck"
+        id="deck"
+        data-s="math"
+        aria-label="Mavzu slaydlari"
+      >
+        <div class="bar"><div id="barFill"></div></div>
+        <div
+          class="scroller"
+          id="scroller"
+          tabindex="0"
+          aria-label="Slaydlar"
+        ></div>
+        <div class="nav">
+          <button class="btn" id="prev" type="button">
+            <svg><use href="#i-prev" /></svg>Orqaga
+          </button>
+          <div class="dots" id="dots"></div>
+          <button class="btn primary" id="next" type="button">
+            Keyingisi<svg><use href="#i-next" /></svg>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      var $ = function (s, r) {
+        return (r || document).querySelector(s);
+      };
+      var $$ = function (s, r) {
+        return Array.prototype.slice.call((r || document).querySelectorAll(s));
+      };
+      var ico = function (n) {
+        return '<svg><use href="#i-' + n + '"/></svg>';
+      };
+      var fmt = function (v) {
+        var r = Math.round(v * 100) / 100;
+        if (Object.is(r, -0)) r = 0;
+        return String(r).replace("-", "−").replace(".", ",");
+      };
+      var spc = function (n) {
+        return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      };
+      var reduce = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      var F = function (n, d) {
+        return (
+          '<span class="frac"><span>' +
+          n +
+          "</span><span>" +
+          d +
+          "</span></span>"
+        );
+      };
+      var SQ = function (x) {
+        return '<span class="sqrt">√<span>' + x + "</span></span>";
+      };
+
+      /* ================= FON RASMLARI (original SVG) ================= */
+      function rnd(seed) {
+        var s = seed;
+        return function () {
+          s = (s * 9301 + 49297) % 233280;
+          return s / 233280;
+        };
+      }
+      function torn(x, y, w, h, j, seed) {
+        var r = rnd(seed),
+          p = [],
+          i,
+          st = 16;
+        for (i = 0; i <= w; i += st) p.push([x + i, y + (r() - 0.5) * j]);
+        for (i = 0; i <= h; i += st) p.push([x + w + (r() - 0.5) * j, y + i]);
+        for (i = w; i >= 0; i -= st) p.push([x + i, y + h + (r() - 0.5) * j]);
+        for (i = h; i >= 0; i -= st) p.push([x + (r() - 0.5) * j, y + i]);
+        return p
+          .map(function (q) {
+            return q[0].toFixed(1) + "," + q[1].toFixed(1);
+          })
+          .join(" ");
+      }
+      function spiky(cx, cy, r, col, mood) {
+        var s = "",
+          n = 14,
+          i,
+          a;
+        for (i = 0; i < n; i++) {
+          a = (i / n) * Math.PI * 2;
+          s +=
+            '<line x1="' +
+            (cx + Math.cos(a) * r * 0.9) +
+            '" y1="' +
+            (cy + Math.sin(a) * r * 0.9) +
+            '" x2="' +
+            (cx + Math.cos(a) * r * 1.3) +
+            '" y2="' +
+            (cy + Math.sin(a) * r * 1.3) +
+            '" stroke="' +
+            col +
+            '" stroke-width="' +
+            r * 0.13 +
+            '" stroke-linecap="round"/><circle cx="' +
+            (cx + Math.cos(a) * r * 1.34) +
+            '" cy="' +
+            (cy + Math.sin(a) * r * 1.34) +
+            '" r="' +
+            r * 0.14 +
+            '" fill="' +
+            col +
+            '"/>';
+        }
+        s +=
+          '<circle cx="' +
+          cx +
+          '" cy="' +
+          cy +
+          '" r="' +
+          r +
+          '" fill="' +
+          col +
+          '"/>';
+        s +=
+          '<circle cx="' +
+          (cx - r * 0.3) +
+          '" cy="' +
+          (cy - r * 0.12) +
+          '" r="' +
+          r * 0.13 +
+          '" fill="#fff"/><circle cx="' +
+          (cx + r * 0.3) +
+          '" cy="' +
+          (cy - r * 0.12) +
+          '" r="' +
+          r * 0.13 +
+          '" fill="#fff"/><circle cx="' +
+          (cx - r * 0.3) +
+          '" cy="' +
+          (cy - r * 0.1) +
+          '" r="' +
+          r * 0.06 +
+          '" fill="#1c1c1c"/><circle cx="' +
+          (cx + r * 0.3) +
+          '" cy="' +
+          (cy - r * 0.1) +
+          '" r="' +
+          r * 0.06 +
+          '" fill="#1c1c1c"/>';
+        s +=
+          mood === "sad"
+            ? '<path d="M' +
+              (cx - r * 0.28) +
+              " " +
+              (cy + r * 0.42) +
+              " Q" +
+              cx +
+              " " +
+              (cy + r * 0.18) +
+              " " +
+              (cx + r * 0.28) +
+              " " +
+              (cy + r * 0.42) +
+              '" fill="none" stroke="#1c1c1c" stroke-width="' +
+              r * 0.07 +
+              '" stroke-linecap="round"/>'
+            : '<path d="M' +
+              (cx - r * 0.28) +
+              " " +
+              (cy + r * 0.2) +
+              " Q" +
+              cx +
+              " " +
+              (cy + r * 0.5) +
+              " " +
+              (cx + r * 0.28) +
+              " " +
+              (cy + r * 0.2) +
+              '" fill="none" stroke="#1c1c1c" stroke-width="' +
+              r * 0.07 +
+              '" stroke-linecap="round"/>';
+        return s;
+      }
+      var BLOB = "M0,0 L250,0 C262,72 200,98 156,144 C112,190 42,182 0,158 Z";
+      function art(subject, kind) {
+        var big = kind === "big",
+          s = "";
+        if (subject === "math") {
+          if (big) {
+            s +=
+              '<g transform="translate(-6,-6)"><path d="' +
+              BLOB +
+              '" fill="#f97316"/></g>';
+            s +=
+              '<g transform="translate(1006,-6) scale(-1,1)"><path d="' +
+              BLOB +
+              '" fill="#ee3f5a" transform="scale(.85)"/></g>';
+            s +=
+              '<g transform="translate(-6,546) scale(1,-1)"><path d="' +
+              BLOB +
+              '" fill="#2f3fb5" transform="scale(.8)"/></g>';
+            s +=
+              '<g transform="translate(1006,546) scale(-1,-1)"><path d="' +
+              BLOB +
+              '" fill="#fbb017" transform="scale(1.05)"/></g>';
+            s +=
+              '<g transform="translate(560,478) rotate(-10)"><rect width="190" height="24" rx="3" fill="#2f3fb5"/><rect width="26" height="24" fill="#f4a0c0"/><polygon points="190,0 226,12 190,24" fill="#f3d9a4"/><rect x="26" y="0" width="8" height="24" fill="#fbb017"/><polygon points="212,8 226,12 212,16" fill="#1c1c1c"/></g>';
+            s +=
+              '<g transform="translate(270,18)" fill="none" stroke="#2f3fb5" stroke-width="2.5"><rect width="210" height="30" rx="4" fill="#fff"/>' +
+              [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+                .map(function (i) {
+                  return (
+                    '<line x1="' +
+                    (10 + i * 19) +
+                    '" y1="0" x2="' +
+                    (10 + i * 19) +
+                    '" y2="' +
+                    (i % 5 === 0 ? 18 : 11) +
+                    '"/>'
+                  );
+                })
+                .join("") +
+              "</g>";
+            s +=
+              '<circle cx="380" cy="505" r="26" fill="none" stroke="#2f3fb5" stroke-width="2" stroke-dasharray="4 6"/>';
+          } else {
+            s +=
+              '<g transform="translate(1006,-6) scale(-1,1)"><path d="' +
+              BLOB +
+              '" fill="#ee3f5a" transform="scale(.42)"/></g>';
+            s +=
+              '<g transform="translate(-6,546) scale(1,-1)"><path d="' +
+              BLOB +
+              '" fill="#2f3fb5" transform="scale(.4)"/></g>';
+            s +=
+              '<g transform="translate(1006,546) scale(-1,-1)"><path d="' +
+              BLOB +
+              '" fill="#fbb017" transform="scale(.36)"/></g>';
+            s +=
+              '<g transform="translate(-6,-6)"><path d="' +
+              BLOB +
+              '" fill="#f97316" transform="scale(.3)"/></g>';
+          }
+        }
+        if (subject === "bio") {
+          if (big) {
+            s +=
+              '<g transform="translate(60,120) rotate(-18)"><rect width="190" height="64" rx="32" fill="#f4a0c0"/><circle cx="48" cy="26" r="9" fill="#fff"/><circle cx="76" cy="26" r="9" fill="#fff"/><circle cx="50" cy="28" r="4" fill="#1c1c1c"/><circle cx="78" cy="28" r="4" fill="#1c1c1c"/><path d="M52 42 Q62 50 72 42" fill="none" stroke="#1c1c1c" stroke-width="3" stroke-linecap="round"/></g>';
+            s +=
+              '<circle cx="40" cy="48" r="11" fill="#1e9bd7"/><circle cx="76" cy="38" r="8" fill="#1e9bd7"/>';
+            s +=
+              '<path d="M410 56 l20-16 l20 16 l20-16 l20 16 l20-16 l20 16" fill="none" stroke="#fcc933" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>';
+            s +=
+              spiky(900, 150, 50, "#20c28b", "happy") +
+              spiky(96, 440, 48, "#f2492f", "sad");
+            s +=
+              '<circle cx="880" cy="445" r="44" fill="#f9a8c9"/><circle cx="950" cy="400" r="12" fill="#f9a8c9"/><circle cx="946" cy="478" r="16" fill="#f9a8c9"/><circle cx="920" cy="372" r="7" fill="#f9a8c9"/>';
+          } else {
+            s += spiky(950, 52, 26, "#20c28b", "happy");
+            s +=
+              '<circle cx="52" cy="506" r="26" fill="#f9a8c9"/><circle cx="96" cy="518" r="10" fill="#f9a8c9"/><circle cx="26" cy="468" r="8" fill="#f9a8c9"/>';
+            s +=
+              '<path d="M24 28 l12-10 l12 10 l12-10 l12 10" fill="none" stroke="#fcc933" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
+            s +=
+              '<circle cx="980" cy="500" r="9" fill="#1e9bd7"/><circle cx="954" cy="518" r="6" fill="#1e9bd7"/>';
+          }
+        }
+        if (subject === "tarix") {
+          s +=
+            '<defs><linearGradient id="hbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9a96b"/><stop offset="1" stop-color="#a68450"/></linearGradient><radialGradient id="hvig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#d6bd85" stop-opacity="0"/><stop offset="1" stop-color="#8e6b34" stop-opacity=".6"/></radialGradient><filter id="hsh" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#3b2a1a" flood-opacity=".45"/></filter><filter id="hgr"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix type="matrix" values="0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .12  0 0 0 .22 0"/></filter><filter id="hbl"><feGaussianBlur stdDeviation="22"/></filter></defs>';
+          if (big) {
+            s +=
+              '<rect width="1000" height="540" fill="url(#hbg)"/><circle cx="40" cy="40" r="90" fill="#2f6f74" opacity=".5" filter="url(#hbl)"/><circle cx="980" cy="520" r="110" fill="#2f6f74" opacity=".4" filter="url(#hbl)"/><circle cx="990" cy="40" r="70" fill="#7a3a1a" opacity=".4" filter="url(#hbl)"/>';
+            s +=
+              '<polygon points="' +
+              torn(64, 44, 872, 452, 16, 7) +
+              '" fill="#f4e7c6" filter="url(#hsh)"/>';
+            s +=
+              '<polygon points="' +
+              torn(64, 44, 872, 452, 16, 7) +
+              '" fill="#e4cf9e" opacity=".25"/>';
+            s +=
+              '<path d="M850 496 q40-30 86-62 l0 62z" fill="#dcc690" opacity=".9"/><path d="M850 496 q38-6 86-62" fill="none" stroke="#bfa56e" stroke-width="2"/>';
+            s +=
+              '<g fill="none" stroke="#bfa56e" stroke-width="2" opacity=".55"><path d="M110 120 q120-40 220 10 t200-6"/><path d="M110 150 q120-40 220 10 t200-6" opacity=".6"/><path d="M640 440 q90-50 190-20"/></g>';
+            s +=
+              '<g transform="translate(130,420)" fill="#8a4b1f" opacity=".75"><polygon points="0,-34 7,-7 34,0 7,7 0,34 -7,7 -34,0 -7,-7"/><circle r="4" fill="#f4e7c6"/></g>';
+            s +=
+              '<rect width="1000" height="540" filter="url(#hgr)" opacity=".9"/>';
+          } else {
+            s +=
+              '<rect width="1000" height="540" fill="#f2e4c2"/><rect width="1000" height="540" fill="url(#hvig)"/>';
+            s +=
+              '<polygon points="' +
+              torn(10, 10, 980, 520, 8, 3) +
+              '" fill="none" stroke="#c9ae77" stroke-width="2" opacity=".7"/>';
+            s +=
+              '<g transform="translate(940,60)" fill="#8a4b1f" opacity=".18"><polygon points="0,-34 7,-7 34,0 7,7 0,34 -7,7 -34,0 -7,-7"/></g>';
+            s +=
+              '<circle cx="0" cy="0" r="90" fill="#2f6f74" opacity=".25" filter="url(#hbl)"/><circle cx="1000" cy="540" r="100" fill="#2f6f74" opacity=".22" filter="url(#hbl)"/>';
+            s +=
+              '<rect width="1000" height="540" filter="url(#hgr)" opacity=".8"/>';
+          }
+        }
+        if (subject === "geo") {
+          s +=
+            '<defs><filter id="gsh" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#4a3a14" flood-opacity=".35"/></filter><filter id="ggr"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="9"/><feColorMatrix type="matrix" values="0 0 0 0 .4  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .16 0"/></filter></defs>';
+          var mer =
+            '<g fill="none" stroke="#d8c994" stroke-width="2" opacity=".7"><ellipse cx="500" cy="270" rx="110" ry="230"/><ellipse cx="500" cy="270" rx="260" ry="230"/><ellipse cx="500" cy="270" rx="420" ry="230"/><path d="M80 270 H920 M120 150 Q500 110 880 150 M120 390 Q500 430 880 390"/></g>';
+          if (big) {
+            s +=
+              '<rect width="1000" height="540" fill="#d8c38f"/><polygon points="' +
+              torn(40, 36, 920, 468, 14, 11) +
+              '" fill="#faf3dc" filter="url(#gsh)"/>' +
+              mer;
+            s +=
+              '<g transform="translate(110,120)"><line x1="-30" y1="36" x2="-16" y2="98" stroke="#0e3b4d" stroke-width="2"/><line x1="30" y1="36" x2="16" y2="98" stroke="#0e3b4d" stroke-width="2"/><path d="M0 -76 C52 -76 66 -20 36 38 L-36 38 C-66 -20 -52 -76 0 -76Z" fill="#0e3b4d"/><path d="M0 -76 C18 -60 22 -10 8 38 L-8 38 C-22 -10 -18 -60 0 -76Z" fill="#f2b01e"/><rect x="-20" y="96" width="40" height="26" rx="4" fill="#d9822b" stroke="#0e3b4d" stroke-width="2"/></g>';
+            s +=
+              '<g transform="translate(860,420)"><circle r="62" fill="#4fa8d8"/><path d="M-30 -30 q22-22 44-6 q-4 22-28 24 q-10 8-16-18z M10 12 q22-8 34 14 q-18 22-36 10z M-48 8 q14 4 12 22 q-14 6-20-12z" fill="#52a86a"/><path d="M-70 40 A80 80 0 0 0 70 40" fill="none" stroke="#f2b01e" stroke-width="6" stroke-linecap="round"/><line x1="0" y1="62" x2="0" y2="90" stroke="#f2b01e" stroke-width="6"/><line x1="-26" y1="92" x2="26" y2="92" stroke="#f2b01e" stroke-width="6" stroke-linecap="round"/></g>';
+            s +=
+              '<g transform="translate(860,100)"><circle r="40" fill="#f2b01e" stroke="#0e3b4d" stroke-width="4"/><circle r="30" fill="#fdf6d8"/><polygon points="0,-26 7,0 0,26 -7,0" fill="#d9822b"/><polygon points="-26,0 0,-7 26,0 0,7" fill="#0e3b4d" opacity=".8"/><text y="-30" text-anchor="middle" font-size="0">N</text></g>';
+            s +=
+              '<circle cx="300" cy="470" r="9" fill="#d9822b"/><circle cx="330" cy="488" r="5" fill="#d9822b"/>';
+            s += '<rect width="1000" height="540" filter="url(#ggr)"/>';
+          } else {
+            s +=
+              '<rect width="1000" height="540" fill="#d8c38f"/><polygon points="' +
+              torn(14, 14, 972, 512, 10, 5) +
+              '" fill="#faf3dc"/>' +
+              mer;
+            s +=
+              '<g transform="translate(944,64)"><circle r="30" fill="#4fa8d8"/><path d="M-14 -12 q10-10 20-2 q-2 10-12 10z M4 6 q10-4 16 6 q-8 10-16 4z" fill="#52a86a"/><path d="M-34 18 A40 40 0 0 0 34 18" fill="none" stroke="#f2b01e" stroke-width="4" stroke-linecap="round"/></g>';
+            s +=
+              '<g transform="translate(62,488)"><circle r="24" fill="#f2b01e" stroke="#0e3b4d" stroke-width="3"/><circle r="17" fill="#fdf6d8"/><polygon points="0,-15 4,0 0,15 -4,0" fill="#d9822b"/></g>';
+            s += '<rect width="1000" height="540" filter="url(#ggr)"/>';
+          }
+        }
+        return (
+          '<svg class="art" viewBox="0 0 1000 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+          s +
+          "</svg>"
+        );
+      }
+
+      /* ================= SUZUVCHI BELGILAR ================= */
+      var SYMS = {
+        math: [
+          "π",
+          "√",
+          "Σ",
+          "∞",
+          "Δ",
+          "±",
+          "≠",
+          "≤",
+          "∫",
+          "x²",
+          "a",
+          "b",
+          "c",
+          "D",
+          "÷",
+          "×",
+          "∈",
+          "θ",
+          "∠",
+          "%",
+        ],
+        bio: ["DNK", "ATF", "O₂", "CO₂", "H₂O", "RNK", "pH", "μm", "×", "Δ"],
+        tarix: ["1336", "1370", "1395", "1402", "1405", "XIV", "XV", "§", "✦"],
+        geo: ["N", "S", "E", "W", "0°", "90°", "23,5°", "1:100000", "▲"],
+      };
+      var bgApi = (function () {
+        var cv = $("#bg"),
+          ctx = cv.getContext("2d"),
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var P = [],
+          mx = -999,
+          my = -999,
+          W = 0,
+          H = 0,
+          col = "#666",
+          tick = 0,
+          set = SYMS.math,
+          running = false;
+        function size() {
+          W = window.innerWidth;
+          H = window.innerHeight;
+          cv.width = W * dpr;
+          cv.height = H * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        function init() {
+          P = [];
+          for (var i = 0; i < 26; i++) {
+            P.push({
+              x: Math.random() * W,
+              y: Math.random() * H,
+              vx: (Math.random() - 0.5) * 0.25,
+              vy: (Math.random() - 0.5) * 0.25,
+              s: 18 + Math.random() * 30,
+              t: set[i % set.length],
+              r: (Math.random() - 0.5) * 0.6,
+              vr: (Math.random() - 0.5) * 0.002,
+            });
+          }
+        }
+        function draw() {
+          tick++;
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = col;
+          ctx.globalAlpha = 0.16;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          P.forEach(function (p) {
+            var dx = p.x - mx,
+              dy = p.y - my,
+              d = Math.sqrt(dx * dx + dy * dy);
+            if (d < 150 && d > 0) {
+              var f = ((150 - d) / 150) * 1.6;
+              p.vx += (dx / d) * f * 0.12;
+              p.vy += (dy / d) * f * 0.12;
+            }
+            p.vx *= 0.985;
+            p.vy *= 0.985;
+            p.x += p.vx + Math.sin(tick / 300 + p.s) * 0.08;
+            p.y += p.vy + Math.cos(tick / 260 + p.s) * 0.08;
+            p.r += p.vr;
+            if (p.x < -60) p.x = W + 60;
+            if (p.x > W + 60) p.x = -60;
+            if (p.y < -40) p.y = H + 40;
+            if (p.y > H + 40) p.y = -40;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.r);
+            ctx.font = "600 " + p.s + 'px "STIX Two Text",Georgia,serif';
+            ctx.fillText(p.t, 0, 0);
+            ctx.restore();
+          });
+          if (!reduce) requestAnimationFrame(draw);
+        }
+        size();
+        init();
+        draw();
+        window.addEventListener("resize", function () {
+          size();
+          if (reduce) draw();
+        });
+        window.addEventListener(
+          "pointermove",
+          function (e) {
+            mx = e.clientX;
+            my = e.clientY;
+          },
+          { passive: true },
+        );
+        return {
+          set: function (k, c) {
+            set = SYMS[k];
+            col = c;
+            init();
+            if (reduce) draw();
+          },
+        };
+      })();
+
+      /* ================= UMUMIY YORDAMCHILAR ================= */
+      var scroller = $("#scroller"),
+        deck = $("#deck"),
+        slides = [],
+        subject = "math",
+        stoppers = [];
+      function stopAll() {
+        stoppers.forEach(function (f) {
+          f();
+        });
+      }
+      function addSlide(html, label, kind) {
+        var el = document.createElement("article");
+        el.className = "slide";
+        el.setAttribute("aria-label", label);
+        el.innerHTML = art(subject, kind === "big" ? "big" : "small") + html;
+        scroller.appendChild(el);
+        slides.push(el);
+        return el;
+      }
+      var head = function (sym, label, title) {
+        return (
+          '<span class="eyebrow"><span class="sym">' +
+          sym +
+          "</span>" +
+          label +
+          "</span><h2>" +
+          title +
+          "</h2>"
+        );
+      };
+      function solve(a, b, c) {
+        var D = b * b - 4 * a * c,
+          r = [];
+        if (a !== 0) {
+          if (D > 1e-9) {
+            var s = Math.sqrt(D);
+            r = [(-b + s) / (2 * a), (-b - s) / (2 * a)];
+          } else if (Math.abs(D) <= 1e-9) {
+            r = [-b / (2 * a)];
+          }
+        }
+        return { D: D, r: r };
+      }
+
+      function titleSlide(o) {
+        return addSlide(
+          '<div class="hero3"><span class="eyebrow"><span class="sym">' +
+            o.sym +
+            "</span>" +
+            o.top +
+            "</span><h1>" +
+            o.title +
+            '</h1><p class="sub">' +
+            o.sub +
+            '</p><div class="mark">' +
+            o.mark +
+            '</div><div class="chips" style="justify-content:center">' +
+            o.chips
+              .map(function (c) {
+                return '<span class="chip">' + c + "</span>";
+              })
+              .join("") +
+            "</div></div>",
+          "Sarlavha",
+          "big",
+        );
+      }
+      function glossary(o) {
+        var el = addSlide(
+          head(o.sym, o.label, o.title) +
+            '<div class="gloss"><div class="tiles"></div><div class="detail"></div></div>',
+          "Lug‘at",
+        );
+        var cur = 0,
+          n = 3,
+          tiles = $(".tiles", el),
+          det = $(".detail", el),
+          G = o.items;
+        G.forEach(function (g, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "tile" + (g.s.length > 3 ? " txt" : "");
+          b.textContent = g.s;
+          b.setAttribute("aria-label", g.name);
+          b.onclick = function () {
+            cur = i;
+            n = 3;
+            render();
+          };
+          tiles.appendChild(b);
+        });
+        function demoHTML(g) {
+          if (!g.demo)
+            return g.ex
+              ? '<div class="demo"><div class="res" style="font-size:' +
+                  (g.demo ? 23 : 17) +
+                  'px;font-family:var(--font)">' +
+                  g.ex +
+                  "</div></div>"
+              : "";
+          var min = g.demo === "disc" ? -4 : 1,
+            max = g.demo === "disc" ? 4 : 9,
+            lab = g.demo === "disc" ? "D" : "n";
+          return (
+            '<div class="demo"><label><span>' +
+            lab +
+            ' ni o‘zgartiring</span><span class="dv"></span></label><input type="range" class="dn" min="' +
+            min +
+            '" max="' +
+            max +
+            '" step="1" value="' +
+            n +
+            '"><div class="res dres"></div></div>'
+          );
+        }
+        function calc(g) {
+          var t = "";
+          if (g.demo === "sq")
+            t = "<i>x</i> = " + n + " → <i>x</i>² = " + n * n;
+          if (g.demo === "sqrt") t = "√" + n * n + " = " + n;
+          if (g.demo === "pm")
+            t = "<i>x</i>² = " + n * n + " → <i>x</i> = " + n + " yoki −" + n;
+          if (g.demo === "disc")
+            t =
+              "<i>D</i> = " +
+              fmt(n) +
+              " → " +
+              (n > 0 ? "ikkita ildiz" : n === 0 ? "bitta ildiz" : "ildiz yo‘q");
+          $(".dres", det).innerHTML = t;
+          $(".dv", det).textContent = fmt(n);
+        }
+        function render() {
+          $$(".tile", tiles).forEach(function (b, i) {
+            b.setAttribute("aria-pressed", i === cur ? "true" : "false");
+          });
+          var g = G[cur];
+          det.innerHTML =
+            '<div class="bigsym' +
+            (g.s.length > 3 ? " txt" : "") +
+            '">' +
+            g.s +
+            "</div><h3>" +
+            g.name +
+            "</h3><p>" +
+            g.rule +
+            "</p>" +
+            demoHTML(g);
+          if (g.demo) {
+            calc(g);
+            $(".dn", det).oninput = function (e) {
+              n = parseInt(e.target.value, 10);
+              calc(g);
+            };
+          }
+        }
+        render();
+        return el;
+      }
+      function stepsSlide(o) {
+        var el = addSlide(
+          head(o.sym, o.label, o.title) +
+            '<div class="steps"></div>' +
+            (o.extra || "") +
+            '<div class="btnrow"><button class="btn primary sn" type="button">Keyingi qadam' +
+            ico("next") +
+            '</button><button class="btn sr" type="button">' +
+            ico("redo") +
+            "Boshidan</button></div>",
+          "Qadamlar",
+        );
+        var shown = 1,
+          box = $(".steps", el),
+          S = o.steps;
+        function draw() {
+          box.innerHTML = S.slice(0, shown)
+            .map(function (s, i) {
+              return (
+                '<div class="step' +
+                (s.final ? " final" : "") +
+                '"><span class="n">' +
+                (s.final ? ico("check") : i + 1) +
+                '</span><div><span class="t">' +
+                s.t +
+                '</span><span class="m' +
+                (o.plain ? " plain" : "") +
+                '">' +
+                s.m +
+                "</span></div></div>"
+              );
+            })
+            .join("");
+          $(".sn", el).disabled = shown >= S.length;
+          if (o.onShown) o.onShown(shown, el);
+        }
+        $(".sn", el).onclick = function () {
+          shown = Math.min(shown + 1, S.length);
+          draw();
+        };
+        $(".sr", el).onclick = function () {
+          shown = 1;
+          draw();
+        };
+        draw();
+        return el;
+      }
+      function burst(el) {
+        if (reduce) return;
+        var r = el.getBoundingClientRect(),
+          cx = r.left + r.width / 2,
+          cy = r.top + r.height / 2,
+          S = SYMS[subject].slice(0, 10),
+          C = ["--ca", "--cb", "--cc"];
+        S.forEach(function (sym, i) {
+          var s = document.createElement("span"),
+            ang = (i / S.length) * Math.PI * 2 + Math.random() * 0.4,
+            dist = 70 + Math.random() * 80;
+          s.textContent = sym;
+          s.style.cssText =
+            "position:fixed;left:" +
+            cx +
+            "px;top:" +
+            cy +
+            'px;pointer-events:none;z-index:50;font:700 22px "STIX Two Text",Georgia,serif;color:var(' +
+            C[i % 3] +
+            ")";
+          deck.appendChild(s);
+          s.animate(
+            [
+              { transform: "translate(-50%,-50%) scale(.5)", opacity: 1 },
+              {
+                transform:
+                  "translate(calc(-50% + " +
+                  Math.cos(ang) * dist +
+                  "px),calc(-50% + " +
+                  Math.sin(ang) * dist +
+                  "px)) scale(1.3) rotate(" +
+                  (Math.random() * 120 - 60) +
+                  "deg)",
+                opacity: 0,
+              },
+            ],
+            { duration: 900, easing: "cubic-bezier(.2,.8,.2,1)" },
+          ).onfinish = function () {
+            s.remove();
+          };
+        });
+      }
+      function quizSlide(o) {
+        var el = addSlide(
+          '<div class="qz" style="display:flex;flex-direction:column;gap:18px;flex:1"></div>',
+          "Mini-test",
+        );
+        var qi = 0,
+          res = [],
+          box = $(".qz", el),
+          QS = o.qs;
+        function render() {
+          if (qi >= QS.length) {
+            var sc = res.filter(Boolean).length;
+            box.innerHTML =
+              head("✓", "Natija", "Test yakunlandi") +
+              '<div class="score"><div class="big">' +
+              sc +
+              " / " +
+              QS.length +
+              '</div><p class="sub">' +
+              (sc === QS.length
+                ? "A’lo! Hamma javob to‘g‘ri."
+                : sc >= 2
+                  ? "Yaxshi natija. Xatoni qayta ko‘rib chiqing."
+                  : "Mavzuni yana bir bor ko‘rib chiqing.") +
+              '</p><div class="btnrow"><button class="btn primary qre" type="button">' +
+              ico("redo") +
+              "Qaytadan</button></div></div>";
+            $(".qre", box).onclick = function () {
+              qi = 0;
+              res = [];
+              render();
+            };
+            return;
+          }
+          var q = QS[qi];
+          box.innerHTML =
+            head("?", "Mini-test", qi + 1 + "-savol") +
+            '<div class="qdots">' +
+            QS.map(function (_, i) {
+              return (
+                '<span class="' +
+                (i < res.length
+                  ? res[i]
+                    ? "ok"
+                    : "no"
+                  : i === qi
+                    ? "cur"
+                    : "") +
+                '"></span>'
+              );
+            }).join("") +
+            "</div>" +
+            '<p class="q' +
+            (o.math ? " math" : "") +
+            '">' +
+            q.q +
+            '</p><div class="opts' +
+            (o.math ? " math-opts" : "") +
+            '"></div><div class="qfb"></div>';
+          var ob = $(".opts", box);
+          q.o.forEach(function (t, i) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "opt";
+            b.innerHTML = "<span>" + t + "</span>";
+            b.onclick = function () {
+              var ok = i === q.a;
+              res.push(ok);
+              $$(".opt", ob).forEach(function (c, j) {
+                c.disabled = true;
+                if (j === q.a) {
+                  c.classList.add("right");
+                  c.insertAdjacentHTML("beforeend", ico("check"));
+                } else if (j === i) {
+                  c.classList.add("wrong");
+                  c.insertAdjacentHTML("beforeend", ico("x"));
+                }
+              });
+              if (ok) burst(b);
+              $(".qfb", box).innerHTML =
+                '<div class="explain' +
+                (o.math ? " math" : "") +
+                '"><b style="font-family:var(--font)">' +
+                (ok ? "To‘g‘ri! " : "Deyarli. ") +
+                "</b>" +
+                q.e +
+                '</div><div class="btnrow" style="margin-top:12px"><button class="btn primary qn" type="button">' +
+                (qi === QS.length - 1 ? "Natijani ko‘rish" : "Keyingi savol") +
+                ico("next") +
+                "</button></div>";
+              $(".qn", box).onclick = function () {
+                qi++;
+                render();
+              };
+            };
+            ob.appendChild(b);
+          });
+        }
+        render();
+        return el;
+      }
+      function recapSlide(o) {
+        var el = addSlide(
+          head(o.sym, "Xulosa", o.title) +
+            '<div class="flow">' +
+            o.cards
+              .map(function (c) {
+                return (
+                  '<div class="fcard"><span class="bg' +
+                  (o.math ? " math" : "") +
+                  '" style="color:' +
+                  (c.col || "var(--accent)") +
+                  '">' +
+                  c.big +
+                  "</span><b>" +
+                  c.t +
+                  "</b><p>" +
+                  c.p +
+                  "</p></div>"
+                );
+              })
+              .join("") +
+            "</div>" +
+            (o.btn
+              ? '<div class="btnrow"><button class="btn primary rb" type="button">' +
+                o.btn +
+                ico("next") +
+                "</button></div>"
+              : ""),
+          "Xulosa",
+        );
+        if (o.btn)
+          $(".rb", el).onclick = function () {
+            go(o.go);
+          };
+        return el;
+      }
+
+      /* ================= MATEMATIKA ================= */
+      function plot(g, o, a, b, c, ex) {
+        ex = ex || {};
+        var W = o.W,
+          H = o.H,
+          X = o.X,
+          Y = o.Y;
+        var sx = function (x) {
+            return ((x + X) / (2 * X)) * W;
+          },
+          sy = function (y) {
+            return H - ((y + Y) / (2 * Y)) * H;
+          };
+        var h =
+            '<clipPath id="' +
+            o.id +
+            '"><rect width="' +
+            W +
+            '" height="' +
+            H +
+            '"/></clipPath>',
+          i;
+        for (i = -X; i <= X; i += o.gx)
+          h +=
+            '<line class="grid" x1="' +
+            sx(i) +
+            '" y1="0" x2="' +
+            sx(i) +
+            '" y2="' +
+            H +
+            '"/>';
+        for (i = -Y; i <= Y; i += o.gy)
+          h +=
+            '<line class="grid" x1="0" y1="' +
+            sy(i) +
+            '" x2="' +
+            W +
+            '" y2="' +
+            sy(i) +
+            '"/>';
+        h +=
+          '<line class="axis" x1="0" y1="' +
+          sy(0) +
+          '" x2="' +
+          W +
+          '" y2="' +
+          sy(0) +
+          '"/><line class="axis" x1="' +
+          sx(0) +
+          '" y1="0" x2="' +
+          sx(0) +
+          '" y2="' +
+          H +
+          '"/>';
+        if (o.lab) {
+          for (i = -X; i <= X; i += o.gx) {
+            if (i !== 0)
+              h +=
+                '<text x="' +
+                (sx(i) + 3) +
+                '" y="' +
+                (sy(0) + 13) +
+                '">' +
+                fmt(i) +
+                "</text>";
+          }
+          for (i = -Y; i <= Y; i += o.gy) {
+            if (i !== 0)
+              h +=
+                '<text x="' +
+                (sx(0) + 5) +
+                '" y="' +
+                (sy(i) - 3) +
+                '">' +
+                fmt(i) +
+                "</text>";
+          }
+        }
+        var s = solve(a, b, c),
+          vx = 0,
+          vy = 0;
+        if (ex.axis && a !== 0) {
+          vx = -b / (2 * a);
+          vy = a * vx * vx + b * vx + c;
+          h +=
+            '<line class="sym" x1="' +
+            sx(vx) +
+            '" y1="0" x2="' +
+            sx(vx) +
+            '" y2="' +
+            H +
+            '"/>';
+        }
+        var d = "",
+          x,
+          y;
+        for (x = -X; x <= X + 1e-9; x += X / 80) {
+          y = a * x * x + b * x + c;
+          d += (d ? "L" : "M") + sx(x).toFixed(1) + " " + sy(y).toFixed(1);
+        }
+        h +=
+          '<path class="curve" clip-path="url(#' + o.id + ')" d="' + d + '"/>';
+        if (ex.axis && a !== 0)
+          h +=
+            '<circle class="vtx" cx="' +
+            sx(vx) +
+            '" cy="' +
+            sy(vy) +
+            '" r="5" clip-path="url(#' +
+            o.id +
+            ')"/>';
+        s.r.forEach(function (r) {
+          if (Math.abs(r) <= X)
+            h +=
+              '<circle class="root" cx="' +
+              sx(r) +
+              '" cy="' +
+              sy(0) +
+              '" r="7"/>';
+        });
+        g.innerHTML = h;
+        return { sx: sx, sy: sy, s: s };
+      }
+      var EXS = [
+        { a: 1, b: -5, c: 6 },
+        { a: 2, b: -3, c: 1 },
+        { a: 1, b: 0, c: -9 },
+        { a: -1, b: 4, c: 0 },
+      ];
+      function eqHTML(e, colored) {
+        function t(k, v, lead, suf) {
+          if (v === 0) return "";
+          var av = Math.abs(v),
+            co = av === 1 && suf ? "" : fmt(av),
+            body = co + suf,
+            txt = lead
+              ? (v < 0 ? "−" : "") + body
+              : " " + (v < 0 ? "−" : "+") + " " + body;
+          return colored
+            ? '<span class="term" data-k="' +
+                k +
+                '" tabindex="0" role="button">' +
+                txt +
+                "</span>"
+            : txt;
+        }
+        return (
+          t("a", e.a, true, "<i>x</i>²") +
+          t("b", e.b, false, "<i>x</i>") +
+          t("c", e.c, false, "") +
+          " = 0"
+        );
+      }
+      function buildMath() {
+        /* 1 */
+        var s1 = addSlide(
+          '<div class="hero2"><div class="hero-text"><span class="eyebrow"><span class="sym">x²</span>9-sinf · Algebra</span><h1>Kvadrat <em>tenglama</em></h1><p class="sub">Belgilarni taniymiz, diskriminantni topamiz va ildizlarni grafikda ko‘ramiz.</p><div class="math liveEq heroEq"></div><div class="chips"><span class="chip">Belgilar</span><span class="chip">Diskriminant</span><span class="chip">Grafik</span><span class="chip">Mini-test</span></div></div><div class="plotbox"><svg class="plot hplot" viewBox="0 0 380 280" role="img" aria-label="Parabola grafigi"><g class="hg"></g></svg><p class="hint hhint">Grafik ustida suring</p></div></div>',
+          "Sarlavha",
+          "big",
+        );
+        (function () {
+          var st = { b: -2, c: -3 },
+            svg = $(".hplot", s1),
+            g = $(".hg", s1),
+            o = { id: "hc", W: 380, H: 280, X: 5, Y: 7, gx: 1, gy: 1 };
+          function draw() {
+            var r = plot(g, o, 1, st.b, st.c);
+            $(".heroEq", s1).innerHTML =
+              '<i>y</i> = <i>x</i>² <span style="color:var(--cb)">' +
+              (st.b < 0 ? "−" : "+") +
+              " " +
+              fmt(Math.abs(st.b)) +
+              '<i>x</i></span> <span style="color:var(--cc)">' +
+              (st.c < 0 ? "−" : "+") +
+              " " +
+              fmt(Math.abs(st.c)) +
+              "</span>";
+            $(".hhint", s1).textContent =
+              "D = " +
+              fmt(r.s.D) +
+              " · " +
+              (r.s.r.length === 2
+                ? "ikkita ildiz"
+                : r.s.r.length === 1
+                  ? "bitta ildiz"
+                  : "ildiz yo‘q");
+          }
+          function move(e) {
+            var r = svg.getBoundingClientRect(),
+              nx = (e.clientX - r.left) / r.width,
+              ny = (e.clientY - r.top) / r.height;
+            st.b = Math.round((Math.max(0, Math.min(1, nx)) * 2 - 1) * 40) / 10;
+            st.c = Math.round((0.5 - Math.max(0, Math.min(1, ny))) * 80) / 10;
+            draw();
+          }
+          svg.addEventListener("pointermove", move);
+          svg.addEventListener("pointerdown", function (e) {
+            svg.setPointerCapture(e.pointerId);
+            move(e);
+          });
+          draw();
+        })();
+        /* 2 */
+        glossary({
+          sym: "π",
+          label: "Belgilar",
+          title: "Belgilarni bosib ko‘ring",
+          items: [
+            {
+              s: "x²",
+              name: "Kvadrat (daraja)",
+              rule: "x² = x · x. Noma’lumning o‘ziga ko‘paytmasi.",
+              demo: "sq",
+            },
+            {
+              s: "√",
+              name: "Kvadrat ildiz",
+              rule: "√n — kvadrati n ga teng bo‘lgan manfiy bo‘lmagan son.",
+              demo: "sqrt",
+            },
+            {
+              s: "±",
+              name: "Plyus-minus",
+              rule: "Ikki qiymatni bir yozuvda beradi: ±n — bu n va −n.",
+              demo: "pm",
+            },
+            {
+              s: "D",
+              name: "Diskriminant",
+              rule: "D = b² − 4ac. Ildizlar sonini aytib beradi.",
+              demo: "disc",
+            },
+            {
+              s: "≠",
+              name: "Teng emas",
+              rule: "Kvadrat tenglamada a ≠ 0 bo‘lishi shart.",
+              ex: "2x² + 3 = 0 ✓ &nbsp; 0x² + 3 = 0 ✗",
+            },
+            {
+              s: "=",
+              name: "Tenglik",
+              rule: "Chap va o‘ng qismlar teng. Ildiz shu tenglikni to‘g‘ri qiladi.",
+              ex: "x = 2: &nbsp;2² − 4 = 0 ✓",
+            },
+          ],
+        });
+        /* 3 */
+        var s3 = addSlide(
+          head("a", "Koeffitsiyentlar", "Har bir hadni bosing") +
+            '<div class="examples"></div><div class="eqbox"><div class="eq"></div><div class="coefs"></div><div class="cap" aria-live="polite"></div></div>',
+          "Tenglama",
+        );
+        (function () {
+          var ei = 0,
+            key = "a",
+            exs = $(".examples", s3);
+          EXS.forEach(function (e, i) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "ex math";
+            b.innerHTML = eqHTML(e, false);
+            b.onclick = function () {
+              ei = i;
+              key = "a";
+              render();
+            };
+            exs.appendChild(b);
+          });
+          function cap(e) {
+            var v = e[key],
+              nm = {
+                a: "x² oldidagi koeffitsiyent",
+                b: "x oldidagi koeffitsiyent",
+                c: "erkin had, ya’ni x siz son",
+              }[key],
+              col = { a: "var(--ca)", b: "var(--cb)", c: "var(--cc)" }[key];
+            return (
+              '<span class="math" style="font-size:26px;font-weight:700;color:' +
+              col +
+              '"><i>' +
+              key +
+              "</i> = " +
+              fmt(v) +
+              "</span><span>" +
+              nm +
+              "." +
+              (v === 0 ? " Bu had tenglamada yozilmaydi." : "") +
+              "</span>"
+            );
+          }
+          function render() {
+            var e = EXS[ei];
+            $$(".ex", exs).forEach(function (b, i) {
+              b.setAttribute("aria-pressed", i === ei ? "true" : "false");
+            });
+            $(".eq", s3).innerHTML = eqHTML(e, true);
+            $(".coefs", s3).innerHTML = ["a", "b", "c"]
+              .map(function (k) {
+                return (
+                  '<button type="button" class="coef" data-k="' +
+                  k +
+                  '"><i>' +
+                  k +
+                  "</i> = " +
+                  fmt(e[k]) +
+                  "</button>"
+                );
+              })
+              .join("");
+            $(".cap", s3).innerHTML = cap(e);
+            $$(".term,.coef", s3).forEach(function (n) {
+              if (n.dataset.k === key) n.classList.add("on");
+            });
+          }
+          s3.addEventListener("click", function (ev) {
+            var n = ev.target.closest(".term,.coef");
+            if (n) {
+              key = n.dataset.k;
+              render();
+            }
+          });
+          s3.addEventListener("keydown", function (ev) {
+            if (
+              (ev.key === "Enter" || ev.key === " ") &&
+              ev.target.classList.contains("term")
+            ) {
+              key = ev.target.dataset.k;
+              render();
+              ev.preventDefault();
+            }
+          });
+          render();
+        })();
+        /* 4 */
+        var s4 = addSlide(
+          head("Δ", "Diskriminant", "Ildizlar sonini D belgilaydi") +
+            '<div class="cases2"><div class="casebtns"></div><div class="plotbox"><div class="math dform"></div><svg class="plot" viewBox="0 0 420 280" role="img" aria-label="Diskriminant holatlari grafigi" style="touch-action:auto;cursor:default"><g class="dg"></g></svg></div></div>',
+          "Diskriminant",
+        );
+        (function () {
+          var cases = [
+            {
+              n: "2",
+              cond: "<i>D</i> &gt; 0",
+              tx: "Ikkita turli ildiz",
+              c: -3,
+            },
+            { n: "1", cond: "<i>D</i> = 0", tx: "Bitta ildiz", c: 1 },
+            { n: "0", cond: "<i>D</i> &lt; 0", tx: "Haqiqiy ildiz yo‘q", c: 3 },
+          ];
+          var cc = cases[0].c,
+            raf = 0,
+            o = {
+              id: "dc",
+              W: 420,
+              H: 280,
+              X: 6,
+              Y: 8,
+              gx: 2,
+              gy: 2,
+              lab: true,
+            },
+            box = $(".casebtns", s4);
+          cases.forEach(function (c, i) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "casebtn";
+            b.innerHTML =
+              '<span class="num">' +
+              c.n +
+              '</span><span><span class="cond math">' +
+              c.cond +
+              '</span><span class="tx">' +
+              c.tx +
+              "</span></span>";
+            b.onclick = function () {
+              pick(i);
+            };
+            box.appendChild(b);
+          });
+          function draw() {
+            var r = plot($(".dg", s4), o, 1, -2, cc, { axis: true });
+            $(".dform", s4).innerHTML =
+              "<i>D</i> = (−2)² − 4·1·(" +
+              fmt(cc) +
+              ") = <b>" +
+              fmt(r.s.D) +
+              "</b>";
+          }
+          function pick(i) {
+            $$(".casebtn", box).forEach(function (b, j) {
+              b.setAttribute("aria-pressed", j === i ? "true" : "false");
+            });
+            var from = cc,
+              to = cases[i].c;
+            cancelAnimationFrame(raf);
+            if (reduce) {
+              cc = to;
+              draw();
+              return;
+            }
+            var t0 = performance.now(),
+              dur = 700;
+            (function step(t) {
+              var k = Math.min(1, (t - t0) / dur),
+                e = 1 - Math.pow(1 - k, 3);
+              cc = k >= 1 ? to : from + (to - from) * e;
+              draw();
+              if (k < 1) raf = requestAnimationFrame(step);
+            })(t0);
+          }
+          pick(0);
+        })();
+        /* 5 */
+        var s5 = addSlide(
+          head("f", "Sinab ko‘ring", "Koeffitsiyentlarni o‘zgartirib ko‘ring") +
+            '<div class="explorer"><div class="plotbox"><svg class="plot" viewBox="0 0 420 300" role="img" aria-label="y = ax² + bx + c grafigi"><g class="eg"></g><circle class="hov edot" r="6" display="none"></circle></svg><p class="hint ehint">Grafik ustida suring: nuqta koordinatasi chiqadi</p></div><div class="controls"></div></div>',
+          "Tadqiqot",
+        );
+        (function () {
+          var st = { a: 1, b: -2, c: -3 },
+            el = s5,
+            play = false,
+            raf = 0,
+            axis = false,
+            hx = null,
+            o = {
+              id: "ex",
+              W: 420,
+              H: 300,
+              X: 6,
+              Y: 10,
+              gx: 2,
+              gy: 5,
+              lab: true,
+            };
+          var defs = [
+            ["a", -3, 3, 0.5],
+            ["b", -6, 6, 1],
+            ["c", -6, 6, 1],
+          ];
+          $(".controls", el).innerHTML =
+            defs
+              .map(function (d) {
+                return (
+                  '<div class="ctl" data-k="' +
+                  d[0] +
+                  '"><label><span><i>' +
+                  d[0] +
+                  '</i></span><output class="o-' +
+                  d[0] +
+                  '"></output></label><input type="range" class="r-' +
+                  d[0] +
+                  '" aria-label="' +
+                  d[0] +
+                  '" min="' +
+                  d[1] +
+                  '" max="' +
+                  d[2] +
+                  '" step="' +
+                  d[3] +
+                  '" value="' +
+                  st[d[0]] +
+                  '"></div>'
+                );
+              })
+              .join("") +
+            '<div class="presets"><button class="btn" data-p="1,-2,-3" type="button">D &gt; 0</button><button class="btn" data-p="1,-2,1" type="button">D = 0</button><button class="btn" data-p="1,-2,3" type="button">D &lt; 0</button><button class="btn" data-p="-1,2,3" type="button">a &lt; 0</button></div>' +
+            '<div class="btnrow"><button class="btn primary play" type="button">' +
+            ico("play") +
+            "Animatsiya</button></div>" +
+            '<label class="chk"><input type="checkbox" class="axisck"> Simmetriya o‘qi va cho‘qqi</label><div class="readout" aria-live="polite"></div>';
+          var svg = $(".plot", el),
+            dot = $(".edot", el),
+            g = $(".eg", el),
+            pr;
+          function draw() {
+            var a = st.a,
+              b = st.b,
+              c = st.c;
+            pr = plot(g, o, a, b, c, { axis: axis });
+            defs.forEach(function (q) {
+              $(".o-" + q[0], el).textContent = fmt(st[q[0]]);
+              $(".r-" + q[0], el).value = st[q[0]];
+            });
+            var s = pr.s,
+              txt,
+              verdict,
+              warn = false;
+            if (a === 0) {
+              warn = true;
+              verdict = "a = 0: bu kvadrat tenglama emas";
+              txt =
+                b === 0
+                  ? "Ildiz yo‘q yoki cheksiz ko‘p"
+                  : "Chiziqli: x = " + fmt(-c / b);
+            } else if (s.r.length === 2) {
+              verdict = "D > 0 · ikkita ildiz";
+              txt = "x₁ = " + fmt(s.r[0]) + ",  x₂ = " + fmt(s.r[1]);
+            } else if (s.r.length === 1) {
+              verdict = "D = 0 · bitta ildiz";
+              txt = "x = " + fmt(s.r[0]);
+            } else {
+              verdict = "D < 0 · ildiz yo‘q";
+              txt = "Parabola x o‘qini kesmaydi";
+            }
+            $(".readout", el).innerHTML =
+              '<span class="pill' +
+              (warn ? " warn" : "") +
+              '">' +
+              verdict +
+              '</span><span class="row">D = ' +
+              fmt(b) +
+              "² − 4·" +
+              fmt(a) +
+              "·" +
+              fmt(c) +
+              " = " +
+              fmt(s.D) +
+              '</span><span class="row">' +
+              txt +
+              "</span>";
+            if (hx !== null) hover(hx);
+          }
+          function hover(x) {
+            hx = x;
+            var y = st.a * x * x + st.b * x + st.c;
+            dot.setAttribute("display", "");
+            dot.setAttribute("cx", pr.sx(x));
+            dot.setAttribute("cy", pr.sy(y));
+            $(".ehint", el).textContent =
+              "x = " + fmt(x) + "  →  y = " + fmt(y);
+          }
+          svg.addEventListener("pointermove", function (e) {
+            var r = svg.getBoundingClientRect();
+            hover(
+              Math.round(
+                (((e.clientX - r.left) / r.width) * 2 - 1) * o.X * 10,
+              ) / 10,
+            );
+          });
+          svg.addEventListener("pointerleave", function () {
+            hx = null;
+            dot.setAttribute("display", "none");
+            $(".ehint", el).textContent =
+              "Grafik ustida suring: nuqta koordinatasi chiqadi";
+          });
+          defs.forEach(function (q) {
+            $(".r-" + q[0], el).addEventListener("input", function (e) {
+              stop();
+              st[q[0]] = parseFloat(e.target.value);
+              draw();
+            });
+          });
+          $$("[data-p]", el).forEach(function (b) {
+            b.onclick = function () {
+              stop();
+              var p = b.dataset.p.split(",").map(Number);
+              st.a = p[0];
+              st.b = p[1];
+              st.c = p[2];
+              draw();
+            };
+          });
+          $(".axisck", el).onchange = function (e) {
+            axis = e.target.checked;
+            draw();
+          };
+          function stop() {
+            play = false;
+            cancelAnimationFrame(raf);
+            $(".play", el).innerHTML = ico("play") + "Animatsiya";
+          }
+          stoppers.push(stop);
+          $(".play", el).onclick = function () {
+            if (play) {
+              stop();
+              return;
+            }
+            play = true;
+            $(".play", el).innerHTML = ico("pause") + "To‘xtatish";
+            var t0 = performance.now();
+            (function loop(now) {
+              if (!play) return;
+              st.c =
+                Math.round(5.5 * Math.sin(((now - t0) / 1000) * 1.1) * 10) / 10;
+              draw();
+              raf = requestAnimationFrame(loop);
+            })(t0);
+          };
+          draw();
+        })();
+        /* 6 */
+        var nl =
+          '<svg class="nline" viewBox="0 0 600 84" role="img" aria-label="Sonlar o‘qi"><line x1="20" y1="44" x2="580" y2="44"/>';
+        for (var k = -1; k <= 5; k++) {
+          var px = 20 + ((k + 1) / 6) * 560;
+          nl +=
+            '<line x1="' +
+            px +
+            '" y1="38" x2="' +
+            px +
+            '" y2="50"/><text x="' +
+            px +
+            '" y="72">' +
+            fmt(k) +
+            "</text>";
+        }
+        [2, 3].forEach(function (r, i) {
+          var px = 20 + ((r + 1) / 6) * 560;
+          nl +=
+            '<circle class="rt rt' +
+            i +
+            '" cx="' +
+            px +
+            '" cy="44" r="10"/><text class="rl rl' +
+            i +
+            '" x="' +
+            px +
+            '" y="22">x = ' +
+            r +
+            "</text>";
+        });
+        nl += "</svg>";
+        stepsSlide({
+          sym: "∑",
+          label: "Misol",
+          title:
+            'Yechamiz: <span class="math"><i>x</i>² − 5<i>x</i> + 6 = 0</span>',
+          extra: nl,
+          steps: [
+            {
+              t: "Koeffitsiyentlarni yozamiz",
+              m: "<i>a</i> = 1, &nbsp;<i>b</i> = −5, &nbsp;<i>c</i> = 6",
+            },
+            {
+              t: "Diskriminantni hisoblaymiz",
+              m: "<i>D</i> = (−5)² − 4·1·6 = 25 − 24 = 1",
+            },
+            {
+              t: "D > 0, demak ikkita ildiz bor",
+              m: "<i>x</i><sub>1,2</sub> = " + F("5 ± " + SQ("1"), "2"),
+            },
+            {
+              t: "Ildizlar",
+              m: "<i>x</i><sub>1</sub> = 3, &nbsp;<i>x</i><sub>2</sub> = 2",
+            },
+            { t: "Tekshiramiz: x = 3", m: "3² − 5·3 + 6 = 0", final: true },
+          ],
+          onShown: function (n, el) {
+            [0, 1].forEach(function (i) {
+              $(".rt" + i, el).classList.toggle("on", n >= 4);
+              $(".rl" + i, el).classList.toggle("on", n >= 4);
+            });
+          },
+        });
+        /* 7 */
+        quizSlide({
+          math: true,
+          qs: [
+            {
+              q: "<i>x</i>² − 4<i>x</i> + 4 = 0 tenglamaning diskriminanti nechaga teng?",
+              o: ["−8", "0", "8", "16"],
+              a: 1,
+              e: "<i>D</i> = (−4)² − 4·1·4 = 16 − 16 = 0. Demak bitta ildiz bor: <i>x</i> = 2.",
+            },
+            {
+              q: "<i>x</i>² − 9 = 0 tenglamaning ildizlari qaysi?",
+              o: ["faqat 3", "3 va −3", "9 va −9", "ildiz yo‘q"],
+              a: 1,
+              e: "<i>x</i>² = 9, shuning uchun <i>x</i> = ±3. Bu yerda <i>b</i> = 0, <i>D</i> = 36 &gt; 0.",
+            },
+            {
+              q: "2<i>x</i>² + <i>x</i> + 3 = 0 tenglama nechta ildizga ega?",
+              o: ["ikkita", "bitta", "ildiz yo‘q", "aniqlab bo‘lmaydi"],
+              a: 2,
+              e: "<i>D</i> = 1 − 4·2·3 = −23 &lt; 0, haqiqiy ildiz yo‘q.",
+            },
+          ],
+        });
+        /* 8 */
+        recapSlide({
+          sym: "∞",
+          title: "Uch qadamni eslab qoling",
+          math: true,
+          btn: "Grafik bilan mashq qilish",
+          go: 4,
+          cards: [
+            {
+              big: "<i>a b c</i>",
+              col: "var(--ca)",
+              t: "1. Koeffitsiyentlar",
+              p: "Tenglamadan a, b, c ni ishorasi bilan yozing.",
+            },
+            {
+              big: "Δ",
+              col: "var(--cb)",
+              t: "2. Diskriminant",
+              p: "D = b² − 4ac ni hisoblang va ishorasiga qarang.",
+            },
+            {
+              big: "<i>x</i>₁₂",
+              col: "var(--cc)",
+              t: "3. Ildizlar",
+              p: "D > 0 bo‘lsa ikkita, D = 0 bo‘lsa bitta ildiz. D < 0 bo‘lsa ildiz yo‘q.",
+            },
+          ],
+        });
+      }
+
+      /* ================= BIOLOGIYA ================= */
+      function buildBio() {
+        titleSlide({
+          sym: "DNK",
+          top: "9-sinf · Biologiya",
+          title: "Hujayra — hayotning <em>qurilish bloki</em>",
+          sub: "Hujayra tuzilishi, organoidlar va bo‘linish bosqichlari bilan tanishamiz.",
+          mark: "Bu yerdan boshlaymiz",
+          chips: ["Belgilar", "Organoidlar", "Mitoz", "Mini-test"],
+        });
+        glossary({
+          sym: "ATF",
+          label: "Belgilar",
+          title: "Biologiya belgilari va qisqartmalari",
+          items: [
+            {
+              s: "DNK",
+              name: "Dezoksiribonuklein kislota",
+              rule: "Irsiy ma’lumotni saqlaydi va avloddan avlodga uzatadi.",
+              ex: "Qo‘sh spiral shakliga ega.",
+            },
+            {
+              s: "RNK",
+              name: "Ribonuklein kislota",
+              rule: "DNK’dagi ma’lumotni oqsil sintezi uchun “olib keladi”.",
+              ex: "Odatda bir zanjirli bo‘ladi.",
+            },
+            {
+              s: "ATF",
+              name: "Adenozintrifosfat",
+              rule: "Hujayra uchun universal energiya manbai.",
+              ex: "Asosan mitoxondriyada hosil bo‘ladi.",
+            },
+            {
+              s: "O₂",
+              name: "Kislorod",
+              rule: "Nafas olishda ishtirok etadi, energiya ajralishiga yordam beradi.",
+              ex: "Hujayra nafasi mitoxondriyada boradi.",
+            },
+            {
+              s: "CO₂",
+              name: "Karbonat angidrid",
+              rule: "O‘simliklar uni fotosintezda o‘zlashtiradi.",
+              ex: "Nafas olishda hosil bo‘ladi.",
+            },
+            {
+              s: "H₂O",
+              name: "Suv",
+              rule: "Hujayra tarkibining katta qismini tashkil etadi, moddalarni erita oladi.",
+              ex: "Barcha hayot jarayonlari suv ishtirokida boradi.",
+            },
+          ],
+        });
+        /* Hujayra xaritasi */
+        var ORG = [
+          {
+            k: "nuc",
+            n: "Yadro",
+            t: "Irsiy ma’lumot (DNK) saqlanadi va hujayra faoliyati boshqariladi.",
+          },
+          {
+            k: "mit",
+            n: "Mitoxondriya",
+            t: "Oziq moddalardan energiya (ATF) hosil qiladi. Hujayraning “energiya stansiyasi”.",
+          },
+          {
+            k: "rib",
+            n: "Ribosoma",
+            t: "Oqsil sintezlanadigan mayda zarrachalar.",
+          },
+          {
+            k: "gol",
+            n: "Golji apparati",
+            t: "Moddalarni qadoqlaydi va hujayraning kerakli joyiga yuboradi.",
+          },
+          {
+            k: "mem",
+            n: "Hujayra membranasi",
+            t: "Hujayrani o‘rab turadi va moddalarning kirib-chiqishini boshqaradi.",
+          },
+          {
+            k: "cyt",
+            n: "Sitoplazma",
+            t: "Organoidlar joylashgan yarim suyuq ichki muhit.",
+          },
+        ];
+        var rb = "";
+        [
+          [150, 105],
+          [168, 196],
+          [262, 92],
+          [250, 205],
+          [130, 150],
+          [300, 150],
+          [200, 230],
+          [215, 70],
+        ].forEach(function (p) {
+          rb +=
+            '<circle cx="' +
+            p[0] +
+            '" cy="' +
+            p[1] +
+            '" r="4.5" fill="#0f8f67"/>';
+        });
+        var cell =
+          '<svg class="cellsvg" viewBox="0 0 420 300" role="img" aria-label="Hayvon hujayrasi sxemasi">' +
+          '<g data-k="mem"><ellipse cx="210" cy="150" rx="196" ry="133" fill="#f6d9a8" stroke="#e2a24a" stroke-width="5"/></g>' +
+          '<g data-k="cyt"><ellipse cx="210" cy="150" rx="184" ry="121" fill="#e4f6ee"/></g>' +
+          '<g data-k="rib">' +
+          rb +
+          "</g>" +
+          '<g data-k="nuc"><circle cx="206" cy="150" r="50" fill="#bde8d4" stroke="#0f8f67" stroke-width="3"/><circle cx="220" cy="140" r="15" fill="#0f8f67"/></g>' +
+          '<g data-k="mit"><g transform="translate(100,96) rotate(-25)"><ellipse rx="36" ry="18" fill="#f9b9a8" stroke="#e2573f" stroke-width="3"/><path d="M-22 0 q5-10 11 0 t11 0 t11 0" fill="none" stroke="#e2573f" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(312,214) rotate(28)"><ellipse rx="36" ry="18" fill="#f9b9a8" stroke="#e2573f" stroke-width="3"/><path d="M-22 0 q5-10 11 0 t11 0 t11 0" fill="none" stroke="#e2573f" stroke-width="3" stroke-linecap="round"/></g></g>' +
+          '<g data-k="gol" transform="translate(318,96)" fill="none" stroke="#e3a712" stroke-width="8" stroke-linecap="round"><path d="M-32 -15 q32-13 64 0"/><path d="M-32 0 q32-13 64 0"/><path d="M-32 15 q32-13 64 0"/></g>' +
+          "</svg>";
+        var s3 = addSlide(
+          head("◉", "Organoidlar", "Hujayra ichini o‘rganamiz") +
+            '<div class="cell">' +
+            cell +
+            '<div class="cellside"><div class="presets cc"></div><div class="info" aria-live="polite"></div><p class="hint">Rasmdagi qismni yoki tugmani bosing</p></div></div>',
+          "Hujayra",
+        );
+        (function () {
+          var cur = "nuc",
+            chips = $(".cc", s3),
+            info = $(".info", s3);
+          ORG.forEach(function (o) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "ex";
+            b.style.fontSize = "15px";
+            b.textContent = o.n;
+            b.dataset.k = o.k;
+            chips.appendChild(b);
+          });
+          function render() {
+            $$(".cellsvg [data-k]", s3).forEach(function (n) {
+              n.classList.toggle("sel", n.dataset.k === cur);
+            });
+            $$(".ex", chips).forEach(function (b) {
+              b.setAttribute(
+                "aria-pressed",
+                b.dataset.k === cur ? "true" : "false",
+              );
+            });
+            var o = ORG.filter(function (x) {
+              return x.k === cur;
+            })[0];
+            info.innerHTML = "<h3>" + o.n + "</h3><p>" + o.t + "</p>";
+          }
+          s3.addEventListener("click", function (e) {
+            var n = e.target.closest("[data-k]");
+            if (n && s3.contains(n)) {
+              cur = n.dataset.k;
+              render();
+            }
+          });
+          render();
+        })();
+        stepsSlide({
+          sym: "1→4",
+          label: "Mitoz",
+          title: "Hujayra qanday bo‘linadi?",
+          plain: true,
+          steps: [
+            {
+              t: "1-bosqich · Profaza",
+              m: "Xromosomalar qisqarib, aniq ko‘rina boshlaydi. Yadro qobig‘i yo‘qola boradi.",
+            },
+            {
+              t: "2-bosqich · Metafaza",
+              m: "Xromosomalar hujayraning o‘rtasida (ekvatorida) bir qatorga saflanadi.",
+            },
+            {
+              t: "3-bosqich · Anafaza",
+              m: "Xromatidlar ajralib, hujayraning qarama-qarshi qutblariga tortiladi.",
+            },
+            {
+              t: "4-bosqich · Telofaza",
+              m: "Qutblarda yangi yadrolar hosil bo‘ladi, hujayra ikkita qiz hujayraga bo‘linadi.",
+              final: true,
+            },
+          ],
+        });
+        quizSlide({
+          qs: [
+            {
+              q: "Hujayraning “energiya stansiyasi” qaysi organoid?",
+              o: ["Yadro", "Mitoxondriya", "Ribosoma", "Golji apparati"],
+              a: 1,
+              e: "Mitoxondriyada oziq moddalardan ATF — hujayra energiyasi hosil bo‘ladi.",
+            },
+            {
+              q: "Irsiy ma’lumot (DNK) asosan qayerda saqlanadi?",
+              o: ["Yadroda", "Ribosomada", "Membranada", "Sitoplazmada"],
+              a: 0,
+              e: "DNK asosan yadro ichida joylashgan va hujayra faoliyatini boshqaradi.",
+            },
+            {
+              q: "Oqsil sintezi qaysi organoidda boradi?",
+              o: [
+                "Golji apparati",
+                "Mitoxondriya",
+                "Ribosoma",
+                "Yadro qobig‘i",
+              ],
+              a: 2,
+              e: "Ribosomalar aminokislotalardan oqsil yig‘adi.",
+            },
+          ],
+        });
+        recapSlide({
+          sym: "✓",
+          title: "Eslab qoling",
+          cards: [
+            {
+              big: "Yadro",
+              t: "Boshqaradi",
+              p: "DNK shu yerda saqlanadi va hujayra faoliyatini boshqaradi.",
+            },
+            {
+              big: "ATF",
+              t: "Energiya beradi",
+              p: "Mitoxondriyada hosil bo‘lib, hujayraning har bir ishiga sarflanadi.",
+            },
+            {
+              big: "4",
+              t: "Mitoz bosqichi",
+              p: "Profaza, metafaza, anafaza va telofaza ketma-ketligida o‘tadi.",
+            },
+          ],
+          btn: "Organoidlarni qayta ko‘rish",
+          go: 2,
+        });
+      }
+
+      /* ================= TARIX ================= */
+      function buildHistory() {
+        titleSlide({
+          sym: "XIV",
+          top: "9-sinf · Tarix",
+          title: "Amir Temur va <em>Temuriylar</em> davlati",
+          sub: "Sohibqironning hayoti, yurishlari va Samarqandning ko‘tarilishi.",
+          mark: "Xronologiya orqali o‘rganamiz",
+          chips: ["Atamalar", "Xronologiya", "Mini-test"],
+        });
+        glossary({
+          sym: "§",
+          label: "Atamalar",
+          title: "Muhim atamalar",
+          items: [
+            {
+              s: "Sohibqiron",
+              name: "Sohibqiron",
+              rule: "Amir Temurga berilgan unvon. “Baxtli yulduz egasi” ma’nosida tushuniladi.",
+              ex: "Temur 1336-yilda tug‘ilgan.",
+            },
+            {
+              s: "Kurultoy",
+              name: "Quriltoy",
+              rule: "Hukmdor va amirlarning muhim masalalarni hal qiladigan yig‘ini.",
+              ex: "1370-yilda Balxda o‘tkazilgan.",
+            },
+            {
+              s: "Tuzuklar",
+              name: "Temur tuzuklari",
+              rule: "Amir Temurga nisbat beriladigan davlat va qo‘shin boshqaruvi qoidalari.",
+              ex: "Davlat boshqaruvi bo‘yicha manba sifatida o‘rganiladi.",
+            },
+            {
+              s: "Samarqand",
+              name: "Samarqand",
+              rule: "Temur davlatining poytaxti, savdo, fan va me’morchilik markazi.",
+              ex: "Poytaxt 1370-yildan.",
+            },
+            {
+              s: "Amir",
+              name: "Amir",
+              rule: "Qo‘shin boshlig‘i va yuqori martabali mansabdor unvoni.",
+              ex: "“Amir Temur” — Temur, amir unvoni bilan.",
+            },
+            {
+              s: "Yurish",
+              name: "Harbiy yurish",
+              rule: "Qo‘shinning boshqa yerlarga uyushtirilgan harbiy safari.",
+              ex: "Eron, Hindiston, Usmonli yurishlari.",
+            },
+          ],
+        });
+        var EV = [
+          {
+            y: 1336,
+            l: "Tug‘ilish",
+            t: "Tug‘ilgan joy",
+            x: "Amir Temur Kesh (hozirgi Shahrisabz) yaqinida tug‘ildi.",
+          },
+          {
+            y: 1370,
+            l: "Hukmdor",
+            t: "Balx quriltoyi",
+            x: "Balxdagi quriltoyda oliy hukmdor deb e’lon qilindi va Samarqandni poytaxt qildi.",
+          },
+          {
+            y: 1395,
+            l: "Terek jangi",
+            t: "To‘xtamishxon bilan jang",
+            x: "Terek daryosi bo‘yidagi jangda To‘xtamishxon qo‘shinini mag‘lub etdi.",
+          },
+          {
+            y: 1402,
+            l: "Anqara jangi",
+            t: "Usmonli sultoni bilan jang",
+            x: "Anqara yonidagi jangda Usmonli sultoni Boyazid I ni mag‘lub etdi.",
+          },
+          {
+            y: 1405,
+            l: "Vafot",
+            t: "Xitoy yurishi",
+            x: "Xitoyga yurish chog‘ida O‘trorda vafot etdi.",
+          },
+        ];
+        var s3 = addSlide(
+          head("⌛", "Xronologiya", "Voqealarni ketma-ket ko‘ring") +
+            '<div class="tl"></div><div class="evt" aria-live="polite"></div><div class="btnrow"><button class="btn primary tp" type="button">' +
+            ico("play") +
+            "Avtomatik</button></div>",
+          "Xronologiya",
+        );
+        (function () {
+          var cur = 0,
+            timer = 0,
+            tl = $(".tl", s3),
+            evt = $(".evt", s3);
+          EV.forEach(function (e, i) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "tnode";
+            b.innerHTML =
+              '<span class="dotn">' +
+              e.y +
+              '</span><span class="lb">' +
+              e.l +
+              "</span>";
+            b.onclick = function () {
+              stop();
+              cur = i;
+              render();
+            };
+            tl.appendChild(b);
+          });
+          function render() {
+            $$(".tnode", tl).forEach(function (b, i) {
+              b.setAttribute("aria-pressed", i === cur ? "true" : "false");
+            });
+            var e = EV[cur];
+            evt.style.animation = "none";
+            evt.offsetHeight;
+            evt.style.animation = "";
+            evt.innerHTML =
+              '<div class="yr">' +
+              e.y +
+              "</div><div><h3>" +
+              e.t +
+              "</h3><p>" +
+              e.x +
+              "</p></div>";
+          }
+          function stop() {
+            clearInterval(timer);
+            timer = 0;
+            $(".tp", s3).innerHTML = ico("play") + "Avtomatik";
+          }
+          stoppers.push(stop);
+          $(".tp", s3).onclick = function () {
+            if (timer) {
+              stop();
+              return;
+            }
+            $(".tp", s3).innerHTML = ico("pause") + "To‘xtatish";
+            timer = setInterval(function () {
+              cur = (cur + 1) % EV.length;
+              render();
+            }, 2400);
+          };
+          render();
+        })();
+        quizSlide({
+          qs: [
+            {
+              q: "Amir Temur qaysi yili oliy hukmdor deb e’lon qilingan?",
+              o: ["1336", "1370", "1395", "1405"],
+              a: 1,
+              e: "1370-yilda Balx quriltoyida u hukmdor deb e’lon qilindi.",
+            },
+            {
+              q: "Temur davlatining poytaxti qaysi shahar edi?",
+              o: ["Buxoro", "Xiva", "Samarqand", "Toshkent"],
+              a: 2,
+              e: "Samarqand poytaxt bo‘lib, savdo va me’morchilik markaziga aylandi.",
+            },
+            {
+              q: "Anqara jangida Amir Temur kimni mag‘lub etdi?",
+              o: [
+                "To‘xtamishxonni",
+                "Boyazid I ni",
+                "Iskandarni",
+                "Chingizxonni",
+              ],
+              a: 1,
+              e: "1402-yildagi Anqara jangida Usmonli sultoni Boyazid I mag‘lub bo‘ldi.",
+            },
+          ],
+        });
+        recapSlide({
+          sym: "✦",
+          title: "Eslab qoling",
+          cards: [
+            {
+              big: "1370",
+              t: "Hukmdor",
+              p: "Balx quriltoyida Temur oliy hukmdor deb e’lon qilindi.",
+            },
+            {
+              big: "Samarqand",
+              t: "Poytaxt",
+              p: "Davlatning siyosiy va madaniy markazi.",
+            },
+            {
+              big: "1405",
+              t: "Vafot",
+              p: "Xitoy yurishi chog‘ida O‘trorda vafot etdi.",
+            },
+          ],
+          btn: "Xronologiyani qayta ko‘rish",
+          go: 2,
+        });
+      }
+
+      /* ================= GEOGRAFIYA ================= */
+      function buildGeo() {
+        titleSlide({
+          sym: "N",
+          top: "6-sinf · Geografiya",
+          title: "Xaritalar va <em>yer shakllari</em>",
+          sub: "Masshtab, yo‘nalish va koordinatalar yordamida xaritani o‘qiymiz.",
+          mark: "Xaritani birga o‘rganamiz",
+          chips: ["Atamalar", "Masshtab", "Masofa o‘lchash", "Mini-test"],
+        });
+        glossary({
+          sym: "N",
+          label: "Atamalar",
+          title: "Xarita atamalari",
+          items: [
+            {
+              s: "Masshtab",
+              name: "Masshtab",
+              rule: "Xaritadagi masofa yerdagi haqiqiy masofadan necha marta kichraytirilganini ko‘rsatadi.",
+              ex: "1:100 000 — 1 sm = 1 km",
+            },
+            {
+              s: "Meridian",
+              name: "Meridian",
+              rule: "Shimoliy va Janubiy qutblarni tutashtiruvchi xayoliy chiziq.",
+              ex: "Shimoldan janubga yo‘nalgan.",
+            },
+            {
+              s: "Parallel",
+              name: "Parallel",
+              rule: "Ekvatorga parallel bo‘lgan xayoliy aylana.",
+              ex: "Sharqdan g‘arbga yo‘nalgan.",
+            },
+            {
+              s: "Ekvator",
+              name: "Ekvator",
+              rule: "0° parallel. Yerni Shimoliy va Janubiy yarim sharlarga ajratadi.",
+              ex: "Uzunligi eng katta parallel.",
+            },
+            {
+              s: "Relyef",
+              name: "Relyef",
+              rule: "Yer yuzasining tekislik, tog‘ va botiqlardan iborat notekisliklari.",
+              ex: "Xaritada rang va gorizontallar bilan ko‘rsatiladi.",
+            },
+            {
+              s: "Gorizont",
+              name: "Gorizont",
+              rule: "Yer va osmon tutashgandek ko‘rinadigan chiziq.",
+              ex: "Kuzatuvchi atrofini ko‘rib turgan doira.",
+            },
+          ],
+        });
+        var s3 = addSlide(
+          head("1:", "Masshtab", "Xaritadagi masofa yerda qancha?") +
+            '<div class="examples sc"></div><div class="scale"><svg class="scalesvg" viewBox="0 0 600 190" role="img" aria-label="Masofa chizmasi"><g class="sg"></g></svg><div class="controls"><div class="ctl"><label><span style="font-family:var(--font);font-size:17px;color:var(--ink)">Xaritada, sm</span><output class="dv"></output></label><input type="range" class="dr" aria-label="Xaritadagi masofa, santimetr" min="0.5" max="20" step="0.5" value="3"></div><div class="readout" aria-live="polite"><div class="big rk"></div><span class="row rf" style="font-family:var(--font);font-size:15px"></span></div></div></div>',
+          "Masshtab",
+        );
+        (function () {
+          var d = 3,
+            den = 100000,
+            SC = [50000, 100000, 500000, 1000000],
+            bx = $(".sc", s3);
+          SC.forEach(function (v) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "ex";
+            b.dataset.v = v;
+            b.textContent = "1:" + spc(v);
+            b.onclick = function () {
+              den = v;
+              draw();
+            };
+            bx.appendChild(b);
+          });
+          function draw() {
+            $$(".ex", bx).forEach(function (b) {
+              b.setAttribute(
+                "aria-pressed",
+                +b.dataset.v === den ? "true" : "false",
+              );
+            });
+            var x1 = 40,
+              x2 = 40 + d * 26,
+              tot = d * den,
+              km = tot / 100000,
+              h = "";
+            h +=
+              '<rect x="8" y="8" width="584" height="120" rx="12" fill="#f3ead0" stroke="var(--line)"/>';
+            h +=
+              '<line class="ln" x1="' +
+              x1 +
+              '" y1="58" x2="' +
+              x2 +
+              '" y2="58"/><circle class="pt" cx="' +
+              x1 +
+              '" cy="58" r="9"/><circle class="pt" cx="' +
+              x2 +
+              '" cy="58" r="9"/>';
+            h +=
+              '<text x="' +
+              x1 +
+              '" y="36">A</text><text x="' +
+              x2 +
+              '" y="36">B</text><text x="' +
+              (x1 + x2) / 2 +
+              '" y="86" style="fill:var(--accent);font-weight:700;font-size:14px">' +
+              fmt(d) +
+              " sm</text>";
+            h +=
+              '<line x1="40" y1="150" x2="560" y2="150" stroke="var(--muted)" stroke-width="2"/>';
+            for (var i = 0; i <= 20; i++) {
+              h +=
+                '<line class="tick" x1="' +
+                (40 + i * 26) +
+                '" y1="' +
+                (i % 5 === 0 ? 140 : 145) +
+                '" x2="' +
+                (40 + i * 26) +
+                '" y2="150"/>';
+              if (i % 5 === 0)
+                h += '<text x="' + (40 + i * 26) + '" y="170">' + i + "</text>";
+            }
+            $(".sg", s3).innerHTML = h;
+            $(".dv", s3).textContent = fmt(d) + " sm";
+            $(".rk", s3).textContent = fmt(km) + " km";
+            $(".rf", s3).textContent =
+              fmt(d) +
+              " sm × " +
+              spc(den) +
+              " = " +
+              spc(tot) +
+              " sm = " +
+              fmt(km) +
+              " km";
+          }
+          $(".dr", s3).addEventListener("input", function (e) {
+            d = parseFloat(e.target.value);
+            draw();
+          });
+          draw();
+        })();
+        stepsSlide({
+          sym: "1→5",
+          label: "Amaliyot",
+          title: "Xaritada masofani qanday o‘lchaymiz?",
+          plain: true,
+          steps: [
+            {
+              t: "1-qadam",
+              m: "Chizg‘ich bilan ikki nuqta orasidagi masofani santimetrda o‘lchang. Masalan, 3 sm.",
+            },
+            {
+              t: "2-qadam",
+              m: "Xarita masshtabini o‘qing. Masalan, 1:100 000.",
+            },
+            {
+              t: "3-qadam",
+              m: "1 sm yerda 100 000 sm, ya’ni 1 km ekanini aniqlang.",
+            },
+            {
+              t: "4-qadam",
+              m: "O‘lchangan santimetrni masshtabga ko‘paytiring: 3 × 1 km.",
+            },
+            { t: "Natija", m: "Yerdagi masofa 3 km.", final: true },
+          ],
+        });
+        quizSlide({
+          qs: [
+            {
+              q: "1:100 000 masshtabli xaritada 3 sm yerda necha km bo‘ladi?",
+              o: ["300 m", "3 km", "30 km", "300 km"],
+              a: 1,
+              e: "1 sm = 100 000 sm = 1 km, demak 3 sm = 3 km.",
+            },
+            {
+              q: "Parallellar qaysi yo‘nalishda o‘tadi?",
+              o: [
+                "Shimoldan janubga",
+                "Sharqdan g‘arbga",
+                "Faqat shimolga",
+                "Qutbdan qutbga",
+              ],
+              a: 1,
+              e: "Parallellar ekvatorga parallel bo‘lib, sharqdan g‘arbga yo‘naladi.",
+            },
+            {
+              q: "Ekvator necha graduslik parallel?",
+              o: ["0°", "23,5°", "45°", "90°"],
+              a: 0,
+              e: "Ekvator 0° parallel bo‘lib, kenglik shu chiziqdan hisoblanadi.",
+            },
+          ],
+        });
+        recapSlide({
+          sym: "✓",
+          title: "Eslab qoling",
+          cards: [
+            {
+              big: "1:",
+              t: "Masshtabni o‘qing",
+              p: "Xaritaning pastidagi yozuvdan masshtabni toping.",
+            },
+            {
+              big: "sm",
+              t: "Masofani o‘lchang",
+              p: "Chizg‘ich bilan xaritadagi masofani santimetrda aniqlang.",
+            },
+            {
+              big: "km",
+              t: "Hisoblang",
+              p: "Santimetrni masshtabga ko‘paytirib, yerdagi masofani toping.",
+            },
+          ],
+          btn: "Masshtab bilan mashq qilish",
+          go: 2,
+        });
+      }
+
+      /* ================= BOSHQARUV ================= */
+      var DECKS = {
+        math: { n: "Matematika", b: buildMath, c: "#646b78" },
+        bio: { n: "Biologiya", b: buildBio, c: "#686253" },
+        tarix: { n: "Tarix", b: buildHistory, c: "#6f5a3c" },
+        geo: { n: "Geografiya", b: buildGeo, c: "#4c6a75" },
+      };
+      var N = 0,
+        idx = 0,
+        lastIdx = -1,
+        dots = $("#dots");
+      function setSubject(k) {
+        if (!DECKS[k]) k = "math";
+        stopAll();
+        stoppers = [];
+        subject = k;
+        slides = [];
+        scroller.innerHTML = "";
+        document.body.dataset.s = k;
+        deck.dataset.s = k;
+        DECKS[k].b();
+        N = slides.length;
+        dots.innerHTML = "";
+        slides.forEach(function (s, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "dot";
+          b.textContent = i + 1;
+          b.setAttribute("aria-label", i + 1 + "-slaydga o‘tish");
+          b.onclick = function () {
+            go(i);
+          };
+          dots.appendChild(b);
+        });
+        $$(".tab").forEach(function (t) {
+          t.setAttribute("aria-pressed", t.dataset.k === k ? "true" : "false");
+        });
+        bgApi.set(k, DECKS[k].c);
+        scroller.scrollLeft = 0;
+        idx = 0;
+        lastIdx = -1;
+        sync();
+        document.title = DECKS[k].n + " · slayd shabloni";
+      }
+      var tabs = $("#tabs");
+      Object.keys(DECKS).forEach(function (k) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "tab";
+        b.dataset.k = k;
+        b.textContent = DECKS[k].n;
+        b.onclick = function () {
+          location.hash = k;
+        };
+        tabs.appendChild(b);
+      });
+      function go(i) {
+        i = Math.max(0, Math.min(N - 1, i));
+        scroller.scrollTo({
+          left: i * scroller.clientWidth,
+          behavior: reduce ? "auto" : "smooth",
+        });
+      }
+      function sync() {
+        idx = Math.round(scroller.scrollLeft / scroller.clientWidth);
+        $("#counter").textContent = idx + 1 + " / " + N;
+        $("#barFill").style.width = ((idx + 1) / N) * 100 + "%";
+        $$(".dot", dots).forEach(function (d, i) {
+          d.setAttribute("aria-current", i === idx ? "true" : "false");
+        });
+        $("#prev").disabled = idx === 0;
+        $("#next").disabled = idx === N - 1;
+        if (idx !== lastIdx) {
+          if (lastIdx !== -1) stopAll();
+          lastIdx = idx;
+        }
+      }
+      scroller.addEventListener("scroll", sync, { passive: true });
+      window.addEventListener("resize", function () {
+        scroller.scrollTo({ left: idx * scroller.clientWidth });
+        sync();
+      });
+      $("#prev").onclick = function () {
+        go(idx - 1);
+      };
+      $("#next").onclick = function () {
+        go(idx + 1);
+      };
+      document.addEventListener("keydown", function (e) {
+        var t = e.target;
+        if (t && (t.tagName === "INPUT" || t.tagName === "SELECT")) return;
+        if (e.key === "ArrowRight") {
+          go(idx + 1);
+          e.preventDefault();
+        }
+        if (e.key === "ArrowLeft") {
+          go(idx - 1);
+          e.preventDefault();
+        }
+      });
+      function route() {
+        setSubject((location.hash || "").replace("#", ""));
+      }
+      window.addEventListener("hashchange", route);
+      route();
+    </script>
+  </body>
+</html>

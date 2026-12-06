@@ -70,6 +70,8 @@ import { SlideEditorProvider } from "./fields";
 import { SlideForm } from "./SlideForms";
 import { SlideList } from "./SlideList";
 import { SlidePreview } from "./SlidePreview";
+import { HtmlDeckEditor } from "./HtmlDeckEditor";
+import { PdfDeckEditor } from "./PdfDeckEditor";
 
 const CARD = "border-border bg-surface flex flex-col gap-3 rounded-xl border p-4";
 
@@ -95,6 +97,8 @@ export function DeckEditorView({ id }: { id: string }) {
   const { data, error, isPending, refetch } = useQuery(adminPresentationQueries.detail(id));
   if (error) return <QueryError error={error} onRetry={() => void refetch()} />;
   if (isPending) return <Skeleton className="h-96" />;
+  if (data.source === "html") return <HtmlDeckEditor key={data.id} initial={data} />;
+  if (data.source === "pdf") return <PdfDeckEditor key={data.id} initial={data} />;
   return <DeckEditor key={data.id} initial={data} />;
 }
 

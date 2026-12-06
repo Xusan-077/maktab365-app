@@ -4,6 +4,7 @@ import "katex/dist/katex.min.css";
 import "./deck.css";
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ChevronLeft, ChevronRight, Maximize, Minimize } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -17,7 +18,18 @@ import { startIndex, summarizeProgress } from "@/lib/presentations/progress";
 import { presentationQueries } from "@/lib/presentations/queries";
 import { deckTheme } from "@/lib/presentations/themes";
 import { cn } from "@/lib/utils/cn";
+import { viewerTheme } from "@/lib/presentation-demo/theme";
 import { DeckSlide } from "./DeckSlide";
+
+/** Tayyor HTML taqdimot ko'rgichi (kollaj shriftlari bilan) faqat kerak bo'lganda yuklanadi. */
+const HtmlDeckViewer = dynamic(() =>
+  import("@/components/presentation-demo/HtmlDeckViewer").then((mod) => mod.HtmlDeckViewer),
+);
+
+/** PDF taqdimot ko'rgichi (pdf.js) faqat brauzerda va faqat kerak bo'lganda yuklanadi. */
+const PdfDeckViewer = dynamic(() => import("./PdfDeckViewer").then((mod) => mod.PdfDeckViewer), {
+  ssr: false,
+});
 
 export interface DeckPlayerProps {
   /** Mavzu = mundarija bo'limi id'si. */
@@ -155,6 +167,34 @@ export function DeckPlayer({ chapterId, topicTitle, bookTitle, backHref }: DeckP
     },
     [ready, recordQuiz],
   );
+
+  // Admin yuklagan PDF taqdimot: sahifalar slayd sifatida (pdf.js, canvas).
+  if (presentation?.source === "pdf" && presentation.pdf_url) {
+    return (
+      <PdfDeckViewer
+        src={presentation.pdf_url}
+        title={topicTitle}
+        pageCount={presentation.slide_count}
+        backHref={backHref}
+      />
+    );
+  }
+
+  // Admin yuklagan tayyor HTML taqdimot: o'z ko'rgichi (sandbox iframe), slaydlar fayl ichida.
+  if (presentation?.source === "html" && presentation.html_url) {
+    return (
+      <HtmlDeckViewer
+        deck={{
+          src: presentation.html_url,
+          title: topicTitle,
+          theme: viewerTheme(presentation.theme),
+          slides: presentation.slide_count,
+        }}
+        sandboxed
+        backHref={backHref}
+      />
+    );
+  }
 
   let body;
   if (query.isPending) {

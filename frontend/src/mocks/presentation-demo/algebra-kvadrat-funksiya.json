@@ -1,0 +1,173 @@
+{
+  "topicId": "algebra-kvadrat-funksiya",
+  "theme": "math",
+  "title": "Kvadrat funksiya",
+  "slides": [
+    {
+      "layout": "title",
+      "kicker": "Algebra · 9-sinf",
+      "title": "Kvadrat funksiya",
+      "subtitle": "Ta’rif, parabola, uchi va grafik yasash",
+      "source": "Alimov Sh.A. va b. «Algebra 9» (2019), I bob, 1–5-§, 5–19-bet"
+    },
+    {
+      "layout": "definition",
+      "heading": "Ta’rif",
+      "term": "Kvadrat funksiya",
+      "text": "$y=ax^2+bx+c$ funksiya **kvadrat funksiya** deyiladi, bunda $a$, $b$ va $c$ — berilgan haqiqiy sonlar, $a\\neq 0$, $x$ — haqiqiy o‘zgaruvchi.",
+      "note": "Misol: tomoni $x$ bo‘lgan kvadratning yuzi $y=x^2$.",
+      "source": "Alimov Sh.A. va b. «Algebra 9» (2019), I bob, 1-§, 5-bet"
+    },
+    {
+      "layout": "example",
+      "heading": "Funksiyaning nollari",
+      "problem": "$y=0$ bo‘ladigan $x$ qiymatlari funksiyaning **nollari** deyiladi. $y=x^2-3x$ funksiyaning nollarini toping.",
+      "steps": ["$x^2-3x=0$", "$x(x-3)=0$"],
+      "answer": "$x_1=0$, $x_2=3$",
+      "source": "Alimov Sh.A. va b. «Algebra 9» (2019), I bob, 1-§, 6-bet"
+    },
+    {
+      "layout": "image-text",
+      "heading": "$y=x^2$ parabola",
+      "text": "$y=x^2$ funksiyaning grafigi bo‘lgan egri chiziq **parabola** deyiladi.",
+      "bullets": [
+        "Parabola abssissalar o‘qiga $(0;\\,0)$ nuqtada urinadi — bu uning **uchi**.",
+        "Grafik ordinatalar o‘qiga nisbatan simmetrik: $(-x)^2=x^2$.",
+        "$x\\ge 0$ da o‘suvchi, $x\\le 0$ da kamayuvchi."
+      ],
+      "image": {
+        "diagram": "parabola-table",
+        "alt": "y = x² grafigi: x = −3 dan 3 gacha qiymatlar jadvali nuqtalari, uchi (0; 0)"
+      },
+      "imageSide": "right",
+      "source": "Alimov Sh.A. va b. «Algebra 9» (2019), I bob, 2-§, 7–8-bet"
+    },
+    {
+      "layout": "formula",
+      "heading": "$y=ax^2$ funksiya",
+      "latex": "y=ax^2,\\quad a\\neq 0",
+      "caption": "Grafigi ham parabola: $a>0$ da tarmoqlari **yuqoriga**, $a<0$ da **pastga** yo‘nalgan.",
+      "legend": [
+        {
+          "symbol": "y=2x^2",
+          "text": "$y=x^2$ grafigini $Oy$ o‘qi bo‘yicha 2 marta cho‘zish"
+        },
+        {
+          "symbol": "y=\\tfrac12x^2",
+          "text": "$y=x^2$ grafigini $Oy$ o‘qi bo‘yicha 2 marta siqish"
+        },
+        {
+          "symbol": "y=-x^2",
+          "text": "$y=x^2$ grafigiga $Ox$ o‘qiga nisbatan simmetrik"
+        }
+      ],
+      "source": "Alimov Sh.A. va b. «Algebra 9» (2019), I bob, 3-§, 10–12-bet"
+    },
+    {
+      "layout": "formula",
+      "heading": "Parabolani siljitish",
+      "latex": "y=a(x-x_0)^2+y_0",
+      "caption": "Grafigi — $y=ax^2$ parabolani koordinata o‘qlari bo‘ylab siljitishdan hosil bo‘ladi.",
+      "legend": [
+        {
+          "symbol": "x_0",
+          "text": "$x_0>0$ — $Ox$ bo‘ylab o‘ngga $x_0$ ga, $x_0<0$ — chapga $|x_0|$ ga"
+        },
+        {
+          "symbol": "y_0",
+          "text": "$y_0>0$ — $Oy$ bo‘ylab yuqoriga $y_0$ ga, $y_0<0$ — pastga $|y_0|$ ga"
+        }
+      ],
+      "source": "Alimov Sh.A. va b. «Algebra 9» (2019), I bob, 4-§, 14–15-bet"
+    },
+    {
+      "layout": "formula",
+      "heading": "Parabolaning uchi",
+      "latex": "x_0=-\\frac{b}{2a},\\qquad y_0=ax_0^2+bx_0+c",
+      "caption": "Simmetriya o‘qi — parabolaning uchidan o‘tuvchi, $Oy$ o‘qiga parallel to‘g‘ri chiziq. $a>0$ da tarmoqlar yuqoriga, $a<0$ da pastga.",
+      "source": "Alimov Sh.A. va b. «Algebra 9» (2019), I bob, 4-§, 16-bet"
+    },
+    {
+      "layout": "example",
+      "heading": "Misol: uchini topish",
+      "problem": "$y=2x^2-x-3$ parabola uchining koordinatalarini toping.",
+      "steps": [
+        "$x_0=-\\dfrac{b}{2a}=\\dfrac14$",
+        "$y_0=2\\cdot\\dfrac1{16}-\\dfrac14-3=-3\\dfrac18$"
+      ],
+      "answer": "$\\left(\\dfrac14;\\,-3\\dfrac18\\right)$",
+      "source": "Alimov Sh.A. va b. «Algebra 9» (2019), I bob, 4-§, 2-masala, 16-bet"
+    },
+    {
+      "layout": "cards",
+      "heading": "Koeffitsiyentlar nimani belgilaydi",
+      "intro": "$y=ax^2+bx+c$ grafigi uchta koeffitsiyentga bog‘liq.",
+      "cards": [
+        {
+          "tag": "$a$",
+          "title": "Shoxlar",
+          "text": "$a>0$ da yuqoriga, $a<0$ da pastga; $|a|$ katta bo‘lsa parabola torroq."
+        },
+        {
+          "tag": "$b$",
+          "title": "Uchining o‘rni",
+          "text": "$a$ bilan birga uchining abssissasini beradi: $x_0=-\\frac{b}{2a}$."
+        },
+        {
+          "tag": "$c$",
+          "title": "$Oy$ bilan kesishish",
+          "text": "Parabola $Oy$ o‘qini $(0;\\,c)$ nuqtada kesadi."
+        }
+      ],
+      "source": "Alimov Sh.A. va b. «Algebra 9» (2019), I bob, 4–5-§, 14–19-bet"
+    },
+    {
+      "layout": "example",
+      "heading": "Grafik yasash",
+      "problem": "$y=x^2-4x+3$ funksiyaning grafigini yasang.",
+      "steps": [
+        "Uchi: $x_0=-\\dfrac{-4}{2}=2$, $y_0=2^2-4\\cdot2+3=-1$",
+        "Simmetriya o‘qi: $x=2$",
+        "Nollari: $x^2-4x+3=0$, $x_1=1$, $x_2=3$",
+        "Simmetrik nuqtalar: $y(0)=y(4)=3$"
+      ],
+      "answer": "Topilgan nuqtalar orqali parabola o‘tkaziladi, uchi $(2;\\,-1)$.",
+      "source": "Alimov Sh.A. va b. «Algebra 9» (2019), I bob, 5-§, 1-masala, 18–19-bet"
+    },
+    {
+      "layout": "cards",
+      "heading": "Parabola xossalari",
+      "cards": [
+        {
+          "title": "Uchi",
+          "text": "$(x_0;\\,y_0)$, bunda $x_0=-\\frac{b}{2a}$."
+        },
+        {
+          "title": "Simmetriya o‘qi",
+          "text": "Uchidan o‘tuvchi $x=x_0$ to‘g‘ri chiziq."
+        },
+        {
+          "title": "Nollari",
+          "text": "$ax^2+bx+c=0$ tenglamaning ildizlari."
+        },
+        {
+          "title": "Eng kichik qiymat",
+          "text": "$a>0$ da funksiya uchida eng kichik qiymatga erishadi."
+        }
+      ],
+      "source": "Alimov Sh.A. va b. «Algebra 9» (2019), I bob, 4–5-§, 14–19-bet"
+    },
+    {
+      "layout": "end",
+      "title": "Bugun o‘rgandik",
+      "summary": [
+        "$y=ax^2+bx+c$, $a\\neq0$ — kvadrat funksiya, grafigi parabola.",
+        "$a>0$ — tarmoqlar yuqoriga, $a<0$ — pastga.",
+        "Uchi: $x_0=-\\dfrac{b}{2a}$, $y_0=y(x_0)$.",
+        "Grafik: uchi, o‘qi, nollari va simmetrik nuqtalar."
+      ],
+      "next": "Mashqlar: 24–30 (17-bet)",
+      "source": "Alimov Sh.A. va b. «Algebra 9» (2019), I bob, 1–5-§"
+    }
+  ]
+}

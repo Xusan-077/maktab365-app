@@ -1,6 +1,9 @@
+import uuid
+
 from django.conf import settings
 from django.db import models
 
+from apps.content.storage import covers_storage
 from apps.core.models import TimeStampedModel, UUIDModel
 
 from .themes import THEMES
@@ -9,6 +12,7 @@ from .themes import THEMES
 class Source(models.TextChoices):
     TEMPLATE = "template", "Template"
     PDF = "pdf", "PDF"
+    HTML = "html", "HTML"
 
 
 class Status(models.TextChoices):
@@ -27,8 +31,15 @@ class ConversionStatus(models.TextChoices):
 ThemeChoices = models.TextChoices("ThemeChoices", [(theme, theme) for theme in THEMES])
 
 
+def pdf_upload_to(instance: "Presentation", _filename: str) -> str:
+    """Taxmin qilib bo'lmaydigan nom (HTML fayl kabi): `presentations/<id>/<32 hex>.pdf`."""
+    return f"presentations/{instance.pk}/{uuid.uuid4().hex}.pdf"
+
+
 class Presentation(UUIDModel, TimeStampedModel):
-    """Mavzu (mundarija bo'limi) prezentatsiyasi: shablon slaydlar (`slides`) yoki PDF betlari.
+    """Mavzu (mundarija bo'limi) prezentatsiyasi: shablon slaydlar (`slides`), PDF fayl
+    (`pdf_file`) yoki tayyor interaktiv HTML fayl (`html_file`); fayllarda slaydlar soni
+    `page_count` da.
 
     Bitta bo'limga bitta prezentatsiya. `subject` — tema kaliti (yaratishda kitob fanidan olinadi),
     `theme_override` bo'lsa u ustun.
@@ -57,9 +68,14 @@ class Presentation(UUIDModel, TimeStampedModel):
         on_delete=models.SET_NULL,
         related_name="+",
     )
-    # PDF manba (5-bosqich): asl fayl private saqlashda, betlar — ommaviy WebP.
-    pdf_file = models.TextField(blank=True, default="", editable=False)
+    # PDF manba: fayl ommaviy `covers` saqlashida, brauzerda pdf.js bilan sahifama-sahifa chiziladi.
+    pdf_file = models.FileField(
+        storage=covers_storage, upload_to=pdf_upload_to, max_length=255, blank=True, editable=False
+    )
     pdf_size = models.PositiveBigIntegerField(default=0, editable=False)
+    # Tugallanmagan to'g'ridan-to'g'ri (R2/S3 multipart) yuklash: `upload-complete` gacha.
+    pdf_pending_file = models.TextField(blank=True, default="", editable=False)
+    pdf_pending_upload_id = models.TextField(blank=True, default="", editable=False)
     page_images = models.JSONField(default=list, blank=True, editable=False)
     page_count = models.PositiveIntegerField(default=0, editable=False)
     conversion_status = models.CharField(
@@ -67,6 +83,11 @@ class Presentation(UUIDModel, TimeStampedModel):
     )
     conversion_progress = models.PositiveSmallIntegerField(default=0)
     conversion_error = models.CharField(max_length=64, blank=True, default="")
+    # HTML manba: o'z-o'zidan ishlaydigan taqdimot fayli va muqova — ommaviy `covers` saqlashida,
+    # taxmin qilib bo'lmaydigan nom bilan (`presentations/<id>/<32 hex>.html`).
+    html_file = models.TextField(blank=True, default="", editable=False)
+    html_size = models.PositiveIntegerField(default=0, editable=False)
+    cover_image = models.TextField(blank=True, default="", editable=False)
 
     class Meta:
         ordering = ["-updated_at"]

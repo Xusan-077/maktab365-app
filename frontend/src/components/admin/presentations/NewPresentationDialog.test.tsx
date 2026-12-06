@@ -83,7 +83,7 @@ describe("NewPresentationDialog", () => {
       expect(api.create).toHaveBeenCalledWith({
         chapter_id: "c1",
         title: "Kvadrat tenglama",
-        source: "template",
+        source: "pdf",
       }),
     );
     expect(push).toHaveBeenCalledWith(

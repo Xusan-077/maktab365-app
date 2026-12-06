@@ -148,6 +148,8 @@ if env("COVERS_BUCKET_NAME", default=""):
 # --- Admin yuklashlari (apps/content/admin_services.py) ---
 ADMIN_UPLOAD_MAX_IMAGE_BYTES = env.int("ADMIN_UPLOAD_MAX_IMAGE_BYTES", default=5 * 1024 * 1024)
 ADMIN_UPLOAD_MAX_PDF_BYTES = env.int("ADMIN_UPLOAD_MAX_PDF_BYTES", default=50 * 1024 * 1024)
+# HTML taqdimot (shriftlar ichida, base64) — bitta fayl.
+PRESENTATION_HTML_MAX_BYTES = env.int("PRESENTATION_HTML_MAX_BYTES", default=10 * 1024 * 1024)
 
 # --- PDF darsliklar (apps/content/pdf_*.py) ---
 # Ixtiyoriy: o'rnatilmagan, bo'sh yoki 0 — ilova darajasida hajm chegarasi yo'q.
