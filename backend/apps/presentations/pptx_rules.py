@@ -56,6 +56,19 @@ SERVER_FONTS = frozenset(
 )  # fmt: skip
 
 
+# Yuklangan fayl XML'i uchun: entity'lar ochilmaydi, DTD va tarmoq yo'q (XXE / «billion laughs»).
+SAFE_XML_PARSER = etree.XMLParser(
+    resolve_entities=False, no_network=True, load_dtd=False, huge_tree=False
+)
+
+
+def parse_part_xml(blob: bytes):
+    """Shablon qismining XML'i (python-pptx o'qimaydigan, masalan tema) — xavfsiz parser bilan."""
+    if b"<!DOCTYPE" in blob[:4096].upper() or b"<!ENTITY" in blob.upper():
+        raise ValueError("dtd_not_allowed")
+    return etree.fromstring(blob, parser=SAFE_XML_PARSER)
+
+
 def norm(name: str) -> str:
     return (name or "").strip().lower()
 
@@ -103,7 +116,7 @@ def _fonts(prs) -> list[str]:
             None,
         )
         if theme is not None:
-            root = etree.fromstring(theme.blob)
+            root = parse_part_xml(theme.blob)
             for tag in ("a:majorFont", "a:minorFont"):
                 for latin in root.iter(qn(tag)):
                     face = latin.find(qn("a:latin"))
@@ -159,6 +172,10 @@ def inspect_template(data: bytes) -> TemplateReport:
         report.errors.extend(
             f"placeholder_missing:{kind}:{name}" for name in required if name not in names
         )
-    report.fonts = _fonts(prs)
+    try:
+        report.fonts = _fonts(prs)
+    except (ValueError, etree.XMLSyntaxError):  # DTD/entity yoki buzilgan tema XML'i
+        report.errors.append("invalid_file")
+        return report
     report.missing_fonts = [name for name in report.fonts if norm(name) not in SERVER_FONTS]
     return report

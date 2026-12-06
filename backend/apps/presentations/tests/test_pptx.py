@@ -360,3 +360,21 @@ def test_make_pptx_template_command(tmp_path):
     target = tmp_path / "geo.pptx"
     call_command("make_pptx_template", "--palette", "geografiya", "-o", str(target))
     assert inspect_template(target.read_bytes()).errors == []
+
+
+def test_theme_with_entities_is_rejected(template_bytes):
+    """Tema XML'idagi DTD/entity (XXE, «billion laughs») ochilmaydi — fayl rad etiladi."""
+    bomb = (
+        b'<?xml version="1.0"?><!DOCTYPE t [<!ENTITY a "aaaaaaaaaa">'
+        b'<!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">]><t>&b;</t>'
+    )
+
+    def change(prs):
+        master = prs.slide_masters[0]
+        theme = next(
+            r.target_part for r in master.part.rels.values() if r.reltype.endswith("/theme")
+        )
+        theme._blob = bomb
+
+    report = inspect_template(_edit(template_bytes, change))
+    assert report.errors == ["invalid_file"]

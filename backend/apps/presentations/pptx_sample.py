@@ -17,7 +17,7 @@ from pptx import Presentation as PptxFile
 from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 from pptx.oxml import parse_xml
 
-from .pptx_rules import LAYOUT_RULES
+from .pptx_rules import LAYOUT_RULES, parse_part_xml
 
 A = "http://schemas.openxmlformats.org/drawingml/2006/main"
 EMU = 914400  # 1 dyuym
@@ -205,7 +205,7 @@ def _design(kind: str, palette: Palette) -> tuple[str, list[str]]:
 def _theme_colors(master, palette: Palette) -> None:
     """Tema ranglari (accent1/2, matn): jadval uslubi va yangi shakllar shablonga mos bo'ladi."""
     theme = master.part.part_related_by(RT.THEME)
-    root = etree.fromstring(theme.blob)
+    root = parse_part_xml(theme.blob)
     scheme = root.find(f".//{{{A}}}clrScheme")
     for tag, value in (("accent1", palette.primary), ("accent2", palette.secondary)):
         slot = scheme.find(f"{{{A}}}{tag}")
