@@ -29,6 +29,8 @@ export const ROUTES = {
   games: "/games",
   /** Ochiq taqdimotlar katalogi (darsliklar mavzulari bo'yicha). */
   presentations: "/taqdimotlar",
+  /** Shablonli (JSON/PDF) taqdimotlar katalogi; 0007 dan keyin `/taqdimotlar` ning o'zi bo'ladi. */
+  decks: "/taqdimot",
   /** Kutubxona (maktab darsliklaridan boshqa barcha kitoblar). */
   books: "/kutubxona",
 } as const;
@@ -87,6 +89,10 @@ export const readerPath = (book: BookRef, page?: number) =>
 /** Aynan shu bet (1-bet ham `?page=1` bilan — saqlangan pozitsiyaga o'tib ketmasin). */
 export const readerPagePath = (book: BookRef, page: number) =>
   `${pdfBookPath(book)}/oqish?page=${Math.max(1, page)}`;
+
+/** Taqdimot sahifasi: `/taqdimot/<id>[?slayd=N]`. */
+export const deckPath = (id: string, slide?: number) =>
+  `${ROUTES.decks}/${id}${slide && slide > 1 ? `?slayd=${slide}` : ""}`;
 
 /** Mavzu taqdimoti: `/darsliklar/9/9-sinf-algebra/taqdimot/<mavzu id>[?slayd=N]`. */
 export const presentationPath = (book: BookRef, topicId: string, slide?: number) =>

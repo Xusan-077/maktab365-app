@@ -1,0 +1,134 @@
+import { createHttpClient, unwrap, type HttpClient } from "@/lib/api/http-client";
+import type { components } from "@/lib/api/schema";
+import type {
+  DeckAdmin,
+  DeckAdminPage,
+  DeckCreateInput,
+  DeckPatch,
+  DeckSource,
+  DeckValidateResult,
+} from "./types";
+
+type Schemas = components["schemas"];
+type PdfUploadPlan = Schemas["PdfUploadPlan"];
+type PdfUploadPart = Schemas["PdfUploadPartRequest"];
+
+export const ADMIN_DECKS_PAGE_SIZE = 20;
+
+export interface AdminDeckListParams {
+  q?: string;
+  grade?: number;
+  subject?: string;
+  source?: DeckSource;
+  page?: number;
+}
+
+/** Admin taqdimotlar API'si (`/api/v1/admin/decks/`): editor+admin, yashirish/o'chirish — admin. */
+export class TemplateDecksAdminApi {
+  constructor(private readonly client: HttpClient = createHttpClient()) {}
+
+  async list(params: AdminDeckListParams = {}): Promise<DeckAdminPage> {
+    const query = {
+      ...(params.q && { q: params.q }),
+      ...(params.grade && { grade: params.grade }),
+      ...(params.subject && { subject: params.subject }),
+      ...(params.source && { source: params.source }),
+      page: params.page ?? 1,
+      page_size: ADMIN_DECKS_PAGE_SIZE,
+    };
+    return unwrap(await this.client.GET("/api/v1/admin/decks/", { params: { query } }));
+  }
+
+  async get(id: string): Promise<DeckAdmin> {
+    return unwrap(await this.client.GET("/api/v1/admin/decks/{id}/", { params: { path: { id } } }));
+  }
+
+  /** Saqlamasdan tekshirish; xatolar `valid: false` javobida (200). */
+  async validate(deck: unknown): Promise<DeckValidateResult> {
+    return unwrap(await this.client.POST("/api/v1/admin/decks/validate/", { body: { deck } }));
+  }
+
+  async create(input: DeckCreateInput): Promise<DeckAdmin> {
+    return unwrap(await this.client.POST("/api/v1/admin/decks/", { body: input }));
+  }
+
+  async update(id: string, patch: DeckPatch): Promise<DeckAdmin> {
+    return unwrap(
+      await this.client.PATCH("/api/v1/admin/decks/{id}/", {
+        params: { path: { id } },
+        body: patch,
+      }),
+    );
+  }
+
+  async remove(id: string): Promise<void> {
+    const result: { error?: unknown; response: Response } = await this.client.DELETE(
+      "/api/v1/admin/decks/{id}/",
+      { params: { path: { id } } },
+    );
+    if (result.error !== undefined) unwrap({ error: result.error, response: result.response });
+  }
+
+  async publish(id: string): Promise<DeckAdmin> {
+    return unwrap(
+      await this.client.POST("/api/v1/admin/decks/{id}/publish/", { params: { path: { id } } }),
+    );
+  }
+
+  async unpublish(id: string): Promise<DeckAdmin> {
+    return unwrap(
+      await this.client.POST("/api/v1/admin/decks/{id}/unpublish/", { params: { path: { id } } }),
+    );
+  }
+
+  /** PDF yuklash (`lib/admin/pdf-upload.ts` `uploadPdf` bilan): init → bo'laklar → complete. */
+  async initPdfUpload(
+    id: string,
+    file: { name: string; size: number; type: string },
+  ): Promise<PdfUploadPlan> {
+    return unwrap(
+      await this.client.POST("/api/v1/admin/decks/{id}/pdf/upload-init/", {
+        params: { path: { id } },
+        body: { filename: file.name, size: file.size, content_type: file.type },
+      }),
+    );
+  }
+
+  async completePdfUpload(id: string, parts: PdfUploadPart[]): Promise<DeckAdmin> {
+    return unwrap(
+      await this.client.POST("/api/v1/admin/decks/{id}/pdf/upload-complete/", {
+        params: { path: { id } },
+        body: { parts },
+      }),
+    );
+  }
+
+  async abortPdfUpload(id: string): Promise<void> {
+    const result = await this.client.POST("/api/v1/admin/decks/{id}/pdf/upload-abort/", {
+      params: { path: { id } },
+    });
+    if (result.error) unwrap(result);
+  }
+
+  /** PDF 1-sahifasidan muqova: brauzer chizib yuboradi (ixtiyoriy). */
+  async uploadPageCover(id: string, cover: File): Promise<DeckAdmin> {
+    return unwrap(
+      await this.client.POST("/api/v1/admin/decks/{id}/page-cover/", {
+        params: { path: { id } },
+        body: { cover: "" },
+        bodySerializer: () => {
+          const form = new FormData();
+          form.set("cover", cover);
+          return form;
+        },
+      }),
+    );
+  }
+}
+
+let instance: TemplateDecksAdminApi | undefined;
+
+export function getTemplateDecksAdminApi(): TemplateDecksAdminApi {
+  instance ??= new TemplateDecksAdminApi();
+  return instance;
+}

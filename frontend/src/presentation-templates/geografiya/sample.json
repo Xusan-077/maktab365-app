@@ -1,0 +1,101 @@
+{
+  "subject": "geografiya",
+  "grade": 9,
+  "topic": "Okeanlar va dengizlar",
+  "slides": [
+    { "type": "title", "title": "Okeanlar va dengizlar", "subtitle": "Geografiya, 9-sinf" },
+    {
+      "type": "plan",
+      "items": [
+        "Dunyo okeani nima?",
+        "To'rtta okean va ularning raqamlari",
+        "Dengizlarning turlari",
+        "Okeanlarning ahamiyati"
+      ]
+    },
+    {
+      "type": "definition",
+      "term": "Dunyo okeani",
+      "text": "Yer yuzasining qariyb 71 foizini egallagan, qit'alarni o'rab turuvchi va bir-biri bilan tutashgan yagona suv qobig'i. U Yerdagi barcha suvning 96 foizidan ko'pini o'z ichiga oladi."
+    },
+    {
+      "type": "points",
+      "title": "To'rtta okean",
+      "items": [
+        "Tinch okean — eng katta va eng chuqur",
+        "Atlantika okeani — ikkinchi o'rinda",
+        "Hind okeani — asosan janubiy yarimsharda",
+        "Shimoliy Muz okeani — eng kichik va eng sovuq"
+      ]
+    },
+    {
+      "type": "facts",
+      "title": "Okeanlar raqamlarda",
+      "stats": [
+        { "value": "71%", "label": "Yer yuzasining okean egallagan qismi" },
+        { "value": "178,7 mln km²", "label": "Tinch okean maydoni" },
+        { "value": "≈ 35‰", "label": "Okean suvining o'rtacha sho'rligi" },
+        { "value": "10 994 m", "label": "Mariana cho'kmasining chuqurligi" }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Okeanlarni solishtiramiz",
+      "columns": ["Okean", "Maydoni (mln km²)", "O'rtacha chuqurlik (m)"],
+      "rows": [
+        ["Tinch", "178,7", "4028"],
+        ["Atlantika", "91,7", "3736"],
+        ["Hind", "76,2", "3711"],
+        ["Shimoliy Muz", "14,8", "1225"]
+      ]
+    },
+    {
+      "type": "points",
+      "title": "Dengizlarning asosiy turlari",
+      "items": [
+        "Ichki dengizlar quruqlik ichiga chuqur kirib boradi",
+        "Chetki dengizlar okeanning chekkasida joylashgan",
+        "Orollar oralig'idagi dengizlar orollar bilan o'ralgan",
+        "Qit'alararo dengizlar ikki qit'a orasida yotadi",
+        "Chuchuk suvli dengizlar kam uchraydi",
+        "Berk dengizlar okeanga chiqish yo'liga ega emas",
+        "Dengiz sho'rligi daryo oqimi va bug'lanishga bog'liq"
+      ]
+    },
+    {
+      "type": "quiz",
+      "question": "Qaysi okean eng katta maydonga ega?",
+      "options": ["Atlantika okeani", "Hind okeani", "Tinch okean", "Shimoliy Muz okeani"],
+      "answer": 2
+    },
+    {
+      "type": "definition",
+      "term": "Dengiz",
+      "text": "Okeanning quruqlikka yaqin, orollar yoki yarim orollar bilan ajralib turgan qismi. Dengizning suv harorati, sho'rligi va oqimlari okeanning ochiq qismidan farq qiladi."
+    },
+    {
+      "type": "points",
+      "title": "Okeanlarning ahamiyati",
+      "items": [
+        "Iqlimni yumshatadi va yog'ingarchilikni hosil qiladi",
+        "Baliq va boshqa oziq-ovqat manbai",
+        "Muhim transport yo'llari o'tadi"
+      ]
+    },
+    {
+      "type": "quiz",
+      "question": "Dunyo okeani Yer yuzasining taxminan qancha qismini egallaydi?",
+      "options": ["Yarmini", "71 foizini", "50 foizini", "90 foizini"],
+      "answer": 1
+    },
+    {
+      "type": "summary",
+      "items": [
+        "Dunyo okeani Yer yuzasining 71 foizini egallaydi",
+        "To'rtta okean bor: Tinch, Atlantika, Hind va Shimoliy Muz",
+        "Dengizlar okeanning quruqlikka yaqin qismlaridir",
+        "Okeanlar iqlim, oziq-ovqat va transportda muhim"
+      ]
+    }
+  ]
+}
