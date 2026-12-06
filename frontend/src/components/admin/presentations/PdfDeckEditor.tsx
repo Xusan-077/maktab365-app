@@ -1,8 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ExternalLink, FileText, Rocket, Save, Trash2, Undo2, X } from "lucide-react";
+import {
+  Download,
+  ExternalLink,
+  Eye,
+  FileText,
+  ImageIcon,
+  RefreshCw,
+  Rocket,
+  RotateCcw,
+  Save,
+  Trash2,
+  Undo2,
+  X,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useAdminIdentity } from "@/components/admin/AdminRoleProvider";
@@ -28,11 +41,18 @@ import type { PresentationTheme } from "@/lib/presentations/types";
 import { formatDate } from "@/lib/utils/format-date";
 import { presentationPath } from "@/lib/utils/routes";
 import { EditLayout } from "../edit/EditLayout";
+import { PdfPreviewDialog } from "./PdfPreviewDialog";
 
 const CARD = "border-border bg-surface flex flex-col gap-3 rounded-xl border p-4";
 const FILE_INPUT =
   "file:bg-subtle file:text-ink block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:px-3 file:py-2 file:font-semibold";
 const MAX_PDF_BYTES = 50 * 1024 * 1024;
+const MAX_COVER_BYTES = 5 * 1024 * 1024;
+const COVER_TYPES = ["image/jpeg", "image/png", "image/webp"];
+/** Slaydlar rasmga aylanayotganda holat shu oraliqda so'raladi. */
+const RENDER_POLL_MS = 2500;
+/** `run()` xatosi → `deckEditor.pdf.errors.*` (qolgani umumiy xato). */
+const ACTION_ERRORS = ["pdf_missing", "pdf_not_ready", "render_in_progress"];
 
 /** Lokal (dev) `proxy` rejimi: BFF orqali backend'ga, oxirgi `/` siz. */
 const pdfProxyUrl = (id: string) => `${BFF_PREFIX}/api/v1/admin/presentations/${id}/pdf/upload`;
@@ -74,21 +94,50 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
   // Sahifadan chiqilsa davom etayotgan yuklash bekor qilinadi (tugallanmagan multipart tozalanadi).
   useEffect(() => () => uploadAbort.current?.abort(), []);
   const [problem, setProblem] = useState<string | null>(null);
-  const [busy, setBusy] = useState<null | "save" | "upload" | "publish" | "unpublish" | "delete">(
-    null,
-  );
+  const [busy, setBusy] = useState<
+    null | "save" | "upload" | "publish" | "unpublish" | "delete" | "render"
+  >(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [cover, setCover] = useState<File | null>(null);
+  const [coverKey, setCoverKey] = useState(0);
+  const [coverProblem, setCoverProblem] = useState<string | null>(null);
+  const [coverBusy, setCoverBusy] = useState<null | "upload" | "reset">(null);
 
   const published = presentation.status === "published";
   const hasFile = Boolean(presentation.pdf_url);
+  const conversion = presentation.conversion_status;
+  const rendering = conversion === "queued" || conversion === "processing";
+  const pagesReady = conversion === "ready" && presentation.pages.length > 0;
   const changed = title !== presentation.title || subject !== presentation.subject;
   const backHref = safeAdminReturn(searchParams.get("qaytish"), ADMIN_ROUTES.presentations);
 
-  const accept = (next: PresentationAdmin) => {
-    setPresentation(next);
-    queryClient.setQueryData(adminPresentationKeys.detail(next.id), next);
-    void queryClient.invalidateQueries({ queryKey: adminPresentationKeys.all() });
-  };
+  const accept = useCallback(
+    (next: PresentationAdmin) => {
+      setPresentation(next);
+      queryClient.setQueryData(adminPresentationKeys.detail(next.id), next);
+      void queryClient.invalidateQueries({ queryKey: adminPresentationKeys.all() });
+    },
+    [queryClient],
+  );
+
+  // Slaydlar fonda rasmga aylanadi (backend Celery): tugaguncha holat so'rab turiladi.
+  useEffect(() => {
+    if (!rendering) return;
+    const timer = window.setInterval(() => {
+      api
+        .get(presentation.id)
+        .then((next) => {
+          if (next.conversion_status !== "queued" && next.conversion_status !== "processing") {
+            accept(next);
+          } else {
+            setPresentation(next);
+          }
+        })
+        .catch(() => undefined);
+    }, RENDER_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [rendering, api, presentation.id, accept]);
 
   const run = async (
     kind: NonNullable<typeof busy>,
@@ -104,8 +153,8 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
       toast({
         variant: "error",
         title:
-          error instanceof ApiError && error.code === "pdf_missing"
-            ? t("pdf.errors.pdf_missing")
+          error instanceof ApiError && ACTION_ERRORS.includes(error.code)
+            ? t(`pdf.errors.${error.code}`)
             : t("errors.generic"),
       });
       return false;
@@ -152,6 +201,43 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
     } finally {
       uploadAbort.current = null;
       setBusy(null);
+    }
+  };
+
+  const chooseCover = (next: File | null) => {
+    setCoverProblem(null);
+    if (next && !COVER_TYPES.includes(next.type)) setCoverProblem("unsupported_type");
+    else if (next && next.size > MAX_COVER_BYTES) setCoverProblem("file_too_large");
+    setCover(next);
+  };
+
+  const uploadCover = async () => {
+    if (!cover) return;
+    setCoverBusy("upload");
+    try {
+      accept(await api.uploadCover(presentation.id, cover));
+      toast({ variant: "success", title: t("pdf.cover.uploaded") });
+      setCover(null);
+      setCoverKey((key) => key + 1);
+    } catch (error) {
+      const code = error instanceof ApiError ? error.code : "";
+      setCoverProblem(
+        ["file_too_large", "unsupported_type"].includes(code) ? code : "unsupported_type",
+      );
+    } finally {
+      setCoverBusy(null);
+    }
+  };
+
+  const resetCover = async () => {
+    setCoverBusy("reset");
+    try {
+      accept(await api.removeCover(presentation.id));
+      toast({ variant: "success", title: t("pdf.cover.removed") });
+    } catch {
+      toast({ variant: "error", title: t("errors.generic") });
+    } finally {
+      setCoverBusy(null);
     }
   };
 
@@ -260,6 +346,131 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
           )}
         </div>
       </section>
+
+      {hasFile && (
+        <section className={CARD} aria-labelledby="pdf-view" data-testid="pdf-view">
+          <h2 id="pdf-view" className="text-sm font-semibold">
+            {t("pdf.view.title")}
+          </h2>
+          <div data-testid="pdf-render-status" data-status={conversion}>
+            {rendering ? (
+              <div className="flex flex-col gap-1">
+                <p className="text-sm">
+                  {t(conversion === "queued" ? "pdf.render.queued" : "pdf.render.processing")}
+                </p>
+                <ProgressBar
+                  value={presentation.conversion_progress}
+                  label={t("pdf.render.progress")}
+                  showValue
+                />
+              </div>
+            ) : pagesReady ? (
+              <p className="text-sm">
+                {t("pdf.render.ready", { count: presentation.pages.length })}
+              </p>
+            ) : conversion === "failed" ? (
+              <p role="alert" className="text-danger text-sm">
+                {t("pdf.render.failed")}
+              </p>
+            ) : (
+              <p className="text-muted text-sm">{t("pdf.render.none")}</p>
+            )}
+          </div>
+          <p className="text-muted text-xs">{t("pdf.render.note")}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => setPreviewOpen(true)}>
+              <Eye className="size-4" aria-hidden />
+              {t("pdf.view.open")}
+            </Button>
+            <a
+              href={presentation.pdf_url ?? undefined}
+              download
+              target="_blank"
+              rel="noopener"
+              className={buttonVariants({ variant: "ghost" })}
+              data-testid="pdf-download"
+            >
+              <Download className="size-4" aria-hidden />
+              {t("pdf.download")}
+            </a>
+            {!rendering && !pagesReady && (
+              <Button
+                variant="ghost"
+                loading={busy === "render"}
+                onClick={() =>
+                  void run("render", () => api.renderPdf(presentation.id), t("pdf.render.started"))
+                }
+              >
+                <RefreshCw className="size-4" aria-hidden />
+                {t("pdf.render.retry")}
+              </Button>
+            )}
+          </div>
+        </section>
+      )}
+
+      <section className={CARD} aria-labelledby="pdf-cover" data-testid="pdf-cover">
+        <h2 id="pdf-cover" className="text-sm font-semibold">
+          {t("pdf.cover.title")}
+        </h2>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+          {presentation.cover_url ? (
+            // eslint-disable-next-line @next/next/no-img-element -- tashqi saqlash domeni
+            <img
+              src={presentation.cover_url}
+              alt={t("pdf.cover.alt")}
+              className="border-border bg-subtle aspect-video w-full max-w-60 shrink-0 rounded-lg border object-cover"
+              data-testid="pdf-cover-image"
+            />
+          ) : (
+            <div className="border-border bg-subtle text-muted flex aspect-video w-full max-w-60 shrink-0 items-center justify-center rounded-lg border">
+              <ImageIcon className="size-6" aria-hidden />
+            </div>
+          )}
+          <p className="text-muted text-sm">
+            {presentation.custom_cover
+              ? t("pdf.cover.custom")
+              : presentation.cover_url
+                ? t("pdf.cover.auto")
+                : t("pdf.cover.none")}
+          </p>
+        </div>
+        <label key={coverKey} className="flex flex-col gap-1.5 text-sm font-medium">
+          {t("pdf.cover.file")}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className={FILE_INPUT}
+            onChange={(event) => chooseCover(event.target.files?.[0] ?? null)}
+          />
+        </label>
+        {coverProblem && (
+          <p role="alert" className="text-danger text-sm">
+            {t(`pdf.cover.errors.${coverProblem}`)}
+          </p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            disabled={!cover || coverProblem !== null}
+            loading={coverBusy === "upload"}
+            onClick={() => void uploadCover()}
+          >
+            <ImageIcon className="size-4" aria-hidden />
+            {t("pdf.cover.upload")}
+          </Button>
+          {presentation.custom_cover && (
+            <Button
+              variant="ghost"
+              loading={coverBusy === "reset"}
+              onClick={() => void resetCover()}
+            >
+              <RotateCcw className="size-4" aria-hidden />
+              {t("pdf.cover.reset")}
+            </Button>
+          )}
+        </div>
+      </section>
     </>
   );
 
@@ -292,7 +503,7 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
         ) : (
           <>
             <Button
-              disabled={!hasFile}
+              disabled={!pagesReady}
               loading={busy === "publish"}
               onClick={() =>
                 void run("publish", () => api.publish(presentation.id), t("actions.published"))
@@ -302,7 +513,11 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
               {t("actions.publish")}
             </Button>
             <p className="text-muted text-xs">
-              {hasFile ? t("pdf.publishHint") : t("pdf.errors.pdf_missing")}
+              {!hasFile
+                ? t("pdf.errors.pdf_missing")
+                : pagesReady
+                  ? t("pdf.publishHint")
+                  : t("pdf.errors.pdf_not_ready")}
             </p>
           </>
         )}
@@ -352,6 +567,15 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
         pending={busy === "delete"}
         onConfirm={() => void remove()}
       />
+      {presentation.pdf_url && (
+        <PdfPreviewDialog
+          open={previewOpen}
+          onClose={() => setPreviewOpen(false)}
+          title={presentation.title || presentation.chapter_title}
+          src={presentation.pdf_url}
+          pageCount={presentation.slide_count}
+        />
+      )}
     </>
   );
 }

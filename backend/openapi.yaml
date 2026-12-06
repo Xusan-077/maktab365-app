@@ -3142,6 +3142,79 @@ paths:
               schema:
                 $ref: '#/components/schemas/PresentationAdmin'
           description: ''
+  /api/v1/admin/presentations/{id}/pdf/render/:
+    post:
+      operationId: admin_presentations_pdf_render
+      summary: 'PDF sahifalarini rasmga qayta aylantirish (xato bo''lsa yoki eski
+        taqdimot). Xatolar: 409 `not_pdf_source`, `pdf_missing`, `render_in_progress`'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresentationAdmin'
+          description: ''
+  /api/v1/admin/presentations/{id}/cover/:
+    post:
+      operationId: admin_presentations_cover_upload
+      summary: 'Muqova (screen) yuklash: katalog kartasida PDF 1-sahifasi o''rniga.
+        Xatolar: 413 `file_too_large`, 415 `unsupported_type`'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CoverUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresentationAdmin'
+          description: ''
+    delete:
+      operationId: admin_presentations_cover_remove
+      summary: Admin muqovasini olib tashlash (PDF'da 1-sahifa muqovasi qaytadi)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresentationAdmin'
+          description: ''
   /api/v1/admin/presentations/{id}/publish/:
     post:
       operationId: admin_presentations_publish
@@ -6217,6 +6290,15 @@ components:
         * `auto` - Generated
         * `first_page` - First page
         * `custom` - Custom image
+    CoverUploadRequest:
+      type: object
+      properties:
+        cover:
+          type: string
+          format: binary
+          description: Muqova (JPEG/PNG/WebP), katalog kartasida
+      required:
+      - cover
     Dashboard:
       type: object
       properties:
@@ -9241,25 +9323,20 @@ components:
           items:
             $ref: '#/components/schemas/PresentationPage'
           readOnly: true
-        pdf_download:
-          type: boolean
-          readOnly: true
+          description: 'PDF manba: slaydlar rasmlari (WebP). PDF faylning o''zi ochiq
+            javobda yo''q — o''quvchi uni yuklab ololmaydi (fayl faqat admin javobida,
+            `pdf_url`)'
         html_url:
           type: string
           nullable: true
           readOnly: true
           description: 'HTML manba: o''z-o''zidan ishlaydigan taqdimot fayli (`?embed=1`
             bilan ochiladi)'
-        pdf_url:
-          type: string
-          nullable: true
-          readOnly: true
-          description: 'PDF manba: taqdimot fayli (brauzerda pdf.js bilan sahifama-sahifa
-            chiziladi)'
         cover_url:
           type: string
           nullable: true
           readOnly: true
+          description: 'Muqova: admin yuklagan rasm, bo''lmasa PDF''ning 1-sahifasi'
         published_at:
           type: string
           format: date-time
@@ -9278,8 +9355,6 @@ components:
       - html_url
       - id
       - pages
-      - pdf_download
-      - pdf_url
       - published_at
       - slide_count
       - slides
@@ -9347,25 +9422,20 @@ components:
           items:
             $ref: '#/components/schemas/PresentationPage'
           readOnly: true
-        pdf_download:
-          type: boolean
-          readOnly: true
+          description: 'PDF manba: slaydlar rasmlari (WebP). PDF faylning o''zi ochiq
+            javobda yo''q — o''quvchi uni yuklab ololmaydi (fayl faqat admin javobida,
+            `pdf_url`)'
         html_url:
           type: string
           nullable: true
           readOnly: true
           description: 'HTML manba: o''z-o''zidan ishlaydigan taqdimot fayli (`?embed=1`
             bilan ochiladi)'
-        pdf_url:
-          type: string
-          nullable: true
-          readOnly: true
-          description: 'PDF manba: taqdimot fayli (brauzerda pdf.js bilan sahifama-sahifa
-            chiziladi)'
         cover_url:
           type: string
           nullable: true
           readOnly: true
+          description: 'Muqova: admin yuklagan rasm, bo''lmasa PDF''ning 1-sahifasi'
         published_at:
           type: string
           format: date-time
@@ -9375,6 +9445,17 @@ components:
           type: string
           format: date-time
           readOnly: true
+        pdf_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'PDF manba: asl fayl — faqat admin panelida (ko''rish va yuklab
+            olish)'
+        custom_cover:
+          type: boolean
+          readOnly: true
+          description: Muqova admin yuklagan rasmmi (`false` — PDF'ning 1-sahifasi
+            yoki yo'q)
         theme_override:
           type: string
           readOnly: true
@@ -9407,12 +9488,12 @@ components:
       - conversion_status
       - cover_url
       - created_at
+      - custom_cover
       - grade
       - html_size
       - html_url
       - id
       - pages
-      - pdf_download
       - pdf_size
       - pdf_url
       - published_at
@@ -9499,7 +9580,8 @@ components:
           type: string
           nullable: true
           readOnly: true
-          description: Muqova rasmi (HTML taqdimot); bo'lmasa karta fan temasida chiziladi
+          description: 'Muqova: admin yuklagan rasm yoki PDF''ning 1-sahifasi; bo''lmasa
+            karta fan temasida chiziladi'
         updated_at:
           type: string
           format: date-time

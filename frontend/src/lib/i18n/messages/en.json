@@ -3713,10 +3713,44 @@
         "file_too_large": "File is too large (up to 50 MB).",
         "unsupported_type": "Wrong file type: only .pdf files are accepted.",
         "file_empty": "The file is empty.",
-        "generic": "Upload failed. Please try again."
+        "generic": "Upload failed. Please try again.",
+        "pdf_not_ready": "Slides aren't ready yet — please wait.",
+        "render_in_progress": "Slides are already being prepared."
       },
       "progress": "Uploading",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "download": "Download PDF",
+      "view": {
+        "title": "Preview",
+        "open": "View slides"
+      },
+      "render": {
+        "queued": "Slides are queued and will be ready soon.",
+        "processing": "Preparing slides…",
+        "progress": "Slide preparation",
+        "ready": "{count, plural, one {# slide ready} other {# slides ready}}",
+        "failed": "Couldn't prepare the slides. Try again or upload a different PDF.",
+        "none": "Slides haven't been prepared yet.",
+        "retry": "Prepare slides",
+        "started": "Preparing slides",
+        "note": "Students see slide images, not the PDF file — the file can only be downloaded in the admin panel."
+      },
+      "cover": {
+        "title": "Cover (catalog card)",
+        "auto": "The first page is used as the cover. You can upload your own image (screenshot).",
+        "custom": "Your uploaded image is used as the cover.",
+        "none": "Once the slides are ready, the first page becomes the cover. Or upload your own image.",
+        "file": "Cover image (JPG, PNG or WebP, up to 5 MB)",
+        "upload": "Upload cover",
+        "reset": "Use first page",
+        "uploaded": "Cover updated",
+        "removed": "Cover reset to the first page",
+        "alt": "Presentation cover",
+        "errors": {
+          "file_too_large": "The image is too large (up to 5 MB).",
+          "unsupported_type": "Only JPG, PNG or WebP images."
+        }
+      }
     }
   },
   "presentationsCatalog": {

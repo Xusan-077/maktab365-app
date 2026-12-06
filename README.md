@@ -260,6 +260,16 @@ o'quvchi uni `DeckPlayer` ichida `HtmlDeckViewer` bilan `sandbox="allow-scripts"
 boshqaruv `postMessage` protokoli bilan (`src/lib/presentation-demo/embed.ts`; xabar manbasi tekshiriladi). Katalog kartasida
 muqova rasmi. Taqdimot fayllari `docs/prototype/gen_*.py` bilan generatsiya qilinadi (`frontend/public/presentations/*/`).
 
+**Prezentatsiyalar: PDF taqdimot (himoyalangan).** PDF yuklangach (`pdf/upload-init` → `upload-complete`) Celery vazifasi
+`render_pdf_pages` (`apps/presentations/pages.py`, pypdfium2) har sahifani WebP rasmga (uzun tomoni 1920px) va 1-sahifadan
+muqovaga aylantiradi (`conversion_status` queued → processing → ready|failed). **O'quvchi PDF faylni olmaydi**: ochiq javoblarda
+`pdf_url` yo'q, pleer faqat `pages` rasmlarini ko'rsatadi; asl PDF faqat admin javobida (`pdf_url`) — muharrirda «Slaydlarni
+ko'rish» (to'liq ekranli pdf.js oyna) va «PDF'ni yuklab olish». Nashr slaydlar tayyor bo'lishini talab qiladi (409
+`pdf_not_ready`); xatoda `POST admin/presentations/{id}/pdf/render/` qayta tayyorlaydi. Muqova: standart — 1-sahifa,
+admin o'z rasmini (screen) yuklashi mumkin (`POST|DELETE admin/presentations/{id}/cover/`, DELETE 1-sahifaga qaytaradi).
+Deploy'dan keyin mavjud PDF taqdimotlar uchun: `uv run python manage.py render_presentation_pages` (`--all`, `--sync`,
+`--dry-run`); Celery worker ishlab turishi kerak (yoki `--sync`).
+
 **Prezentatsiyalar (2-bosqich, frontend).** O'quvchi pleeri `/darsliklar/<sinf>/<kitob>/taqdimot/<bo'lim id>` (`DeckPlayer`,
 `frontend/src/components/presentations/`): fan temasi (math/bio/tarix/geo/default), 15 slayd turi — jonli grafik (slayderlar,
 ildiz/cho'qqi), formula laboratoriyasi, rasmdagi maydonlar, vaqt chizig'i, ag'dariladigan kartalar, juftlash, bosqichma-bosqich

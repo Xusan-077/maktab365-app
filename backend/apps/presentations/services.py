@@ -3,7 +3,7 @@
 import json
 import re
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -23,7 +23,8 @@ from apps.content.pdf_services import public_pdf_books, visible_pdf_books
 from apps.content.storage import covers_storage
 
 from . import storage as pdf_storage
-from .models import Presentation, PresentationProgress, Source, Status
+from .models import ConversionStatus, Presentation, PresentationProgress, Source, Status
+from .pages import page_keys
 from .rules import validate_slides
 from .themes import THEMES, subject_theme
 
@@ -56,6 +57,18 @@ class PdfMissing(APIException):
     status_code = 409
     default_code = "pdf_missing"
     default_detail = "Upload the PDF file first."
+
+
+class PdfNotReady(APIException):
+    status_code = 409
+    default_code = "pdf_not_ready"
+    default_detail = "Slide images are not ready yet."
+
+
+class RenderInProgress(APIException):
+    status_code = 409
+    default_code = "render_in_progress"
+    default_detail = "Slide images are already being prepared."
 
 
 class NotPdfSource(APIException):
@@ -384,6 +397,8 @@ def _activate_pdf(presentation: Presentation, key: str, upload_id: str = "") -> 
         row.pdf_file.name = key
         row.pdf_size, row.page_count = size, pages
         row.pdf_pending_file = row.pdf_pending_upload_id = ""
+        # Sahifa rasmlari fonda (eski rasmlar yangisi tayyor bo'lguncha ko'rinib turadi).
+        _mark_queued(row)
         row.save(
             update_fields=[
                 "pdf_file",
@@ -391,14 +406,77 @@ def _activate_pdf(presentation: Presentation, key: str, upload_id: str = "") -> 
                 "page_count",
                 "pdf_pending_file",
                 "pdf_pending_upload_id",
+                *CONVERSION_FIELDS,
                 "updated_at",
             ]
         )
         if old_key and old_key != key:
             _drop_files(old_key)
-    for field in ("pdf_file", "pdf_size", "page_count", "pdf_pending_file", "updated_at"):
+        _enqueue_render(row)
+    for field in (
+        "pdf_file",
+        "pdf_size",
+        "page_count",
+        "pdf_pending_file",
+        *CONVERSION_FIELDS,
+        "updated_at",
+    ):
         setattr(presentation, field, getattr(row, field))
     presentation.pdf_pending_upload_id = ""
+    return presentation
+
+
+RENDER_STALE_AFTER = timedelta(minutes=25)
+CONVERSION_FIELDS = ("conversion_status", "conversion_progress", "conversion_error")
+
+
+def _mark_queued(row: Presentation) -> None:
+    row.conversion_status = ConversionStatus.QUEUED
+    row.conversion_progress = 0
+    row.conversion_error = ""
+
+
+def _enqueue_render(row: Presentation) -> None:
+    from .tasks import render_pdf_pages
+
+    presentation_id, key = str(row.pk), row.pdf_file.name
+    transaction.on_commit(lambda: render_pdf_pages.delay(presentation_id, key))
+
+
+def rerender_pdf(presentation: Presentation) -> Presentation:
+    """Sahifa rasmlarini qayta tayyorlash (xato bo'lsa yoki eski taqdimotlar uchun)."""
+    _require_pdf_source(presentation)
+    if not presentation.pdf_file:
+        raise PdfMissing()
+    busy = presentation.conversion_status in (ConversionStatus.QUEUED, ConversionStatus.PROCESSING)
+    # Worker to'xtab qolgan bo'lsa (vazifa chegarasidan uzoqroq), qayta urinishga ruxsat.
+    if busy and presentation.updated_at > timezone.now() - RENDER_STALE_AFTER:
+        raise RenderInProgress()
+    _mark_queued(presentation)
+    presentation.save(update_fields=[*CONVERSION_FIELDS, "updated_at"])
+    _enqueue_render(presentation)
+    return presentation
+
+
+def set_cover(presentation: Presentation, cover) -> Presentation:
+    """Admin yuklagan muqova (har qanday manba): PDF'ning avtomatik muqovasidan ustun."""
+    data, ext = _read_cover(cover)
+    old = presentation.cover_image
+    presentation.cover_image = covers_storage().save(
+        f"presentations/{presentation.pk}/{uuid.uuid4().hex}.{ext}", ContentFile(data)
+    )
+    presentation.save(update_fields=["cover_image", "updated_at"])
+    _drop_files(old)
+    return presentation
+
+
+def remove_cover(presentation: Presentation) -> Presentation:
+    """Admin muqovasini olib tashlaydi: PDF'da 1-sahifa (avtomatik) muqovasi qaytadi."""
+    old = presentation.cover_image
+    if old:
+        presentation.cover_image = ""
+        presentation.save(update_fields=["cover_image", "updated_at"])
+        _drop_files(old)
     return presentation
 
 
@@ -446,6 +524,8 @@ def delete_presentation(presentation: Presentation) -> None:
         presentation.cover_image,
         presentation.pdf_file.name if presentation.pdf_file else "",
         presentation.pdf_pending_file,
+        presentation.page_cover,
+        *page_keys(presentation.page_images),
     )
     presentation.delete()
     _drop_files(*keys)
@@ -458,6 +538,9 @@ def publish(presentation: Presentation) -> None:
     elif presentation.source == Source.PDF:
         if not presentation.pdf_file or not presentation.page_count:
             raise PdfMissing()
+        # O'quvchi PDF'ni emas, sahifa rasmlarini ko'radi: ular tayyor bo'lishi shart.
+        if presentation.conversion_status != ConversionStatus.READY or not presentation.page_images:
+            raise PdfNotReady()
     else:
         _slides, errors = validate_slides(presentation.slides, publish=True)
         if errors:
