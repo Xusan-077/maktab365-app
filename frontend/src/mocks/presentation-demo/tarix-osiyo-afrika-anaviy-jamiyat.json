@@ -1,0 +1,179 @@
+{
+  "topicId": "tarix-osiyo-afrika-anaviy-jamiyat",
+  "theme": "history",
+  "title": "Osiyo va Afrika: an’anaviy jamiyatlarda taraqqiyot muammolari",
+  "slides": [
+    {
+      "layout": "title",
+      "kicker": "Jahon tarixi · 9-sinf · 14-mavzu",
+      "title": "Osiyo va Afrika mamlakatlari",
+      "subtitle": "An’anaviy jamiyatlarda taraqqiyot muammolari (XVI–XVIII asrlar)",
+      "source": "«Jahon tarixi» 9-sinf, III bob, 14-mavzu, 77–83-bet"
+    },
+    {
+      "layout": "definition",
+      "heading": "Asosiy tushuncha",
+      "term": "An’anaviy jamiyat",
+      "text": "Yevropa tarix fanida sharqona taraqqiyot shakli shunday ataladi. Belgilari: **kamtarona hayot tarzi**, **diniy sabr-toqat**, yer egaligining o‘ziga xos shakli, hayotning **davlat tomonidan tartibga solinishi**.",
+      "note": "Yevropa va Shimoliy Amerikada kapitalistik munosabatlar qaror topdi, Osiyo va Afrikada esa an’anaviy jamiyat davom etdi.",
+      "source": "«Jahon tarixi» 9-sinf, 14-mavzu, 78-bet"
+    },
+    {
+      "layout": "image-text",
+      "heading": "Hukmronlik va bo‘ysunish",
+      "text": "Osiyo sivilizatsiyalarida davlat boshqaruvi, yer egaligi va jamiyat **hukmronlik–bo‘ysunish** munosabatlariga asoslandi.",
+      "bullets": [
+        "Bu jamiyatlarda **din** kuchli ta’sirga ega edi.",
+        "Asosiy farq: Osiyoda **yerga davlat mulkchiligi** saqlandi — barcha yerlarning bosh mulkdori hukmdor shaxsidagi davlat edi."
+      ],
+      "image": {
+        "src": "/presentations/tarix-osiyo-afrika/quldorlik.jpg",
+        "alt": "Darslikdagi rasm: «Asosiy muammo — quldorlik»"
+      },
+      "imageSide": "right",
+      "source": "«Jahon tarixi» 9-sinf, 14-mavzu, 78-bet (rasm «Asosiy muammo — quldorlik»)"
+    },
+    {
+      "layout": "cards",
+      "heading": "Jamiyatlarning bosqichlari",
+      "intro": "Ishlab chiqaruvchi kuchlar va xo‘jalik sohalari bo‘yicha",
+      "cards": [
+        {
+          "tag": "I",
+          "title": "Agrar (an’anaviy)",
+          "text": "Asosi — qishloq xo‘jaligi, urf-odat va an’analar."
+        },
+        {
+          "tag": "II",
+          "title": "Industrial (mashina)",
+          "text": "Asosi — sanoat."
+        },
+        {
+          "tag": "III",
+          "title": "Postindustrial (axborot)",
+          "text": "Asosi — axborot va xizmat ko‘rsatish sohasi."
+        }
+      ],
+      "source": "«Jahon tarixi» 9-sinf, 14-mavzu, 79-bet (sxema)"
+    },
+    {
+      "layout": "image-text",
+      "heading": "Sharqning ustunligi",
+      "text": "O‘rta asrlarda Sharq geografik va tarixiy ustunlikka ega edi: ko‘p innovatsiyalar Yevropada **300–1000 yil** keyin paydo bo‘ldi.",
+      "bullets": [
+        "XVI–XVIII asr o‘rtasi: kuchli imperiyalar — **Xitoy, Usmoniylar, Safaviylar**.",
+        "G‘arb bilan savdo **10–20 %** dan oshmasdi.",
+        "Mintaqalar: **1** — Janubi-g‘arbiy, **2** — Janubiy, **3** — Janubi-sharqiy, **4** — Sharqiy Osiyo."
+      ],
+      "image": {
+        "src": "/presentations/tarix-osiyo-afrika/osiyo-mintaqalari.jpg",
+        "alt": "Darslikdagi xarita: Osiyo mintaqalari (1–4)",
+        "fit": "contain"
+      },
+      "imageSide": "right",
+      "source": "«Jahon tarixi» 9-sinf, 14-mavzu, 78–80-bet (xarita «Osiyo mintaqalari»)"
+    },
+    {
+      "layout": "example",
+      "heading": "Nega Sharq orqada qoldi?",
+      "problem": "Yangi davr boshida Sharq taraqqiyotda Yevropadan orqada qola boshladi. Sabablari:",
+      "steps": [
+        "Harbiy xarajatlar G‘arbnikidan ancha yuqori.",
+        "Transport, kitob chop etish, savodxonlik sekinlashdi.",
+        "**«Yopiq eshiklar»** — yakkalanish siyosati.",
+        "Resurslardan **ekstensiv** foydalanish → inqiroz.",
+        "Yangi dengiz yo‘llari eski savdo yo‘llarini so‘ndirdi."
+      ],
+      "answer": "Mustamlakachilik bu farqni chuqurlashtirdi — ko‘pincha **talonchilikka** aylandi.",
+      "source": "«Jahon tarixi» 9-sinf, 14-mavzu, 79–80-bet"
+    },
+    {
+      "layout": "image-text",
+      "heading": "Xitoy-konfutsiylik sivilizatsiyasi",
+      "text": "XVI asrda dunyoning eng aholisi ko‘p va boy qismi edi.",
+      "bullets": [
+        "Belgilari: kamtarona hayot tarzi, diniy sabr-toqat, hayotning davlat tomonidan tartibga solinishi.",
+        "«Oila — kichik davlat, davlat esa — katta oila.» — *Konfutsiy*"
+      ],
+      "image": {
+        "src": "/presentations/tarix-osiyo-afrika/xitoy.jpg",
+        "alt": "Darslikdagi rasm: «Xitoy sivilizatsiyasi»"
+      },
+      "imageSide": "right",
+      "source": "«Jahon tarixi» 9-sinf, 14-mavzu, 80-bet («Bu qiziq», rasm «Xitoy sivilizatsiyasi»)"
+    },
+    {
+      "layout": "image-text",
+      "heading": "Yaponiya sivilizatsiyasi",
+      "text": "Xitoydan yozuv va moddiy madaniyatni qabul qildi, ammo yapon jamiyatida shaxsning **o‘z yo‘lini tanlash huquqi** rad etilmaydi.",
+      "bullets": [
+        "Sharqda ritsarlar (**samuraylar**) va knyazlar bo‘lgan yagona mamlakat.",
+        "**Tokugava** rejimi rivojni to‘xtatib, xalqaro aloqalardan uzib qo‘ydi."
+      ],
+      "image": {
+        "src": "/presentations/tarix-osiyo-afrika/yaponiya.jpg",
+        "alt": "Darslikdagi rasm: «Yaponiya sivilizatsiyasi»"
+      },
+      "imageSide": "left",
+      "source": "«Jahon tarixi» 9-sinf, 14-mavzu, 81-bet (rasm «Yaponiya sivilizatsiyasi»)"
+    },
+    {
+      "layout": "image-text",
+      "heading": "Hind sivilizatsiyasi",
+      "text": "Hindiston va Janubi-sharqiy Osiyo mamlakatlariga tarqaldi.",
+      "bullets": [
+        "Kishining ijtimoiy holati **tug‘ilishi** — ota-onasining jamiyatdagi o‘rni bilan belgilanadi.",
+        "Odamlar **kasta** (tabaqa)larga bo‘lingan."
+      ],
+      "image": {
+        "src": "/presentations/tarix-osiyo-afrika/hind.jpg",
+        "alt": "Darslikdagi rasm: «Hind sivilizatsiyasi»"
+      },
+      "imageSide": "right",
+      "source": "«Jahon tarixi» 9-sinf, 14-mavzu, 81-bet (rasm «Hind sivilizatsiyasi»)"
+    },
+    {
+      "layout": "image-text",
+      "heading": "Islom sivilizatsiyasi",
+      "text": "Islom dini musulmonlarning dunyoqarashinigina emas, **hayot tarzini** ham belgilaydi.",
+      "bullets": [
+        "Musulmonlar **tengligiga** asoslangani uchun ko‘p xalqlarga tarqaldi.",
+        "Yangi davrgacha Yevropadan **ilg‘or** edi.",
+        "Inqiroz belgisi: yerga davlat mulkchiligi buzildi, markaziy hokimiyat va soliq tizimi susaydi."
+      ],
+      "image": {
+        "src": "/presentations/tarix-osiyo-afrika/islom.jpg",
+        "alt": "Darslikdagi rasm: «Islom sivilizatsiyasi»"
+      },
+      "imageSide": "left",
+      "source": "«Jahon tarixi» 9-sinf, 14-mavzu, 82-bet (rasm «Islom sivilizatsiyasi»)"
+    },
+    {
+      "layout": "image-text",
+      "heading": "Afrika mamlakatlari",
+      "text": "Nil vodiysida eng qadimgi sivilizatsiyalardan biri shakllangan. Markaziy va Janubiy Afrika XVIII asrda ham **qabilachilik** holatida yashardi.",
+      "bullets": [
+        "Yagona din yo‘q; shimol va markazda — xristianlik va islom.",
+        "XV asrdan **qul savdosi** — afrikaliklar uchun katta fojia, sivilizatsiya rivojini buzdi."
+      ],
+      "image": {
+        "src": "/presentations/tarix-osiyo-afrika/afrika.jpg",
+        "alt": "Darslikdagi rasm: «Afrika sivilizatsiyasi»"
+      },
+      "imageSide": "right",
+      "source": "«Jahon tarixi» 9-sinf, 14-mavzu, 82–83-bet (rasm «Afrika sivilizatsiyasi»)"
+    },
+    {
+      "layout": "end",
+      "title": "Bugun o‘rgandik",
+      "summary": [
+        "An’anaviy jamiyat: kamtarona hayot, din, yerga davlat mulkchiligi.",
+        "Sabablar: yakkalanish, katta harbiy xarajat, savdo yo‘llari inqirozi.",
+        "An’analarni ideallashtirish asoslarni saqladi, lekin rivojni sekinlashtirdi.",
+        "Afrika: qabilachilik va qul savdosi fojiasi."
+      ],
+      "next": "Uyga vazifa: 83-bet, 1–3-savollar va T-jadval (4 sivilizatsiya)",
+      "source": "«Jahon tarixi» 9-sinf, 14-mavzu, 77–83-bet («Savol va topshiriqlar», «Ijodiy ish»)"
+    }
+  ]
+}

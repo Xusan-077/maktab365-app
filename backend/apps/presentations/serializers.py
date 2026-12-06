@@ -41,6 +41,13 @@ class PresentationSerializer(serializers.ModelSerializer):
     slide_count = serializers.IntegerField(read_only=True)
     pages = serializers.SerializerMethodField()
     pdf_download = serializers.SerializerMethodField()
+    html_url = serializers.SerializerMethodField(
+        help_text="HTML manba: o'z-o'zidan ishlaydigan taqdimot fayli (`?embed=1` bilan ochiladi)"
+    )
+    pdf_url = serializers.SerializerMethodField(
+        help_text="PDF manba: taqdimot fayli (brauzerda pdf.js bilan sahifama-sahifa chiziladi)"
+    )
+    cover_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Presentation
@@ -60,10 +67,28 @@ class PresentationSerializer(serializers.ModelSerializer):
             "slide_count",
             "pages",
             "pdf_download",
+            "html_url",
+            "pdf_url",
+            "cover_url",
             "published_at",
             "updated_at",
         )
         read_only_fields = fields
+
+    def get_html_url(self, obj: Presentation) -> str | None:
+        from .storage import file_url
+
+        return file_url(obj.html_file) if obj.source == Source.HTML else None
+
+    def get_pdf_url(self, obj: Presentation) -> str | None:
+        if obj.source != Source.PDF or not obj.pdf_file:
+            return None
+        return obj.pdf_file.url
+
+    def get_cover_url(self, obj: Presentation) -> str | None:
+        from .storage import file_url
+
+        return file_url(obj.cover_image)
 
     @extend_schema_field(PresentationBookSerializer)
     def get_book(self, obj: Presentation) -> dict:
@@ -105,6 +130,9 @@ class PresentationCardSerializer(serializers.ModelSerializer):
     slide_types = serializers.SerializerMethodField()
     interactive_count = serializers.SerializerMethodField()
     quiz_questions = serializers.SerializerMethodField()
+    cover_url = serializers.SerializerMethodField(
+        help_text="Muqova rasmi (HTML taqdimot); bo'lmasa karta fan temasida chiziladi"
+    )
 
     class Meta:
         model = Presentation
@@ -121,9 +149,16 @@ class PresentationCardSerializer(serializers.ModelSerializer):
             "slide_types",
             "interactive_count",
             "quiz_questions",
+            "source",
+            "cover_url",
             "updated_at",
         )
         read_only_fields = fields
+
+    def get_cover_url(self, obj: Presentation) -> str | None:
+        from .storage import file_url
+
+        return file_url(obj.cover_image)
 
     @extend_schema_field(PresentationCatalogBookSerializer)
     def get_book(self, obj: Presentation) -> dict:
@@ -174,6 +209,8 @@ class PresentationFacetsSerializer(serializers.Serializer):
 
 class PresentationAdminSerializer(PresentationSerializer):
     theme_override = serializers.CharField(read_only=True)
+    html_size = serializers.IntegerField(read_only=True)
+    pdf_size = serializers.IntegerField(read_only=True)
     conversion_status = serializers.ChoiceField(choices=ConversionStatus.choices, read_only=True)
     conversion_progress = serializers.IntegerField(read_only=True)
     conversion_error = serializers.CharField(read_only=True)
@@ -185,6 +222,8 @@ class PresentationAdminSerializer(PresentationSerializer):
             "conversion_status",
             "conversion_progress",
             "conversion_error",
+            "html_size",
+            "pdf_size",
             "created_at",
         )
         read_only_fields = fields
@@ -219,6 +258,13 @@ class PresentationListQuerySerializer(serializers.Serializer):
         required=False, max_length=80, help_text="Kitob fanining slug'i (tema emas)"
     )
     book = serializers.UUIDField(required=False, help_text="Darslik id'si")
+
+
+class HtmlUploadSerializer(serializers.Serializer):
+    file = serializers.FileField(help_text="To'liq HTML hujjat (`<!doctype html>`), UTF-8")
+    cover = serializers.ImageField(
+        required=False, help_text="Muqova (JPEG/PNG/WebP), katalog kartasida"
+    )
 
 
 class DeckExportSerializer(serializers.Serializer):

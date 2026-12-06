@@ -68,65 +68,81 @@ export function PresentationCatalogCard({ item, compact = false }: PresentationC
       className="group border-border bg-surface focus-visible:ring-ring flex h-full flex-col overflow-hidden rounded-2xl border transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-transparent hover:shadow-[0_18px_40px_-18px_rgb(15_23_42/0.35)] focus-visible:ring-4 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       data-testid="presentation-card"
     >
-      <div
-        className="deck relative aspect-[16/9] overflow-hidden px-5 pt-5"
-        data-deck-theme={item.theme}
-        style={{ background: "var(--deck-page)" }}
-      >
-        {/* Orqadagi ikki varaq — «bu bir nechta slayd» ishorasi; hover'da yoyiladi. */}
-        <span
-          aria-hidden
-          className="absolute inset-x-9 top-3 bottom-0 rounded-t-xl transition-transform duration-300 group-hover:-translate-y-1.5 motion-reduce:transition-none"
-          style={{ background: "var(--deck-accent-soft)" }}
+      {item.cover_url ? (
+        // Tayyor HTML taqdimot: birinchi slayd rasmi (ommaviy saqlash, o'lchami ma'lum emas).
+        // eslint-disable-next-line @next/next/no-img-element -- tashqi saqlash domeni
+        <img
+          src={item.cover_url}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="bg-subtle aspect-[16/9] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none"
+          data-testid="presentation-card-cover"
         />
-        <span
-          aria-hidden
-          className="absolute inset-x-7 top-4 bottom-0 rounded-t-xl border transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none"
-          style={{ background: "var(--deck-bg)", borderColor: "var(--deck-line)" }}
-        />
+      ) : (
         <div
-          className="relative flex h-full flex-col rounded-t-xl border border-b-0 px-4 pt-4 pb-3 shadow-[0_8px_24px_-12px_rgb(15_23_42/0.25)] sm:px-5"
-          style={{ background: "var(--deck-bg)", borderColor: "var(--deck-line)" }}
+          className="deck relative aspect-[16/9] overflow-hidden px-5 pt-5"
+          data-deck-theme={item.theme}
+          style={{ background: "var(--deck-page)" }}
         >
+          {/* Orqadagi ikki varaq — «bu bir nechta slayd» ishorasi; hover'da yoyiladi. */}
           <span
             aria-hidden
-            className="absolute top-4 bottom-3 left-0 w-1 rounded-r-full"
-            style={{ background: "var(--deck-accent)" }}
+            className="absolute inset-x-9 top-3 bottom-0 rounded-t-xl transition-transform duration-300 group-hover:-translate-y-1.5 motion-reduce:transition-none"
+            style={{ background: "var(--deck-accent-soft)" }}
           />
           <span
-            className="truncate text-xs font-bold tracking-wide uppercase"
-            style={{ color: "var(--deck-accent)" }}
+            aria-hidden
+            className="absolute inset-x-7 top-4 bottom-0 rounded-t-xl border transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+            style={{ background: "var(--deck-bg)", borderColor: "var(--deck-line)" }}
+          />
+          <div
+            className="relative flex h-full flex-col rounded-t-xl border border-b-0 px-4 pt-4 pb-3 shadow-[0_8px_24px_-12px_rgb(15_23_42/0.25)] sm:px-5"
+            style={{ background: "var(--deck-bg)", borderColor: "var(--deck-line)" }}
           >
-            {[t("card.grade", { grade: item.grade }), subject].filter(Boolean).join(" · ")}
-          </span>
-          <span
-            className="mt-1.5 line-clamp-2 text-lg leading-snug font-extrabold text-balance sm:text-xl"
-            style={{ color: "var(--deck-ink)", fontFamily: "var(--deck-display)" }}
-          >
-            {title}
-          </span>
-          {types.length > 0 && (
-            <span className="mt-auto flex flex-wrap gap-1.5" aria-label={t("card.typesLabel")}>
-              {types.slice(0, 5).map((type) => {
-                const Icon = TYPE_ICONS[type] ?? Sparkles;
-                return (
-                  <span
-                    key={type}
-                    title={t(`types.${type}`)}
-                    className="flex h-7 items-center gap-1 rounded-full px-2 text-[11px] font-semibold"
-                    style={{ background: "var(--deck-accent-soft)", color: "var(--deck-accent)" }}
-                  >
-                    <Icon className="size-3.5" aria-hidden />
-                    <span className="hidden min-[420px]:inline">{t(`types.${type}`)}</span>
-                  </span>
-                );
-              })}
+            <span
+              aria-hidden
+              className="absolute top-4 bottom-3 left-0 w-1 rounded-r-full"
+              style={{ background: "var(--deck-accent)" }}
+            />
+            <span
+              className="truncate text-xs font-bold tracking-wide uppercase"
+              style={{ color: "var(--deck-accent)" }}
+            >
+              {[t("card.grade", { grade: item.grade }), subject].filter(Boolean).join(" · ")}
             </span>
-          )}
+            <span
+              className="mt-1.5 line-clamp-2 text-lg leading-snug font-extrabold text-balance sm:text-xl"
+              style={{ color: "var(--deck-ink)", fontFamily: "var(--deck-display)" }}
+            >
+              {title}
+            </span>
+            {types.length > 0 && (
+              <span className="mt-auto flex flex-wrap gap-1.5" aria-label={t("card.typesLabel")}>
+                {types.slice(0, 5).map((type) => {
+                  const Icon = TYPE_ICONS[type] ?? Sparkles;
+                  return (
+                    <span
+                      key={type}
+                      title={t(`types.${type}`)}
+                      className="flex h-7 items-center gap-1 rounded-full px-2 text-[11px] font-semibold"
+                      style={{ background: "var(--deck-accent-soft)", color: "var(--deck-accent)" }}
+                    >
+                      <Icon className="size-3.5" aria-hidden />
+                      <span className="hidden min-[420px]:inline">{t(`types.${type}`)}</span>
+                    </span>
+                  );
+                })}
+              </span>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="flex flex-1 flex-col gap-2 p-4">
+        {item.cover_url && (
+          <p className="line-clamp-2 leading-snug font-bold text-balance">{title}</p>
+        )}
         <p className="text-muted truncate text-sm">
           {bookTitle}
           {item.chapter_title && item.chapter_title !== item.title && ` · ${item.chapter_title}`}

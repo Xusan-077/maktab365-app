@@ -3368,7 +3368,9 @@
       "progress": "{matched} / {total} pairs found",
       "done": "All pairs matched! Mistakes: {mistakes}",
       "retry": "Start over"
-    }
+    },
+    "retry": "Try again",
+    "pageLabel": "Page {n} of {total}"
   },
   "deckEditor": {
     "metaTitle": "Presentation editor",
@@ -3658,18 +3660,63 @@
       "loaded": "Sample loaded. Don't forget to save."
     },
     "topicCard": {
-      "title": "Interactive presentation",
-      "description": "Slides, quizzes and interactive exercises — students open it from the topic panel.",
+      "title": "PDF presentation",
+      "description": "A PDF file: each page is shown as a slide — students open it from the topic panel.",
       "none": "This topic has no interactive presentation yet.",
       "create": "Create presentation",
       "edit": "Open in editor"
     },
     "create": {
       "title": "New presentation",
-      "description": "Pick a grade, textbook and topic — a draft with template slides will be created.",
+      "description": "Choose a grade, textbook and topic — a PDF presentation draft is created, then upload the file.",
       "existsDraft": "Exists · draft",
       "existsPublished": "Exists · published",
       "failed": "Couldn't create the presentation. Please try again."
+    },
+    "html": {
+      "title": "HTML file",
+      "empty": "No file uploaded yet. Upload the ready presentation (.html) and a cover image.",
+      "current": "Uploaded: {slides} slides, {size}",
+      "coverAlt": "Presentation cover",
+      "file": "Presentation file (.html)",
+      "cover": "Cover (JPG/PNG/WebP, optional)",
+      "hint": "The file must be self-contained (fonts and images inside). Slides are counted by <section class=\"slide\">. The old file is replaced.",
+      "upload": "Upload",
+      "replace": "Replace",
+      "uploaded": "File uploaded",
+      "saveTitle": "Save title",
+      "publishHint": "File uploaded — ready to publish.",
+      "errors": {
+        "html_missing": "Upload the HTML file first.",
+        "no_slides": "No slides found in the file (<section class=\"slide\">).",
+        "file_too_large": "The file is too large (up to 10 MB).",
+        "unsupported_type": "Wrong file type: a UTF-8 HTML file starting with <!DOCTYPE html>, or a JPG/PNG/WebP cover, is required.",
+        "file_empty": "The file is empty.",
+        "generic": "Upload failed. Please try again."
+      }
+    },
+    "pdf": {
+      "title": "PDF file",
+      "empty": "No file uploaded yet. Upload the presentation as a PDF.",
+      "current": "Uploaded: {pages} pages, {size}",
+      "file": "Presentation file (.pdf)",
+      "hint": "Only .pdf, up to 50 MB. Each page is shown as a separate slide. The old file is replaced.",
+      "upload": "Upload",
+      "replace": "Replace",
+      "uploaded": "File uploaded",
+      "save": "Save",
+      "publishHint": "File uploaded — ready to publish.",
+      "errors": {
+        "pdf_missing": "Upload the PDF file first.",
+        "invalid_pdf": "The PDF is damaged or cannot be read.",
+        "pdf_encrypted": "The PDF is password-protected — upload an unprotected file.",
+        "file_too_large": "File is too large (up to 50 MB).",
+        "unsupported_type": "Wrong file type: only .pdf files are accepted.",
+        "file_empty": "The file is empty.",
+        "generic": "Upload failed. Please try again."
+      },
+      "progress": "Uploading",
+      "cancel": "Cancel"
     }
   },
   "presentationsCatalog": {
@@ -3719,6 +3766,32 @@
       "timeline": "Timeline",
       "flipcards": "Flip cards",
       "match": "Matching"
+    }
+  },
+  "presentationDemo": {
+    "back": "Back",
+    "metaTitle": "{title} · presentation",
+    "slides": "Slides",
+    "prev": "Previous slide",
+    "next": "Next slide",
+    "position": "{n} / {total}",
+    "goTo": "Slide {n}",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "unknownLayout": "Unknown slide type: “{layout}”",
+    "invalidSlide": "Slide “{layout}” has invalid fields: {fields}",
+    "unknownHint": "This slide was not shown — check the presentation data.",
+    "imagePending": "Image coming soon",
+    "example": {
+      "solution": "Solution",
+      "answer": "Answer"
+    },
+    "formula": {
+      "where": "Where:"
+    },
+    "catalog": {
+      "slides": "{count, plural, one {# slide} other {# slides}}",
+      "cards": "{count, plural, one {# card slide} other {# card slides}}"
     }
   }
 }

@@ -29,6 +29,31 @@ urlpatterns = [
         name="admin-presentation-export",
     ),
     path(
+        "presentations/<uuid:pk>/html/",
+        views.PresentationHtmlUploadView.as_view(),
+        name="admin-presentation-html",
+    ),
+    path(
+        "presentations/<uuid:pk>/pdf/upload-init/",
+        views.PresentationPdfUploadInitView.as_view(),
+        name="admin-presentation-pdf-upload-init",
+    ),
+    path(
+        "presentations/<uuid:pk>/pdf/upload-complete/",
+        views.PresentationPdfUploadCompleteView.as_view(),
+        name="admin-presentation-pdf-upload-complete",
+    ),
+    path(
+        "presentations/<uuid:pk>/pdf/upload-abort/",
+        views.PresentationPdfUploadAbortView.as_view(),
+        name="admin-presentation-pdf-upload-abort",
+    ),
+    path(
+        "presentations/<uuid:pk>/pdf/upload/",
+        views.PresentationPdfUploadView.as_view(),
+        name="admin-presentation-pdf-upload",
+    ),
+    path(
         "presentations/<uuid:pk>/publish/",
         views.PresentationPublishView.as_view(),
         name="admin-presentation-publish",

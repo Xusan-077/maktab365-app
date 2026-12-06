@@ -60,7 +60,8 @@ export function NewPresentationDialog({
       const created = await getPresentationsAdminApi().create({
         chapter_id: chapter.id,
         title: chapter.title,
-        source: "template",
+        // Yangi taqdimot faqat PDF: shablon va HTML turlari endi yaratilmaydi (borlari tahrirlanadi).
+        source: "pdf",
       });
       void queryClient.invalidateQueries({ queryKey: adminPresentationKeys.all() });
       router.push(editorHref(created.id, returnTo));

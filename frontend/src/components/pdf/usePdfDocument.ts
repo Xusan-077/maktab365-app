@@ -161,3 +161,8 @@ export function useSlidesDocument(bookId: string, chapterId: string) {
     queryClient.fetchQuery(pdfQueries.slidesUrl(bookId, chapterId)),
   );
 }
+
+/** Admin yuklagan PDF taqdimot (ommaviy URL): Range bilan faqat kerakli sahifalar yuklanadi. */
+export function usePresentationPdf(url: string) {
+  return usePdfFromUrl(`presentation:${url}`, async () => ({ url }));
+}

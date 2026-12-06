@@ -207,6 +207,9 @@ export const MOCK_DECK: Presentation = {
   slide_count: MOCK_DECK_SLIDES.length,
   pages: [],
   pdf_download: false,
+  html_url: null,
+  pdf_url: null,
+  cover_url: null,
   published_at: "2026-12-01T10:00:00Z",
   updated_at: "2026-12-01T10:00:00Z",
 };
@@ -220,6 +223,8 @@ export const mockAdminDeck = (over: Partial<PresentationAdmin> = {}): Presentati
   conversion_status: "none",
   conversion_progress: 0,
   conversion_error: "",
+  html_size: 0,
+  pdf_size: 0,
   created_at: "2026-12-01T09:00:00Z",
   ...over,
 });

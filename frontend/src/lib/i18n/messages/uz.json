@@ -3368,7 +3368,9 @@
       "progress": "{matched} / {total} juft topildi",
       "done": "Hammasi juftlandi! Xatolar: {mistakes}",
       "retry": "Qaytadan"
-    }
+    },
+    "retry": "Qayta urinish",
+    "pageLabel": "{n}-sahifa, jami {total}"
   },
   "deckEditor": {
     "metaTitle": "Taqdimot muharriri",
@@ -3658,18 +3660,63 @@
       "loaded": "Namuna yuklandi. Saqlashni unutmang."
     },
     "topicCard": {
-      "title": "Interaktiv taqdimot",
-      "description": "Slaydlar, testlar va interaktiv mashqlar — o'quvchi mavzu panelidan ochadi.",
+      "title": "PDF taqdimot",
+      "description": "PDF fayl: har bir sahifa slayd bo'lib ko'rsatiladi — o'quvchi mavzu panelidan ochadi.",
       "none": "Bu mavzuda hali interaktiv taqdimot yo'q.",
       "create": "Taqdimot yaratish",
       "edit": "Muharrirda ochish"
     },
     "create": {
       "title": "Yangi taqdimot",
-      "description": "Sinf, darslik va mavzuni tanlang — shablon slaydlari bilan qoralama yaratiladi.",
+      "description": "Sinf, darslik va mavzuni tanlang — PDF taqdimot uchun qoralama yaratiladi, so'ng faylni yuklaysiz.",
       "existsDraft": "Bor · qoralama",
       "existsPublished": "Bor · nashr qilingan",
       "failed": "Taqdimotni yaratib bo'lmadi. Qayta urinib ko'ring."
+    },
+    "html": {
+      "title": "HTML fayl",
+      "empty": "Fayl hali yuklanmagan. Tayyor taqdimotni (.html) va muqova rasmini yuklang.",
+      "current": "Yuklangan: {slides} ta slayd, {size}",
+      "coverAlt": "Taqdimot muqovasi",
+      "file": "Taqdimot fayli (.html)",
+      "cover": "Muqova (JPG/PNG/WebP, ixtiyoriy)",
+      "hint": "Fayl o'z-o'zidan ishlashi kerak (shriftlar va rasmlar ichida). Slaydlar <section class=\"slide\"> bo'yicha sanaladi. Eskisi almashtiriladi.",
+      "upload": "Yuklash",
+      "replace": "Almashtirish",
+      "uploaded": "Fayl yuklandi",
+      "saveTitle": "Nomni saqlash",
+      "publishHint": "Fayl yuklangan — nashr qilish mumkin.",
+      "errors": {
+        "html_missing": "Avval HTML faylni yuklang.",
+        "no_slides": "Faylda slayd topilmadi (<section class=\"slide\">).",
+        "file_too_large": "Fayl juda katta (10 MB gacha).",
+        "unsupported_type": "Fayl turi noto'g'ri: <!DOCTYPE html> bilan boshlanadigan UTF-8 HTML yoki JPG/PNG/WebP muqova kerak.",
+        "file_empty": "Fayl bo'sh.",
+        "generic": "Yuklab bo'lmadi. Qayta urinib ko'ring."
+      }
+    },
+    "pdf": {
+      "title": "PDF fayl",
+      "empty": "Fayl hali yuklanmagan. Taqdimotni PDF ko'rinishida yuklang.",
+      "current": "Yuklangan: {pages} ta sahifa, {size}",
+      "file": "Taqdimot fayli (.pdf)",
+      "hint": "Faqat .pdf, 50 MB gacha. Har bir sahifa alohida slayd bo'lib ko'rsatiladi. Eskisi almashtiriladi.",
+      "upload": "Yuklash",
+      "replace": "Almashtirish",
+      "uploaded": "Fayl yuklandi",
+      "save": "Saqlash",
+      "publishHint": "Fayl yuklangan — nashr qilish mumkin.",
+      "errors": {
+        "pdf_missing": "Avval PDF faylni yuklang.",
+        "invalid_pdf": "PDF fayl buzilgan yoki o'qib bo'lmaydi.",
+        "pdf_encrypted": "PDF parol bilan himoyalangan — himoyasiz faylni yuklang.",
+        "file_too_large": "Fayl juda katta (50 MB gacha).",
+        "unsupported_type": "Fayl turi noto'g'ri: faqat .pdf fayl qabul qilinadi.",
+        "file_empty": "Fayl bo'sh.",
+        "generic": "Yuklab bo'lmadi. Qayta urinib ko'ring."
+      },
+      "progress": "Yuklanmoqda",
+      "cancel": "Bekor qilish"
     }
   },
   "presentationsCatalog": {
@@ -3719,6 +3766,32 @@
       "timeline": "Vaqt chizig'i",
       "flipcards": "Kartalar",
       "match": "Juftlash"
+    }
+  },
+  "presentationDemo": {
+    "back": "Orqaga",
+    "metaTitle": "{title} · taqdimot",
+    "slides": "Slaydlar",
+    "prev": "Oldingi slayd",
+    "next": "Keyingi slayd",
+    "position": "{n} / {total}",
+    "goTo": "{n}-slayd",
+    "fullscreen": "To‘liq ekran",
+    "exitFullscreen": "To‘liq ekrandan chiqish",
+    "unknownLayout": "Noma’lum slayd turi: «{layout}»",
+    "invalidSlide": "«{layout}» slaydida maydonlar xato: {fields}",
+    "unknownHint": "Bu slayd ko‘rsatilmadi — taqdimot ma’lumotini tekshiring.",
+    "imagePending": "Rasm tez orada",
+    "example": {
+      "solution": "Yechim",
+      "answer": "Javob"
+    },
+    "formula": {
+      "where": "Bu yerda:"
+    },
+    "catalog": {
+      "slides": "{count, plural, other {# ta slayd}}",
+      "cards": "{count, plural, other {# ta karta slaydi}}"
     }
   }
 }

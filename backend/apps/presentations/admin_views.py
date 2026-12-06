@@ -2,25 +2,35 @@
 
 O'chirish va nashrdan qaytarish — faqat admin (kitoblar kabi). Audit `presentation`."""
 
+from django.conf import settings
 from django.db import transaction
 from django.db.models import Q
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts import audit
 from apps.content.admin_views import IsAdmin, IsEditor
+from apps.content.pdf_serializers import (
+    PdfUploadCompleteSerializer,
+    PdfUploadFileSerializer,
+    PdfUploadInitSerializer,
+    PdfUploadPlanSerializer,
+)
 from apps.core.pagination import DefaultPagination
+from apps.core.throttling import PdfUploadThrottle
 
 from . import services
-from .models import Presentation, Status
+from .models import Presentation, Source, Status
 from .rules import validate_slides
 from .serializers import (
     DeckExportSerializer,
     DeckImportPreviewSerializer,
     DeckImportRequestSerializer,
+    HtmlUploadSerializer,
     PresentationAdminSerializer,
     PresentationCreateSerializer,
     PresentationListQuerySerializer,
@@ -133,7 +143,8 @@ class PresentationAdminDetailView(APIView):
         with transaction.atomic():
             presentation = _get(pk)
             before = audit.snapshot(presentation, SNAPSHOT_FIELDS)
-            if "slides" in data:
+            # HTML/PDF manbada slaydlar fayl ichida: `slides` e'tiborsiz.
+            if "slides" in data and presentation.source == Source.TEMPLATE:
                 published = presentation.status == Status.PUBLISHED
                 slides, errors = validate_slides(data["slides"], publish=published)
                 if errors:
@@ -151,8 +162,126 @@ class PresentationAdminDetailView(APIView):
         with transaction.atomic():
             presentation = _get(pk)
             _record(request, "delete", presentation)
-            presentation.delete()
+            services.delete_presentation(presentation)
         return Response(status=204)
+
+
+class PresentationHtmlUploadView(APIView):
+    permission_classes = [IsEditor]
+    parser_classes = [MultiPartParser]
+
+    @extend_schema(
+        operation_id="admin_presentations_html_upload",
+        tags=TAG,
+        request={"multipart/form-data": HtmlUploadSerializer},
+        responses=PresentationAdminSerializer,
+        summary="HTML manba: taqdimot fayli va ixtiyoriy muqova (eskisi almashtiriladi). "
+        "Xatolar: 409 `not_html_source`, 413 `file_too_large`, 415 `unsupported_type`, "
+        "400 `file.no_slides`",
+    )
+    def post(self, request, pk):
+        body = HtmlUploadSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        with transaction.atomic():
+            presentation = _get(pk)
+            before = audit.snapshot(presentation, SNAPSHOT_FIELDS)
+            services.upload_html(
+                presentation, body.validated_data["file"], body.validated_data.get("cover")
+            )
+            _record(request, "html_upload", presentation, before)
+        return Response(PresentationAdminSerializer(presentation).data)
+
+
+class PresentationPdfUploadInitView(APIView):
+    permission_classes = [IsEditor]
+    parser_classes = [JSONParser, FormParser]
+    throttle_classes = [PdfUploadThrottle]
+
+    @extend_schema(
+        operation_id="admin_presentations_pdf_upload_init",
+        tags=TAG,
+        request=PdfUploadInitSerializer,
+        responses=PdfUploadPlanSerializer,
+        summary="PDF yuklashni boshlash (darsliklar kabi): `direct` — R2/S3 multipart imzolangan "
+        "URL'lari, `proxy` — lokal (dev). Xatolar: 409 `not_pdf_source`, 413 `file_too_large`, "
+        "415 `unsupported_type`",
+    )
+    def post(self, request, pk):
+        body = PdfUploadInitSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        data = body.validated_data
+        plan = services.begin_pdf_upload(
+            _get(pk), data["filename"], data["size"], data["content_type"]
+        )
+        return Response(
+            {
+                "mode": plan.mode,
+                "part_size": plan.part_size,
+                "part_urls": list(plan.part_urls),
+                "expires_in": settings.PDF_SIGNED_URL_SECONDS,
+            }
+        )
+
+
+class PresentationPdfUploadCompleteView(APIView):
+    permission_classes = [IsEditor]
+    throttle_classes = [PdfUploadThrottle]
+
+    @extend_schema(
+        operation_id="admin_presentations_pdf_upload_complete",
+        tags=TAG,
+        request=PdfUploadCompleteSerializer,
+        responses=PresentationAdminSerializer,
+        summary="R2/S3 multipart'ni yakunlash: fayl o'qilib `%PDF-` imzosi va sahifalar soni "
+        "tekshiriladi, eski fayl almashtiriladi. Xatolar: 409 `no_pending_upload`, "
+        "400 `file.invalid_pdf` / `file.pdf_encrypted`, 413, 415",
+    )
+    def post(self, request, pk):
+        body = PdfUploadCompleteSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        presentation = _get(pk)
+        before = audit.snapshot(presentation, SNAPSHOT_FIELDS)
+        services.complete_pdf_upload(presentation, body.validated_data["parts"])
+        _record(request, "pdf_upload", presentation, before)
+        return Response(PresentationAdminSerializer(presentation).data)
+
+
+class PresentationPdfUploadAbortView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_presentations_pdf_upload_abort",
+        tags=TAG,
+        request=None,
+        responses={204: None},
+        summary="Tugallanmagan PDF yuklashni bekor qilish (joriy faylga tegmaydi)",
+    )
+    def post(self, request, pk):
+        services.abort_pdf_upload(_get(pk))
+        return Response(status=204)
+
+
+class PresentationPdfUploadView(APIView):
+    permission_classes = [IsEditor]
+    parser_classes = [MultiPartParser]
+    throttle_classes = [PdfUploadThrottle]
+
+    @extend_schema(
+        operation_id="admin_presentations_pdf_upload",
+        tags=TAG,
+        request={"multipart/form-data": PdfUploadFileSerializer},
+        responses=PresentationAdminSerializer,
+        summary="Lokal (dev) rejim: PDF'ni backend orqali yuklash (R2/S3 da 409 "
+        "`direct_upload_required`)",
+    )
+    def post(self, request, pk):
+        body = PdfUploadFileSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        presentation = _get(pk)
+        before = audit.snapshot(presentation, SNAPSHOT_FIELDS)
+        services.upload_pdf(presentation, body.validated_data["file"])
+        _record(request, "pdf_upload", presentation, before)
+        return Response(PresentationAdminSerializer(presentation).data)
 
 
 class PresentationPublishView(APIView):

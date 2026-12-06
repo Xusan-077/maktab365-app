@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Presentation, Search, SearchX, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -66,9 +66,10 @@ function CountBadge({ count, selected }: { count: number; selected: boolean }) {
 
 /**
  * `/taqdimotlar`: darsliklardagi mavzular taqdimotlari. Qidiruv (300 ms), sinf va fan chiplari
- * (faqat taqdimoti borlari, soni bilan) — hammasi URL'da (`?q=&sinf=&fan=`).
+ * (faqat taqdimoti borlari, soni bilan) — hammasi URL'da (`?q=&sinf=&fan=`). `demos` — natijalardan
+ * oldin yangi formatdagi demo taqdimotlar bo'limi (serverda, faqat lokal).
  */
-export function PresentationsCatalogView() {
+export function PresentationsCatalogView({ demos }: { demos?: ReactNode } = {}) {
   const t = useTranslations("presentationsCatalog");
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -121,6 +122,8 @@ export function PresentationsCatalogView() {
   };
 
   const filtered = hasCatalogFilters(filters);
+  // Demo kartalar bor, filtr yo'q va bazada taqdimot yo'q — «hech narsa topilmadi» bo'limi ortiqcha.
+  const hideEmptyResults = Boolean(demos) && !filtered && total === 0;
 
   return (
     <div className="max-w-site mx-auto flex w-full flex-col gap-8 px-4 pt-8 pb-20 sm:px-8 sm:pt-12">
@@ -217,100 +220,104 @@ export function PresentationsCatalogView() {
         </FilterRow>
       </section>
 
-      <section aria-labelledby="presentations-results" className="flex flex-col gap-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="presentations-results" className="text-lg font-bold" aria-live="polite">
-            {total === undefined ? t("loading") : t("found", { count: total })}
-          </h2>
-          {filtered && (
-            <div className="flex flex-wrap items-center gap-2">
-              {filters.q && (
-                <ActiveFilter
-                  label={`«${filters.q}»`}
-                  removeLabel={t("removeFilter", { name: filters.q })}
-                  onRemove={() => navigate({ ...filters, q: undefined })}
-                />
-              )}
-              {filters.grade && (
-                <ActiveFilter
-                  label={t("card.grade", { grade: filters.grade })}
-                  removeLabel={t("removeFilter", {
-                    name: t("card.grade", { grade: filters.grade }),
-                  })}
-                  onRemove={() => navigate({ ...filters, grade: undefined })}
-                />
-              )}
-              {filters.subject && (
-                <ActiveFilter
-                  label={subjectLabel(filters.subject)}
-                  removeLabel={t("removeFilter", { name: subjectLabel(filters.subject) })}
-                  onRemove={() => navigate({ ...filters, subject: undefined })}
-                />
-              )}
-              <button
-                type="button"
-                onClick={() => navigate({})}
-                className="text-link px-1 text-sm font-semibold hover:underline"
-              >
-                {t("clearAll")}
-              </button>
-            </div>
-          )}
-        </div>
+      {demos}
 
-        {list.isError && items.length === 0 ? (
-          <div role="alert" className="flex flex-col items-start gap-3">
-            <p className="text-muted">{t("error")}</p>
-            <Button variant="secondary" onClick={() => void list.refetch()}>
-              {t("retry")}
-            </Button>
-          </div>
-        ) : list.isPending ? (
-          <div className={grid} data-testid="presentations-skeleton">
-            {Array.from({ length: 6 }, (_, index) => (
-              <PresentationCatalogCardSkeleton key={index} />
-            ))}
-          </div>
-        ) : items.length === 0 ? (
-          filtered ? (
-            <EmptyState
-              icon={SearchX}
-              action={
-                <Button variant="secondary" onClick={() => navigate({})}>
+      {!hideEmptyResults && (
+        <section aria-labelledby="presentations-results" className="flex flex-col gap-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="presentations-results" className="text-lg font-bold" aria-live="polite">
+              {total === undefined ? t("loading") : t("found", { count: total })}
+            </h2>
+            {filtered && (
+              <div className="flex flex-wrap items-center gap-2">
+                {filters.q && (
+                  <ActiveFilter
+                    label={`«${filters.q}»`}
+                    removeLabel={t("removeFilter", { name: filters.q })}
+                    onRemove={() => navigate({ ...filters, q: undefined })}
+                  />
+                )}
+                {filters.grade && (
+                  <ActiveFilter
+                    label={t("card.grade", { grade: filters.grade })}
+                    removeLabel={t("removeFilter", {
+                      name: t("card.grade", { grade: filters.grade }),
+                    })}
+                    onRemove={() => navigate({ ...filters, grade: undefined })}
+                  />
+                )}
+                {filters.subject && (
+                  <ActiveFilter
+                    label={subjectLabel(filters.subject)}
+                    removeLabel={t("removeFilter", { name: subjectLabel(filters.subject) })}
+                    onRemove={() => navigate({ ...filters, subject: undefined })}
+                  />
+                )}
+                <button
+                  type="button"
+                  onClick={() => navigate({})}
+                  className="text-link px-1 text-sm font-semibold hover:underline"
+                >
                   {t("clearAll")}
-                </Button>
-              }
-            >
-              {t("empty")}
-            </EmptyState>
-          ) : (
-            <EmptyState icon={Presentation}>{t("none")}</EmptyState>
-          )
-        ) : (
-          <>
-            <ul
-              className={cn(grid, list.isPlaceholderData && "opacity-60 transition-opacity")}
-              data-testid="presentations-grid"
-            >
-              {items.map((item) => (
-                <li key={item.id}>
-                  <PresentationCatalogCard item={item} />
-                </li>
-              ))}
-            </ul>
-            {list.hasNextPage && (
-              <Button
-                variant="secondary"
-                className="self-center"
-                disabled={list.isFetchingNextPage}
-                onClick={() => void list.fetchNextPage()}
-              >
-                {t("more")}
-              </Button>
+                </button>
+              </div>
             )}
-          </>
-        )}
-      </section>
+          </div>
+
+          {list.isError && items.length === 0 ? (
+            <div role="alert" className="flex flex-col items-start gap-3">
+              <p className="text-muted">{t("error")}</p>
+              <Button variant="secondary" onClick={() => void list.refetch()}>
+                {t("retry")}
+              </Button>
+            </div>
+          ) : list.isPending ? (
+            <div className={grid} data-testid="presentations-skeleton">
+              {Array.from({ length: 6 }, (_, index) => (
+                <PresentationCatalogCardSkeleton key={index} />
+              ))}
+            </div>
+          ) : items.length === 0 ? (
+            filtered ? (
+              <EmptyState
+                icon={SearchX}
+                action={
+                  <Button variant="secondary" onClick={() => navigate({})}>
+                    {t("clearAll")}
+                  </Button>
+                }
+              >
+                {t("empty")}
+              </EmptyState>
+            ) : (
+              <EmptyState icon={Presentation}>{t("none")}</EmptyState>
+            )
+          ) : (
+            <>
+              <ul
+                className={cn(grid, list.isPlaceholderData && "opacity-60 transition-opacity")}
+                data-testid="presentations-grid"
+              >
+                {items.map((item) => (
+                  <li key={item.id}>
+                    <PresentationCatalogCard item={item} />
+                  </li>
+                ))}
+              </ul>
+              {list.hasNextPage && (
+                <Button
+                  variant="secondary"
+                  className="self-center"
+                  disabled={list.isFetchingNextPage}
+                  onClick={() => void list.fetchNextPage()}
+                >
+                  {t("more")}
+                </Button>
+              )}
+            </>
+          )}
+        </section>
+      )}
     </div>
   );
 }

@@ -1413,6 +1413,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/presentations/{id}/html/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** HTML manba: taqdimot fayli va ixtiyoriy muqova (eskisi almashtiriladi). Xatolar: 409 `not_html_source`, 413 `file_too_large`, 415 `unsupported_type`, 400 `file.no_slides` */
+        post: operations["admin_presentations_html_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/{id}/pdf/upload-init/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** PDF yuklashni boshlash (darsliklar kabi): `direct` — R2/S3 multipart imzolangan URL'lari, `proxy` — lokal (dev). Xatolar: 409 `not_pdf_source`, 413 `file_too_large`, 415 `unsupported_type` */
+        post: operations["admin_presentations_pdf_upload_init"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/{id}/pdf/upload-complete/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** R2/S3 multipart'ni yakunlash: fayl o'qilib `%PDF-` imzosi va sahifalar soni tekshiriladi, eski fayl almashtiriladi. Xatolar: 409 `no_pending_upload`, 400 `file.invalid_pdf` / `file.pdf_encrypted`, 413, 415 */
+        post: operations["admin_presentations_pdf_upload_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/{id}/pdf/upload-abort/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tugallanmagan PDF yuklashni bekor qilish (joriy faylga tegmaydi) */
+        post: operations["admin_presentations_pdf_upload_abort"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/{id}/pdf/upload/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lokal (dev) rejim: PDF'ni backend orqali yuklash (R2/S3 da 409 `direct_upload_required`) */
+        post: operations["admin_presentations_pdf_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/presentations/{id}/publish/": {
         parameters: {
             query?: never;
@@ -3477,6 +3562,18 @@ export interface components {
             /** Regions */
             regions: components["schemas"]["HotspotRegion"][];
         };
+        HtmlUploadRequest: {
+            /**
+             * Format: binary
+             * @description To'liq HTML hujjat (`<!doctype html>`), UTF-8
+             */
+            file: string;
+            /**
+             * Format: binary
+             * @description Muqova (JPEG/PNG/WebP), katalog kartasida
+             */
+            cover?: string;
+        };
         Identity: {
             /** Format: uuid */
             readonly id: string;
@@ -4164,6 +4261,11 @@ export interface components {
             readonly slide_count: number;
             readonly pages: components["schemas"]["PresentationPage"][];
             readonly pdf_download: boolean;
+            /** @description HTML manba: o'z-o'zidan ishlaydigan taqdimot fayli (`?embed=1` bilan ochiladi) */
+            readonly html_url: string | null;
+            /** @description PDF manba: taqdimot fayli (brauzerda pdf.js bilan sahifama-sahifa chiziladi) */
+            readonly pdf_url: string | null;
+            readonly cover_url: string | null;
             /** Format: date-time */
             readonly published_at: string | null;
             /** Format: date-time */
@@ -4188,6 +4290,11 @@ export interface components {
             readonly slide_count: number;
             readonly pages: components["schemas"]["PresentationPage"][];
             readonly pdf_download: boolean;
+            /** @description HTML manba: o'z-o'zidan ishlaydigan taqdimot fayli (`?embed=1` bilan ochiladi) */
+            readonly html_url: string | null;
+            /** @description PDF manba: taqdimot fayli (brauzerda pdf.js bilan sahifama-sahifa chiziladi) */
+            readonly pdf_url: string | null;
+            readonly cover_url: string | null;
             /** Format: date-time */
             readonly published_at: string | null;
             /** Format: date-time */
@@ -4196,6 +4303,8 @@ export interface components {
             readonly conversion_status: components["schemas"]["PresentationConversionStatusEnum"];
             readonly conversion_progress: number;
             readonly conversion_error: string;
+            readonly html_size: number;
+            readonly pdf_size: number;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -4224,6 +4333,9 @@ export interface components {
             readonly slide_types: string[];
             readonly interactive_count: number;
             readonly quiz_questions: number;
+            readonly source: components["schemas"]["PresentationSourceEnum"];
+            /** @description Muqova rasmi (HTML taqdimot); bo'lmasa karta fan temasida chiziladi */
+            readonly cover_url: string | null;
             /** Format: date-time */
             readonly updated_at: string;
         };
@@ -4310,9 +4422,10 @@ export interface components {
         /**
          * @description * `template` - Template
          *     * `pdf` - PDF
+         *     * `html` - HTML
          * @enum {string}
          */
-        PresentationSourceEnum: "template" | "pdf";
+        PresentationSourceEnum: "template" | "pdf" | "html";
         /**
          * @description * `math` - Math
          *     * `bio` - Bio
@@ -7574,6 +7687,129 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeckExport"];
+                };
+            };
+        };
+    };
+    admin_presentations_html_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["HtmlUploadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresentationAdmin"];
+                };
+            };
+        };
+    };
+    admin_presentations_pdf_upload_init: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PdfUploadInitRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PdfUploadInitRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PdfUploadPlan"];
+                };
+            };
+        };
+    };
+    admin_presentations_pdf_upload_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PdfUploadCompleteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PdfUploadCompleteRequest"];
+                "multipart/form-data": components["schemas"]["PdfUploadCompleteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresentationAdmin"];
+                };
+            };
+        };
+    };
+    admin_presentations_pdf_upload_abort: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_presentations_pdf_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PdfUploadFileRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresentationAdmin"];
                 };
             };
         };

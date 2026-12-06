@@ -39,7 +39,7 @@ export function TopicDeckAdminCard({ topicId, title }: { topicId: string; title:
       const created = await getPresentationsAdminApi().create({
         chapter_id: topicId,
         title,
-        source: "template",
+        source: "pdf",
       });
       router.push(editorHref(created.id, pathname));
     } catch (error) {

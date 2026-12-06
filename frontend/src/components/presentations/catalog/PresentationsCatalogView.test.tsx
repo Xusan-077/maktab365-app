@@ -59,6 +59,8 @@ const card = (over: Partial<PresentationCard> = {}): PresentationCard => ({
   slide_types: ["title", "graph", "quiz", "goodbye"],
   interactive_count: 2,
   quiz_questions: 4,
+  source: "template",
+  cover_url: null,
   updated_at: "2026-12-03T00:00:00Z",
   ...over,
 });

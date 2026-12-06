@@ -6,6 +6,8 @@ import type { DeckExport, DeckImportPreview, PresentationAdmin, SampleSubject } 
 import type { PresentationTheme } from "./types";
 
 type Schemas = components["schemas"];
+type PdfUploadPlan = Schemas["PdfUploadPlan"];
+type PdfUploadPart = Schemas["PdfUploadPartRequest"];
 export type PresentationCreateInput = Schemas["PresentationCreateRequest"];
 export type PresentationPatch = Schemas["PatchedPresentationUpdateRequest"];
 
@@ -89,6 +91,52 @@ export class PresentationsAdminApi {
         params: { path: { id } },
       }),
     );
+  }
+
+  /** HTML manba: tayyor taqdimot fayli va ixtiyoriy muqova (eskisi almashtiriladi). */
+  async uploadHtml(id: string, file: File, cover?: File | null): Promise<PresentationAdmin> {
+    const result = await this.client.POST("/api/v1/admin/presentations/{id}/html/", {
+      params: { path: { id } },
+      body: { file: "" },
+      // multipart: Content-Type'ni brauzer chegara (boundary) bilan o'zi qo'yadi.
+      bodySerializer: () => {
+        const form = new FormData();
+        form.set("file", file);
+        if (cover) form.set("cover", cover);
+        return form;
+      },
+    });
+    return unwrap(result);
+  }
+
+  /**
+   * PDF manba (darsliklar kabi, `lib/admin/pdf-upload.ts` `uploadPdf` bilan): `direct` — R2/S3 ga
+   * bo'laklab imzolangan URL'larga PUT, `proxy` — lokal dev'da BFF orqali `pdfProxyUrl` ga.
+   */
+  async initPdfUpload(
+    id: string,
+    file: { name: string; size: number; type: string },
+  ): Promise<PdfUploadPlan> {
+    const result = await this.client.POST("/api/v1/admin/presentations/{id}/pdf/upload-init/", {
+      params: { path: { id } },
+      body: { filename: file.name, size: file.size, content_type: file.type },
+    });
+    return unwrap(result);
+  }
+
+  async completePdfUpload(id: string, parts: PdfUploadPart[]): Promise<PresentationAdmin> {
+    const result = await this.client.POST("/api/v1/admin/presentations/{id}/pdf/upload-complete/", {
+      params: { path: { id } },
+      body: { parts },
+    });
+    return unwrap(result);
+  }
+
+  async abortPdfUpload(id: string): Promise<void> {
+    const result = await this.client.POST("/api/v1/admin/presentations/{id}/pdf/upload-abort/", {
+      params: { path: { id } },
+    });
+    if (result.error) unwrap(result);
   }
 
   /** Tekshiruv (nashr qoidalari bilan); hech narsa saqlanmaydi. */

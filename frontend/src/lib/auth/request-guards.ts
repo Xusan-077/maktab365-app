@@ -58,13 +58,14 @@ export function toBffUrl(url: string): string {
 /** BFF orqali o'tadigan so'rov tanasi chegarasi: oddiy API so'rovlari (JSON, muqova rasmi). */
 export const MAX_BODY_BYTES = 12 * 1024 * 1024;
 /**
- * Lokal (dev) PDF yuklash `POST …/admin/pdf-books/<id>/upload/` backend orqali ketadi; prod'da PDF
+ * Lokal (dev) PDF yuklash `POST …/admin/pdf-books/<id>/upload/` (va kitoblar, bo'lim slaydlari, PDF
+ * taqdimot `…/presentations/<id>/pdf/upload/`) backend orqali ketadi; prod'da PDF
  * baytlari BFF'dan o'tmaydi (to'g'ridan-to'g'ri R2/S3). Hajm chegarasini backend
  * (`PDF_BOOK_MAX_BYTES`, ixtiyoriy) belgilaydi, BFF'da bu yo'l uchun chegara yo'q.
  */
 export const MAX_PDF_BODY_BYTES = Number.POSITIVE_INFINITY;
 const PDF_UPLOAD_PATH =
-  /^\/api\/v1\/admin\/(?:pdf-books\/[0-9a-f-]{36}\/(?:chapters\/[0-9a-f-]{36}\/slides\/)?|books\/[0-9a-f-]{36}\/)upload\/$/;
+  /^\/api\/v1\/admin\/(?:pdf-books\/[0-9a-f-]{36}\/(?:chapters\/[0-9a-f-]{36}\/slides\/)?|books\/[0-9a-f-]{36}\/|presentations\/[0-9a-f-]{36}\/pdf\/)upload\/$/;
 
 export const isPdfUploadPath = (path: string) => PDF_UPLOAD_PATH.test(path);
 
