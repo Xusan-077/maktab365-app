@@ -3371,7 +3371,8 @@
     },
     "retry": "Try again",
     "pageLabel": "Page {n} of {total}",
-    "preparing": "Preparing the slides — they'll open automatically in a few seconds."
+    "preparing": "Loading the presentation",
+    "preparingHint": "Just a few seconds — the slides will open automatically."
   },
   "deckEditor": {
     "metaTitle": "Presentation editor",
