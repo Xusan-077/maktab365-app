@@ -2,7 +2,16 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, EyeOff, FileText, Pencil, Presentation, Trash2 } from "lucide-react";
+import {
+  Download,
+  Eye,
+  EyeOff,
+  FileText,
+  Pencil,
+  Presentation,
+  RotateCw,
+  Trash2,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -56,6 +65,11 @@ export function DeckList({
       await Promise.all([refresh(), publicRefresh()]);
     },
   });
+  const rerender = useMutation({
+    mutationFn: (deck: DeckAdmin) => getTemplateDecksAdminApi().render(deck.id),
+    onSuccess: () => refresh(),
+    onError: (error) => toast({ variant: "error", title: errorText(error) }),
+  });
   const visibility = useMutation({
     mutationFn: (deck: DeckAdmin) =>
       deck.status === "published"
@@ -106,7 +120,12 @@ export function DeckList({
             const subject = deck.subject_title
               ? getLocalized(deck.subject_title as LocalizedText, locale)
               : deck.subject;
-            const noFile = deck.source === "pdf" && deck.slide_count === 0;
+            const pptx = Boolean(deck.pptx_template);
+            const rendering =
+              deck.render_status === "queued" || deck.render_status === "processing";
+            const failed = deck.render_status === "failed";
+            const noFile =
+              (deck.source === "pdf" && deck.slide_count === 0) || (pptx && !deck.pdf_url);
             return (
               <li
                 key={deck.id}
@@ -120,9 +139,21 @@ export function DeckList({
                       {subject} · {tc("card.grade", { grade: deck.grade })}
                     </span>
                     <Badge variant={deck.source === "json" ? "primary" : "neutral"}>
-                      {deck.source === "json" ? "JSON" : "PDF"}
+                      {pptx ? "PPTX" : deck.source === "json" ? "JSON" : "PDF"}
                     </Badge>
-                    {noFile ? (
+                    {rendering ? (
+                      <Badge variant="accent" data-testid="deck-rendering">
+                        {t("rendering")}
+                      </Badge>
+                    ) : failed ? (
+                      <Badge variant="danger" data-testid="deck-render-failed">
+                        {t("renderFailed", {
+                          reason: t.has(`renderErrors.${deck.render_error}`)
+                            ? t(`renderErrors.${deck.render_error}` as never)
+                            : t("renderErrors.render_failed"),
+                        })}
+                      </Badge>
+                    ) : noFile ? (
                       <Badge variant="danger">{t("noFile")}</Badge>
                     ) : (
                       <span>
@@ -146,6 +177,28 @@ export function DeckList({
                     <FileText className="size-4" aria-hidden="true" />
                     {t("open")}
                   </Button>
+                  {deck.pptx_url && (
+                    <a
+                      href={deck.pptx_url}
+                      download
+                      className="text-link hover:bg-subtle inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold"
+                    >
+                      <Download className="size-4" aria-hidden="true" />
+                      {t("downloadPptx")}
+                    </a>
+                  )}
+                  {failed && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="gap-1.5"
+                      loading={rerender.isPending && rerender.variables?.id === deck.id}
+                      onClick={() => rerender.mutate(deck)}
+                    >
+                      <RotateCw className="size-4" aria-hidden="true" />
+                      {t("retryRender")}
+                    </Button>
+                  )}
                   <Button
                     variant="ghost"
                     size="sm"

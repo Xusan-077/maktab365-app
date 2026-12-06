@@ -12,3 +12,5 @@ export type DeckCreateInput = Schemas["DeckCreateRequest"];
 export type DeckPatch = Schemas["PatchedDeckUpdateRequest"];
 export type DeckValidateResult = Schemas["DeckValidateResponse"];
 export type DeckSource = Schemas["DeckCreateSourceEnum"];
+export type PptxTemplate = Schemas["PptxTemplate"];
+export type DeckRenderStatus = Schemas["DeckRenderStatusEnum"];

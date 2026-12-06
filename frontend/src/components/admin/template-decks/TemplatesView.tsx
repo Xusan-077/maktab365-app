@@ -1,18 +1,28 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Download } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Check, Copy, Download, Upload } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DeckThumbnail } from "@/components/template-decks/DeckThumbnail";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/hooks/useToast";
+import { adminQueries } from "@/lib/admin/queries";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
+import { PPTX_SAMPLE_URL } from "@/lib/template-decks/admin-api";
 import { buildAiPrompt } from "@/lib/template-decks/ai-prompt";
+import { deckQueries } from "@/lib/template-decks/queries";
 import { validateDeck, type DeckSlide } from "@/lib/template-decks/schema";
 import { TEMPLATES } from "@/presentation-templates/registry";
 import type { DeckTemplate } from "@/presentation-templates/types";
+import type { LocalizedText } from "@/types/i18n";
+import { QueryError } from "../QueryError";
+import { PptxGuide, PptxTemplateCard } from "./PptxTemplates";
+import { PptxTemplateDialog } from "./PptxTemplateDialog";
 
 const PATHS = {
   path: "src/presentation-templates/",
@@ -67,9 +77,18 @@ function CodeBlock({ children, label }: { children: string; label?: string }) {
   );
 }
 
-/** «Shablonlar»: kartalar, «yangi shablon qanday qo'shiladi» qo'llanmasi va AI prompt. */
+/**
+ * «Shablonlar»: kod va PPTX shablon kartalari, «PPTX shablon yuklash», PPTX ko'rsatmasi, kod
+ * shabloni qo'llanmasi (dasturchi uchun) va AI prompt.
+ */
 export function TemplatesView() {
   const t = useTranslations("templateDecks.admin.templates");
+  const tp = useTranslations("templateDecks.admin.templates.pptx");
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const pptx = useQuery(deckQueries.pptxTemplates());
+  const subjects = useQuery(adminQueries.subjects());
+  const subjectTitle = (slug: string) =>
+    subjects.data?.find((subject) => subject.slug === slug)?.title as LocalizedText | undefined;
   const locale = useLocale() as Locale;
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
@@ -94,7 +113,32 @@ export function TemplatesView() {
 
   return (
     <>
-      <PageHeader title={t("title")} description={t("lead")} />
+      <PageHeader
+        title={t("title")}
+        description={t("lead")}
+        action={
+          <Button className="gap-2" onClick={() => setUploadOpen(true)} data-testid="pptx-upload">
+            <Upload className="size-4" aria-hidden="true" />
+            {tp("upload")}
+          </Button>
+        }
+      />
+
+      <div className="bg-subtle flex flex-wrap items-center justify-between gap-3 rounded-xl p-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2 className="font-bold">{tp("title")}</h2>
+          <p className="text-muted text-sm">{tp("lead")}</p>
+        </div>
+        <a
+          href={PPTX_SAMPLE_URL}
+          download
+          className="border-border bg-surface hover:bg-background inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border px-3 text-sm font-semibold"
+          data-testid="pptx-sample"
+        >
+          <Download className="size-4" aria-hidden="true" />
+          {tp("sample")}
+        </a>
+      </div>
 
       <section
         aria-label={t("title")}
@@ -109,11 +153,15 @@ export function TemplatesView() {
               key={template.id}
               className="border-border bg-surface flex min-w-0 flex-col gap-4 rounded-2xl border p-4"
             >
-              <header className="flex flex-col gap-1">
-                <h2 className="text-lg font-bold">{getLocalized(template.name, locale)}</h2>
-                <p className="text-muted text-sm">
-                  {t("id", { id: template.id })} · {t("forSubject", { subject: template.subject })}
-                </p>
+              <header className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <h2 className="text-lg font-bold">{getLocalized(template.name, locale)}</h2>
+                  <p className="text-muted text-sm">
+                    {t("id", { id: template.id })} ·{" "}
+                    {t("forSubject", { subject: template.subject })}
+                  </p>
+                </div>
+                <Badge variant="neutral">{tp("codeBadge")}</Badge>
               </header>
               <div>
                 <h3 className="text-sm font-semibold">{t("palette")}</h3>
@@ -152,7 +200,19 @@ export function TemplatesView() {
             </article>
           );
         })}
+        {pptx.data?.map((template) => (
+          <PptxTemplateCard
+            key={template.id}
+            template={template}
+            subjectTitle={subjectTitle(template.subject)}
+          />
+        ))}
+        {pptx.isPending && <Skeleton className="h-72 rounded-2xl" />}
       </section>
+      {pptx.isError && <QueryError error={pptx.error} onRetry={() => void pptx.refetch()} />}
+      {pptx.data?.length === 0 && <p className="text-muted text-sm">{tp("empty")}</p>}
+
+      <PptxGuide />
 
       <section aria-labelledby="how-title" className="flex flex-col gap-4">
         <div>
@@ -209,6 +269,8 @@ export function TemplatesView() {
           {prompt}
         </pre>
       </section>
+
+      <PptxTemplateDialog open={uploadOpen} onOpenChange={setUploadOpen} />
     </>
   );
 }

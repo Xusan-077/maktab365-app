@@ -3871,7 +3871,8 @@
       "metaTitle": "Presentation",
       "toCatalog": "All presentations",
       "notFound": "Presentation not found or not published yet.",
-      "broken": "This presentation can't be displayed."
+      "broken": "This presentation can't be displayed.",
+      "downloadPptx": "Download PPTX"
     },
     "catalog": {
       "metaTitle": "Presentations by subject and grade",
@@ -3938,7 +3939,7 @@
           "sourcePdf": "PDF file",
           "template": "Template",
           "templatePlaceholder": "Choose a template",
-          "templateHint": "Templates live in code; see the “Templates” page to add a new one.",
+          "templateHint": "Code templates and uploaded PPTX templates. Add a new one on the Templates page.",
           "json": "Presentation JSON",
           "jsonFile": "Choose JSON file",
           "jsonFileName": "File: {name}",
@@ -3955,7 +3956,9 @@
           "required": "Required",
           "topicTooLong": "The topic name must be 200 characters or fewer",
           "pdfRequired": "Choose a PDF file",
-          "jsonRequired": "Upload or paste the JSON"
+          "jsonRequired": "Upload or paste the JSON",
+          "pptxSuffix": "{name} · PPTX",
+          "previewPptx": "With a PPTX template the presentation is prepared as a PDF in the background after saving (a few seconds) — open it from the list with “Open on site”."
         },
         "actions": {
           "check": "Check",
@@ -4005,8 +4008,20 @@
           "deleteText": "“{topic}” will be removed completely and its site link will stop working.",
           "deleted": "Presentation deleted",
           "published": "Presentation is visible on the site",
-          "unpublished": "Presentation hidden"
-        }
+          "unpublished": "Presentation hidden",
+          "rendering": "Preparing…",
+          "renderFailed": "Error: {reason}",
+          "retryRender": "Prepare again",
+          "downloadPptx": "Download PPTX",
+          "renderErrors": {
+            "converter_unavailable": "no PDF converter on the server",
+            "convert_failed": "could not convert to PDF",
+            "convert_timeout": "PDF conversion took too long",
+            "render_failed": "could not build the presentation",
+            "invalid_template": "template file is broken"
+          }
+        },
+        "renderQueued": "The PDF version is being prepared in the background"
       },
       "templates": {
         "metaTitle": "Templates",
@@ -4019,7 +4034,7 @@
         "download": "Download sample JSON",
         "none": "No templates yet.",
         "how": {
-          "title": "How to add a new template",
+          "title": "Add a code template (for developers)",
           "lead": "A template is code. After deploy it appears on the cards and in the “Add presentation” dropdown automatically.",
           "step1": "Create a folder",
           "step1Text": "Create a new folder inside {path} (for example, geografiya).",
@@ -4038,6 +4053,73 @@
           "copied": "Copied",
           "copyFailed": "Couldn't copy",
           "label": "AI prompt text"
+        },
+        "pptx": {
+          "title": "PPTX templates",
+          "lead": "A template designed in PowerPoint: presentation texts are placed into this design, the site shows it as a PDF and the .pptx can be downloaded.",
+          "upload": "Upload PPTX template",
+          "sample": "Download sample template",
+          "empty": "No PPTX templates yet. Download the sample, style it and upload it.",
+          "badge": "PPTX",
+          "codeBadge": "Code",
+          "layouts": "{count} layouts",
+          "decks": "{count} presentations",
+          "fontsWarn": "Fonts missing on the server: {fonts}. The PDF will use similar fonts.",
+          "download": "Download template file",
+          "delete": "Delete",
+          "deleteTitle": "Delete the template?",
+          "deleteText": "The “{name}” template will be deleted.",
+          "deleted": "Template deleted",
+          "inUse": "Presentations use this template — move them to another template first.",
+          "dialog": {
+            "title": "Upload PPTX template",
+            "name": "Name",
+            "namePlaceholder": "For example: Geography — green",
+            "subject": "Subject",
+            "subjectPlaceholder": "Choose a subject",
+            "file": ".pptx file",
+            "choose": "Choose file",
+            "replace": "Another file",
+            "none": "No file chosen",
+            "fileHint": "Up to 50 MB. Layouts and text boxes must be named as in the guide below.",
+            "submit": "Upload and check",
+            "cancel": "Cancel",
+            "uploaded": "Template added",
+            "errorsTitle": "The template has problems ({count})",
+            "required": "Required",
+            "fileRequired": "Choose a .pptx file"
+          },
+          "errors": {
+            "layout_missing": "Layout “{layout}” not found",
+            "placeholder_missing": "{name} not found in the {layout} layout",
+            "invalid_file": "The file is not a .pptx or is broken",
+            "unsafe_archive": "The file content is too large or suspicious",
+            "file_too_large": "The file is larger than 50 MB",
+            "unknown": "Could not check the template ({code})"
+          },
+          "how": {
+            "title": "How to prepare a PPTX template",
+            "lead": "10–15 minutes in PowerPoint. You only style the look — the site places the text itself.",
+            "step1": "Download the sample template",
+            "step1Text": "It has 8 ready layouts with the text boxes already named.",
+            "step2": "Open the Slide Master",
+            "step2Text": "PowerPoint: View → Slide Master. Each layout is named after a slide type: title, plan, definition, points, facts, table, quiz, summary. Don't rename the layouts.",
+            "step3": "Style it",
+            "step3Text": "Change backgrounds, colors, pictures, icons and fonts as you like. Text boxes can be moved and resized.",
+            "step4": "Keep the text box names",
+            "step4Text": "Home → Select → Selection Pane (Alt+F10) shows each box name: title, item_1 … item_4 and so on. Don't delete or rename them. If you want a card background, give it to the text box itself (Shape Fill) — an unused box then leaves no empty card.",
+            "step5": "Save and upload",
+            "step5Text": "Save as .pptx and upload it with “Upload PPTX template”. The site checks the layouts and boxes and tells you exactly what is missing.",
+            "tableTitle": "Layouts and text boxes",
+            "colLayout": "Layout",
+            "colRequired": "Required boxes",
+            "colOptional": "Optional",
+            "tipsTitle": "Tips",
+            "tip1": "Use common fonts: Arial, Calibri, Montserrat, Roboto, Open Sans, Lato, Inter. Others are replaced by similar fonts in the PDF.",
+            "tip2": "Leave room for text: long text shrinks automatically, but it shouldn't get too small.",
+            "tip3": "If the quiz layout has no answer box, the correct answer goes into the slide notes.",
+            "tip4": "Canva has no Slide Master and Canva exports are not tested yet — PowerPoint is recommended."
+          }
         }
       }
     }

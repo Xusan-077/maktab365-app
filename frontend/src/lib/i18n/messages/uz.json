@@ -3871,7 +3871,8 @@
       "metaTitle": "Taqdimot",
       "toCatalog": "Barcha taqdimotlar",
       "notFound": "Taqdimot topilmadi yoki hali e'lon qilinmagan.",
-      "broken": "Bu taqdimotni ko'rsatib bo'lmadi."
+      "broken": "Bu taqdimotni ko'rsatib bo'lmadi.",
+      "downloadPptx": "PPTX yuklab olish"
     },
     "catalog": {
       "metaTitle": "Taqdimotlar — fanlar va sinflar bo'yicha",
@@ -3938,7 +3939,7 @@
           "sourcePdf": "PDF fayl",
           "template": "Shablon",
           "templatePlaceholder": "Shablonni tanlang",
-          "templateHint": "Shablonlar kodda saqlanadi; yangisini qo'shish — «Shablonlar» sahifasida.",
+          "templateHint": "Kod shablonlari va yuklangan PPTX shablonlar. Yangisini «Shablonlar» sahifasida qo'shing.",
           "json": "Taqdimot JSON'i",
           "jsonFile": "JSON fayl tanlash",
           "jsonFileName": "Fayl: {name}",
@@ -3955,7 +3956,9 @@
           "required": "To'ldirish shart",
           "topicTooLong": "Mavzu nomi 200 belgidan oshmasin",
           "pdfRequired": "PDF faylni tanlang",
-          "jsonRequired": "JSON'ni yuklang yoki qo'ying"
+          "jsonRequired": "JSON'ni yuklang yoki qo'ying",
+          "pptxSuffix": "{name} · PPTX",
+          "previewPptx": "PPTX shablonda taqdimot saqlangach PDF ko'rinishida fonda tayyorlanadi (bir necha soniya) — ro'yxatda «Saytda ochish» bilan ko'ring."
         },
         "actions": {
           "check": "Tekshirish",
@@ -4005,8 +4008,20 @@
           "deleteText": "«{topic}» butunlay o'chadi, sayt havolasi ishlamay qoladi.",
           "deleted": "Taqdimot o'chirildi",
           "published": "Taqdimot saytda ko'rinadi",
-          "unpublished": "Taqdimot yashirildi"
-        }
+          "unpublished": "Taqdimot yashirildi",
+          "rendering": "Tayyorlanmoqda…",
+          "renderFailed": "Xato: {reason}",
+          "retryRender": "Qayta tayyorlash",
+          "downloadPptx": "PPTX yuklab olish",
+          "renderErrors": {
+            "converter_unavailable": "serverda PDF aylantirgich yo'q",
+            "convert_failed": "PDF'ga aylantirib bo'lmadi",
+            "convert_timeout": "PDF'ga aylantirish juda uzoq davom etdi",
+            "render_failed": "taqdimotni yasab bo'lmadi",
+            "invalid_template": "shablon fayli buzilgan"
+          }
+        },
+        "renderQueued": "PDF ko'rinishi fonda tayyorlanmoqda"
       },
       "templates": {
         "metaTitle": "Shablonlar",
@@ -4019,7 +4034,7 @@
         "download": "Namuna JSON yuklab olish",
         "none": "Hozircha shablon yo'q.",
         "how": {
-          "title": "Yangi shablon qanday qo'shiladi",
+          "title": "Kod shabloni qo'shish (dasturchi uchun)",
           "lead": "Shablon — kod. Tayyor bo'lgach deploy qiling: u avtomatik kartalarda va «Taqdimot qo'shish» ro'yxatida chiqadi.",
           "step1": "Papka yarating",
           "step1Text": "{path} ichida yangi papka oching (masalan, geografiya).",
@@ -4038,6 +4053,73 @@
           "copied": "Nusxalandi",
           "copyFailed": "Nusxalab bo'lmadi",
           "label": "AI uchun prompt matni"
+        },
+        "pptx": {
+          "title": "PPTX shablonlar",
+          "lead": "PowerPoint'da bezalgan shablon: taqdimot matnlari shu dizaynga joylanadi va saytda PDF bo'lib ochiladi, .pptx ham yuklab olinadi.",
+          "upload": "PPTX shablon yuklash",
+          "sample": "Namuna shablonni yuklab olish",
+          "empty": "Hali PPTX shablon yuklanmagan. Namuna shablonni yuklab oling, bezang va yuklang.",
+          "badge": "PPTX",
+          "codeBadge": "Kod",
+          "layouts": "{count} ta maket",
+          "decks": "{count} ta taqdimot",
+          "fontsWarn": "Serverda yo'q shriftlar: {fonts}. PDF'da o'xshash shrift bilan chiqadi.",
+          "download": "Shablon faylini yuklab olish",
+          "delete": "O'chirish",
+          "deleteTitle": "Shablonni o'chirasizmi?",
+          "deleteText": "«{name}» shabloni o'chadi.",
+          "deleted": "Shablon o'chirildi",
+          "inUse": "Bu shablonda taqdimotlar bor — avval ularni boshqa shablonga o'tkazing.",
+          "dialog": {
+            "title": "PPTX shablon yuklash",
+            "name": "Nomi",
+            "namePlaceholder": "Masalan: Geografiya — yashil",
+            "subject": "Fan",
+            "subjectPlaceholder": "Fanni tanlang",
+            "file": ".pptx fayl",
+            "choose": "Fayl tanlash",
+            "replace": "Boshqa fayl",
+            "none": "Fayl tanlanmagan",
+            "fileHint": "50 MB gacha. Maket va matn joylari pastdagi ko'rsatmadagidek nomlangan bo'lsin.",
+            "submit": "Yuklash va tekshirish",
+            "cancel": "Bekor qilish",
+            "uploaded": "Shablon qo'shildi",
+            "errorsTitle": "Shablonda kamchiliklar bor ({count})",
+            "required": "To'ldirish shart",
+            "fileRequired": ".pptx faylni tanlang"
+          },
+          "errors": {
+            "layout_missing": "«{layout}» maketi topilmadi",
+            "placeholder_missing": "{layout} maketida {name} topilmadi",
+            "invalid_file": "Fayl .pptx emas yoki buzilgan",
+            "unsafe_archive": "Fayl ichi juda katta yoki shubhali",
+            "file_too_large": "Fayl 50 MB dan katta",
+            "unknown": "Shablonni tekshirib bo'lmadi ({code})"
+          },
+          "how": {
+            "title": "PPTX shablonni qanday tayyorlash",
+            "lead": "PowerPoint'da 10–15 daqiqalik ish. Siz faqat ko'rinishni bezaysiz — matnni sayt o'zi joylaydi.",
+            "step1": "Namuna shablonni yuklab oling",
+            "step1Text": "Unda 8 ta tayyor maket bor, matn joylari allaqachon nomlangan.",
+            "step2": "Slide Master'ni oching",
+            "step2Text": "PowerPoint: View → Slide Master. Har maketning nomi slayd turi: title, plan, definition, points, facts, table, quiz, summary. Maket nomlarini o'zgartirmang.",
+            "step3": "Bezang",
+            "step3Text": "Fon, rang, rasm, ikonka va shriftlarni xohlagancha o'zgartiring. Matn joylarini surish va kattalashtirish mumkin.",
+            "step4": "Matn joylari nomini saqlang",
+            "step4Text": "Home → Select → Selection Pane (Alt+F10) da har joy nomi ko'rinadi: title, item_1 … item_4 va h.k. Nomlarni o'chirmang va o'zgartirmang. Karta foni kerak bo'lsa uni matn joyining o'ziga bering (Shape Fill) — joy ishlatilmasa karta ham chiqmaydi.",
+            "step5": "Saqlang va yuklang",
+            "step5Text": ".pptx qilib saqlang va «PPTX shablon yuklash» tugmasi bilan yuklang. Sayt maketlar va joylarni tekshiradi, biror narsa yetishmasa aniq aytadi.",
+            "tableTitle": "Maketlar va matn joylari",
+            "colLayout": "Maket",
+            "colRequired": "Majburiy joylar",
+            "colOptional": "Ixtiyoriy",
+            "tipsTitle": "Maslahatlar",
+            "tip1": "Keng tarqalgan shriftlarni tanlang: Arial, Calibri, Montserrat, Roboto, Open Sans, Lato, Inter. Boshqasi PDF'da o'xshash shrift bilan almashadi.",
+            "tip2": "Matn uchun joyni keng qoldiring: uzun matn avtomatik kichrayadi, lekin juda kichik bo'lib ketmasin.",
+            "tip3": "quiz maketida answer joyi bo'lmasa, to'g'ri javob slayd izohiga (Notes) yoziladi.",
+            "tip4": "Canva'da Slide Master yo'q, Canva'dan eksport qilingan fayl hali sinalmagan — PowerPoint tavsiya etiladi."
+          }
         }
       }
     }

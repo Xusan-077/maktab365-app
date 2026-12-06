@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ApiError } from "@/lib/api/types";
 import {
   bodyLimitFor,
+  MAX_DECK_TEMPLATE_BODY_BYTES,
   changesPublicContent,
   declaresTooLargeBody,
   isPdfFilePath,
@@ -62,6 +63,8 @@ describe("BFF: tana hajmi chegarasi", () => {
   it("PDF yuklash yo'lida katta chegara, boshqa yo'llarda kichik", () => {
     expect(bodyLimitFor(PDF_PATH)).toBe(MAX_PDF_BODY_BYTES);
     expect(bodyLimitFor("/api/v1/admin/uploads/")).toBe(MAX_BODY_BYTES);
+    expect(bodyLimitFor("/api/v1/admin/deck-templates/")).toBe(MAX_DECK_TEMPLATE_BODY_BYTES);
+    expect(bodyLimitFor("/api/v1/admin/deck-templates/sample/")).toBe(MAX_BODY_BYTES);
     expect(bodyLimitFor("/api/v1/admin/pdf-books/3f2b8c1e-5d4a-4c7e-9a10-0b6f1d2e3c4d/")).toBe(
       MAX_BODY_BYTES,
     );

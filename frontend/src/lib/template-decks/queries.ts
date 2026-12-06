@@ -12,7 +12,12 @@ export const deckKeys = {
   admin: [...ADMIN_ROOT_KEY, "template-decks"] as const,
   adminList: (params: AdminDeckListParams) =>
     [...ADMIN_ROOT_KEY, "template-decks", params] as const,
+  pptxTemplates: [...ADMIN_ROOT_KEY, "template-decks", "pptx-templates"] as const,
 };
+
+/** PPTX taqdimot fonda tayyorlanayotgan bo'lsa ro'yxat har 3 s yangilanadi. */
+export const RENDER_POLL_MS = 3000;
+const rendering = (status: string | undefined) => status === "queued" || status === "processing";
 
 export const deckQueries = {
   list: (filters: DeckCatalogFilters) =>
@@ -43,5 +48,15 @@ export const deckQueries = {
       queryKey: deckKeys.adminList(params),
       queryFn: () => getTemplateDecksAdminApi().list(params),
       placeholderData: keepPreviousData,
+      refetchInterval: (query) =>
+        query.state.data?.results.some((deck) => rendering(deck.render_status))
+          ? RENDER_POLL_MS
+          : false,
+    }),
+  pptxTemplates: () =>
+    queryOptions({
+      queryKey: deckKeys.pptxTemplates,
+      queryFn: () => getTemplateDecksAdminApi().listTemplates(),
+      staleTime: 30_000,
     }),
 };

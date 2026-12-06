@@ -81,8 +81,13 @@ const PRESENTATION_UPLOAD_PATH = /^\/api\/v1\/admin\/topics\/[0-9a-f-]{36}\/pres
 
 export const isPresentationUploadPath = (path: string) => PRESENTATION_UPLOAD_PATH.test(path);
 
+/** PPTX shablon yuklash (≤ 50 MB, backend `PPTX_TEMPLATE_MAX_BYTES`): multipart zaxirasi bilan. */
+export const MAX_DECK_TEMPLATE_BODY_BYTES = 50 * 1024 * 1024 + 64 * 1024;
+const DECK_TEMPLATE_UPLOAD_PATH = /^\/api\/v1\/admin\/deck-templates\/$/;
+
 export function bodyLimitFor(path: string): number {
   if (isPdfUploadPath(path)) return MAX_PDF_BODY_BYTES;
+  if (DECK_TEMPLATE_UPLOAD_PATH.test(path)) return MAX_DECK_TEMPLATE_BODY_BYTES;
   return isPresentationUploadPath(path) ? MAX_PRESENTATION_BODY_BYTES : MAX_BODY_BYTES;
 }
 

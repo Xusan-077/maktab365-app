@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import sample from "@/presentation-templates/geografiya/sample.json";
 import { validateDeck, type DeckSlide } from "./schema";
@@ -54,5 +56,37 @@ describe("paginateDeck", () => {
     expect(slides).toHaveLength(12);
     expect(pages).toHaveLength(13);
     expect(pages.filter((page) => page.part)).toHaveLength(2);
+  });
+});
+
+describe("bo'lish kontrakti (backend `deck_split.py` bilan bir xil)", () => {
+  const cases = (
+    JSON.parse(
+      fs.readFileSync(
+        path.resolve(__dirname, "../../../../contracts/fixtures/template-deck-split.json"),
+        "utf8",
+      ),
+    ) as { cases: { type: string; count: number; parts: number[] }[] }
+  ).cases;
+
+  it.each(cases)("$type × $count → $parts", ({ type, count, parts }) => {
+    const slide = (
+      type === "table"
+        ? {
+            type,
+            title: "T",
+            columns: ["a", "b"],
+            rows: Array.from({ length: count }, () => ["x", "y"]),
+          }
+        : { type, title: "T", items: Array.from({ length: count }, () => "x") }
+    ) as DeckSlide;
+    const sizes = paginateDeck([slide]).map((page) =>
+      "rows" in page.slide
+        ? page.slide.rows.length
+        : "items" in page.slide
+          ? page.slide.items.length
+          : 0,
+    );
+    expect(sizes).toEqual(parts);
   });
 });

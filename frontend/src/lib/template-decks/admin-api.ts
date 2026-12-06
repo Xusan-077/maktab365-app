@@ -1,4 +1,5 @@
 import { createHttpClient, unwrap, type HttpClient } from "@/lib/api/http-client";
+import { BFF_PREFIX } from "@/lib/auth/config";
 import type { components } from "@/lib/api/schema";
 import type {
   DeckAdmin,
@@ -7,6 +8,7 @@ import type {
   DeckPatch,
   DeckSource,
   DeckValidateResult,
+  PptxTemplate,
 } from "./types";
 
 type Schemas = components["schemas"];
@@ -110,6 +112,45 @@ export class TemplateDecksAdminApi {
     if (result.error) unwrap(result);
   }
 
+  /** PPTX shablonli taqdimotni qayta tayyorlash (xato bo'lganda). */
+  async render(id: string): Promise<DeckAdmin> {
+    return unwrap(
+      await this.client.POST("/api/v1/admin/decks/{id}/render/", { params: { path: { id } } }),
+    );
+  }
+
+  async listTemplates(): Promise<PptxTemplate[]> {
+    return unwrap(await this.client.GET("/api/v1/admin/deck-templates/"));
+  }
+
+  /** PPTX shablon yuklash; tekshiruv xatolari `ApiError.details.file` da (`layout_missing:…`). */
+  async uploadTemplate(input: {
+    name: string;
+    subject: string;
+    file: File;
+  }): Promise<PptxTemplate> {
+    return unwrap(
+      await this.client.POST("/api/v1/admin/deck-templates/", {
+        body: { name: input.name, subject: input.subject, file: "" },
+        bodySerializer: () => {
+          const form = new FormData();
+          form.set("name", input.name);
+          form.set("subject", input.subject);
+          form.set("file", input.file);
+          return form;
+        },
+      }),
+    );
+  }
+
+  async removeTemplate(id: string): Promise<void> {
+    const result: { error?: unknown; response: Response } = await this.client.DELETE(
+      "/api/v1/admin/deck-templates/{id}/",
+      { params: { path: { id } } },
+    );
+    if (result.error !== undefined) unwrap({ error: result.error, response: result.response });
+  }
+
   /** PDF 1-sahifasidan muqova: brauzer chizib yuboradi (ixtiyoriy). */
   async uploadPageCover(id: string, cover: File): Promise<DeckAdmin> {
     return unwrap(
@@ -125,6 +166,9 @@ export class TemplateDecksAdminApi {
     );
   }
 }
+
+/** Namuna PPTX shablon (BFF orqali, cookie bilan): oddiy havola sifatida yuklab olinadi. */
+export const PPTX_SAMPLE_URL = `${BFF_PREFIX}/api/v1/admin/deck-templates/sample`;
 
 let instance: TemplateDecksAdminApi | undefined;
 

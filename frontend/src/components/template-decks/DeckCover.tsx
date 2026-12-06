@@ -5,13 +5,14 @@ import { getTemplate, templateForSubject } from "@/presentation-templates/regist
 import { DeckThumbnail } from "./DeckThumbnail";
 
 /**
- * Karta muqovasi. JSON: shablon temasi bilan chizilgan sarlavha slaydi; PDF: 1-sahifa muqovasi
+ * Karta muqovasi. JSON: shablon temasi bilan chizilgan sarlavha slaydi; PDF va PPTX shablonli: 1-sahifa muqovasi
  * (bo'lmasa belgi). Shablon topilmasa (o'chirilgan) — oddiy belgi.
  */
 export function DeckCover({ deck }: { deck: DeckCard }) {
   const t = useTranslations("templateDecks");
+  // PPTX shablonli taqdimotda muqova — tayyor PDF'ning 1-sahifasi (`cover_url`).
   const template =
-    deck.source === "json"
+    deck.source === "json" && !deck.pptx_template
       ? (getTemplate(deck.template_id) ?? templateForSubject(deck.subject))
       : undefined;
 

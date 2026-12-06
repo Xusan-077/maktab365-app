@@ -1601,6 +1601,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/deck-templates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PPTX shablonlar (paginatsiyasiz) */
+        get: operations["admin_deck_templates_list"];
+        put?: never;
+        /** PPTX shablon yuklash. Tekshiruv xatolari 400 `details.file`: `layout_missing:<maket>`, `placeholder_missing:<maket>:<joy>`, `invalid_file`, `unsafe_archive`, `file_too_large` */
+        post: operations["admin_deck_templates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/deck-templates/sample/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Namuna shablon: 8 ta maket, matn joylari belgilangan bo'sh `.pptx` */
+        get: operations["admin_deck_templates_sample"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/deck-templates/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** O'chirish (faqat admin). Taqdimotlarda ishlatilsa — 409 `template_in_use` */
+        delete: operations["admin_deck_templates_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/decks/{id}/render/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** PPTX shablonli taqdimotni qayta tayyorlash (xato bo'lganda). Shablonsiz — 409 `not_pptx_deck` */
+        post: operations["admin_decks_render"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/decks/{id}/": {
         parameters: {
             query?: never;
@@ -3270,13 +3339,21 @@ export interface components {
             readonly topic: string;
             readonly source: components["schemas"]["PresentationSourceEnum"];
             readonly template_id: string;
+            /**
+             * Format: uuid
+             * @description PPTX shablon (bo'lsa `template_id` bo'sh, sayt PDF'ni ko'rsatadi)
+             */
+            readonly pptx_template: string | null;
             readonly slide_count: number;
-            /** @description PDF: 1-sahifadan muqova (bo'lsa); JSON: yo'q — karta tema bilan chiziladi */
+            /** @description PDF va PPTX shablonli: 1-sahifadan muqova (bo'lsa); kod shablonli JSON: yo'q — karta tema bilan chiziladi */
             readonly cover_url: string | null;
             /** Format: date-time */
             readonly updated_at: string;
             readonly slides: components["schemas"]["DeckSlides"];
+            /** @description PDF manba yoki PPTX shablondan tayyorlangan PDF (bo'lsa — sayt shuni ko'rsatadi) */
             readonly pdf_url: string | null;
+            /** @description PPTX shablonli: tayyor `.pptx` fayl */
+            readonly pptx_url: string | null;
         };
         /** @description Ochiq sahifa: slaydlar (JSON) yoki PDF manzili. */
         DeckAdmin: {
@@ -3288,17 +3365,27 @@ export interface components {
             readonly topic: string;
             readonly source: components["schemas"]["PresentationSourceEnum"];
             readonly template_id: string;
+            /**
+             * Format: uuid
+             * @description PPTX shablon (bo'lsa `template_id` bo'sh, sayt PDF'ni ko'rsatadi)
+             */
+            readonly pptx_template: string | null;
             readonly slide_count: number;
-            /** @description PDF: 1-sahifadan muqova (bo'lsa); JSON: yo'q — karta tema bilan chiziladi */
+            /** @description PDF va PPTX shablonli: 1-sahifadan muqova (bo'lsa); kod shablonli JSON: yo'q — karta tema bilan chiziladi */
             readonly cover_url: string | null;
             /** Format: date-time */
             readonly updated_at: string;
             readonly slides: components["schemas"]["DeckSlides"];
+            /** @description PDF manba yoki PPTX shablondan tayyorlangan PDF (bo'lsa — sayt shuni ko'rsatadi) */
             readonly pdf_url: string | null;
+            /** @description PPTX shablonli: tayyor `.pptx` fayl */
+            readonly pptx_url: string | null;
             readonly status: components["schemas"]["PdfBookAdminStatusEnum"];
             readonly pdf_size: number;
             /** @description PDF 1-sahifasidan avtomatik muqova bormi (`false` — admin sahifasi uni brauzerda chizib `page-cover/` ga yuklaydi) */
             readonly page_cover: boolean;
+            readonly render_status: components["schemas"]["DeckRenderStatusEnum"];
+            readonly render_error: string;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -3312,8 +3399,13 @@ export interface components {
             readonly topic: string;
             readonly source: components["schemas"]["PresentationSourceEnum"];
             readonly template_id: string;
+            /**
+             * Format: uuid
+             * @description PPTX shablon (bo'lsa `template_id` bo'sh, sayt PDF'ni ko'rsatadi)
+             */
+            readonly pptx_template: string | null;
             readonly slide_count: number;
-            /** @description PDF: 1-sahifadan muqova (bo'lsa); JSON: yo'q — karta tema bilan chiziladi */
+            /** @description PDF va PPTX shablonli: 1-sahifadan muqova (bo'lsa); kod shablonli JSON: yo'q — karta tema bilan chiziladi */
             readonly cover_url: string | null;
             /** Format: date-time */
             readonly updated_at: string;
@@ -3325,6 +3417,11 @@ export interface components {
             topic: string;
             source: components["schemas"]["DeckCreateSourceEnum"];
             template_id?: components["schemas"]["TemplateIdEnum"];
+            /**
+             * Format: uuid
+             * @description PPTX shablon id'si (`template_id` o'rniga)
+             */
+            pptx_template?: string;
             /** @description JSON manba: `{subject, grade, topic, slides: [...]}` */
             deck?: unknown;
         };
@@ -3428,6 +3525,15 @@ export interface components {
             /** Answer */
             answer: number;
         };
+        /**
+         * @description * `none` - None
+         *     * `queued` - Queued
+         *     * `processing` - Processing
+         *     * `ready` - Ready
+         *     * `failed` - Failed
+         * @enum {string}
+         */
+        DeckRenderStatusEnum: "none" | "queued" | "processing" | "ready" | "failed";
         /**
          * DeckSlides
          * @description OpenAPI uchun: slaydlar ro'yxati (discriminated union).
@@ -4486,6 +4592,8 @@ export interface components {
             grade?: number;
             topic?: string;
             template_id?: components["schemas"]["TemplateIdEnum"];
+            /** Format: uuid */
+            pptx_template?: string;
             deck?: unknown;
         };
         PatchedGameTopicUpdateRequest: {
@@ -4748,6 +4856,35 @@ export interface components {
             shape: "polygon";
             /** Points */
             points: number[][];
+        };
+        PptxTemplate: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly name: string;
+            readonly subject: string;
+            readonly size: number;
+            /** @description Yuklangan shablon fayli */
+            readonly file_url: string | null;
+            /** @description Maket → topilgan matn joylari */
+            readonly layouts: {
+                [key: string]: string[];
+            };
+            readonly fonts: string[];
+            /** @description Serverda yo'q shriftlar: PDF'da o'xshashi bilan almashadi */
+            readonly missing_fonts: string[];
+            /** @description Shu shablondagi taqdimotlar */
+            readonly deck_count: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        PptxTemplateUploadRequest: {
+            name: string;
+            subject: string;
+            /**
+             * Format: binary
+             * @description `.pptx`, maketlar: title, plan, definition, points, facts, table, quiz, summary
+             */
+            file: string;
         };
         /** @description Ochiq javob (o'quvchi ham ko'radi). */
         Presentation: {
@@ -8503,6 +8640,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeckValidateResponse"];
+                };
+            };
+        };
+    };
+    admin_deck_templates_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PptxTemplate"][];
+                };
+            };
+        };
+    };
+    admin_deck_templates_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PptxTemplateUploadRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PptxTemplate"];
+                };
+            };
+        };
+    };
+    admin_deck_templates_sample: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.presentationml.presentation": string;
+                };
+            };
+        };
+    };
+    admin_deck_templates_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_decks_render: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckAdmin"];
                 };
             };
         };

@@ -26,10 +26,11 @@ import {
   type DraftAnalysis,
 } from "@/lib/template-decks/draft";
 import { getTemplateDecksAdminApi } from "@/lib/template-decks/admin-api";
-import { deckKeys } from "@/lib/template-decks/queries";
+import { pptxIdOf, pptxValue } from "@/lib/template-decks/pptx";
+import { deckKeys, deckQueries } from "@/lib/template-decks/queries";
 import type { DeckAdmin } from "@/lib/template-decks/types";
 import { deckFormSchema, type DeckFormValues } from "@/lib/validation/template-deck";
-import { TEMPLATES, getTemplate } from "@/presentation-templates/registry";
+import { TEMPLATES, getTemplate, templateForSubject } from "@/presentation-templates/registry";
 import type { LocalizedText } from "@/types/i18n";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { useAdminErrorText } from "../useAdminErrorText";
@@ -55,6 +56,7 @@ export function DeckAddView() {
   const queryClient = useQueryClient();
   const errorText = useAdminErrorText();
   const subjects = useQuery(adminQueries.subjects());
+  const pptxTemplates = useQuery(deckQueries.pptxTemplates());
 
   const {
     register,
@@ -88,16 +90,26 @@ export function DeckAddView() {
   useEffect(() => () => abort.current?.abort(), []);
 
   const analysis: DraftAnalysis = useMemo(() => analyzeDraft(text), [text]);
+  // Kod shabloni (JSON renderer bilan ko'rib chiqiladi) yoki PPTX shablon (`pptx:<id>`).
   const template = getTemplate(templateId);
+  const pptxId = pptxIdOf(templateId);
+  const pptxTemplate = pptxTemplates.data?.find((item) => item.id === pptxId);
+  // «Namunani qo'yish»: PPTX shablonda ham namuna JSON (fanning kod shabloni yoki birinchisi).
+  const sampleTemplate =
+    template ??
+    (pptxTemplate ? (templateForSubject(pptxTemplate.subject) ?? TEMPLATES[0]) : undefined);
 
   const subjectOptions = (subjects.data ?? []).map((subject) => ({
     value: subject.slug,
     label: getLocalized(subject.title as LocalizedText, locale),
   }));
-  const templateOptions = TEMPLATES.map((item) => ({
-    value: item.id,
-    label: getLocalized(item.name, locale),
-  }));
+  const templateOptions = [
+    ...TEMPLATES.map((item) => ({ value: item.id, label: getLocalized(item.name, locale) })),
+    ...(pptxTemplates.data ?? []).map((item) => ({
+      value: pptxValue(item.id),
+      label: tf("pptxSuffix", { name: item.name }),
+    })),
+  ];
 
   const setText2 = (next: string) => {
     setText(next);
@@ -131,7 +143,7 @@ export function DeckAddView() {
       grade: String(deck.grade),
       topic: deck.topic,
       source: deck.source === "pdf" ? "pdf" : "json",
-      templateId: deck.template_id,
+      templateId: deck.pptx_template ? pptxValue(deck.pptx_template) : deck.template_id,
     });
     setText(deck.source === "json" ? draftTextFrom(deck) : "");
     setFileName("");
@@ -208,19 +220,24 @@ export function DeckAddView() {
       if (values.source === "json") {
         const raw = JSON.parse(text) as Record<string, unknown>;
         const deck = { ...raw, ...base };
+        const pptxTemplateId = pptxIdOf(values.templateId);
+        const choice = pptxTemplateId
+          ? { pptx_template: pptxTemplateId }
+          : { template_id: values.templateId as never };
         return editing
-          ? api.update(editing.id, { ...base, template_id: values.templateId as never, deck })
-          : api.create({ ...base, source: "json", template_id: values.templateId as never, deck });
+          ? api.update(editing.id, { ...base, ...choice, deck })
+          : api.create({ ...base, source: "json", ...choice, deck });
       }
       const created = editing ?? (await api.create({ ...base, source: "pdf" }));
       if (editing) await api.update(editing.id, base);
       return pdf ? uploadFile(created, pdf) : created;
     },
     onSuccess: async (deck) => {
+      const queued = deck.render_status === "queued" || deck.render_status === "processing";
       toast({
         variant: "success",
         title: editing ? t("updated") : t("saved"),
-        description: deck.topic,
+        description: queued ? `${deck.topic} — ${t("renderQueued")}` : deck.topic,
       });
       await refresh();
       clear();
@@ -259,7 +276,7 @@ export function DeckAddView() {
         : null);
   const clientErrors = analysis.status === "invalid" ? analysis : null;
   const busy = save.isPending || uploading;
-  const sample = template ? JSON.stringify(template.sample, null, 2) : "";
+  const sample = sampleTemplate ? JSON.stringify(sampleTemplate.sample, null, 2) : "";
 
   return (
     <div className="flex flex-col gap-10">
@@ -383,7 +400,7 @@ export function DeckAddView() {
                 <Upload className="size-4" aria-hidden="true" />
                 {tf("jsonFile")}
               </Button>
-              {template && (
+              {sampleTemplate && (
                 <Button type="button" variant="ghost" onClick={() => setText2(sample)}>
                   {tf("jsonSample")}
                 </Button>
@@ -421,6 +438,11 @@ export function DeckAddView() {
             {analysis.status === "ok" && !serverErrors && (
               <p className="text-success text-sm font-medium" role="status">
                 {tr("valid", { count: analysis.slides.length })}
+              </p>
+            )}
+            {pptxId && (
+              <p className="text-muted text-sm" data-testid="pptx-preview-hint">
+                {tf("previewPptx")}
               </p>
             )}
           </div>

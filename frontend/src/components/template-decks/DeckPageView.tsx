@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Presentation } from "lucide-react";
+import { ArrowLeft, Download, Presentation } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { PdfDeckViewer } from "@/components/presentations/PdfDeckViewer";
@@ -23,7 +23,7 @@ import { DeckPlayer } from "./DeckPlayer";
 const back =
   "text-link inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold hover:underline";
 
-/** Ochiq taqdimot sahifasi `/taqdimot/<id>`: JSON — `DeckPlayer`, PDF — pdf.js ko'rgichi. */
+/** Ochiq taqdimot sahifasi `/taqdimot/<id>`: JSON — `DeckPlayer`, PDF va PPTX shablonli — pdf.js ko'rgichi. */
 export function DeckPageView({ id }: { id: string }) {
   const t = useTranslations("templateDecks");
   const locale = useLocale() as Locale;
@@ -80,7 +80,8 @@ export function DeckPageView({ id }: { id: string }) {
     ? getLocalized(deck.subject_title as LocalizedText, locale)
     : deck.subject;
 
-  if (deck.source === "pdf") {
+  // PDF manba va PPTX shablonli taqdimot (serverda tayyorlangan PDF) — pdf.js ko'rgichi.
+  if (deck.source === "pdf" || deck.pptx_template) {
     return deck.pdf_url ? (
       <div className="h-dvh bg-neutral-950">
         <PdfDeckViewer
@@ -88,6 +89,19 @@ export function DeckPageView({ id }: { id: string }) {
           pageCount={deck.slide_count}
           title={deck.topic}
           backHref={ROUTES.decks}
+          actions={
+            deck.pptx_url ? (
+              <a
+                href={deck.pptx_url}
+                download
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-white hover:bg-white/10"
+                data-testid="deck-pptx-download"
+              >
+                <Download className="size-4" aria-hidden="true" />
+                <span className="max-sm:sr-only">{t("page.downloadPptx")}</span>
+              </a>
+            ) : undefined
+          }
         />
       </div>
     ) : (
