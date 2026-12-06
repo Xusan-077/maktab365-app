@@ -267,8 +267,10 @@ muqovaga aylantiradi (`conversion_status` queued → processing → ready|failed
 ko'rish» (to'liq ekranli pdf.js oyna) va «PDF'ni yuklab olish». Nashr slaydlar tayyor bo'lishini talab qiladi (409
 `pdf_not_ready`); xatoda `POST admin/presentations/{id}/pdf/render/` qayta tayyorlaydi. Muqova: standart — 1-sahifa,
 admin o'z rasmini (screen) yuklashi mumkin (`POST|DELETE admin/presentations/{id}/cover/`, DELETE 1-sahifaga qaytaradi).
-Deploy'dan keyin mavjud PDF taqdimotlar uchun: `uv run python manage.py render_presentation_pages` (`--all`, `--sync`,
-`--dry-run`); Celery worker ishlab turishi kerak (yoki `--sync`).
+Mavjud (rasmsiz) PDF taqdimotlar o'zi tayyorlanadi: predeploy `render_presentation_pages` ni chaqiradi, taqdimot ochilganda
+ham (`none` holatda) navbatga qo'yiladi; pleer «Slaydlar tayyorlanmoqda» deb kutadi va tayyor bo'lgach o'zi ochadi. Qo'lda:
+`uv run python manage.py render_presentation_pages` (`--all`, `--sync`, `--dry-run`); Celery worker ishlab turishi kerak.
+Admin muharriri: «Tayyorlik» ro'yxati va keyingi qadam, slayd eskizlari (bosilsa shu slayd ochiladi), muqova, sozlamalar.
 
 **Prezentatsiyalar (2-bosqich, frontend).** O'quvchi pleeri `/darsliklar/<sinf>/<kitob>/taqdimot/<bo'lim id>` (`DeckPlayer`,
 `frontend/src/components/presentations/`): fan temasi (math/bio/tarix/geo/default), 15 slayd turi — jonli grafik (slayderlar,

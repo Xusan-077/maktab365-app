@@ -31,6 +31,13 @@ const PdfDeckViewer = dynamic(() => import("./PdfDeckViewer").then((mod) => mod.
   ssr: false,
 });
 
+/** PDF slaydlari tayyorlanayotganda holat shu oraliqda so'raladi. */
+const PREPARING_POLL_MS = 4000;
+
+const isPdfPreparing = (
+  presentation: { source: string; pages: readonly unknown[] } | null | undefined,
+) => presentation?.source === "pdf" && presentation.pages.length === 0;
+
 export interface DeckPlayerProps {
   /** Mavzu = mundarija bo'limi id'si. */
   chapterId: string;
@@ -62,7 +69,11 @@ export function DeckPlayer({ chapterId, topicTitle, bookTitle, backHref }: DeckP
   const searchParams = useSearchParams();
   const stageRef = useRef<HTMLDivElement>(null);
   const fullscreen = useFullscreen(stageRef);
-  const query = useQuery(presentationQueries.topic(chapterId));
+  const query = useQuery({
+    ...presentationQueries.topic(chapterId),
+    // PDF slaydlari serverda rasmga aylanayotgan bo'lsa — tayyor bo'lguncha qayta so'raladi.
+    refetchInterval: (current) => (isPdfPreparing(current.state.data) ? PREPARING_POLL_MS : false),
+  });
   const presentation = query.data ?? null;
   const slides = presentation?.slides ?? [];
   const count = slides.length;
@@ -204,6 +215,26 @@ export function DeckPlayer({ chapterId, topicTitle, bookTitle, backHref }: DeckP
     body = (
       <div role="status" aria-label={t("loading")} className="flex flex-1 items-center p-4">
         <Skeleton className="mx-auto aspect-video w-full max-w-5xl" />
+      </div>
+    );
+  } else if (isPdfPreparing(presentation)) {
+    body = (
+      <div
+        role="status"
+        className="flex flex-1 flex-col items-center justify-center gap-4 p-6"
+        data-testid="deck-preparing"
+      >
+        <span
+          aria-hidden
+          className="size-8 animate-spin rounded-full border-3 border-(--deck-accent)/25 border-t-(--deck-accent) motion-reduce:animate-none"
+        />
+        <p className="max-w-md text-center text-(--deck-muted)">{t("preparing")}</p>
+        <Link
+          href={backHref}
+          className="text-sm font-semibold text-(--deck-accent) underline-offset-4 hover:underline"
+        >
+          {t("back")}
+        </Link>
       </div>
     );
   } else if (query.error || !slide) {

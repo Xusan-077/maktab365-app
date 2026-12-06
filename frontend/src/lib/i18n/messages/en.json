@@ -3370,7 +3370,8 @@
       "retry": "Start over"
     },
     "retry": "Try again",
-    "pageLabel": "Page {n} of {total}"
+    "pageLabel": "Page {n} of {total}",
+    "preparing": "Preparing the slides — they'll open automatically in a few seconds."
   },
   "deckEditor": {
     "metaTitle": "Presentation editor",
@@ -3705,7 +3706,7 @@
       "replace": "Replace",
       "uploaded": "File uploaded",
       "save": "Save",
-      "publishHint": "File uploaded — ready to publish.",
+      "publishHint": "Slides are ready — you can publish.",
       "errors": {
         "pdf_missing": "Upload the PDF file first.",
         "invalid_pdf": "The PDF is damaged or cannot be read.",
@@ -3721,7 +3722,6 @@
       "cancel": "Cancel",
       "download": "Download PDF",
       "view": {
-        "title": "Preview",
         "open": "View slides"
       },
       "render": {
@@ -3750,6 +3750,30 @@
           "file_too_large": "The image is too large (up to 5 MB).",
           "unsupported_type": "Only JPG, PNG or WebP images."
         }
+      },
+      "steps": {
+        "title": "Readiness",
+        "file": "PDF file uploaded",
+        "fileMissing": "No PDF file yet",
+        "pagesFailed": "Couldn't prepare the slides",
+        "cover": "Cover: first page of the presentation",
+        "coverCustom": "Cover: your image",
+        "coverNone": "No cover yet",
+        "published": "Published on the site",
+        "draft": "Not visible on the site yet (draft)",
+        "next": {
+          "upload": "Next step: upload the PDF in the “Slides” section below.",
+          "wait": "Next step: wait for the slides to be prepared — you can close this page.",
+          "retry": "Next step: click “Prepare slides” or upload a different PDF.",
+          "publish": "All set — click “Publish” on the right.",
+          "done": "The presentation is live on the site."
+        }
+      },
+      "slides": {
+        "title": "Slides",
+        "openAt": "Open slide {n}",
+        "more": "{count} more",
+        "replace": "Replace with another PDF"
       }
     }
   },

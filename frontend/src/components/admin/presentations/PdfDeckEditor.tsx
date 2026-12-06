@@ -3,7 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  AlertCircle,
+  CheckCircle2,
+  Circle,
   Download,
+  Loader2,
   ExternalLink,
   Eye,
   FileText,
@@ -38,6 +42,7 @@ import { adminPresentationKeys, getPresentationsAdminApi } from "@/lib/presentat
 import type { PresentationAdmin } from "@/lib/presentations/editor";
 import { DECK_THEMES } from "@/lib/presentations/themes";
 import type { PresentationTheme } from "@/lib/presentations/types";
+import { cn } from "@/lib/utils/cn";
 import { formatDate } from "@/lib/utils/format-date";
 import { presentationPath } from "@/lib/utils/routes";
 import { EditLayout } from "../edit/EditLayout";
@@ -69,6 +74,24 @@ function uploadError(error: unknown): string {
 }
 
 const formatSize = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+/** Muharrirda ko'rsatiladigan slayd eskizlari (qolgani «Yana N ta» — ko'rgichda). */
+const MAX_THUMBS = 12;
+
+type StepState = "done" | "active" | "error" | "todo";
+
+function StepIcon({ state }: { state: StepState }) {
+  if (state === "done")
+    return <CheckCircle2 className="text-success size-5 shrink-0" aria-hidden />;
+  if (state === "active")
+    return (
+      <Loader2
+        className="text-primary-600 size-5 shrink-0 animate-spin motion-reduce:animate-none"
+        aria-hidden
+      />
+    );
+  if (state === "error") return <AlertCircle className="text-danger size-5 shrink-0" aria-hidden />;
+  return <Circle className="text-muted size-5 shrink-0" aria-hidden />;
+}
 
 /**
  * PDF taqdimot (`source: "pdf"`): nom, fan va PDF fayl. Slaydlar — PDF sahifalari; o'quvchi ularni
@@ -99,6 +122,8 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
   >(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewPage, setPreviewPage] = useState(1);
+  const [replaceOpen, setReplaceOpen] = useState(false);
   const [cover, setCover] = useState<File | null>(null);
   const [coverKey, setCoverKey] = useState(0);
   const [coverProblem, setCoverProblem] = useState<string | null>(null);
@@ -194,6 +219,7 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
       });
       accept(next);
       toast({ variant: "success", title: t("pdf.uploaded") });
+      setReplaceOpen(false);
       setFile(null);
       setFormKey((key) => key + 1);
     } catch (error) {
@@ -255,8 +281,341 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
     }
   };
 
+  const openPreview = (page = 1) => {
+    setPreviewPage(page);
+    setPreviewOpen(true);
+  };
+
+  const steps: { key: string; state: StepState; label: string; detail?: string }[] = [
+    {
+      key: "file",
+      state: hasFile ? "done" : "todo",
+      label: t(hasFile ? "pdf.steps.file" : "pdf.steps.fileMissing"),
+      detail: hasFile
+        ? t("pdf.current", {
+            pages: presentation.slide_count,
+            size: formatSize(presentation.pdf_size),
+          })
+        : undefined,
+    },
+    {
+      key: "pages",
+      state: pagesReady
+        ? "done"
+        : rendering
+          ? "active"
+          : conversion === "failed"
+            ? "error"
+            : "todo",
+      label: pagesReady
+        ? t("pdf.render.ready", { count: presentation.pages.length })
+        : rendering
+          ? t("pdf.render.processing")
+          : conversion === "failed"
+            ? t("pdf.steps.pagesFailed")
+            : t("pdf.render.none"),
+    },
+    {
+      key: "cover",
+      state: presentation.cover_url ? "done" : "todo",
+      label: presentation.custom_cover
+        ? t("pdf.steps.coverCustom")
+        : presentation.cover_url
+          ? t("pdf.steps.cover")
+          : t("pdf.steps.coverNone"),
+    },
+    {
+      key: "publish",
+      state: published ? "done" : "todo",
+      label: t(published ? "pdf.steps.published" : "pdf.steps.draft"),
+    },
+  ];
+  const nextStep = !hasFile
+    ? "upload"
+    : rendering
+      ? "wait"
+      : !pagesReady
+        ? "retry"
+        : published
+          ? "done"
+          : "publish";
+
+  const thumbs = presentation.pages.slice(0, MAX_THUMBS);
+  const hiddenThumbs = presentation.pages.length - thumbs.length;
+  const showUpload = !hasFile || replaceOpen || busy === "upload";
+
   const main = (
     <>
+      <section className={CARD} aria-labelledby="pdf-steps" data-testid="pdf-steps">
+        <h2 id="pdf-steps" className="text-sm font-semibold">
+          {t("pdf.steps.title")}
+        </h2>
+        <ol className="flex flex-col gap-2.5">
+          {steps.map((step) => (
+            <li
+              key={step.key}
+              className="flex items-start gap-2.5 text-sm"
+              data-testid={`pdf-step-${step.key}`}
+              data-state={step.state}
+            >
+              <StepIcon state={step.state} />
+              <span className="flex flex-col">
+                <span className={cn(step.state === "todo" && "text-muted")}>{step.label}</span>
+                {step.detail && <span className="text-muted text-xs">{step.detail}</span>}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p
+          className={cn(
+            "rounded-lg px-3 py-2 text-sm font-medium",
+            nextStep === "done"
+              ? "bg-success-soft text-success-soft-foreground"
+              : "bg-primary-soft text-primary-soft-foreground",
+          )}
+          data-testid="pdf-next-step"
+        >
+          {t(`pdf.steps.next.${nextStep}`)}
+        </p>
+      </section>
+
+      <section className={CARD} aria-labelledby="pdf-slides" data-testid="pdf-upload">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 id="pdf-slides" className="text-sm font-semibold">
+              {t("pdf.slides.title")}
+            </h2>
+            <p className="text-muted text-xs">{t("pdf.render.note")}</p>
+          </div>
+          {hasFile && (
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" size="sm" onClick={() => openPreview(1)}>
+                <Eye className="size-4" aria-hidden />
+                {t("pdf.view.open")}
+              </Button>
+              <a
+                href={presentation.pdf_url ?? undefined}
+                download
+                target="_blank"
+                rel="noopener"
+                className={buttonVariants({ variant: "ghost", size: "sm" })}
+                data-testid="pdf-download"
+              >
+                <Download className="size-4" aria-hidden />
+                {t("pdf.download")}
+              </a>
+            </div>
+          )}
+        </div>
+
+        {hasFile && (
+          <div data-testid="pdf-render-status" data-status={conversion}>
+            {pagesReady ? (
+              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+                {thumbs.map((page, index) => (
+                  <li key={page.url}>
+                    <button
+                      type="button"
+                      onClick={() => openPreview(index + 1)}
+                      aria-label={t("pdf.slides.openAt", { n: index + 1 })}
+                      className="group border-border bg-subtle focus-visible:ring-ring relative block w-full overflow-hidden rounded-lg border focus-visible:ring-4 focus-visible:outline-none"
+                      data-testid="pdf-thumb"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element -- tashqi saqlash domeni */}
+                      <img
+                        src={page.url}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        width={page.width}
+                        height={page.height}
+                        className="aspect-video w-full object-contain transition-transform group-hover:scale-[1.03] motion-reduce:transition-none"
+                      />
+                      <span className="absolute bottom-1 left-1 rounded bg-black/65 px-1.5 text-xs font-semibold text-white tabular-nums">
+                        {index + 1}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+                {hiddenThumbs > 0 && (
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => openPreview(MAX_THUMBS + 1)}
+                      className="border-border bg-subtle text-muted hover:text-foreground flex aspect-video w-full items-center justify-center rounded-lg border text-sm font-semibold"
+                    >
+                      {t("pdf.slides.more", { count: hiddenThumbs })}
+                    </button>
+                  </li>
+                )}
+              </ul>
+            ) : (
+              <div className="border-border flex flex-col gap-3 rounded-lg border border-dashed p-4">
+                {rendering ? (
+                  <>
+                    <p className="text-sm">
+                      {t(conversion === "queued" ? "pdf.render.queued" : "pdf.render.processing")}
+                    </p>
+                    <ProgressBar
+                      value={presentation.conversion_progress}
+                      label={t("pdf.render.progress")}
+                      showValue
+                    />
+                  </>
+                ) : (
+                  <>
+                    <p
+                      role={conversion === "failed" ? "alert" : undefined}
+                      className={cn(
+                        "text-sm",
+                        conversion === "failed" ? "text-danger" : "text-muted",
+                      )}
+                    >
+                      {conversion === "failed" ? t("pdf.render.failed") : t("pdf.render.none")}
+                    </p>
+                    <Button
+                      variant="secondary"
+                      className="self-start"
+                      loading={busy === "render"}
+                      onClick={() =>
+                        void run(
+                          "render",
+                          () => api.renderPdf(presentation.id),
+                          t("pdf.render.started"),
+                        )
+                      }
+                    >
+                      <RefreshCw className="size-4" aria-hidden />
+                      {t("pdf.render.retry")}
+                    </Button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {hasFile && !showUpload && (
+          <Button variant="ghost" className="self-start" onClick={() => setReplaceOpen(true)}>
+            <FileText className="size-4" aria-hidden />
+            {t("pdf.slides.replace")}
+          </Button>
+        )}
+
+        {showUpload && (
+          <div className="flex flex-col gap-3" data-testid="pdf-upload-form">
+            {!hasFile && <p className="text-muted text-sm">{t("pdf.empty")}</p>}
+            <label key={formKey} className="flex flex-col gap-1.5 text-sm font-medium">
+              {t("pdf.file")}
+              <input
+                type="file"
+                accept=".pdf,application/pdf"
+                className={FILE_INPUT}
+                onChange={(event) => choose(event.target.files?.[0] ?? null)}
+              />
+            </label>
+            <p className="text-muted text-xs">{t("pdf.hint")}</p>
+            {problem && (
+              <p role="alert" className="text-danger text-sm">
+                {t(`pdf.errors.${problem}`)}
+              </p>
+            )}
+            {busy === "upload" && (
+              <ProgressBar value={Math.round(progress * 100)} label={t("pdf.progress")} showValue />
+            )}
+            <div className="flex flex-wrap gap-2">
+              <Button
+                disabled={!file || problem !== null}
+                loading={busy === "upload"}
+                onClick={() => void upload()}
+              >
+                <FileText className="size-4" aria-hidden />
+                {t(hasFile ? "pdf.replace" : "pdf.upload")}
+              </Button>
+              {busy === "upload" ? (
+                <Button variant="ghost" onClick={() => uploadAbort.current?.abort()}>
+                  <X className="size-4" aria-hidden />
+                  {t("pdf.cancel")}
+                </Button>
+              ) : (
+                hasFile && (
+                  <Button variant="ghost" onClick={() => setReplaceOpen(false)}>
+                    {t("pdf.cancel")}
+                  </Button>
+                )
+              )}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section className={CARD} aria-labelledby="pdf-cover" data-testid="pdf-cover">
+        <div>
+          <h2 id="pdf-cover" className="text-sm font-semibold">
+            {t("pdf.cover.title")}
+          </h2>
+          <p className="text-muted text-xs">
+            {presentation.custom_cover
+              ? t("pdf.cover.custom")
+              : presentation.cover_url
+                ? t("pdf.cover.auto")
+                : t("pdf.cover.none")}
+          </p>
+        </div>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+          {presentation.cover_url ? (
+            // eslint-disable-next-line @next/next/no-img-element -- tashqi saqlash domeni
+            <img
+              src={presentation.cover_url}
+              alt={t("pdf.cover.alt")}
+              className="border-border bg-subtle aspect-video w-full shrink-0 rounded-lg border object-cover sm:max-w-64"
+              data-testid="pdf-cover-image"
+            />
+          ) : (
+            <div className="border-border bg-subtle text-muted flex aspect-video w-full shrink-0 items-center justify-center rounded-lg border sm:max-w-64">
+              <ImageIcon className="size-6" aria-hidden />
+            </div>
+          )}
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
+            <label key={coverKey} className="flex flex-col gap-1.5 text-sm font-medium">
+              {t("pdf.cover.file")}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className={FILE_INPUT}
+                onChange={(event) => chooseCover(event.target.files?.[0] ?? null)}
+              />
+            </label>
+            {coverProblem && (
+              <p role="alert" className="text-danger text-sm">
+                {t(`pdf.cover.errors.${coverProblem}`)}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="secondary"
+                disabled={!cover || coverProblem !== null}
+                loading={coverBusy === "upload"}
+                onClick={() => void uploadCover()}
+              >
+                <ImageIcon className="size-4" aria-hidden />
+                {t("pdf.cover.upload")}
+              </Button>
+              {presentation.custom_cover && (
+                <Button
+                  variant="ghost"
+                  loading={coverBusy === "reset"}
+                  onClick={() => void resetCover()}
+                >
+                  <RotateCcw className="size-4" aria-hidden />
+                  {t("pdf.cover.reset")}
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className={CARD} aria-labelledby="pdf-settings">
         <h2 id="pdf-settings" className="text-sm font-semibold">
           {t("settings.title")}
@@ -294,182 +653,6 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
           <Save className="size-4" aria-hidden />
           {t("pdf.save")}
         </Button>
-      </section>
-
-      <section className={CARD} aria-labelledby="pdf-file" data-testid="pdf-upload">
-        <h2 id="pdf-file" className="text-sm font-semibold">
-          {t("pdf.title")}
-        </h2>
-        {hasFile ? (
-          <p className="text-sm" data-testid="pdf-current">
-            <FileText className="mr-1.5 inline size-4 align-[-3px]" aria-hidden />
-            {t("pdf.current", {
-              pages: presentation.slide_count,
-              size: formatSize(presentation.pdf_size),
-            })}
-          </p>
-        ) : (
-          <p className="text-muted text-sm">{t("pdf.empty")}</p>
-        )}
-        <label key={formKey} className="flex flex-col gap-1.5 text-sm font-medium">
-          {t("pdf.file")}
-          <input
-            type="file"
-            accept=".pdf,application/pdf"
-            className={FILE_INPUT}
-            onChange={(event) => choose(event.target.files?.[0] ?? null)}
-          />
-        </label>
-        <p className="text-muted text-xs">{t("pdf.hint")}</p>
-        {problem && (
-          <p role="alert" className="text-danger text-sm">
-            {t(`pdf.errors.${problem}`)}
-          </p>
-        )}
-        {busy === "upload" && (
-          <ProgressBar value={Math.round(progress * 100)} label={t("pdf.progress")} showValue />
-        )}
-        <div className="flex flex-wrap gap-2">
-          <Button
-            disabled={!file || problem !== null}
-            loading={busy === "upload"}
-            onClick={() => void upload()}
-          >
-            <FileText className="size-4" aria-hidden />
-            {t(hasFile ? "pdf.replace" : "pdf.upload")}
-          </Button>
-          {busy === "upload" && (
-            <Button variant="ghost" onClick={() => uploadAbort.current?.abort()}>
-              <X className="size-4" aria-hidden />
-              {t("pdf.cancel")}
-            </Button>
-          )}
-        </div>
-      </section>
-
-      {hasFile && (
-        <section className={CARD} aria-labelledby="pdf-view" data-testid="pdf-view">
-          <h2 id="pdf-view" className="text-sm font-semibold">
-            {t("pdf.view.title")}
-          </h2>
-          <div data-testid="pdf-render-status" data-status={conversion}>
-            {rendering ? (
-              <div className="flex flex-col gap-1">
-                <p className="text-sm">
-                  {t(conversion === "queued" ? "pdf.render.queued" : "pdf.render.processing")}
-                </p>
-                <ProgressBar
-                  value={presentation.conversion_progress}
-                  label={t("pdf.render.progress")}
-                  showValue
-                />
-              </div>
-            ) : pagesReady ? (
-              <p className="text-sm">
-                {t("pdf.render.ready", { count: presentation.pages.length })}
-              </p>
-            ) : conversion === "failed" ? (
-              <p role="alert" className="text-danger text-sm">
-                {t("pdf.render.failed")}
-              </p>
-            ) : (
-              <p className="text-muted text-sm">{t("pdf.render.none")}</p>
-            )}
-          </div>
-          <p className="text-muted text-xs">{t("pdf.render.note")}</p>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={() => setPreviewOpen(true)}>
-              <Eye className="size-4" aria-hidden />
-              {t("pdf.view.open")}
-            </Button>
-            <a
-              href={presentation.pdf_url ?? undefined}
-              download
-              target="_blank"
-              rel="noopener"
-              className={buttonVariants({ variant: "ghost" })}
-              data-testid="pdf-download"
-            >
-              <Download className="size-4" aria-hidden />
-              {t("pdf.download")}
-            </a>
-            {!rendering && !pagesReady && (
-              <Button
-                variant="ghost"
-                loading={busy === "render"}
-                onClick={() =>
-                  void run("render", () => api.renderPdf(presentation.id), t("pdf.render.started"))
-                }
-              >
-                <RefreshCw className="size-4" aria-hidden />
-                {t("pdf.render.retry")}
-              </Button>
-            )}
-          </div>
-        </section>
-      )}
-
-      <section className={CARD} aria-labelledby="pdf-cover" data-testid="pdf-cover">
-        <h2 id="pdf-cover" className="text-sm font-semibold">
-          {t("pdf.cover.title")}
-        </h2>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-          {presentation.cover_url ? (
-            // eslint-disable-next-line @next/next/no-img-element -- tashqi saqlash domeni
-            <img
-              src={presentation.cover_url}
-              alt={t("pdf.cover.alt")}
-              className="border-border bg-subtle aspect-video w-full max-w-60 shrink-0 rounded-lg border object-cover"
-              data-testid="pdf-cover-image"
-            />
-          ) : (
-            <div className="border-border bg-subtle text-muted flex aspect-video w-full max-w-60 shrink-0 items-center justify-center rounded-lg border">
-              <ImageIcon className="size-6" aria-hidden />
-            </div>
-          )}
-          <p className="text-muted text-sm">
-            {presentation.custom_cover
-              ? t("pdf.cover.custom")
-              : presentation.cover_url
-                ? t("pdf.cover.auto")
-                : t("pdf.cover.none")}
-          </p>
-        </div>
-        <label key={coverKey} className="flex flex-col gap-1.5 text-sm font-medium">
-          {t("pdf.cover.file")}
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            className={FILE_INPUT}
-            onChange={(event) => chooseCover(event.target.files?.[0] ?? null)}
-          />
-        </label>
-        {coverProblem && (
-          <p role="alert" className="text-danger text-sm">
-            {t(`pdf.cover.errors.${coverProblem}`)}
-          </p>
-        )}
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="secondary"
-            disabled={!cover || coverProblem !== null}
-            loading={coverBusy === "upload"}
-            onClick={() => void uploadCover()}
-          >
-            <ImageIcon className="size-4" aria-hidden />
-            {t("pdf.cover.upload")}
-          </Button>
-          {presentation.custom_cover && (
-            <Button
-              variant="ghost"
-              loading={coverBusy === "reset"}
-              onClick={() => void resetCover()}
-            >
-              <RotateCcw className="size-4" aria-hidden />
-              {t("pdf.cover.reset")}
-            </Button>
-          )}
-        </div>
       </section>
     </>
   );
@@ -567,13 +750,19 @@ export function PdfDeckEditor({ initial }: { initial: PresentationAdmin }) {
         pending={busy === "delete"}
         onConfirm={() => void remove()}
       />
-      {presentation.pdf_url && (
+      {hasFile && (
         <PdfPreviewDialog
           open={previewOpen}
           onClose={() => setPreviewOpen(false)}
           title={presentation.title || presentation.chapter_title}
-          src={presentation.pdf_url}
-          pageCount={presentation.slide_count}
+          // Tayyor bo'lsa — o'quvchi ko'radigan rasmlar (tez); aks holda asl PDF (pdf.js).
+          source={
+            pagesReady
+              ? { kind: "images", pages: presentation.pages }
+              : { kind: "pdf", src: presentation.pdf_url!, pageCount: presentation.slide_count }
+          }
+          downloadUrl={presentation.pdf_url}
+          initialPage={previewPage}
         />
       )}
     </>

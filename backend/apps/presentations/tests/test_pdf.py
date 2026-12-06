@@ -197,3 +197,49 @@ def test_delete_removes_page_images(pdf_deck, django_capture_on_commit_callbacks
     with django_capture_on_commit_callbacks(execute=True):
         assert admin.delete(admin_url(pdf_deck.pk)).status_code == 204
     assert not any(covers_storage().exists(key) for key in keys)
+
+
+def _legacy_pdf_deck(decks, status=Status.PUBLISHED, **over):
+    """Rasmlashdan oldin yuklangan taqdimot: fayl bor, rasmlar va holat yo'q."""
+    from django.core.files.base import ContentFile
+
+    deck = decks.deck(status=status, slides=[], source=Source.PDF, **over)
+    key = covers_storage().save(f"presentations/{deck.pk}/legacy.pdf", ContentFile(_pdf(3)))
+    deck.pdf_file.name = key
+    deck.page_count = 3
+    deck.save()
+    return deck
+
+
+def test_public_open_queues_rendering_for_legacy_deck(decks, django_capture_on_commit_callbacks):
+    deck = _legacy_pdf_deck(decks)
+    with django_capture_on_commit_callbacks(execute=True):
+        response = client_as().get(f"/api/v1/topics/{deck.chapter_id}/presentation/")
+    assert response.status_code == 200
+    # Shu javobda hali rasm yo'q — natija keshlanmaydi, pleer qayta so'raydi.
+    assert response.data["pages"] == []
+    assert response["Cache-Control"] == "private, no-store"
+
+    deck.refresh_from_db()
+    assert deck.conversion_status == ConversionStatus.READY
+    again = client_as().get(f"/api/v1/topics/{deck.chapter_id}/presentation/")
+    assert len(again.data["pages"]) == 3
+    assert again["Cache-Control"] == "public, max-age=60"
+
+
+def test_public_open_does_not_retry_failed_render(decks):
+    deck = _legacy_pdf_deck(decks, conversion_status=ConversionStatus.FAILED)
+    client_as().get(f"/api/v1/topics/{deck.chapter_id}/presentation/")
+    deck.refresh_from_db()
+    assert deck.conversion_status == ConversionStatus.FAILED
+
+
+def test_render_command_renders_missing(decks, django_capture_on_commit_callbacks):
+    from django.core.management import call_command
+
+    deck = _legacy_pdf_deck(decks)
+    with django_capture_on_commit_callbacks(execute=True):
+        call_command("render_presentation_pages")
+    deck.refresh_from_db()
+    assert deck.conversion_status == ConversionStatus.READY
+    assert len(deck.page_images) == 3

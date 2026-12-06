@@ -128,7 +128,9 @@ class PresentationAdminDetailView(APIView):
         operation_id="admin_presentations_retrieve", tags=TAG, responses=PresentationAdminSerializer
     )
     def get(self, request, pk):
-        return Response(PresentationAdminSerializer(_get(pk)).data)
+        presentation = _get(pk)
+        services.ensure_pdf_pages(presentation)
+        return Response(PresentationAdminSerializer(presentation).data)
 
     @extend_schema(
         operation_id="admin_presentations_update",

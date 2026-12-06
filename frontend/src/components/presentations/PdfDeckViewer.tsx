@@ -33,6 +33,8 @@ export interface PdfDeckViewerProps {
   /** Sarlavha qatori o'ng tomonida qo'shimcha (masalan, admin «Yuklab olish»). */
   actions?: ReactNode;
   className?: string;
+  /** Qaysi slayddan ochiladi (1 dan; admin eskizni bosganda). */
+  initialPage?: number;
 }
 
 const isTypingTarget = (target: EventTarget | null) =>
@@ -138,13 +140,14 @@ export function PdfDeckViewer({
   onBack,
   actions,
   className,
+  initialPage = 1,
 }: PdfDeckViewerProps) {
   const t = useTranslations("deck");
   const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
   const fullscreen = useFullscreen(rootRef);
   const total = Math.max(source.kind === "images" ? source.pages.length : source.pageCount, 1);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialPage);
   const current = clampPage(page, total);
   const back = useCallback(() => {
     if (onBack) onBack();

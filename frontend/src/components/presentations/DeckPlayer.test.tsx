@@ -154,6 +154,29 @@ describe("DeckPlayer", () => {
     expect(document.querySelector("canvas")).toBeNull();
   });
 
+  it("PDF slaydlari hali tayyorlanmagan — «tayyorlanmoqda», tayyor bo'lgach o'zi ochiladi", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const preparing = {
+      ...MOCK_DECK,
+      source: "pdf" as const,
+      slides: [],
+      slide_count: 2,
+      pages: [],
+    };
+    const ready = {
+      ...preparing,
+      pages: [{ url: "https://cdn.test/p/001.webp", width: 1920, height: 1080 }],
+    };
+    api.topicPresentation.mockResolvedValueOnce(preparing).mockResolvedValue(ready);
+    setup();
+    expect((await screen.findByTestId("deck-preparing")).textContent).toContain(uz.deck.preparing);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(4500);
+    });
+    expect(await screen.findByTestId("pdf-deck-image")).toBeTruthy();
+    vi.useRealTimers();
+  });
+
   it("qoralama (staff) belgisi", async () => {
     api.topicPresentation.mockResolvedValue({ ...MOCK_DECK, status: "draft" });
     setup();
