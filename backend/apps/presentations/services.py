@@ -1,21 +1,24 @@
 """Prezentatsiya mantiqi: ko'rinish, yaratish, nashr, import/eksport, o'quvchi jarayoni."""
 
 import json
+import os
 import re
+import tempfile
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 import structlog
 from django.conf import settings
-from django.core.files.base import ContentFile
+from django.core.files.base import ContentFile, File
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Q, QuerySet
 from django.utils import timezone
 from django.utils.text import slugify
 from rest_framework.exceptions import APIException, NotFound, ValidationError
 
+from apps.books import pdfmeta
 from apps.content.admin_services import UploadError, sniff_mime
 from apps.content.cache import is_staff
 from apps.content.models import PdfBookChapter
@@ -23,8 +26,7 @@ from apps.content.pdf_services import public_pdf_books, visible_pdf_books
 from apps.content.storage import covers_storage
 
 from . import storage as pdf_storage
-from .models import ConversionStatus, Presentation, PresentationProgress, Source, Status
-from .pages import page_keys
+from .models import Presentation, PresentationProgress, Source, Status
 from .rules import validate_slides
 from .themes import THEMES, subject_theme
 
@@ -33,6 +35,7 @@ EXPORT_VERSION = 1
 SEEDS_DIR = Path(__file__).resolve().parent / "seeds"
 SAMPLE_SUBJECTS = ("math", "bio", "tarix", "geo")
 MAX_QUIZ_SCORES = 30
+logger = structlog.get_logger()
 
 
 class PresentationExists(APIException):
@@ -57,18 +60,6 @@ class PdfMissing(APIException):
     status_code = 409
     default_code = "pdf_missing"
     default_detail = "Upload the PDF file first."
-
-
-class PdfNotReady(APIException):
-    status_code = 409
-    default_code = "pdf_not_ready"
-    default_detail = "Slide images are not ready yet."
-
-
-class RenderInProgress(APIException):
-    status_code = 409
-    default_code = "render_in_progress"
-    default_detail = "Slide images are already being prepared."
 
 
 class NotPdfSource(APIException):
@@ -384,6 +375,31 @@ def _inspect_stored_pdf(key: str) -> tuple[int, int]:
     return size, pages
 
 
+def optimize_stored_pdf(presentation_id, key: str) -> tuple[str, int] | None:
+    """PDF'ni pdf.js Range bilan tez ochiladigan shaklda qayta yozadi (`books.pdfmeta.optimize`:
+    qpdf, object streams; mazmun o'zgarmaydi) va yangi kalit bilan saqlaydi: `(kalit, hajm)`.
+
+    Asl fayllarda sahifa obyektlari fayl bo'ylab sochilgan bo'ladi va pdf.js hujjatni ochishning
+    o'zida deyarli butun faylni o'qiydi (240 bet / 24 MB: 92 so'rov, 24 MB); qayta yozilgani
+    1 so'rov va ~0.2 MB bilan ochiladi. Bo'lmasa (`None`) asl fayl o'z holicha qoladi — taqdimot
+    baribir ochiladi, faqat sekinroq. Asl faylni chaqiruvchi o'chiradi.
+    """
+    storage = covers_storage()
+    with tempfile.TemporaryDirectory() as folder:
+        path = os.path.join(folder, "optimized.pdf")
+        with storage.open(key, "rb") as handle:
+            if not pdfmeta.optimize(handle, path):
+                logger.warning("presentation_pdf_optimize_failed", key=key)
+                return None
+        try:
+            with open(path, "rb") as optimized:
+                new_key = storage.save(pdf_storage.pdf_key(presentation_id), File(optimized))
+        except Exception:  # noqa: BLE001 — saqlash xatosi yuklashni to'xtatmaydi: asl fayl qoladi
+            logger.warning("presentation_pdf_optimize_store_failed", key=key)
+            return None
+    return new_key, storage.size(new_key)
+
+
 def _activate_pdf(presentation: Presentation, key: str, upload_id: str = "") -> Presentation:
     """Saqlangan faylni tekshirib taqdimotga biriktiradi; eski fayl tranzaksiyadan keyin o'chadi."""
     try:
@@ -391,14 +407,21 @@ def _activate_pdf(presentation: Presentation, key: str, upload_id: str = "") -> 
     except (UploadError, ValidationError):
         _drop_pending(presentation, key, upload_id)
         raise
+    optimized = optimize_stored_pdf(presentation.pk, key)
+    if optimized:
+        pdf_storage.delete(key)
+        key, size = optimized
     with transaction.atomic():
         row = Presentation.objects.select_for_update().get(pk=presentation.pk)
         old_key = row.pdf_file.name if row.pdf_file else ""
         row.pdf_file.name = key
         row.pdf_size, row.page_count = size, pages
         row.pdf_pending_file = row.pdf_pending_upload_id = ""
-        # Sahifa rasmlari fonda (eski rasmlar yangisi tayyor bo'lguncha ko'rinib turadi).
-        _mark_queued(row)
+        # Eski faylning avtomatik muqovasi (va eski server rasmlari) endi mos emas: admin sahifasi
+        # yangi PDF'ning 1-sahifasidan muqovani brauzerda chizib qayta yuklaydi (`set_page_cover`).
+        stale = [row.page_cover, *_legacy_page_keys(row.page_images)]
+        row.page_cover = ""
+        row.page_images = []
         row.save(
             update_fields=[
                 "pdf_file",
@@ -406,19 +429,21 @@ def _activate_pdf(presentation: Presentation, key: str, upload_id: str = "") -> 
                 "page_count",
                 "pdf_pending_file",
                 "pdf_pending_upload_id",
-                *CONVERSION_FIELDS,
+                "page_cover",
+                "page_images",
                 "updated_at",
             ]
         )
+        _drop_files(*stale)
         if old_key and old_key != key:
             _drop_files(old_key)
-        _enqueue_render(row)
     for field in (
         "pdf_file",
         "pdf_size",
         "page_count",
         "pdf_pending_file",
-        *CONVERSION_FIELDS,
+        "page_cover",
+        "page_images",
         "updated_at",
     ):
         setattr(presentation, field, getattr(row, field))
@@ -426,49 +451,9 @@ def _activate_pdf(presentation: Presentation, key: str, upload_id: str = "") -> 
     return presentation
 
 
-RENDER_STALE_AFTER = timedelta(minutes=25)
-CONVERSION_FIELDS = ("conversion_status", "conversion_progress", "conversion_error")
-
-
-def _mark_queued(row: Presentation) -> None:
-    row.conversion_status = ConversionStatus.QUEUED
-    row.conversion_progress = 0
-    row.conversion_error = ""
-
-
-def _enqueue_render(row: Presentation) -> None:
-    from .tasks import render_pdf_pages
-
-    presentation_id, key = str(row.pk), row.pdf_file.name
-    transaction.on_commit(lambda: render_pdf_pages.delay(presentation_id, key))
-
-
-def rerender_pdf(presentation: Presentation) -> Presentation:
-    """Sahifa rasmlarini qayta tayyorlash (xato bo'lsa yoki eski taqdimotlar uchun)."""
-    _require_pdf_source(presentation)
-    if not presentation.pdf_file:
-        raise PdfMissing()
-    busy = presentation.conversion_status in (ConversionStatus.QUEUED, ConversionStatus.PROCESSING)
-    # Worker to'xtab qolgan bo'lsa (vazifa chegarasidan uzoqroq), qayta urinishga ruxsat.
-    if busy and presentation.updated_at > timezone.now() - RENDER_STALE_AFTER:
-        raise RenderInProgress()
-    _mark_queued(presentation)
-    presentation.save(update_fields=[*CONVERSION_FIELDS, "updated_at"])
-    _enqueue_render(presentation)
-    return presentation
-
-
-def ensure_pdf_pages(presentation: Presentation) -> None:
-    """Rasmi hali hech tayyorlanmagan PDF taqdimot (rasmlashdan oldin yuklangan) ochilganda
-    tayyorlashni o'zi navbatga qo'yadi. Faqat `none` holatda — xato (`failed`) qayta-qayta
-    urinilmaydi, uni admin qayta ishga tushiradi."""
-    if (
-        presentation.source == Source.PDF
-        and presentation.pdf_file
-        and not presentation.page_images
-        and presentation.conversion_status == ConversionStatus.NONE
-    ):
-        rerender_pdf(presentation)
+def _legacy_page_keys(page_images: list) -> list[str]:
+    """Eski server rasmlari (`page_images`, endi yaratilmaydi): fayl kalitlari — tozalash uchun."""
+    return [item["key"] for item in page_images or [] if isinstance(item, dict) and item.get("key")]
 
 
 def set_cover(presentation: Presentation, cover) -> Presentation:
@@ -490,6 +475,22 @@ def remove_cover(presentation: Presentation) -> Presentation:
         presentation.cover_image = ""
         presentation.save(update_fields=["cover_image", "updated_at"])
         _drop_files(old)
+    return presentation
+
+
+def set_page_cover(presentation: Presentation, cover) -> Presentation:
+    """PDF'ning 1-sahifasidan avtomatik muqova: admin sahifasi uni brauzerda (pdf.js) chizib
+    yuboradi — server PDF'ni rasmga aylantirmaydi. Admin yuklagan `cover_image` baribir ustun."""
+    _require_pdf_source(presentation)
+    if not presentation.pdf_file:
+        raise PdfMissing()
+    data, ext = _read_cover(cover)
+    old = presentation.page_cover
+    presentation.page_cover = covers_storage().save(
+        f"presentations/{presentation.pk}/{uuid.uuid4().hex}.{ext}", ContentFile(data)
+    )
+    presentation.save(update_fields=["page_cover", "updated_at"])
+    _drop_files(old)
     return presentation
 
 
@@ -538,7 +539,7 @@ def delete_presentation(presentation: Presentation) -> None:
         presentation.pdf_file.name if presentation.pdf_file else "",
         presentation.pdf_pending_file,
         presentation.page_cover,
-        *page_keys(presentation.page_images),
+        *_legacy_page_keys(presentation.page_images),
     )
     presentation.delete()
     _drop_files(*keys)
@@ -549,11 +550,9 @@ def publish(presentation: Presentation) -> None:
         if not presentation.html_file or not presentation.page_count:
             raise HtmlMissing()
     elif presentation.source == Source.PDF:
+        # O'quvchi PDF'ni o'zi (pdf.js) ko'radi: fayl yuklangan bo'lsa yetarli.
         if not presentation.pdf_file or not presentation.page_count:
             raise PdfMissing()
-        # O'quvchi PDF'ni emas, sahifa rasmlarini ko'radi: ular tayyor bo'lishi shart.
-        if presentation.conversion_status != ConversionStatus.READY or not presentation.page_images:
-            raise PdfNotReady()
     else:
         _slides, errors = validate_slides(presentation.slides, publish=True)
         if errors:

@@ -2,7 +2,6 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from .models import (
-    ConversionStatus,
     Presentation,
     PresentationProgress,
     Source,
@@ -30,12 +29,6 @@ def cover_url(obj: Presentation) -> str | None:
     return file_url(obj.cover_image or (obj.page_cover if obj.source == Source.PDF else ""))
 
 
-class PresentationPageSerializer(serializers.Serializer):
-    url = serializers.CharField()
-    width = serializers.IntegerField()
-    height = serializers.IntegerField()
-
-
 class PresentationSerializer(serializers.ModelSerializer):
     """Ochiq javob (o'quvchi ham ko'radi)."""
 
@@ -45,9 +38,9 @@ class PresentationSerializer(serializers.ModelSerializer):
     theme = serializers.ChoiceField(choices=ThemeChoices.choices, read_only=True)
     slides = SlidesField(read_only=True)
     slide_count = serializers.IntegerField(read_only=True)
-    pages = serializers.SerializerMethodField(
-        help_text="PDF manba: slaydlar rasmlari (WebP). PDF faylning o'zi ochiq javobda yo'q — "
-        "o'quvchi uni yuklab ololmaydi (fayl faqat admin javobida, `pdf_url`)"
+    pdf_url = serializers.SerializerMethodField(
+        help_text="PDF manba: fayl (ommaviy saqlash, Range so'rovlari bilan) — pleer uni brauzerda "
+        "pdf.js bilan sahifama-sahifa chizadi; sahifalar soni `slide_count` da"
     )
     html_url = serializers.SerializerMethodField(
         help_text="HTML manba: o'z-o'zidan ishlaydigan taqdimot fayli (`?embed=1` bilan ochiladi)"
@@ -72,7 +65,7 @@ class PresentationSerializer(serializers.ModelSerializer):
             "status",
             "slides",
             "slide_count",
-            "pages",
+            "pdf_url",
             "html_url",
             "cover_url",
             "published_at",
@@ -93,15 +86,10 @@ class PresentationSerializer(serializers.ModelSerializer):
         book = obj.chapter.book
         return {"id": book.pk, "slug": book.slug, "grade": book.grade, "title": book.title}
 
-    @extend_schema_field(PresentationPageSerializer(many=True))
-    def get_pages(self, obj: Presentation) -> list[dict]:
-        # PDF sahifalari rasmlari (`pages.render_pdf_pages`): `{key, width, height}` ro'yxati.
-        from .storage import page_url
-
-        return [
-            {"url": page_url(item["key"]), "width": item["width"], "height": item["height"]}
-            for item in obj.page_images
-        ]
+    def get_pdf_url(self, obj: Presentation) -> str | None:
+        if obj.source != Source.PDF or not obj.pdf_file:
+            return None
+        return obj.pdf_file.url
 
 
 class PresentationCatalogSubjectSerializer(serializers.Serializer):
@@ -205,38 +193,31 @@ class PresentationAdminSerializer(PresentationSerializer):
     theme_override = serializers.CharField(read_only=True)
     html_size = serializers.IntegerField(read_only=True)
     pdf_size = serializers.IntegerField(read_only=True)
-    conversion_status = serializers.ChoiceField(choices=ConversionStatus.choices, read_only=True)
-    conversion_progress = serializers.IntegerField(read_only=True)
-    conversion_error = serializers.CharField(read_only=True)
-    pdf_url = serializers.SerializerMethodField(
-        help_text="PDF manba: asl fayl — faqat admin panelida (ko'rish va yuklab olish)"
-    )
     custom_cover = serializers.SerializerMethodField(
         help_text="Muqova admin yuklagan rasmmi (`false` — PDF'ning 1-sahifasi yoki yo'q)"
+    )
+    page_cover = serializers.SerializerMethodField(
+        help_text="PDF 1-sahifasidan avtomatik muqova bormi (`false` — admin sahifasi uni "
+        "brauzerda chizib `page-cover/` ga yuklaydi)"
     )
 
     class Meta(PresentationSerializer.Meta):
         fields = (
             *PresentationSerializer.Meta.fields,
-            "pdf_url",
             "custom_cover",
+            "page_cover",
             "theme_override",
-            "conversion_status",
-            "conversion_progress",
-            "conversion_error",
             "html_size",
             "pdf_size",
             "created_at",
         )
         read_only_fields = fields
 
-    def get_pdf_url(self, obj: Presentation) -> str | None:
-        if obj.source != Source.PDF or not obj.pdf_file:
-            return None
-        return obj.pdf_file.url
-
     def get_custom_cover(self, obj: Presentation) -> bool:
         return bool(obj.cover_image)
+
+    def get_page_cover(self, obj: Presentation) -> bool:
+        return bool(obj.page_cover)
 
 
 class CoverUploadSerializer(serializers.Serializer):

@@ -3371,8 +3371,10 @@
     },
     "retry": "Try again",
     "pageLabel": "Page {n} of {total}",
-    "preparing": "Loading the presentation",
-    "preparingHint": "Just a few seconds — the slides will open automatically."
+    "pdfError": "Couldn’t load the presentation file. Check your connection and try again.",
+    "backToBook": "Back to the textbook",
+    "thumbnails": "Slide list",
+    "goToSlide": "Go to slide {n}"
   },
   "deckEditor": {
     "metaTitle": "Presentation editor",
@@ -3707,7 +3709,7 @@
       "replace": "Replace",
       "uploaded": "File uploaded",
       "save": "Save",
-      "publishHint": "Slides are ready — you can publish.",
+      "publishHint": "PDF uploaded — ready to publish.",
       "errors": {
         "pdf_missing": "Upload the PDF file first.",
         "invalid_pdf": "The PDF is damaged or cannot be read.",
@@ -3715,9 +3717,7 @@
         "file_too_large": "File is too large (up to 50 MB).",
         "unsupported_type": "Wrong file type: only .pdf files are accepted.",
         "file_empty": "The file is empty.",
-        "generic": "Upload failed. Please try again.",
-        "pdf_not_ready": "Slides aren't ready yet — please wait.",
-        "render_in_progress": "Slides are already being prepared."
+        "generic": "Upload failed. Please try again."
       },
       "progress": "Uploading",
       "cancel": "Cancel",
@@ -3725,22 +3725,11 @@
       "view": {
         "open": "View slides"
       },
-      "render": {
-        "queued": "Slides are queued and will be ready soon.",
-        "processing": "Preparing slides…",
-        "progress": "Slide preparation",
-        "ready": "{count, plural, one {# slide ready} other {# slides ready}}",
-        "failed": "Couldn't prepare the slides. Try again or upload a different PDF.",
-        "none": "Slides haven't been prepared yet.",
-        "retry": "Prepare slides",
-        "started": "Preparing slides",
-        "note": "Students see slide images, not the PDF file — the file can only be downloaded in the admin panel."
-      },
       "cover": {
         "title": "Cover (catalog card)",
         "auto": "The first page is used as the cover. You can upload your own image (screenshot).",
         "custom": "Your uploaded image is used as the cover.",
-        "none": "Once the slides are ready, the first page becomes the cover. Or upload your own image.",
+        "none": "The cover is taken from page 1 of the PDF automatically. Or upload your own image.",
         "file": "Cover image (JPG, PNG or WebP, up to 5 MB)",
         "upload": "Upload cover",
         "reset": "Use first page",
@@ -3756,7 +3745,6 @@
         "title": "Readiness",
         "file": "PDF file uploaded",
         "fileMissing": "No PDF file yet",
-        "pagesFailed": "Couldn't prepare the slides",
         "cover": "Cover: first page of the presentation",
         "coverCustom": "Cover: your image",
         "coverNone": "No cover yet",
@@ -3764,8 +3752,6 @@
         "draft": "Not visible on the site yet (draft)",
         "next": {
           "upload": "Next step: upload the PDF in the “Slides” section below.",
-          "wait": "Next step: wait for the slides to be prepared — you can close this page.",
-          "retry": "Next step: click “Prepare slides” or upload a different PDF.",
           "publish": "All set — click “Publish” on the right.",
           "done": "The presentation is live on the site."
         }
@@ -3774,7 +3760,8 @@
         "title": "Slides",
         "openAt": "Open slide {n}",
         "more": "{count} more",
-        "replace": "Replace with another PDF"
+        "replace": "Replace with another PDF",
+        "note": "Students view the PDF on the site slide by slide — it opens right after upload."
       }
     }
   },

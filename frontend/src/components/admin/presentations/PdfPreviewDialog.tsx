@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import { Download } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { PdfDeckSource } from "@/components/presentations/PdfDeckViewer";
 
 /** Ko'rgich (pdf.js ham) faqat brauzerda va faqat oyna ochilganda yuklanadi. */
 const PdfDeckViewer = dynamic(
@@ -16,8 +15,9 @@ export interface PdfPreviewDialogProps {
   open: boolean;
   onClose: () => void;
   title: string;
-  /** Slaydlar tayyor bo'lsa — o'quvchi ko'radigan rasmlar, aks holda asl PDF (pdf.js). */
-  source: PdfDeckSource;
+  /** PDF fayl (pdf.js bilan, o'quvchi ko'radigani bilan bir xil). */
+  src: string;
+  pageCount: number;
   /** Asl PDF (admin javobidagi `pdf_url`) — «Yuklab olish». */
   downloadUrl: string | null;
   initialPage?: number;
@@ -31,7 +31,8 @@ export function PdfPreviewDialog({
   open,
   onClose,
   title,
-  source,
+  src,
+  pageCount,
   downloadUrl,
   initialPage,
 }: PdfPreviewDialogProps) {
@@ -55,7 +56,8 @@ export function PdfPreviewDialog({
     >
       {open && (
         <PdfDeckViewer
-          source={source}
+          src={src}
+          pageCount={pageCount}
           title={title}
           onBack={onClose}
           initialPage={initialPage}

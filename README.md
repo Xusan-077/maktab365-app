@@ -260,16 +260,16 @@ o'quvchi uni `DeckPlayer` ichida `HtmlDeckViewer` bilan `sandbox="allow-scripts"
 boshqaruv `postMessage` protokoli bilan (`src/lib/presentation-demo/embed.ts`; xabar manbasi tekshiriladi). Katalog kartasida
 muqova rasmi. Taqdimot fayllari `docs/prototype/gen_*.py` bilan generatsiya qilinadi (`frontend/public/presentations/*/`).
 
-**Prezentatsiyalar: PDF taqdimot (himoyalangan).** PDF yuklangach (`pdf/upload-init` → `upload-complete`) Celery vazifasi
-`render_pdf_pages` (`apps/presentations/pages.py`, pypdfium2) har sahifani WebP rasmga (uzun tomoni 1920px) va 1-sahifadan
-muqovaga aylantiradi (`conversion_status` queued → processing → ready|failed). **O'quvchi PDF faylni olmaydi**: ochiq javoblarda
-`pdf_url` yo'q, pleer faqat `pages` rasmlarini ko'rsatadi; asl PDF faqat admin javobida (`pdf_url`) — muharrirda «Slaydlarni
-ko'rish» (to'liq ekranli pdf.js oyna) va «PDF'ni yuklab olish». Nashr slaydlar tayyor bo'lishini talab qiladi (409
-`pdf_not_ready`); xatoda `POST admin/presentations/{id}/pdf/render/` qayta tayyorlaydi. Muqova: standart — 1-sahifa,
-admin o'z rasmini (screen) yuklashi mumkin (`POST|DELETE admin/presentations/{id}/cover/`, DELETE 1-sahifaga qaytaradi).
-Mavjud (rasmsiz) PDF taqdimotlar o'zi tayyorlanadi: predeploy `render_presentation_pages` ni chaqiradi, taqdimot ochilganda
-ham (`none` holatda) navbatga qo'yiladi; pleer «Slaydlar tayyorlanmoqda» deb kutadi va tayyor bo'lgach o'zi ochadi. Qo'lda:
-`uv run python manage.py render_presentation_pages` (`--all`, `--sync`, `--dry-run`); Celery worker ishlab turishi kerak.
+**Prezentatsiyalar: PDF taqdimot (to'g'ridan-to'g'ri PDF).** Server PDF'ni rasmga aylantirmaydi, Celery vazifasi yo'q.
+PDF yuklangach (`pdf/upload-init` → `upload-complete`) fayl tekshiriladi (sahifalar soni) va `books.pdfmeta.optimize` (qpdf,
+object streams) bilan qayta yoziladi: asl fayllarda pdf.js ochishning o'zida butun faylni o'qirdi (240 bet / 24 MB — 92 so'rov),
+qayta yozilgani 1–3 Range so'rovida ochiladi. Ochiq javobda `pdf_url` (ommaviy CDN, Range + CORS) va `slide_count`;
+pleer `PdfDeckViewer` (pdf.js, canvas, ±2 qo'shni sahifa oldindan, LRU kesh, eskizlar paneli) darrov ochadi — «tayyorlanmoqda»
+holati va polling yo'q. Nashr uchun faqat PDF shart. Muqova: admin o'z rasmini yuklashi mumkin
+(`POST|DELETE admin/presentations/{id}/cover/`), aks holda admin sahifasi 1-sahifani brauzerda chizib
+`POST admin/presentations/{id}/page-cover/` ga yuboradi. Eski PDF'lar: `uv run python manage.py optimize_presentation_pdfs`
+(standart — faqat ro'yxat; `--apply` almashtiradi, eski fayl o'chadi, qayta ishga tushirish xavfsiz). Eskirgan ustunlar
+(`page_images`, `conversion_*`) bazada qoldi — keyingi bosqichda R2 WebP tozalash va migratsiya.
 Admin muharriri: «Tayyorlik» ro'yxati va keyingi qadam, slayd eskizlari (bosilsa shu slayd ochiladi), muqova, sozlamalar.
 
 **Prezentatsiyalar (2-bosqich, frontend).** O'quvchi pleeri `/darsliklar/<sinf>/<kitob>/taqdimot/<bo'lim id>` (`DeckPlayer`,

@@ -69,6 +69,31 @@ function fitScale(
   return contain ? Math.min(width / natural.width, height / natural.height) : width / natural.width;
 }
 
+/**
+ * Bet canvas'i masshtabi (`PdfPageCanvas` bilan bir xil hisob): CSS masshtab, piksel zichligi
+ * (`devicePixelRatio` ≤ 2, maydon chegarasi — iOS Safari 16.7 MP dan kattasini chizmaydi, telefonda
+ * 8 MP) va CSS o'lcham. Oldindan chizish (prefetch) shu bilan aynan bir xil kesh kalitini oladi.
+ */
+export function canvasRenderScale(
+  natural: { width: number; height: number },
+  box: { width: number; height: number },
+  contain: boolean,
+  renderScale = 1,
+) {
+  const scale = fitScale(natural, box.width, box.height, contain);
+  const css = { width: natural.width * scale, height: natural.height * scale };
+  const ratio = renderPixelRatio(
+    Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO),
+    renderScale,
+    css,
+    deviceCanvasPixelBudget(),
+  );
+  return { scale, ratio, css };
+}
+
+/** `PageRenderPool` kaliti uchun masshtab (yaxlitlangan: bir xil bet bir xil kalit). */
+export const poolScale = (scale: number, ratio: number) => Number((scale * ratio).toFixed(3));
+
 /** Faqat berilgan bitta sahifani konteynerga moslab chizadi; sahifa o'zgarsa oldingisi bekor qilinadi. */
 export function PdfPageCanvas({
   doc,
@@ -140,15 +165,11 @@ export function PdfPageCanvas({
       try {
         page = await doc.getPage(pageNumber);
         if (cancelled) return;
-        const natural = page.getViewport({ scale: 1 });
-        const scale = fitScale(natural, width, height, contain);
-        const css = { width: natural.width * scale, height: natural.height * scale };
-        // Maydon chegarasi: iOS Safari 16.7 MP dan katta canvas'ni chizmaydi; telefonda — 8 MP.
-        const ratio = renderPixelRatio(
-          Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO),
+        const { scale, ratio, css } = canvasRenderScale(
+          page.getViewport({ scale: 1 }),
+          { width, height },
+          contain,
           renderScale,
-          css,
-          deviceCanvasPixelBudget(),
         );
         const viewport = page.getViewport({ scale: scale * ratio });
         const show = (source: HTMLCanvasElement) => {
@@ -169,11 +190,7 @@ export function PdfPageCanvas({
           const canvas = canvasRef.current;
           const preview = pool.peek(pageNumber);
           if (preview && canvas && !canvas.dataset.drawn) show(preview);
-          const pending = pool.request(
-            pageNumber,
-            Number((scale * ratio).toFixed(3)),
-            queuePriority(),
-          );
+          const pending = pool.request(pageNumber, poolScale(scale, ratio), queuePriority());
           request = pending;
           const ready = await pending.promise;
           if (cancelled || !show(ready)) return;

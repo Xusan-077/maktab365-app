@@ -14,7 +14,7 @@ from apps.core.pagination import DefaultPagination
 from apps.core.permissions import IsLearner
 
 from . import services
-from .models import Presentation, PresentationProgress, Source, Status
+from .models import Presentation, PresentationProgress, Status
 from .serializers import (
     PresentationCardSerializer,
     PresentationFacetsSerializer,
@@ -94,11 +94,8 @@ class TopicPresentationView(APIView):
     )
     def get(self, request, chapter_id):
         presentation = services.visible_presentation(request, chapter_id)
-        services.ensure_pdf_pages(presentation)
         response = Response(PresentationSerializer(presentation).data)
-        # Slaydlar hali tayyorlanayotgan bo'lsa natija keshlanmaydi (pleer qayta so'raydi).
-        preparing = presentation.source == Source.PDF and not presentation.page_images
-        if is_staff(request.user) or presentation.status != Status.PUBLISHED or preparing:
+        if is_staff(request.user) or presentation.status != Status.PUBLISHED:
             response["Cache-Control"] = "private, no-store"
         else:
             response["Cache-Control"] = "public, max-age=60"

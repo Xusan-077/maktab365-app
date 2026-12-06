@@ -76,8 +76,11 @@ class Presentation(UUIDModel, TimeStampedModel):
     # Tugallanmagan to'g'ridan-to'g'ri (R2/S3 multipart) yuklash: `upload-complete` gacha.
     pdf_pending_file = models.TextField(blank=True, default="", editable=False)
     pdf_pending_upload_id = models.TextField(blank=True, default="", editable=False)
-    page_images = models.JSONField(default=list, blank=True, editable=False)
     page_count = models.PositiveIntegerField(default=0, editable=False)
+    # ESKIRGAN (ishlatilmaydi): server PDF'ni WebP rasmlarga aylantirardi. Endi pleer PDF'ni o'zi
+    # (pdf.js) chizadi. Ustunlar ma'lumot yo'qolmasligi uchun hozircha qoldirilgan — R2'dagi WebP
+    # fayllar tozalangach alohida migratsiya bilan olib tashlanadi. Yangi kodda ishlatmang.
+    page_images = models.JSONField(default=list, blank=True, editable=False)
     conversion_status = models.CharField(
         max_length=12, choices=ConversionStatus.choices, default=ConversionStatus.NONE
     )
@@ -88,8 +91,8 @@ class Presentation(UUIDModel, TimeStampedModel):
     html_file = models.TextField(blank=True, default="", editable=False)
     html_size = models.PositiveIntegerField(default=0, editable=False)
     cover_image = models.TextField(blank=True, default="", editable=False)
-    # PDF manba: 1-sahifadan avtomatik muqova (`render_pdf_pages`); `cover_image` (admin yuklagan
-    # rasm) bo'lsa u ustun. O'quvchi PDF faylni olmaydi — faqat `page_images` (WebP) ni ko'radi.
+    # PDF manba: 1-sahifadan avtomatik muqova — admin sahifasi uni brauzerda (pdf.js) chizib
+    # yuklaydi (`page-cover/`); `cover_image` (admin yuklagan rasm) bo'lsa u ustun.
     page_cover = models.TextField(blank=True, default="", editable=False)
 
     class Meta:

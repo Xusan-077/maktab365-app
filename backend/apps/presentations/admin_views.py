@@ -129,7 +129,6 @@ class PresentationAdminDetailView(APIView):
     )
     def get(self, request, pk):
         presentation = _get(pk)
-        services.ensure_pdf_pages(presentation)
         return Response(PresentationAdminSerializer(presentation).data)
 
     @extend_schema(
@@ -287,22 +286,25 @@ class PresentationPdfUploadView(APIView):
         return Response(PresentationAdminSerializer(presentation).data)
 
 
-class PresentationPdfRenderView(APIView):
+class PresentationPageCoverView(APIView):
     permission_classes = [IsEditor]
+    parser_classes = [MultiPartParser]
 
     @extend_schema(
-        operation_id="admin_presentations_pdf_render",
+        operation_id="admin_presentations_page_cover_upload",
         tags=TAG,
-        request=None,
+        request={"multipart/form-data": CoverUploadSerializer},
         responses=PresentationAdminSerializer,
-        summary="PDF sahifalarini rasmga qayta aylantirish (xato bo'lsa yoki eski taqdimot). "
-        "Xatolar: 409 `not_pdf_source`, `pdf_missing`, `render_in_progress`",
+        summary="PDF 1-sahifasidan avtomatik muqova (admin brauzeri pdf.js bilan chizib yuboradi). "
+        "Admin yuklagan muqova (`cover/`) ustun. Xatolar: 409 `not_pdf_source`, `pdf_missing`, "
+        "413 `file_too_large`, 415 `unsupported_type`",
     )
     def post(self, request, pk):
+        body = CoverUploadSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
         with transaction.atomic():
             presentation = _get(pk)
-            services.rerender_pdf(presentation)
-            _record(request, "pdf_render", presentation)
+            services.set_page_cover(presentation, body.validated_data["cover"])
         return Response(PresentationAdminSerializer(presentation).data)
 
 
