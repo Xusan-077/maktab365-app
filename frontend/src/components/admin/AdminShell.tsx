@@ -151,6 +151,7 @@ function AdminSearch() {
 
 function AdminTopbar() {
   const t = useTranslations("admin.nav");
+  const signOut = useSignOut();
   return (
     <header
       data-admin-topbar
@@ -170,6 +171,17 @@ function AdminTopbar() {
         </Link>
         <LanguageSwitcher className="hidden sm:inline-flex" />
         <ThemeToggle />
+        {/* Sidebar mobilda yashirin — chiqish tugmasi shu yerda ham bo'lishi kerak. */}
+        <button
+          type="button"
+          data-testid="admin-signout-mobile"
+          aria-label={t("signOut")}
+          title={t("signOut")}
+          onClick={() => void signOut()}
+          className="text-foreground hover:bg-subtle inline-flex size-10 items-center justify-center rounded-lg lg:hidden"
+        >
+          <LogOut className="size-5" aria-hidden />
+        </button>
       </div>
     </header>
   );
