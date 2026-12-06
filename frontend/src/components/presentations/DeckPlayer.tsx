@@ -19,6 +19,7 @@ import { presentationQueries } from "@/lib/presentations/queries";
 import { deckTheme } from "@/lib/presentations/themes";
 import { cn } from "@/lib/utils/cn";
 import { viewerTheme } from "@/lib/presentation-demo/theme";
+import { DeckLoading } from "./DeckLoading";
 import { DeckSlide } from "./DeckSlide";
 
 /** Tayyor HTML taqdimot ko'rgichi (kollaj shriftlari bilan) faqat kerak bo'lganda yuklanadi. */
@@ -224,11 +225,7 @@ export function DeckPlayer({ chapterId, topicTitle, bookTitle, backHref }: DeckP
         className="flex flex-1 flex-col items-center justify-center gap-4 p-6"
         data-testid="deck-preparing"
       >
-        <span
-          aria-hidden
-          className="size-8 animate-spin rounded-full border-3 border-(--deck-accent)/25 border-t-(--deck-accent) motion-reduce:animate-none"
-        />
-        <p className="max-w-md text-center text-(--deck-muted)">{t("preparing")}</p>
+        <DeckLoading />
         <Link
           href={backHref}
           className="text-sm font-semibold text-(--deck-accent) underline-offset-4 hover:underline"

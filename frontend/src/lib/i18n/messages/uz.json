@@ -3371,7 +3371,8 @@
     },
     "retry": "Qayta urinish",
     "pageLabel": "{n}-sahifa, jami {total}",
-    "preparing": "Slaydlar tayyorlanmoqda — bir necha soniyadan keyin o‘zi ochiladi."
+    "preparing": "Taqdimot yuklanmoqda",
+    "preparingHint": "Bir necha soniya — slaydlar o‘zi ochiladi."
   },
   "deckEditor": {
     "metaTitle": "Taqdimot muharriri",
