@@ -4274,7 +4274,8 @@
             "dark": "dark"
           },
           "accent": "Colour",
-          "settings": "Settings"
+          "settings": "Settings",
+          "previewAlt": "Title slide of the “{name}” template"
         },
         "design": {
           "title": "“{name}” settings",

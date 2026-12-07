@@ -70,6 +70,8 @@ class PptxTemplate(UUIDModel, TimeStampedModel):
     design = models.JSONField(default=dict, blank=True)
     fonts = models.JSONField(default=list, blank=True)
     missing_fonts = models.JSONField(default=list, blank=True)
+    # Kartadagi rasm: titul slayd namunasi (WebP, covers saqlashida); bo'sh — hali yo'q/chizilmadi.
+    preview = models.CharField(max_length=255, blank=True, default="")
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,

@@ -565,6 +565,9 @@ class PptxTemplateSerializer(serializers.ModelSerializer):
         help_text="`legacy` — 8 ta maket (eski JSON); `design` — slaydni kod chizadi",
     )
     design = serializers.SerializerMethodField(help_text="`design` shablon sozlamasi")
+    preview_url = serializers.SerializerMethodField(
+        help_text="Kartadagi rasm: titul slayd namunasi (WebP); hali chizilmagan bo'lsa null"
+    )
 
     class Meta:
         model = PptxTemplate
@@ -574,6 +577,7 @@ class PptxTemplateSerializer(serializers.ModelSerializer):
             "subject",
             "size",
             "file_url",
+            "preview_url",
             "layouts",
             "kind",
             "design",
@@ -590,6 +594,9 @@ class PptxTemplateSerializer(serializers.ModelSerializer):
 
     def get_file_url(self, obj: PptxTemplate) -> str | None:
         return obj.file.url if obj.file else None
+
+    def get_preview_url(self, obj: PptxTemplate) -> str | None:
+        return file_url(obj.preview)
 
 
 class PptxTemplateUploadSerializer(serializers.Serializer):

@@ -81,6 +81,7 @@ def create_template(user, *, name: str, subject: str, upload) -> PptxTemplate:
     )
     template.file.save("template.pptx", ContentFile(data), save=False)
     template.save()
+    queue_template_preview(template)
     return template
 
 
@@ -103,6 +104,7 @@ def update_design(template: PptxTemplate, data: dict) -> PptxTemplate:
             raise ValidationError({key: ["out_of_range"]})
     template.design = settings_.model_dump()
     template.save(update_fields=["design", "updated_at"])
+    queue_template_preview(template)
     for deck in template.decks.all():
         queue_render(deck)
     return template
@@ -129,9 +131,59 @@ def _design_code(error: dict) -> str:
 def delete_template(template: PptxTemplate) -> None:
     if template.decks.exists():
         raise TemplateInUse()
-    key = template.file.name
+    keys = (template.file.name, template.preview)
     template.delete()
-    _drop_files(key)
+    _drop_files(*keys)
+
+
+# --- Shablon rasmi (kartada) ---
+
+# Eski (8 maketli) shablon uchun titul slayd; yangisiga — registry namunasi.
+LEGACY_PREVIEW_SLIDE = {"type": "title", "title": "Mavzu nomi", "subtitle": "Fan, sinf"}
+
+
+def queue_template_preview(template: PptxTemplate) -> None:
+    """Titul slayd namunasini chizib, kartadagi rasmni yangilaydi (tranzaksiyadan keyin)."""
+    from .tasks import render_template_preview
+
+    template_id = template.pk
+    if settings.PPTX_RENDER_ASYNC:
+        transaction.on_commit(lambda: render_template_preview.delay(str(template_id)))
+    else:
+        transaction.on_commit(lambda: build_template_preview(template_id))
+
+
+def build_template_preview(template_id) -> bool:
+    """`.pptx` (1 slayd) → PDF → WebP. Xato bo'lsa (masalan, LibreOffice yo'q) rasm o'zgarmaydi,
+    karta belgicha bilan qoladi. Qaytaradi: rasm yangilandimi."""
+    from .deck.registry import REGISTRY
+
+    template = PptxTemplate.objects.filter(pk=template_id).first()
+    if template is None:
+        return False
+    try:
+        data = _read(template.file.name)
+        if template.kind == TemplateKind.DESIGN:
+            slide = REGISTRY["title"].sample
+            pptx = render_design(data, [slide], template.design, slide.get("title", "")).data
+        else:
+            pptx = render_deck(data, [LEGACY_PREVIEW_SLIDE])
+        image = _cover(pptx_convert.to_pdf(pptx))
+    except Exception:  # noqa: BLE001 — rasm ixtiyoriy, shablon ishlayveradi
+        logger.warning("template_preview_failed", template=str(template_id), exc_info=True)
+        return False
+    key = covers_storage().save(
+        f"deck-templates/{template_id}/preview-{uuid.uuid4().hex}.webp", ContentFile(image)
+    )
+    with transaction.atomic():
+        row = PptxTemplate.objects.select_for_update().filter(pk=template_id).first()
+        if row is None:
+            _drop_files(key)
+            return False
+        old, row.preview = row.preview, key
+        row.save(update_fields=["preview"])
+        _drop_files(old)
+    return True
 
 
 # --- Taqdimot ---

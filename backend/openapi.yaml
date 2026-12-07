@@ -10509,6 +10509,12 @@ components:
           nullable: true
           readOnly: true
           description: Yuklangan shablon fayli
+        preview_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'Kartadagi rasm: titul slayd namunasi (WebP); hali chizilmagan
+            bo''lsa null'
         layouts:
           type: object
           additionalProperties:
@@ -10561,6 +10567,7 @@ components:
       - layouts
       - missing_fonts
       - name
+      - preview_url
       - size
       - subject
     PptxTemplateKindEnum:

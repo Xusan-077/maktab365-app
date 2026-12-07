@@ -4274,7 +4274,8 @@
             "dark": "to'q"
           },
           "accent": "Rang",
-          "settings": "Sozlamalar"
+          "settings": "Sozlamalar",
+          "previewAlt": "«{name}» shablonining titul slaydi"
         },
         "design": {
           "title": "«{name}» sozlamalari",

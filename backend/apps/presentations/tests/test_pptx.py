@@ -404,7 +404,8 @@ def test_inline_render_is_ready_in_response(template_bytes, converter, settings)
     assert response.data["pdf_url"] and response.data["pptx_url"]
 
     retry = editor.post(f"/api/v1/admin/presentations/{response.data['id']}/render/")
-    assert retry.data["render_status"] == "ready" and converter == [13, 13]
+    # 1 — yuklashda kartadagi rasm (titul slayd), so'ng taqdimot ikki marta.
+    assert retry.data["render_status"] == "ready" and converter == [1, 13, 13]
 
 
 @pytest.mark.django_db(transaction=True)
@@ -510,3 +511,50 @@ def test_each_conversion_has_own_profile_and_timeout(db, fake_soffice, monkeypat
     with pytest.raises(pptx_convert.ConvertError) as timeout:
         pptx_convert.to_pdf(b"c")
     assert timeout.value.code == "convert_timeout" and killed == [4242]
+
+
+# --- Kartadagi rasm ---
+
+
+@pytest.mark.parametrize("kind", ["legacy", "design"])
+def test_template_preview_is_drawn_from_title_slide(
+    subject, template_bytes, converter, django_capture_on_commit_callbacks, kind
+):
+    from apps.presentations.pptx_sample import build_design_template
+
+    data = template_bytes if kind == "legacy" else build_design_template()
+    editor = client_as("editor")
+    with django_capture_on_commit_callbacks(execute=True):
+        response = upload(editor, data)
+    assert response.status_code == 201, response.data
+    assert converter == [1]  # faqat titul slayd chiziladi
+    template = PptxTemplate.objects.get()
+    assert template.kind == kind and template.preview.endswith(".webp")
+    listed = editor.get("/api/v1/admin/presentations/templates/").data[0]
+    assert listed["preview_url"] and listed["preview_url"].endswith(".webp")
+
+    old = template.preview
+    with django_capture_on_commit_callbacks(execute=True):
+        assert pptx_services.build_template_preview(template.pk)
+    template.refresh_from_db()
+    assert template.preview != old
+    storage = pptx_services.covers_storage()
+    assert not storage.exists(old) and storage.exists(template.preview)
+
+    with django_capture_on_commit_callbacks(execute=True):
+        pptx_services.delete_template(template)
+    assert not storage.exists(template.preview)
+
+
+def test_template_preview_failure_keeps_template(
+    subject, template_bytes, monkeypatch, django_capture_on_commit_callbacks
+):
+    def broken(pptx: bytes) -> bytes:
+        raise pptx_convert.ConvertError("convert_failed")
+
+    monkeypatch.setattr(pptx_convert, "to_pdf", broken)
+    with django_capture_on_commit_callbacks(execute=True):
+        response = upload(client_as("editor"), template_bytes)
+    assert response.status_code == 201
+    assert response.data["preview_url"] is None
+    assert PptxTemplate.objects.get().preview == ""
