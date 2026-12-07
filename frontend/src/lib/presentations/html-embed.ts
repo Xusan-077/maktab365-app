@@ -4,7 +4,7 @@
  * manbasini (`event.source`) tekshiradi; xabarlarda maxfiy narsa yo'q (`targetOrigin: "*"`).
  * Ko'rgich → taqdimot: `go`. Taqdimot → ko'rgich: `ready` (slaydlar soni), `index` (joriy slayd),
  * `key` (iframe fokusda bosilgan boshqaruv tugmasi — ko'rgich o'zi bajaradi).
- * HTML tomoni: `docs/prototype/kimyo-metallar.html` (`?embed=1` rejimi).
+ * HTML tomoni `?embed=1` rejimida shu xabarlarni qo'llab-quvvatlashi kerak.
  */
 
 export type EmbedToDeck = { type: "pd-go"; index: number };

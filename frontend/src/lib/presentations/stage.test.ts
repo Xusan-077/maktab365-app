@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fitScale } from "./background";
+import { fitScale } from "./stage";
 
 describe("fitScale", () => {
   it("letterbox masshtabi", () => {

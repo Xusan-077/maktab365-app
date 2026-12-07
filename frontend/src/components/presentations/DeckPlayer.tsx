@@ -18,12 +18,12 @@ import { startIndex, summarizeProgress } from "@/lib/presentations/progress";
 import { presentationQueries } from "@/lib/presentations/queries";
 import { deckTheme } from "@/lib/presentations/themes";
 import { cn } from "@/lib/utils/cn";
-import { viewerTheme } from "@/lib/presentation-demo/theme";
+import { viewerTheme } from "@/lib/presentations/viewer-theme";
 import { DeckSlide } from "./DeckSlide";
 
 /** Tayyor HTML taqdimot ko'rgichi (kollaj shriftlari bilan) faqat kerak bo'lganda yuklanadi. */
 const HtmlDeckViewer = dynamic(() =>
-  import("@/components/presentation-demo/HtmlDeckViewer").then((mod) => mod.HtmlDeckViewer),
+  import("@/components/presentations/html-viewer/HtmlDeckViewer").then((mod) => mod.HtmlDeckViewer),
 );
 
 /** PDF taqdimot ko'rgichi (pdf.js) faqat brauzerda va faqat kerak bo'lganda yuklanadi. */

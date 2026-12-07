@@ -3817,7 +3817,7 @@
       "match": "Жуфтлаш"
     }
   },
-  "presentationDemo": {
+  "htmlDeckViewer": {
     "back": "Орқага",
     "metaTitle": "{title} · тақдимот",
     "slides": "Слайдлар",
@@ -3826,22 +3826,7 @@
     "position": "{n} / {total}",
     "goTo": "{n}-слайд",
     "fullscreen": "Тўлиқ экран",
-    "exitFullscreen": "Тўлиқ экрандан чиқиш",
-    "unknownLayout": "Номаълум слайд тури: «{layout}»",
-    "invalidSlide": "«{layout}» слайдида майдонлар хато: {fields}",
-    "unknownHint": "Бу слайд кўрсатилмади — тақдимот маълумотини текширинг.",
-    "imagePending": "Расм тез орада",
-    "example": {
-      "solution": "Ечим",
-      "answer": "Жавоб"
-    },
-    "formula": {
-      "where": "Бу ерда:"
-    },
-    "catalog": {
-      "slides": "{count, plural, other {# та слайд}}",
-      "cards": "{count, plural, other {# та карта слайди}}"
-    }
+    "exitFullscreen": "Тўлиқ экрандан чиқиш"
   },
   "templateDecks": {
     "card": {

@@ -3,11 +3,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { DemoDecksSection } from "@/components/presentation-demo/DemoDecksSection";
 import { PresentationsCatalogView } from "@/components/presentations/catalog/PresentationsCatalogView";
 import { SectionJsonLd } from "@/components/seo/SectionJsonLd";
 import { routing } from "@/lib/i18n/routing";
-import { isDemoEnabled, listDemoDecks } from "@/lib/presentation-demo/decks";
 import { buildMetadata, splitKeywords } from "@/lib/seo/metadata";
 import { ROUTES } from "@/lib/utils/routes";
 
@@ -37,9 +35,7 @@ export default async function PresentationsPage({ params }: PageProps<"/[locale]
     <>
       <SectionJsonLd locale={locale} name={t("title")} path={ROUTES.presentations} />
       <Suspense>
-        <PresentationsCatalogView
-          demos={isDemoEnabled() ? <DemoDecksSection decks={listDemoDecks()} /> : undefined}
-        />
+        <PresentationsCatalogView />
       </Suspense>
     </>
   );

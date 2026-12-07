@@ -1,4 +1,4 @@
-/** Sahna o'lchami va masshtab (fon shablonlari — `bg-effects.ts`, chizilishi — `components/presentation-demo/backgrounds`). */
+/** HTML taqdimot ko'rgichi sahnasining o'lchami va masshtabi (`components/presentations/html-viewer`). */
 
 /** Sahna o'lchami (px). Ichki o'lchamlar shu sahnada beriladi. */
 export const STAGE_WIDTH = 1920;

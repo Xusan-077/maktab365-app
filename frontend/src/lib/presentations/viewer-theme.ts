@@ -1,5 +1,5 @@
 /**
- * Taqdimot temalari — yagona manba. Har tema: ranglar (light + dark, fon dekori tokenlari ham),
+ * HTML taqdimot ko'rgichi temalari (`components/presentations/html-viewer`) — yagona manba. Har tema: ranglar (light + dark, fon dekori tokenlari ham),
  * shriftlar va burchak radiuslari. Komponentlar faqat `var(--pd-*)` ishlatadi; qiymatlar `themeStyle()` bilan
  * ildiz elementga yoziladi. Light/dark — CSS `light-dark()`: sayt `<html>` ga `color-scheme` qo'yadi
  * (`globals.css`), shuning uchun alohida dark CSS qoidasi kerak emas va birinchi paintda to'g'ri.
@@ -9,17 +9,13 @@
 import type { CSSProperties } from "react";
 import type { PresentationTheme } from "@/lib/presentations/types";
 
-export const DEMO_THEMES = ["math", "bio", "history", "geo"] as const;
-export type DemoThemeId = (typeof DEMO_THEMES)[number];
+export const VIEWER_THEMES = ["math", "bio", "history", "geo"] as const;
+export type ViewerThemeId = (typeof VIEWER_THEMES)[number];
 
 /** Backend tema kaliti (`math|bio|tarix|geo|default`) → ko'rgich temasi. */
-export function viewerTheme(theme: PresentationTheme | undefined): DemoThemeId {
+export function viewerTheme(theme: PresentationTheme | undefined): ViewerThemeId {
   if (theme === "bio" || theme === "geo") return theme;
   return theme === "tarix" ? "history" : "math";
-}
-
-export function isDemoTheme(value: unknown): value is DemoThemeId {
-  return typeof value === "string" && (DEMO_THEMES as readonly string[]).includes(value);
 }
 
 /** Rang tokenlari (CSS: `--pd-<kalit>`). */
@@ -54,8 +50,8 @@ export const PALETTE_KEYS = [
 export type PaletteKey = (typeof PALETTE_KEYS)[number];
 export type Palette = Record<PaletteKey, string>;
 
-export interface DemoTheme {
-  id: DemoThemeId;
+export interface ViewerTheme {
+  id: ViewerThemeId;
   fonts: { heading: string; body: string };
   /** Sahna pikselida (1920×1080). */
   radius: { card: number; control: number };
@@ -103,7 +99,7 @@ const COMMON_DARK = {
  * Tarix kollaj foni ranglari (`backgrounds/CollageBg`, namuna `docs/reference/Tarix_kollaj_shablon.html`):
  * fon, kraft, siyoh, qizil urg'u (yorliq, yillar), skotch va qog'oz turlari.
  */
-export const HISTORY_COLLAGE = {
+const HISTORY_COLLAGE = {
   paper: "#efeae6",
   kraft: "#b48a5c",
   ink: "#1c1a17",
@@ -138,7 +134,7 @@ const HISTORY_PAPER: Palette = {
  * shuning uchun fonga faqat yirik qalin sarlavhalar (≥ 56 sahna px) qo'yiladi, qolgan matn kartada.
  * Karta ichidagi `accent` oq fonda ≥ 5:1. Dark rejimda fon bir pog'ona to'q (light'ning ikkinchi toni).
  */
-export const THEMES: Record<DemoThemeId, DemoTheme> = {
+export const THEMES: Record<ViewerThemeId, ViewerTheme> = {
   math: {
     id: "math",
     fonts: {
@@ -252,12 +248,12 @@ export const THEMES: Record<DemoThemeId, DemoTheme> = {
   },
 };
 
-export function getTheme(id: DemoThemeId): DemoTheme {
+export function getTheme(id: ViewerThemeId): ViewerTheme {
   return THEMES[id];
 }
 
 /** Ildiz elementga qo'yiladigan CSS o'zgaruvchilari. */
-export function themeStyle(theme: DemoTheme): CSSProperties {
+export function themeStyle(theme: ViewerTheme): CSSProperties {
   const vars: Record<string, string> = {
     "--pd-font-heading": theme.fonts.heading,
     "--pd-font-body": theme.fonts.body,

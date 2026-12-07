@@ -8,7 +8,6 @@ import { HomeHero } from "@/components/home/HomeHero";
 import { HomeOffer } from "@/components/home/HomeOffer";
 import { HomeSkeleton } from "@/components/home/HomeSkeleton";
 import { PresentationsSection } from "@/components/home/PresentationsSection";
-import { DemoDecksSection } from "@/components/presentation-demo/DemoDecksSection";
 import {
   GradesSection,
   GroupsSection,
@@ -22,7 +21,6 @@ import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 import { buildMetadata, splitKeywords } from "@/lib/seo/metadata";
 import { countBooksByGrade } from "@/lib/pdf/grade-groups";
 import { getAllBooks, getLatestBooks, getSubjects } from "@/lib/pdf-books/server";
-import { isDemoEnabled, listDemoDecks } from "@/lib/presentation-demo/decks";
 import { getFeaturedPresentations } from "@/lib/presentations/server";
 import { ROUTES } from "@/lib/utils/routes";
 
@@ -75,8 +73,6 @@ async function HomeContent({ params }: Pick<PageProps<"/[locale]">, "params">) {
     settled(getFeaturedPresentations(PRESENTATIONS_COUNT)),
   ]);
   const gradeCounts = allBooks ? countBooksByGrade(allBooks) : null;
-  // Demo taqdimotlar (faqat lokal) birinchi; jami PRESENTATIONS_COUNT tadan oshmaydi.
-  const demoDecks = isDemoEnabled() ? listDemoDecks().slice(0, PRESENTATIONS_COUNT) : [];
   const tm = await getTranslations({ locale, namespace: "meta" });
   const brand = await getTranslations({ locale, namespace: "brand" });
 
@@ -92,10 +88,7 @@ async function HomeContent({ params }: Pick<PageProps<"/[locale]">, "params">) {
       <div className="home-reveal-children max-w-site mx-auto flex w-full flex-col gap-16 px-4 pt-12 pb-20 sm:gap-[5.5rem] sm:px-8 sm:pt-[4.5rem] sm:pb-24">
         <HomeOffer books={books ?? []} bookCount={allBooks?.length ?? null} />
         <GradesSection gradeCounts={gradeCounts} />
-        <PresentationsSection
-          items={presentations?.slice(0, PRESENTATIONS_COUNT - demoDecks.length) ?? null}
-          demos={demoDecks.length ? <DemoDecksSection decks={demoDecks} /> : undefined}
-        />
+        <PresentationsSection items={presentations?.slice(0, PRESENTATIONS_COUNT) ?? null} />
         <GroupsSection subjects={subjects} />
         <LatestSection books={books?.slice(0, LATEST_COUNT) ?? null} />
         <TelegramBand />

@@ -258,9 +258,10 @@ saqlamasdan tekshirish, `{id}/export/`, `{id}/publish|unpublish/`, `samples/{mat
 **Prezentatsiyalar: tayyor HTML taqdimot.** Admin «Yangi taqdimot» oynasida «Tayyor HTML fayl» turini tanlaydi, so'ng
 muharrirda (`HtmlDeckEditor`) o'z-o'zidan ishlaydigan `.html` faylni (≤ 10 MB, slaydlar `<section class="slide">`) va muqovani
 yuklaydi va nashr qiladi (`POST admin/presentations/{id}/html/`). Fayl ommaviy saqlashda (taxmin qilinmaydigan nom) turadi,
-o'quvchi uni `DeckPlayer` ichida `HtmlDeckViewer` bilan `sandbox="allow-scripts"` iframe'da ko'radi (cookie/saqlashga kirish yo'q);
-boshqaruv `postMessage` protokoli bilan (`src/lib/presentation-demo/embed.ts`; xabar manbasi tekshiriladi). Katalog kartasida
-muqova rasmi. Taqdimot fayllari `docs/prototype/gen_*.py` bilan generatsiya qilinadi (`frontend/public/presentations/*/`).
+o'quvchi uni `DeckPlayer` ichida `HtmlDeckViewer` (`components/presentations/html-viewer/`) bilan `sandbox="allow-scripts"`
+iframe'da ko'radi (cookie/saqlashga kirish yo'q); boshqaruv `postMessage` protokoli bilan (`src/lib/presentations/html-embed.ts`;
+xabar manbasi tekshiriladi). Katalog kartasida muqova rasmi. Lokal demo taqdimotlar (`/presentation-demo/<slug>`,
+`public/presentations/*/`, `docs/prototype/gen_*.py`) olib tashlangan — HTML taqdimot faqat backend orqali keladi.
 
 **Prezentatsiyalar: PDF taqdimot (to'g'ridan-to'g'ri PDF).** Server PDF'ni rasmga aylantirmaydi, Celery vazifasi yo'q.
 PDF yuklangach (`pdf/upload-init` → `upload-complete`) fayl tekshiriladi (sahifalar soni) va `books.pdfmeta.optimize` (qpdf,

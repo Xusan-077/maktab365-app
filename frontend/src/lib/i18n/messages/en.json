@@ -3817,7 +3817,7 @@
       "match": "Matching"
     }
   },
-  "presentationDemo": {
+  "htmlDeckViewer": {
     "back": "Back",
     "metaTitle": "{title} · presentation",
     "slides": "Slides",
@@ -3826,22 +3826,7 @@
     "position": "{n} / {total}",
     "goTo": "Slide {n}",
     "fullscreen": "Full screen",
-    "exitFullscreen": "Exit full screen",
-    "unknownLayout": "Unknown slide type: “{layout}”",
-    "invalidSlide": "Slide “{layout}” has invalid fields: {fields}",
-    "unknownHint": "This slide was not shown — check the presentation data.",
-    "imagePending": "Image coming soon",
-    "example": {
-      "solution": "Solution",
-      "answer": "Answer"
-    },
-    "formula": {
-      "where": "Where:"
-    },
-    "catalog": {
-      "slides": "{count, plural, one {# slide} other {# slides}}",
-      "cards": "{count, plural, one {# card slide} other {# card slides}}"
-    }
+    "exitFullscreen": "Exit full screen"
   },
   "templateDecks": {
     "card": {

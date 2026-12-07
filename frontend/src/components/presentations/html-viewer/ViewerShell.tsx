@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { useFullscreen } from "@/hooks/useFullscreen";
 import { Link, useRouter } from "@/lib/i18n/navigation";
-import { getTheme, themeStyle, type DemoThemeId } from "@/lib/presentation-demo/theme";
+import { getTheme, themeStyle, type ViewerThemeId } from "@/lib/presentations/viewer-theme";
 import { cn } from "@/lib/utils/cn";
 import { COLLAGE_FONT_VARIABLES } from "./collage-fonts";
 import { SlideStage } from "./SlideStage";
@@ -47,7 +47,7 @@ export const VIEWER_KEYS = [
 ];
 
 /**
- * Har qanday taqdimot ko'rgichining umumiy qobig'i (JSON slaydlar ham, tayyor HTML ham): 1920×1080 sahna
+ * HTML taqdimot ko'rgichining qobig'i: 1920×1080 sahna
  * mavjud maydonga sig'diriladi, boshqaruv paneli — sahnadan TASHQARIDA, pastda: oldingi/keyingi,
  * bosiladigan progress, slayd raqami, tema, to'liq ekran. Klaviatura: ← → (PageUp/PageDown), Home/End,
  * F — to'liq ekran. Slaydni almashtirish qanday bo'lishini (`onGo`) ko'rgichning o'zi hal qiladi.
@@ -62,7 +62,7 @@ export function ViewerShell({
   children,
 }: {
   title: string;
-  theme: DemoThemeId;
+  theme: ViewerThemeId;
   count: number;
   index: number;
   onGo: (next: number) => void;
@@ -71,7 +71,7 @@ export function ViewerShell({
   /** Sahna ichidagi kontent (1920×1080 koordinatalarda). */
   children: ReactNode;
 }) {
-  const t = useTranslations("presentationDemo");
+  const t = useTranslations("htmlDeckViewer");
   const router = useRouter();
   const theme = getTheme(themeId);
   const rootRef = useRef<HTMLDivElement>(null);

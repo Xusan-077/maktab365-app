@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { fitScale, STAGE_HEIGHT, STAGE_WIDTH } from "@/lib/presentation-demo/background";
+import { fitScale, STAGE_HEIGHT, STAGE_WIDTH } from "@/lib/presentations/stage";
 
 /**
  * Qat'iy 1920×1080 sahna. Ichki kontent doim shu o'lchamda chiziladi, tashqaridan

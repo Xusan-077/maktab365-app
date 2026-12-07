@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import type { HtmlDeckSource } from "@/lib/presentation-demo/decks";
-import { embedSrc, parseDeckMessage, type EmbedToDeck } from "@/lib/presentation-demo/embed";
-import { STAGE_HEIGHT, STAGE_WIDTH } from "@/lib/presentation-demo/background";
+import { embedSrc, parseDeckMessage, type EmbedToDeck } from "@/lib/presentations/html-embed";
+import { STAGE_HEIGHT, STAGE_WIDTH } from "@/lib/presentations/stage";
+import type { ViewerThemeId } from "@/lib/presentations/viewer-theme";
 import { ViewerShell, VIEWER_KEYS } from "./ViewerShell";
 
 export interface HtmlDeckViewerProps {
-  deck: Pick<HtmlDeckSource, "src" | "title" | "theme" | "slides">;
+  /** `src` — HTML fayl manzili, `slides` — boshlang'ich slaydlar soni (fayl `pd-ready` bilan aniqlaydi). */
+  deck: { src: string; title: string; theme: ViewerThemeId; slides: number };
   /**
    * Boshqa domendagi (admin yuklagan) fayl: `sandbox="allow-scripts"` — skript ishlaydi, lekin
    * sayt cookie'lari, saqlash va ota oynaga kirish yo'q.
@@ -20,11 +21,11 @@ export interface HtmlDeckViewerProps {
 
 /**
  * Tayyor HTML taqdimot ko'rgichi: fayl sahna ichida 1920×1080 iframe bo'lib turadi (`?embed=1` — o'z
- * paneli yashirin), panel, to'liq ekran va klaviatura — JSON taqdimotdagi bilan bir xil `ViewerShell`.
+ * paneli yashirin), panel, to'liq ekran va klaviatura — `ViewerShell`.
  * Slayd `postMessage` bilan almashtiriladi; iframe fokusdagi tugmalarni ko'rgichga qaytaradi.
  */
 export function HtmlDeckViewer({ deck, sandboxed = false, backHref }: HtmlDeckViewerProps) {
-  const t = useTranslations("presentationDemo");
+  const t = useTranslations("htmlDeckViewer");
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [count, setCount] = useState(deck.slides);
   const [index, setIndex] = useState(0);

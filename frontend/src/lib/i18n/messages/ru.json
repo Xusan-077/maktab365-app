@@ -3817,7 +3817,7 @@
       "match": "Соответствие"
     }
   },
-  "presentationDemo": {
+  "htmlDeckViewer": {
     "back": "Назад",
     "metaTitle": "{title} · презентация",
     "slides": "Слайды",
@@ -3826,22 +3826,7 @@
     "position": "{n} / {total}",
     "goTo": "Слайд {n}",
     "fullscreen": "Полный экран",
-    "exitFullscreen": "Выйти из полноэкранного режима",
-    "unknownLayout": "Неизвестный тип слайда: «{layout}»",
-    "invalidSlide": "В слайде «{layout}» ошибки в полях: {fields}",
-    "unknownHint": "Слайд не показан — проверьте данные презентации.",
-    "imagePending": "Изображение скоро появится",
-    "example": {
-      "solution": "Решение",
-      "answer": "Ответ"
-    },
-    "formula": {
-      "where": "Здесь:"
-    },
-    "catalog": {
-      "slides": "{count, plural, one {# слайд} few {# слайда} other {# слайдов}}",
-      "cards": "{count, plural, one {# слайд с карточками} few {# слайда с карточками} many {# слайдов с карточками} other {# слайда с карточками}}"
-    }
+    "exitFullscreen": "Выйти из полноэкранного режима"
   },
   "templateDecks": {
     "card": {

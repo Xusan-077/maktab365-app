@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEMO_THEMES, THEMES, type Palette } from "./theme";
+import { VIEWER_THEMES, THEMES, type Palette } from "./viewer-theme";
 
 /** WCAG nisbiy yorqinlik va kontrast. */
 function luminance(hex: string): number {
@@ -12,7 +12,7 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-describe.each(DEMO_THEMES)("%s temasi", (id) => {
+describe.each(VIEWER_THEMES)("%s temasi", (id) => {
   it.each(["light", "dark"] as const)("%s: AA kontrast", (mode) => {
     const p: Palette = THEMES[id][mode];
     // Kartadagi matn — oddiy matn (4.5).

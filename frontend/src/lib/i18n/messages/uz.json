@@ -3817,7 +3817,7 @@
       "match": "Juftlash"
     }
   },
-  "presentationDemo": {
+  "htmlDeckViewer": {
     "back": "Orqaga",
     "metaTitle": "{title} · taqdimot",
     "slides": "Slaydlar",
@@ -3826,22 +3826,7 @@
     "position": "{n} / {total}",
     "goTo": "{n}-slayd",
     "fullscreen": "To‘liq ekran",
-    "exitFullscreen": "To‘liq ekrandan chiqish",
-    "unknownLayout": "Noma’lum slayd turi: «{layout}»",
-    "invalidSlide": "«{layout}» slaydida maydonlar xato: {fields}",
-    "unknownHint": "Bu slayd ko‘rsatilmadi — taqdimot ma’lumotini tekshiring.",
-    "imagePending": "Rasm tez orada",
-    "example": {
-      "solution": "Yechim",
-      "answer": "Javob"
-    },
-    "formula": {
-      "where": "Bu yerda:"
-    },
-    "catalog": {
-      "slides": "{count, plural, other {# ta slayd}}",
-      "cards": "{count, plural, other {# ta karta slaydi}}"
-    }
+    "exitFullscreen": "To‘liq ekrandan chiqish"
   },
   "templateDecks": {
     "card": {
