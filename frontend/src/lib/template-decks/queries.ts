@@ -1,14 +1,9 @@
-import { infiniteQueryOptions, keepPreviousData, queryOptions } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { ADMIN_ROOT_KEY } from "@/lib/admin/queries";
-import { retryUnlessClientError } from "@/lib/api/retry";
 import { getTemplateDecksAdminApi, type AdminDeckListParams } from "./admin-api";
-import { getTemplateDecksApi, type DeckCatalogFilters } from "./api";
 
+/** Admin taqdimotlar so'rovlari. Ochiq katalog va sahifa — `lib/presentations/catalog-api.ts`. */
 export const deckKeys = {
-  root: ["template-decks"] as const,
-  list: (filters: DeckCatalogFilters) => ["template-decks", "list", filters] as const,
-  facets: (filters: DeckCatalogFilters) => ["template-decks", "facets", filters] as const,
-  detail: (id: string) => ["template-decks", "detail", id] as const,
   admin: [...ADMIN_ROOT_KEY, "template-decks"] as const,
   adminList: (params: AdminDeckListParams) =>
     [...ADMIN_ROOT_KEY, "template-decks", params] as const,
@@ -20,29 +15,6 @@ export const RENDER_POLL_MS = 3000;
 const rendering = (status: string | undefined) => status === "queued" || status === "processing";
 
 export const deckQueries = {
-  list: (filters: DeckCatalogFilters) =>
-    infiniteQueryOptions({
-      queryKey: deckKeys.list(filters),
-      queryFn: ({ pageParam }) => getTemplateDecksApi().list(filters, pageParam),
-      initialPageParam: 1,
-      getNextPageParam: (last, pages) => (last.next ? pages.length + 1 : undefined),
-      placeholderData: keepPreviousData,
-      staleTime: 60_000,
-    }),
-  facets: (filters: DeckCatalogFilters) =>
-    queryOptions({
-      queryKey: deckKeys.facets(filters),
-      queryFn: () => getTemplateDecksApi().facets(filters),
-      placeholderData: keepPreviousData,
-      staleTime: 60_000,
-    }),
-  detail: (id: string) =>
-    queryOptions({
-      queryKey: deckKeys.detail(id),
-      queryFn: () => getTemplateDecksApi().get(id),
-      staleTime: 60_000,
-      retry: retryUnlessClientError,
-    }),
   adminList: (params: AdminDeckListParams) =>
     queryOptions({
       queryKey: deckKeys.adminList(params),

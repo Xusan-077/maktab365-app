@@ -1,3 +1,5 @@
+"""Admin: barcha taqdimotlar — `/api/v1/admin/presentations/…` (yagona API)."""
+
 from django.urls import path
 
 from . import admin_views as views
@@ -7,6 +9,26 @@ urlpatterns = [
         "presentations/",
         views.PresentationAdminListView.as_view(),
         name="admin-presentations",
+    ),
+    path(
+        "presentations/validate/",
+        views.PresentationValidateView.as_view(),
+        name="admin-presentations-validate",
+    ),
+    path(
+        "presentations/templates/",
+        views.PptxTemplateListView.as_view(),
+        name="admin-presentation-templates",
+    ),
+    path(
+        "presentations/templates/sample/",
+        views.PptxTemplateSampleView.as_view(),
+        name="admin-presentation-templates-sample",
+    ),
+    path(
+        "presentations/templates/<uuid:pk>/",
+        views.PptxTemplateDetailView.as_view(),
+        name="admin-presentation-template",
     ),
     path(
         "presentations/import/",
@@ -67,6 +89,11 @@ urlpatterns = [
         "presentations/<uuid:pk>/publish/",
         views.PresentationPublishView.as_view(),
         name="admin-presentation-publish",
+    ),
+    path(
+        "presentations/<uuid:pk>/render/",
+        views.PresentationRenderView.as_view(),
+        name="admin-presentation-render",
     ),
     path(
         "presentations/<uuid:pk>/unpublish/",

@@ -62,6 +62,8 @@ class Decks:
             slug=over.pop("slug", f"deck-{chapter.pk.hex[:8]}"),
             subject=over.pop("subject", "math"),
             grade=chapter.book.grade,
+            topic=over.pop("topic", chapter.title),
+            subject_slug=over.pop("subject_slug", chapter.book.subject.slug),
             status=status,
             slides=clean_slides(sample_slides() if slides is None else slides),
             **over,

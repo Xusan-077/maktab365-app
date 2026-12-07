@@ -2,15 +2,12 @@ import type { components } from "@/lib/api/schema";
 
 type Schemas = components["schemas"];
 
-export type Deck = Schemas["Deck"];
-export type DeckCard = Schemas["DeckCard"];
-export type DeckAdmin = Schemas["DeckAdmin"];
-export type DeckCardPage = Schemas["PaginatedDeckCardList"];
-export type DeckAdminPage = Schemas["PaginatedDeckAdminList"];
-export type DeckFacets = Schemas["DeckFacets"];
-export type DeckCreateInput = Schemas["DeckCreateRequest"];
-export type DeckPatch = Schemas["PatchedDeckUpdateRequest"];
+/** Admin taqdimoti (`/api/v1/admin/presentations/`): barcha manbalar bitta tipda. */
+export type DeckAdmin = Schemas["PresentationAdmin"];
+export type DeckAdminPage = Schemas["PaginatedPresentationAdminList"];
+export type DeckCreateInput = Schemas["PresentationCreateRequest"];
+export type DeckPatch = Schemas["PatchedPresentationUpdateRequest"];
 export type DeckValidateResult = Schemas["DeckValidateResponse"];
-export type DeckSource = Schemas["DeckCreateSourceEnum"];
+export type DeckSource = Schemas["PresentationSourceEnum"];
 export type PptxTemplate = Schemas["PptxTemplate"];
 export type DeckRenderStatus = Schemas["DeckRenderStatusEnum"];

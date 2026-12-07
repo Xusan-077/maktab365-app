@@ -182,7 +182,7 @@ def upload(client, data: bytes, **over):
         "file": SimpleUploadedFile("shablon.pptx", data, content_type="application/octet-stream"),
         **over,
     }
-    return client.post("/api/v1/admin/deck-templates/", body, format="multipart")
+    return client.post("/api/v1/admin/presentations/templates/", body, format="multipart")
 
 
 @pytest.fixture
@@ -207,7 +207,7 @@ def create_deck(client, template, **over):
         "deck": sample(),
         **over,
     }
-    return client.post("/api/v1/admin/decks/", body, format="json")
+    return client.post("/api/v1/admin/presentations/", body, format="json")
 
 
 def test_upload_template_and_errors(subject, template_bytes):
@@ -216,7 +216,7 @@ def test_upload_template_and_errors(subject, template_bytes):
     assert response.status_code == 201, response.data
     assert response.data["subject"] == "geografiya" and response.data["deck_count"] == 0
     assert response.data["file_url"]
-    assert editor.get("/api/v1/admin/deck-templates/").data[0]["name"] == "Geografiya"
+    assert editor.get("/api/v1/admin/presentations/templates/").data[0]["name"] == "Geografiya"
 
     broken = _edit(template_bytes, lambda prs: _layout(prs, "facts")._element.cSld.set("name", "x"))
     bad = upload(editor, broken)
@@ -228,7 +228,7 @@ def test_upload_template_and_errors(subject, template_bytes):
 
 
 def test_sample_download(subject):
-    response = client_as("editor").get("/api/v1/admin/deck-templates/sample/")
+    response = client_as("editor").get("/api/v1/admin/presentations/templates/sample/")
     assert response.status_code == 200
     assert "attachment" in response["Content-Disposition"]
     assert inspect_template(response.content).errors == []
@@ -248,14 +248,14 @@ def test_pptx_deck_is_rendered_and_public(
     assert deck.pptx_file and deck.pdf_file and deck.page_cover
 
     guest = client_as()
-    public = guest.get(f"/api/v1/decks/{deck.pk}/")
+    public = guest.get(f"/api/v1/presentations/{deck.pk}/")
     assert public.status_code == 200
     assert public.data["pptx_template"] == template_id and "template_id" not in public.data
     assert public.data["pdf_url"] and public.data["pptx_url"] and public.data["cover_url"]
     assert public.data["slide_count"] == 13
-    assert guest.get("/api/v1/decks/").data["count"] == 1
+    assert guest.get("/api/v1/presentations/").data["count"] == 1
     # Shablon ishlatilmoqda: o'chirib bo'lmaydi.
-    gone = client_as("admin").delete(f"/api/v1/admin/deck-templates/{template_id}/")
+    gone = client_as("admin").delete(f"/api/v1/admin/presentations/templates/{template_id}/")
     assert gone.status_code == 409 and gone.data["code"] == "template_in_use"
 
 
@@ -270,15 +270,15 @@ def test_conversion_failure_keeps_pptx_and_hides_deck(
     template_id = upload(editor, template_bytes).data["id"]
     with django_capture_on_commit_callbacks(execute=True):
         deck_id = create_deck(editor, template_id).data["id"]
-    admin_view = editor.get(f"/api/v1/admin/decks/{deck_id}/").data
+    admin_view = editor.get(f"/api/v1/admin/presentations/{deck_id}/").data
     assert admin_view["render_status"] == "failed"
     assert admin_view["render_error"] == "converter_unavailable"
     assert admin_view["pptx_url"] and admin_view["pdf_url"] is None
-    assert client_as().get(f"/api/v1/decks/{deck_id}/").status_code == 404
+    assert client_as().get(f"/api/v1/presentations/{deck_id}/").status_code == 404
 
     monkeypatch.setattr(pptx_convert, "to_pdf", lambda pptx: fake_pdf(2))
     with django_capture_on_commit_callbacks(execute=True):
-        retry = editor.post(f"/api/v1/admin/decks/{deck_id}/render/")
+        retry = editor.post(f"/api/v1/admin/presentations/{deck_id}/render/")
     assert retry.status_code == 200
     assert Presentation.objects.get(pk=deck_id).render_status == RenderStatus.READY
 
@@ -307,7 +307,7 @@ def test_switch_pptx_template_rerenders(
     second = upload(editor, template_bytes, name="Ikkinchi").data["id"]
     with django_capture_on_commit_callbacks(execute=True):
         deck_id = create_deck(editor, first).data["id"]
-    url = f"/api/v1/admin/decks/{deck_id}/"
+    url = f"/api/v1/admin/presentations/{deck_id}/"
     # O'sha shablon va o'zgarmagan kontent — qayta tayyorlanmaydi.
     with django_capture_on_commit_callbacks(execute=True):
         editor.patch(url, {"pptx_template": first}, format="json")
@@ -400,7 +400,7 @@ def test_inline_render_is_ready_in_response(template_bytes, converter, settings)
     assert response.data["render_status"] == "ready" and response.data["slide_count"] == 13
     assert response.data["pdf_url"] and response.data["pptx_url"]
 
-    retry = editor.post(f"/api/v1/admin/decks/{response.data['id']}/render/")
+    retry = editor.post(f"/api/v1/admin/presentations/{response.data['id']}/render/")
     assert retry.data["render_status"] == "ready" and converter == [13, 13]
 
 
@@ -420,7 +420,7 @@ def test_inline_render_failure_and_retry(template_bytes, monkeypatch, settings):
     assert created.data["render_error"] == "convert_timeout"
 
     monkeypatch.setattr(pptx_convert, "to_pdf", lambda pptx: fake_pdf(3))
-    retry = editor.post(f"/api/v1/admin/decks/{created.data['id']}/render/")
+    retry = editor.post(f"/api/v1/admin/presentations/{created.data['id']}/render/")
     assert retry.data["render_status"] == "ready" and retry.data["render_error"] == ""
 
 

@@ -13,7 +13,7 @@ import structlog
 from django.conf import settings
 from django.core.files.base import ContentFile, File
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Q, QuerySet
+from django.db.models import Count, F, OuterRef, Q, QuerySet, Subquery
 from django.utils import timezone
 from django.utils.text import slugify
 from rest_framework.exceptions import APIException, NotFound, ValidationError
@@ -21,7 +21,7 @@ from rest_framework.exceptions import APIException, NotFound, ValidationError
 from apps.books import pdfmeta
 from apps.content.admin_services import UploadError, sniff_mime
 from apps.content.cache import is_staff
-from apps.content.models import PdfBookChapter
+from apps.content.models import PdfBookChapter, Subject
 from apps.content.pdf_services import public_pdf_books, visible_pdf_books
 from apps.content.storage import covers_storage
 
@@ -71,19 +71,23 @@ class NotPdfSource(APIException):
 # --- Ko'rinish ---
 
 
-def visible_presentation(request, chapter_id) -> Presentation:
-    """O'quvchi/mehmon: nashr qilingan kitob + nashr qilingan prezentatsiya. Staff: hammasi.
+def _ready() -> Q:
+    """Ko'rsatishga tayyor: PDF fayli yuklangan, PPTX shablonli JSON'ning PDF'i tayyorlangan
+    (qayta tayyorlanayotganda eski PDF ko'rinadi). Shablonsiz JSON ko'rsatilmaydi."""
+    return ~Q(source=Source.PDF, page_count=0) & ~(
+        Q(source=Source.JSON) & (Q(page_count=0) | Q(pptx_template__isnull=True))
+    )
 
-    Kitob ko'rinish qoidasi `visible_pdf_books` bilan bir xil (yagona manba)."""
+
+def visible_presentation(request, chapter_id) -> Presentation:
+    """Mavzu pleeri. O'quvchi/mehmon: nashr qilingan kitob + nashr qilingan, tayyor taqdimot.
+    Staff: hammasi. Kitob ko'rinish qoidasi `visible_pdf_books` bilan bir xil (yagona manba)."""
     books = visible_pdf_books(request)
     queryset = Presentation.objects.select_related("chapter__book__subject").filter(
         chapter_id=chapter_id, chapter__book__in=books
     )
     if not is_staff(request.user):
-        # JSON (PPTX shablonli) taqdimot PDF'i tayyor bo'lgachgina ko'rinadi.
-        queryset = queryset.filter(status=Status.PUBLISHED).exclude(
-            source=Source.JSON, page_count=0
-        )
+        queryset = queryset.filter(_ready(), status=Status.PUBLISHED)
     presentation = queryset.first()
     if presentation is None:
         raise NotFound()
@@ -94,13 +98,18 @@ def visible_presentation(request, chapter_id) -> Presentation:
 
 
 def public_presentations() -> QuerySet[Presentation]:
-    """Katalog: nashr qilingan kitobdagi nashr qilingan prezentatsiyalar — staff uchun ham
+    """Saytda ochiq barcha taqdimotlar (har qanday manba): nashr qilingan, tayyor; darslikka
+    bog'langani — faqat nashr qilingan kitobda, erkin mavzu — o'zi. Staff uchun ham shu
     (ochiq ro'yxat qoidasi `public_pdf_books` bilan bir xil)."""
     return (
-        Presentation.objects.filter(status=Status.PUBLISHED, chapter__book__in=public_pdf_books())
-        .exclude(source=Source.JSON, page_count=0)
+        Presentation.objects.filter(_ready(), status=Status.PUBLISHED)
+        .filter(Q(chapter__isnull=True) | Q(chapter__book__in=public_pdf_books()))
         .select_related("chapter__book__subject")
     )
+
+
+def subject_titles(slugs) -> dict[str, dict]:
+    return dict(Subject.objects.filter(slug__in=set(slugs)).values_list("slug", "title"))
 
 
 def _search(queryset: QuerySet[Presentation], query: str) -> QuerySet[Presentation]:
@@ -113,68 +122,80 @@ def _search(queryset: QuerySet[Presentation], query: str) -> QuerySet[Presentati
         return queryset
     condition = Q()
     for term in {query, cyr_to_lat(query)}:
+        subjects = Subject.objects.filter(
+            Q(title__uz__icontains=term)
+            | Q(title__ru__icontains=term)
+            | Q(title__en__icontains=term)
+            | Q(slug__icontains=term)
+        ).values("slug")
         condition |= (
             Q(title__icontains=term)
+            | Q(topic__icontains=term)
             | Q(chapter__title__icontains=term)
             | Q(chapter__book__title__uz__icontains=term)
             | Q(chapter__book__title__ru__icontains=term)
             | Q(chapter__book__title__en__icontains=term)
-            | Q(chapter__book__subject__title__uz__icontains=term)
-            | Q(chapter__book__subject__title__ru__icontains=term)
-            | Q(chapter__book__subject__title__en__icontains=term)
+            | Q(subject_slug__in=subjects)
         )
     return queryset.filter(condition)
+
+
+def _filtered(query: str, grade: int | None, subject: str) -> QuerySet[Presentation]:
+    queryset = _search(public_presentations(), query)
+    if grade is not None:
+        queryset = queryset.filter(grade=grade)
+    if subject:
+        queryset = queryset.filter(subject_slug=subject)
+    return queryset
 
 
 def search_presentations(
     query: str = "", grade: int | None = None, subject: str = ""
 ) -> QuerySet[Presentation]:
-    """Sinf → fan → kitob → mundarija tartibi (darslikdagi o'rni bilan)."""
-    queryset = _search(public_presentations(), query)
-    if grade is not None:
-        queryset = queryset.filter(chapter__book__grade=grade)
-    if subject:
-        queryset = queryset.filter(chapter__book__subject__slug=subject)
-    return queryset.order_by(
-        "chapter__book__grade",
-        "chapter__book__subject__order",
-        "chapter__book__subject__slug",
-        "chapter__book__slug",
-        "chapter__page",
-        "chapter__order",
+    """Sinf → fan → darslik → mundarija tartibi; erkin mavzular fan ichida oxirida."""
+    subject_order = Subject.objects.filter(slug=OuterRef("subject_slug")).values("order")[:1]
+    return (
+        _filtered(query, grade, subject)
+        .annotate(subject_order=Subquery(subject_order))
+        .order_by(
+            "grade",
+            F("subject_order").asc(nulls_last=True),
+            "subject_slug",
+            F("chapter__book__slug").asc(nulls_last=True),
+            F("chapter__page").asc(nulls_last=True),
+            F("chapter__order").asc(nulls_last=True),
+            "topic",
+            "id",
+        )
     )
 
 
 def presentation_facets(query: str = "", grade: int | None = None, subject: str = "") -> dict:
     """Filtrlar uchun sonlar: sinflar fan filtri bilan, fanlar sinf filtri bilan (o'zi hisobga
     olinmaydi — tanlovni almashtirish doim ko'rinadi). Faqat taqdimoti borlari."""
-    base = _search(public_presentations(), query)
-    by_grade = base.filter(chapter__book__subject__slug=subject) if subject else base
-    by_subject = base.filter(chapter__book__grade=grade) if grade is not None else base
-    grades = (
-        by_grade.values("chapter__book__grade")
+    base = _filtered(query, None, "")
+    by_grade = base.filter(subject_slug=subject) if subject else base
+    by_subject = base.filter(grade=grade) if grade is not None else base
+    grades = by_grade.values("grade").annotate(count=Count("pk")).order_by("grade")
+    counts = dict(
+        by_subject.exclude(subject_slug="")
+        .values("subject_slug")
         .annotate(count=Count("pk"))
-        .order_by("chapter__book__grade")
+        .order_by("subject_slug")
+        .values_list("subject_slug", "count")
     )
-    subjects = (
-        by_subject.values(
-            "chapter__book__subject__slug",
-            "chapter__book__subject__title",
-            "chapter__book__subject__order",
-        )
-        .annotate(count=Count("pk"))
-        .order_by("chapter__book__subject__order", "chapter__book__subject__slug")
-    )
+    known = {row.slug: row for row in Subject.objects.filter(slug__in=counts)}
+    order = sorted(counts, key=lambda slug: (known[slug].order if slug in known else 10_000, slug))
     return {
         "total": base.count(),
-        "grades": [{"grade": row["chapter__book__grade"], "count": row["count"]} for row in grades],
+        "grades": [{"grade": row["grade"], "count": row["count"]} for row in grades],
         "subjects": [
             {
-                "slug": row["chapter__book__subject__slug"],
-                "title": row["chapter__book__subject__title"],
-                "count": row["count"],
+                "slug": slug,
+                "title": known[slug].title if slug in known else {"uz": slug},
+                "count": counts[slug],
             }
-            for row in subjects
+            for slug in order
         ],
     }
 
@@ -196,20 +217,25 @@ def clean_slides(raw: Any) -> list[dict]:
 
 
 def create_presentation(user, data: dict) -> Presentation:
+    """`template`/`html` manba: darslik mavzusiga bog'langan qoralama. Mavzu nomi, fan va sinf
+    kitobdan; `title` berilmasa — mavzu nomi."""
     chapter = (
         PdfBookChapter.objects.select_related("book__subject").filter(pk=data["chapter_id"]).first()
     )
     if chapter is None:
         raise ValidationError({"chapter_id": ["not_found"]})
     book = chapter.book
+    title = data.get("title") or chapter.title[:200]
     slides = clean_slides(data.get("slides") or [])
     try:
         with transaction.atomic():
             return Presentation.objects.create(
                 chapter=chapter,
-                title=data["title"],
-                slug=_slug(data["title"]),
-                subject=data.get("subject") or subject_theme(book.subject.slug),
+                title=title,
+                topic=chapter.title[:200],
+                subject_slug=book.subject.slug,
+                slug=_slug(title),
+                subject=data.get("base_theme") or subject_theme(book.subject.slug),
                 theme_override=data.get("theme_override") or "",
                 grade=book.grade,
                 source=data.get("source") or Source.TEMPLATE,
@@ -559,10 +585,11 @@ def publish(presentation: Presentation) -> None:
         # O'quvchi PDF'ni o'zi (pdf.js) ko'radi: fayl yuklangan bo'lsa yetarli.
         if not presentation.pdf_file or not presentation.page_count:
             raise PdfMissing()
-    else:
+    elif presentation.source == Source.TEMPLATE:
         _slides, errors = validate_slides(presentation.slides, publish=True)
         if errors:
             raise ValidationError(errors)
+    # `json` (PPTX shablon): slaydlar saqlashda tekshirilgan; PDF tayyor bo'lgach ko'rinadi.
     presentation.status = Status.PUBLISHED
     presentation.published_at = presentation.published_at or timezone.now()
     presentation.save(update_fields=["status", "published_at", "updated_at"])

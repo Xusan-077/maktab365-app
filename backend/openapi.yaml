@@ -2749,7 +2749,7 @@ paths:
   /api/v1/admin/presentations/:
     get:
       operationId: admin_presentations_list
-      summary: Prezentatsiyalar (`?status=&subject=&grade=&book_subject=&book=&q=`),
+      summary: Barcha taqdimotlar (`?q=&status=&source=&subject=&theme=&grade=&book=`),
         oxirgi o'zgargan birinchi
       parameters:
       - in: query
@@ -2757,15 +2757,7 @@ paths:
         schema:
           type: string
           format: uuid
-        description: Darslik id'si
-      - in: query
-        name: book_subject
-        schema:
-          type: string
-          minLength: 1
-          maxLength: 80
-          pattern: ^[-a-zA-Z0-9_]+$
-        description: Kitob fanining slug'i (tema emas)
+        description: 'Darslik: shu kitob mavzularidagilari'
       - in: query
         name: grade
         schema:
@@ -2790,6 +2782,21 @@ paths:
           type: string
           maxLength: 100
       - in: query
+        name: source
+        schema:
+          enum:
+          - template
+          - json
+          - pdf
+          - html
+          type: string
+          minLength: 1
+        description: |-
+          * `template` - Template
+          * `json` - JSON
+          * `pdf` - PDF
+          * `html` - HTML
+      - in: query
         name: status
         schema:
           enum:
@@ -2803,6 +2810,14 @@ paths:
       - in: query
         name: subject
         schema:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        description: Fan slug'i
+      - in: query
+        name: theme
+        schema:
           enum:
           - math
           - bio
@@ -2812,6 +2827,8 @@ paths:
           type: string
           minLength: 1
         description: |-
+          Asosiy tema kaliti
+
           * `math` - Math
           * `bio` - Bio
           * `tarix` - Tarix
@@ -2830,7 +2847,9 @@ paths:
           description: ''
     post:
       operationId: admin_presentations_create
-      summary: Yaratish (qoralama). Bir bo'limga bitta — aks holda 409 `presentation_exists`
+      summary: Yaratish. `template`/`html` — darslik mavzusiga qoralama; `json` —
+        `deck` tekshiriladi (400, `details` — yo'l → kodlar), PPTX'dan PDF fonda tayyorlanadi;
+        `pdf` — fayl keyin `pdf/upload-*` bilan. Bitta mavzuga bitta — 409 `presentation_exists`
       tags:
       - admin
       requestBody:
@@ -2844,7 +2863,6 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/PresentationCreateRequest'
-        required: true
       security:
       - jwtAuth: []
       responses:
@@ -2854,6 +2872,106 @@ paths:
               schema:
                 $ref: '#/components/schemas/PresentationAdmin'
           description: ''
+  /api/v1/admin/presentations/validate/:
+    post:
+      operationId: admin_presentations_validate
+      summary: PPTX shablonli (`json`) taqdimot JSON'ini saqlamasdan tekshirish (HTML
+        tozalanadi); xatolar 200 javobda
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeckValidateRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeckValidateRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeckValidateRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeckValidateResponse'
+          description: ''
+  /api/v1/admin/presentations/templates/:
+    get:
+      operationId: admin_presentation_templates_list
+      summary: PPTX shablonlar (paginatsiyasiz)
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PptxTemplate'
+          description: ''
+    post:
+      operationId: admin_presentation_templates_create
+      summary: 'PPTX shablon yuklash. Tekshiruv xatolari 400 `details.file`: `layout_missing:<maket>`,
+        `placeholder_missing:<maket>:<joy>`, `invalid_file`, `unsafe_archive`, `file_too_large`'
+      tags:
+      - admin
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PptxTemplateUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PptxTemplate'
+          description: ''
+  /api/v1/admin/presentations/templates/sample/:
+    get:
+      operationId: admin_presentation_templates_sample
+      summary: 'Namuna shablon: 8 ta maket, matn joylari belgilangan bo''sh `.pptx`'
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.presentationml.presentation:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/admin/presentations/templates/{id}/:
+    delete:
+      operationId: admin_presentation_templates_destroy
+      summary: O'chirish (faqat admin). Taqdimotlarda ishlatilsa — 409 `template_in_use`
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/admin/presentations/import/:
     post:
       operationId: admin_presentations_import_preview
@@ -2930,7 +3048,9 @@ paths:
           description: ''
     patch:
       operationId: admin_presentations_update
-      summary: Tahrirlash; nashr qilinganda slaydlar nashr qoidalaridan o'tishi shart
+      summary: Tahrirlash. `slides` (`template`) nashr qilinganda nashr qoidalaridan
+        o'tishi shart; `deck`/`pptx_template` faqat `json` manbada (aks holda 400
+        `not_json_source`)
       parameters:
       - in: path
         name: id
@@ -3225,8 +3345,31 @@ paths:
   /api/v1/admin/presentations/{id}/publish/:
     post:
       operationId: admin_presentations_publish
-      summary: 'Nashr: to''plam qoidalari (12–14 slayd, sarlavha/xayrlashuv, interaktiv,
-        test)'
+      summary: Nashr. `template` — to'plam qoidalari (12–14 slayd, sarlavha/xayrlashuv,
+        interaktiv, test); `pdf` — fayl shart (409 `pdf_missing`), `html` — 409 `html_missing`
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresentationAdmin'
+          description: ''
+  /api/v1/admin/presentations/{id}/render/:
+    post:
+      operationId: admin_presentations_render
+      summary: PPTX shablonli taqdimotni qayta tayyorlash (xato bo'lganda). Shablonsiz
+        — 409 `not_pptx_deck`
       parameters:
       - in: path
         name: id
@@ -3265,474 +3408,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PresentationAdmin'
-          description: ''
-  /api/v1/admin/decks/:
-    get:
-      operationId: admin_decks_list
-      summary: Taqdimotlar (`?q=&grade=&subject=&source=&book=`), oxirgi o'zgargan
-        birinchi
-      parameters:
-      - in: query
-        name: book
-        schema:
-          type: string
-          format: uuid
-        description: 'Darslik: shu kitob mavzularidagilari'
-      - in: query
-        name: grade
-        schema:
-          type: integer
-          maximum: 11
-          minimum: 1
-      - name: page
-        required: false
-        in: query
-        description: A page number within the paginated result set.
-        schema:
-          type: integer
-      - name: page_size
-        required: false
-        in: query
-        description: Number of results to return per page.
-        schema:
-          type: integer
-      - in: query
-        name: q
-        schema:
-          type: string
-          maxLength: 100
-      - in: query
-        name: source
-        schema:
-          enum:
-          - json
-          - pdf
-          type: string
-          minLength: 1
-        description: |-
-          * `json` - JSON
-          * `pdf` - PDF
-      - in: query
-        name: subject
-        schema:
-          type: string
-          minLength: 1
-          maxLength: 80
-          pattern: ^[-a-zA-Z0-9_]+$
-      tags:
-      - admin
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaginatedDeckAdminList'
-          description: ''
-    post:
-      operationId: admin_decks_create
-      summary: 'Yaratish. JSON: `deck` tekshiriladi (400, `details` — yo''l → kodlar)
-        va darhol nashr qilinadi. PDF: fayl keyin yuklanadi (`pdf/upload-*`), yuklangach
-        saytda ko''rinadi'
-      tags:
-      - admin
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/DeckCreateRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/DeckCreateRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/DeckCreateRequest'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DeckAdmin'
-          description: ''
-  /api/v1/admin/decks/validate/:
-    post:
-      operationId: admin_decks_validate
-      summary: JSON'ni saqlamasdan tekshirish (HTML tozalanadi); xatolar 200 javobda
-      tags:
-      - admin
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/DeckValidateRequestRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/DeckValidateRequestRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/DeckValidateRequestRequest'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DeckValidateResponse'
-          description: ''
-  /api/v1/admin/deck-templates/:
-    get:
-      operationId: admin_deck_templates_list
-      summary: PPTX shablonlar (paginatsiyasiz)
-      tags:
-      - admin
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/PptxTemplate'
-          description: ''
-    post:
-      operationId: admin_deck_templates_create
-      summary: 'PPTX shablon yuklash. Tekshiruv xatolari 400 `details.file`: `layout_missing:<maket>`,
-        `placeholder_missing:<maket>:<joy>`, `invalid_file`, `unsafe_archive`, `file_too_large`'
-      tags:
-      - admin
-      requestBody:
-        content:
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PptxTemplateUploadRequest'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PptxTemplate'
-          description: ''
-  /api/v1/admin/deck-templates/sample/:
-    get:
-      operationId: admin_deck_templates_sample
-      summary: 'Namuna shablon: 8 ta maket, matn joylari belgilangan bo''sh `.pptx`'
-      tags:
-      - admin
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/vnd.openxmlformats-officedocument.presentationml.presentation:
-              schema:
-                type: string
-                format: binary
-          description: ''
-  /api/v1/admin/deck-templates/{id}/:
-    delete:
-      operationId: admin_deck_templates_destroy
-      summary: O'chirish (faqat admin). Taqdimotlarda ishlatilsa — 409 `template_in_use`
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      tags:
-      - admin
-      security:
-      - jwtAuth: []
-      responses:
-        '204':
-          description: No response body
-  /api/v1/admin/decks/{id}/render/:
-    post:
-      operationId: admin_decks_render
-      summary: PPTX shablonli taqdimotni qayta tayyorlash (xato bo'lganda). Shablonsiz
-        — 409 `not_pptx_deck`
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      tags:
-      - admin
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DeckAdmin'
-          description: ''
-  /api/v1/admin/decks/{id}/:
-    get:
-      operationId: admin_decks_retrieve
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      tags:
-      - admin
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DeckAdmin'
-          description: ''
-    patch:
-      operationId: admin_decks_update
-      summary: Tahrirlash; `deck` (JSON almashtirish) qayta tekshiriladi
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      tags:
-      - admin
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedDeckUpdateRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PatchedDeckUpdateRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PatchedDeckUpdateRequest'
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DeckAdmin'
-          description: ''
-    delete:
-      operationId: admin_decks_destroy
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      tags:
-      - admin
-      security:
-      - jwtAuth: []
-      responses:
-        '204':
-          description: No response body
-  /api/v1/admin/decks/{id}/publish/:
-    post:
-      operationId: admin_decks_publish
-      summary: 'Saytda ko''rsatish (PDF uchun fayl yuklangan bo''lishi shart: 400
-        `pdf_missing`)'
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      tags:
-      - admin
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DeckAdmin'
-          description: ''
-  /api/v1/admin/decks/{id}/unpublish/:
-    post:
-      operationId: admin_decks_unpublish
-      summary: Saytdan yashirish (faqat admin)
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      tags:
-      - admin
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DeckAdmin'
-          description: ''
-  /api/v1/admin/decks/{id}/pdf/upload-init/:
-    post:
-      operationId: admin_decks_pdf_upload_init
-      summary: 'PDF yuklashni boshlash (R2/S3 multipart yoki lokal `proxy`). Xatolar:
-        409 `not_pdf_source`, 413 `file_too_large`, 415 `unsupported_type`'
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      tags:
-      - admin
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PdfUploadInitRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PdfUploadInitRequest'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PdfUploadPlan'
-          description: ''
-  /api/v1/admin/decks/{id}/pdf/upload-complete/:
-    post:
-      operationId: admin_decks_pdf_upload_complete
-      summary: 'Multipart''ni yakunlash: PDF tekshiriladi, eski fayl almashtiriladi'
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      tags:
-      - admin
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PdfUploadCompleteRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PdfUploadCompleteRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PdfUploadCompleteRequest'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DeckAdmin'
-          description: ''
-  /api/v1/admin/decks/{id}/pdf/upload-abort/:
-    post:
-      operationId: admin_decks_pdf_upload_abort
-      summary: Tugallanmagan PDF yuklashni bekor qilish
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      tags:
-      - admin
-      security:
-      - jwtAuth: []
-      responses:
-        '204':
-          description: No response body
-  /api/v1/admin/decks/{id}/pdf/upload/:
-    post:
-      operationId: admin_decks_pdf_upload
-      summary: 'Lokal (dev): PDF''ni backend orqali yuklash (R2/S3 da 409 `direct_upload_required`)'
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      tags:
-      - admin
-      requestBody:
-        content:
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PdfUploadFileRequest'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DeckAdmin'
-          description: ''
-  /api/v1/admin/decks/{id}/page-cover/:
-    post:
-      operationId: admin_decks_page_cover_upload
-      summary: PDF 1-sahifasidan muqova (admin brauzeri pdf.js bilan chizib yuboradi)
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      tags:
-      - admin
-      requestBody:
-        content:
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/CoverUploadRequest'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DeckAdmin'
           description: ''
   /api/v1/bot/books/:
     get:
@@ -5436,7 +5111,8 @@ paths:
       operationId: presentations_list
       description: 'Ochiq katalog (`/taqdimotlar`): nashr qilingan kitoblardagi nashr
         qilingan taqdimotlar.'
-      summary: 'Taqdimotlar katalogi: sinf → fan → darslik → mundarija tartibida'
+      summary: 'Barcha taqdimotlar katalogi (darslik mavzulari va erkin mavzular,
+        har qanday manba): sinf → fan → darslik → mundarija tartibida'
       parameters:
       - in: query
         name: grade
@@ -5508,6 +5184,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PresentationFacets'
+          description: ''
+  /api/v1/presentations/{id}/:
+    get:
+      operationId: presentations_retrieve
+      summary: Taqdimot sahifasi (katalogdagi har qanday taqdimot). Ochiq bo'lmagan
+        — 404
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - presentations
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Presentation'
           description: ''
   /api/v1/topics/{chapter_id}/presentation/:
     get:
@@ -5587,106 +5287,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PresentationProgress'
-          description: ''
-  /api/v1/decks/:
-    get:
-      operationId: decks_list
-      summary: 'Taqdimotlar katalogi (`?q=&grade=&subject=`): sinf → fan → mavzu tartibida'
-      parameters:
-      - in: query
-        name: grade
-        schema:
-          type: integer
-        description: Sinf (1–11)
-      - name: page
-        required: false
-        in: query
-        description: A page number within the paginated result set.
-        schema:
-          type: integer
-      - name: page_size
-        required: false
-        in: query
-        description: Number of results to return per page.
-        schema:
-          type: integer
-      - in: query
-        name: q
-        schema:
-          type: string
-        description: Mavzu yoki fan
-      - in: query
-        name: subject
-        schema:
-          type: string
-        description: Fan slug'i
-      tags:
-      - decks
-      security:
-      - jwtAuth: []
-      - {}
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaginatedDeckCardList'
-          description: ''
-  /api/v1/decks/facets/:
-    get:
-      operationId: decks_facets
-      summary: 'Katalog filtrlari: taqdimoti bor sinflar va fanlar (soni bilan)'
-      parameters:
-      - in: query
-        name: grade
-        schema:
-          type: integer
-        description: Sinf (1–11)
-      - in: query
-        name: q
-        schema:
-          type: string
-        description: Mavzu yoki fan
-      - in: query
-        name: subject
-        schema:
-          type: string
-        description: Fan slug'i
-      tags:
-      - decks
-      security:
-      - jwtAuth: []
-      - {}
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DeckFacets'
-          description: ''
-  /api/v1/decks/{id}/:
-    get:
-      operationId: decks_retrieve
-      summary: 'Taqdimot sahifasi: JSON slaydlar yoki PDF manzili. Nashr qilinmagan
-        — 404'
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      tags:
-      - decks
-      security:
-      - jwtAuth: []
-      - {}
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Deck'
           description: ''
 components:
   schemas:
@@ -6925,301 +6525,6 @@ components:
       - icon
       - slug
       - title
-    Deck:
-      type: object
-      description: 'Ochiq sahifa: slaydlar (JSON) yoki PDF manzili.'
-      properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
-        subject:
-          type: string
-          readOnly: true
-        subject_title:
-          readOnly: true
-        grade:
-          type: integer
-          readOnly: true
-        topic:
-          type: string
-          readOnly: true
-        source:
-          allOf:
-          - $ref: '#/components/schemas/PresentationSourceEnum'
-          readOnly: true
-        pptx_template:
-          type: string
-          format: uuid
-          readOnly: true
-          nullable: true
-          description: PPTX shablon (JSON manba; sayt tayyorlangan PDF'ni ko'rsatadi)
-        slide_count:
-          type: integer
-          readOnly: true
-        cover_url:
-          type: string
-          nullable: true
-          readOnly: true
-          description: 1-sahifadan muqova (PDF yoki PPTX shablondan tayyorlangan PDF;
-            bo'lsa)
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-        slides:
-          allOf:
-          - $ref: '#/components/schemas/DeckSlides'
-          readOnly: true
-        pdf_url:
-          type: string
-          nullable: true
-          readOnly: true
-          description: PDF manba yoki PPTX shablondan tayyorlangan PDF (bo'lsa — sayt
-            shuni ko'rsatadi)
-        pptx_url:
-          type: string
-          nullable: true
-          readOnly: true
-          description: 'PPTX shablonli: tayyor `.pptx` fayl'
-      required:
-      - cover_url
-      - grade
-      - id
-      - pdf_url
-      - pptx_template
-      - pptx_url
-      - slide_count
-      - slides
-      - source
-      - subject
-      - subject_title
-      - topic
-      - updated_at
-    DeckAdmin:
-      type: object
-      description: 'Ochiq sahifa: slaydlar (JSON) yoki PDF manzili.'
-      properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
-        subject:
-          type: string
-          readOnly: true
-        subject_title:
-          readOnly: true
-        grade:
-          type: integer
-          readOnly: true
-        topic:
-          type: string
-          readOnly: true
-        source:
-          allOf:
-          - $ref: '#/components/schemas/PresentationSourceEnum'
-          readOnly: true
-        pptx_template:
-          type: string
-          format: uuid
-          readOnly: true
-          nullable: true
-          description: PPTX shablon (JSON manba; sayt tayyorlangan PDF'ni ko'rsatadi)
-        slide_count:
-          type: integer
-          readOnly: true
-        cover_url:
-          type: string
-          nullable: true
-          readOnly: true
-          description: 1-sahifadan muqova (PDF yoki PPTX shablondan tayyorlangan PDF;
-            bo'lsa)
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-        slides:
-          allOf:
-          - $ref: '#/components/schemas/DeckSlides'
-          readOnly: true
-        pdf_url:
-          type: string
-          nullable: true
-          readOnly: true
-          description: PDF manba yoki PPTX shablondan tayyorlangan PDF (bo'lsa — sayt
-            shuni ko'rsatadi)
-        pptx_url:
-          type: string
-          nullable: true
-          readOnly: true
-          description: 'PPTX shablonli: tayyor `.pptx` fayl'
-        status:
-          allOf:
-          - $ref: '#/components/schemas/PdfBookAdminStatusEnum'
-          readOnly: true
-        pdf_size:
-          type: integer
-          readOnly: true
-        page_cover:
-          type: boolean
-          readOnly: true
-          description: PDF 1-sahifasidan avtomatik muqova bormi (`false` — admin sahifasi
-            uni brauzerda chizib `page-cover/` ga yuklaydi)
-        render_status:
-          allOf:
-          - $ref: '#/components/schemas/DeckRenderStatusEnum'
-          readOnly: true
-        render_error:
-          type: string
-          readOnly: true
-        chapter:
-          allOf:
-          - $ref: '#/components/schemas/DeckChapter'
-          nullable: true
-          readOnly: true
-          description: Darslik mavzusi (sinf → darslik → mundarija bo'limi); bog'lanmagan
-            — `null`
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-      required:
-      - chapter
-      - cover_url
-      - created_at
-      - grade
-      - id
-      - page_cover
-      - pdf_size
-      - pdf_url
-      - pptx_template
-      - pptx_url
-      - render_error
-      - render_status
-      - slide_count
-      - slides
-      - source
-      - status
-      - subject
-      - subject_title
-      - topic
-      - updated_at
-    DeckCard:
-      type: object
-      description: Katalog kartasi (slaydlarsiz).
-      properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
-        subject:
-          type: string
-          readOnly: true
-        subject_title:
-          readOnly: true
-        grade:
-          type: integer
-          readOnly: true
-        topic:
-          type: string
-          readOnly: true
-        source:
-          allOf:
-          - $ref: '#/components/schemas/PresentationSourceEnum'
-          readOnly: true
-        pptx_template:
-          type: string
-          format: uuid
-          readOnly: true
-          nullable: true
-          description: PPTX shablon (JSON manba; sayt tayyorlangan PDF'ni ko'rsatadi)
-        slide_count:
-          type: integer
-          readOnly: true
-        cover_url:
-          type: string
-          nullable: true
-          readOnly: true
-          description: 1-sahifadan muqova (PDF yoki PPTX shablondan tayyorlangan PDF;
-            bo'lsa)
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-      required:
-      - cover_url
-      - grade
-      - id
-      - pptx_template
-      - slide_count
-      - source
-      - subject
-      - subject_title
-      - topic
-      - updated_at
-    DeckChapter:
-      type: object
-      description: Taqdimot bog'langan darslik mavzusi (mundarija bo'limi) va uning
-        kitobi.
-      properties:
-        id:
-          type: string
-          format: uuid
-        title:
-          type: string
-        book_id:
-          type: string
-          format: uuid
-        book_title:
-          description: LocalizedText
-        grade:
-          type: integer
-      required:
-      - book_id
-      - book_title
-      - grade
-      - id
-      - title
-    DeckCreateRequest:
-      type: object
-      properties:
-        chapter_id:
-          type: string
-          format: uuid
-          description: 'Darslik mavzusi (mundarija bo''limi) id''si: fan, sinf va
-            mavzu nomi kitobdan olinadi. Bitta mavzuga bitta taqdimot (409 `presentation_exists`)'
-        subject:
-          type: string
-          minLength: 1
-          description: Fan slug'i (`content.Subject`); `chapter_id` siz
-          maxLength: 80
-          pattern: ^[-a-zA-Z0-9_]+$
-        grade:
-          type: integer
-          maximum: 11
-          minimum: 1
-        topic:
-          type: string
-          minLength: 1
-          maxLength: 200
-        source:
-          $ref: '#/components/schemas/DeckCreateSourceEnum'
-        pptx_template:
-          type: string
-          format: uuid
-          description: PPTX shablon id'si (JSON manba uchun majburiy)
-        deck:
-          description: 'JSON manba: `{subject, grade, topic, slides: [...]}`'
-      required:
-      - source
-    DeckCreateSourceEnum:
-      enum:
-      - json
-      - pdf
-      type: string
-      description: |-
-        * `json` - JSON
-        * `pdf` - PDF
     DeckDefinitionSlide:
       additionalProperties: false
       properties:
@@ -7263,42 +6568,6 @@ components:
       - subject
       - title
       - version
-    DeckFacetGrade:
-      type: object
-      properties:
-        grade:
-          type: integer
-        count:
-          type: integer
-      required:
-      - count
-      - grade
-    DeckFacetSubject:
-      type: object
-      properties:
-        slug:
-          type: string
-        title: {}
-        count:
-          type: integer
-      required:
-      - count
-      - slug
-      - title
-    DeckFacets:
-      type: object
-      properties:
-        grades:
-          type: array
-          items:
-            $ref: '#/components/schemas/DeckFacetGrade'
-        subjects:
-          type: array
-          items:
-            $ref: '#/components/schemas/DeckFacetSubject'
-      required:
-      - grades
-      - subjects
     DeckFactsSlide:
       additionalProperties: false
       properties:
@@ -9422,52 +8691,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Book'
-    PaginatedDeckAdminList:
-      type: object
-      required:
-      - count
-      - results
-      properties:
-        count:
-          type: integer
-          example: 123
-        next:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=4
-        previous:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=2
-        results:
-          type: array
-          items:
-            $ref: '#/components/schemas/DeckAdmin'
-    PaginatedDeckCardList:
-      type: object
-      required:
-      - count
-      - results
-      properties:
-        count:
-          type: integer
-          example: 123
-        next:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=4
-        previous:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=2
-        results:
-          type: array
-          items:
-            $ref: '#/components/schemas/DeckCard'
     PaginatedGameTopicAdminList:
       type: object
       required:
@@ -9828,31 +9051,6 @@ components:
           minimum: 0
         is_active:
           type: boolean
-    PatchedDeckUpdateRequest:
-      type: object
-      properties:
-        chapter_id:
-          type: string
-          format: uuid
-          description: 'Darslik mavzusi (mundarija bo''limi) id''si: fan, sinf va
-            mavzu nomi kitobdan olinadi. Bitta mavzuga bitta taqdimot (409 `presentation_exists`)'
-        subject:
-          type: string
-          minLength: 1
-          maxLength: 80
-          pattern: ^[-a-zA-Z0-9_]+$
-        grade:
-          type: integer
-          maximum: 11
-          minimum: 1
-        topic:
-          type: string
-          minLength: 1
-          maxLength: 200
-        pptx_template:
-          type: string
-          format: uuid
-        deck: {}
     PatchedGameTopicUpdateRequest:
       type: object
       properties:
@@ -9920,18 +9118,46 @@ components:
     PatchedPresentationUpdateRequest:
       type: object
       properties:
+        chapter_id:
+          type: string
+          format: uuid
+          description: 'Darslik mavzusi (mundarija bo''limi) id''si: fan, sinf va
+            mavzu nomi kitobdan olinadi. Bitta mavzuga bitta taqdimot (409 `presentation_exists`)'
         title:
           type: string
           minLength: 1
           maxLength: 200
+        topic:
+          type: string
+          minLength: 1
+          maxLength: 200
         subject:
+          type: string
+          minLength: 1
+          description: Fan slug'i
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        grade:
+          type: integer
+          maximum: 11
+          minimum: 1
+        base_theme:
           $ref: '#/components/schemas/PresentationThemeEnum'
         theme_override:
           oneOf:
           - $ref: '#/components/schemas/PresentationThemeEnum'
           - $ref: '#/components/schemas/BlankEnum'
         slides:
-          $ref: '#/components/schemas/PresentationSlidesRequest'
+          allOf:
+          - $ref: '#/components/schemas/PresentationSlidesRequest'
+          description: '`template` manba; nashr qilinganda nashr qoidalaridan o''tishi
+            shart. Boshqa manbalarda e''tiborsiz'
+        pptx_template:
+          type: string
+          format: uuid
+          description: Faqat `json` manba
+        deck:
+          description: Faqat `json` manba
     PatchedProfileUpdateRequest:
       type: object
       properties:
@@ -10630,7 +9856,8 @@ components:
       - subject
     Presentation:
       type: object
-      description: Ochiq javob (o'quvchi ham ko'radi).
+      description: 'Ochiq taqdimot (o''quvchi ham ko''radi): `GET presentations/{id}/`
+        va mavzu pleeri.'
       properties:
         id:
           type: string
@@ -10643,25 +9870,43 @@ components:
         title:
           type: string
           readOnly: true
+        topic:
+          type: string
+          readOnly: true
         chapter_id:
           type: string
           format: uuid
           readOnly: true
+          nullable: true
         chapter_title:
           type: string
+          nullable: true
           readOnly: true
         book:
           allOf:
           - $ref: '#/components/schemas/PresentationBook'
+          nullable: true
           readOnly: true
         subject:
-          allOf:
-          - $ref: '#/components/schemas/PresentationThemeEnum'
+          type: string
           readOnly: true
+          description: Fan slug'i (`content.Subject`)
+        subject_title:
+          nullable: true
+          readOnly: true
+          description: Fan nomi (LocalizedText)
         theme:
           allOf:
           - $ref: '#/components/schemas/PresentationThemeEnum'
           readOnly: true
+          description: |-
+            Tema: `theme_override` yoki asosiy
+
+            * `math` - Math
+            * `bio` - Bio
+            * `tarix` - Tarix
+            * `geo` - Geo
+            * `default` - Default
         grade:
           type: integer
           readOnly: true
@@ -10673,6 +9918,12 @@ components:
           allOf:
           - $ref: '#/components/schemas/PdfBookAdminStatusEnum'
           readOnly: true
+        pptx_template:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+          description: PPTX shablon (`json` manba; sayt tayyorlangan PDF'ni ko'rsatadi)
         slides:
           allOf:
           - $ref: '#/components/schemas/PresentationSlides'
@@ -10684,9 +9935,13 @@ components:
           type: string
           nullable: true
           readOnly: true
-          description: 'PDF manba: fayl (ommaviy saqlash, Range so''rovlari bilan)
-            — pleer uni brauzerda pdf.js bilan sahifama-sahifa chizadi; sahifalar
-            soni `slide_count` da'
+          description: PDF manba yoki PPTX shablondan tayyorlangan PDF — pleer uni
+            pdf.js bilan sahifama-sahifa chizadi; sahifalar soni `slide_count` da
+        pptx_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'PPTX shablonli: tayyor `.pptx` fayl'
         html_url:
           type: string
           nullable: true
@@ -10697,7 +9952,8 @@ components:
           type: string
           nullable: true
           readOnly: true
-          description: 'Muqova: admin yuklagan rasm, bo''lmasa PDF''ning 1-sahifasi'
+          description: 'Muqova: admin yuklagan rasm yoki 1-sahifa; bo''lmasa karta
+            fan temasida chiziladi'
         published_at:
           type: string
           format: date-time
@@ -10716,6 +9972,8 @@ components:
       - html_url
       - id
       - pdf_url
+      - pptx_template
+      - pptx_url
       - published_at
       - slide_count
       - slides
@@ -10723,12 +9981,15 @@ components:
       - source
       - status
       - subject
+      - subject_title
       - theme
       - title
+      - topic
       - updated_at
     PresentationAdmin:
       type: object
-      description: Ochiq javob (o'quvchi ham ko'radi).
+      description: 'Ochiq taqdimot (o''quvchi ham ko''radi): `GET presentations/{id}/`
+        va mavzu pleeri.'
       properties:
         id:
           type: string
@@ -10741,25 +10002,43 @@ components:
         title:
           type: string
           readOnly: true
+        topic:
+          type: string
+          readOnly: true
         chapter_id:
           type: string
           format: uuid
           readOnly: true
+          nullable: true
         chapter_title:
           type: string
+          nullable: true
           readOnly: true
         book:
           allOf:
           - $ref: '#/components/schemas/PresentationBook'
+          nullable: true
           readOnly: true
         subject:
-          allOf:
-          - $ref: '#/components/schemas/PresentationThemeEnum'
+          type: string
           readOnly: true
+          description: Fan slug'i (`content.Subject`)
+        subject_title:
+          nullable: true
+          readOnly: true
+          description: Fan nomi (LocalizedText)
         theme:
           allOf:
           - $ref: '#/components/schemas/PresentationThemeEnum'
           readOnly: true
+          description: |-
+            Tema: `theme_override` yoki asosiy
+
+            * `math` - Math
+            * `bio` - Bio
+            * `tarix` - Tarix
+            * `geo` - Geo
+            * `default` - Default
         grade:
           type: integer
           readOnly: true
@@ -10771,6 +10050,12 @@ components:
           allOf:
           - $ref: '#/components/schemas/PdfBookAdminStatusEnum'
           readOnly: true
+        pptx_template:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+          description: PPTX shablon (`json` manba; sayt tayyorlangan PDF'ni ko'rsatadi)
         slides:
           allOf:
           - $ref: '#/components/schemas/PresentationSlides'
@@ -10782,9 +10067,13 @@ components:
           type: string
           nullable: true
           readOnly: true
-          description: 'PDF manba: fayl (ommaviy saqlash, Range so''rovlari bilan)
-            — pleer uni brauzerda pdf.js bilan sahifama-sahifa chizadi; sahifalar
-            soni `slide_count` da'
+          description: PDF manba yoki PPTX shablondan tayyorlangan PDF — pleer uni
+            pdf.js bilan sahifama-sahifa chizadi; sahifalar soni `slide_count` da
+        pptx_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'PPTX shablonli: tayyor `.pptx` fayl'
         html_url:
           type: string
           nullable: true
@@ -10795,7 +10084,8 @@ components:
           type: string
           nullable: true
           readOnly: true
-          description: 'Muqova: admin yuklagan rasm, bo''lmasa PDF''ning 1-sahifasi'
+          description: 'Muqova: admin yuklagan rasm yoki 1-sahifa; bo''lmasa karta
+            fan temasida chiziladi'
         published_at:
           type: string
           format: date-time
@@ -10805,36 +10095,72 @@ components:
           type: string
           format: date-time
           readOnly: true
-        custom_cover:
-          type: boolean
+        base_theme:
+          allOf:
+          - $ref: '#/components/schemas/PresentationThemeEnum'
           readOnly: true
-          description: Muqova admin yuklagan rasmmi (`false` — PDF'ning 1-sahifasi
-            yoki yo'q)
-        page_cover:
-          type: boolean
-          readOnly: true
-          description: PDF 1-sahifasidan avtomatik muqova bormi (`false` — admin sahifasi
-            uni brauzerda chizib `page-cover/` ga yuklaydi)
+          description: |-
+            Asosiy tema kaliti (fandan); `theme_override` bo'lsa u ustun
+
+            * `math` - Math
+            * `bio` - Bio
+            * `tarix` - Tarix
+            * `geo` - Geo
+            * `default` - Default
         theme_override:
           type: string
           readOnly: true
+        chapter:
+          allOf:
+          - $ref: '#/components/schemas/PresentationChapter'
+          nullable: true
+          readOnly: true
+          description: Darslik mavzusi (sinf → darslik → mundarija bo'limi); bog'lanmagan
+            — `null`
+        deck_slides:
+          allOf:
+          - $ref: '#/components/schemas/DeckSlides'
+          nullable: true
+          readOnly: true
+          description: PPTX shablonli (`json`) taqdimot slaydlari; boshqa manbalarda
+            `null`
+        custom_cover:
+          type: boolean
+          readOnly: true
+          description: Muqova admin yuklagan rasmmi (`false` — 1-sahifa muqovasi yoki
+            yo'q)
+        page_cover:
+          type: boolean
+          readOnly: true
+          description: 1-sahifadan avtomatik muqova bormi (`false` — admin sahifasi
+            uni brauzerda chizib `page-cover/` ga yuklaydi)
         html_size:
           type: integer
           readOnly: true
         pdf_size:
           type: integer
           readOnly: true
+        render_status:
+          allOf:
+          - $ref: '#/components/schemas/DeckRenderStatusEnum'
+          readOnly: true
+        render_error:
+          type: string
+          readOnly: true
         created_at:
           type: string
           format: date-time
           readOnly: true
       required:
+      - base_theme
       - book
+      - chapter
       - chapter_id
       - chapter_title
       - cover_url
       - created_at
       - custom_cover
+      - deck_slides
       - grade
       - html_size
       - html_url
@@ -10842,16 +10168,22 @@ components:
       - page_cover
       - pdf_size
       - pdf_url
+      - pptx_template
+      - pptx_url
       - published_at
+      - render_error
+      - render_status
       - slide_count
       - slides
       - slug
       - source
       - status
       - subject
+      - subject_title
       - theme
       - theme_override
       - title
+      - topic
       - updated_at
     PresentationBook:
       type: object
@@ -10871,7 +10203,8 @@ components:
       - title
     PresentationCard:
       type: object
-      description: 'Ochiq katalog kartasi: slaydlarsiz, faqat ko''rinish uchun yig''ma.'
+      description: 'Katalog kartasi: slaydlarsiz yig''ma. Darslikka bog''lanmagan
+        taqdimotda `book` — `null`.'
       properties:
         id:
           type: string
@@ -10880,24 +10213,56 @@ components:
         title:
           type: string
           readOnly: true
+        topic:
+          type: string
+          readOnly: true
         chapter_id:
           type: string
           format: uuid
           readOnly: true
+          nullable: true
         chapter_title:
           type: string
+          nullable: true
           readOnly: true
         book:
           allOf:
           - $ref: '#/components/schemas/PresentationCatalogBook'
+          nullable: true
           readOnly: true
+        subject:
+          type: string
+          readOnly: true
+          description: Fan slug'i (`content.Subject`)
+        subject_title:
+          nullable: true
+          readOnly: true
+          description: Fan nomi (LocalizedText)
         theme:
           allOf:
           - $ref: '#/components/schemas/PresentationThemeEnum'
           readOnly: true
+          description: |-
+            Tema: `theme_override` yoki asosiy
+
+            * `math` - Math
+            * `bio` - Bio
+            * `tarix` - Tarix
+            * `geo` - Geo
+            * `default` - Default
         grade:
           type: integer
           readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/PresentationSourceEnum'
+          readOnly: true
+        pptx_template:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+          description: PPTX shablon (`json` manba; sayt tayyorlangan PDF'ni ko'rsatadi)
         slide_count:
           type: integer
           readOnly: true
@@ -10910,7 +10275,8 @@ components:
           type: array
           items:
             type: string
-          description: Takrorlanmas turlar, slaydlardagi tartibda.
+          description: Takrorlanmas turlar, slaydlardagi tartibda (faqat `template`
+            manba).
           readOnly: true
         interactive_count:
           type: integer
@@ -10918,16 +10284,12 @@ components:
         quiz_questions:
           type: integer
           readOnly: true
-        source:
-          allOf:
-          - $ref: '#/components/schemas/PresentationSourceEnum'
-          readOnly: true
         cover_url:
           type: string
           nullable: true
           readOnly: true
-          description: 'Muqova: admin yuklagan rasm yoki PDF''ning 1-sahifasi; bo''lmasa
-            karta fan temasida chiziladi'
+          description: 'Muqova: admin yuklagan rasm yoki 1-sahifa; bo''lmasa karta
+            fan temasida chiziladi'
         updated_at:
           type: string
           format: date-time
@@ -10940,13 +10302,17 @@ components:
       - grade
       - id
       - interactive_count
+      - pptx_template
       - quiz_questions
       - slide_count
       - slide_types
       - source
+      - subject
+      - subject_title
       - summary
       - theme
       - title
+      - topic
       - updated_at
     PresentationCatalogBook:
       type: object
@@ -10978,31 +10344,79 @@ components:
       required:
       - slug
       - title
-    PresentationCreateRequest:
+    PresentationChapter:
       type: object
+      description: Taqdimot bog'langan darslik mavzusi (mundarija bo'limi) va uning
+        kitobi.
       properties:
-        chapter_id:
+        id:
           type: string
           format: uuid
         title:
           type: string
-          minLength: 1
-          maxLength: 200
+        book_id:
+          type: string
+          format: uuid
+        book_title:
+          description: LocalizedText
+        grade:
+          type: integer
+      required:
+      - book_id
+      - book_title
+      - grade
+      - id
+      - title
+    PresentationCreateRequest:
+      type: object
+      description: |-
+        Har qanday manba. `template`/`html` — darslik mavzusi (`chapter_id`) majburiy, qoralama
+        bo'lib yaratiladi. `json`/`pdf` — `chapter_id` yoki `subject`+`grade`+`topic`; darhol nashr
+        qilinadi (PDF fayl yuklangach, JSON PDF'i tayyor bo'lgach saytda ko'rinadi).
+      properties:
         source:
           allOf:
           - $ref: '#/components/schemas/PresentationSourceEnum'
           default: template
+        chapter_id:
+          type: string
+          format: uuid
+          description: 'Darslik mavzusi (mundarija bo''limi) id''si: fan, sinf va
+            mavzu nomi kitobdan olinadi. Bitta mavzuga bitta taqdimot (409 `presentation_exists`)'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        topic:
+          type: string
+          minLength: 1
+          maxLength: 200
         subject:
+          type: string
+          minLength: 1
+          description: Fan slug'i (`content.Subject`); `chapter_id` siz
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        grade:
+          type: integer
+          maximum: 11
+          minimum: 1
+        base_theme:
           $ref: '#/components/schemas/PresentationThemeEnum'
         theme_override:
           oneOf:
           - $ref: '#/components/schemas/PresentationThemeEnum'
           - $ref: '#/components/schemas/BlankEnum'
         slides:
-          $ref: '#/components/schemas/PresentationSlidesRequest'
-      required:
-      - chapter_id
-      - title
+          allOf:
+          - $ref: '#/components/schemas/PresentationSlidesRequest'
+          description: '`template` manba: slaydlar (qoralama)'
+        pptx_template:
+          type: string
+          format: uuid
+          description: PPTX shablon id'si (`json` manba uchun majburiy)
+        deck:
+          description: '`json` manba: `{subject, grade, topic, slides: [...]}`'
     PresentationFacetGrade:
       type: object
       properties:

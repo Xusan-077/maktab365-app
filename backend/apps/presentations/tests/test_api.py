@@ -116,7 +116,9 @@ def test_create_draft_and_publish(decks):
     assert response.status_code == 201, response.json()
     body = response.json()
     assert body["status"] == "draft"
-    assert body["subject"] == "bio"  # kitob fanidan
+    assert body["base_theme"] == "bio"  # tema kitob fanidan
+    assert body["subject"] == "biologiya"  # fan slug'i
+    assert body["topic"] == chapter.title
     assert body["slide_count"] == 3
     assert AuditLog.objects.filter(target_type="presentation", action="create").exists()
 
@@ -193,7 +195,10 @@ def test_admin_list_filters(decks):
     assert [d["title"] for d in editor.get(f"{ADMIN_URL}?status=draft").json()["results"]] == [
         "Hujayra"
     ]
-    assert editor.get(f"{ADMIN_URL}?subject=math").json()["count"] == 1
+    assert editor.get(f"{ADMIN_URL}?theme=math").json()["count"] == 1
+    assert editor.get(f"{ADMIN_URL}?subject=algebra").json()["count"] == 2
+    assert editor.get(f"{ADMIN_URL}?source=template").json()["count"] == 2
+    assert editor.get(f"{ADMIN_URL}?source=json").json()["count"] == 0
     assert editor.get(f"{ADMIN_URL}?q=hujay").json()["count"] == 1
 
 
@@ -205,7 +210,7 @@ def test_admin_list_filters_by_book(decks):
     def titles(query):
         return [d["title"] for d in editor.get(f"{ADMIN_URL}?{query}").json()["results"]]
 
-    assert titles("book_subject=biologiya") == ["Hujayra"]
+    assert titles("subject=biologiya") == ["Hujayra"]
     assert titles(f"book={algebra.chapter.book_id}") == ["Kvadrat tenglama"]
     assert sorted(titles("grade=9")) == ["Hujayra", "Kvadrat tenglama"]
     assert titles("grade=5") == []

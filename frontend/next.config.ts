@@ -49,6 +49,9 @@ const MOVED: { source: string; destination: string }[] = [
   // (interaktiv) taqdimot muharriri olib tashlandi — eski havolalar ro'yxatga.
   { source: `/${LOCALE}/admin/taqdimot`, destination: "/:locale/admin/taqdimotlar" },
   { source: `/${LOCALE}/admin/taqdimotlar/:id`, destination: "/:locale/admin/taqdimotlar" },
+  // Ikkinchi (shablonli) taqdimotlar katalogi yagona `/taqdimotlar` ga birlashdi; taqdimot
+  // sahifasi `/taqdimot/<id>` qoladi.
+  { source: `/${LOCALE}/taqdimot`, destination: "/:locale/taqdimotlar" },
 ];
 
 /**

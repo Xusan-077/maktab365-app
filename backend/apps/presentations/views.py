@@ -1,4 +1,5 @@
-"""Ochiq va o'quvchi endpoint'lari: mavzu prezentatsiyasi va shaxsiy jarayon."""
+"""Ochiq va o'quvchi endpoint'lari: yagona taqdimotlar katalogi (barcha manbalar), taqdimot
+sahifasi, mavzu pleeri va shaxsiy jarayon."""
 
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -55,7 +56,8 @@ class PresentationCatalogView(ListAPIView):
         operation_id="presentations_list",
         tags=TAGS,
         parameters=CATALOG_PARAMS,
-        summary="Taqdimotlar katalogi: sinf → fan → darslik → mundarija tartibida",
+        summary="Barcha taqdimotlar katalogi (darslik mavzulari va erkin mavzular, har qanday "
+        "manba): sinf → fan → darslik → mundarija tartibida",
     )
     def get(self, request, *args, **kwargs):
         response = super().get(request, *args, **kwargs)
@@ -64,6 +66,16 @@ class PresentationCatalogView(ListAPIView):
 
     def get_queryset(self):
         return services.search_presentations(**_catalog_filters(self.request))
+
+    def paginate_queryset(self, queryset):
+        page = super().paginate_queryset(queryset)
+        self._titles = services.subject_titles(row.subject_slug for row in page or [])
+        return page
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context["subject_titles"] = getattr(self, "_titles", {})
+        return context
 
 
 class PresentationFacetsView(APIView):
@@ -79,6 +91,24 @@ class PresentationFacetsView(APIView):
     def get(self, request):
         data = services.presentation_facets(**_catalog_filters(request))
         response = Response(PresentationFacetsSerializer(data).data)
+        response["Cache-Control"] = CATALOG_CACHE
+        return response
+
+
+class PresentationDetailView(APIView):
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        operation_id="presentations_retrieve",
+        tags=TAGS,
+        responses=PresentationSerializer,
+        summary="Taqdimot sahifasi (katalogdagi har qanday taqdimot). Ochiq bo'lmagan — 404",
+    )
+    def get(self, request, pk):
+        presentation = services.public_presentations().filter(pk=pk).first()
+        if presentation is None:
+            raise NotFound()
+        response = Response(PresentationSerializer(presentation).data)
         response["Cache-Control"] = CATALOG_CACHE
         return response
 

@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ApiError } from "@/lib/api/types";
 import { Link } from "@/lib/i18n/navigation";
-import { deckQueries } from "@/lib/template-decks/queries";
+import { presentationCatalogQueries } from "@/lib/presentations/catalog-api";
 import { ROUTES } from "@/lib/utils/routes";
 
 const back =
@@ -18,7 +18,7 @@ const back =
 /** Ochiq taqdimot sahifasi `/taqdimot/<id>`: PDF va PPTX shablonli (tayyor PDF) — pdf.js ko'rgichi. */
 export function DeckPageView({ id }: { id: string }) {
   const t = useTranslations("templateDecks");
-  const query = useQuery(deckQueries.detail(id));
+  const query = useQuery(presentationCatalogQueries.detail(id));
   const deck = query.data;
 
   if (query.isPending) {
@@ -36,7 +36,7 @@ export function DeckPageView({ id }: { id: string }) {
           icon={Presentation}
           action={
             missing ? (
-              <Link href={ROUTES.decks} className={back}>
+              <Link href={ROUTES.presentations} className={back}>
                 {t("page.toCatalog")}
               </Link>
             ) : (
@@ -59,8 +59,8 @@ export function DeckPageView({ id }: { id: string }) {
         <PdfDeckViewer
           src={deck.pdf_url}
           pageCount={deck.slide_count}
-          title={deck.topic}
-          backHref={ROUTES.decks}
+          title={deck.title || deck.topic}
+          backHref={ROUTES.presentations}
           actions={
             deck.pptx_url ? (
               <a

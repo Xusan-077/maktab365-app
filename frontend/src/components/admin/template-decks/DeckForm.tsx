@@ -24,6 +24,7 @@ import {
 } from "@/lib/template-decks/draft";
 import { getTemplateDecksAdminApi } from "@/lib/template-decks/admin-api";
 import { deckKeys, deckQueries } from "@/lib/template-decks/queries";
+import { presentationKeys } from "@/lib/presentations/queries";
 import sampleDeck from "@/lib/template-decks/sample.json";
 import type { DeckAdmin } from "@/lib/template-decks/types";
 import { deckFormSchema, type DeckFormValues } from "@/lib/validation/template-deck";
@@ -32,7 +33,7 @@ import { DeckChapterField, pickedFromDeck } from "./DeckChapterField";
 import { DeckErrorList } from "./DeckErrorList";
 
 const MAX_PDF_BYTES = 200 * 1024 * 1024;
-const pdfProxyUrl = (id: string) => `${BFF_PREFIX}/api/v1/admin/decks/${id}/pdf/upload`;
+const pdfProxyUrl = (id: string) => `${BFF_PREFIX}/api/v1/admin/presentations/${id}/pdf/upload`;
 const isAbort = (error: unknown) => error instanceof DOMException && error.name === "AbortError";
 const SAMPLE_TEXT = JSON.stringify(sampleDeck, null, 2);
 
@@ -86,7 +87,9 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
   const templateId = useWatch({ control, name: "templateId" });
 
   const [text, setText] = useState(() =>
-    editing && source === "json" ? draftTextFrom(editing) : "",
+    editing && source === "json"
+      ? draftTextFrom({ ...editing, slides: editing.deck_slides ?? [] })
+      : "",
   );
   const [fileName, setFileName] = useState("");
   const [pdf, setPdf] = useState<File | null>(null);
@@ -134,7 +137,7 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: deckKeys.admin }),
-      queryClient.invalidateQueries({ queryKey: deckKeys.root }),
+      queryClient.invalidateQueries({ queryKey: presentationKeys.root }),
     ]);
 
   // Serverda tekshirish (zod bilan bir xil qoidalar; fan/shablon mosligi ham).
