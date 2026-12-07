@@ -4867,6 +4867,8 @@ export interface components {
             readonly size: number;
             /** @description Yuklangan shablon fayli */
             readonly file_url: string | null;
+            /** @description Kartadagi rasm: titul slayd namunasi (WebP); hali chizilmagan bo'lsa null */
+            readonly preview_url: string | null;
             /** @description Maket → topilgan matn joylari */
             readonly layouts: {
                 [key: string]: string[];

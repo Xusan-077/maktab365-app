@@ -55,22 +55,35 @@ export function PptxTemplateCard({
 
   return (
     <article
-      className="border-border bg-surface flex min-w-0 flex-col gap-4 rounded-2xl border p-4"
+      className="border-border bg-surface flex min-w-0 flex-col gap-3 rounded-xl border p-3"
       data-testid="pptx-template-card"
     >
-      <header className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="text-lg font-bold [overflow-wrap:anywhere]">{template.name}</h2>
-          <p className="text-muted text-sm">{tt("forSubject", { subject })}</p>
-        </div>
-        <Badge variant={design ? "primary" : "neutral"} data-testid="pptx-kind">
+      <div className="border-border bg-primary-soft text-primary-soft-foreground relative flex aspect-video items-center justify-center overflow-hidden rounded-lg border">
+        {template.preview_url ? (
+          // eslint-disable-next-line @next/next/no-img-element -- R2/S3 ommaviy URL
+          <img
+            src={template.preview_url}
+            alt={t("previewAlt", { name: template.name })}
+            loading="lazy"
+            className="size-full object-cover"
+            data-testid="pptx-preview"
+          />
+        ) : (
+          <FileSliders className="size-10" aria-hidden="true" />
+        )}
+        <Badge
+          variant={design ? "primary" : "neutral"}
+          className="absolute top-2 right-2 shadow-sm"
+          data-testid="pptx-kind"
+        >
           {design ? t("kindDesign") : t("kindLegacy")}
         </Badge>
-      </header>
-      <div className="bg-primary-soft text-primary-soft-foreground flex aspect-video items-center justify-center rounded-lg">
-        <FileSliders className="size-12" aria-hidden="true" />
       </div>
-      <p className="text-muted text-sm">
+      <header className="flex min-w-0 flex-col gap-0.5">
+        <h2 className="font-bold [overflow-wrap:anywhere]">{template.name}</h2>
+        <p className="text-muted text-sm">{tt("forSubject", { subject })}</p>
+      </header>
+      <p className="text-muted text-xs">
         {design
           ? design.mode === "slides"
             ? t("fromSlides", {
@@ -82,7 +95,7 @@ export function PptxTemplateCard({
         · {t("decks", { count: template.deck_count })}
       </p>
       {design && (
-        <dl className="text-muted grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+        <dl className="text-muted grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
           <dt>{t("tone")}</dt>
           <dd>
             {t(`tones.${design.text_tone.title}`)} / {t(`tones.${design.text_tone.content}`)}
@@ -93,7 +106,7 @@ export function PptxTemplateCard({
               <dd className="flex items-center gap-2">
                 <span
                   aria-hidden="true"
-                  className="border-border inline-block size-4 rounded border"
+                  className="border-border inline-block size-3.5 rounded border"
                   style={{ backgroundColor: `#${design.accent}` }}
                 />
                 <span className="font-mono">#{design.accent}</span>
@@ -103,17 +116,18 @@ export function PptxTemplateCard({
         </dl>
       )}
       {template.missing_fonts.length > 0 && (
-        <p className="bg-accent-soft text-accent-soft-foreground flex gap-2 rounded-lg p-2 text-sm">
+        <p className="bg-accent-soft text-accent-soft-foreground flex gap-2 rounded-lg p-2 text-xs">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {t("fontsWarn", { fonts: template.missing_fonts.join(", ") })}
         </p>
       )}
-      <div className="mt-auto flex flex-wrap gap-2">
+      <div className="mt-auto flex flex-wrap gap-1.5">
         {design && (
           <Button
             type="button"
             variant="secondary"
-            className="gap-2"
+            size="sm"
+            className="gap-1.5"
             onClick={() => setSettingsOpen(true)}
             data-testid="pptx-settings"
           >
@@ -125,7 +139,7 @@ export function PptxTemplateCard({
           <a
             href={template.file_url}
             download
-            className="border-border hover:bg-subtle inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 text-sm font-semibold"
+            className="border-border hover:bg-subtle inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-semibold"
           >
             <Download className="size-4" aria-hidden="true" />
             {t("download")}
@@ -135,7 +149,8 @@ export function PptxTemplateCard({
           <Button
             type="button"
             variant="ghost"
-            className="text-danger gap-2"
+            size="sm"
+            className="text-danger gap-1.5"
             onClick={() => setConfirm(true)}
           >
             <Trash2 className="size-4" aria-hidden="true" />

@@ -75,7 +75,7 @@ export function TemplatesView({ nav }: { nav?: ReactNode } = {}) {
 
       <section
         aria-label={t("title")}
-        className="grid grid-cols-1 gap-4 md:grid-cols-2"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"
         data-testid="template-cards"
       >
         {pptx.data?.map((template) => (
@@ -85,7 +85,7 @@ export function TemplatesView({ nav }: { nav?: ReactNode } = {}) {
             subjectTitle={subjectTitle(template.subject)}
           />
         ))}
-        {pptx.isPending && <Skeleton className="h-72 rounded-2xl" />}
+        {pptx.isPending && <Skeleton className="h-64 rounded-xl" />}
       </section>
       {pptx.isError && <QueryError error={pptx.error} onRetry={() => void pptx.refetch()} />}
       {pptx.data?.length === 0 && <p className="text-muted text-sm">{tp("empty")}</p>}
