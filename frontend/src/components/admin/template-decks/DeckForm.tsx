@@ -25,20 +25,19 @@ import {
   type DraftAnalysis,
 } from "@/lib/template-decks/draft";
 import { getTemplateDecksAdminApi } from "@/lib/template-decks/admin-api";
-import { pptxIdOf, pptxValue } from "@/lib/template-decks/pptx";
 import { deckKeys, deckQueries } from "@/lib/template-decks/queries";
+import sampleDeck from "@/lib/template-decks/sample.json";
 import type { DeckAdmin } from "@/lib/template-decks/types";
 import { deckFormSchema, type DeckFormValues } from "@/lib/validation/template-deck";
-import { TEMPLATES, getTemplate, templateForSubject } from "@/presentation-templates/registry";
 import type { LocalizedText } from "@/types/i18n";
 import { useAdminErrorText } from "../useAdminErrorText";
-import { DeckPlayer } from "@/components/template-decks/DeckPlayer";
 import { DeckErrorList } from "./DeckErrorList";
 
 const MAX_PDF_BYTES = 200 * 1024 * 1024;
 const GRADES = Array.from({ length: 11 }, (_, index) => String(index + 1));
 const pdfProxyUrl = (id: string) => `${BFF_PREFIX}/api/v1/admin/decks/${id}/pdf/upload`;
 const isAbort = (error: unknown) => error instanceof DOMException && error.name === "AbortError";
+const SAMPLE_TEXT = JSON.stringify(sampleDeck, null, 2);
 
 export type DeckSourceKind = "json" | "pdf";
 
@@ -61,13 +60,14 @@ const initialValues = (source: DeckSourceKind, editing: DeckAdmin | null): DeckF
         grade: String(editing.grade),
         topic: editing.topic,
         source,
-        templateId: editing.pptx_template ? pptxValue(editing.pptx_template) : editing.template_id,
+        templateId: editing.pptx_template ?? "",
       }
     : { subject: "", grade: "", topic: "", source, templateId: "" };
 
 /**
- * Taqdimot formasi (modal ichida): fan, sinf, mavzu + JSON (shablon, fayl/matn, tekshirish,
- * ko'rib chiqish) yoki PDF (fayl, yuklash jarayoni). Tur oldingi qadamda tanlanadi.
+ * Taqdimot formasi (modal ichida): fan, sinf, mavzu + JSON (PPTX shablon, fayl/matn, tekshirish)
+ * yoki PDF (fayl, yuklash jarayoni). Tur oldingi qadamda tanlanadi. JSON shablonga serverda
+ * joylanadi va PDF'ga aylantiriladi — natija saqlangach ko'rinadi.
  */
 export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: DeckFormProps) {
   const t = useTranslations("templateDecks.admin.add");
@@ -93,7 +93,6 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
     defaultValues: initialValues(source, editing),
   });
   const templateId = useWatch({ control, name: "templateId" });
-  const topicValue = useWatch({ control, name: "topic" });
 
   const [text, setText] = useState(() =>
     editing && source === "json" ? draftTextFrom(editing) : "",
@@ -103,12 +102,10 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
   const [pdfProblem, setPdfProblem] = useState<string | null>(null);
   const [progress, setProgress] = useState(0);
   const [uploading, setUploading] = useState(false);
-  const [preview, setPreview] = useState(false);
   const [serverErrors, setServerErrors] = useState<Record<string, string[]> | null>(null);
   const abort = useRef<AbortController | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const pdfInput = useRef<HTMLInputElement>(null);
-  const formTop = useRef<HTMLDivElement>(null);
   const createdPdf = useRef<DeckAdmin | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
 
@@ -117,30 +114,18 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
   useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
 
   const analysis: DraftAnalysis = useMemo(() => analyzeDraft(text), [text]);
-  // Kod shabloni (JSON renderer bilan ko'rib chiqiladi) yoki PPTX shablon (`pptx:<id>`).
-  const template = getTemplate(templateId);
-  const pptxId = pptxIdOf(templateId);
-  const pptxTemplate = pptxTemplates.data?.find((item) => item.id === pptxId);
-  // «Namunani qo'yish»: PPTX shablonda ham namuna JSON (fanning kod shabloni yoki birinchisi).
-  const sampleTemplate =
-    template ??
-    (pptxTemplate ? (templateForSubject(pptxTemplate.subject) ?? TEMPLATES[0]) : undefined);
 
   const subjectOptions = (subjects.data ?? []).map((subject) => ({
     value: subject.slug,
     label: getLocalized(subject.title as LocalizedText, locale),
   }));
-  const templateOptions = [
-    ...TEMPLATES.map((item) => ({ value: item.id, label: getLocalized(item.name, locale) })),
-    ...(pptxTemplates.data ?? []).map((item) => ({
-      value: pptxValue(item.id),
-      label: tf("pptxSuffix", { name: item.name }),
-    })),
-  ];
+  const templateOptions = (pptxTemplates.data ?? []).map((item) => ({
+    value: item.id,
+    label: item.name,
+  }));
 
   const setText2 = (next: string) => {
     setText(next);
-    setPreview(false);
     setServerErrors(null);
     // JSON'dagi fan/sinf/mavzu bo'sh maydonlarni to'ldiradi.
     const result = analyzeDraft(next);
@@ -218,10 +203,7 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
       if (values.source === "json") {
         const raw = JSON.parse(text) as Record<string, unknown>;
         const deck = { ...raw, ...base };
-        const pptxTemplateId = pptxIdOf(values.templateId);
-        const choice = pptxTemplateId
-          ? { pptx_template: pptxTemplateId }
-          : { template_id: values.templateId as never };
+        const choice = { pptx_template: values.templateId };
         return editing
           ? api.update(editing.id, { ...base, ...choice, deck })
           : api.create({ ...base, source: "json", ...choice, deck });
@@ -277,26 +259,9 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
         : null);
   const clientErrors = analysis.status === "invalid" ? analysis : null;
   const busy = save.isPending || uploading;
-  const sample = sampleTemplate ? JSON.stringify(sampleTemplate.sample, null, 2) : "";
 
   return (
-    <div ref={formTop} className="flex flex-col gap-6">
-      {preview && template && analysis.status === "ok" && (
-        <section aria-labelledby="deck-preview-title" className="flex flex-col gap-3">
-          <div>
-            <h3 id="deck-preview-title" className="font-bold">
-              {t("preview.title")}
-            </h3>
-            <p className="text-muted text-sm">{t("preview.hint")}</p>
-          </div>
-          <DeckPlayer
-            slides={analysis.slides}
-            template={template}
-            topic={topicValue}
-            keyboard="focus"
-          />
-        </section>
-      )}
+    <div className="flex flex-col gap-6">
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5" data-testid="deck-form">
         <div className="grid gap-4 sm:grid-cols-2">
           <Controller
@@ -379,11 +344,9 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
                 <Upload className="size-4" aria-hidden="true" />
                 {tf("jsonFile")}
               </Button>
-              {sampleTemplate && (
-                <Button type="button" variant="ghost" onClick={() => setText2(sample)}>
-                  {tf("jsonSample")}
-                </Button>
-              )}
+              <Button type="button" variant="ghost" onClick={() => setText2(SAMPLE_TEXT)}>
+                {tf("jsonSample")}
+              </Button>
               {fileName && (
                 <span className="text-muted text-sm">{tf("jsonFileName", { name: fileName })}</span>
               )}
@@ -419,7 +382,7 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
                 {tr("valid", { count: analysis.slides.length })}
               </p>
             )}
-            {pptxId && (
+            {templateId && (
               <p className="text-muted text-sm" data-testid="pptx-preview-hint">
                 {tf("previewPptx")}
               </p>
@@ -471,29 +434,15 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
 
         <div className="bg-surface border-border sticky -bottom-5 -mx-5 -mb-5 flex flex-wrap items-center gap-2 border-t px-5 py-3">
           {source === "json" && (
-            <>
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={analysis.status !== "ok" || busy}
-                loading={check.isPending}
-                onClick={() => check.mutate()}
-              >
-                {ta("check")}
-              </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={analysis.status !== "ok" || !template}
-                onClick={() => {
-                  setPreview((open) => !open);
-                  // Ko'rib chiqish modal tepasida: unga qaytamiz.
-                  formTop.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-                }}
-              >
-                {preview ? ta("hidePreview") : ta("preview")}
-              </Button>
-            </>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={analysis.status !== "ok" || busy}
+              loading={check.isPending}
+              onClick={() => check.mutate()}
+            >
+              {ta("check")}
+            </Button>
           )}
           <span className="flex-1" />
           <Button type="button" variant="ghost" onClick={onCancel} disabled={save.isPending}>

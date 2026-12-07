@@ -3849,25 +3849,6 @@
       "slides": "{count} slayd",
       "pages": "{count} bet"
     },
-    "slide": {
-      "plan": "Reja",
-      "summary": "Xulosa",
-      "definition": "Ta'rif",
-      "quiz": "Savol",
-      "quizOptions": "Javob variantlari",
-      "correct": "To'g'ri javob!",
-      "wrong": "Noto'g'ri",
-      "wrongWithAnswer": "Noto'g'ri. To'g'ri javob: {answer}"
-    },
-    "player": {
-      "carousel": "Taqdimot",
-      "label": "{topic} taqdimoti",
-      "prev": "Oldingi slayd",
-      "next": "Keyingi slayd",
-      "fullscreen": "To'liq ekran",
-      "exitFullscreen": "To'liq ekrandan chiqish",
-      "counter": "{current} / {total}"
-    },
     "page": {
       "metaTitle": "Taqdimot",
       "toCatalog": "Barcha taqdimotlar",
@@ -3940,7 +3921,7 @@
           "sourcePdf": "PDF fayl",
           "template": "Shablon",
           "templatePlaceholder": "Shablonni tanlang",
-          "templateHint": "Kod shablonlari va yuklangan PPTX shablonlar. Yangisini «Shablonlar» sahifasida qo'shing.",
+          "templateHint": "Yuklangan PPTX shablonlar. Yangisini «Shablonlar» sahifasida qo'shing.",
           "json": "Taqdimot JSON'i",
           "jsonFile": "JSON fayl tanlash",
           "jsonFileName": "Fayl: {name}",
@@ -3958,16 +3939,13 @@
           "topicTooLong": "Mavzu nomi 200 belgidan oshmasin",
           "pdfRequired": "PDF faylni tanlang",
           "jsonRequired": "JSON'ni yuklang yoki qo'ying",
-          "pptxSuffix": "{name} · PPTX",
           "previewPptx": "PPTX shablonda taqdimot saqlangach PDF ko'rinishida fonda tayyorlanadi (bir necha soniya) — ro'yxatda «Saytda ochish» bilan ko'ring."
         },
         "actions": {
           "check": "Tekshirish",
-          "preview": "Ko'rib chiqish",
           "save": "Saqlash",
           "saveChanges": "O'zgarishlarni saqlash",
           "uploading": "Yuklanmoqda…",
-          "hidePreview": "Ko'rib chiqishni yopish",
           "cancel": "Bekor qilish"
         },
         "result": {
@@ -3977,10 +3955,6 @@
           "checking": "Tekshirilmoqda…",
           "serverErrors": "Server tekshiruvi xatolari ({count}):",
           "serverFailed": "Server bilan bog'lanib bo'lmadi."
-        },
-        "preview": {
-          "title": "Ko'rib chiqish",
-          "hint": "Saqlashdan oldin shu ko'rinishda saytda chiqadi."
         },
         "saved": "Taqdimot saqlandi",
         "updated": "O'zgarishlar saqlandi",
@@ -4028,26 +4002,7 @@
       "templates": {
         "metaTitle": "Shablonlar",
         "title": "Shablonlar",
-        "lead": "Taqdimotlar shu shablonlar asosida chiziladi: kod shablonlari (dasturchi qo'shadi) va siz yuklagan PPTX shablonlar.",
-        "forSubject": "Fan: {subject}",
-        "id": "ID: {id}",
-        "palette": "Rang palitrasi",
-        "samples": "Namuna slaydlar",
-        "download": "Namuna JSON yuklab olish",
-        "none": "Hozircha shablon yo'q.",
-        "how": {
-          "title": "Kod shabloni qo'shish (dasturchi uchun)",
-          "lead": "Shablon — kod. Tayyor bo'lgach deploy qiling: u avtomatik kartalarda va «Taqdimot qo'shish» ro'yxatida chiqadi.",
-          "step1": "Papka yarating",
-          "step1Text": "{path} ichida yangi papka oching (masalan, geografiya).",
-          "step2": "Tema faylini yozing",
-          "step2Text": "theme.tsx da rang, shrift, fon va ikonkalarni belgilang. Slayd komponentlari hammasini shu yerdan oladi.",
-          "step3": "Registry'ga qo'shing",
-          "step3Text": "{registry} ga shablonni (id, nomi, fan, tema, namuna JSON) yozing va backend'da {backend} ga id'ni qo'shing.",
-          "step4": "Deploy qiling",
-          "step4Text": "Frontend va backend'ni deploy qiling — shablon avtomatik cardlarda va dropdown'da paydo bo'ladi.",
-          "contractNote": "Id'lar mosligini testlar tekshiradi (contracts/fixtures/template-deck-templates.json)."
-        },
+        "lead": "Taqdimotlar siz yuklagan PPTX shablonlar asosida tayyorlanadi.",
         "prompt": {
           "title": "AI uchun prompt",
           "lead": "Shu matnni ChatGPT yoki Claude'ga bering — u tayyor JSON qaytaradi. Uni «Taqdimot qo'shish» sahifasiga qo'ying.",
@@ -4063,7 +4018,6 @@
           "sample": "Namuna shablonni yuklab olish",
           "empty": "Hali PPTX shablon yuklanmagan. Namuna shablonni yuklab oling, bezang va yuklang.",
           "badge": "PPTX",
-          "codeBadge": "Kod",
           "layouts": "{count} ta maket",
           "decks": "{count} ta taqdimot",
           "fontsWarn": "Serverda yo'q shriftlar: {fonts}. PDF'da o'xshash shrift bilan chiqadi.",
@@ -4140,8 +4094,8 @@
         "type": {
           "json": {
             "title": "Shablon",
-            "text": "Kod shabloni yoki yuklangan PPTX shablon: JSON matnni AI yordamida tayyorlaysiz, sayt uni shablonga joylaydi.",
-            "meta": "Kod yoki PPTX shablon · 10–16 slayd"
+            "text": "Yuklangan PPTX shablon: JSON matnni AI yordamida tayyorlaysiz, sayt uni shablonga joylaydi.",
+            "meta": "PPTX shablon · 10–16 slayd"
           },
           "pdf": {
             "title": "PDF fayl",

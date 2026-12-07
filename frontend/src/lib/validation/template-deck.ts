@@ -6,6 +6,7 @@ export interface DeckFormValues {
   grade: string;
   topic: string;
   source: "json" | "pdf";
+  /** PPTX shablon id'si (JSON manba uchun). */
   templateId: string;
 }
 

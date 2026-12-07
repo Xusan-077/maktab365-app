@@ -6941,15 +6941,12 @@ components:
           allOf:
           - $ref: '#/components/schemas/PresentationSourceEnum'
           readOnly: true
-        template_id:
-          type: string
-          readOnly: true
         pptx_template:
           type: string
           format: uuid
           readOnly: true
           nullable: true
-          description: PPTX shablon (bo'lsa `template_id` bo'sh, sayt PDF'ni ko'rsatadi)
+          description: PPTX shablon (JSON manba; sayt tayyorlangan PDF'ni ko'rsatadi)
         slide_count:
           type: integer
           readOnly: true
@@ -6957,8 +6954,8 @@ components:
           type: string
           nullable: true
           readOnly: true
-          description: 'PDF va PPTX shablonli: 1-sahifadan muqova (bo''lsa); kod shablonli
-            JSON: yo''q — karta tema bilan chiziladi'
+          description: 1-sahifadan muqova (PDF yoki PPTX shablondan tayyorlangan PDF;
+            bo'lsa)
         updated_at:
           type: string
           format: date-time
@@ -6990,7 +6987,6 @@ components:
       - source
       - subject
       - subject_title
-      - template_id
       - topic
       - updated_at
     DeckAdmin:
@@ -7016,15 +7012,12 @@ components:
           allOf:
           - $ref: '#/components/schemas/PresentationSourceEnum'
           readOnly: true
-        template_id:
-          type: string
-          readOnly: true
         pptx_template:
           type: string
           format: uuid
           readOnly: true
           nullable: true
-          description: PPTX shablon (bo'lsa `template_id` bo'sh, sayt PDF'ni ko'rsatadi)
+          description: PPTX shablon (JSON manba; sayt tayyorlangan PDF'ni ko'rsatadi)
         slide_count:
           type: integer
           readOnly: true
@@ -7032,8 +7025,8 @@ components:
           type: string
           nullable: true
           readOnly: true
-          description: 'PDF va PPTX shablonli: 1-sahifadan muqova (bo''lsa); kod shablonli
-            JSON: yo''q — karta tema bilan chiziladi'
+          description: 1-sahifadan muqova (PDF yoki PPTX shablondan tayyorlangan PDF;
+            bo'lsa)
         updated_at:
           type: string
           format: date-time
@@ -7094,7 +7087,6 @@ components:
       - status
       - subject
       - subject_title
-      - template_id
       - topic
       - updated_at
     DeckCard:
@@ -7120,15 +7112,12 @@ components:
           allOf:
           - $ref: '#/components/schemas/PresentationSourceEnum'
           readOnly: true
-        template_id:
-          type: string
-          readOnly: true
         pptx_template:
           type: string
           format: uuid
           readOnly: true
           nullable: true
-          description: PPTX shablon (bo'lsa `template_id` bo'sh, sayt PDF'ni ko'rsatadi)
+          description: PPTX shablon (JSON manba; sayt tayyorlangan PDF'ni ko'rsatadi)
         slide_count:
           type: integer
           readOnly: true
@@ -7136,8 +7125,8 @@ components:
           type: string
           nullable: true
           readOnly: true
-          description: 'PDF va PPTX shablonli: 1-sahifadan muqova (bo''lsa); kod shablonli
-            JSON: yo''q — karta tema bilan chiziladi'
+          description: 1-sahifadan muqova (PDF yoki PPTX shablondan tayyorlangan PDF;
+            bo'lsa)
         updated_at:
           type: string
           format: date-time
@@ -7151,7 +7140,6 @@ components:
       - source
       - subject
       - subject_title
-      - template_id
       - topic
       - updated_at
     DeckCreateRequest:
@@ -7173,12 +7161,10 @@ components:
           maxLength: 200
         source:
           $ref: '#/components/schemas/DeckCreateSourceEnum'
-        template_id:
-          $ref: '#/components/schemas/TemplateIdEnum'
         pptx_template:
           type: string
           format: uuid
-          description: PPTX shablon id'si (`template_id` o'rniga)
+          description: PPTX shablon id'si (JSON manba uchun majburiy)
         deck:
           description: 'JSON manba: `{subject, grade, topic, slides: [...]}`'
       required:
@@ -9818,8 +9804,6 @@ components:
           type: string
           minLength: 1
           maxLength: 200
-        template_id:
-          $ref: '#/components/schemas/TemplateIdEnum'
         pptx_template:
           type: string
           format: uuid
@@ -12838,11 +12822,6 @@ components:
         * `pending` - pending
         * `confirmed` - confirmed
         * `expired` - expired
-    TemplateIdEnum:
-      enum:
-      - geografiya
-      type: string
-      description: '* `geografiya` - geografiya'
     TimelineEvent:
       additionalProperties: false
       properties:

@@ -1,9 +1,8 @@
-/** Backend bilan umumiy kontrakt: `contracts/fixtures/template-deck-{rules,templates}.json`. */
+/** Backend bilan umumiy kontrakt: `contracts/fixtures/template-deck-rules.json`. */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import sample from "@/presentation-templates/geografiya/sample.json";
-import { TEMPLATE_IDS } from "@/presentation-templates/registry";
+import sample from "./sample.json";
 import { validateDeck } from "./schema";
 
 const fixture = (name: string) =>
@@ -23,15 +22,11 @@ describe("validateDeck (umumiy kontrakt)", () => {
   });
 });
 
-describe("namuna va registry", () => {
+describe("namuna", () => {
   it("geografiya namunasi to'g'ri: 12 slayd, 8 tur", () => {
     const { slides, errors } = validateDeck(sample);
     expect(errors).toEqual({});
     expect(slides).toHaveLength(12);
     expect(new Set(slides.map((slide) => slide.type)).size).toBe(8);
-  });
-
-  it("shablon id'lari backend ro'yxati bilan bir xil", () => {
-    expect(TEMPLATE_IDS).toEqual(fixture("template-deck-templates.json").ids);
   });
 });

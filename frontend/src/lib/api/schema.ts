@@ -3338,14 +3338,13 @@ export interface components {
             readonly grade: number;
             readonly topic: string;
             readonly source: components["schemas"]["PresentationSourceEnum"];
-            readonly template_id: string;
             /**
              * Format: uuid
-             * @description PPTX shablon (bo'lsa `template_id` bo'sh, sayt PDF'ni ko'rsatadi)
+             * @description PPTX shablon (JSON manba; sayt tayyorlangan PDF'ni ko'rsatadi)
              */
             readonly pptx_template: string | null;
             readonly slide_count: number;
-            /** @description PDF va PPTX shablonli: 1-sahifadan muqova (bo'lsa); kod shablonli JSON: yo'q — karta tema bilan chiziladi */
+            /** @description 1-sahifadan muqova (PDF yoki PPTX shablondan tayyorlangan PDF; bo'lsa) */
             readonly cover_url: string | null;
             /** Format: date-time */
             readonly updated_at: string;
@@ -3364,14 +3363,13 @@ export interface components {
             readonly grade: number;
             readonly topic: string;
             readonly source: components["schemas"]["PresentationSourceEnum"];
-            readonly template_id: string;
             /**
              * Format: uuid
-             * @description PPTX shablon (bo'lsa `template_id` bo'sh, sayt PDF'ni ko'rsatadi)
+             * @description PPTX shablon (JSON manba; sayt tayyorlangan PDF'ni ko'rsatadi)
              */
             readonly pptx_template: string | null;
             readonly slide_count: number;
-            /** @description PDF va PPTX shablonli: 1-sahifadan muqova (bo'lsa); kod shablonli JSON: yo'q — karta tema bilan chiziladi */
+            /** @description 1-sahifadan muqova (PDF yoki PPTX shablondan tayyorlangan PDF; bo'lsa) */
             readonly cover_url: string | null;
             /** Format: date-time */
             readonly updated_at: string;
@@ -3398,14 +3396,13 @@ export interface components {
             readonly grade: number;
             readonly topic: string;
             readonly source: components["schemas"]["PresentationSourceEnum"];
-            readonly template_id: string;
             /**
              * Format: uuid
-             * @description PPTX shablon (bo'lsa `template_id` bo'sh, sayt PDF'ni ko'rsatadi)
+             * @description PPTX shablon (JSON manba; sayt tayyorlangan PDF'ni ko'rsatadi)
              */
             readonly pptx_template: string | null;
             readonly slide_count: number;
-            /** @description PDF va PPTX shablonli: 1-sahifadan muqova (bo'lsa); kod shablonli JSON: yo'q — karta tema bilan chiziladi */
+            /** @description 1-sahifadan muqova (PDF yoki PPTX shablondan tayyorlangan PDF; bo'lsa) */
             readonly cover_url: string | null;
             /** Format: date-time */
             readonly updated_at: string;
@@ -3416,10 +3413,9 @@ export interface components {
             grade: number;
             topic: string;
             source: components["schemas"]["DeckCreateSourceEnum"];
-            template_id?: components["schemas"]["TemplateIdEnum"];
             /**
              * Format: uuid
-             * @description PPTX shablon id'si (`template_id` o'rniga)
+             * @description PPTX shablon id'si (JSON manba uchun majburiy)
              */
             pptx_template?: string;
             /** @description JSON manba: `{subject, grade, topic, slides: [...]}` */
@@ -4591,7 +4587,6 @@ export interface components {
             subject?: string;
             grade?: number;
             topic?: string;
-            template_id?: components["schemas"]["TemplateIdEnum"];
             /** Format: uuid */
             pptx_template?: string;
             deck?: unknown;
@@ -5693,11 +5688,6 @@ export interface components {
          * @enum {string}
          */
         TelegramLoginStatusStatusEnum: "pending" | "confirmed" | "expired";
-        /**
-         * @description * `geografiya` - geografiya
-         * @enum {string}
-         */
-        TemplateIdEnum: "geografiya";
         /** TimelineEvent */
         TimelineEvent: {
             /** Year */

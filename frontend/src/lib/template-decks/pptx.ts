@@ -20,12 +20,6 @@ export const PPTX_LAYOUTS: Record<string, { required: string[]; optional: string
   summary: { required: items, optional: ["title"] },
 };
 
-/** Shablon tanlovi qiymati: kod shabloni `geografiya`, PPTX — `pptx:<uuid>`. */
-export const PPTX_PREFIX = "pptx:";
-export const pptxValue = (id: string) => `${PPTX_PREFIX}${id}`;
-export const pptxIdOf = (value: string): string | null =>
-  value.startsWith(PPTX_PREFIX) ? value.slice(PPTX_PREFIX.length) : null;
-
 export type TemplateErrorMessage =
   | { key: "layout_missing"; values: { layout: string } }
   | { key: "placeholder_missing"; values: { layout: string; name: string } }

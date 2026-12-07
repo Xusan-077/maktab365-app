@@ -96,12 +96,11 @@ class Presentation(UUIDModel, TimeStampedModel):
         null=True,
         blank=True,
     )
-    # Yangi tizim: erkin mavzu nomi, fan slug'i (`content.Subject.slug`) va JSON shablon id'si.
+    # Yangi tizim: erkin mavzu nomi va fan slug'i (`content.Subject.slug`).
     # 0007 da `subject_slug` -> `subject`, `grade` va `topic` yagona manba bo'ladi.
     topic = models.CharField(max_length=200, blank=True, default="")
     subject_slug = models.CharField(max_length=80, blank=True, default="", db_index=True)
-    template_id = models.CharField(max_length=40, blank=True, default="")
-    # PPTX shablon (kod shabloni `template_id` o'rniga): JSON shu shablonga joylanadi, natija
+    # PPTX shablon (JSON manba uchun yagona ko'rinish): JSON shu shablonga joylanadi, natija
     # `.pptx` (`pptx_file`) va undan PDF (`pdf_file`, `page_count`, `page_cover`) — fonda.
     pptx_template = models.ForeignKey(
         PptxTemplate,

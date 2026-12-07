@@ -2,12 +2,10 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from .deck_schemas import DeckSlides
-from .deck_templates import TEMPLATE_IDS
 from .models import PptxTemplate, Presentation, Source
 from .pptx_rules import LAYOUT_RULES
 from .storage import file_url
 
-TEMPLATE_CHOICES = [(template_id, template_id) for template_id in TEMPLATE_IDS]
 DECK_SOURCES = [(Source.JSON.value, "JSON"), (Source.PDF.value, "PDF")]
 
 
@@ -23,14 +21,13 @@ class DeckCardSerializer(serializers.ModelSerializer):
     subject_title = serializers.SerializerMethodField()
     slide_count = serializers.IntegerField(read_only=True)
     cover_url = serializers.SerializerMethodField(
-        help_text="PDF va PPTX shablonli: 1-sahifadan muqova (bo'lsa); kod shablonli JSON: yo'q — "
-        "karta tema bilan chiziladi"
+        help_text="1-sahifadan muqova (PDF yoki PPTX shablondan tayyorlangan PDF; bo'lsa)"
     )
     pptx_template = serializers.UUIDField(
         source="pptx_template_id",
         read_only=True,
         allow_null=True,
-        help_text="PPTX shablon (bo'lsa `template_id` bo'sh, sayt PDF'ni ko'rsatadi)",
+        help_text="PPTX shablon (JSON manba; sayt tayyorlangan PDF'ni ko'rsatadi)",
     )
 
     class Meta:
@@ -42,7 +39,6 @@ class DeckCardSerializer(serializers.ModelSerializer):
             "grade",
             "topic",
             "source",
-            "template_id",
             "pptx_template",
             "slide_count",
             "cover_url",
@@ -106,9 +102,8 @@ class DeckCreateSerializer(serializers.Serializer):
     grade = serializers.IntegerField(min_value=1, max_value=11)
     topic = serializers.CharField(max_length=200)
     source = serializers.ChoiceField(choices=DECK_SOURCES)
-    template_id = serializers.ChoiceField(choices=TEMPLATE_CHOICES, required=False)
     pptx_template = serializers.UUIDField(
-        required=False, help_text="PPTX shablon id'si (`template_id` o'rniga)"
+        required=False, help_text="PPTX shablon id'si (JSON manba uchun majburiy)"
     )
     deck = serializers.JSONField(
         required=False, help_text="JSON manba: `{subject, grade, topic, slides: [...]}`"
@@ -118,10 +113,8 @@ class DeckCreateSerializer(serializers.Serializer):
         if attrs["source"] != Source.JSON:
             return attrs
         errors = {}
-        if not attrs.get("template_id") and not attrs.get("pptx_template"):
-            errors["template_id"] = ["required"]
-        if attrs.get("template_id") and attrs.get("pptx_template"):
-            errors["pptx_template"] = ["one_template_only"]
+        if not attrs.get("pptx_template"):
+            errors["pptx_template"] = ["required"]
         if "deck" not in attrs:
             errors["deck"] = ["required"]
         if errors:
@@ -133,14 +126,8 @@ class DeckUpdateSerializer(serializers.Serializer):
     subject = serializers.SlugField(max_length=80, required=False)
     grade = serializers.IntegerField(min_value=1, max_value=11, required=False)
     topic = serializers.CharField(max_length=200, required=False)
-    template_id = serializers.ChoiceField(choices=TEMPLATE_CHOICES, required=False)
     pptx_template = serializers.UUIDField(required=False)
     deck = serializers.JSONField(required=False)
-
-    def validate(self, attrs):
-        if attrs.get("template_id") and attrs.get("pptx_template"):
-            raise serializers.ValidationError({"pptx_template": ["one_template_only"]})
-        return attrs
 
 
 class DeckValidateRequestSerializer(serializers.Serializer):

@@ -1,23 +1,21 @@
-"""Shablonli (JSON) va PDF taqdimotlar: validatsiya kontrakti, API, ochiq ko'rinish."""
+"""PPTX shablonli (JSON) va PDF taqdimotlar: validatsiya kontrakti, API, ochiq ko'rinish."""
 
 import copy
 import json
 from pathlib import Path
 
 import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
 
 from apps.content.models import Subject
-from apps.presentations import backfill
+from apps.presentations import backfill, pptx_services
 from apps.presentations.deck_rules import validate_deck
-from apps.presentations.deck_templates import TEMPLATE_IDS
-from apps.presentations.models import Presentation, Source, Status
+from apps.presentations.models import PptxTemplate, Presentation, Source, Status
+from apps.presentations.pptx_sample import build_template
 
 from .conftest import client_as, contract
 
-SAMPLE = (
-    Path(__file__).resolve().parents[4]
-    / "frontend/src/presentation-templates/geografiya/sample.json"
-)
+SAMPLE = Path(__file__).resolve().parents[4] / "frontend/src/lib/template-decks/sample.json"
 RULE_CASES = contract("template-deck-rules.json")["cases"]
 
 
@@ -43,13 +41,16 @@ def test_sample_is_valid_and_complete():
     assert max(len(s["items"]) for s in slides if s["type"] == "points") == 7
 
 
-def test_template_ids_match_contract():
-    assert list(TEMPLATE_IDS) == contract("template-deck-templates.json")["ids"]
-
-
 @pytest.fixture
 def subject(db):
-    return Subject.objects.create(slug="geografiya", title={"uz": "Geografiya"}, order=1)
+    subject = Subject.objects.create(slug="geografiya", title={"uz": "Geografiya"}, order=1)
+    pptx_services.create_template(
+        None,
+        name="Geografiya",
+        subject=subject.slug,
+        upload=SimpleUploadedFile("shablon.pptx", build_template()),
+    )
+    return subject
 
 
 def payload(**over) -> dict:
@@ -58,7 +59,7 @@ def payload(**over) -> dict:
         "grade": 9,
         "topic": "Okeanlar va dengizlar",
         "source": "json",
-        "template_id": "geografiya",
+        "pptx_template": str(PptxTemplate.objects.get().pk),
         "deck": sample(),
         **over,
     }
@@ -68,14 +69,22 @@ def create(client, **over):
     return client.post("/api/v1/admin/decks/", payload(**over), format="json")
 
 
+def rendered(deck_id) -> None:
+    """Fonda tayyorlangan PDF'ni taqlid qiladi (testda konvertor ishlamaydi)."""
+    Presentation.objects.filter(pk=deck_id).update(pdf_file="presentations/x/a.pdf", page_count=12)
+
+
 def test_create_json_deck_is_public(subject):
     editor = client_as("editor")
     response = create(editor)
     assert response.status_code == 201, response.data
     assert response.data["slide_count"] == 12
     deck_id = response.data["id"]
-
     guest = client_as()
+    # PDF tayyor bo'lmaguncha saytda ko'rinmaydi.
+    assert guest.get(f"/api/v1/decks/{deck_id}/").status_code == 404
+    rendered(deck_id)
+
     public = guest.get(f"/api/v1/decks/{deck_id}/")
     assert public.status_code == 200
     assert public.data["slides"][0]["type"] == "title"
@@ -101,7 +110,16 @@ def test_create_rejects_invalid_deck_with_paths(subject):
 def test_create_rejects_unknown_subject_and_template(subject):
     editor = client_as("editor")
     assert create(editor, subject="yoq").data["details"]["subject"] == ["not_found"]
-    assert create(editor, template_id="yoq").status_code == 400
+    unknown = create(editor, pptx_template="00000000-0000-4000-8000-000000000000")
+    assert unknown.data["details"]["pptx_template"] == ["unknown_template"]
+    missing = create(editor, pptx_template=None)
+    assert missing.status_code == 400 and "pptx_template" in missing.data["details"]
+    # Kod shablonlari olib tashlangan: `template_id` e'tiborsiz, PPTX shablon baribir shart.
+    payload_without = {key: value for key, value in payload().items() if key != "pptx_template"}
+    legacy = editor.post(
+        "/api/v1/admin/decks/", {**payload_without, "template_id": "geografiya"}, format="json"
+    )
+    assert legacy.data["details"]["pptx_template"] == ["required"]
 
 
 def test_validate_endpoint_does_not_save(subject):
@@ -119,6 +137,7 @@ def test_admin_permissions(subject):
     assert create(client_as()).status_code in (401, 403)
     assert create(client_as("student")).status_code == 403
     deck_id = create(editor).data["id"]
+    rendered(deck_id)
     assert editor.delete(f"/api/v1/admin/decks/{deck_id}/").status_code == 403
     assert client_as("admin").delete(f"/api/v1/admin/decks/{deck_id}/").status_code == 204
     assert client_as().get(f"/api/v1/decks/{deck_id}/").status_code == 404
@@ -158,6 +177,8 @@ def test_pdf_deck_hidden_until_file_uploaded(subject):
 def test_unpublish_hides_deck_and_is_admin_only(subject):
     editor = client_as("editor")
     deck_id = create(editor).data["id"]
+    rendered(deck_id)
+    assert client_as().get(f"/api/v1/decks/{deck_id}/").status_code == 200
     assert editor.post(f"/api/v1/admin/decks/{deck_id}/unpublish/").status_code == 403
     assert client_as("admin").post(f"/api/v1/admin/decks/{deck_id}/unpublish/").status_code == 200
     assert client_as().get(f"/api/v1/decks/{deck_id}/").status_code == 404
