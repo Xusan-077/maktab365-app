@@ -337,6 +337,8 @@ SPECTACULAR_SETTINGS = {
         "BookProblemEnum": "apps.analytics.dashboard.PROBLEMS",
         "OverviewSectionEnum": "apps.analytics.overview.SECTIONS",
         "PresentationThemeEnum": "apps.presentations.models.ThemeChoices.choices",
+        "TextToneEnum": "apps.presentations.serializers.TONES",
+        "SlideBackgroundEnum": "apps.presentations.serializers.SLIDE_BACKGROUNDS",
         "PresentationSourceEnum": "apps.presentations.models.Source.choices",
         "DeckRenderStatusEnum": "apps.presentations.models.RenderStatus.choices",
         "PdfBookAdminStatusEnum": "apps.content.models.PdfBookStatus.choices",

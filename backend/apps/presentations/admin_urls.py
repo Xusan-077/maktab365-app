@@ -16,6 +16,21 @@ urlpatterns = [
         name="admin-presentations-validate",
     ),
     path(
+        "presentations/slide-types/",
+        views.SlideTypesView.as_view(),
+        name="admin-presentations-slide-types",
+    ),
+    path(
+        "presentations/preview/",
+        views.DeckPreviewCreateView.as_view(),
+        name="admin-presentations-preview",
+    ),
+    path(
+        "presentations/preview/<uuid:pk>/",
+        views.DeckPreviewDetailView.as_view(),
+        name="admin-presentations-preview-detail",
+    ),
+    path(
         "presentations/dashboard/",
         views.PresentationDashboardView.as_view(),
         name="admin-presentations-dashboard",

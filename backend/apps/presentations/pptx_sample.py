@@ -1,7 +1,9 @@
-"""Namuna PPTX shablon: 8 ta maket, matn joylari qoidaga ko'ra nomlangan (`pptx_rules`).
+"""Namuna PPTX shablonlar.
 
-Admin uni yuklab olib PowerPoint'da (Slide Master) qayta bezaydi va yuklaydi. Shu modul geografiya
-shablonini ham yasaydi (`manage.py make_pptx_template`): faqat ranglar farq qiladi.
+- `build_design_template` — yangi tizim (yuklab olish tugmasi): `title` va `content` maketlari,
+  faqat fon va bezak. Admin PowerPoint'da (Slide Master) qayta bezaydi va yuklaydi.
+- `build_template` — eski tizim: 8 ta maket, matn joylari qoidaga ko'ra nomlangan (`pptx_rules`).
+  Shu modul geografiya shablonini ham yasaydi (`manage.py make_pptx_template`).
 
 python-pptx yangi maket yarata olmaydi, shuning uchun standart shablonning maketlari qayta
 ishlatiladi: ortiqchasi olib tashlanadi, qolgani nomlanadi va ichi (fon, shakllar, joylar)
@@ -242,6 +244,54 @@ def build_template(palette: Palette = NEUTRAL) -> bytes:
         )
         tree = c_sld.spTree
         for child in list(tree)[2:]:  # nvGrpSpPr va grpSpPr qoladi
+            tree.remove(child)
+        for xml in shapes:
+            tree.append(parse_xml(xml))
+    out = io.BytesIO()
+    prs.save(out)
+    return out.getvalue()
+
+
+DARK = Palette("F59E0B", "38BDF8", "0F172A", "F8FAFC", "CBD5E1", "1E293B", on_primary="0F172A")
+
+
+def _design_layout(kind: str, palette: Palette) -> tuple[str, list[str]]:
+    lay = _Layout(palette)
+    p = palette
+    if kind == "title":
+        lay.shape(9.4, -1.6, 5.6, 5.6, p.secondary, geom="ellipse")
+        lay.shape(-1.2, 5.3, 3.6, 3.6, p.secondary, geom="ellipse")
+        lay.shape(0.9, 6.55, 3.0, 0.4, None, text="darslik365.uz", size=12, color=p.tint, align="l")
+        return p.primary, lay.items
+    lay.shape(0, 0, 0.18, HEIGHT, p.primary)
+    lay.shape(11.6, 6.75, 1.5, 0.4, None, text="darslik365.uz", size=10, color=p.muted, align="r")
+    return p.surface, lay.items
+
+
+def build_design_template(palette: Palette = NEUTRAL) -> bytes:
+    """Yangi tizim shabloni: `title` (titul foni) va `content` (oddiy slayd foni) maketlari."""
+    prs = PptxFile()
+    prs.slide_width, prs.slide_height = int(WIDTH * EMU), int(HEIGHT * EMU)
+    master = prs.slide_masters[0]
+    _theme_colors(master, palette)
+    layouts = list(master.slide_layouts)
+    for extra in layouts[2:]:
+        master.slide_layouts.remove(extra)
+    for kind, layout in zip(("title", "content"), layouts, strict=False):
+        c_sld = layout._element.cSld
+        c_sld.set("name", kind)
+        for old in c_sld.findall("{*}bg"):
+            c_sld.remove(old)
+        bg, shapes = _design_layout(kind, palette)
+        c_sld.insert(
+            0,
+            parse_xml(
+                f'<p:bg {NS}><p:bgPr><a:solidFill><a:srgbClr val="{bg}"/></a:solidFill>'
+                "<a:effectLst/></p:bgPr></p:bg>"
+            ),
+        )
+        tree = c_sld.spTree
+        for child in list(tree)[2:]:
             tree.remove(child)
         for xml in shapes:
             tree.append(parse_xml(xml))

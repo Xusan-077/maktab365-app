@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
-import { Upload, X } from "lucide-react";
+import { Eye, Upload, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Controller, useForm, useWatch, type Resolver } from "react-hook-form";
 import type { PickedChapter } from "@/components/admin/games/ChapterPicker";
@@ -23,20 +23,31 @@ import {
   type DraftAnalysis,
 } from "@/lib/template-decks/draft";
 import { getTemplateDecksAdminApi } from "@/lib/template-decks/admin-api";
+import { deckMode, designLimits } from "@/lib/template-decks/design";
 import { deckKeys, deckQueries } from "@/lib/template-decks/queries";
 import { presentationKeys } from "@/lib/presentations/queries";
 import sampleDeck from "@/lib/template-decks/sample.json";
-import type { DeckAdmin } from "@/lib/template-decks/types";
+import type { DeckAdmin, DeckPreview } from "@/lib/template-decks/types";
 import { deckFormSchema, type DeckFormValues } from "@/lib/validation/template-deck";
 import { useAdminErrorText } from "../useAdminErrorText";
 import { CurrentDeckCard } from "./CurrentDeckCard";
 import { DeckChapterField, pickedFromDeck } from "./DeckChapterField";
 import { DeckErrorList } from "./DeckErrorList";
+import { DraftPreview } from "./DraftPreview";
+import { SlideTypesPanel } from "./SlideTypesPanel";
 
 const MAX_PDF_BYTES = 200 * 1024 * 1024;
 const pdfProxyUrl = (id: string) => `${BFF_PREFIX}/api/v1/admin/presentations/${id}/pdf/upload`;
 const isAbort = (error: unknown) => error instanceof DOMException && error.name === "AbortError";
 const SAMPLE_TEXT = JSON.stringify(sampleDeck, null, 2);
+
+const parseOrNull = (text: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+};
 
 export type DeckSourceKind = "json" | "pdf";
 
@@ -77,6 +88,8 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
   const queryClient = useQueryClient();
   const errorText = useAdminErrorText();
   const pptxTemplates = useQuery(deckQueries.pptxTemplates());
+  const tk = useTranslations("templateDecks.admin.templates.pptx");
+  const tp = useTranslations("templateDecks.admin.draftPreview");
 
   const {
     control,
@@ -118,16 +131,32 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
     isDirty || text !== initialText || pdf !== null || (chapter?.id ?? null) !== initialChapterId;
   useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
 
-  const analysis: DraftAnalysis = useMemo(() => analyzeDraft(text), [text]);
+  // Qoidalar shablon turiga bog'liq: yangi tizim shablonida type'lar faqat serverda tekshiriladi.
+  const template = pptxTemplates.data?.find((item) => item.id === templateId);
+  const raw = useMemo(() => parseOrNull(text), [text]);
+  const mode = deckMode(template, raw);
+  const analysis: DraftAnalysis = useMemo(() => analyzeDraft(text, mode), [text, mode]);
+  const showTypes = source === "json" && (!template || template.kind === "design");
+  const slideTypes = useQuery({
+    ...deckQueries.slideTypes(),
+    enabled: showTypes || mode === "design",
+  });
+  const limits = useMemo(
+    () => (mode === "design" && slideTypes.data ? designLimits(slideTypes.data) : undefined),
+    [mode, slideTypes.data],
+  );
+  const [preview, setPreview] = useState<DeckPreview | null>(null);
 
   const templateOptions = (pptxTemplates.data ?? []).map((item) => ({
     value: item.id,
-    label: item.name,
+    label: `${item.name} · ${item.kind === "design" ? tk("kindDesign") : tk("kindLegacy")}`,
   }));
 
   const setText2 = (next: string) => {
     setText(next);
     setServerErrors(null);
+    setPreview(null);
+    check.reset();
   };
 
   const readFile = async (file: File | undefined) => {
@@ -148,7 +177,8 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
 
   // Serverda tekshirish (zod bilan bir xil qoidalar; fan/shablon mosligi ham).
   const check = useMutation({
-    mutationFn: () => getTemplateDecksAdminApi().validate(JSON.parse(text)),
+    mutationFn: () =>
+      getTemplateDecksAdminApi().validate(JSON.parse(text), templateId || undefined),
     onSuccess: (result) => {
       if (result.valid) {
         setServerErrors(null);
@@ -156,6 +186,25 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
       } else setServerErrors((result.errors ?? {}) as Record<string, string[]>);
     },
     onError: () => toast({ variant: "error", title: tr("serverFailed") }),
+  });
+
+  // Saqlamasdan ko'rish: server PPTX va PDF tayyorlaydi (fonda bo'lsa holati so'rab turiladi).
+  const showPreview = useMutation({
+    mutationFn: () =>
+      getTemplateDecksAdminApi().createPreview({
+        deck: JSON.parse(text),
+        templateId,
+        topic: chapter?.title ?? editing?.topic ?? "",
+      }),
+    onSuccess: (result) => {
+      setServerErrors(null);
+      setPreview(result);
+    },
+    onError: (error) => {
+      const details = deckErrorsFrom(error);
+      if (details) setServerErrors(details);
+      else toast({ variant: "error", title: tp("startFailed"), description: errorText(error) });
+    },
   });
 
   const uploadFile = async (deck: DeckAdmin, file: File) => {
@@ -325,9 +374,11 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
                     <Upload className="size-4" aria-hidden="true" />
                     {tf("jsonFile")}
                   </Button>
-                  <Button type="button" variant="ghost" onClick={() => setText2(SAMPLE_TEXT)}>
-                    {tf("jsonSample")}
-                  </Button>
+                  {mode === "legacy" && (
+                    <Button type="button" variant="ghost" onClick={() => setText2(SAMPLE_TEXT)}>
+                      {tf("jsonSample")}
+                    </Button>
+                  )}
                   {fileName && (
                     <span className="text-muted text-sm">
                       {tf("jsonFileName", { name: fileName })}
@@ -346,10 +397,12 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
                   data-testid="json-text"
                   error={jsonProblem && text.trim() ? jsonProblem : undefined}
                 />
+                {showTypes && <SlideTypesPanel onInsert={setText2} />}
                 {clientErrors && (
                   <DeckErrorList
                     errors={clientErrors.errors}
                     slides={clientErrors.slides}
+                    limits={limits}
                     heading={tr("invalid", {
                       count: Object.values(clientErrors.errors).flat().length,
                     })}
@@ -359,15 +412,36 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
                   <DeckErrorList
                     errors={serverErrors}
                     slides={analysis.status === "ok" ? analysis.slides : clientErrors?.slides}
+                    limits={limits}
                     heading={tr("serverErrors", {
                       count: Object.values(serverErrors).flat().length,
                     })}
                   />
                 )}
-                {analysis.status === "ok" && !serverErrors && (
+                {analysis.status === "ok" && !serverErrors && mode === "legacy" && (
                   <p className="text-success text-sm font-medium" role="status">
                     {tr("valid", { count: analysis.slides.length })}
                   </p>
+                )}
+                {analysis.status === "ok" &&
+                  !serverErrors &&
+                  mode === "design" &&
+                  // Yangi type'lar faqat serverda tekshiriladi: «Tekshirish» yoki ko'rinish o'tgach — to'g'ri.
+                  (check.data?.valid || preview ? (
+                    <p className="text-success text-sm font-medium" role="status">
+                      {tr("valid", { count: analysis.slides.length })}
+                    </p>
+                  ) : (
+                    <p className="text-muted text-sm" role="status">
+                      {tr("serverOnly", { count: analysis.slides.length })}
+                    </p>
+                  ))}
+                {preview && (
+                  <DraftPreview
+                    key={preview.id}
+                    initial={preview}
+                    title={chapter?.title ?? editing?.topic ?? ""}
+                  />
                 )}
                 {editing && (
                   <Button
@@ -458,6 +532,20 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
               onClick={() => check.mutate()}
             >
               {ta("check")}
+            </Button>
+          )}
+          {jsonActive && (
+            <Button
+              type="button"
+              variant="secondary"
+              className="gap-2"
+              disabled={analysis.status !== "ok" || !templateId || busy}
+              loading={showPreview.isPending}
+              onClick={() => showPreview.mutate()}
+              data-testid="draft-preview-button"
+            >
+              <Eye className="size-4" aria-hidden="true" />
+              {ta("preview")}
             </Button>
           )}
           <span className="flex-1" />

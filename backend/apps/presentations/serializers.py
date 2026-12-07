@@ -9,7 +9,7 @@ from rest_framework import serializers
 
 from apps.content.serializers import LocalizedField
 
-from .deck_schemas import DeckSlides
+from .deck.settings import DesignSettings
 from .models import (
     PptxTemplate,
     Presentation,
@@ -17,6 +17,7 @@ from .models import (
     RenderStatus,
     Source,
     Status,
+    TemplateKind,
     ThemeChoices,
 )
 from .pptx_rules import LAYOUT_RULES
@@ -30,9 +31,21 @@ class SlidesField(serializers.JSONField):
     """Kod shablonli (`template`) slaydlar; tekshiruv `rules.validate_slides` da."""
 
 
-@extend_schema_field(DeckSlides)
+ANY_SLIDES_SCHEMA = {
+    "type": "array",
+    "items": {
+        "type": "object",
+        "properties": {"type": {"type": "string"}},
+        "required": ["type"],
+        "additionalProperties": True,
+    },
+}
+
+
+@extend_schema_field(ANY_SLIDES_SCHEMA)
 class DeckSlidesField(serializers.JSONField):
-    """PPTX shablonli (`json`) slaydlar; tekshiruv `deck_rules.validate_deck` da."""
+    """PPTX shablonli (`json`) slaydlar: eski 8 type (`deck_rules`) yoki yangi registry type'lari
+    (`deck/registry.py`) — shablon turiga qarab; tekshiruv `authoring.validate_for` da."""
 
 
 # --- Yordamchilar ---
@@ -461,6 +474,64 @@ class DeckImportPreviewSerializer(serializers.Serializer):
 
 class DeckValidateRequestSerializer(serializers.Serializer):
     deck = serializers.JSONField()
+    pptx_template = serializers.UUIDField(
+        required=False,
+        help_text="Shablon: uning turi (`legacy`/`design`) ruxsat etilgan type'larni belgilaydi. "
+        "Berilmasa — JSON'da yangi type bo'lsa yangi qoidalar",
+    )
+
+
+class DeckPreviewRequestSerializer(serializers.Serializer):
+    deck = serializers.JSONField()
+    pptx_template = serializers.UUIDField()
+    topic = serializers.CharField(max_length=200, required=False, allow_blank=True)
+
+
+class DeckPreviewWarningSerializer(serializers.Serializer):
+    slide = serializers.IntegerField(help_text="Slayd indeksi (0 dan)")
+    text = serializers.CharField(help_text="Matn boshi (60 belgi)")
+
+
+class DeckPreviewSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    render_status = serializers.ChoiceField(choices=RenderStatus.choices)
+    render_error = serializers.CharField()
+    page_count = serializers.IntegerField()
+    pdf_url = serializers.CharField(allow_null=True)
+    pptx_url = serializers.CharField(allow_null=True)
+    warnings = DeckPreviewWarningSerializer(
+        many=True, help_text="Eng kichik shriftda ham sig'magan matnlar — qisqartirish kerak"
+    )
+    created_at = serializers.DateTimeField()
+
+
+TONES = ["light", "dark"]
+SLIDE_BACKGROUNDS = ["title", "content"]
+
+
+class SlideFieldLimitSerializer(serializers.Serializer):
+    path = serializers.CharField(help_text="Nuqtali yo'l, ro'yxat elementi `*` (`items.*.text`)")
+    kind = serializers.ChoiceField(choices=["text", "list", "number", "boolean"])
+    min = serializers.IntegerField(allow_null=True)
+    max = serializers.IntegerField(allow_null=True)
+    required = serializers.BooleanField()
+
+
+class SlideTypeSerializer(serializers.Serializer):
+    type = serializers.CharField()
+    stage = serializers.IntegerField()
+    background = serializers.ChoiceField(choices=SLIDE_BACKGROUNDS)
+    sample = serializers.JSONField()
+    fields = SlideFieldLimitSerializer(many=True)
+
+
+class SlideTypesSerializer(serializers.Serializer):
+    min_slides = serializers.IntegerField()
+    max_slides = serializers.IntegerField()
+    first = serializers.CharField()
+    last = serializers.CharField()
+    types = SlideTypeSerializer(many=True)
+    sample_deck = serializers.JSONField(help_text="To'liq namuna taqdimot (`{topic, slides}`)")
 
 
 class DeckValidateResponseSerializer(serializers.Serializer):
@@ -488,6 +559,12 @@ class PptxTemplateSerializer(serializers.ModelSerializer):
         read_only=True,
         help_text="Serverda yo'q shriftlar: PDF'da o'xshashi bilan almashadi",
     )
+    kind = serializers.ChoiceField(
+        choices=TemplateKind.choices,
+        read_only=True,
+        help_text="`legacy` — 8 ta maket (eski JSON); `design` — slaydni kod chizadi",
+    )
+    design = serializers.SerializerMethodField(help_text="`design` shablon sozlamasi")
 
     class Meta:
         model = PptxTemplate
@@ -498,12 +575,18 @@ class PptxTemplateSerializer(serializers.ModelSerializer):
             "size",
             "file_url",
             "layouts",
+            "kind",
+            "design",
             "fonts",
             "missing_fonts",
             "deck_count",
             "created_at",
         )
         read_only_fields = fields
+
+    @extend_schema_field(DesignSettings)
+    def get_design(self, obj: PptxTemplate) -> dict | None:
+        return obj.design if obj.kind == TemplateKind.DESIGN else None
 
     def get_file_url(self, obj: PptxTemplate) -> str | None:
         return obj.file.url if obj.file else None
@@ -512,7 +595,45 @@ class PptxTemplateSerializer(serializers.ModelSerializer):
 class PptxTemplateUploadSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=120)
     subject = serializers.SlugField(max_length=80)
-    file = serializers.FileField(help_text=f"`.pptx`, maketlar: {', '.join(LAYOUT_RULES)}")
+    file = serializers.FileField(
+        help_text="`.pptx`: `content` maketi (va ixtiyoriy `title`) yoki slaydlar (Canva: 1 — "
+        f"titul, 2 — oddiy slayd foni). Eski: 8 ta maket ({', '.join(LAYOUT_RULES)})"
+    )
+
+
+class EdgesSerializer(serializers.Serializer):
+    left = serializers.FloatField(min_value=0, max_value=80)
+    top = serializers.FloatField(min_value=0, max_value=80)
+    right = serializers.FloatField(min_value=0, max_value=80)
+    bottom = serializers.FloatField(min_value=0, max_value=80)
+
+
+class SafeAreasSerializer(serializers.Serializer):
+    title = EdgesSerializer()
+    content = EdgesSerializer()
+
+
+class TonesSerializer(serializers.Serializer):
+    title = serializers.ChoiceField(choices=TONES)
+    content = serializers.ChoiceField(choices=TONES)
+
+
+class PptxTemplateDesignUpdateSerializer(serializers.Serializer):
+    """`design` shablon sozlamasini o'zgartirish (berilgan maydonlar almashadi)."""
+
+    safe_area = SafeAreasSerializer(required=False, help_text="Chetlardan foizda")
+    text_tone = TonesSerializer(required=False, help_text="`light` — och matn, `dark` — to'q")
+    title_slide = serializers.IntegerField(min_value=1, required=False, allow_null=True)
+    content_slide = serializers.IntegerField(min_value=1, required=False, allow_null=True)
+    accent = serializers.RegexField(
+        r"^#?[0-9A-Fa-f]{6}$",
+        required=False,
+        allow_null=True,
+        help_text="Ajratilgan rang `RRGGBB`; `null` — shablondan taxmin",
+    )
+
+    def validate_accent(self, value: str | None) -> str | None:
+        return value.lstrip("#").upper() if value else None
 
 
 # --- O'quvchi jarayoni ---

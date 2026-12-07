@@ -11,8 +11,11 @@ import type {
   DeckPatch,
   DeckSource,
   DeckStatus,
+  DeckPreview,
   DeckValidateResult,
   PptxTemplate,
+  SlideTypes,
+  TemplateDesignPatch,
 } from "./types";
 
 type Schemas = components["schemas"];
@@ -58,10 +61,38 @@ export class TemplateDecksAdminApi {
     );
   }
 
-  /** Saqlamasdan tekshirish; xatolar `valid: false` javobida (200). */
-  async validate(deck: unknown): Promise<DeckValidateResult> {
+  /**
+   * Saqlamasdan tekshirish; xatolar `valid: false` javobida (200). `templateId` — shablon turi
+   * qoidalarni tanlaydi (eski 8 type yoki yangi type'lar).
+   */
+  async validate(deck: unknown, templateId?: string): Promise<DeckValidateResult> {
+    const body = templateId ? { deck, pptx_template: templateId } : { deck };
+    return unwrap(await this.client.POST("/api/v1/admin/presentations/validate/", { body }));
+  }
+
+  /** Yangi tizim type'lari: namuna JSON va maydon chegaralari. */
+  async slideTypes(): Promise<SlideTypes> {
+    return unwrap(await this.client.GET("/api/v1/admin/presentations/slide-types/"));
+  }
+
+  /** Saqlamasdan ko'rish: JSON + shablon → PDF va PPTX (fonda bo'lsa `queued`). */
+  async createPreview(input: {
+    deck: unknown;
+    templateId: string;
+    topic?: string;
+  }): Promise<DeckPreview> {
     return unwrap(
-      await this.client.POST("/api/v1/admin/presentations/validate/", { body: { deck } }),
+      await this.client.POST("/api/v1/admin/presentations/preview/", {
+        body: { deck: input.deck, pptx_template: input.templateId, topic: input.topic ?? "" },
+      }),
+    );
+  }
+
+  async getPreview(id: string): Promise<DeckPreview> {
+    return unwrap(
+      await this.client.GET("/api/v1/admin/presentations/preview/{id}/", {
+        params: { path: { id } },
+      }),
     );
   }
 
@@ -159,7 +190,9 @@ export class TemplateDecksAdminApi {
   }
 
   async listTemplates(): Promise<PptxTemplate[]> {
-    return unwrap(await this.client.GET("/api/v1/admin/presentations/templates/"));
+    return unwrap(
+      await this.client.GET("/api/v1/admin/presentations/templates/"),
+    ) as PptxTemplate[];
   }
 
   /** PPTX shablon yuklash; tekshiruv xatolari `ApiError.details.file` da (`layout_missing:…`). */
@@ -168,6 +201,10 @@ export class TemplateDecksAdminApi {
     subject: string;
     file: File;
   }): Promise<PptxTemplate> {
+    return (await this.postTemplate(input)) as PptxTemplate;
+  }
+
+  private async postTemplate(input: { name: string; subject: string; file: File }) {
     return unwrap(
       await this.client.POST("/api/v1/admin/presentations/templates/", {
         body: { name: input.name, subject: input.subject, file: "" },
@@ -180,6 +217,16 @@ export class TemplateDecksAdminApi {
         },
       }),
     );
+  }
+
+  /** Yangi tizim shabloni sozlamasi (xavfsiz hudud, matn ohangi, fon slaydlari, rang). */
+  async updateTemplateDesign(id: string, patch: TemplateDesignPatch): Promise<PptxTemplate> {
+    return unwrap(
+      await this.client.PATCH("/api/v1/admin/presentations/templates/{id}/", {
+        params: { path: { id } },
+        body: patch,
+      }),
+    ) as PptxTemplate;
   }
 
   async removeTemplate(id: string): Promise<void> {

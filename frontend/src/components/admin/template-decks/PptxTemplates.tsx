@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Download, FileSliders, Trash2 } from "lucide-react";
+import { AlertTriangle, Download, FileSliders, Settings2, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -18,6 +18,7 @@ import type { LocalizedText } from "@/types/i18n";
 import { useAdminIdentity } from "../AdminRoleProvider";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { useAdminErrorText } from "../useAdminErrorText";
+import { PptxTemplateDesignDialog } from "./PptxTemplateDesignDialog";
 
 const LAYOUT_COUNT = Object.keys(PPTX_LAYOUTS).length;
 
@@ -37,6 +38,8 @@ export function PptxTemplateCard({
   const queryClient = useQueryClient();
   const errorText = useAdminErrorText();
   const [confirm, setConfirm] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const design = template.kind === "design" ? template.design : null;
 
   const remove = useMutation({
     mutationFn: () => getTemplateDecksAdminApi().removeTemplate(template.id),
@@ -60,15 +63,45 @@ export function PptxTemplateCard({
           <h2 className="text-lg font-bold [overflow-wrap:anywhere]">{template.name}</h2>
           <p className="text-muted text-sm">{tt("forSubject", { subject })}</p>
         </div>
-        <Badge variant="primary">{t("badge")}</Badge>
+        <Badge variant={design ? "primary" : "neutral"} data-testid="pptx-kind">
+          {design ? t("kindDesign") : t("kindLegacy")}
+        </Badge>
       </header>
       <div className="bg-primary-soft text-primary-soft-foreground flex aspect-video items-center justify-center rounded-lg">
         <FileSliders className="size-12" aria-hidden="true" />
       </div>
       <p className="text-muted text-sm">
-        {t("layouts", { count: Object.keys(template.layouts).length || LAYOUT_COUNT })} ·{" "}
-        {t("decks", { count: template.deck_count })}
+        {design
+          ? design.mode === "slides"
+            ? t("fromSlides", {
+                title: design.title_slide ?? 1,
+                content: design.content_slide ?? 2,
+              })
+            : t("fromLayouts")
+          : t("layouts", { count: Object.keys(template.layouts).length || LAYOUT_COUNT })}{" "}
+        · {t("decks", { count: template.deck_count })}
       </p>
+      {design && (
+        <dl className="text-muted grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+          <dt>{t("tone")}</dt>
+          <dd>
+            {t(`tones.${design.text_tone.title}`)} / {t(`tones.${design.text_tone.content}`)}
+          </dd>
+          {design.accent && (
+            <>
+              <dt>{t("accent")}</dt>
+              <dd className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="border-border inline-block size-4 rounded border"
+                  style={{ backgroundColor: `#${design.accent}` }}
+                />
+                <span className="font-mono">#{design.accent}</span>
+              </dd>
+            </>
+          )}
+        </dl>
+      )}
       {template.missing_fonts.length > 0 && (
         <p className="bg-accent-soft text-accent-soft-foreground flex gap-2 rounded-lg p-2 text-sm">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -76,6 +109,18 @@ export function PptxTemplateCard({
         </p>
       )}
       <div className="mt-auto flex flex-wrap gap-2">
+        {design && (
+          <Button
+            type="button"
+            variant="secondary"
+            className="gap-2"
+            onClick={() => setSettingsOpen(true)}
+            data-testid="pptx-settings"
+          >
+            <Settings2 className="size-4" aria-hidden="true" />
+            {t("settings")}
+          </Button>
+        )}
         {template.file_url && (
           <a
             href={template.file_url}
@@ -111,6 +156,15 @@ export function PptxTemplateCard({
         error={remove.isError ? errorText(remove.error) : undefined}
         onConfirm={() => (inUse ? setConfirm(false) : remove.mutate())}
       />
+      {design && (
+        <PptxTemplateDesignDialog
+          key={JSON.stringify(design)}
+          template={template}
+          design={design}
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+        />
+      )}
     </article>
   );
 }
@@ -145,9 +199,10 @@ export function PptxGuide() {
         ))}
       </ol>
 
-      <div className="flex flex-col gap-2">
-        <h3 className="font-semibold">{t("tableTitle")}</h3>
-        <div className="border-border overflow-x-auto rounded-xl border" tabIndex={0}>
+      <details className="flex flex-col gap-2">
+        <summary className="cursor-pointer font-semibold">{t("tableTitle")}</summary>
+        <p className="text-muted mt-2 text-sm">{t("legacyLead")}</p>
+        <div className="border-border mt-2 overflow-x-auto rounded-xl border" tabIndex={0}>
           <table className="w-full text-left text-sm" data-testid="pptx-rules">
             <thead className="bg-subtle">
               <tr>
@@ -171,7 +226,7 @@ export function PptxGuide() {
             </tbody>
           </table>
         </div>
-      </div>
+      </details>
 
       <div className="flex flex-col gap-2">
         <h3 className="font-semibold">{t("tipsTitle")}</h3>

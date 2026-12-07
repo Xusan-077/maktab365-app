@@ -1395,8 +1395,59 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** PPTX shablonli (`json`) taqdimot JSON'ini saqlamasdan tekshirish (HTML tozalanadi); xatolar 200 javobda */
+        /** PPTX shablonli (`json`) taqdimot JSON'ini saqlamasdan tekshirish (HTML tozalanadi); xatolar 200 javobda. `pptx_template` turi qoidalarni tanlaydi */
         post: operations["admin_presentations_validate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/slide-types/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Slayd type'lari (registry): namuna JSON va maydon chegaralari, to'plam qoidalari */
+        get: operations["admin_presentations_slide_types"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Saqlamasdan ko'rish: JSON + shablon → PPTX va PDF (1 kun saqlanadi). JSON xatolari — 400 (`validate/` bilan bir xil yo'llar). Fonda tayyorlansa `queued` qaytadi — `preview/{id}/` ni so'rang */
+        post: operations["admin_presentations_preview_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/preview/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ko'rinish holati va fayllari */
+        get: operations["admin_presentations_preview_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1445,7 +1496,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Namuna shablon: 8 ta maket, matn joylari belgilangan bo'sh `.pptx` */
+        /** Namuna shablon: `title` va `content` maketlari (faqat fon), bo'sh `.pptx` */
         get: operations["admin_presentation_templates_sample"];
         put?: never;
         post?: never;
@@ -1469,7 +1520,8 @@ export interface paths {
         delete: operations["admin_presentation_templates_destroy"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** `design` shablon sozlamasi: xavfsiz hudud, matn ohangi, fon slaydlari. Shablondagi taqdimotlar qayta tayyorlanadi. Kodlar: `design.not_design_template`, `design.safe_area_too_small`, `title_slide|content_slide.out_of_range` */
+        patch: operations["admin_presentation_templates_partial_update"];
         trace?: never;
     };
     "/api/v1/admin/presentations/import/": {
@@ -3356,36 +3408,12 @@ export interface components {
             books_opened: number;
             books_read: number;
         };
-        /** DeckDefinitionSlide */
-        DeckDefinitionSlide: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "definition";
-            /** Term */
-            term: string;
-            /** Text */
-            text: string;
-        };
         DeckExport: {
             format: string;
             version: number;
             title: string;
             subject: components["schemas"]["PresentationThemeEnum"];
             slides: components["schemas"]["PresentationSlides"];
-        };
-        /** DeckFactsSlide */
-        DeckFactsSlide: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "facts";
-            /** Title */
-            title: string;
-            /** Stats */
-            stats: components["schemas"]["DeckStat"][];
         };
         DeckImportPreview: {
             valid: boolean;
@@ -3401,41 +3429,30 @@ export interface components {
             /** @description Eksport formati yoki slaydlar ro'yxati. */
             deck: unknown;
         };
-        /** DeckPlanSlide */
-        DeckPlanSlide: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "plan";
-            /** Items */
-            items: string[];
+        DeckPreview: {
+            /** Format: uuid */
+            id: string;
+            render_status: components["schemas"]["DeckRenderStatusEnum"];
+            render_error: string;
+            page_count: number;
+            pdf_url: string | null;
+            pptx_url: string | null;
+            /** @description Eng kichik shriftda ham sig'magan matnlar — qisqartirish kerak */
+            warnings: components["schemas"]["DeckPreviewWarning"][];
+            /** Format: date-time */
+            created_at: string;
         };
-        /** DeckPointsSlide */
-        DeckPointsSlide: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "points";
-            /** Title */
-            title: string;
-            /** Items */
-            items: string[];
+        DeckPreviewRequestRequest: {
+            deck: unknown;
+            /** Format: uuid */
+            pptx_template: string;
+            topic?: string;
         };
-        /** DeckQuizSlide */
-        DeckQuizSlide: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "quiz";
-            /** Question */
-            question: string;
-            /** Options */
-            options: string[];
-            /** Answer */
-            answer: number;
+        DeckPreviewWarning: {
+            /** @description Slayd indeksi (0 dan) */
+            slide: number;
+            /** @description Matn boshi (60 belgi) */
+            text: string;
         };
         /**
          * @description * `none` - None
@@ -3446,65 +3463,46 @@ export interface components {
          * @enum {string}
          */
         DeckRenderStatusEnum: "none" | "queued" | "processing" | "ready" | "failed";
-        /**
-         * DeckSlides
-         * @description OpenAPI uchun: slaydlar ro'yxati (discriminated union).
-         */
-        DeckSlides: (components["schemas"]["DeckTitleSlide"] | components["schemas"]["DeckPlanSlide"] | components["schemas"]["DeckDefinitionSlide"] | components["schemas"]["DeckPointsSlide"] | components["schemas"]["DeckFactsSlide"] | components["schemas"]["DeckTableSlide"] | components["schemas"]["DeckQuizSlide"] | components["schemas"]["DeckSummarySlide"])[];
-        /** DeckStat */
-        DeckStat: {
-            /** Value */
-            value: string;
-            /** Label */
-            label: string;
-        };
-        /** DeckSummarySlide */
-        DeckSummarySlide: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "summary";
-            /** Items */
-            items: string[];
-        };
-        /** DeckTableSlide */
-        DeckTableSlide: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "table";
-            /** Title */
-            title: string;
-            /** Columns */
-            columns: string[];
-            /** Rows */
-            rows: string[][];
-        };
-        /** DeckTitleSlide */
-        DeckTitleSlide: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "title";
-            /** Title */
-            title: string;
-            /** Subtitle */
-            subtitle?: string | null;
-        };
         DeckValidateRequestRequest: {
             deck: unknown;
+            /**
+             * Format: uuid
+             * @description Shablon: uning turi (`legacy`/`design`) ruxsat etilgan type'larni belgilaydi. Berilmasa — JSON'da yangi type bo'lsa yangi qoidalar
+             */
+            pptx_template?: string;
         };
         DeckValidateResponse: {
             valid: boolean;
-            slides: components["schemas"]["DeckSlides"];
+            slides: ({
+                type: string;
+            } & {
+                [key: string]: unknown;
+            })[];
             slide_count: number;
             errors: {
                 [key: string]: string[];
             };
         };
+        /** DesignSettings */
+        DesignSettings: {
+            /** Mode */
+            mode: components["schemas"]["DesignSettingsModeEnum"];
+            /** Title Slide */
+            title_slide?: number | null;
+            /** Content Slide */
+            content_slide?: number | null;
+            /**
+             * Slide Count
+             * @default 0
+             */
+            slide_count: number;
+            safe_area: components["schemas"]["SafeAreas"];
+            text_tone: components["schemas"]["Tones"];
+            /** Accent */
+            accent?: string | null;
+        };
+        /** @enum {string} */
+        DesignSettingsModeEnum: "layouts" | "slides";
         /**
          * @description * `easy` - Easy
          *     * `medium` - Medium
@@ -3512,6 +3510,27 @@ export interface components {
          * @enum {string}
          */
         DifficultyEnum: "easy" | "medium" | "hard";
+        /** Edges */
+        Edges: {
+            /** Left */
+            left: number;
+            /** Top */
+            top: number;
+            /** Right */
+            right: number;
+            /** Bottom */
+            bottom: number;
+        };
+        EdgesRequest: {
+            /** Format: double */
+            left: number;
+            /** Format: double */
+            top: number;
+            /** Format: double */
+            right: number;
+            /** Format: double */
+            bottom: number;
+        };
         EmailRequest: {
             /** Format: email */
             email: string;
@@ -4195,12 +4214,6 @@ export interface components {
             pdf_bookmarks: number;
             failed: string[];
         };
-        /**
-         * @description * `direct` - direct
-         *     * `proxy` - proxy
-         * @enum {string}
-         */
-        ModeEnum: "direct" | "proxy";
         /** @enum {unknown} */
         NullEnum: null;
         /**
@@ -4576,6 +4589,17 @@ export interface components {
             cover?: string;
             cover_mode?: components["schemas"]["CoverModeEnum"];
         };
+        /** @description `design` shablon sozlamasini o'zgartirish (berilgan maydonlar almashadi). */
+        PatchedPptxTemplateDesignUpdateRequest: {
+            /** @description Chetlardan foizda */
+            safe_area?: components["schemas"]["SafeAreasRequest"];
+            /** @description `light` — och matn, `dark` — to'q */
+            text_tone?: components["schemas"]["TonesRequest"];
+            title_slide?: number | null;
+            content_slide?: number | null;
+            /** @description Ajratilgan rang `RRGGBB`; `null` — shablondan taxmin */
+            accent?: string | null;
+        };
         PatchedPresentationUpdateRequest: {
             /**
              * Format: uuid
@@ -4812,13 +4836,19 @@ export interface components {
             etag: string;
         };
         PdfUploadPlan: {
-            mode: components["schemas"]["ModeEnum"];
+            mode: components["schemas"]["PdfUploadPlanModeEnum"];
             /** @description direct: har bo'lak hajmi (oxirgisidan boshqa); fayl hajmiga qarab hisoblanadi, bo'laklar soni 10 000 dan oshmaydi */
             part_size: number;
             /** @description direct: har bo'lak uchun imzolangan PUT URL */
             part_urls: string[];
             expires_in: number;
         };
+        /**
+         * @description * `direct` - direct
+         *     * `proxy` - proxy
+         * @enum {string}
+         */
+        PdfUploadPlanModeEnum: "direct" | "proxy";
         /** PolygonShape */
         PolygonShape: {
             /**
@@ -4841,6 +4871,15 @@ export interface components {
             readonly layouts: {
                 [key: string]: string[];
             };
+            /**
+             * @description `legacy` — 8 ta maket (eski JSON); `design` — slaydni kod chizadi
+             *
+             *     * `legacy` - Legacy
+             *     * `design` - Design
+             */
+            readonly kind: components["schemas"]["PptxTemplateKindEnum"];
+            /** @description `design` shablon sozlamasi */
+            readonly design: components["schemas"]["DesignSettings"];
             readonly fonts: string[];
             /** @description Serverda yo'q shriftlar: PDF'da o'xshashi bilan almashadi */
             readonly missing_fonts: string[];
@@ -4849,12 +4888,18 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        /**
+         * @description * `legacy` - Legacy
+         *     * `design` - Design
+         * @enum {string}
+         */
+        PptxTemplateKindEnum: "legacy" | "design";
         PptxTemplateUploadRequest: {
             name: string;
             subject: string;
             /**
              * Format: binary
-             * @description `.pptx`, maketlar: title, plan, definition, points, facts, table, quiz, summary
+             * @description `.pptx`: `content` maketi (va ixtiyoriy `title`) yoki slaydlar (Canva: 1 — titul, 2 — oddiy slayd foni). Eski: 8 ta maket (title, plan, definition, points, facts, table, quiz, summary)
              */
             file: string;
         };
@@ -4967,7 +5012,11 @@ export interface components {
             /** @description Darslik mavzusi (sinf → darslik → mundarija bo'limi); bog'lanmagan — `null` */
             readonly chapter: components["schemas"]["PresentationChapter"] | null;
             /** @description PPTX shablonli (`json`) taqdimot slaydlari; boshqa manbalarda `null` */
-            readonly deck_slides: components["schemas"]["DeckSlides"] | null;
+            readonly deck_slides: ({
+                type: string;
+            } & {
+                [key: string]: unknown;
+            })[] | null;
             /** @description Muqova admin yuklagan rasmmi (`false` — 1-sahifa muqovasi yoki yo'q) */
             readonly custom_cover: boolean;
             /** @description 1-sahifadan avtomatik muqova bormi (`false` — admin sahifasi uni brauzerda chizib `page-cover/` ga yuklaydi) */
@@ -5598,6 +5647,15 @@ export interface components {
          * @enum {string}
          */
         RoleEnum: "student" | "teacher" | "editor" | "admin";
+        /** SafeAreas */
+        SafeAreas: {
+            title: components["schemas"]["Edges"];
+            content: components["schemas"]["Edges"];
+        };
+        SafeAreasRequest: {
+            title: components["schemas"]["EdgesRequest"];
+            content: components["schemas"]["EdgesRequest"];
+        };
         SessionFinishRequestRequest: {
             game_type?: string;
             topic?: string | null;
@@ -5620,6 +5678,44 @@ export interface components {
             zero: string;
             /** Positive */
             positive: string;
+        };
+        /**
+         * @description * `title` - title
+         *     * `content` - content
+         * @enum {string}
+         */
+        SlideBackgroundEnum: "title" | "content";
+        SlideFieldLimit: {
+            /** @description Nuqtali yo'l, ro'yxat elementi `*` (`items.*.text`) */
+            path: string;
+            kind: components["schemas"]["SlideFieldLimitKindEnum"];
+            min: number | null;
+            max: number | null;
+            required: boolean;
+        };
+        /**
+         * @description * `text` - text
+         *     * `list` - list
+         *     * `number` - number
+         *     * `boolean` - boolean
+         * @enum {string}
+         */
+        SlideFieldLimitKindEnum: "text" | "list" | "number" | "boolean";
+        SlideType: {
+            type: string;
+            stage: number;
+            background: components["schemas"]["SlideBackgroundEnum"];
+            sample: unknown;
+            fields: components["schemas"]["SlideFieldLimit"][];
+        };
+        SlideTypes: {
+            min_slides: number;
+            max_slides: number;
+            first: string;
+            last: string;
+            types: components["schemas"]["SlideType"][];
+            /** @description To'liq namuna taqdimot (`{topic, slides}`) */
+            sample_deck: unknown;
         };
         /** @description Bo'lim prezentatsiyasi (admin): fayl nomi, slaydlar soni, hajm. Fayl kaliti chiqmaydi. */
         SlidesAdmin: {
@@ -5911,6 +6007,8 @@ export interface components {
          * @enum {string}
          */
         TelegramLoginStatusStatusEnum: "pending" | "confirmed" | "expired";
+        /** @enum {string} */
+        TextToneEnum: "light" | "dark";
         /** TimelineEvent */
         TimelineEvent: {
             /** Year */
@@ -5960,6 +6058,17 @@ export interface components {
         ToEnum: "draft" | "published";
         TokenRequest: {
             token: string;
+        };
+        /** Tones */
+        Tones: {
+            /** Title */
+            title: components["schemas"]["TextToneEnum"];
+            /** Content */
+            content: components["schemas"]["TextToneEnum"];
+        };
+        TonesRequest: {
+            title: components["schemas"]["TextToneEnum"];
+            content: components["schemas"]["TextToneEnum"];
         };
         /**
          * @description * `cover` - cover
@@ -8480,6 +8589,71 @@ export interface operations {
             };
         };
     };
+    admin_presentations_slide_types: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlideTypes"];
+                };
+            };
+        };
+    };
+    admin_presentations_preview_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeckPreviewRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeckPreviewRequestRequest"];
+                "multipart/form-data": components["schemas"]["DeckPreviewRequestRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckPreview"];
+                };
+            };
+        };
+    };
+    admin_presentations_preview_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckPreview"];
+                };
+            };
+        };
+    };
     admin_presentations_dashboard: {
         parameters: {
             query?: {
@@ -8579,6 +8753,33 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    admin_presentation_templates_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPptxTemplateDesignUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPptxTemplateDesignUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPptxTemplateDesignUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PptxTemplate"];
+                };
             };
         };
     };

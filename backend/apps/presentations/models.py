@@ -39,6 +39,14 @@ class RenderStatus(models.TextChoices):
     FAILED = "failed", "Failed"
 
 
+class TemplateKind(models.TextChoices):
+    """`legacy` — 8 ta maket va nomlangan joylar (eski JSON); `design` — shablon faqat fon beradi,
+    slaydni kod chizadi (`deck/`)."""
+
+    LEGACY = "legacy", "Legacy"
+    DESIGN = "design", "Design"
+
+
 def template_upload_to(instance: "PptxTemplate", _filename: str) -> str:
     return f"deck-templates/{instance.pk}/{uuid.uuid4().hex}.pptx"
 
@@ -54,6 +62,12 @@ class PptxTemplate(UUIDModel, TimeStampedModel):
     size = models.PositiveIntegerField(default=0)
     # Maket → topilgan matn joylari; shablondagi shriftlar va serverda yo'qlari.
     layouts = models.JSONField(default=dict, blank=True)
+    kind = models.CharField(
+        max_length=10, choices=TemplateKind.choices, default=TemplateKind.LEGACY
+    )
+    # `design` shablon sozlamasi (`deck.settings.DesignSettings`): fon manbasi, xavfsiz hudud
+    # va matn ohangi — titul va oddiy slayd uchun alohida.
+    design = models.JSONField(default=dict, blank=True)
     fonts = models.JSONField(default=list, blank=True)
     missing_fonts = models.JSONField(default=list, blank=True)
     created_by = models.ForeignKey(
@@ -230,3 +244,30 @@ class PresentationDailyStat(models.Model):
 
     def __str__(self):
         return f"{self.presentation_id} {self.day}"
+
+
+class DeckPreview(UUIDModel, TimeStampedModel):
+    """Saqlashdan oldin ko'rish: JSON + shablon → `.pptx` va PDF (vaqtinchalik, 1 kun).
+
+    Eski ko'rinishlar yangisi yaratilganda o'chiriladi (`pptx_services.purge_previews`)."""
+
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    template = models.ForeignKey(
+        PptxTemplate, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    topic = models.CharField(max_length=200, blank=True, default="")
+    slides = models.JSONField(default=list)
+    render_status = models.CharField(
+        max_length=12, choices=RenderStatus.choices, default=RenderStatus.QUEUED
+    )
+    render_error = models.CharField(max_length=64, blank=True, default="")
+    pptx_file = models.CharField(max_length=255, blank=True, default="")
+    pdf_file = models.CharField(max_length=255, blank=True, default="")
+    page_count = models.PositiveIntegerField(default=0)
+    # Eng kichik shriftda ham sig'magan matnlar: `[{"slide": 0, "text": "..."}]` (slayd 0 dan).
+    warnings = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]

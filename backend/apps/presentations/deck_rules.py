@@ -25,6 +25,12 @@ _CODES = {
     "union_tag_not_found": "type_required",
     "greater_than_equal": "out_of_range",
     "less_than_equal": "out_of_range",
+    "greater_than": "out_of_range",
+    "less_than": "out_of_range",
+    "string_pattern_mismatch": "invalid_asset",  # rasm kaliti (`asset_id`)
+    "literal_error": "invalid_choice",
+    # O'z kodlari (`PydanticCustomError`) o'zgarishsiz o'tadi: invalid_formula, length_mismatch,
+    # blank_missing, too_many_lines, line_too_long.
 }
 _TYPE_ERRORS = {
     "string_type",
@@ -35,6 +41,10 @@ _TYPE_ERRORS = {
     "int_type",
     "int_parsing",
     "bool_type",
+    "bool_parsing",
+    "float_type",
+    "float_parsing",
+    "finite_number",
 }
 
 

@@ -22,6 +22,7 @@ export const PPTX_LAYOUTS: Record<string, { required: string[]; optional: string
 
 export type TemplateErrorMessage =
   | { key: "layout_missing"; values: { layout: string } }
+  | { key: "layout_missing_content"; values: Record<string, never> }
   | { key: "placeholder_missing"; values: { layout: string; name: string } }
   | { key: "invalid_file" | "unsafe_archive" | "file_too_large"; values: Record<string, never> }
   | { key: "unknown"; values: { code: string } };
@@ -31,6 +32,8 @@ const SIMPLE = new Set(["invalid_file", "unsafe_archive", "file_too_large"]);
 /** Backend kodi (`placeholder_missing:points:item_3`) → i18n kaliti va qiymatlari. */
 export function templateErrorMessage(code: string): TemplateErrorMessage {
   const [key, layout = "", name = ""] = code.split(":");
+  // Yangi tizim: `content` maketi ham, eski maketlar ham, slaydlar ham yo'q.
+  if (code === "layout_missing:content") return { key: "layout_missing_content", values: {} };
   if (key === "layout_missing" && layout) return { key, values: { layout } };
   if (key === "placeholder_missing" && layout && name) return { key, values: { layout, name } };
   if (SIMPLE.has(key) && !layout) {

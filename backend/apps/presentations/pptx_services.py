@@ -9,19 +9,24 @@ eski fayllar tranzaksiyadan keyin o'chadi.
 
 import io
 import uuid
+from datetime import timedelta
 
 import pypdfium2 as pdfium
 import structlog
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.db import transaction
+from django.utils import timezone
+from pydantic import ValidationError as PydanticError
 from rest_framework.exceptions import APIException, ValidationError
 
 from apps.content.models import Subject
 from apps.content.storage import covers_storage
 
 from . import pptx_convert
-from .models import PptxTemplate, Presentation, RenderStatus
+from .deck.render import render_design
+from .deck.settings import DesignSettings
+from .models import DeckPreview, PptxTemplate, Presentation, RenderStatus, TemplateKind
 from .pptx_render import RenderError, render_deck
 from .pptx_rules import inspect_template
 from .services import _drop_files
@@ -42,6 +47,16 @@ def _read(key: str) -> bytes:
         return handle.read()
 
 
+def _image(key: str) -> bytes | None:
+    """Slayd rasmi (`asset_id` — `admin/uploads/` kind=image `path`): yo'q yoki o'qilmasa None,
+    chizishda o'rni matnga beriladi."""
+    try:
+        return _read(key)
+    except Exception:  # noqa: BLE001 — fayl o'chirilgan/saqlash xatosi
+        logger.warning("deck_image_missing", key=key)
+        return None
+
+
 # --- Shablonlar ---
 
 
@@ -58,6 +73,8 @@ def create_template(user, *, name: str, subject: str, upload) -> PptxTemplate:
         subject_slug=subject,
         size=len(data),
         layouts=report.layouts,
+        kind=report.kind,
+        design=report.design,
         fonts=report.fonts,
         missing_fonts=report.missing_fonts,
         created_by=user,
@@ -65,6 +82,48 @@ def create_template(user, *, name: str, subject: str, upload) -> PptxTemplate:
     template.file.save("template.pptx", ContentFile(data), save=False)
     template.save()
     return template
+
+
+def update_design(template: PptxTemplate, data: dict) -> PptxTemplate:
+    """Admin sozlamasi (xavfsiz hudud, matn ohangi, fon slaydlari). Shablondagi taqdimotlar qayta
+    tayyorlanadi. Faqat `design` shablonda (aks holda 400 `not_design_template`)."""
+    if template.kind != TemplateKind.DESIGN:
+        raise ValidationError({"design": ["not_design_template"]})
+    merged = {**template.design, **data}
+    if "accent" in data and data["accent"] is None:  # qayta taxmin
+        merged["accent"] = _guess_accent(template, merged)
+    try:
+        settings_ = DesignSettings.model_validate(merged)
+    except PydanticError as exc:
+        raise ValidationError({"design": sorted({_design_code(e) for e in exc.errors()})}) from exc
+    count = settings_.slide_count
+    for key in ("title_slide", "content_slide"):
+        number = getattr(settings_, key)
+        if settings_.mode == "slides" and number is not None and count and number > count:
+            raise ValidationError({key: ["out_of_range"]})
+    template.design = settings_.model_dump()
+    template.save(update_fields=["design", "updated_at"])
+    for deck in template.decks.all():
+        queue_render(deck)
+    return template
+
+
+def _guess_accent(template: PptxTemplate, design: dict) -> str | None:
+    from pptx import Presentation as PptxFile
+
+    from .deck.background import CONTENT, sources
+    from .deck.settings import guess_accent
+
+    prs = PptxFile(io.BytesIO(_read(template.file.name)))
+    source = sources(prs, design)[CONTENT]
+    return guess_accent(source, prs.slide_width * prs.slide_height).upper()
+
+
+def _design_code(error: dict) -> str:
+    message = str(error.get("msg", ""))
+    if "safe_area_too_small" in message:
+        return "safe_area_too_small"
+    return "invalid"
 
 
 def delete_template(template: PptxTemplate) -> None:
@@ -136,6 +195,22 @@ def _claim(deck_id, token: str) -> Presentation | None:
         return deck
 
 
+def build_pptx(
+    template: PptxTemplate, slides: list[dict], topic: str, warnings: list | None = None
+) -> bytes:
+    """Shablon turiga qarab: `design` — kod chizadi (`deck/`), `legacy` — maket joylari.
+    `warnings` berilsa, sig'magan matnlar unga yoziladi (`{slide, text}`)."""
+    data = _read(template.file.name)
+    if template.kind == TemplateKind.DESIGN:
+        result = render_design(data, slides, template.design, topic, images=_image)
+        if result.overflows:
+            logger.warning("deck_text_overflow", count=len(result.overflows))
+        if warnings is not None:
+            warnings += [{"slide": item.slide, "text": item.text} for item in result.overflows]
+        return result.data
+    return render_deck(data, slides, topic)
+
+
 def render(deck_id, token: str) -> None:
     """`.pptx` yasaydi, PDF'ga aylantiradi, muqova chizadi va biriktiradi (so'rov yoki task)."""
     deck = _claim(deck_id, token)
@@ -146,7 +221,7 @@ def render(deck_id, token: str) -> None:
     pdf_size = pages = 0
     error = ""
     try:
-        pptx = render_deck(_read(deck.pptx_template.file.name), deck.slides, deck.topic)
+        pptx = build_pptx(deck.pptx_template, deck.slides, deck.topic)
         pptx_key = _store(deck.pk, "pptx", pptx)
         new_keys.append(pptx_key)
         pdf = pptx_convert.to_pdf(pptx)
@@ -178,3 +253,62 @@ def render(deck_id, token: str) -> None:
         row.render_error = error
         row.save()
         _drop_files(*stale)
+
+
+# --- Saqlashdan oldin ko'rish (`DeckPreview`) ---
+
+PREVIEW_TTL = timedelta(days=1)
+
+
+def purge_previews() -> None:
+    """1 kundan eski ko'rinishlar va ularning fayllari."""
+    old = list(DeckPreview.objects.filter(created_at__lt=timezone.now() - PREVIEW_TTL))
+    keys = [key for preview in old for key in (preview.pptx_file, preview.pdf_file)]
+    DeckPreview.objects.filter(pk__in=[preview.pk for preview in old]).delete()
+    _drop_files(*keys)
+
+
+def create_preview(user, template: PptxTemplate, slides: list[dict], topic: str) -> DeckPreview:
+    from .tasks import render_deck_preview
+
+    purge_previews()
+    preview = DeckPreview.objects.create(
+        created_by=user, template=template, slides=slides, topic=topic[:200]
+    )
+    if settings.PPTX_RENDER_ASYNC:
+        transaction.on_commit(lambda: render_deck_preview.delay(str(preview.pk)))
+    else:
+        transaction.on_commit(lambda: render_preview(preview.pk))
+    return preview
+
+
+def render_preview(preview_id) -> None:
+    preview = DeckPreview.objects.select_related("template").filter(pk=preview_id).first()
+    if preview is None or preview.render_status != RenderStatus.QUEUED:
+        return
+    DeckPreview.objects.filter(pk=preview.pk).update(render_status=RenderStatus.PROCESSING)
+    error = ""
+    fields: dict = {}
+    try:
+        if preview.template is None:
+            raise RenderError("invalid_template")
+        fields["warnings"] = []
+        pptx = build_pptx(preview.template, preview.slides, preview.topic, fields["warnings"])
+        fields["pptx_file"] = covers_storage().save(
+            f"deck-previews/{preview.pk}/{uuid.uuid4().hex}.pptx", ContentFile(pptx)
+        )
+        pdf = pptx_convert.to_pdf(pptx)
+        fields["page_count"] = _page_count(pdf)
+        fields["pdf_file"] = covers_storage().save(
+            f"deck-previews/{preview.pk}/{uuid.uuid4().hex}.pdf", ContentFile(pdf)
+        )
+    except (RenderError, pptx_convert.ConvertError) as exc:
+        error = exc.code
+    except Exception:  # noqa: BLE001
+        logger.exception("deck_preview_failed", preview=str(preview.pk))
+        error = "render_failed"
+    DeckPreview.objects.filter(pk=preview.pk).update(
+        render_status=RenderStatus.FAILED if error else RenderStatus.READY,
+        render_error=error,
+        **fields,
+    )

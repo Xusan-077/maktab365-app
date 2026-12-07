@@ -14,8 +14,9 @@ from rest_framework.exceptions import ValidationError
 from apps.content.models import PdfBookChapter, Subject
 
 from . import pptx_services, services
+from .deck.validate import NEW_ONLY, uses_new_types, validate_design
 from .deck_rules import validate_deck
-from .models import PptxTemplate, Presentation, RenderStatus, Source, Status
+from .models import PptxTemplate, Presentation, RenderStatus, Source, Status, TemplateKind
 from .rules import validate_slides
 from .services import PresentationExists
 from .themes import subject_theme
@@ -35,8 +36,23 @@ def validate_meta(data: dict) -> dict[str, list[str]]:
     return errors
 
 
-def clean_deck(raw) -> list[dict]:
+def validate_for(raw, template: PptxTemplate | None) -> tuple[list[dict], dict[str, list[str]]]:
+    """Shablon turiga qarab: `design` — registry type'lari (`deck/validate.py`), `legacy` — eski
+    8 type (`deck_rules`). Eski shablonda yangi type — `slides.N.type: layout_missing:content`.
+    Shablon berilmasa: JSON'da yangi type bo'lsa yangi qoidalar, aks holda eski."""
+    design = template.kind == TemplateKind.DESIGN if template is not None else uses_new_types(raw)
+    if design:
+        return validate_design(raw)
     slides, errors = validate_deck(raw)
+    items = raw.get("slides") if isinstance(raw, dict) else None
+    for index, item in enumerate(items if isinstance(items, list) else []):
+        if isinstance(item, dict) and item.get("type") in NEW_ONLY:
+            errors[f"slides.{index}.type"] = ["layout_missing:content"]
+    return slides, errors
+
+
+def clean_deck(raw, template: PptxTemplate | None) -> list[dict]:
+    slides, errors = validate_for(raw, template)
     if errors:
         raise ValidationError(errors)
     return slides
@@ -128,7 +144,7 @@ def _create_deck(user, data: dict) -> Presentation:
     }
     if data["source"] == Source.JSON:
         fields["pptx_template"] = get_pptx_template(data["pptx_template"])
-        fields["slides"] = clean_deck(data.get("deck"))
+        fields["slides"] = clean_deck(data.get("deck"), fields["pptx_template"])
     deck = _save_unique(Presentation(**fields), create=True)
     if deck.pptx_template_id:
         pptx_services.queue_render(deck)
@@ -174,8 +190,10 @@ def update(deck: Presentation, data: dict) -> Presentation:
         template = get_pptx_template(data["pptx_template"])
         rerender = template.pk != deck.pptx_template_id
         deck.pptx_template = template
+        if rerender and "deck" not in data:  # mavjud slaydlar yangi shablon turiga mosmi
+            deck.slides = clean_deck({"slides": deck.slides}, template)
     if "deck" in data:
-        slides = clean_deck(data["deck"])
+        slides = clean_deck(data["deck"], deck.pptx_template)
         rerender = rerender or slides != deck.slides
         deck.slides = slides
     _save_unique(deck, create=False)

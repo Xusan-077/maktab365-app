@@ -29,18 +29,21 @@ from apps.core.pagination import DefaultPagination
 from apps.core.throttling import PdfUploadThrottle
 
 from . import authoring, dashboard, pptx_services, services, storage
-from .deck_rules import validate_deck
-from .models import PptxTemplate, Presentation
+from .deck.registry import describe, sample_deck
+from .models import DeckPreview, PptxTemplate, Presentation
 from .pptx_rules import PPTX_MIME
-from .pptx_sample import build_template
+from .pptx_sample import build_design_template
 from .serializers import (
     CoverUploadSerializer,
     DeckExportSerializer,
     DeckImportPreviewSerializer,
     DeckImportRequestSerializer,
+    DeckPreviewRequestSerializer,
+    DeckPreviewSerializer,
     DeckValidateRequestSerializer,
     DeckValidateResponseSerializer,
     HtmlUploadSerializer,
+    PptxTemplateDesignUpdateSerializer,
     PptxTemplateSerializer,
     PptxTemplateUploadSerializer,
     PresentationAdminSerializer,
@@ -49,6 +52,7 @@ from .serializers import (
     PresentationDownloadSerializer,
     PresentationListQuerySerializer,
     PresentationUpdateSerializer,
+    SlideTypesSerializer,
 )
 from .services import SAMPLE_SUBJECTS
 
@@ -165,12 +169,15 @@ class PresentationValidateView(APIView):
         request=DeckValidateRequestSerializer,
         responses=DeckValidateResponseSerializer,
         summary="PPTX shablonli (`json`) taqdimot JSON'ini saqlamasdan tekshirish (HTML "
-        "tozalanadi); xatolar 200 javobda",
+        "tozalanadi); xatolar 200 javobda. `pptx_template` turi qoidalarni tanlaydi",
     )
     def post(self, request):
         body = DeckValidateRequestSerializer(data=request.data)
         body.is_valid(raise_exception=True)
-        slides, errors = validate_deck(body.validated_data["deck"])
+        template = None
+        if body.validated_data.get("pptx_template"):
+            template = authoring.get_pptx_template(body.validated_data["pptx_template"])
+        slides, errors = authoring.validate_for(body.validated_data["deck"], template)
         return Response(
             {
                 "valid": not errors,
@@ -549,7 +556,32 @@ class PptxTemplateListView(APIView):
 
 
 class PptxTemplateDetailView(APIView):
-    permission_classes = [IsAdmin]
+    def get_permissions(self):
+        return [IsAdmin()] if self.request.method == "DELETE" else [IsEditor()]
+
+    @extend_schema(
+        operation_id="admin_presentation_templates_partial_update",
+        tags=TAG,
+        request=PptxTemplateDesignUpdateSerializer,
+        responses=PptxTemplateSerializer,
+        summary="`design` shablon sozlamasi: xavfsiz hudud, matn ohangi, fon slaydlari. "
+        "Shablondagi taqdimotlar qayta tayyorlanadi. Kodlar: `design.not_design_template`, "
+        "`design.safe_area_too_small`, `title_slide|content_slide.out_of_range`",
+    )
+    def patch(self, request, pk):
+        body = PptxTemplateDesignUpdateSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        with transaction.atomic():
+            template = PptxTemplate.objects.select_for_update().filter(pk=pk).first()
+            if template is None:
+                raise NotFound()
+            before = dict(template.design)
+            pptx_services.update_design(template, body.validated_data)
+            audit.record(
+                request.user, "update", "deck_template", template.pk, label=template.name[:60],
+                before={"design": before}, after={"design": template.design}, request=request,
+            )  # fmt: skip
+        return Response(PptxTemplateSerializer(_templates().get(pk=pk)).data)
 
     @extend_schema(
         operation_id="admin_presentation_templates_destroy",
@@ -577,10 +609,10 @@ class PptxTemplateSampleView(APIView):
         operation_id="admin_presentation_templates_sample",
         tags=TAG,
         responses={(200, PPTX_MIME): OpenApiTypes.BINARY},
-        summary="Namuna shablon: 8 ta maket, matn joylari belgilangan bo'sh `.pptx`",
+        summary="Namuna shablon: `title` va `content` maketlari (faqat fon), bo'sh `.pptx`",
     )
     def get(self, request):
-        response = HttpResponse(build_template(), content_type=PPTX_MIME)
+        response = HttpResponse(build_design_template(), content_type=PPTX_MIME)
         response["Content-Disposition"] = 'attachment; filename="darslik365-shablon.pptx"'
         response["Cache-Control"] = "private, max-age=300"
         return response
@@ -642,3 +674,73 @@ class PresentationDashboardView(APIView):
             else (dashboard.DEFAULT_PERIOD)
         )
         return Response(PresentationDashboardSerializer(dashboard.dashboard(days)).data)
+
+
+# --- Yangi tizim: type'lar va saqlashdan oldin ko'rish ---
+
+
+class SlideTypesView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_presentations_slide_types",
+        tags=TAG,
+        responses=SlideTypesSerializer,
+        summary="Slayd type'lari (registry): namuna JSON va maydon chegaralari, to'plam qoidalari",
+    )
+    def get(self, request):
+        return Response({**describe(), "sample_deck": sample_deck()})
+
+
+def _preview_data(preview: DeckPreview) -> dict:
+    return {
+        "id": preview.pk,
+        "render_status": preview.render_status,
+        "render_error": preview.render_error,
+        "page_count": preview.page_count,
+        "pdf_url": storage.file_url(preview.pdf_file),
+        "pptx_url": storage.file_url(preview.pptx_file),
+        "warnings": preview.warnings,
+        "created_at": preview.created_at,
+    }
+
+
+class DeckPreviewCreateView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_presentations_preview_create",
+        tags=TAG,
+        request=DeckPreviewRequestSerializer,
+        responses={201: DeckPreviewSerializer},
+        summary="Saqlamasdan ko'rish: JSON + shablon → PPTX va PDF (1 kun saqlanadi). JSON "
+        "xatolari — 400 (`validate/` bilan bir xil yo'llar). Fonda tayyorlansa `queued` qaytadi "
+        "— `preview/{id}/` ni so'rang",
+    )
+    def post(self, request):
+        body = DeckPreviewRequestSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        data = body.validated_data
+        template = authoring.get_pptx_template(data["pptx_template"])
+        slides = authoring.clean_deck(data["deck"], template)
+        deck = data["deck"] if isinstance(data["deck"], dict) else {}
+        topic = data.get("topic") or str(deck.get("topic") or "")
+        preview = pptx_services.create_preview(request.user, template, slides, topic)
+        preview.refresh_from_db()
+        return Response(_preview_data(preview), status=201)
+
+
+class DeckPreviewDetailView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_presentations_preview_retrieve",
+        tags=TAG,
+        responses=DeckPreviewSerializer,
+        summary="Ko'rinish holati va fayllari",
+    )
+    def get(self, request, pk):
+        preview = DeckPreview.objects.filter(pk=pk).first()
+        if preview is None:
+            raise NotFound()
+        return Response(_preview_data(preview))
