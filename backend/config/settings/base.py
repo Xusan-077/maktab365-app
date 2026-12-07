@@ -160,10 +160,15 @@ ADMIN_UPLOAD_MAX_PDF_BYTES = env.int("ADMIN_UPLOAD_MAX_PDF_BYTES", default=50 * 
 # HTML taqdimot (shriftlar ichida, base64) — bitta fayl.
 PRESENTATION_HTML_MAX_BYTES = env.int("PRESENTATION_HTML_MAX_BYTES", default=10 * 1024 * 1024)
 # PPTX shablonlar (`apps/presentations/pptx_*`): yuklash chegarasi va PDF'ga aylantirish
-# (LibreOffice faqat worker image'ida — `Dockerfile.worker`; topilmasa `converter_unavailable`).
+# (LibreOffice backend image'ida — `Dockerfile`; topilmasa `converter_unavailable`).
 PPTX_TEMPLATE_MAX_BYTES = env.int("PPTX_TEMPLATE_MAX_BYTES", default=50 * 1024 * 1024)
 SOFFICE_BIN = env("SOFFICE_BIN", default="soffice")
-PPTX_CONVERT_TIMEOUT = env.int("PPTX_CONVERT_TIMEOUT", default=120)
+# Bitta aylantirish chegarasi (s) va navbatda kutish (s): bir vaqtda faqat bitta aylantirish.
+# Kutish + aylantirish gunicorn `GUNICORN_TIMEOUT` (180) dan kichik bo'lishi kerak.
+PPTX_CONVERT_TIMEOUT = env.int("PPTX_CONVERT_TIMEOUT", default=60)
+PPTX_CONVERT_WAIT = env.int("PPTX_CONVERT_WAIT", default=90)
+# `False` (standart) — so'rov ichida, darrov tayyor; `True` — Celery worker'da (fonda, «queued»).
+PPTX_RENDER_ASYNC = env.bool("PPTX_RENDER_ASYNC", default=False)
 
 # --- PDF darsliklar (apps/content/pdf_*.py) ---
 # Ixtiyoriy: o'rnatilmagan, bo'sh yoki 0 — ilova darajasida hajm chegarasi yo'q.

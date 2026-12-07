@@ -1,8 +1,10 @@
-"""`.pptx` → PDF: LibreOffice (headless) bilan, faqat Celery worker'da (`Dockerfile.worker`).
+"""`.pptx` → PDF: LibreOffice (headless) bilan, backend image'ida (`Dockerfile`).
 
-Har chaqiruvga alohida vaqtinchalik papka va LibreOffice profili (`-env:UserInstallation`) —
-parallel task'lar bir-birini qulflamaydi. Vaqt chegarasidan oshsa butun jarayon guruhi o'ldiriladi
-(`soffice` — `soffice.bin` ni ishga tushiruvchi skript).
+Har chaqiruvga alohida vaqtinchalik papka va LibreOffice profili (`-env:UserInstallation`).
+Bir vaqtda faqat bitta aylantirish (`conversion_slot`: PostgreSQL advisory lock — gunicorn
+jarayonlari va replikalar o'rtasida umumiy navbat; `PPTX_CONVERT_WAIT` s dan ko'p kutsa
+`converter_busy`). Vaqt chegarasidan (`PPTX_CONVERT_TIMEOUT`) oshsa butun jarayon guruhi
+o'ldiriladi (`soffice` — `soffice.bin` ni ishga tushiruvchi skript).
 """
 
 import os
@@ -10,10 +12,14 @@ import shutil
 import signal
 import subprocess
 import tempfile
+import threading
+import time
+from contextlib import contextmanager
 from pathlib import Path
 
 import structlog
 from django.conf import settings
+from django.db import connection
 
 logger = structlog.get_logger(__name__)
 
@@ -22,6 +28,40 @@ class ConvertError(Exception):
     def __init__(self, code: str):
         super().__init__(code)
         self.code = code
+
+
+# Advisory lock kaliti (ixtiyoriy doimiy son; boshqa joyda ishlatilmaydi).
+LOCK_KEY = 365_0007
+LOCK_POLL_SECONDS = 0.5
+_local_lock = threading.Lock()
+
+
+@contextmanager
+def conversion_slot(wait: float | None = None):
+    """Aylantirish navbati: bo'sh joy kutiladi, `wait` s da bo'shamasa `converter_busy`."""
+    wait = settings.PPTX_CONVERT_WAIT if wait is None else wait
+    if connection.vendor != "postgresql":  # pragma: no cover — testlar va prod PostgreSQL
+        if not _local_lock.acquire(timeout=wait):
+            raise ConvertError("converter_busy")
+        try:
+            yield
+        finally:
+            _local_lock.release()
+        return
+    deadline = time.monotonic() + wait
+    with connection.cursor() as cursor:
+        while True:
+            cursor.execute("SELECT pg_try_advisory_lock(%s)", [LOCK_KEY])
+            if cursor.fetchone()[0]:
+                break
+            if time.monotonic() >= deadline:
+                raise ConvertError("converter_busy")
+            time.sleep(LOCK_POLL_SECONDS)
+    try:
+        yield
+    finally:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_unlock(%s)", [LOCK_KEY])
 
 
 def available() -> bool:
@@ -42,6 +82,11 @@ def to_pdf(pptx: bytes) -> bytes:
     binary = shutil.which(settings.SOFFICE_BIN)
     if binary is None:
         raise ConvertError("converter_unavailable")
+    with conversion_slot():
+        return _convert(binary, pptx)
+
+
+def _convert(binary: str, pptx: bytes) -> bytes:
     with tempfile.TemporaryDirectory(prefix="pptx-") as tmp:
         folder = Path(tmp)
         source = folder / "deck.pptx"
