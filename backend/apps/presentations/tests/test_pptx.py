@@ -78,7 +78,7 @@ def test_missing_layout_and_placeholder_are_reported(template_bytes):
     report = inspect_template(_edit(template_bytes, change))
     assert "layout_missing:quiz" in report.errors
     assert "placeholder_missing:points:item_3" in report.errors
-    assert len(report.errors) == 2
+    assert len(report.errors) == 2 and report.kind == "legacy"
 
 
 def test_names_ignore_case_and_spaces(template_bytes):
@@ -222,6 +222,7 @@ def test_upload_template_and_errors(subject, template_bytes):
     bad = upload(editor, broken)
     assert bad.status_code == 400
     assert bad.data["details"]["file"] == ["layout_missing:facts"]
+    assert response.data["kind"] == "legacy" and response.data["design"] is None
     assert upload(editor, template_bytes, subject="yoq").data["details"]["subject"] == ["not_found"]
     assert PptxTemplate.objects.count() == 1
     assert upload(client_as("student"), template_bytes).status_code == 403
@@ -231,7 +232,9 @@ def test_sample_download(subject):
     response = client_as("editor").get("/api/v1/admin/presentations/templates/sample/")
     assert response.status_code == 200
     assert "attachment" in response["Content-Disposition"]
-    assert inspect_template(response.content).errors == []
+    report = inspect_template(response.content)
+    assert report.errors == [] and report.kind == "design"
+    assert report.design["mode"] == "layouts"
 
 
 def test_pptx_deck_is_rendered_and_public(

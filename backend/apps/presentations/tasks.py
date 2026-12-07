@@ -9,3 +9,8 @@ from . import pptx_services
 @shared_task(acks_late=True, ignore_result=True, time_limit=300, soft_time_limit=240)
 def render_pptx_deck(deck_id: str, token: str) -> None:
     pptx_services.render(deck_id, token)
+
+
+@shared_task(acks_late=True, ignore_result=True, time_limit=300, soft_time_limit=240)
+def render_deck_preview(preview_id: str) -> None:
+    pptx_services.render_preview(preview_id)

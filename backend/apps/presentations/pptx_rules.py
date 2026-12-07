@@ -6,7 +6,11 @@ topiladi (`title`, `item_1` …). Nomlar katta-kichik harf va chetdagi bo'shliql
 Qoida hujjati: `docs/pptx-templates.md`.
 
 Xatolar barqaror kodlar (`details.file`), matnni frontend i18n tanlaydi:
-`layout_missing:<maket>`, `placeholder_missing:<maket>:<joy>`, `invalid_file`, `unsafe_archive`.
+`layout_missing:content`, `invalid_file`, `unsafe_archive`, `file_too_large`.
+
+Yangi tizim (`design`): shablon faqat fon beradi — `content` maketi (majburiy) va `title`
+(ixtiyoriy), maket bo'lmasa shablon slaydlari (Canva). 8 ta maketli eski shablonlar (`legacy`)
+eski yo'l bilan ishlayveradi (`pptx_render.py`).
 """
 
 import io
@@ -81,6 +85,9 @@ class TemplateReport:
     fonts: list[str] = field(default_factory=list)
     missing_fonts: list[str] = field(default_factory=list)
     slide_size: tuple[int, int] = (0, 0)
+    # `legacy` — 8 ta maket; `design` — `content` maketi yoki shablon slaydlari (Canva).
+    kind: str = "legacy"
+    design: dict = field(default_factory=dict)
 
 
 def layouts_by_type(prs) -> dict:
@@ -143,7 +150,7 @@ def _check_archive(data: bytes) -> bool:
 
 
 def inspect_template(data: bytes) -> TemplateReport:
-    """Shablonni tekshiradi: 8 ta maket va har biridagi majburiy matn joylari."""
+    """Shablonni tekshiradi va turini aniqlaydi (`legacy` yoki `design`, `_classify`)."""
     report = TemplateReport()
     if len(data) > settings.PPTX_TEMPLATE_MAX_BYTES:
         report.errors.append("file_too_large")
@@ -161,21 +168,56 @@ def inspect_template(data: bytes) -> TemplateReport:
         return report
 
     report.slide_size = (prs.slide_width or 0, prs.slide_height or 0)
-    layouts = layouts_by_type(prs)
-    for kind, (required, optional) in LAYOUT_RULES.items():
-        layout = layouts.get(kind)
-        if layout is None:
-            report.errors.append(f"layout_missing:{kind}")
-            continue
-        names = placeholders_by_name(layout)
-        report.layouts[kind] = [name for name in (*required, *optional) if name in names]
-        report.errors.extend(
-            f"placeholder_missing:{kind}:{name}" for name in required if name not in names
-        )
     try:
         report.fonts = _fonts(prs)
     except (ValueError, etree.XMLSyntaxError):  # DTD/entity yoki buzilgan tema XML'i
         report.errors.append("invalid_file")
         return report
     report.missing_fonts = [name for name in report.fonts if norm(name) not in SERVER_FONTS]
+    _classify(prs, report)
     return report
+
+
+def _legacy_errors(prs, report: TemplateReport) -> list[str]:
+    errors: list[str] = []
+    layouts = layouts_by_type(prs)
+    for kind, (required, optional) in LAYOUT_RULES.items():
+        layout = layouts.get(kind)
+        if layout is None:
+            errors.append(f"layout_missing:{kind}")
+            continue
+        names = placeholders_by_name(layout)
+        report.layouts[kind] = [name for name in (*required, *optional) if name in names]
+        errors.extend(
+            f"placeholder_missing:{kind}:{name}" for name in required if name not in names
+        )
+    return errors
+
+
+def _classify(prs, report: TemplateReport) -> None:
+    """Shablon turi:
+    - `content` maketi bor — `design` (maketlar);
+    - 8 ta eski maketdan kamida bittasi bor — `legacy` (yetishmagan maket va joylar xato bo'ladi);
+    - eski maketlar umuman yo'q, slaydlar bor — `design` (Canva: slaydlar fon bo'ladi);
+    - hech biri yo'q — `layout_missing:content`."""
+    from .deck.background import CONTENT, find_layout
+    from .deck.settings import guess
+
+    if find_layout(prs, CONTENT) is not None:
+        mode = "layouts"
+    elif any(kind in layouts_by_type(prs) for kind in LAYOUT_RULES):
+        report.kind = "legacy"
+        report.errors.extend(_legacy_errors(prs, report))
+        return
+    elif len(prs.slides):
+        mode = "slides"
+    else:
+        report.layouts = {}
+        report.errors.append("layout_missing:content")
+        return
+    report.layouts = {}
+    report.kind = "design"
+    try:
+        report.design = guess(prs, mode)
+    except (LookupError, ValueError):
+        report.errors.append("invalid_file")

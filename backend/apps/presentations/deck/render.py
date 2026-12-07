@@ -1,0 +1,70 @@
+"""Yangi tizim: tekshirilgan slaydlar + shablon (`design` sozlamasi) → `.pptx` baytlari."""
+
+import io
+from dataclasses import dataclass, field, replace
+
+from pptx import Presentation as PptxFile
+
+from ..pptx_render import RenderError
+from .background import KINDS, Backgrounds, default_safe_area
+from .canvas import Canvas, Overflow
+from .geometry import Box
+from .registry import REGISTRY
+from .style import build_style, collect, read_theme
+
+AUTHOR = "darslik365.uz"
+
+
+def area_box(safe: dict | None) -> Box:
+    """Foizdagi chetlar (`left/top/right/bottom`) → quti."""
+    safe = {**default_safe_area(), **(safe or {})}
+    left, top = safe["left"] / 100, safe["top"] / 100
+    right, bottom = safe["right"] / 100, safe["bottom"] / 100
+    return Box(left, top, max(1 - left - right, 0.1), max(1 - top - bottom, 0.1))
+
+
+@dataclass
+class RenderResult:
+    data: bytes
+    overflows: list[Overflow] = field(default_factory=list)
+
+
+def render_design(
+    template: bytes, slides: list[dict], design: dict, topic: str = ""
+) -> RenderResult:
+    try:
+        prs = PptxFile(io.BytesIO(template))
+    except Exception as exc:  # noqa: BLE001
+        raise RenderError("invalid_template") from exc
+    try:
+        backgrounds = Backgrounds(prs, design)
+    except LookupError as exc:
+        raise RenderError(str(exc)) from exc
+
+    width, height = prs.slide_width, prs.slide_height
+    styles = {}
+    for kind in KINDS:
+        source = backgrounds.sources[kind]
+        palette = collect([source.element], width * height)
+        tone = (design.get("text_tone") or {}).get(kind) or "dark"
+        styles[kind] = build_style(
+            palette, read_theme(source.master), tone, accent=design.get("accent")
+        )
+    areas = {kind: area_box((design.get("safe_area") or {}).get(kind)) for kind in KINDS}
+
+    overflows: list[Overflow] = []
+    for index, data in enumerate(slides):
+        kind = REGISTRY[data["type"]]
+        slide = backgrounds.new_slide(kind.background)
+        canvas = Canvas(slide, width, height, styles[kind.background], areas[kind.background])
+        notes = kind.render(canvas, data)
+        overflows += [replace(item, slide=index) for item in canvas.overflows]
+        if notes:
+            slide.notes_slide.notes_text_frame.text = notes
+    backgrounds.finish()
+
+    prs.core_properties.title = topic[:200]
+    prs.core_properties.author = AUTHOR
+    out = io.BytesIO()
+    prs.save(out)
+    return RenderResult(out.getvalue(), overflows)
