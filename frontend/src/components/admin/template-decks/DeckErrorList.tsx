@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { AlertCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
+import type { LimitLookup } from "@/lib/template-decks/design";
 import { describeDeckErrors, type ErrorTranslate } from "@/lib/template-decks/errors";
 import type { DeckErrors } from "@/lib/template-decks/schema";
 
@@ -13,18 +14,24 @@ export function DeckErrorList({
   errors,
   slides,
   heading,
+  limits,
 }: {
   errors: DeckErrors;
   slides: unknown;
   heading: string;
+  /** Yangi type'lar limitlari (`designLimits`); berilmasa — eski 8 type jadvali. */
+  limits?: LimitLookup;
 }) {
   const t = useTranslations("templateDecks.errors");
   const lines = useMemo(
     () =>
-      describeDeckErrors(errors, slides, (key, values) =>
-        (t as unknown as ErrorTranslate)(key, values),
+      describeDeckErrors(
+        errors,
+        slides,
+        (key, values) => (t as unknown as ErrorTranslate)(key, values),
+        limits,
       ),
-    [errors, slides, t],
+    [errors, slides, t, limits],
   );
   if (lines.length === 0) return null;
   return (

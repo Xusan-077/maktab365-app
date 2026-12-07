@@ -20,6 +20,10 @@ describe("PPTX shablon qoidalari", () => {
       key: "placeholder_missing",
       values: { layout: "points", name: "item_3" },
     });
+    expect(templateErrorMessage("layout_missing:content")).toEqual({
+      key: "layout_missing_content",
+      values: {},
+    });
     expect(templateErrorMessage("layout_missing:quiz")).toEqual({
       key: "layout_missing",
       values: { layout: "quiz" },

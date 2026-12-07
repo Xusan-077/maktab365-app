@@ -31,13 +31,23 @@ def _type_of(slide: Any) -> str | None:
     return kind if kind in REGISTRY else None
 
 
+def _clean(slide: Any) -> Any:
+    """HTML teglari olib tashlanadi; kod maydonlari (`raw_fields`) bundan mustasno — kodda
+    `<int>` oddiy matn. Ular PPTX'ga oddiy matn bo'lib yoziladi."""
+    kind = _type_of(slide)
+    raw = REGISTRY[kind].raw_fields if kind else ()
+    if not raw:
+        return strip_html_deep(slide)
+    return {key: value if key in raw else strip_html_deep(value) for key, value in slide.items()}
+
+
 def validate_design(raw: Any) -> tuple[list[dict], dict[str, list[str]]]:
     if not isinstance(raw, dict):
         return [], {"deck": ["invalid_type"]}
     slides_raw = raw.get("slides")
     if not isinstance(slides_raw, list):
         return [], {"slides": ["required" if slides_raw is None else "invalid_type"]}
-    slides_raw = strip_html_deep(slides_raw)
+    slides_raw = [_clean(slide) for slide in slides_raw]
 
     errors: dict[str, list[str]] = {}
     slides: list[dict] = []

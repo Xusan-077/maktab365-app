@@ -511,7 +511,7 @@ SLIDE_BACKGROUNDS = ["title", "content"]
 
 class SlideFieldLimitSerializer(serializers.Serializer):
     path = serializers.CharField(help_text="Nuqtali yo'l, ro'yxat elementi `*` (`items.*.text`)")
-    kind = serializers.ChoiceField(choices=["text", "list", "number"])
+    kind = serializers.ChoiceField(choices=["text", "list", "number", "boolean"])
     min = serializers.IntegerField(allow_null=True)
     max = serializers.IntegerField(allow_null=True)
     required = serializers.BooleanField()

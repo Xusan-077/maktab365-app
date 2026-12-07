@@ -5697,9 +5697,10 @@ export interface components {
          * @description * `text` - text
          *     * `list` - list
          *     * `number` - number
+         *     * `boolean` - boolean
          * @enum {string}
          */
-        SlideFieldLimitKindEnum: "text" | "list" | "number";
+        SlideFieldLimitKindEnum: "text" | "list" | "number" | "boolean";
         SlideType: {
             type: string;
             stage: number;

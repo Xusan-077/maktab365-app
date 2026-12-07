@@ -4066,7 +4066,15 @@
         "unknown_template": "Unknown template",
         "pdf_missing": "Upload the PDF file first",
         "not_json_source": "This presentation is not a JSON one"
-      }
+      },
+      "layout_missing_content": "Slide {slide}: type “{type}” is not available in the old (8-layout) template — choose a new-system template",
+      "invalid_formula": "Slide {slide}: {type} — {field} is not a valid LaTeX formula",
+      "length_mismatch": "Slide {slide}: {type} — {field} item count does not match the columns/categories",
+      "blank_missing": "Slide {slide}: {type} — {field} has no blank (___)",
+      "too_many_lines": "Slide {slide}: {type} — {field} must not exceed {max} lines",
+      "line_too_long": "Slide {slide}: {type} — {field} has lines that are too long",
+      "invalid_asset": "Slide {slide}: {type} — {field} is not a valid image key (an uploaded image or null)",
+      "invalid_choice": "Slide {slide}: {type} — {field} has an invalid value"
     },
     "admin": {
       "add": {
@@ -4112,7 +4120,8 @@
           "save": "Save",
           "saveChanges": "Save changes",
           "uploading": "Uploading…",
-          "cancel": "Cancel"
+          "cancel": "Cancel",
+          "preview": "Preview (PDF)"
         },
         "result": {
           "valid": "JSON is valid: {count} slides.",
@@ -4120,7 +4129,8 @@
           "parse": "Couldn't read the JSON: the text is not valid JSON.",
           "checking": "Checking…",
           "serverErrors": "Server validation errors ({count}):",
-          "serverFailed": "Couldn't reach the server."
+          "serverFailed": "Couldn't reach the server.",
+          "serverOnly": "JSON read: {count} slides. Rules are checked on the server — press “Check” or “Preview”."
         },
         "saved": "Presentation saved",
         "updated": "Changes saved",
@@ -4213,7 +4223,7 @@
             "choose": "Choose file",
             "replace": "Another file",
             "none": "No file chosen",
-            "fileHint": "Up to 50 MB. Layouts and text boxes must be named as in the guide below.",
+            "fileHint": "Up to 50 MB. It needs a “content” layout (and optionally “title”) or slides exported from Canva.",
             "submit": "Upload and check",
             "cancel": "Cancel",
             "uploaded": "Template added",
@@ -4227,32 +4237,86 @@
             "invalid_file": "The file is not a .pptx or is broken",
             "unsafe_archive": "The file content is too large or suspicious",
             "file_too_large": "The file is larger than 50 MB",
-            "unknown": "Could not check the template ({code})"
+            "unknown": "Could not check the template ({code})",
+            "layout_missing_content": "The template has neither a “content” layout nor slides. Add a layout named “content” in the Slide Master, or export from Canva with slides."
           },
           "how": {
-            "title": "How to prepare a PPTX template",
-            "lead": "10–15 minutes in PowerPoint. You only style the look — the site places the text itself.",
+            "title": "How to prepare a template",
+            "lead": "The template only provides design: background, decoration, colours and fonts. The site draws cards, text, tables and diagrams itself.",
             "step1": "Download the sample template",
-            "step1Text": "It has 8 ready layouts with the text boxes already named.",
-            "step2": "Open the Slide Master",
-            "step2Text": "PowerPoint: View → Slide Master. Each layout is named after a slide type: title, plan, definition, points, facts, table, quiz, summary. Don't rename the layouts.",
-            "step3": "Style it",
-            "step3Text": "Change backgrounds, colors, pictures, icons and fonts as you like. Text boxes can be moved and resized.",
-            "step4": "Keep the text box names",
-            "step4Text": "Home → Select → Selection Pane (Alt+F10) shows each box name: title, item_1 … item_4 and so on. Don't delete or rename them. If you want a card background, give it to the text box itself (Shape Fill) — an unused box then leaves no empty card.",
-            "step5": "Save and upload",
-            "step5Text": "Save as .pptx and upload it with “Upload PPTX template”. The site checks the layouts and boxes and tells you exactly what is missing.",
-            "tableTitle": "Layouts and text boxes",
+            "step1Text": "It has two layouts: “title” (first slide background) and “content” (background for the other slides).",
+            "step2": "Design the background",
+            "step2Text": "PowerPoint: View → Slide Master. Change the background, pictures, decoration, theme colours and fonts. Text placeholders are not needed — they are ignored if present.",
+            "step3": "Canva works too",
+            "step3Text": "Without layouts the slides become backgrounds: slide 1 is the title, and for regular slides the slide with no pictures and the most free space is picked. Text is removed; pictures and decoration stay.",
+            "step4": "Upload",
+            "step4Text": "Upload the .pptx with “Upload PPTX template”. The site guesses the text area, text colour and accent colour itself.",
+            "step5": "Check the settings",
+            "step5Text": "In the template card’s “Settings”, change the safe area (percent from the edges), text colour (light/dark) and accent colour for the title and regular slides.",
+            "tableTitle": "Old templates (8 layouts)",
             "colLayout": "Layout",
             "colRequired": "Required boxes",
             "colOptional": "Optional",
             "tipsTitle": "Tips",
-            "tip1": "Use common fonts: Arial, Calibri, Montserrat, Roboto, Open Sans, Lato, Inter. Others are replaced by similar fonts in the PDF.",
-            "tip2": "Leave room for text: long text shrinks automatically, but it shouldn't get too small.",
-            "tip3": "If the quiz layout has no answer box, the correct answer goes into the slide notes.",
-            "tip4": "Canva has no Slide Master and Canva exports are not tested yet — PowerPoint is recommended."
+            "tip1": "Pick common fonts: Arial, Calibri, Montserrat, Roboto, Open Sans, Lato, Inter. Others are replaced with similar fonts in the PDF.",
+            "tip2": "Leave plenty of free space for text: keep pictures and collages outside the safe area.",
+            "tip3": "Use dark text on a light background, light text on a dark or photo background.",
+            "tip4": "Check the result with “Preview (PDF)” before saving: text that does not fit is reported with its slide number.",
+            "legacyLead": "Previously uploaded 8-layout templates keep working with the old JSON. New types (cards_4, timeline…) need a new-system template."
+          },
+          "kindDesign": "New system",
+          "kindLegacy": "Old (8 layouts)",
+          "fromLayouts": "Background: title and content layouts",
+          "fromSlides": "Background: slide {title} (title), slide {content} (regular)",
+          "tone": "Text",
+          "tones": {
+            "light": "light",
+            "dark": "dark"
+          },
+          "accent": "Colour",
+          "settings": "Settings"
+        },
+        "design": {
+          "title": "“{name}” settings",
+          "lead": "Text is drawn only inside the safe area. Saving re-renders the presentations that use this template.",
+          "saved": "Settings saved",
+          "rerender": "Re-rendering {count} presentations",
+          "modeLayouts": "Background: “title” and “content” layouts.",
+          "modeSlides": "Canva file: the background comes from the template slides ({count} in total).",
+          "titleSlide": "Title background — slide number",
+          "contentSlide": "Regular background — slide number",
+          "slideHint": "From 1 to {max}",
+          "kinds": {
+            "title": "Title slide",
+            "content": "Regular slides"
+          },
+          "previewLabel": "Text area on the slide",
+          "edges": {
+            "left": "Left, %",
+            "top": "Top, %",
+            "right": "Right, %",
+            "bottom": "Bottom, %"
+          },
+          "tone": "Text colour",
+          "tones": {
+            "light": "Light text",
+            "dark": "Dark text"
+          },
+          "accent": "Accent colour",
+          "autoAccent": "Automatic",
+          "autoAccentHint": "Taken from the template theme, shapes or background picture",
+          "accentHint": "Heading line, numbers and markers",
+          "cancel": "Cancel",
+          "save": "Save",
+          "errors": {
+            "number": "Enter a number",
+            "range": "From 0 to 80",
+            "tooSmall": "The text area must be at least {min}% wide and tall",
+            "slide": "From 1 to {max}",
+            "color": "Invalid colour"
           }
-        }
+        },
+        "forSubject": "Subject: {subject}"
       },
       "decks": {
         "metaTitle": "Presentations",
@@ -4434,6 +4498,42 @@
           "draftBook": "Textbook hidden",
           "books": "{count} textbooks"
         }
+      },
+      "slideTypes": {
+        "title": "Sample JSON and limits",
+        "rules": "A presentation has {min}–{max} slides: the first is “{first}”, the last is “{last}”. Text over a limit is an error — slides are not split.",
+        "copy": "Copy",
+        "copied": "Copied",
+        "copyFailed": "Could not copy",
+        "insert": "Put the sample into the form",
+        "optional": "optional",
+        "limit": {
+          "chars": "≤ {max} chars",
+          "count": "{min}–{max} items",
+          "range": "{min}–{max}",
+          "boolean": "true / false"
+        },
+        "about": {
+          "title": "Title: topic name and a short note (first slide)",
+          "subtitle_description": "Heading, subheading and description",
+          "definition": "A term and its definition — on a card",
+          "cards_4": "1–4 cards: number, heading and text",
+          "comparison_2": "Two sides compared: up to 5 points each",
+          "timeline": "Timeline: 2–6 dates and events",
+          "quiz": "A question and 4 options; the correct answer goes to the slide notes",
+          "summary": "Summary: up to 6 points (last slide)"
+        }
+      },
+      "draftPreview": {
+        "title": "Preview",
+        "pending": "Preparing the PDF…",
+        "failed": "Could not prepare the preview ({code})",
+        "ready": "Preview: {count} slides",
+        "pdf": "Download PDF",
+        "pptx": "Download PPTX",
+        "warnings": "Text that did not fit ({count}) — shorten it:",
+        "warning": "Slide {slide}: “{text}…”",
+        "startFailed": "Could not start the preview"
       }
     }
   }

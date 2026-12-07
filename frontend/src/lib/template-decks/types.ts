@@ -9,7 +9,26 @@ export type DeckCreateInput = Schemas["PresentationCreateRequest"];
 export type DeckPatch = Schemas["PatchedPresentationUpdateRequest"];
 export type DeckValidateResult = Schemas["DeckValidateResponse"];
 export type DeckSource = Schemas["PresentationSourceEnum"];
-export type PptxTemplate = Schemas["PptxTemplate"];
+/** `design` — faqat yangi tizim shablonida (eski 8 maketli shablonda `null`). */
+export type PptxTemplate = Omit<Schemas["PptxTemplate"], "design"> & {
+  readonly design: TemplateDesign | null;
+};
+export type TemplateKind = Schemas["PptxTemplateKindEnum"];
+/** Yangi tizim shabloni sozlamasi: fon manbasi, xavfsiz hudud, matn ohangi, ajratilgan rang. */
+export type TemplateDesign = Schemas["DesignSettings"];
+export type TemplateDesignPatch = Schemas["PatchedPptxTemplateDesignUpdateRequest"];
+export type SafeAreaEdges = Schemas["Edges"];
+export type TextTone = Schemas["TextToneEnum"];
+/** Fon turi: titul yoki oddiy slayd. */
+export type BackgroundKind = Schemas["SlideBackgroundEnum"];
+
+/** Slayd type'lari (registry): namuna JSON va maydon chegaralari. */
+export type SlideTypes = Schemas["SlideTypes"];
+export type SlideTypeInfo = Schemas["SlideType"];
+export type SlideFieldLimit = Schemas["SlideFieldLimit"];
+/** Saqlamasdan ko'rish (`POST admin/presentations/preview/`). */
+export type DeckPreview = Schemas["DeckPreview"];
+export type DeckPreviewWarning = Schemas["DeckPreviewWarning"];
 export type DeckRenderStatus = Schemas["DeckRenderStatusEnum"];
 
 /** Admin «Analitika» (`GET admin/presentations/dashboard/`). */

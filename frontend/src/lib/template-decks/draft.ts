@@ -1,4 +1,5 @@
 import { ApiError } from "@/lib/api/types";
+import type { DeckMode } from "./design";
 import { validateDeck, type DeckErrors, type DeckSlide } from "./schema";
 
 export type DraftAnalysis =
@@ -24,8 +25,12 @@ const readMeta = (raw: unknown): DeckMeta => {
   };
 };
 
-/** Matn → JSON → zod. Bo'sh matn — `empty`; noto'g'ri JSON — `parse_error`. */
-export function analyzeDraft(text: string): DraftAnalysis {
+/**
+ * Matn → JSON → zod. Bo'sh matn — `empty`; noto'g'ri JSON — `parse_error`.
+ * `design` rejimida (yangi type'lar) brauzer faqat JSON'ni o'qiydi: qoidalar serverda
+ * («Tekshirish», saqlash va ko'rish).
+ */
+export function analyzeDraft(text: string, mode: DeckMode = "legacy"): DraftAnalysis {
   if (!text.trim()) return { status: "empty" };
   let raw: unknown;
   try {
@@ -34,6 +39,19 @@ export function analyzeDraft(text: string): DraftAnalysis {
     return { status: "parse_error" };
   }
   const meta = readMeta(raw);
+  if (mode === "design") {
+    const list = (raw as { slides?: unknown } | null)?.slides;
+    if (raw === null || typeof raw !== "object" || Array.isArray(raw))
+      return { status: "invalid", errors: { deck: ["invalid_type"] }, slides: [], meta };
+    if (!Array.isArray(list))
+      return {
+        status: "invalid",
+        errors: { slides: [list === undefined ? "required" : "invalid_type"] },
+        slides: [],
+        meta,
+      };
+    return { status: "ok", slides: list as DeckSlide[], meta };
+  }
   const { slides, errors } = validateDeck(raw);
   if (Object.keys(errors).length > 0) {
     const list =

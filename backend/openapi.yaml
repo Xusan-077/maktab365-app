@@ -12672,11 +12672,13 @@ components:
       - text
       - list
       - number
+      - boolean
       type: string
       description: |-
         * `text` - text
         * `list` - list
         * `number` - number
+        * `boolean` - boolean
     SlideType:
       type: object
       properties:

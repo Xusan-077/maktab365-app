@@ -4066,7 +4066,15 @@
         "unknown_template": "Noma'lum shablon",
         "pdf_missing": "Avval PDF faylni yuklang",
         "not_json_source": "Bu taqdimot JSON emas"
-      }
+      },
+      "layout_missing_content": "{slide}-slayd: «{type}» turi eski (8 maketli) shablonda yo'q — yangi tizim shablonini tanlang",
+      "invalid_formula": "{slide}-slayd: {type} turida {field} — LaTeX formula noto'g'ri",
+      "length_mismatch": "{slide}-slayd: {type} turida {field} — elementlar soni mos emas (ustunlar/toifalar soniga teng bo'lsin)",
+      "blank_missing": "{slide}-slayd: {type} turida {field} gapida bo'sh joy (___) yo'q",
+      "too_many_lines": "{slide}-slayd: {type} turida {field} {max} qatordan oshmasligi kerak",
+      "line_too_long": "{slide}-slayd: {type} turida {field} qatorlari juda uzun",
+      "invalid_asset": "{slide}-slayd: {type} turida {field} — rasm kaliti noto'g'ri (yuklangan rasm yoki null)",
+      "invalid_choice": "{slide}-slayd: {type} turida {field} qiymati noto'g'ri"
     },
     "admin": {
       "add": {
@@ -4112,7 +4120,8 @@
           "save": "Saqlash",
           "saveChanges": "O'zgarishlarni saqlash",
           "uploading": "Yuklanmoqda…",
-          "cancel": "Bekor qilish"
+          "cancel": "Bekor qilish",
+          "preview": "Ko'rish (PDF)"
         },
         "result": {
           "valid": "JSON to'g'ri: {count} slayd.",
@@ -4120,7 +4129,8 @@
           "parse": "JSON o'qilmadi: matn to'g'ri JSON emas.",
           "checking": "Tekshirilmoqda…",
           "serverErrors": "Server tekshiruvi xatolari ({count}):",
-          "serverFailed": "Server bilan bog'lanib bo'lmadi."
+          "serverFailed": "Server bilan bog'lanib bo'lmadi.",
+          "serverOnly": "JSON o'qildi: {count} slayd. Qoidalar serverda tekshiriladi — «Tekshirish» yoki «Ko'rish» ni bosing."
         },
         "saved": "Taqdimot saqlandi",
         "updated": "O'zgarishlar saqlandi",
@@ -4213,7 +4223,7 @@
             "choose": "Fayl tanlash",
             "replace": "Boshqa fayl",
             "none": "Fayl tanlanmagan",
-            "fileHint": "50 MB gacha. Maket va matn joylari pastdagi ko'rsatmadagidek nomlangan bo'lsin.",
+            "fileHint": "50 MB gacha. «content» maketi (va ixtiyoriy «title») yoki Canva'dan eksport qilingan slaydlar bo'lsin.",
             "submit": "Yuklash va tekshirish",
             "cancel": "Bekor qilish",
             "uploaded": "Shablon qo'shildi",
@@ -4227,32 +4237,86 @@
             "invalid_file": "Fayl .pptx emas yoki buzilgan",
             "unsafe_archive": "Fayl ichi juda katta yoki shubhali",
             "file_too_large": "Fayl 50 MB dan katta",
-            "unknown": "Shablonni tekshirib bo'lmadi ({code})"
+            "unknown": "Shablonni tekshirib bo'lmadi ({code})",
+            "layout_missing_content": "Shablonda «content» maketi ham, slaydlar ham topilmadi. Slide Master'da «content» nomli maket qo'shing yoki Canva'dan slaydlari bilan eksport qiling."
           },
           "how": {
-            "title": "PPTX shablonni qanday tayyorlash",
-            "lead": "PowerPoint'da 10–15 daqiqalik ish. Siz faqat ko'rinishni bezaysiz — matnni sayt o'zi joylaydi.",
+            "title": "Shablonni qanday tayyorlash",
+            "lead": "Shablon faqat dizayn beradi: fon, bezak, ranglar va shriftlar. Kartalar, matn, jadval va diagrammalarni sayt o'zi chizadi.",
             "step1": "Namuna shablonni yuklab oling",
-            "step1Text": "Unda 8 ta tayyor maket bor, matn joylari allaqachon nomlangan.",
-            "step2": "Slide Master'ni oching",
-            "step2Text": "PowerPoint: View → Slide Master. Har maketning nomi slayd turi: title, plan, definition, points, facts, table, quiz, summary. Maket nomlarini o'zgartirmang.",
-            "step3": "Bezang",
-            "step3Text": "Fon, rang, rasm, ikonka va shriftlarni xohlagancha o'zgartiring. Matn joylarini surish va kattalashtirish mumkin.",
-            "step4": "Matn joylari nomini saqlang",
-            "step4Text": "Home → Select → Selection Pane (Alt+F10) da har joy nomi ko'rinadi: title, item_1 … item_4 va h.k. Nomlarni o'chirmang va o'zgartirmang. Karta foni kerak bo'lsa uni matn joyining o'ziga bering (Shape Fill) — joy ishlatilmasa karta ham chiqmaydi.",
-            "step5": "Saqlang va yuklang",
-            "step5Text": ".pptx qilib saqlang va «PPTX shablon yuklash» tugmasi bilan yuklang. Sayt maketlar va joylarni tekshiradi, biror narsa yetishmasa aniq aytadi.",
-            "tableTitle": "Maketlar va matn joylari",
+            "step1Text": "Unda ikkita maket bor: «title» (birinchi slayd foni) va «content» (qolgan slaydlar foni).",
+            "step2": "Fonni bezang",
+            "step2Text": "PowerPoint: View → Slide Master. Fon, rasm, bezak, mavzu ranglari va shriftlarini o'zgartiring. Matn joylari kerak emas — bo'lsa ham e'tiborsiz qoldiriladi.",
+            "step3": "Canva'dan ham bo'ladi",
+            "step3Text": "Maket bo'lmasa, slaydlar fon bo'ladi: 1-slayd — titul, oddiy slaydlar uchun rasmsiz va bo'sh joyi eng keng slayd tanlanadi. Matnlar olib tashlanadi, rasm va bezaklar qoladi.",
+            "step4": "Yuklang",
+            "step4Text": ".pptx faylni «PPTX shablon yuklash» bilan yuklang. Sayt matn hududi, matn rangi va ajratilgan rangni o'zi taxmin qiladi.",
+            "step5": "Sozlamalarni tekshiring",
+            "step5Text": "Shablon kartasidagi «Sozlamalar»da titul va oddiy slayd uchun xavfsiz hududni (chetlardan foizda), matn rangini (och/to'q) va ajratilgan rangni o'zgartiring.",
+            "tableTitle": "Eski shablonlar (8 maket)",
             "colLayout": "Maket",
             "colRequired": "Majburiy joylar",
             "colOptional": "Ixtiyoriy",
             "tipsTitle": "Maslahatlar",
             "tip1": "Keng tarqalgan shriftlarni tanlang: Arial, Calibri, Montserrat, Roboto, Open Sans, Lato, Inter. Boshqasi PDF'da o'xshash shrift bilan almashadi.",
-            "tip2": "Matn uchun joyni keng qoldiring: uzun matn avtomatik kichrayadi, lekin juda kichik bo'lib ketmasin.",
-            "tip3": "quiz maketida answer joyi bo'lmasa, to'g'ri javob slayd izohiga (Notes) yoziladi.",
-            "tip4": "Canva'da Slide Master yo'q, Canva'dan eksport qilingan fayl hali sinalmagan — PowerPoint tavsiya etiladi."
+            "tip2": "Matn uchun keng bo'sh joy qoldiring: rasm va kollajlar xavfsiz hududdan tashqarida bo'lsin.",
+            "tip3": "Och fonda to'q matn, to'q yoki rasmli fonda och matn tanlang.",
+            "tip4": "Saqlashdan oldin «Ko'rish (PDF)» bilan natijani tekshiring: sig'magan matn bo'lsa slayd raqami bilan aytiladi.",
+            "legacyLead": "Avval yuklangan 8 maketli shablonlar eski JSON bilan ishlayveradi. Yangi type'lar (cards_4, timeline…) faqat yangi tizim shablonida."
+          },
+          "kindDesign": "Yangi tizim",
+          "kindLegacy": "Eski (8 maket)",
+          "fromLayouts": "Fon: title va content maketlari",
+          "fromSlides": "Fon: {title}-slayd (titul), {content}-slayd (oddiy)",
+          "tone": "Matn",
+          "tones": {
+            "light": "och",
+            "dark": "to'q"
+          },
+          "accent": "Rang",
+          "settings": "Sozlamalar"
+        },
+        "design": {
+          "title": "«{name}» sozlamalari",
+          "lead": "Matn faqat xavfsiz hudud ichida chiziladi. Saqlansa shu shablondagi taqdimotlar qayta tayyorlanadi.",
+          "saved": "Sozlamalar saqlandi",
+          "rerender": "{count} ta taqdimot qayta tayyorlanmoqda",
+          "modeLayouts": "Fon: «title» va «content» maketlari.",
+          "modeSlides": "Canva fayli: fon shablon slaydlaridan olinadi (jami {count} ta).",
+          "titleSlide": "Titul foni — slayd raqami",
+          "contentSlide": "Oddiy slayd foni — slayd raqami",
+          "slideHint": "1 dan {max} gacha",
+          "kinds": {
+            "title": "Titul slayd",
+            "content": "Oddiy slaydlar"
+          },
+          "previewLabel": "Matn hududi slaydda",
+          "edges": {
+            "left": "Chap, %",
+            "top": "Tepa, %",
+            "right": "O'ng, %",
+            "bottom": "Past, %"
+          },
+          "tone": "Matn rangi",
+          "tones": {
+            "light": "Och matn",
+            "dark": "To'q matn"
+          },
+          "accent": "Ajratilgan rang",
+          "autoAccent": "Avtomatik",
+          "autoAccentHint": "Shablon mavzusi, shakllar yoki fon rasmidan olinadi",
+          "accentHint": "Sarlavha chizig'i, raqamlar va belgilar",
+          "cancel": "Bekor qilish",
+          "save": "Saqlash",
+          "errors": {
+            "number": "Son kiriting",
+            "range": "0 dan 80 gacha",
+            "tooSmall": "Matn hududi eni va bo'yi kamida {min}% bo'lsin",
+            "slide": "1 dan {max} gacha",
+            "color": "Rang noto'g'ri"
           }
-        }
+        },
+        "forSubject": "Fan: {subject}"
       },
       "decks": {
         "metaTitle": "Taqdimotlar",
@@ -4434,6 +4498,42 @@
           "draftBook": "Darslik yashirin",
           "books": "{count} ta darslik"
         }
+      },
+      "slideTypes": {
+        "title": "Namuna JSON va limitlar",
+        "rules": "Taqdimotda {min}–{max} slayd: birinchisi «{first}», oxirgisi «{last}». Limitdan oshgan matn xato beradi — slayd bo'linmaydi.",
+        "copy": "Nusxalash",
+        "copied": "Nusxalandi",
+        "copyFailed": "Nusxalab bo'lmadi",
+        "insert": "Namunani formaga qo'yish",
+        "optional": "ixtiyoriy",
+        "limit": {
+          "chars": "≤ {max} belgi",
+          "count": "{min}–{max} ta",
+          "range": "{min}–{max}",
+          "boolean": "true / false"
+        },
+        "about": {
+          "title": "Titul: mavzu nomi va qisqa izoh (birinchi slayd)",
+          "subtitle_description": "Sarlavha, kichik sarlavha va tavsif matni",
+          "definition": "Atama va uning ta'rifi — kartada",
+          "cards_4": "1–4 ta karta: raqam, sarlavha va matn",
+          "comparison_2": "Ikki tomonni taqqoslash: har birida 5 tagacha band",
+          "timeline": "Vaqt chizig'i: 2–6 ta sana va voqea",
+          "quiz": "Savol va 4 ta variant; to'g'ri javob slayd izohiga yoziladi",
+          "summary": "Xulosa: 6 tagacha band (oxirgi slayd)"
+        }
+      },
+      "draftPreview": {
+        "title": "Ko'rinish",
+        "pending": "PDF tayyorlanmoqda…",
+        "failed": "Ko'rinishni tayyorlab bo'lmadi ({code})",
+        "ready": "Ko'rinish: {count} slayd",
+        "pdf": "PDF yuklab olish",
+        "pptx": "PPTX yuklab olish",
+        "warnings": "Sig'magan matnlar ({count}) — qisqartiring:",
+        "warning": "{slide}-slayd: «{text}…»",
+        "startFailed": "Ko'rinishni boshlab bo'lmadi"
       }
     }
   }

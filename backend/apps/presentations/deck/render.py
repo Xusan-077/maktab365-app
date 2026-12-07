@@ -1,6 +1,7 @@
 """Yangi tizim: tekshirilgan slaydlar + shablon (`design` sozlamasi) → `.pptx` baytlari."""
 
 import io
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
 from pptx import Presentation as PptxFile
@@ -30,8 +31,14 @@ class RenderResult:
 
 
 def render_design(
-    template: bytes, slides: list[dict], design: dict, topic: str = ""
+    template: bytes,
+    slides: list[dict],
+    design: dict,
+    topic: str = "",
+    images: Callable[[str], bytes | None] | None = None,
 ) -> RenderResult:
+    """`images` — rasm kaliti (`asset_id`) → baytlar; berilmasa rasmlar chizilmaydi (matn joyni
+    egallaydi)."""
     try:
         prs = PptxFile(io.BytesIO(template))
     except Exception as exc:  # noqa: BLE001
@@ -56,7 +63,9 @@ def render_design(
     for index, data in enumerate(slides):
         kind = REGISTRY[data["type"]]
         slide = backgrounds.new_slide(kind.background)
-        canvas = Canvas(slide, width, height, styles[kind.background], areas[kind.background])
+        canvas = Canvas(
+            slide, width, height, styles[kind.background], areas[kind.background], images=images
+        )
         notes = kind.render(canvas, data)
         overflows += [replace(item, slide=index) for item in canvas.overflows]
         if notes:

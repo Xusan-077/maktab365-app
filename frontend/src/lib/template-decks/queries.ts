@@ -11,6 +11,8 @@ export const deckKeys = {
   pptxTemplates: [...ADMIN_ROOT_KEY, "template-decks", "pptx-templates"] as const,
   dashboard: (days: DeckDashboardPeriod) =>
     [...ADMIN_ROOT_KEY, "template-decks", "dashboard", days] as const,
+  slideTypes: [...ADMIN_ROOT_KEY, "template-decks", "slide-types"] as const,
+  preview: (id: string) => [...ADMIN_ROOT_KEY, "template-decks", "preview", id] as const,
 };
 
 /** PPTX taqdimot fonda tayyorlanayotgan bo'lsa ro'yxat har 3 s yangilanadi. */
@@ -33,6 +35,20 @@ export const deckQueries = {
       queryKey: deckKeys.pptxTemplates,
       queryFn: () => getTemplateDecksAdminApi().listTemplates(),
       staleTime: 30_000,
+    }),
+  /** Type'lar ro'yxati kod bilan birga o'zgaradi — sahifa ochiq turganda qayta so'ralmaydi. */
+  slideTypes: () =>
+    queryOptions({
+      queryKey: deckKeys.slideTypes,
+      queryFn: () => getTemplateDecksAdminApi().slideTypes(),
+      staleTime: Infinity,
+    }),
+  /** Ko'rinish tayyor bo'lguncha har 2 s so'raladi. */
+  preview: (id: string) =>
+    queryOptions({
+      queryKey: deckKeys.preview(id),
+      queryFn: () => getTemplateDecksAdminApi().getPreview(id),
+      refetchInterval: (query) => (rendering(query.state.data?.render_status) ? 2000 : false),
     }),
   dashboard: (days: DeckDashboardPeriod) =>
     queryOptions({

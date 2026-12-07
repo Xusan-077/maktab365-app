@@ -19,3 +19,9 @@ def text(max_length: int):
 
 
 Heading = text(60)
+
+
+def optional_text(max_length: int):
+    """`text: optional_text(N) = None` — maydon nomi `text` bo'lsa (`text(N) | None = None`
+    sinf tanasida `text` ni avval `None` ga bog'laydi)."""
+    return text(max_length) | None

@@ -9,14 +9,49 @@ from dataclasses import dataclass
 from typing import Any
 
 from .kinds import (
+    bar_chart,
+    before_after,
+    cards_2x2,
+    cards_3,
     cards_4,
+    cause_effect,
+    code,
     comparison_2,
+    comparison_3,
+    cycle,
     definition,
+    did_you_know,
+    discussion,
+    facts,
+    fill_blanks,
+    formula,
+    full_image,
+    image_gallery,
+    image_text,
+    key_takeaway,
+    labeled_diagram,
+    line_chart,
+    matching,
+    person_profile,
+    pie_chart,
+    plan,
+    points,
+    process_steps,
+    pros_cons,
+    pyramid,
     quiz,
+    quote,
+    solution_steps,
+    statistics,
     subtitle_description,
     summary,
+    table,
+    task,
     timeline,
     title,
+    true_false,
+    vertical_timeline,
+    vocabulary,
 )
 
 MIN_SLIDES = 10
@@ -31,7 +66,8 @@ class SlideType:
     render: Callable
     sample: dict
     background: str  # "title" | "content"
-    stage: int
+    stage: int  # 1–3 — reja bosqichlari, 4 — fanlar uchun, 0 — eski JSON bilan moslik
+    raw_fields: tuple[str, ...] = ()  # HTML tozalanmaydigan maydonlar (kod)
 
 
 # (modul, bosqich). Tartib — admin paneldagi tartib.
@@ -44,11 +80,52 @@ MODULES = (
     (timeline, 1),
     (quiz, 1),
     (summary, 1),
+    (cards_2x2, 2),
+    (cards_3, 2),
+    (quote, 2),
+    (key_takeaway, 2),
+    (comparison_3, 2),
+    (pros_cons, 2),
+    (cause_effect, 2),
+    (before_after, 2),
+    (vertical_timeline, 2),
+    (process_steps, 2),
+    (cycle, 2),
+    (pyramid, 2),
+    (statistics, 2),
+    (table, 2),
+    (image_text, 2),
+    (bar_chart, 3),
+    (line_chart, 3),
+    (pie_chart, 3),
+    (image_gallery, 3),
+    (full_image, 3),
+    (person_profile, 3),
+    (labeled_diagram, 3),
+    (plan, 4),
+    (formula, 4),
+    (solution_steps, 4),
+    (task, 4),
+    (discussion, 4),
+    (fill_blanks, 4),
+    (true_false, 4),
+    (matching, 4),
+    (did_you_know, 4),
+    (vocabulary, 4),
+    (code, 4),
+    (points, 0),
+    (facts, 0),
 )
 
 REGISTRY: dict[str, SlideType] = {
     module.NAME: SlideType(
-        module.NAME, module.Schema, module.render, module.SAMPLE, module.BACKGROUND, stage
+        module.NAME,
+        module.Schema,
+        module.render,
+        module.SAMPLE,
+        module.BACKGROUND,
+        stage,
+        getattr(module, "RAW_FIELDS", ()),
     )
     for module, stage in MODULES
 }
@@ -77,8 +154,12 @@ def _walk(node: dict, defs: dict, path: str, required: bool, out: list[dict]) ->
             return
         entry |= {"kind": "text", "min": node.get("minLength"), "max": node.get("maxLength")}
         out.append(entry)
-    elif kind == "integer":
-        entry |= {"kind": "number", "min": node.get("minimum"), "max": node.get("maximum")}
+    elif kind in ("integer", "number"):
+        low = node.get("minimum", node.get("exclusiveMinimum"))
+        entry |= {"kind": "number", "min": low, "max": node.get("maximum")}
+        out.append(entry)
+    elif kind == "boolean":
+        entry |= {"kind": "boolean", "min": None, "max": None}
         out.append(entry)
     elif kind == "array":
         entry |= {"kind": "list", "min": node.get("minItems"), "max": node.get("maxItems")}
@@ -93,7 +174,7 @@ def _walk(node: dict, defs: dict, path: str, required: bool, out: list[dict]) ->
 
 
 def limits(schema: type) -> list[dict]:
-    """Maydon chegaralari: `{path, kind: text|list|number, min, max, required}`.
+    """Maydon chegaralari: `{path, kind: text|list|number|boolean, min, max, required}`.
 
     `path` — nuqtali yo'l, ro'yxat elementi `*` (`items.*.text`)."""
     tree = schema.model_json_schema()

@@ -47,6 +47,16 @@ def _read(key: str) -> bytes:
         return handle.read()
 
 
+def _image(key: str) -> bytes | None:
+    """Slayd rasmi (`asset_id` — `admin/uploads/` kind=image `path`): yo'q yoki o'qilmasa None,
+    chizishda o'rni matnga beriladi."""
+    try:
+        return _read(key)
+    except Exception:  # noqa: BLE001 — fayl o'chirilgan/saqlash xatosi
+        logger.warning("deck_image_missing", key=key)
+        return None
+
+
 # --- Shablonlar ---
 
 
@@ -192,7 +202,7 @@ def build_pptx(
     `warnings` berilsa, sig'magan matnlar unga yoziladi (`{slide, text}`)."""
     data = _read(template.file.name)
     if template.kind == TemplateKind.DESIGN:
-        result = render_design(data, slides, template.design, topic)
+        result = render_design(data, slides, template.design, topic, images=_image)
         if result.overflows:
             logger.warning("deck_text_overflow", count=len(result.overflows))
         if warnings is not None:

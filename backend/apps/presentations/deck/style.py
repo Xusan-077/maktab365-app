@@ -48,6 +48,12 @@ def luminance(value: str) -> float:
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
+def contrast(one: str, two: str) -> float:
+    """WCAG kontrast nisbati (1–21)."""
+    high, low = sorted((luminance(one), luminance(two)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
 def mix(color: str, other: str, amount: float) -> str:
     """`amount` — `other` ulushi."""
     a, b = rgb(color), rgb(other)

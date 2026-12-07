@@ -16,6 +16,7 @@ import type { LocalizedText } from "@/types/i18n";
 import { QueryError } from "../QueryError";
 import { PptxGuide, PptxTemplateCard } from "./PptxTemplates";
 import { PptxTemplateDialog } from "./PptxTemplateDialog";
+import { SlideTypesPanel } from "./SlideTypesPanel";
 
 /** «Shablonlar»: PPTX shablon kartalari, «PPTX shablon yuklash», PPTX ko'rsatmasi va AI prompt. */
 export function TemplatesView({ nav }: { nav?: ReactNode } = {}) {
@@ -28,9 +29,11 @@ export function TemplatesView({ nav }: { nav?: ReactNode } = {}) {
     subjects.data?.find((subject) => subject.slug === slug)?.title as LocalizedText | undefined;
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
-  const prompt = buildAiPrompt();
+  const slideTypes = useQuery(deckQueries.slideTypes());
+  const prompt = slideTypes.data ? buildAiPrompt(slideTypes.data) : "";
 
   const copy = async () => {
+    if (!prompt) return;
     try {
       await navigator.clipboard.writeText(prompt);
       setCopied(true);
@@ -97,7 +100,13 @@ export function TemplatesView({ nav }: { nav?: ReactNode } = {}) {
             </h2>
             <p className="text-muted text-sm">{t("prompt.lead")}</p>
           </div>
-          <Button type="button" variant="secondary" className="gap-2" onClick={() => void copy()}>
+          <Button
+            type="button"
+            variant="secondary"
+            className="gap-2"
+            disabled={!prompt}
+            onClick={() => void copy()}
+          >
             {copied ? (
               <Check className="size-4" aria-hidden="true" />
             ) : (
@@ -106,15 +115,23 @@ export function TemplatesView({ nav }: { nav?: ReactNode } = {}) {
             {copied ? t("prompt.copied") : t("prompt.copy")}
           </Button>
         </div>
-        <pre
-          tabIndex={0}
-          aria-label={t("prompt.label")}
-          data-testid="ai-prompt"
-          className="bg-subtle text-foreground max-h-96 overflow-auto rounded-lg p-3 text-xs leading-relaxed whitespace-pre-wrap"
-        >
-          {prompt}
-        </pre>
+        {slideTypes.isPending && <Skeleton className="h-40 rounded-lg" />}
+        {slideTypes.isError && (
+          <QueryError error={slideTypes.error} onRetry={() => void slideTypes.refetch()} />
+        )}
+        {prompt && (
+          <pre
+            tabIndex={0}
+            aria-label={t("prompt.label")}
+            data-testid="ai-prompt"
+            className="bg-subtle text-foreground max-h-96 overflow-auto rounded-lg p-3 text-xs leading-relaxed whitespace-pre-wrap"
+          >
+            {prompt}
+          </pre>
+        )}
       </section>
+
+      <SlideTypesPanel />
 
       <PptxTemplateDialog open={uploadOpen} onOpenChange={setUploadOpen} />
     </>
