@@ -54,7 +54,8 @@ def subject(db):
 
 
 def payload(**over) -> dict:
-    return {
+    """`None` qiymatli kalit yuborilmaydi (maydonni olib tashlash uchun)."""
+    data = {
         "subject": "geografiya",
         "grade": 9,
         "topic": "Okeanlar va dengizlar",
@@ -63,6 +64,7 @@ def payload(**over) -> dict:
         "deck": sample(),
         **over,
     }
+    return {key: value for key, value in data.items() if value is not None}
 
 
 def create(client, **over):
@@ -214,3 +216,63 @@ def test_backfill_report_counts_blank_fields():
     assert data["filled"]["pdf"] == 1
     assert data["blank_fields"][("pdf", "topic")] == 1
     assert data["blank_fields"][("template", "subject")] == 1
+
+
+def test_create_deck_on_chapter_takes_meta_from_book(subject, decks):
+    chapter = decks.chapter(subject_slug="geografiya", title="Materiklar")
+    editor = client_as("editor")
+    response = create(editor, subject=None, grade=None, topic=None, chapter_id=str(chapter.pk))
+    assert response.status_code == 201, response.data
+    data = response.data
+    assert (data["subject"], data["grade"], data["topic"]) == ("geografiya", 9, "Materiklar")
+    assert data["chapter"]["id"] == chapter.pk
+    assert data["chapter"]["book_id"] == chapter.book_id
+    assert data["chapter"]["grade"] == 9
+    # Admin ro'yxatida ko'rinadi; bitta mavzuga ikkinchi taqdimot — 409.
+    assert editor.get("/api/v1/admin/decks/").data["count"] == 1
+    by_book = editor.get(f"/api/v1/admin/decks/?book={chapter.book_id}").data
+    assert [row["chapter"]["id"] for row in by_book["results"]] == [chapter.pk]
+    other = decks.chapter(subject_slug="geografiya")
+    assert editor.get(f"/api/v1/admin/decks/?book={other.book_id}").data["count"] == 0
+    again = create(editor, subject=None, grade=None, topic=None, chapter_id=str(chapter.pk))
+    assert again.status_code == 409
+    assert again.data["code"] == "presentation_exists"
+
+
+def test_chapter_deck_shows_in_textbook_topic_after_render(subject, decks):
+    chapter = decks.chapter(subject_slug="geografiya", title="Materiklar")
+    editor = client_as("editor")
+    deck_id = create(editor, chapter_id=str(chapter.pk)).data["id"]
+    url = f"/api/v1/topics/{chapter.pk}/presentation/"
+    guest = client_as()
+    assert guest.get(url).status_code == 404  # PDF hali tayyor emas
+    rendered(deck_id)
+    response = guest.get(url)
+    assert response.status_code == 200
+    assert response.data["id"] == deck_id
+    assert response.data["pdf_url"]
+
+
+def test_create_without_chapter_requires_meta(subject):
+    response = create(client_as("editor"), subject=None, grade=None, topic=None)
+    assert response.status_code == 400
+    assert set(response.data["details"]) >= {"subject", "grade", "topic"}
+
+
+def test_patch_moves_deck_to_another_chapter(subject, decks):
+    first = decks.chapter(subject_slug="geografiya", title="Materiklar")
+    second = decks.chapter(subject_slug="geografiya", title="Okeanlar")
+    taken = decks.chapter(subject_slug="geografiya", title="Band")
+    editor = client_as("editor")
+    deck_id = create(editor, chapter_id=str(first.pk)).data["id"]
+    create(editor, chapter_id=str(taken.pk))
+    url = f"/api/v1/admin/decks/{deck_id}/"
+    moved = editor.patch(url, {"chapter_id": str(second.pk)}, format="json")
+    assert moved.status_code == 200, moved.data
+    assert (moved.data["topic"], moved.data["chapter"]["id"]) == ("Okeanlar", second.pk)
+    conflict = editor.patch(url, {"chapter_id": str(taken.pk)}, format="json")
+    assert conflict.status_code == 409
+    missing = editor.patch(
+        url, {"chapter_id": "00000000-0000-4000-8000-000000000000"}, format="json"
+    )
+    assert missing.status_code == 400

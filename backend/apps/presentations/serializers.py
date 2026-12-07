@@ -87,7 +87,9 @@ class PresentationSerializer(serializers.ModelSerializer):
         return {"id": book.pk, "slug": book.slug, "grade": book.grade, "title": book.title}
 
     def get_pdf_url(self, obj: Presentation) -> str | None:
-        if obj.source != Source.PDF or not obj.pdf_file:
+        # PDF manba yoki PPTX shablondan tayyorlangan PDF (JSON manba).
+        rendered = obj.source == Source.JSON and obj.pptx_template_id
+        if not (obj.source == Source.PDF or rendered) or not obj.pdf_file:
             return None
         return obj.pdf_file.url
 

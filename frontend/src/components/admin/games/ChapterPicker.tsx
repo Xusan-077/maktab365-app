@@ -10,6 +10,7 @@ import type { AdminChapter } from "@/lib/admin/types";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { cn } from "@/lib/utils/cn";
+import type { LocalizedText } from "@/types/i18n";
 import { GradeChips } from "./GradeChips";
 
 const STEP_TITLE = "text-foreground text-sm font-semibold";
@@ -50,10 +51,13 @@ export const gameTopicMarks: ChapterMarksQuery<number> = (bookId) => ({
   },
 });
 
-/** Tanlangan bo'lim: id va nomi (yaratishda sarlavha sifatida). */
+/** Tanlangan bo'lim: id va nomi (yaratishda sarlavha sifatida), kitobi va sinfi. */
 export interface PickedChapter {
   id: string;
   title: string;
+  bookId: string;
+  bookTitle: LocalizedText;
+  grade: number;
 }
 
 function ChapterButton({
@@ -62,6 +66,7 @@ function ChapterButton({
   nested,
   mark,
   pending,
+  selected,
   onPick,
 }: {
   chapter: AdminChapter;
@@ -69,6 +74,7 @@ function ChapterButton({
   nested: boolean;
   mark: string | undefined;
   pending: boolean;
+  selected: boolean;
   onPick: () => void;
 }) {
   return (
@@ -76,9 +82,11 @@ function ChapterButton({
       type="button"
       onClick={onPick}
       disabled={pending}
+      aria-current={selected || undefined}
       className={cn(
         "hover:bg-subtle focus-visible:ring-ring flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-60",
         nested && "pl-9",
+        selected && "bg-primary-soft hover:bg-primary-soft",
       )}
     >
       <span className="text-faint w-8 shrink-0 text-sm tabular-nums">{position}</span>
@@ -98,29 +106,42 @@ function ChapterButton({
 
 /**
  * Darslik mavzusini tanlash: sinf → darslik → mundarija bo'limi. `marks` — darslikdagi mavjud
- * yozuvlar (o'yin mavzusi, taqdimot…), `markLabel` ularning belgisi.
+ * yozuvlar (o'yin mavzusi, taqdimot…), `markLabel` ularning belgisi. `initial` — oldin tanlangan
+ * bo'lim (sinf va darslik ochiq turadi, bo'lim belgilanadi).
  */
 export function ChapterPicker<V>({
   pending,
   onPick,
   marks,
   markLabel,
+  initial,
 }: {
   pending: boolean;
   onPick: (chapter: PickedChapter) => void;
   marks: ChapterMarksQuery<V>;
   markLabel: (value: V) => string;
+  initial?: PickedChapter | null;
 }) {
   const t = useTranslations("admin.games.create.textbook");
   const locale = useLocale() as Locale;
-  const [grade, setGrade] = useState<number | null>(null);
-  const [bookId, setBookId] = useState<string | null>(null);
+  const [grade, setGrade] = useState<number | null>(initial?.grade ?? null);
+  const [bookId, setBookId] = useState<string | null>(initial?.bookId ?? null);
   const books = useQuery({
     ...adminQueries.pdfBooks({ grade: grade ?? 0 }),
     enabled: grade !== null,
   });
   const book = useQuery({ ...adminQueries.pdfBook(bookId ?? ""), enabled: bookId !== null });
   const existing = useQuery({ ...marks(bookId ?? ""), enabled: bookId !== null });
+  const pickChapter = (chapter: AdminChapter) => {
+    if (!chapter.id || !book.data || grade === null) return;
+    onPick({
+      id: chapter.id,
+      title: chapter.title,
+      bookId: book.data.id,
+      bookTitle: book.data.title,
+      grade,
+    });
+  };
   const markOf = (id: string | undefined) => {
     const value = existing.data?.get(id ?? null);
     return value === undefined ? undefined : markLabel(value);
@@ -203,7 +224,8 @@ export function ChapterPicker<V>({
                     nested={false}
                     mark={markOf(chapter.id)}
                     pending={pending}
-                    onPick={() => chapter.id && onPick({ id: chapter.id, title: chapter.title })}
+                    selected={chapter.id === initial?.id}
+                    onPick={() => pickChapter(chapter)}
                   />
                   {(chapter.children ?? []).length > 0 && (
                     <ul>
@@ -215,7 +237,8 @@ export function ChapterPicker<V>({
                             nested
                             mark={markOf(child.id)}
                             pending={pending}
-                            onPick={() => child.id && onPick({ id: child.id, title: child.title })}
+                            selected={child.id === initial?.id}
+                            onPick={() => pickChapter(child)}
                           />
                         </li>
                       ))}

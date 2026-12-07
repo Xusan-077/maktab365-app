@@ -4,19 +4,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { Upload } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Controller, useForm, useWatch, type Resolver } from "react-hook-form";
+import type { PickedChapter } from "@/components/admin/games/ChapterPicker";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { useToast } from "@/hooks/useToast";
-import { adminQueries } from "@/lib/admin/queries";
 import { uploadPdf, xhrSender } from "@/lib/admin/pdf-upload";
+import { ApiError } from "@/lib/api/types";
 import { BFF_PREFIX } from "@/lib/auth/config";
-import type { Locale } from "@/lib/i18n/config";
-import { getLocalized } from "@/lib/i18n/localized";
 import { renderCover } from "@/lib/pdf/thumbnail";
 import {
   analyzeDraft,
@@ -29,12 +27,11 @@ import { deckKeys, deckQueries } from "@/lib/template-decks/queries";
 import sampleDeck from "@/lib/template-decks/sample.json";
 import type { DeckAdmin } from "@/lib/template-decks/types";
 import { deckFormSchema, type DeckFormValues } from "@/lib/validation/template-deck";
-import type { LocalizedText } from "@/types/i18n";
 import { useAdminErrorText } from "../useAdminErrorText";
+import { DeckChapterField, pickedFromDeck } from "./DeckChapterField";
 import { DeckErrorList } from "./DeckErrorList";
 
 const MAX_PDF_BYTES = 200 * 1024 * 1024;
-const GRADES = Array.from({ length: 11 }, (_, index) => String(index + 1));
 const pdfProxyUrl = (id: string) => `${BFF_PREFIX}/api/v1/admin/decks/${id}/pdf/upload`;
 const isAbort = (error: unknown) => error instanceof DOMException && error.name === "AbortError";
 const SAMPLE_TEXT = JSON.stringify(sampleDeck, null, 2);
@@ -53,40 +50,34 @@ export interface DeckFormProps {
   onDirtyChange?: (dirty: boolean) => void;
 }
 
-const initialValues = (source: DeckSourceKind, editing: DeckAdmin | null): DeckFormValues =>
-  editing
-    ? {
-        subject: editing.subject,
-        grade: String(editing.grade),
-        topic: editing.topic,
-        source,
-        templateId: editing.pptx_template ?? "",
-      }
-    : { subject: "", grade: "", topic: "", source, templateId: "" };
+const initialValues = (source: DeckSourceKind, editing: DeckAdmin | null): DeckFormValues => ({
+  source,
+  templateId: editing?.pptx_template ?? "",
+});
+
+const isTaken = (error: unknown) =>
+  error instanceof ApiError && error.code === "presentation_exists";
 
 /**
- * Taqdimot formasi (modal ichida): fan, sinf, mavzu + JSON (PPTX shablon, fayl/matn, tekshirish)
- * yoki PDF (fayl, yuklash jarayoni). Tur oldingi qadamda tanlanadi. JSON shablonga serverda
- * joylanadi va PDF'ga aylantiriladi — natija saqlangach ko'rinadi.
+ * Taqdimot formasi (modal ichida): darslik mavzusi (sinf → darslik → mundarija bo'limi) + JSON
+ * (PPTX shablon, fayl/matn, tekshirish) yoki PDF (fayl, yuklash jarayoni). Tur oldingi qadamda
+ * tanlanadi. Fan, sinf va mavzu nomi tanlangan bo'limdan olinadi; taqdimot o'quvchiga shu mavzuda
+ * ko'rinadi. JSON shablonga serverda joylanadi va PDF'ga aylantiriladi — natija saqlangach ko'rinadi.
  */
 export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: DeckFormProps) {
   const t = useTranslations("templateDecks.admin.add");
   const tf = useTranslations("templateDecks.admin.add.form");
   const ta = useTranslations("templateDecks.admin.add.actions");
   const tr = useTranslations("templateDecks.admin.add.result");
-  const locale = useLocale() as Locale;
+  const tch = useTranslations("templateDecks.admin.add.chapter");
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const errorText = useAdminErrorText();
-  const subjects = useQuery(adminQueries.subjects());
   const pptxTemplates = useQuery(deckQueries.pptxTemplates());
 
   const {
-    register,
     control,
     handleSubmit,
-    setValue,
-    getValues,
     formState: { errors, isDirty },
   } = useForm<DeckFormValues>({
     resolver: yupResolver(deckFormSchema) as unknown as Resolver<DeckFormValues>,
@@ -109,16 +100,17 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
   const createdPdf = useRef<DeckAdmin | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
 
+  const [chapter, setChapter] = useState<PickedChapter | null>(() => pickedFromDeck(editing));
+  const [chapterError, setChapterError] = useState<string | null>(null);
+  const [initialChapterId] = useState(chapter?.id ?? null);
+
   const [initialText] = useState(text);
-  const dirty = isDirty || text !== initialText || pdf !== null;
+  const dirty =
+    isDirty || text !== initialText || pdf !== null || (chapter?.id ?? null) !== initialChapterId;
   useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
 
   const analysis: DraftAnalysis = useMemo(() => analyzeDraft(text), [text]);
 
-  const subjectOptions = (subjects.data ?? []).map((subject) => ({
-    value: subject.slug,
-    label: getLocalized(subject.title as LocalizedText, locale),
-  }));
   const templateOptions = (pptxTemplates.data ?? []).map((item) => ({
     value: item.id,
     label: item.name,
@@ -127,15 +119,6 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
   const setText2 = (next: string) => {
     setText(next);
     setServerErrors(null);
-    // JSON'dagi fan/sinf/mavzu bo'sh maydonlarni to'ldiradi.
-    const result = analyzeDraft(next);
-    if (result.status === "ok" || result.status === "invalid") {
-      const { meta } = result;
-      const current = getValues();
-      if (meta.subject && !current.subject) setValue("subject", meta.subject);
-      if (meta.grade && !current.grade) setValue("grade", String(meta.grade));
-      if (meta.topic && !current.topic) setValue("topic", meta.topic);
-    }
   };
 
   const readFile = async (file: File | undefined) => {
@@ -195,14 +178,10 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
   const save = useMutation({
     mutationFn: async (values: DeckFormValues) => {
       const api = getTemplateDecksAdminApi();
-      const base = {
-        subject: values.subject,
-        grade: Number(values.grade),
-        topic: values.topic.trim(),
-      };
+      // Fan, sinf va mavzu nomini server tanlangan bo'limning kitobidan oladi.
+      const base = chapter ? { chapter_id: chapter.id } : {};
       if (values.source === "json") {
-        const raw = JSON.parse(text) as Record<string, unknown>;
-        const deck = { ...raw, ...base };
+        const deck = JSON.parse(text) as Record<string, unknown>;
         const choice = { pptx_template: values.templateId };
         return editing
           ? api.update(editing.id, { ...base, ...choice, deck })
@@ -212,7 +191,9 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
       const existing = editing ?? createdPdf.current;
       const created = existing ?? (await api.create({ ...base, source: "pdf" }));
       if (!editing) createdPdf.current = created;
-      if (existing) await api.update(existing.id, base);
+      if (existing && chapter && chapter.id !== existing.chapter?.id) {
+        await api.update(existing.id, base);
+      }
       return pdf ? uploadFile(created, pdf) : created;
     },
     onSuccess: async (deck) => {
@@ -227,6 +208,10 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
     },
     onError: (error) => {
       if (isAbort(error)) return;
+      if (isTaken(error)) {
+        setChapterError(tch("taken"));
+        return;
+      }
       const details = deckErrorsFrom(error);
       if (details) setServerErrors(details);
       else toast({ variant: "error", title: t("saveFailed"), description: errorText(error) });
@@ -242,6 +227,11 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
   };
 
   const onSubmit = handleSubmit((values) => {
+    // Yangi taqdimot darslik mavzusiga bog'lanishi shart (eski bog'lanmaganlari tahrirlanadi).
+    if (!chapter && !editing) {
+      setChapterError(tch("required"));
+      return;
+    }
     if (values.source === "json" && analysis.status !== "ok") return;
     if (values.source === "pdf" && !pdf && !editing?.pdf_url) {
       setPdfProblem(tf("pdfRequired"));
@@ -263,42 +253,15 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
   return (
     <div className="flex flex-col gap-6">
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5" data-testid="deck-form">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Controller
-            control={control}
-            name="subject"
-            render={({ field }) => (
-              <Select
-                label={tf("subject")}
-                placeholder={tf("subjectPlaceholder")}
-                options={subjectOptions}
-                value={field.value}
-                onChange={field.onChange}
-                error={errors.subject?.message ? tf(errors.subject.message as never) : undefined}
-              />
-            )}
-          />
-          <Controller
-            control={control}
-            name="grade"
-            render={({ field }) => (
-              <Select
-                label={tf("grade")}
-                placeholder={tf("gradePlaceholder")}
-                options={GRADES.map((grade) => ({ value: grade, label: grade }))}
-                value={field.value}
-                onChange={field.onChange}
-                searchable={false}
-                error={errors.grade?.message ? tf(errors.grade.message as never) : undefined}
-              />
-            )}
-          />
-        </div>
-        <Input
-          label={tf("topic")}
-          placeholder={tf("topicPlaceholder")}
-          {...register("topic")}
-          error={errors.topic?.message ? tf(errors.topic.message as never) : undefined}
+        <DeckChapterField
+          value={chapter}
+          onChange={(next) => {
+            setChapter(next);
+            setChapterError(null);
+          }}
+          editingId={editing?.id ?? null}
+          error={chapterError ?? undefined}
+          disabled={busy}
         />
 
         {source === "json" ? (

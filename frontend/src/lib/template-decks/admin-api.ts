@@ -22,7 +22,11 @@ export interface AdminDeckListParams {
   grade?: number;
   subject?: string;
   source?: DeckSource;
+  /** Darslik id'si: shu kitob mavzularidagi taqdimotlar. */
+  book?: string;
   page?: number;
+  /** Sahifa hajmi (≤ 100); default `ADMIN_DECKS_PAGE_SIZE`. */
+  pageSize?: number;
 }
 
 /** Admin taqdimotlar API'si (`/api/v1/admin/decks/`): editor+admin, yashirish/o'chirish — admin. */
@@ -35,8 +39,9 @@ export class TemplateDecksAdminApi {
       ...(params.grade && { grade: params.grade }),
       ...(params.subject && { subject: params.subject }),
       ...(params.source && { source: params.source }),
+      ...(params.book && { book: params.book }),
       page: params.page ?? 1,
-      page_size: ADMIN_DECKS_PAGE_SIZE,
+      page_size: params.pageSize ?? ADMIN_DECKS_PAGE_SIZE,
     };
     return unwrap(await this.client.GET("/api/v1/admin/decks/", { params: { query } }));
   }

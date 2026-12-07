@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import uz from "@/lib/i18n/messages/uz.json";
@@ -15,9 +15,40 @@ const deck = {
   status: "published",
   slide_count: 12,
   pdf_url: "https://cdn.test/d1.pdf",
+  chapter: {
+    id: "c1",
+    title: "Okeanlar",
+    book_id: "b1",
+    book_title: { uz: "Geografiya 9" },
+    grade: 9,
+  },
 } as unknown as DeckAdmin;
 
-vi.mock("@/lib/admin/api", () => ({ getAdminApi: () => ({ subjects: async () => [] }) }));
+const book = {
+  id: "b2",
+  title: { uz: "Geografiya 7" },
+  cover_url: null,
+  chapters: [
+    { id: "c7", title: "Materiklar", page: 5, children: [] },
+    { id: "c8", title: "Okeanlar", page: 9, children: [] },
+  ],
+};
+const deckList = vi.fn(async () => ({
+  count: 1,
+  results: [{ id: "other", chapter: { id: "c8" } }],
+}));
+
+vi.mock("@/lib/admin/api", () => ({
+  getAdminApi: () => ({
+    subjects: async () => [],
+    pdfBooks: async () => ({ count: 1, results: [book] }),
+    pdfBook: async () => book,
+  }),
+}));
+vi.mock("@/lib/template-decks/admin-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getTemplateDecksAdminApi: () => ({ list: deckList, listTemplates: async () => [] }),
+}));
 vi.mock("@/hooks/useToast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
 vi.mock("./DeckList", () => ({
   DeckList: ({ onEdit }: { onEdit: (deck: DeckAdmin) => void }) => (
@@ -83,9 +114,7 @@ describe("DecksPage", () => {
     setup();
     fireEvent.click(screen.getByTestId("deck-add"));
     fireEvent.click(screen.getByTestId("deck-type-json"));
-    fireEvent.change(within(dialog()).getByLabelText(t.add.form.topic), {
-      target: { value: "Okeanlar" },
-    });
+    fireEvent.change(screen.getByTestId("json-text"), { target: { value: "{}" } });
     fireEvent.click(within(dialog()).getByRole("button", { name: t.add.actions.cancel }));
     const confirm = screen.getByText(t.decks.discardTitle).closest("dialog")!;
     fireEvent.click(within(confirm).getByRole("button", { name: t.decks.discardConfirm }));
@@ -97,8 +126,28 @@ describe("DecksPage", () => {
     fireEvent.click(screen.getByText("edit-d1"));
     expect(within(dialog()).getByText(t.add.form.pdfReplace)).toBeTruthy();
     expect(within(dialog()).queryByRole("button", { name: t.decks.changeType })).toBeNull();
-    expect((within(dialog()).getByLabelText(t.add.form.topic) as HTMLInputElement).value).toBe(
-      "Okeanlar",
-    );
+    expect(screen.getByTestId("deck-chapter-title").textContent).toBe("Okeanlar");
+    expect(within(dialog()).getByText("9-sinf · Geografiya 9")).toBeTruthy();
+  });
+
+  it("yangi taqdimot: sinf → darslik → mundarija; taqdimoti bor mavzu belgilanadi", async () => {
+    setup();
+    fireEvent.click(screen.getByTestId("deck-add"));
+    fireEvent.click(screen.getByTestId("deck-type-pdf"));
+    const form = within(dialog());
+
+    // Mavzu tanlanmasa saqlanmaydi.
+    fireEvent.click(form.getByRole("button", { name: t.add.actions.save }));
+    expect(await form.findByText(t.add.chapter.required)).toBeTruthy();
+
+    fireEvent.click(form.getByRole("button", { name: "7" }));
+    fireEvent.click(await form.findByRole("button", { name: /Geografiya 7/ }));
+    await waitFor(() => expect(deckList).toHaveBeenCalledWith({ book: "b2", pageSize: 100 }));
+    expect(await form.findByText(t.add.chapter.exists)).toBeTruthy();
+
+    fireEvent.click(form.getByRole("button", { name: /Materiklar/ }));
+    expect(screen.getByTestId("deck-chapter-title").textContent).toBe("Materiklar");
+    expect(form.getByText("7-sinf · Geografiya 7")).toBeTruthy();
+    expect(form.queryByText(t.add.chapter.required)).toBeNull();
   });
 });

@@ -3269,8 +3269,15 @@ paths:
   /api/v1/admin/decks/:
     get:
       operationId: admin_decks_list
-      summary: Taqdimotlar (`?q=&grade=&subject=&source=`), oxirgi o'zgargan birinchi
+      summary: Taqdimotlar (`?q=&grade=&subject=&source=&book=`), oxirgi o'zgargan
+        birinchi
       parameters:
+      - in: query
+        name: book
+        schema:
+          type: string
+          format: uuid
+        description: 'Darslik: shu kitob mavzularidagilari'
       - in: query
         name: grade
         schema:
@@ -7065,11 +7072,19 @@ components:
         render_error:
           type: string
           readOnly: true
+        chapter:
+          allOf:
+          - $ref: '#/components/schemas/DeckChapter'
+          nullable: true
+          readOnly: true
+          description: Darslik mavzusi (sinf → darslik → mundarija bo'limi); bog'lanmagan
+            — `null`
         created_at:
           type: string
           format: date-time
           readOnly: true
       required:
+      - chapter
       - cover_url
       - created_at
       - grade
@@ -7142,13 +7157,41 @@ components:
       - subject_title
       - topic
       - updated_at
+    DeckChapter:
+      type: object
+      description: Taqdimot bog'langan darslik mavzusi (mundarija bo'limi) va uning
+        kitobi.
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        book_id:
+          type: string
+          format: uuid
+        book_title:
+          description: LocalizedText
+        grade:
+          type: integer
+      required:
+      - book_id
+      - book_title
+      - grade
+      - id
+      - title
     DeckCreateRequest:
       type: object
       properties:
+        chapter_id:
+          type: string
+          format: uuid
+          description: 'Darslik mavzusi (mundarija bo''limi) id''si: fan, sinf va
+            mavzu nomi kitobdan olinadi. Bitta mavzuga bitta taqdimot (409 `presentation_exists`)'
         subject:
           type: string
           minLength: 1
-          description: Fan slug'i (`content.Subject`)
+          description: Fan slug'i (`content.Subject`); `chapter_id` siz
           maxLength: 80
           pattern: ^[-a-zA-Z0-9_]+$
         grade:
@@ -7168,10 +7211,7 @@ components:
         deck:
           description: 'JSON manba: `{subject, grade, topic, slides: [...]}`'
       required:
-      - grade
       - source
-      - subject
-      - topic
     DeckCreateSourceEnum:
       enum:
       - json
@@ -9791,6 +9831,11 @@ components:
     PatchedDeckUpdateRequest:
       type: object
       properties:
+        chapter_id:
+          type: string
+          format: uuid
+          description: 'Darslik mavzusi (mundarija bo''limi) id''si: fan, sinf va
+            mavzu nomi kitobdan olinadi. Bitta mavzuga bitta taqdimot (409 `presentation_exists`)'
         subject:
           type: string
           minLength: 1

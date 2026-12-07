@@ -74,8 +74,21 @@ class DeckSerializer(DeckCardSerializer):
         return file_url(obj.pptx_file)
 
 
+class DeckChapterSerializer(serializers.Serializer):
+    """Taqdimot bog'langan darslik mavzusi (mundarija bo'limi) va uning kitobi."""
+
+    id = serializers.UUIDField()
+    title = serializers.CharField()
+    book_id = serializers.UUIDField()
+    book_title = serializers.JSONField(help_text="LocalizedText")
+    grade = serializers.IntegerField()
+
+
 class DeckAdminSerializer(DeckSerializer):
     pdf_size = serializers.IntegerField(read_only=True)
+    chapter = serializers.SerializerMethodField(
+        help_text="Darslik mavzusi (sinf → darslik → mundarija bo'limi); bog'lanmagan — `null`"
+    )
     page_cover = serializers.SerializerMethodField(
         help_text="PDF 1-sahifasidan avtomatik muqova bormi (`false` — admin sahifasi uni "
         "brauzerda chizib `page-cover/` ga yuklaydi)"
@@ -89,18 +102,42 @@ class DeckAdminSerializer(DeckSerializer):
             "page_cover",
             "render_status",
             "render_error",
+            "chapter",
             "created_at",
         )
         read_only_fields = fields
+
+    @extend_schema_field(DeckChapterSerializer(allow_null=True))
+    def get_chapter(self, obj: Presentation) -> dict | None:
+        chapter = obj.chapter
+        if chapter is None:
+            return None
+        book = chapter.book
+        return {
+            "id": chapter.pk,
+            "title": chapter.title,
+            "book_id": book.pk,
+            "book_title": book.title,
+            "grade": book.grade,
+        }
 
     def get_page_cover(self, obj: Presentation) -> bool:
         return bool(obj.page_cover)
 
 
+CHAPTER_HELP = (
+    "Darslik mavzusi (mundarija bo'limi) id'si: fan, sinf va mavzu nomi kitobdan olinadi. "
+    "Bitta mavzuga bitta taqdimot (409 `presentation_exists`)"
+)
+
+
 class DeckCreateSerializer(serializers.Serializer):
-    subject = serializers.SlugField(max_length=80, help_text="Fan slug'i (`content.Subject`)")
-    grade = serializers.IntegerField(min_value=1, max_value=11)
-    topic = serializers.CharField(max_length=200)
+    chapter_id = serializers.UUIDField(required=False, help_text=CHAPTER_HELP)
+    subject = serializers.SlugField(
+        max_length=80, required=False, help_text="Fan slug'i (`content.Subject`); `chapter_id` siz"
+    )
+    grade = serializers.IntegerField(min_value=1, max_value=11, required=False)
+    topic = serializers.CharField(max_length=200, required=False)
     source = serializers.ChoiceField(choices=DECK_SOURCES)
     pptx_template = serializers.UUIDField(
         required=False, help_text="PPTX shablon id'si (JSON manba uchun majburiy)"
@@ -110,9 +147,15 @@ class DeckCreateSerializer(serializers.Serializer):
     )
 
     def validate(self, attrs):
-        if attrs["source"] != Source.JSON:
-            return attrs
         errors = {}
+        if not attrs.get("chapter_id"):
+            for field in ("subject", "grade", "topic"):
+                if attrs.get(field) in (None, ""):
+                    errors[field] = ["required"]
+        if attrs["source"] != Source.JSON:
+            if errors:
+                raise serializers.ValidationError(errors)
+            return attrs
         if not attrs.get("pptx_template"):
             errors["pptx_template"] = ["required"]
         if "deck" not in attrs:
@@ -123,6 +166,7 @@ class DeckCreateSerializer(serializers.Serializer):
 
 
 class DeckUpdateSerializer(serializers.Serializer):
+    chapter_id = serializers.UUIDField(required=False, help_text=CHAPTER_HELP)
     subject = serializers.SlugField(max_length=80, required=False)
     grade = serializers.IntegerField(min_value=1, max_value=11, required=False)
     topic = serializers.CharField(max_length=200, required=False)
@@ -146,6 +190,7 @@ class DeckListQuerySerializer(serializers.Serializer):
     grade = serializers.IntegerField(required=False, min_value=1, max_value=11)
     subject = serializers.SlugField(required=False, max_length=80)
     source = serializers.ChoiceField(choices=DECK_SOURCES, required=False)
+    book = serializers.UUIDField(required=False, help_text="Darslik: shu kitob mavzularidagilari")
 
 
 class DeckFacetGradeSerializer(serializers.Serializer):

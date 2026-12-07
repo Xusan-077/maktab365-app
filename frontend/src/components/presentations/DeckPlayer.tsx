@@ -64,7 +64,9 @@ export function DeckPlayer({ chapterId, topicTitle, bookTitle, backHref }: DeckP
   const fullscreen = useFullscreen(stageRef);
   const query = useQuery(presentationQueries.topic(chapterId));
   const presentation = query.data ?? null;
-  const slides = presentation?.slides ?? [];
+  // Interaktiv slaydlar faqat kod shabloni (`template`) da; JSON (PPTX shablonli) taqdimot PDF
+  // ko'rinishida ochiladi — uning slaydlari boshqa sxemada.
+  const slides = presentation?.source === "template" ? presentation.slides : [];
   const count = slides.length;
   const { progress, ready, savedLastSlide, visit, recordQuiz } =
     usePresentationProgress(presentation);
@@ -172,8 +174,8 @@ export function DeckPlayer({ chapterId, topicTitle, bookTitle, backHref }: DeckP
     [ready, recordQuiz],
   );
 
-  // Admin yuklagan PDF taqdimot: fayl brauzerda pdf.js bilan darrov ochiladi (kutish yo'q).
-  if (presentation?.source === "pdf" && presentation.pdf_url) {
+  // Admin yuklagan PDF yoki PPTX shablondan tayyorlangan PDF: brauzerda pdf.js bilan ochiladi.
+  if ((presentation?.source === "pdf" || presentation?.source === "json") && presentation.pdf_url) {
     return (
       <PdfDeckViewer
         src={presentation.pdf_url}

@@ -3982,7 +3982,17 @@
             "invalid_template": "template file is broken"
           }
         },
-        "renderQueued": "The PDF version is being prepared in the background"
+        "renderQueued": "The PDF version is being prepared in the background",
+        "chapter": {
+          "label": "Textbook topic",
+          "hint": "Choose the grade, textbook and a topic from its contents — students will see the presentation in that topic.",
+          "book": "Grade {grade} · {book}",
+          "change": "Change",
+          "current": "This presentation",
+          "exists": "Has presentation",
+          "taken": "This topic already has a presentation. Choose another topic or edit the existing one.",
+          "required": "Choose a textbook topic"
+        }
       },
       "templates": {
         "metaTitle": "Templates",

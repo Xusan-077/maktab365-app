@@ -5,16 +5,19 @@ Mavjud PDF yuklash mantiqi (`services.begin_pdf_upload` …) va fayl o'chirish
 
 import uuid
 
+from django.db import IntegrityError, transaction
 from django.db.models import Count, Q, QuerySet
 from django.utils import timezone
 from django.utils.text import slugify
 from rest_framework.exceptions import ValidationError
 
-from apps.content.models import Subject
+from apps.content.models import PdfBookChapter, Subject
 
 from . import pptx_services
 from .deck_rules import validate_deck
 from .models import PptxTemplate, Presentation, RenderStatus, Source, Status
+from .services import PresentationExists
+from .themes import subject_theme
 
 MAX_TOPIC = 200
 
@@ -100,16 +103,62 @@ def get_pptx_template(template_id) -> PptxTemplate:
     return template
 
 
+def get_chapter(chapter_id) -> PdfBookChapter:
+    chapter = PdfBookChapter.objects.select_related("book__subject").filter(pk=chapter_id).first()
+    if chapter is None:
+        raise ValidationError({"chapter_id": ["not_found"]})
+    return chapter
+
+
+def _chapter_taken(chapter: PdfBookChapter, exclude=None) -> bool:
+    queryset = Presentation.objects.filter(chapter=chapter)
+    if exclude is not None:
+        queryset = queryset.exclude(pk=exclude.pk)
+    return queryset.exists()
+
+
+def _chapter_meta(chapter: PdfBookChapter) -> dict:
+    """Darslik mavzusidan: fan slug'i, sinf, mavzu nomi va tema kaliti."""
+    book = chapter.book
+    return {
+        "chapter": chapter,
+        "subject_slug": book.subject.slug,
+        "grade": book.grade,
+        "topic": chapter.title[:MAX_TOPIC],
+        "subject": subject_theme(book.subject.slug),
+    }
+
+
+def _save_unique(deck: Presentation, create: bool) -> Presentation:
+    """Bitta mavzuga bitta taqdimot: poyga holatida ham 409 (`presentations_one_per_chapter`)."""
+    try:
+        with transaction.atomic():
+            if create:
+                deck.save(force_insert=True)
+            else:
+                deck.save()
+    except IntegrityError as exc:
+        raise PresentationExists() from exc
+    return deck
+
+
 def create_deck(user, data: dict) -> Presentation:
-    errors = validate_meta(data)
-    if errors:
-        raise ValidationError(errors)
+    if data.get("chapter_id"):
+        chapter = get_chapter(data["chapter_id"])
+        if _chapter_taken(chapter):
+            raise PresentationExists()
+        meta = _chapter_meta(chapter)
+        if data.get("topic"):
+            meta["topic"] = data["topic"]
+    else:
+        errors = validate_meta(data)
+        if errors:
+            raise ValidationError(errors)
+        meta = {"subject_slug": data["subject"], "grade": data["grade"], "topic": data["topic"]}
     fields = {
-        "topic": data["topic"],
-        "title": data["topic"][:200],
-        "slug": _slug(data["topic"]),
-        "subject_slug": data["subject"],
-        "grade": data["grade"],
+        **meta,
+        "title": meta["topic"][:200],
+        "slug": _slug(meta["topic"]),
         "source": data["source"],
         "status": Status.PUBLISHED,
         "published_at": timezone.now(),
@@ -118,13 +167,21 @@ def create_deck(user, data: dict) -> Presentation:
     if data["source"] == Source.JSON:
         fields["pptx_template"] = get_pptx_template(data["pptx_template"])
         fields["slides"] = clean_deck(data.get("deck"))
-    deck = Presentation.objects.create(**fields)
+    deck = _save_unique(Presentation(**fields), create=True)
     if deck.pptx_template_id:
         pptx_services.queue_render(deck)
     return deck
 
 
 def update_deck(deck: Presentation, data: dict) -> Presentation:
+    if data.get("chapter_id") and data["chapter_id"] != deck.chapter_id:
+        chapter = get_chapter(data["chapter_id"])
+        if _chapter_taken(chapter, exclude=deck):
+            raise PresentationExists()
+        meta = _chapter_meta(chapter)
+        for key, value in meta.items():
+            setattr(deck, key, value)
+        deck.title = meta["topic"][:200]
     if "subject" in data:
         errors = validate_meta({"subject": data["subject"]})
         if errors:
@@ -146,7 +203,7 @@ def update_deck(deck: Presentation, data: dict) -> Presentation:
         slides = clean_deck(data["deck"])
         rerender = rerender or slides != deck.slides
         deck.slides = slides
-    deck.save()
+    _save_unique(deck, create=False)
     if deck.pptx_template_id and (rerender or deck.render_status == RenderStatus.NONE):
         pptx_services.queue_render(deck)
     return deck

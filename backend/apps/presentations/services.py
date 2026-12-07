@@ -80,7 +80,10 @@ def visible_presentation(request, chapter_id) -> Presentation:
         chapter_id=chapter_id, chapter__book__in=books
     )
     if not is_staff(request.user):
-        queryset = queryset.filter(status=Status.PUBLISHED)
+        # JSON (PPTX shablonli) taqdimot PDF'i tayyor bo'lgachgina ko'rinadi.
+        queryset = queryset.filter(status=Status.PUBLISHED).exclude(
+            source=Source.JSON, page_count=0
+        )
     presentation = queryset.first()
     if presentation is None:
         raise NotFound()
@@ -93,9 +96,11 @@ def visible_presentation(request, chapter_id) -> Presentation:
 def public_presentations() -> QuerySet[Presentation]:
     """Katalog: nashr qilingan kitobdagi nashr qilingan prezentatsiyalar — staff uchun ham
     (ochiq ro'yxat qoidasi `public_pdf_books` bilan bir xil)."""
-    return Presentation.objects.filter(
-        status=Status.PUBLISHED, chapter__book__in=public_pdf_books()
-    ).select_related("chapter__book__subject")
+    return (
+        Presentation.objects.filter(status=Status.PUBLISHED, chapter__book__in=public_pdf_books())
+        .exclude(source=Source.JSON, page_count=0)
+        .select_related("chapter__book__subject")
+    )
 
 
 def _search(queryset: QuerySet[Presentation], query: str) -> QuerySet[Presentation]:
