@@ -209,3 +209,24 @@ class PresentationProgress(TimeStampedModel):
                 fields=["user", "presentation"], name="presentations_progress_unique"
             ),
         ]
+
+
+class PresentationDailyStat(models.Model):
+    """Taqdimot bo'yicha kunlik ochilishlar soni (anonim, faqat son; `analytics.BookDailyStat`
+    kabi). Kun — `settings.LOCAL_TIME_ZONE` bo'yicha."""
+
+    presentation = models.ForeignKey(
+        Presentation, on_delete=models.CASCADE, related_name="daily_stats"
+    )
+    day = models.DateField(db_index=True)
+    opens = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["presentation", "day"], name="presentations_daily_stat_unique"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.presentation_id} {self.day}"

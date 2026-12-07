@@ -41,7 +41,7 @@ function BackLink() {
   const t = useTranslations("admin.library.form");
   return (
     <Link
-      href={ADMIN_ROUTES.library}
+      href={ADMIN_ROUTES.libraryList}
       className="text-link inline-flex min-h-11 items-center gap-1.5 text-sm font-medium hover:underline"
     >
       <ArrowLeft className="size-4" aria-hidden />
@@ -93,7 +93,7 @@ function LibraryDangerZone({ book }: { book: AdminBook }) {
     onSuccess: () => {
       toast({ variant: "success", title: t("delete.done") });
       void queryClient.invalidateQueries({ queryKey: libraryKeys.root });
-      router.push(ADMIN_ROUTES.library);
+      router.push(ADMIN_ROUTES.libraryList);
     },
   });
   return (
@@ -151,7 +151,7 @@ function LibraryEditor({ book }: { book: AdminBook }) {
   return (
     <>
       <EditLayout
-        backHref={ADMIN_ROUTES.library}
+        backHref={ADMIN_ROUTES.libraryList}
         backLabel={t("form.back")}
         title={book.title || t("untitled")}
         badge={<LibraryStatusBadge book={book} />}

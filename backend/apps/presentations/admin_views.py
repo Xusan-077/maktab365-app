@@ -4,6 +4,8 @@ JSON tekshiruv/import/eksport, namunalar.
 
 O'chirish va nashrdan qaytarish — faqat admin (kitoblar kabi). Audit `presentation`."""
 
+import re
+
 from django.conf import settings
 from django.db import transaction
 from django.db.models import Count, Q
@@ -26,7 +28,7 @@ from apps.content.pdf_serializers import (
 from apps.core.pagination import DefaultPagination
 from apps.core.throttling import PdfUploadThrottle
 
-from . import authoring, pptx_services, services
+from . import authoring, dashboard, pptx_services, services, storage
 from .deck_rules import validate_deck
 from .models import PptxTemplate, Presentation
 from .pptx_rules import PPTX_MIME
@@ -43,6 +45,8 @@ from .serializers import (
     PptxTemplateUploadSerializer,
     PresentationAdminSerializer,
     PresentationCreateSerializer,
+    PresentationDashboardSerializer,
+    PresentationDownloadSerializer,
     PresentationListQuerySerializer,
     PresentationUpdateSerializer,
 )
@@ -580,3 +584,61 @@ class PptxTemplateSampleView(APIView):
         response["Content-Disposition"] = 'attachment; filename="darslik365-shablon.pptx"'
         response["Cache-Control"] = "private, max-age=300"
         return response
+
+
+class FileMissing(APIException):
+    status_code = 404
+    default_code = "file_missing"
+    default_detail = "Bu formatdagi fayl yo'q."
+
+
+def download_filename(presentation: Presentation, extension: str) -> str:
+    """«Okeanlar va dengizlar - 6-sinf - Darslik365.pdf» (yo'l belgilarisiz)."""
+    name = presentation.topic or presentation.title or "taqdimot"
+    name = re.sub(r'[\\/:*?"<>|\s]+', " ", name).strip()[:80] or "taqdimot"
+    return f"{name} - {presentation.grade}-sinf - Darslik365.{extension}"
+
+
+class PresentationDownloadView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_presentations_download",
+        tags=TAG,
+        parameters=[
+            OpenApiParameter("kind", OpenApiTypes.STR, enum=["pdf", "pptx"], required=True)
+        ],
+        responses=PresentationDownloadSerializer,
+        summary="Yuklab olish havolasi (`?kind=`): `pdf` (PDF manba yoki PPTX natijasi) yoki "
+        "`pptx` (PPTX shablonli). Fayl yo'q — 404 `file_missing`",
+    )
+    def get(self, request, pk):
+        presentation = _get(pk)
+        kind = request.query_params.get("kind", "pdf")
+        key = {"pdf": presentation.pdf_file, "pptx": presentation.pptx_file}.get(kind)
+        if not key:
+            raise FileMissing()
+        filename = download_filename(presentation, kind)
+        url = storage.download_url(key if isinstance(key, str) else key.name, filename)
+        return Response({"url": url, "filename": filename})
+
+
+class PresentationDashboardView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_presentations_dashboard",
+        tags=TAG,
+        parameters=[OpenApiParameter("days", int, enum=list(dashboard.PERIODS))],
+        responses=PresentationDashboardSerializer,
+        summary="Taqdimotlar analitikasi: kontent holati, davrdagi ochilishlar, fan/sinf/manba "
+        "kesimi, eng ko'p ochilganlar, e'tibor talab qiladiganlar va darsliklar qamrovi",
+    )
+    def get(self, request):
+        raw = request.query_params.get("days", "")
+        days = (
+            int(raw)
+            if raw.isdigit() and int(raw) in dashboard.PERIODS
+            else (dashboard.DEFAULT_PERIOD)
+        )
+        return Response(PresentationDashboardSerializer(dashboard.dashboard(days)).data)

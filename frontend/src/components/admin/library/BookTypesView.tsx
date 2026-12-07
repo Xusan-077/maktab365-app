@@ -132,7 +132,7 @@ export function BookTypesView() {
         description={t("description")}
         action={
           <div className="flex flex-wrap gap-2">
-            <Link href={ADMIN_ROUTES.library} className={buttonVariants({ variant: "ghost" })}>
+            <Link href={ADMIN_ROUTES.libraryList} className={buttonVariants({ variant: "ghost" })}>
               {t("back")}
             </Link>
             <Button onClick={() => setEditing("new")}>

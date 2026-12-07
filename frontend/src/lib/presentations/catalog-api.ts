@@ -42,6 +42,14 @@ export class PresentationCatalogApi {
     );
   }
 
+  /** Anonim sanagich: taqdimot ochildi (faqat son; xato o'qishga ta'sir qilmaydi). */
+  async recordOpen(id: string): Promise<void> {
+    await this.client.POST("/api/v1/presentations/{id}/stats/", {
+      params: { path: { id } },
+      body: { kind: "open" },
+    });
+  }
+
   async get(id: string): Promise<Presentation> {
     return unwrap(
       await this.client.GET("/api/v1/presentations/{id}/", { params: { path: { id } } }),

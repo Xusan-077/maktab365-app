@@ -17,7 +17,11 @@ export type AdminChapterInput = Schemas["ChapterRequest"];
 export type AdminSlides = NonNullable<AdminChapter["slides"]>;
 export type AdminDashboard = Schemas["AdminDashboard"];
 export type AuditEntry = Schemas["AuditEntry"];
-export type AdminStats = Schemas["StatsSummary"];
+export type BooksDashboard = Schemas["BooksDashboard"];
+export type BooksDashboardPeriod = 7 | 30 | 90;
+/** Darslik qatorining umumiy maydonlari (top, kamchiliklar). */
+export type BooksDashboardBook = Omit<Schemas["BooksDashboardAttention"], "problems">;
+export type BooksCoverageGrade = Schemas["BooksCoverageGrade"];
 export type AdminGameDashboard = Schemas["GameDashboard"];
 export type GameDashboardPeriod = 7 | 30 | 90;
 /** Qamrovdagi mavzu: darslik ochilganda alohida so'raladi. */

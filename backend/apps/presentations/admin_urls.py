@@ -16,6 +16,11 @@ urlpatterns = [
         name="admin-presentations-validate",
     ),
     path(
+        "presentations/dashboard/",
+        views.PresentationDashboardView.as_view(),
+        name="admin-presentations-dashboard",
+    ),
+    path(
         "presentations/templates/",
         views.PptxTemplateListView.as_view(),
         name="admin-presentation-templates",
@@ -49,6 +54,11 @@ urlpatterns = [
         "presentations/<uuid:pk>/export/",
         views.PresentationExportView.as_view(),
         name="admin-presentation-export",
+    ),
+    path(
+        "presentations/<uuid:pk>/download/",
+        views.PresentationDownloadView.as_view(),
+        name="admin-presentation-download",
     ),
     path(
         "presentations/<uuid:pk>/html/",

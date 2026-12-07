@@ -52,6 +52,20 @@ const MOVED: { source: string; destination: string }[] = [
   // Ikkinchi (shablonli) taqdimotlar katalogi yagona `/taqdimotlar` ga birlashdi; taqdimot
   // sahifasi `/taqdimot/<id>` qoladi.
   { source: `/${LOCALE}/taqdimot`, destination: "/:locale/taqdimotlar" },
+  // Kutubxona va Statistika — endi «Kitoblar» sahifasining tablari (`/kutubxona/<id>` qoladi).
+  {
+    source: `/${LOCALE}/admin/kutubxona`,
+    destination: "/:locale/admin/kitoblar?bolim=kutubxona",
+  },
+  {
+    source: `/${LOCALE}/admin/statistika`,
+    destination: "/:locale/admin/kitoblar?bolim=analitika",
+  },
+  // Shablonlar — endi «Taqdimotlar» sahifasining tabi.
+  {
+    source: `/${LOCALE}/admin/shablonlar`,
+    destination: "/:locale/admin/taqdimotlar?bolim=shablonlar",
+  },
 ];
 
 /**

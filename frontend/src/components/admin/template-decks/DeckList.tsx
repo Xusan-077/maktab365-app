@@ -3,68 +3,218 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  Download,
   Eye,
   EyeOff,
-  FileText,
+  Globe,
   Pencil,
   Presentation,
   RotateCw,
+  Search,
   Trash2,
+  X,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { GradeChips } from "@/components/admin/games/GradeChips";
+import { useDebouncedSearch } from "@/components/admin/useDebouncedSearch";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/hooks/useToast";
+import {
+  DECK_KINDS,
+  DECK_STATUSES,
+  deckListQuery,
+  hasDeckFilters,
+  type DeckKindFilter,
+  type DeckListParams,
+} from "@/lib/admin/deck-list";
 import { canDelete, canUnpublish } from "@/lib/admin/permissions";
-import { ADMIN_DECKS_PAGE_SIZE, getTemplateDecksAdminApi } from "@/lib/template-decks/admin-api";
-import { deckKeys, deckQueries } from "@/lib/template-decks/queries";
-import { presentationKeys } from "@/lib/presentations/queries";
-import type { DeckAdmin } from "@/lib/template-decks/types";
+import { adminQueries } from "@/lib/admin/queries";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
+import { presentationKeys } from "@/lib/presentations/queries";
+import { ADMIN_DECKS_PAGE_SIZE, getTemplateDecksAdminApi } from "@/lib/template-decks/admin-api";
+import { deckKeys, deckQueries } from "@/lib/template-decks/queries";
+import type { DeckAdmin, DeckStatus } from "@/lib/template-decks/types";
 import { formatDate } from "@/lib/utils/format-date";
-import { deckPath, presentationPath } from "@/lib/utils/routes";
 import type { LocalizedText } from "@/types/i18n";
+import { useAdminIdentity } from "../AdminRoleProvider";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { Pagination } from "../Pagination";
 import { QueryError } from "../QueryError";
-import { useAdminIdentity } from "../AdminRoleProvider";
 import { useAdminErrorText } from "../useAdminErrorText";
+import { DeckDownloadButtons } from "./DeckDownloadButtons";
+import { deckBadge, deckFileMissing, isEditableDeck, isRendering } from "./deck-meta";
 
-/** Saqlangan taqdimotlar: saytda ochish, tahrirlash (JSON almashtirish), o'chirish, yashirish. */
-/** Manba qisqartmasi (texnik belgi, tarjima qilinmaydi). */
-const SOURCE_BADGE: Record<DeckAdmin["source"], string> = {
-  json: "JSON",
-  pdf: "PDF",
-  template: "JSON",
-  html: "HTML",
-};
+const ALL = "all";
 
+/** Qidiruv, sinf chiplari, tur/holat/fan (hammasi URL'da — `lib/admin/deck-list.ts`). */
+function Filters({
+  params,
+  update,
+  total,
+}: {
+  params: DeckListParams;
+  update: (patch: Partial<DeckListParams>) => void;
+  total: number | null;
+}) {
+  const t = useTranslations("templateDecks.admin.filters");
+  const tl = useTranslations("templateDecks.admin.add.list");
+  const locale = useLocale() as Locale;
+  const subjects = useQuery(adminQueries.subjects());
+  const [search, setSearch] = useDebouncedSearch(params.search, (value) =>
+    update({ search: value || undefined }),
+  );
+  const subjectOptions = [
+    { value: ALL, label: t("subjectAll") },
+    ...(subjects.data ?? [])
+      .filter(
+        (subject) =>
+          !params.grade ||
+          subject.slug === params.subject ||
+          (subject.grades ?? []).includes(params.grade),
+      )
+      .map((subject) => ({ value: subject.slug, label: getLocalized(subject.title, locale) })),
+  ];
+
+  return (
+    <div role="search" aria-label={t("label")} className="flex flex-col gap-3">
+      <GradeChips
+        label={t("grade")}
+        allLabel={t("gradeAll")}
+        value={params.grade ?? null}
+        onChange={(grade) => update({ grade: grade ?? undefined })}
+      />
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="relative flex-1">
+          <Search
+            className="text-muted pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+            aria-hidden
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            aria-label={tl("search")}
+            placeholder={tl("search")}
+            className="border-input-border bg-surface placeholder:text-muted h-11 w-full rounded-lg border pr-3 pl-10 text-base shadow-xs sm:h-10 sm:text-sm"
+            data-testid="deck-search"
+          />
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:w-[36rem]">
+          <Select
+            aria-label={t("kind")}
+            value={params.kind ?? ALL}
+            searchable={false}
+            options={[
+              { value: ALL, label: t("kindAll") },
+              ...DECK_KINDS.map((kind) => ({ value: kind, label: t(`kinds.${kind}`) })),
+            ]}
+            onChange={(value) =>
+              update({ kind: value === ALL ? undefined : (value as DeckKindFilter) })
+            }
+          />
+          <Select
+            aria-label={t("status")}
+            value={params.status ?? ALL}
+            searchable={false}
+            options={[
+              { value: ALL, label: t("statusAll") },
+              ...DECK_STATUSES.map((status) => ({
+                value: status,
+                label: t(`statuses.${status}`),
+              })),
+            ]}
+            onChange={(value) =>
+              update({ status: value === ALL ? undefined : (value as DeckStatus) })
+            }
+          />
+          <Select
+            aria-label={t("subject")}
+            value={params.subject ?? ALL}
+            options={subjectOptions}
+            onChange={(value) => update({ subject: value === ALL ? undefined : value })}
+          />
+        </div>
+      </div>
+      <div className="text-muted flex min-h-8 flex-wrap items-center gap-3 text-sm">
+        {total !== null && <span data-testid="deck-found">{t("found", { count: total })}</span>}
+        {hasDeckFilters(params) && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="gap-1.5"
+            onClick={() =>
+              update({
+                search: undefined,
+                kind: undefined,
+                status: undefined,
+                grade: undefined,
+                subject: undefined,
+              })
+            }
+          >
+            <X className="size-4" aria-hidden="true" />
+            {t("reset")}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Ro'yxat qatoridagi kichik muqova (16:9; yo'q bo'lsa — tur belgisi). */
+function DeckThumb({ deck }: { deck: DeckAdmin }) {
+  return (
+    <span
+      aria-hidden
+      className="border-border bg-subtle text-muted relative flex aspect-video w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border"
+    >
+      {deck.cover_url ? (
+        // eslint-disable-next-line @next/next/no-img-element -- R2/S3 ommaviy URL, optimizatsiyasiz
+        <img src={deck.cover_url} alt="" className="size-full object-cover" loading="lazy" />
+      ) : (
+        <Presentation className="size-6" />
+      )}
+    </span>
+  );
+}
+
+/**
+ * Admin taqdimotlar ro'yxati (barcha manbalar): filtrlar va ikkala tur (PPTX shablon, PDF) uchun
+ * bir xil amallar — ko'rish (modal), PDF/PPTX yuklab olish, tahrirlash, saytda ko'rsatish/
+ * yashirish, o'chirish. Eski `template`/`html` taqdimotlar ham shu qatorda (tahrirlashsiz).
+ */
 export function DeckList({
+  params,
+  onParamsChange,
   editingId,
   onEdit,
+  onPreview,
 }: {
+  params: DeckListParams;
+  onParamsChange: (next: DeckListParams) => void;
   editingId: string | null;
   onEdit: (deck: DeckAdmin) => void;
+  onPreview: (deck: DeckAdmin) => void;
 }) {
   const t = useTranslations("templateDecks.admin.add.list");
-  const tc = useTranslations("templateDecks");
+  const tr = useTranslations("templateDecks.admin.row");
+  const tf = useTranslations("templateDecks.admin.filters");
   const locale = useLocale() as Locale;
   const { role } = useAdminIdentity();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const errorText = useAdminErrorText();
-  const [q, setQ] = useState("");
-  const [page, setPage] = useState(1);
   const [toDelete, setToDelete] = useState<DeckAdmin | null>(null);
 
-  const list = useQuery(deckQueries.adminList({ q: q.trim() || undefined, page }));
+  const list = useQuery(deckQueries.adminList(deckListQuery(params)));
   const refresh = () => queryClient.invalidateQueries({ queryKey: deckKeys.admin });
   const publicRefresh = () => queryClient.invalidateQueries({ queryKey: presentationKeys.root });
+  const update = (patch: Partial<DeckListParams>) =>
+    onParamsChange({ ...params, ...patch, page: "page" in patch ? patch.page : undefined });
 
   const remove = useMutation({
     mutationFn: (deck: DeckAdmin) => getTemplateDecksAdminApi().remove(deck.id),
@@ -99,110 +249,95 @@ export function DeckList({
 
   return (
     <section aria-labelledby="deck-list-title" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="deck-list-title" className="text-lg font-bold">
-          {t("title")}
-        </h2>
-        <div className="w-full sm:w-72">
-          <Input
-            type="search"
-            value={q}
-            onChange={(event) => {
-              setQ(event.target.value);
-              setPage(1);
-            }}
-            aria-label={t("search")}
-            placeholder={t("search")}
-          />
-        </div>
-      </div>
+      <h2 id="deck-list-title" className="sr-only">
+        {t("title")}
+      </h2>
+      <Filters params={params} update={update} total={list.data ? total : null} />
 
       {list.isError ? (
         <QueryError error={list.error} onRetry={() => void list.refetch()} />
       ) : list.isPending ? (
         <Skeleton className="h-40" />
       ) : rows.length === 0 ? (
-        <EmptyState icon={Presentation}>{t("empty")}</EmptyState>
+        <EmptyState icon={Presentation}>
+          {hasDeckFilters(params) ? tf("empty") : t("empty")}
+        </EmptyState>
       ) : (
         <ul className="flex flex-col gap-2" data-testid="deck-list">
           {rows.map((deck) => {
             const subject = deck.subject_title
               ? getLocalized(deck.subject_title as LocalizedText, locale)
               : deck.subject;
-            const pptx = Boolean(deck.pptx_template);
-            const rendering =
-              deck.render_status === "queued" || deck.render_status === "processing";
+            const book = deck.chapter
+              ? getLocalized(deck.chapter.book_title as LocalizedText, locale)
+              : null;
+            const rendering = isRendering(deck);
             const failed = deck.render_status === "failed";
-            const noFile =
-              (deck.source === "pdf" && deck.slide_count === 0) || (pptx && !deck.pdf_url);
-            // Formada faqat PPTX shablonli (`json`) va PDF taqdimotlar tahrirlanadi; eski kod
-            // shablonli (`template`) va HTML taqdimotlar ro'yxatda — ko'rish, nashr, o'chirish.
-            const editable = deck.source === "json" || deck.source === "pdf";
-            const href =
-              deck.book && deck.chapter_id
-                ? presentationPath(deck.book, deck.chapter_id)
-                : deckPath(deck.id);
+            const noFile = deckFileMissing(deck);
+            const published = deck.status === "published";
             return (
               <li
                 key={deck.id}
-                className="border-border bg-surface flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center"
+                className="border-border bg-surface flex flex-col gap-3 rounded-xl border p-3 lg:flex-row lg:items-center"
                 aria-current={editingId === deck.id ? "true" : undefined}
               >
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <p className="font-semibold text-balance">{deck.topic || deck.title}</p>
-                  <p className="text-muted flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-                    <span>
-                      {subject} · {tc("card.grade", { grade: deck.grade })}
+                <button
+                  type="button"
+                  onClick={() => onPreview(deck)}
+                  className="focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-3 rounded-lg text-left focus-visible:ring-4 focus-visible:outline-none"
+                  aria-label={`${tr("view")}: ${deck.topic || deck.title}`}
+                >
+                  <DeckThumb deck={deck} />
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="font-semibold text-balance">{deck.topic || deck.title}</span>
+                    <span className="text-muted text-sm">
+                      {subject} · {tf("gradeValue", { grade: deck.grade })}
+                      {book ? ` · ${book}` : ` · ${tr("free")}`}
                     </span>
-                    <Badge variant={deck.source === "json" ? "primary" : "neutral"}>
-                      {pptx ? "PPTX" : SOURCE_BADGE[deck.source]}
-                    </Badge>
-                    {rendering ? (
-                      <Badge variant="accent" data-testid="deck-rendering">
-                        {t("rendering")}
+                    <span className="text-muted flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                      <Badge variant={deck.pptx_template ? "primary" : "neutral"}>
+                        {deckBadge(deck)}
                       </Badge>
-                    ) : failed ? (
-                      <Badge variant="danger" data-testid="deck-render-failed">
-                        {t("renderFailed", {
-                          reason: t.has(`renderErrors.${deck.render_error}`)
-                            ? t(`renderErrors.${deck.render_error}` as never)
-                            : t("renderErrors.render_failed"),
-                        })}
-                      </Badge>
-                    ) : noFile ? (
-                      <Badge variant="danger">{t("noFile")}</Badge>
-                    ) : (
+                      {rendering ? (
+                        <Badge variant="accent" data-testid="deck-rendering">
+                          {t("rendering")}
+                        </Badge>
+                      ) : failed ? (
+                        <Badge variant="danger" data-testid="deck-render-failed">
+                          {t("renderFailed", {
+                            reason: t.has(`renderErrors.${deck.render_error}`)
+                              ? t(`renderErrors.${deck.render_error}` as never)
+                              : t("renderErrors.render_failed"),
+                          })}
+                        </Badge>
+                      ) : noFile ? (
+                        <Badge variant="danger">{t("noFile")}</Badge>
+                      ) : (
+                        <span>
+                          {t(deck.source === "pdf" ? "pages" : "slides", {
+                            count: deck.slide_count,
+                          })}
+                        </span>
+                      )}
+                      {!published && <Badge variant="accent">{t("hidden")}</Badge>}
                       <span>
-                        {t(deck.source === "pdf" ? "pages" : "slides", { count: deck.slide_count })}
+                        {t("updatedAt")}: {formatDate(deck.updated_at, locale, "dateTime")}
                       </span>
-                    )}
-                    {deck.status !== "published" && <Badge variant="accent">{t("hidden")}</Badge>}
-                    <span>
-                      {t("updatedAt")}: {formatDate(deck.updated_at, locale, "dateTime")}
                     </span>
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-1">
+                  </span>
+                </button>
+                <div className="flex flex-wrap items-center gap-1 lg:justify-end">
                   <Button
                     variant="ghost"
                     size="sm"
                     className="gap-1.5"
-                    onClick={() => window.open(href, "_blank", "noopener")}
-                    disabled={deck.status !== "published" || noFile}
+                    onClick={() => onPreview(deck)}
+                    data-testid="deck-view"
                   >
-                    <FileText className="size-4" aria-hidden="true" />
-                    {t("open")}
+                    <Eye className="size-4" aria-hidden="true" />
+                    {tr("view")}
                   </Button>
-                  {deck.pptx_url && (
-                    <a
-                      href={deck.pptx_url}
-                      download
-                      className="text-link hover:bg-subtle inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold"
-                    >
-                      <Download className="size-4" aria-hidden="true" />
-                      {t("downloadPptx")}
-                    </a>
-                  )}
+                  <DeckDownloadButtons deck={deck} />
                   {failed && (
                     <Button
                       variant="ghost"
@@ -215,7 +350,7 @@ export function DeckList({
                       {t("retryRender")}
                     </Button>
                   )}
-                  {editable && (
+                  {isEditableDeck(deck) && (
                     <Button
                       variant="ghost"
                       size="sm"
@@ -226,7 +361,7 @@ export function DeckList({
                       {t("edit")}
                     </Button>
                   )}
-                  {(deck.status !== "published" || canUnpublish(role)) && (
+                  {(!published || canUnpublish(role)) && (
                     <Button
                       variant="ghost"
                       size="sm"
@@ -234,12 +369,12 @@ export function DeckList({
                       loading={visibility.isPending && visibility.variables?.id === deck.id}
                       onClick={() => visibility.mutate(deck)}
                     >
-                      {deck.status === "published" ? (
+                      {published ? (
                         <EyeOff className="size-4" aria-hidden="true" />
                       ) : (
-                        <Eye className="size-4" aria-hidden="true" />
+                        <Globe className="size-4" aria-hidden="true" />
                       )}
-                      {deck.status === "published" ? t("unpublish") : t("publish")}
+                      {published ? t("unpublish") : t("publish")}
                     </Button>
                   )}
                   {canDelete(role) && (
@@ -261,10 +396,10 @@ export function DeckList({
       )}
 
       <Pagination
-        page={page}
+        page={params.page ?? 1}
         pageSize={ADMIN_DECKS_PAGE_SIZE}
         total={total}
-        onPageChange={setPage}
+        onPageChange={(page) => update({ page })}
       />
 
       <ConfirmDialog

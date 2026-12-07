@@ -11,3 +11,12 @@ export type DeckValidateResult = Schemas["DeckValidateResponse"];
 export type DeckSource = Schemas["PresentationSourceEnum"];
 export type PptxTemplate = Schemas["PptxTemplate"];
 export type DeckRenderStatus = Schemas["DeckRenderStatusEnum"];
+
+/** Admin «Analitika» (`GET admin/presentations/dashboard/`). */
+export type DeckDashboard = Schemas["PresentationDashboard"];
+export type DeckDashboardPeriod = 7 | 30 | 90;
+export type DeckDashboardRow = Schemas["PresentationDashboardRow"];
+export type DeckCoverageGrade = Schemas["PresentationCoverageGrade"];
+/** Yuklab olinadigan fayl: PDF (har ikki tur) yoki `.pptx` (PPTX shablonli). */
+export type DeckFileKind = "pdf" | "pptx";
+export type DeckStatus = DeckAdmin["status"];

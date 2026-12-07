@@ -1320,23 +1320,6 @@
       "needImage": "Avval rasm tanlang.",
       "needFile": "Birinchi bet uchun avval PDF yuklang."
     },
-    "stats": {
-      "title": "Statistika",
-      "description": "Kitoblar bo'yicha ochilish va yuklab olishlar soni. Faqat son — shaxsiy ma'lumot yig'ilmaydi.",
-      "period": "Davr",
-      "lastDays": "Oxirgi {days} kun",
-      "opens": "Ochilishlar",
-      "downloads": "Yuklab olishlar",
-      "daily": "Kunlik ochilishlar",
-      "dailyLabel": "Oxirgi {days} kundagi kunlik ochilishlar grafigi",
-      "books": "Kitoblar",
-      "book": "Kitob",
-      "grade": "{grade}-sinf",
-      "topPages": "Eng ko'p o'qilgan betlar",
-      "page": "Bet",
-      "views": "Ko'rishlar",
-      "empty": "Bu davrda hali ma'lumot yo'q."
-    },
     "bulk": {
       "title": "Ommaviy yuklash",
       "description": "Bir nechta PDF ni tashlang: sinf, fan va nom fayl nomidan taxmin qilinadi. Tekshirib, hammasini qoralama sifatida yarating.",
@@ -1896,6 +1879,117 @@
           }
         },
         "table": "Jadval ko'rinishi"
+      }
+    },
+    "booksTabs": {
+      "label": "Kitoblar bo'limlari",
+      "textbooks": "Maktab darsliklari",
+      "library": "Kutubxona",
+      "analytics": "Analitika"
+    },
+    "booksDashboard": {
+      "title": "Kitoblar analitikasi",
+      "description": "Darsliklar va Kutubxona: o'qilishi, yuklab olinishi, kontent holati va sinflar bo'yicha qamrov.",
+      "period": "Davr",
+      "lastDays": "Oxirgi {days} kun",
+      "note": "Ochilish, yuklab olish va betlar — anonim sanagich (faqat son). O'quvchilar — kirgan foydalanuvchilar.",
+      "table": "Jadval ko'rinishi",
+      "grade": "{grade}-sinf",
+      "openBook": "{title} — tahrirlash",
+      "kpi": {
+        "textbooks": "Darsliklar",
+        "textbooksHint": "{published} ta saytda · {draft} ta qoralama",
+        "pages": "Betlar",
+        "pagesHint": "Saytdagi darsliklarda",
+        "opens": "Ochilishlar",
+        "opensHint": "{pages} bet ko'rildi · {never} ta hech ochilmagan",
+        "downloads": "Yuklab olishlar",
+        "downloadsHint": "Jami {total} ta",
+        "readers": "O'quvchilar",
+        "readersHint": "{finished} ta kitob tugatildi · {bookmarks} ta saqlangan",
+        "problems": "E'tibor kerak",
+        "problemsHint": "Fayl, mundarija yoki matn qatlami yo'q",
+        "problemsOk": "Hammasi joyida"
+      },
+      "activity": {
+        "title": "Kunlik ochilishlar",
+        "subtitle": "Darsliklar o'qish oynasida necha marta ochilgan",
+        "label": "Oxirgi {days} kundagi kunlik ochilishlar",
+        "tooltip": "{day}: {opens} ochilish, {downloads} yuklab olish",
+        "count": "Ochilishlar",
+        "empty": "Bu davrda hali ochilish yo'q."
+      },
+      "subjects": {
+        "title": "Fanlar",
+        "subtitle": "Ochilishlar bo'yicha",
+        "empty": "Hali darslik yo'q.",
+        "value": "{books} ta kitob · {opens} ochilish · {downloads} yuklab olish"
+      },
+      "top": {
+        "title": "Eng ko'p o'qilgan darsliklar",
+        "subtitle": "Davrdagi ochilishlar bo'yicha",
+        "empty": "Bu davrda hali ochilgan darslik yo'q.",
+        "opens": "{count} ochilish",
+        "details": "{downloads} yuklab olish · {readers} o'quvchi · {finished} tugatgan"
+      },
+      "attention": {
+        "title": "E'tibor talab qiladi",
+        "subtitle": "Saytda ko'rinmaydigan yoki o'quvchiga noqulay darsliklar",
+        "empty": "Barcha darsliklar joyida.",
+        "problems": {
+          "no_file": "PDF yo'q",
+          "draft": "Qoralama",
+          "no_toc": "Mundarija yo'q",
+          "no_text_layer": "Matn qatlami yo'q",
+          "no_description": "Tavsif yo'q",
+          "download_disabled": "Yuklab olish o'chiq"
+        }
+      },
+      "pages": {
+        "title": "Eng ko'p o'qilgan betlar",
+        "subtitle": "Davrdagi ko'rishlar",
+        "empty": "Bu davrda hali ma'lumot yo'q.",
+        "page": "{page}-bet"
+      },
+      "grades": {
+        "title": "Sinflar",
+        "subtitle": "Davrdagi ochilishlar",
+        "count": "Ochilishlar",
+        "tooltip": "{grade}-sinf: {books} ta darslik ({published} ta saytda), {opens} ochilish"
+      },
+      "coverage": {
+        "title": "Darsliklar qamrovi",
+        "subtitle": "Har sinfga belgilangan fanlarning nechtasida saytda darslik bor",
+        "value": "{covered} / {expected} fan",
+        "books": "{count} ta",
+        "draftOnly": "faqat qoralama",
+        "missing": "darslik yo'q",
+        "noSubjects": "Bu sinfga fan belgilanmagan."
+      },
+      "library": {
+        "title": "Kutubxona",
+        "subtitle": "Badiiy, test va boshqa kitoblar",
+        "total": "Kitoblar",
+        "totalHint": "{published} ta saytda",
+        "readers": "O'quvchilar",
+        "readersHint": "Davrda o'qiganlar",
+        "bookmarks": "Xatcho'plar",
+        "bookmarksHint": "Jami",
+        "types": "Turlar",
+        "typesHint": "Kitobi bor turlar",
+        "byType": "Turlar bo'yicha",
+        "byLanguage": "Tillar bo'yicha",
+        "top": "Eng ko'p o'quvchili",
+        "topEmpty": "Hali o'qilgan kitob yo'q.",
+        "empty": "Hali kitob yo'q.",
+        "noType": "Tursiz",
+        "typeValue": "{books} ta · {published} ta saytda",
+        "readersCount": "{count} o'quvchi",
+        "languages": {
+          "uz": "O'zbekcha",
+          "ru": "Ruscha",
+          "en": "Inglizcha"
+        }
       }
     }
   },
@@ -4097,6 +4191,160 @@
             "text": "Tayyor taqdimotni PDF holida yuklang — saytda sahifama-sahifa ko‘rsatiladi.",
             "meta": "PDF · 200 MB gacha"
           }
+        }
+      },
+      "tabs": {
+        "label": "Taqdimotlar bo'limlari",
+        "list": "Taqdimotlar",
+        "templates": "Shablonlar",
+        "analytics": "Analitika"
+      },
+      "filters": {
+        "label": "Filtrlar",
+        "kind": "Turi",
+        "kindAll": "Barcha turlar",
+        "kinds": {
+          "pptx": "PPTX shablon",
+          "pdf": "PDF",
+          "html": "HTML",
+          "template": "Interaktiv"
+        },
+        "status": "Holati",
+        "statusAll": "Barcha holatlar",
+        "statuses": {
+          "published": "Saytda",
+          "draft": "Yashirin"
+        },
+        "grade": "Sinf",
+        "gradeAll": "Barcha sinflar",
+        "gradeValue": "{grade}-sinf",
+        "subject": "Fan",
+        "subjectAll": "Barcha fanlar",
+        "reset": "Filtrlarni tozalash",
+        "found": "{count} ta taqdimot",
+        "empty": "Filtrlarga mos taqdimot topilmadi."
+      },
+      "row": {
+        "view": "Ko'rish",
+        "downloadPdf": "PDF",
+        "downloadPdfLabel": "PDF yuklab olish",
+        "downloadPptx": "PPTX",
+        "downloadPptxLabel": "PPTX yuklab olish",
+        "downloadFailed": "Faylni yuklab bo'lmadi",
+        "free": "Erkin mavzu",
+        "book": "{book}"
+      },
+      "preview": {
+        "meta": "{subject} · {grade}-sinf",
+        "pages": "{count} ta sahifa",
+        "openAt": "{n}-slaydni ochish",
+        "more": "Yana {count} ta",
+        "openViewer": "To'liq ekranda ko'rish",
+        "openOnSite": "Saytda ochish",
+        "edit": "Tahrirlash",
+        "template": "Shablon: {name}",
+        "rendering": "PDF ko'rinishi tayyorlanmoqda — bir necha soniyadan keyin shu yerda chiqadi.",
+        "failed": "Taqdimotni tayyorlab bo'lmadi: {reason}",
+        "noFile": "Fayl hali yuklanmagan.",
+        "noPreview": "Bu turdagi taqdimot faqat saytda ochiladi.",
+        "loadError": "Taqdimotni ochib bo'lmadi.",
+        "retry": "Qayta urinish",
+        "download": "Yuklab olish",
+        "chapter": "Mavzu",
+        "updated": "O'zgargan: {date}",
+        "close": "Yopish",
+        "slides": "Sahifalar"
+      },
+      "current": {
+        "title": "Joriy taqdimot",
+        "pptx": "{count} slayd · PPTX shablon",
+        "pdf": "{count} bet · PDF fayl",
+        "rendering": "Tayyorlanmoqda…",
+        "replaceJson": "Slaydlarni almashtirish",
+        "cancelReplace": "Joriy slaydlarni qoldirish",
+        "keepJson": "Slaydlar o'zgarmaydi. Boshqa shablon tanlasangiz, ular yangi dizaynda qayta tayyorlanadi.",
+        "none": "Hali tayyor fayl yo'q"
+      },
+      "dashboard": {
+        "period": "Davr",
+        "lastDays": "Oxirgi {days} kun",
+        "note": "Ochilishlar anonim sanaladi: bir sessiyada bitta taqdimot bir marta.",
+        "empty": "Hali taqdimot yo'q — birinchisini «Taqdimotlar» bo'limida qo'shing.",
+        "table": "Jadval ko'rinishi",
+        "kpi": {
+          "presentations": "Taqdimotlar",
+          "presentationsHint": "{published} tasi saytda · {draft} tasi yashirin",
+          "visible": "Saytda ko'rinadi",
+          "visibleHint": "{textbook} darslik mavzusida · {free} erkin mavzu",
+          "opens": "Ochilishlar",
+          "opensHint": "Hammasi bo'lib: {total}",
+          "opened": "Ochilgan taqdimotlar",
+          "openedHint": "{never} tasi hali hech ochilmagan",
+          "learners": "O'quvchilar",
+          "learnersHint": "Davrda taqdimot ko'rib, jarayoni saqlangan",
+          "problems": "E'tibor kerak",
+          "problemsHint": "Fayli yo'q yoki tayyorlashda xato",
+          "problemsOk": "Hammasi joyida"
+        },
+        "activity": {
+          "title": "Kunlik ochilishlar",
+          "subtitle": "Saytda taqdimotlar necha marta ochilgani",
+          "label": "Oxirgi {days} kundagi ochilishlar",
+          "tooltip": "{day}: {count} ta ochilish",
+          "empty": "Bu davrda taqdimot ochilmagan.",
+          "count": "Ochilishlar"
+        },
+        "sources": {
+          "title": "Turlari",
+          "pptx": "PPTX shablon",
+          "json": "JSON",
+          "pdf": "PDF",
+          "html": "HTML",
+          "template": "Interaktiv",
+          "value": "{count} ta · {opens} ochilish"
+        },
+        "subjects": {
+          "title": "Fanlar",
+          "free": "Fansiz",
+          "value": "{count} ta · {opens} ochilish",
+          "empty": "Hali fan yo'q."
+        },
+        "grades": {
+          "title": "Sinflar",
+          "tooltip": "{grade}-sinf: {count} ta taqdimot, {opens} ochilish",
+          "grade": "{grade}-sinf",
+          "count": "Taqdimotlar"
+        },
+        "top": {
+          "title": "Eng ko'p ochilganlar",
+          "subtitle": "Tanlangan davrda",
+          "empty": "Bu davrda ochilish bo'lmagan.",
+          "opens": "{count} ochilish",
+          "learners": "{count} o'quvchi",
+          "free": "Erkin mavzu",
+          "view": "Ko'rish"
+        },
+        "attention": {
+          "title": "E'tibor talab qiladi",
+          "subtitle": "Saytda ko'rinmayotgan taqdimotlar (oxirgi o'zgarganlar)",
+          "empty": "Hamma taqdimot saytda ko'rinmoqda.",
+          "problems": {
+            "render_failed": "Tayyorlashda xato",
+            "no_file": "Fayl yo'q",
+            "draft": "Yashirin"
+          },
+          "view": "Ko'rish"
+        },
+        "coverage": {
+          "title": "Darsliklar qamrovi",
+          "subtitle": "Mundarijadagi mavzularning nechtasida taqdimot bor",
+          "grade": "{grade}-sinf",
+          "value": "{covered} / {chapters} mavzu",
+          "percent": "{percent}%",
+          "published": "{count} tasi saytda",
+          "empty": "Mundarijasi bor darslik hali yo'q.",
+          "draftBook": "Darslik yashirin",
+          "books": "{count} ta darslik"
         }
       }
     }

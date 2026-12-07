@@ -749,6 +749,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/StatsSummary'
           description: ''
+  /api/v1/admin/stats/dashboard/:
+    get:
+      operationId: admin_books_dashboard
+      description: '«Kitoblar → Analitika»: darsliklar va Kutubxona bitta javobda.'
+      summary: 'Kitoblar analitikasi: ko''rsatkichlar, kunlik ochilish/yuklab olish,
+        sinf va fan kesimi, eng ko''p o''qilgan kitob va betlar, kamchiliklar, sinf
+        × fan qamrovi, Kutubxona'
+      parameters:
+      - in: query
+        name: days
+        schema:
+          type: integer
+          enum:
+          - 30
+          - 7
+          - 90
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BooksDashboard'
+          description: ''
   /api/v1/admin/uploads/:
     post:
       operationId: admin_uploads_create
@@ -2900,6 +2927,31 @@ paths:
               schema:
                 $ref: '#/components/schemas/DeckValidateResponse'
           description: ''
+  /api/v1/admin/presentations/dashboard/:
+    get:
+      operationId: admin_presentations_dashboard
+      summary: 'Taqdimotlar analitikasi: kontent holati, davrdagi ochilishlar, fan/sinf/manba
+        kesimi, eng ko''p ochilganlar, e''tibor talab qiladiganlar va darsliklar qamrovi'
+      parameters:
+      - in: query
+        name: days
+        schema:
+          type: integer
+          enum:
+          - 30
+          - 7
+          - 90
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresentationDashboard'
+          description: ''
   /api/v1/admin/presentations/templates/:
     get:
       operationId: admin_presentation_templates_list
@@ -3116,6 +3168,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DeckExport'
+          description: ''
+  /api/v1/admin/presentations/{id}/download/:
+    get:
+      operationId: admin_presentations_download
+      summary: 'Yuklab olish havolasi (`?kind=`): `pdf` (PDF manba yoki PPTX natijasi)
+        yoki `pptx` (PPTX shablonli). Fayl yo''q — 404 `file_missing`'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - pdf
+          - pptx
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresentationDownload'
           description: ''
   /api/v1/admin/presentations/{id}/html/:
     post:
@@ -5209,6 +5292,40 @@ paths:
               schema:
                 $ref: '#/components/schemas/Presentation'
           description: ''
+  /api/v1/presentations/{id}/stats/:
+    post:
+      operationId: presentations_stat_event
+      description: |-
+        Anonim sanagich: taqdimot ochildi (kitoblar `pdf-books/{id}/stats/` kabi). Faqat son,
+        kirish talab qilinmaydi; yashirin/noma'lum taqdimot jim e'tiborsiz (mavjudlik oshkor
+        bo'lmasin).
+      summary: 'Anonim statistika: taqdimot ochildi'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - presentations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PresentationStatEventRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PresentationStatEventRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PresentationStatEventRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
   /api/v1/topics/{chapter_id}/presentation/:
     get:
       operationId: topic_presentation_retrieve
@@ -5855,6 +5972,22 @@ components:
       required:
       - number
       - text
+    BookProblemEnum:
+      enum:
+      - no_file
+      - draft
+      - no_toc
+      - no_text_layer
+      - no_description
+      - download_disabled
+      type: string
+      description: |-
+        * `no_file` - no_file
+        * `draft` - draft
+        * `no_toc` - no_toc
+        * `no_text_layer` - no_text_layer
+        * `no_description` - no_description
+        * `download_disabled` - download_disabled
     BookProgress:
       type: object
       properties:
@@ -6062,6 +6195,279 @@ components:
           minimum: 1
       required:
       - page
+    BooksCoverageGrade:
+      type: object
+      properties:
+        grade:
+          type: integer
+        expected:
+          type: integer
+          description: Shu sinfga belgilangan fanlar
+        covered:
+          type: integer
+          description: Saytda darsligi bor fanlar
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/BooksCoverageSubject'
+      required:
+      - covered
+      - expected
+      - grade
+      - subjects
+    BooksCoverageSubject:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        books:
+          type: integer
+        published:
+          type: integer
+      required:
+      - books
+      - published
+      - slug
+      - title
+    BooksDashboard:
+      type: object
+      properties:
+        days:
+          type: integer
+        totals:
+          $ref: '#/components/schemas/BooksDashboardTotals'
+        daily:
+          type: array
+          items:
+            $ref: '#/components/schemas/BooksDashboardDay'
+        by_grade:
+          type: array
+          items:
+            $ref: '#/components/schemas/BooksDashboardGrade'
+        by_subject:
+          type: array
+          items:
+            $ref: '#/components/schemas/BooksDashboardSubject'
+        top_books:
+          type: array
+          items:
+            $ref: '#/components/schemas/BooksDashboardTopBook'
+        top_pages:
+          type: array
+          items:
+            $ref: '#/components/schemas/BooksDashboardPage'
+        attention:
+          type: array
+          items:
+            $ref: '#/components/schemas/BooksDashboardAttention'
+        coverage:
+          type: array
+          items:
+            $ref: '#/components/schemas/BooksCoverageGrade'
+        library:
+          $ref: '#/components/schemas/LibraryDashboard'
+      required:
+      - attention
+      - by_grade
+      - by_subject
+      - coverage
+      - daily
+      - days
+      - library
+      - top_books
+      - top_pages
+      - totals
+    BooksDashboardAttention:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        grade:
+          type: integer
+        subject_title:
+          $ref: '#/components/schemas/LocalizedText'
+        status:
+          type: string
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookProblemEnum'
+      required:
+      - grade
+      - id
+      - problems
+      - slug
+      - status
+      - subject_title
+      - title
+    BooksDashboardDay:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        opens:
+          type: integer
+        downloads:
+          type: integer
+      required:
+      - day
+      - downloads
+      - opens
+    BooksDashboardGrade:
+      type: object
+      properties:
+        grade:
+          type: integer
+        books:
+          type: integer
+        published:
+          type: integer
+        opens:
+          type: integer
+      required:
+      - books
+      - grade
+      - opens
+      - published
+    BooksDashboardPage:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        grade:
+          type: integer
+        subject_title:
+          $ref: '#/components/schemas/LocalizedText'
+        status:
+          type: string
+        page:
+          type: integer
+        views:
+          type: integer
+      required:
+      - grade
+      - id
+      - page
+      - slug
+      - status
+      - subject_title
+      - title
+      - views
+    BooksDashboardSubject:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        books:
+          type: integer
+        opens:
+          type: integer
+        downloads:
+          type: integer
+      required:
+      - books
+      - downloads
+      - opens
+      - slug
+      - title
+    BooksDashboardTopBook:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        grade:
+          type: integer
+        subject_title:
+          $ref: '#/components/schemas/LocalizedText'
+        status:
+          type: string
+        opens:
+          type: integer
+        downloads:
+          type: integer
+        readers:
+          type: integer
+        finished:
+          type: integer
+      required:
+      - downloads
+      - finished
+      - grade
+      - id
+      - opens
+      - readers
+      - slug
+      - status
+      - subject_title
+      - title
+    BooksDashboardTotals:
+      type: object
+      properties:
+        textbooks:
+          type: integer
+        published:
+          type: integer
+          description: Saytda ko'rinadi (nashr + fayl)
+        draft:
+          type: integer
+        pages:
+          type: integer
+          description: Saytdagi darsliklar betlari
+        problems:
+          type: integer
+          description: Fayl/mundarija/matn qatlami yo'q yoki qoralama
+        opens:
+          type: integer
+        downloads:
+          type: integer
+        all_time_downloads:
+          type: integer
+        page_views:
+          type: integer
+        readers:
+          type: integer
+          description: Davrda o'qigan (kirgan) o'quvchilar
+        finished:
+          type: integer
+          description: Davrda oxirigacha o'qilgan kitoblar
+        bookmarks:
+          type: integer
+        never_opened:
+          type: integer
+      required:
+      - all_time_downloads
+      - bookmarks
+      - downloads
+      - draft
+      - finished
+      - never_opened
+      - opens
+      - page_views
+      - pages
+      - problems
+      - published
+      - readers
+      - textbooks
     BotBook:
       type: object
       properties:
@@ -8315,6 +8721,84 @@ components:
         * `uz` - Uzbek
         * `ru` - Russian
         * `en` - English
+    LibraryDashboard:
+      type: object
+      properties:
+        total:
+          type: integer
+        published:
+          type: integer
+        readers:
+          type: integer
+        bookmarks:
+          type: integer
+        by_type:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryTypeStat'
+        by_language:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryLanguageStat'
+        top:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryTopBook'
+      required:
+      - bookmarks
+      - by_language
+      - by_type
+      - published
+      - readers
+      - top
+      - total
+    LibraryLanguageStat:
+      type: object
+      properties:
+        language:
+          type: string
+        books:
+          type: integer
+      required:
+      - books
+      - language
+    LibraryTopBook:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        author:
+          type: string
+        readers:
+          type: integer
+      required:
+      - author
+      - id
+      - readers
+      - title
+    LibraryTypeStat:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          allOf:
+          - $ref: '#/components/schemas/LocalizedText'
+          nullable: true
+        books:
+          type: integer
+        published:
+          type: integer
+      required:
+      - books
+      - id
+      - name
+      - published
     LinkIdentityRequestRequest:
       oneOf:
       - $ref: '#/components/schemas/GoogleAuthRequest'
@@ -10367,6 +10851,52 @@ components:
       - grade
       - id
       - title
+    PresentationCoverageBook:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        subject_title:
+          $ref: '#/components/schemas/LocalizedText'
+        status:
+          type: string
+        chapters:
+          type: integer
+        covered:
+          type: integer
+          description: Taqdimoti bor mavzular (har qanday holat)
+        published:
+          type: integer
+          description: Nashr qilingan taqdimoti bor mavzular
+      required:
+      - chapters
+      - covered
+      - id
+      - published
+      - status
+      - subject_title
+      - title
+    PresentationCoverageGrade:
+      type: object
+      properties:
+        grade:
+          type: integer
+        chapters:
+          type: integer
+        covered:
+          type: integer
+        books:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationCoverageBook'
+      required:
+      - books
+      - chapters
+      - covered
+      - grade
     PresentationCreateRequest:
       type: object
       description: |-
@@ -10417,6 +10947,297 @@ components:
           description: PPTX shablon id'si (`json` manba uchun majburiy)
         deck:
           description: '`json` manba: `{subject, grade, topic, slides: [...]}`'
+    PresentationDashboard:
+      type: object
+      properties:
+        days:
+          type: integer
+        totals:
+          $ref: '#/components/schemas/PresentationDashboardTotals'
+        daily:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationDashboardDay'
+        by_source:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationDashboardSource'
+        by_subject:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationDashboardSubject'
+        by_grade:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationDashboardGrade'
+        top:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationDashboardRow'
+        attention:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationDashboardAttention'
+        coverage:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentationCoverageGrade'
+      required:
+      - attention
+      - by_grade
+      - by_source
+      - by_subject
+      - coverage
+      - daily
+      - days
+      - top
+      - totals
+    PresentationDashboardAttention:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        topic:
+          type: string
+        source:
+          type: string
+        pptx:
+          type: boolean
+        status:
+          type: string
+        grade:
+          type: integer
+        subject:
+          type: string
+          nullable: true
+        subject_title:
+          allOf:
+          - $ref: '#/components/schemas/LocalizedText'
+          nullable: true
+        book_title:
+          allOf:
+          - $ref: '#/components/schemas/LocalizedText'
+          nullable: true
+        book_id:
+          type: string
+          format: uuid
+          nullable: true
+        chapter_id:
+          type: string
+          format: uuid
+          nullable: true
+        opens:
+          type: integer
+        learners:
+          type: integer
+        problem:
+          $ref: '#/components/schemas/ProblemEnum'
+      required:
+      - book_id
+      - book_title
+      - chapter_id
+      - grade
+      - id
+      - learners
+      - opens
+      - pptx
+      - problem
+      - source
+      - status
+      - subject
+      - subject_title
+      - title
+      - topic
+    PresentationDashboardDay:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        opens:
+          type: integer
+      required:
+      - day
+      - opens
+    PresentationDashboardGrade:
+      type: object
+      properties:
+        grade:
+          type: integer
+        presentations:
+          type: integer
+        opens:
+          type: integer
+      required:
+      - grade
+      - opens
+      - presentations
+    PresentationDashboardRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        topic:
+          type: string
+        source:
+          type: string
+        pptx:
+          type: boolean
+        status:
+          type: string
+        grade:
+          type: integer
+        subject:
+          type: string
+          nullable: true
+        subject_title:
+          allOf:
+          - $ref: '#/components/schemas/LocalizedText'
+          nullable: true
+        book_title:
+          allOf:
+          - $ref: '#/components/schemas/LocalizedText'
+          nullable: true
+        book_id:
+          type: string
+          format: uuid
+          nullable: true
+        chapter_id:
+          type: string
+          format: uuid
+          nullable: true
+        opens:
+          type: integer
+        learners:
+          type: integer
+      required:
+      - book_id
+      - book_title
+      - chapter_id
+      - grade
+      - id
+      - learners
+      - opens
+      - pptx
+      - source
+      - status
+      - subject
+      - subject_title
+      - title
+      - topic
+    PresentationDashboardSource:
+      type: object
+      properties:
+        source:
+          $ref: '#/components/schemas/PresentationDashboardSourceSourceEnum'
+        presentations:
+          type: integer
+        opens:
+          type: integer
+      required:
+      - opens
+      - presentations
+      - source
+    PresentationDashboardSourceSourceEnum:
+      enum:
+      - pptx
+      - json
+      - pdf
+      - html
+      - template
+      type: string
+      description: |-
+        * `pptx` - pptx
+        * `json` - json
+        * `pdf` - pdf
+        * `html` - html
+        * `template` - template
+    PresentationDashboardSubject:
+      type: object
+      properties:
+        slug:
+          type: string
+          nullable: true
+        title:
+          allOf:
+          - $ref: '#/components/schemas/LocalizedText'
+          nullable: true
+        presentations:
+          type: integer
+        published:
+          type: integer
+        opens:
+          type: integer
+      required:
+      - opens
+      - presentations
+      - published
+      - slug
+      - title
+    PresentationDashboardTotals:
+      type: object
+      properties:
+        presentations:
+          type: integer
+        published:
+          type: integer
+        draft:
+          type: integer
+        visible:
+          type: integer
+          description: Saytda hozir ko'rinadiganlar
+        textbook:
+          type: integer
+          description: Darslik mavzusiga bog'langanlar
+        free:
+          type: integer
+          description: Erkin mavzudagilar
+        problems:
+          type: integer
+          description: Fayli yo'q yoki tayyorlashda xato
+        opens:
+          type: integer
+          description: Davrdagi ochilishlar
+        all_time_opens:
+          type: integer
+        opened_presentations:
+          type: integer
+          description: Davrda kamida bir marta ochilgan
+        learners:
+          type: integer
+          description: Davrda jarayoni yozilgan o'quvchilar
+        never_opened:
+          type: integer
+          description: Saytda bor, lekin hech ochilmagan
+      required:
+      - all_time_opens
+      - draft
+      - free
+      - learners
+      - never_opened
+      - opened_presentations
+      - opens
+      - presentations
+      - problems
+      - published
+      - textbook
+      - visible
+    PresentationDownload:
+      type: object
+      properties:
+        url:
+          type: string
+        filename:
+          type: string
+      required:
+      - filename
+      - url
     PresentationFacetGrade:
       type: object
       properties:
@@ -10599,6 +11420,18 @@ components:
         * `json` - JSON
         * `pdf` - PDF
         * `html` - HTML
+    PresentationStatEventKindEnum:
+      enum:
+      - open
+      type: string
+      description: '* `open` - open'
+    PresentationStatEventRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/PresentationStatEventKindEnum'
+      required:
+      - kind
     PresentationThemeEnum:
       enum:
       - math
@@ -10613,6 +11446,16 @@ components:
         * `tarix` - Tarix
         * `geo` - Geo
         * `default` - Default
+    ProblemEnum:
+      enum:
+      - render_failed
+      - no_file
+      - draft
+      type: string
+      description: |-
+        * `render_failed` - render_failed
+        * `no_file` - no_file
+        * `draft` - draft
     Profile:
       type: object
       properties:

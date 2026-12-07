@@ -3,6 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { getAdminApi } from "./api";
 import type {
   BookListParams,
+  BooksDashboardPeriod,
   GameDashboardPeriod,
   SupportListParams,
   UserListParams,
@@ -16,7 +17,7 @@ export const ADMIN_ROOT_KEY = ["admin"] as const;
 
 export const adminKeys = {
   dashboard: () => [...ADMIN_ROOT_KEY, "dashboard"] as const,
-  stats: (days: number) => [...ADMIN_ROOT_KEY, "stats", days] as const,
+  booksDashboard: (days: number) => [...ADMIN_ROOT_KEY, "books-dashboard", days] as const,
   gameDashboard: (days: number) => [...ADMIN_ROOT_KEY, "game-dashboard", days] as const,
   gameDashboardTopics: (days: number, grade: number, book: string | null) =>
     [...ADMIN_ROOT_KEY, "game-dashboard", days, "topics", grade, book] as const,
@@ -35,8 +36,11 @@ export const adminKeys = {
 export const adminQueries = {
   dashboard: () =>
     queryOptions({ queryKey: adminKeys.dashboard(), queryFn: () => getAdminApi().dashboard() }),
-  stats: (days: 7 | 30) =>
-    queryOptions({ queryKey: adminKeys.stats(days), queryFn: () => getAdminApi().stats(days) }),
+  booksDashboard: (days: BooksDashboardPeriod) =>
+    queryOptions({
+      queryKey: adminKeys.booksDashboard(days),
+      queryFn: () => getAdminApi().booksDashboard(days),
+    }),
   gameDashboard: (days: GameDashboardPeriod) =>
     queryOptions({
       queryKey: adminKeys.gameDashboard(days),

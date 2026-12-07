@@ -1,12 +1,9 @@
 import {
-  BarChart3,
-  BookMarked,
   BookOpen,
   Gamepad2,
   Inbox,
   LayoutDashboard,
   Library,
-  LayoutTemplate,
   Presentation,
   Users,
   type LucideIcon,
@@ -37,17 +34,12 @@ const ITEMS: AdminNavItem[] = [
     allowed: () => true,
   },
   {
-    key: "textbooks",
+    // Maktab darsliklari, Kutubxona va kitoblar analitikasi — bitta sahifaning tablari.
+    key: "books",
     href: ADMIN_ROUTES.pdfBooks,
     icon: BookOpen,
-    isActive: within(ADMIN_ROUTES.pdfBooks),
-    allowed: () => true,
-  },
-  {
-    key: "library",
-    href: ADMIN_ROUTES.library,
-    icon: BookMarked,
-    isActive: within(ADMIN_ROUTES.library),
+    isActive: (pathname) =>
+      within(ADMIN_ROUTES.pdfBooks)(pathname) || within(ADMIN_ROUTES.library)(pathname),
     allowed: () => true,
   },
   {
@@ -65,13 +57,6 @@ const ITEMS: AdminNavItem[] = [
     allowed: () => true,
   },
   {
-    key: "templates",
-    href: ADMIN_ROUTES.templates,
-    icon: LayoutTemplate,
-    isActive: within(ADMIN_ROUTES.templates),
-    allowed: () => true,
-  },
-  {
     key: "messages",
     href: ADMIN_ROUTES.messages,
     icon: Inbox,
@@ -83,13 +68,6 @@ const ITEMS: AdminNavItem[] = [
     href: ADMIN_ROUTES.subjects,
     icon: Library,
     isActive: within(ADMIN_ROUTES.subjects),
-    allowed: () => true,
-  },
-  {
-    key: "stats",
-    href: ADMIN_ROUTES.stats,
-    icon: BarChart3,
-    isActive: within(ADMIN_ROUTES.stats),
     allowed: () => true,
   },
   {

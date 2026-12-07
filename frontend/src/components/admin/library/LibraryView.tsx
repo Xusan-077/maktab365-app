@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BookMarked, Pencil, Plus, Search, Settings2, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -15,6 +15,7 @@ import { Button, buttonVariants } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Select, type SelectOption } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { withBooksSection } from "@/lib/admin/books-section";
 import { adminLibraryBookPath, ADMIN_ROUTES } from "@/lib/admin/routes";
 import { bookGroup } from "@/lib/books/filters";
 import type { Locale } from "@/lib/i18n/config";
@@ -165,7 +166,7 @@ function Filters({
  * Admin "Kutubxona": faqat kutubxona kitoblari (darsliklar — `/admin/kitoblar`). Filtrlar URL'da.
  * Turlarni admin boshqaradi (`/admin/kutubxona/turlar`).
  */
-export function LibraryView() {
+export function LibraryView({ nav }: { nav?: ReactNode } = {}) {
   const t = useTranslations("admin.library");
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -173,7 +174,7 @@ export function LibraryView() {
   const searchParams = useSearchParams();
   const params = useMemo(() => parseLibraryParams(searchParams), [searchParams]);
   const navigate = (next: LibraryListParams) => {
-    const query = serializeLibraryParams(next);
+    const query = withBooksSection(searchParams, serializeLibraryParams(next));
     router.replace(query ? `${pathname}?${query}` : pathname);
   };
   const update = (patch: Partial<LibraryListParams>) => navigate(withLibraryFilter(params, patch));
@@ -202,6 +203,7 @@ export function LibraryView() {
           </div>
         }
       />
+      {nav}
 
       <nav aria-label={t("filters.typesLabel")} className="-mx-4 sm:mx-0">
         <ul className="flex gap-2 overflow-x-auto px-4 pb-1 sm:flex-wrap sm:overflow-visible sm:px-0">

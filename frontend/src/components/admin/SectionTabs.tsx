@@ -1,0 +1,49 @@
+"use client";
+
+import type { LucideIcon } from "lucide-react";
+import { Link, usePathname } from "@/lib/i18n/navigation";
+import { cn } from "@/lib/utils/cn";
+
+export interface SectionTab<Id extends string> {
+  id: Id;
+  icon: LucideIcon;
+  label: string;
+  /** Query (`?…` yoki bo'sh) — joriy sahifa yo'liga qo'shiladi. */
+  query: string;
+}
+
+/** Admin sahifasi bo'limlari tablari (O'yinlar, Taqdimotlar, Kitoblar — bir xil ko'rinish). */
+export function SectionTabs<Id extends string>({
+  label,
+  tabs,
+  current,
+  testIdPrefix,
+}: {
+  label: string;
+  tabs: readonly SectionTab<Id>[];
+  current: Id;
+  testIdPrefix: string;
+}) {
+  const pathname = usePathname();
+  return (
+    <nav aria-label={label} className="border-border flex gap-1 overflow-x-auto border-b">
+      {tabs.map(({ id, icon: Icon, label: text, query }) => (
+        <Link
+          key={id}
+          href={`${pathname}${query}`}
+          aria-current={current === id ? "page" : undefined}
+          data-testid={`${testIdPrefix}-${id}`}
+          className={cn(
+            "-mb-px inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-4 text-sm font-medium transition-colors",
+            current === id
+              ? "border-primary-600 text-foreground"
+              : "text-muted hover:text-foreground border-transparent",
+          )}
+        >
+          <Icon aria-hidden className="size-4" />
+          {text}
+        </Link>
+      ))}
+    </nav>
+  );
+}
