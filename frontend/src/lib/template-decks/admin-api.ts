@@ -29,7 +29,7 @@ export interface AdminDeckListParams {
   pageSize?: number;
 }
 
-/** Admin taqdimotlar API'si (`/api/v1/admin/decks/`): editor+admin, yashirish/o'chirish — admin. */
+/** Admin taqdimotlar API'si (`/api/v1/admin/presentations/`): editor+admin, yashirish/o'chirish — admin. */
 export class TemplateDecksAdminApi {
   constructor(private readonly client: HttpClient = createHttpClient()) {}
 
@@ -43,25 +43,29 @@ export class TemplateDecksAdminApi {
       page: params.page ?? 1,
       page_size: params.pageSize ?? ADMIN_DECKS_PAGE_SIZE,
     };
-    return unwrap(await this.client.GET("/api/v1/admin/decks/", { params: { query } }));
+    return unwrap(await this.client.GET("/api/v1/admin/presentations/", { params: { query } }));
   }
 
   async get(id: string): Promise<DeckAdmin> {
-    return unwrap(await this.client.GET("/api/v1/admin/decks/{id}/", { params: { path: { id } } }));
+    return unwrap(
+      await this.client.GET("/api/v1/admin/presentations/{id}/", { params: { path: { id } } }),
+    );
   }
 
   /** Saqlamasdan tekshirish; xatolar `valid: false` javobida (200). */
   async validate(deck: unknown): Promise<DeckValidateResult> {
-    return unwrap(await this.client.POST("/api/v1/admin/decks/validate/", { body: { deck } }));
+    return unwrap(
+      await this.client.POST("/api/v1/admin/presentations/validate/", { body: { deck } }),
+    );
   }
 
   async create(input: DeckCreateInput): Promise<DeckAdmin> {
-    return unwrap(await this.client.POST("/api/v1/admin/decks/", { body: input }));
+    return unwrap(await this.client.POST("/api/v1/admin/presentations/", { body: input }));
   }
 
   async update(id: string, patch: DeckPatch): Promise<DeckAdmin> {
     return unwrap(
-      await this.client.PATCH("/api/v1/admin/decks/{id}/", {
+      await this.client.PATCH("/api/v1/admin/presentations/{id}/", {
         params: { path: { id } },
         body: patch,
       }),
@@ -70,7 +74,7 @@ export class TemplateDecksAdminApi {
 
   async remove(id: string): Promise<void> {
     const result: { error?: unknown; response: Response } = await this.client.DELETE(
-      "/api/v1/admin/decks/{id}/",
+      "/api/v1/admin/presentations/{id}/",
       { params: { path: { id } } },
     );
     if (result.error !== undefined) unwrap({ error: result.error, response: result.response });
@@ -78,13 +82,17 @@ export class TemplateDecksAdminApi {
 
   async publish(id: string): Promise<DeckAdmin> {
     return unwrap(
-      await this.client.POST("/api/v1/admin/decks/{id}/publish/", { params: { path: { id } } }),
+      await this.client.POST("/api/v1/admin/presentations/{id}/publish/", {
+        params: { path: { id } },
+      }),
     );
   }
 
   async unpublish(id: string): Promise<DeckAdmin> {
     return unwrap(
-      await this.client.POST("/api/v1/admin/decks/{id}/unpublish/", { params: { path: { id } } }),
+      await this.client.POST("/api/v1/admin/presentations/{id}/unpublish/", {
+        params: { path: { id } },
+      }),
     );
   }
 
@@ -94,7 +102,7 @@ export class TemplateDecksAdminApi {
     file: { name: string; size: number; type: string },
   ): Promise<PdfUploadPlan> {
     return unwrap(
-      await this.client.POST("/api/v1/admin/decks/{id}/pdf/upload-init/", {
+      await this.client.POST("/api/v1/admin/presentations/{id}/pdf/upload-init/", {
         params: { path: { id } },
         body: { filename: file.name, size: file.size, content_type: file.type },
       }),
@@ -103,7 +111,7 @@ export class TemplateDecksAdminApi {
 
   async completePdfUpload(id: string, parts: PdfUploadPart[]): Promise<DeckAdmin> {
     return unwrap(
-      await this.client.POST("/api/v1/admin/decks/{id}/pdf/upload-complete/", {
+      await this.client.POST("/api/v1/admin/presentations/{id}/pdf/upload-complete/", {
         params: { path: { id } },
         body: { parts },
       }),
@@ -111,7 +119,7 @@ export class TemplateDecksAdminApi {
   }
 
   async abortPdfUpload(id: string): Promise<void> {
-    const result = await this.client.POST("/api/v1/admin/decks/{id}/pdf/upload-abort/", {
+    const result = await this.client.POST("/api/v1/admin/presentations/{id}/pdf/upload-abort/", {
       params: { path: { id } },
     });
     if (result.error) unwrap(result);
@@ -120,12 +128,14 @@ export class TemplateDecksAdminApi {
   /** PPTX shablonli taqdimotni qayta tayyorlash (xato bo'lganda). */
   async render(id: string): Promise<DeckAdmin> {
     return unwrap(
-      await this.client.POST("/api/v1/admin/decks/{id}/render/", { params: { path: { id } } }),
+      await this.client.POST("/api/v1/admin/presentations/{id}/render/", {
+        params: { path: { id } },
+      }),
     );
   }
 
   async listTemplates(): Promise<PptxTemplate[]> {
-    return unwrap(await this.client.GET("/api/v1/admin/deck-templates/"));
+    return unwrap(await this.client.GET("/api/v1/admin/presentations/templates/"));
   }
 
   /** PPTX shablon yuklash; tekshiruv xatolari `ApiError.details.file` da (`layout_missing:…`). */
@@ -135,7 +145,7 @@ export class TemplateDecksAdminApi {
     file: File;
   }): Promise<PptxTemplate> {
     return unwrap(
-      await this.client.POST("/api/v1/admin/deck-templates/", {
+      await this.client.POST("/api/v1/admin/presentations/templates/", {
         body: { name: input.name, subject: input.subject, file: "" },
         bodySerializer: () => {
           const form = new FormData();
@@ -150,7 +160,7 @@ export class TemplateDecksAdminApi {
 
   async removeTemplate(id: string): Promise<void> {
     const result: { error?: unknown; response: Response } = await this.client.DELETE(
-      "/api/v1/admin/deck-templates/{id}/",
+      "/api/v1/admin/presentations/templates/{id}/",
       { params: { path: { id } } },
     );
     if (result.error !== undefined) unwrap({ error: result.error, response: result.response });
@@ -159,7 +169,7 @@ export class TemplateDecksAdminApi {
   /** PDF 1-sahifasidan muqova: brauzer chizib yuboradi (ixtiyoriy). */
   async uploadPageCover(id: string, cover: File): Promise<DeckAdmin> {
     return unwrap(
-      await this.client.POST("/api/v1/admin/decks/{id}/page-cover/", {
+      await this.client.POST("/api/v1/admin/presentations/{id}/page-cover/", {
         params: { path: { id } },
         body: { cover: "" },
         bodySerializer: () => {
@@ -173,7 +183,7 @@ export class TemplateDecksAdminApi {
 }
 
 /** Namuna PPTX shablon (BFF orqali, cookie bilan): oddiy havola sifatida yuklab olinadi. */
-export const PPTX_SAMPLE_URL = `${BFF_PREFIX}/api/v1/admin/deck-templates/sample`;
+export const PPTX_SAMPLE_URL = `${BFF_PREFIX}/api/v1/admin/presentations/templates/sample`;
 
 let instance: TemplateDecksAdminApi | undefined;
 

@@ -1,19 +1,52 @@
+"""Taqdimotlar API'sining yagona serializer'lari (`/presentations/…`, `/admin/presentations/…`).
+
+Barcha manbalar (`template`, `json` — PPTX shablon, `pdf`, `html`) bitta `Presentation` modelida;
+`subject` — doim fan slug'i (`content.Subject`), tema kaliti — `theme` (hisoblangan),
+`base_theme` va `theme_override` (admin)."""
+
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from .deck_schemas import DeckSlides
 from .models import (
+    PptxTemplate,
     Presentation,
     PresentationProgress,
+    RenderStatus,
     Source,
     Status,
     ThemeChoices,
 )
+from .pptx_rules import LAYOUT_RULES
 from .schemas import INTERACTIVE_TYPES, PresentationSlides
+from .services import subject_titles
+from .storage import file_url
 
 
 @extend_schema_field(PresentationSlides)
 class SlidesField(serializers.JSONField):
-    """Slaydlar JSON'i; tekshiruv `rules.validate_slides` da (yo'l → kod xatolari)."""
+    """Kod shablonli (`template`) slaydlar; tekshiruv `rules.validate_slides` da."""
+
+
+@extend_schema_field(DeckSlides)
+class DeckSlidesField(serializers.JSONField):
+    """PPTX shablonli (`json`) slaydlar; tekshiruv `deck_rules.validate_deck` da."""
+
+
+# --- Yordamchilar ---
+
+
+def cover_url(obj: Presentation) -> str | None:
+    """Admin yuklagan muqova, bo'lmasa 1-sahifadan (PDF yoki PPTX'dan tayyorlangan PDF)."""
+    return file_url(obj.cover_image or obj.page_cover)
+
+
+def pdf_url(obj: Presentation) -> str | None:
+    """PDF manba yoki PPTX shablondan tayyorlangan PDF."""
+    rendered = obj.source == Source.JSON and obj.pptx_template_id
+    if not (obj.source == Source.PDF or rendered) or not obj.pdf_file:
+        return None
+    return obj.pdf_file.url
 
 
 class PresentationBookSerializer(serializers.Serializer):
@@ -21,77 +54,6 @@ class PresentationBookSerializer(serializers.Serializer):
     slug = serializers.CharField()
     grade = serializers.IntegerField()
     title = serializers.JSONField()
-
-
-def cover_url(obj: Presentation) -> str | None:
-    from .storage import file_url
-
-    return file_url(obj.cover_image or (obj.page_cover if obj.source == Source.PDF else ""))
-
-
-class PresentationSerializer(serializers.ModelSerializer):
-    """Ochiq javob (o'quvchi ham ko'radi)."""
-
-    chapter_id = serializers.UUIDField(read_only=True)
-    chapter_title = serializers.CharField(source="chapter.title", read_only=True)
-    book = serializers.SerializerMethodField()
-    theme = serializers.ChoiceField(choices=ThemeChoices.choices, read_only=True)
-    slides = SlidesField(read_only=True)
-    slide_count = serializers.IntegerField(read_only=True)
-    pdf_url = serializers.SerializerMethodField(
-        help_text="PDF manba: fayl (ommaviy saqlash, Range so'rovlari bilan) — pleer uni brauzerda "
-        "pdf.js bilan sahifama-sahifa chizadi; sahifalar soni `slide_count` da"
-    )
-    html_url = serializers.SerializerMethodField(
-        help_text="HTML manba: o'z-o'zidan ishlaydigan taqdimot fayli (`?embed=1` bilan ochiladi)"
-    )
-    cover_url = serializers.SerializerMethodField(
-        help_text="Muqova: admin yuklagan rasm, bo'lmasa PDF'ning 1-sahifasi"
-    )
-
-    class Meta:
-        model = Presentation
-        fields = (
-            "id",
-            "slug",
-            "title",
-            "chapter_id",
-            "chapter_title",
-            "book",
-            "subject",
-            "theme",
-            "grade",
-            "source",
-            "status",
-            "slides",
-            "slide_count",
-            "pdf_url",
-            "html_url",
-            "cover_url",
-            "published_at",
-            "updated_at",
-        )
-        read_only_fields = fields
-
-    def get_html_url(self, obj: Presentation) -> str | None:
-        from .storage import file_url
-
-        return file_url(obj.html_file) if obj.source == Source.HTML else None
-
-    def get_cover_url(self, obj: Presentation) -> str | None:
-        return cover_url(obj)
-
-    @extend_schema_field(PresentationBookSerializer)
-    def get_book(self, obj: Presentation) -> dict:
-        book = obj.chapter.book
-        return {"id": book.pk, "slug": book.slug, "grade": book.grade, "title": book.title}
-
-    def get_pdf_url(self, obj: Presentation) -> str | None:
-        # PDF manba yoki PPTX shablondan tayyorlangan PDF (JSON manba).
-        rendered = obj.source == Source.JSON and obj.pptx_template_id
-        if not (obj.source == Source.PDF or rendered) or not obj.pdf_file:
-            return None
-        return obj.pdf_file.url
 
 
 class PresentationCatalogSubjectSerializer(serializers.Serializer):
@@ -103,49 +65,96 @@ class PresentationCatalogBookSerializer(PresentationBookSerializer):
     subject = PresentationCatalogSubjectSerializer(allow_null=True)
 
 
-class PresentationCardSerializer(serializers.ModelSerializer):
-    """Ochiq katalog kartasi: slaydlarsiz, faqat ko'rinish uchun yig'ma."""
+class PresentationChapterSerializer(serializers.Serializer):
+    """Taqdimot bog'langan darslik mavzusi (mundarija bo'limi) va uning kitobi."""
 
-    chapter_id = serializers.UUIDField(read_only=True)
-    chapter_title = serializers.CharField(source="chapter.title", read_only=True)
-    book = serializers.SerializerMethodField()
-    theme = serializers.ChoiceField(choices=ThemeChoices.choices, read_only=True)
+    id = serializers.UUIDField()
+    title = serializers.CharField()
+    book_id = serializers.UUIDField()
+    book_title = serializers.JSONField(help_text="LocalizedText")
+    grade = serializers.IntegerField()
+
+
+class _BaseSerializer(serializers.ModelSerializer):
+    """Umumiy maydonlar: mavzu, darslik (bo'lsa), fan, tema, muqova."""
+
+    chapter_id = serializers.UUIDField(read_only=True, allow_null=True)
+    chapter_title = serializers.SerializerMethodField()
+    subject = serializers.CharField(
+        source="subject_slug", read_only=True, help_text="Fan slug'i (`content.Subject`)"
+    )
+    subject_title = serializers.SerializerMethodField(help_text="Fan nomi (LocalizedText)")
+    theme = serializers.ChoiceField(
+        choices=ThemeChoices.choices, read_only=True, help_text="Tema: `theme_override` yoki asosiy"
+    )
+    pptx_template = serializers.UUIDField(
+        source="pptx_template_id",
+        read_only=True,
+        allow_null=True,
+        help_text="PPTX shablon (`json` manba; sayt tayyorlangan PDF'ni ko'rsatadi)",
+    )
     slide_count = serializers.IntegerField(read_only=True)
+    cover_url = serializers.SerializerMethodField(
+        help_text="Muqova: admin yuklagan rasm yoki 1-sahifa; bo'lmasa karta fan temasida chiziladi"
+    )
+
+    def get_chapter_title(self, obj: Presentation) -> str | None:
+        return obj.chapter.title if obj.chapter_id else None
+
+    @extend_schema_field(serializers.JSONField(allow_null=True))
+    def get_subject_title(self, obj: Presentation) -> dict | None:
+        titles = self.context.get("subject_titles")
+        if titles is None:
+            if obj.chapter_id and obj.chapter.book.subject.slug == obj.subject_slug:
+                return obj.chapter.book.subject.title
+            titles = subject_titles([obj.subject_slug])
+        return titles.get(obj.subject_slug)
+
+    def get_cover_url(self, obj: Presentation) -> str | None:
+        return cover_url(obj)
+
+
+# --- Ochiq ---
+
+
+class PresentationCardSerializer(_BaseSerializer):
+    """Katalog kartasi: slaydlarsiz yig'ma. Darslikka bog'lanmagan taqdimotda `book` — `null`."""
+
+    book = serializers.SerializerMethodField()
     summary = serializers.SerializerMethodField()
     slide_types = serializers.SerializerMethodField()
     interactive_count = serializers.SerializerMethodField()
     quiz_questions = serializers.SerializerMethodField()
-    cover_url = serializers.SerializerMethodField(
-        help_text="Muqova: admin yuklagan rasm yoki PDF'ning 1-sahifasi; bo'lmasa karta fan "
-        "temasida chiziladi"
-    )
 
     class Meta:
         model = Presentation
         fields = (
             "id",
             "title",
+            "topic",
             "chapter_id",
             "chapter_title",
             "book",
+            "subject",
+            "subject_title",
             "theme",
             "grade",
+            "source",
+            "pptx_template",
             "slide_count",
             "summary",
             "slide_types",
             "interactive_count",
             "quiz_questions",
-            "source",
             "cover_url",
             "updated_at",
         )
         read_only_fields = fields
 
-    def get_cover_url(self, obj: Presentation) -> str | None:
-        return cover_url(obj)
-
-    @extend_schema_field(PresentationCatalogBookSerializer)
-    def get_book(self, obj: Presentation) -> dict:
+    @extend_schema_field(PresentationCatalogBookSerializer(allow_null=True))
+    def get_book(self, obj: Presentation) -> dict | None:
+        if not obj.chapter_id:
+            return None
         book = obj.chapter.book
         subject = book.subject
         return {
@@ -156,22 +165,92 @@ class PresentationCardSerializer(serializers.ModelSerializer):
             "subject": {"slug": subject.slug, "title": subject.title} if subject else None,
         }
 
+    def _slides(self, obj: Presentation) -> list[dict]:
+        return obj.slides if obj.source == Source.TEMPLATE else []
+
     def get_summary(self, obj: Presentation) -> str:
         """Sarlavha slaydining kirish matni (`**qalin**`, `$…$` bilan — klient tozalaydi)."""
-        first = obj.slides[0] if obj.slides else {}
+        slides = self._slides(obj)
+        first = slides[0] if slides else {}
         return str(first.get("intro", "")) if first.get("type") == "title" else ""
 
     def get_slide_types(self, obj: Presentation) -> list[str]:
-        """Takrorlanmas turlar, slaydlardagi tartibda."""
-        return list(dict.fromkeys(str(slide.get("type", "")) for slide in obj.slides))
+        """Takrorlanmas turlar, slaydlardagi tartibda (faqat `template` manba)."""
+        return list(dict.fromkeys(str(slide.get("type", "")) for slide in self._slides(obj)))
 
     def get_interactive_count(self, obj: Presentation) -> int:
-        return sum(1 for slide in obj.slides if slide.get("type") in INTERACTIVE_TYPES)
+        return sum(1 for slide in self._slides(obj) if slide.get("type") in INTERACTIVE_TYPES)
 
     def get_quiz_questions(self, obj: Presentation) -> int:
         return sum(
-            len(slide.get("questions", [])) for slide in obj.slides if slide.get("type") == "quiz"
+            len(slide.get("questions", []))
+            for slide in self._slides(obj)
+            if slide.get("type") == "quiz"
         )
+
+
+class PresentationSerializer(_BaseSerializer):
+    """Ochiq taqdimot (o'quvchi ham ko'radi): `GET presentations/{id}/` va mavzu pleeri."""
+
+    book = serializers.SerializerMethodField()
+    slides = serializers.SerializerMethodField()
+    pdf_url = serializers.SerializerMethodField(
+        help_text="PDF manba yoki PPTX shablondan tayyorlangan PDF — pleer uni pdf.js bilan "
+        "sahifama-sahifa chizadi; sahifalar soni `slide_count` da"
+    )
+    pptx_url = serializers.SerializerMethodField(help_text="PPTX shablonli: tayyor `.pptx` fayl")
+    html_url = serializers.SerializerMethodField(
+        help_text="HTML manba: o'z-o'zidan ishlaydigan taqdimot fayli (`?embed=1` bilan ochiladi)"
+    )
+
+    class Meta:
+        model = Presentation
+        fields = (
+            "id",
+            "slug",
+            "title",
+            "topic",
+            "chapter_id",
+            "chapter_title",
+            "book",
+            "subject",
+            "subject_title",
+            "theme",
+            "grade",
+            "source",
+            "status",
+            "pptx_template",
+            "slides",
+            "slide_count",
+            "pdf_url",
+            "pptx_url",
+            "html_url",
+            "cover_url",
+            "published_at",
+            "updated_at",
+        )
+        read_only_fields = fields
+
+    @extend_schema_field(PresentationBookSerializer(allow_null=True))
+    def get_book(self, obj: Presentation) -> dict | None:
+        if not obj.chapter_id:
+            return None
+        book = obj.chapter.book
+        return {"id": book.pk, "slug": book.slug, "grade": book.grade, "title": book.title}
+
+    @extend_schema_field(PresentationSlides)
+    def get_slides(self, obj: Presentation) -> list:
+        """Kod shablonli slaydlar; boshqa manbalarda — bo'sh (ular fayl/PDF orqali ko'rinadi)."""
+        return obj.slides if obj.source == Source.TEMPLATE else []
+
+    def get_pdf_url(self, obj: Presentation) -> str | None:
+        return pdf_url(obj)
+
+    def get_pptx_url(self, obj: Presentation) -> str | None:
+        return file_url(obj.pptx_file)
+
+    def get_html_url(self, obj: Presentation) -> str | None:
+        return file_url(obj.html_file) if obj.source == Source.HTML else None
 
 
 class PresentationFacetGradeSerializer(serializers.Serializer):
@@ -191,29 +270,69 @@ class PresentationFacetsSerializer(serializers.Serializer):
     subjects = PresentationFacetSubjectSerializer(many=True)
 
 
+# --- Admin ---
+
+
 class PresentationAdminSerializer(PresentationSerializer):
+    base_theme = serializers.ChoiceField(
+        source="subject",
+        choices=ThemeChoices.choices,
+        read_only=True,
+        help_text="Asosiy tema kaliti (fandan); `theme_override` bo'lsa u ustun",
+    )
     theme_override = serializers.CharField(read_only=True)
-    html_size = serializers.IntegerField(read_only=True)
-    pdf_size = serializers.IntegerField(read_only=True)
+    chapter = serializers.SerializerMethodField(
+        help_text="Darslik mavzusi (sinf → darslik → mundarija bo'limi); bog'lanmagan — `null`"
+    )
+    deck_slides = serializers.SerializerMethodField(
+        help_text="PPTX shablonli (`json`) taqdimot slaydlari; boshqa manbalarda `null`"
+    )
     custom_cover = serializers.SerializerMethodField(
-        help_text="Muqova admin yuklagan rasmmi (`false` — PDF'ning 1-sahifasi yoki yo'q)"
+        help_text="Muqova admin yuklagan rasmmi (`false` — 1-sahifa muqovasi yoki yo'q)"
     )
     page_cover = serializers.SerializerMethodField(
-        help_text="PDF 1-sahifasidan avtomatik muqova bormi (`false` — admin sahifasi uni "
-        "brauzerda chizib `page-cover/` ga yuklaydi)"
+        help_text="1-sahifadan avtomatik muqova bormi (`false` — admin sahifasi uni brauzerda "
+        "chizib `page-cover/` ga yuklaydi)"
     )
+    html_size = serializers.IntegerField(read_only=True)
+    pdf_size = serializers.IntegerField(read_only=True)
+    render_status = serializers.ChoiceField(choices=RenderStatus.choices, read_only=True)
+    render_error = serializers.CharField(read_only=True)
 
     class Meta(PresentationSerializer.Meta):
         fields = (
             *PresentationSerializer.Meta.fields,
+            "base_theme",
+            "theme_override",
+            "chapter",
+            "deck_slides",
             "custom_cover",
             "page_cover",
-            "theme_override",
             "html_size",
             "pdf_size",
+            "render_status",
+            "render_error",
             "created_at",
         )
         read_only_fields = fields
+
+    @extend_schema_field(PresentationChapterSerializer(allow_null=True))
+    def get_chapter(self, obj: Presentation) -> dict | None:
+        if not obj.chapter_id:
+            return None
+        chapter = obj.chapter
+        book = chapter.book
+        return {
+            "id": chapter.pk,
+            "title": chapter.title,
+            "book_id": book.pk,
+            "book_title": book.title,
+            "grade": book.grade,
+        }
+
+    @extend_schema_field(DeckSlidesField(allow_null=True))
+    def get_deck_slides(self, obj: Presentation) -> list | None:
+        return obj.slides if obj.source == Source.JSON else None
 
     def get_custom_cover(self, obj: Presentation) -> bool:
         return bool(obj.cover_image)
@@ -226,35 +345,88 @@ class CoverUploadSerializer(serializers.Serializer):
     cover = serializers.ImageField(help_text="Muqova (JPEG/PNG/WebP), katalog kartasida")
 
 
+CHAPTER_HELP = (
+    "Darslik mavzusi (mundarija bo'limi) id'si: fan, sinf va mavzu nomi kitobdan olinadi. "
+    "Bitta mavzuga bitta taqdimot (409 `presentation_exists`)"
+)
+
+
 class PresentationCreateSerializer(serializers.Serializer):
-    chapter_id = serializers.UUIDField()
-    title = serializers.CharField(max_length=200)
+    """Har qanday manba. `template`/`html` — darslik mavzusi (`chapter_id`) majburiy, qoralama
+    bo'lib yaratiladi. `json`/`pdf` — `chapter_id` yoki `subject`+`grade`+`topic`; darhol nashr
+    qilinadi (PDF fayl yuklangach, JSON PDF'i tayyor bo'lgach saytda ko'rinadi)."""
+
     source = serializers.ChoiceField(choices=Source.choices, default=Source.TEMPLATE)
-    subject = serializers.ChoiceField(choices=ThemeChoices.choices, required=False)
+    chapter_id = serializers.UUIDField(required=False, help_text=CHAPTER_HELP)
+    title = serializers.CharField(max_length=200, required=False)
+    topic = serializers.CharField(max_length=200, required=False)
+    subject = serializers.SlugField(
+        max_length=80, required=False, help_text="Fan slug'i (`content.Subject`); `chapter_id` siz"
+    )
+    grade = serializers.IntegerField(min_value=1, max_value=11, required=False)
+    base_theme = serializers.ChoiceField(choices=ThemeChoices.choices, required=False)
     theme_override = serializers.ChoiceField(
         choices=ThemeChoices.choices, required=False, allow_blank=True
     )
-    slides = SlidesField(required=False)
+    slides = SlidesField(required=False, help_text="`template` manba: slaydlar (qoralama)")
+    pptx_template = serializers.UUIDField(
+        required=False, help_text="PPTX shablon id'si (`json` manba uchun majburiy)"
+    )
+    deck = serializers.JSONField(
+        required=False, help_text="`json` manba: `{subject, grade, topic, slides: [...]}`"
+    )
+
+    def validate(self, attrs):
+        errors: dict[str, list[str]] = {}
+        source = attrs["source"]
+        if source in (Source.TEMPLATE, Source.HTML):
+            if not attrs.get("chapter_id"):
+                errors["chapter_id"] = ["required"]
+        elif not attrs.get("chapter_id"):
+            if not (attrs.get("topic") or attrs.get("title")):
+                errors["topic"] = ["required"]
+            for field in ("subject", "grade"):
+                if attrs.get(field) in (None, ""):
+                    errors[field] = ["required"]
+        if source == Source.JSON:
+            if not attrs.get("pptx_template"):
+                errors["pptx_template"] = ["required"]
+            if "deck" not in attrs:
+                errors["deck"] = ["required"]
+        if errors:
+            raise serializers.ValidationError(errors)
+        return attrs
 
 
 class PresentationUpdateSerializer(serializers.Serializer):
+    chapter_id = serializers.UUIDField(required=False, help_text=CHAPTER_HELP)
     title = serializers.CharField(max_length=200, required=False)
-    subject = serializers.ChoiceField(choices=ThemeChoices.choices, required=False)
+    topic = serializers.CharField(max_length=200, required=False)
+    subject = serializers.SlugField(max_length=80, required=False, help_text="Fan slug'i")
+    grade = serializers.IntegerField(min_value=1, max_value=11, required=False)
+    base_theme = serializers.ChoiceField(choices=ThemeChoices.choices, required=False)
     theme_override = serializers.ChoiceField(
         choices=ThemeChoices.choices, required=False, allow_blank=True
     )
-    slides = SlidesField(required=False)
+    slides = SlidesField(
+        required=False,
+        help_text="`template` manba; nashr qilinganda nashr qoidalaridan o'tishi shart. "
+        "Boshqa manbalarda e'tiborsiz",
+    )
+    pptx_template = serializers.UUIDField(required=False, help_text="Faqat `json` manba")
+    deck = serializers.JSONField(required=False, help_text="Faqat `json` manba")
 
 
 class PresentationListQuerySerializer(serializers.Serializer):
-    status = serializers.ChoiceField(choices=Status.choices, required=False)
-    subject = serializers.ChoiceField(choices=ThemeChoices.choices, required=False)
     q = serializers.CharField(required=False, allow_blank=True, max_length=100)
-    grade = serializers.IntegerField(required=False, min_value=1, max_value=11)
-    book_subject = serializers.SlugField(
-        required=False, max_length=80, help_text="Kitob fanining slug'i (tema emas)"
+    status = serializers.ChoiceField(choices=Status.choices, required=False)
+    source = serializers.ChoiceField(choices=Source.choices, required=False)
+    subject = serializers.SlugField(required=False, max_length=80, help_text="Fan slug'i")
+    theme = serializers.ChoiceField(
+        choices=ThemeChoices.choices, required=False, help_text="Asosiy tema kaliti"
     )
-    book = serializers.UUIDField(required=False, help_text="Darslik id'si")
+    grade = serializers.IntegerField(required=False, min_value=1, max_value=11)
+    book = serializers.UUIDField(required=False, help_text="Darslik: shu kitob mavzularidagilari")
 
 
 class HtmlUploadSerializer(serializers.Serializer):
@@ -283,6 +455,65 @@ class DeckImportPreviewSerializer(serializers.Serializer):
     slides = SlidesField()
     slide_count = serializers.IntegerField()
     errors = serializers.DictField(child=serializers.ListField(child=serializers.CharField()))
+
+
+class DeckValidateRequestSerializer(serializers.Serializer):
+    deck = serializers.JSONField()
+
+
+class DeckValidateResponseSerializer(serializers.Serializer):
+    valid = serializers.BooleanField()
+    slides = DeckSlidesField()
+    slide_count = serializers.IntegerField()
+    errors = serializers.DictField(child=serializers.ListField(child=serializers.CharField()))
+
+
+# --- PPTX shablonlar ---
+
+
+class PptxTemplateSerializer(serializers.ModelSerializer):
+    subject = serializers.CharField(source="subject_slug", read_only=True)
+    file_url = serializers.SerializerMethodField(help_text="Yuklangan shablon fayli")
+    deck_count = serializers.IntegerField(read_only=True, help_text="Shu shablondagi taqdimotlar")
+    layouts = serializers.DictField(
+        child=serializers.ListField(child=serializers.CharField()),
+        read_only=True,
+        help_text="Maket → topilgan matn joylari",
+    )
+    fonts = serializers.ListField(child=serializers.CharField(), read_only=True)
+    missing_fonts = serializers.ListField(
+        child=serializers.CharField(),
+        read_only=True,
+        help_text="Serverda yo'q shriftlar: PDF'da o'xshashi bilan almashadi",
+    )
+
+    class Meta:
+        model = PptxTemplate
+        fields = (
+            "id",
+            "name",
+            "subject",
+            "size",
+            "file_url",
+            "layouts",
+            "fonts",
+            "missing_fonts",
+            "deck_count",
+            "created_at",
+        )
+        read_only_fields = fields
+
+    def get_file_url(self, obj: PptxTemplate) -> str | None:
+        return obj.file.url if obj.file else None
+
+
+class PptxTemplateUploadSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=120)
+    subject = serializers.SlugField(max_length=80)
+    file = serializers.FileField(help_text=f"`.pptx`, maketlar: {', '.join(LAYOUT_RULES)}")
+
+
+# --- O'quvchi jarayoni ---
 
 
 class QuizScoreSerializer(serializers.Serializer):

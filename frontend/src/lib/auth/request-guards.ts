@@ -83,7 +83,7 @@ export const isPresentationUploadPath = (path: string) => PRESENTATION_UPLOAD_PA
 
 /** PPTX shablon yuklash (≤ 50 MB, backend `PPTX_TEMPLATE_MAX_BYTES`): multipart zaxirasi bilan. */
 export const MAX_DECK_TEMPLATE_BODY_BYTES = 50 * 1024 * 1024 + 64 * 1024;
-const DECK_TEMPLATE_UPLOAD_PATH = /^\/api\/v1\/admin\/deck-templates\/$/;
+const DECK_TEMPLATE_UPLOAD_PATH = /^\/api\/v1\/admin\/presentations\/templates\/$/;
 
 export function bodyLimitFor(path: string): number {
   if (isPdfUploadPath(path)) return MAX_PDF_BODY_BYTES;

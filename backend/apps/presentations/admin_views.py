@@ -1,13 +1,16 @@
-"""Admin (editor+admin): prezentatsiyalar CRUD, nashr, JSON import/eksport, namunalar.
+"""Admin (editor+admin): barcha taqdimotlar (`template`, `json` — PPTX shablon, `pdf`, `html`)
+bitta API'da — `/api/v1/admin/presentations/…`: CRUD, nashr, fayllar, PPTX shablonlar,
+JSON tekshiruv/import/eksport, namunalar.
 
 O'chirish va nashrdan qaytarish — faqat admin (kitoblar kabi). Audit `presentation`."""
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Count, Q
+from django.http import HttpResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.exceptions import APIException, NotFound
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -23,15 +26,21 @@ from apps.content.pdf_serializers import (
 from apps.core.pagination import DefaultPagination
 from apps.core.throttling import PdfUploadThrottle
 
-from . import services
-from .models import Presentation, Source, Status
-from .rules import validate_slides
+from . import authoring, pptx_services, services
+from .deck_rules import validate_deck
+from .models import PptxTemplate, Presentation
+from .pptx_rules import PPTX_MIME
+from .pptx_sample import build_template
 from .serializers import (
     CoverUploadSerializer,
     DeckExportSerializer,
     DeckImportPreviewSerializer,
     DeckImportRequestSerializer,
+    DeckValidateRequestSerializer,
+    DeckValidateResponseSerializer,
     HtmlUploadSerializer,
+    PptxTemplateSerializer,
+    PptxTemplateUploadSerializer,
     PresentationAdminSerializer,
     PresentationCreateSerializer,
     PresentationListQuerySerializer,
@@ -41,18 +50,32 @@ from .services import SAMPLE_SUBJECTS
 
 TAG = ["admin"]
 TARGET = "presentation"
-SNAPSHOT_FIELDS = ("title", "subject", "theme_override", "status", "source")
+SNAPSHOT_FIELDS = (
+    "title",
+    "topic",
+    "subject_slug",
+    "grade",
+    "subject",
+    "theme_override",
+    "status",
+    "source",
+    "pptx_template_id",
+)
+
+
+def _admin_presentations():
+    return Presentation.objects.select_related("chapter__book__subject")
 
 
 def _get(pk) -> Presentation:
-    presentation = (
-        Presentation.objects.select_related("chapter__book__subject")
-        .filter(pk=pk, chapter__isnull=False)  # yangi (`json`/`pdf`) taqdimotlar `deck_views` da
-        .first()
-    )
+    presentation = _admin_presentations().filter(pk=pk).first()
     if presentation is None:
         raise NotFound()
     return presentation
+
+
+def _serialize(presentation: Presentation) -> dict:
+    return PresentationAdminSerializer(presentation).data
 
 
 def _record(request, action: str, presentation: Presentation, before=None) -> None:
@@ -61,7 +84,7 @@ def _record(request, action: str, presentation: Presentation, before=None) -> No
         action,
         TARGET,
         presentation.pk,
-        label=presentation.title[:60],
+        label=(presentation.title or presentation.topic)[:60],
         before=before,
         after=audit.snapshot(presentation, SNAPSHOT_FIELDS),
         request=request,
@@ -78,50 +101,80 @@ class PresentationAdminListView(APIView):
         tags=TAG,
         parameters=[PresentationListQuerySerializer],
         responses=PresentationAdminSerializer(many=True),
-        summary="Prezentatsiyalar (`?status=&subject=&grade=&book_subject=&book=&q=`), "
+        summary="Barcha taqdimotlar (`?q=&status=&source=&subject=&theme=&grade=&book=`), "
         "oxirgi o'zgargan birinchi",
     )
     def get(self, request):
         query = PresentationListQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
         params = query.validated_data
-        queryset = (
-            Presentation.objects.select_related("chapter__book__subject")
-            .filter(chapter__isnull=False)
-            .order_by("-updated_at")
-        )
-        if params.get("status"):
-            queryset = queryset.filter(status=params["status"])
-        if params.get("subject"):
-            queryset = queryset.filter(subject=params["subject"])
-        if params.get("grade"):
-            queryset = queryset.filter(chapter__book__grade=params["grade"])
-        if params.get("book_subject"):
-            queryset = queryset.filter(chapter__book__subject__slug=params["book_subject"])
-        if params.get("book"):
-            queryset = queryset.filter(chapter__book_id=params["book"])
+        queryset = _admin_presentations().order_by("-updated_at")
+        for param, field in (
+            ("status", "status"),
+            ("source", "source"),
+            ("subject", "subject_slug"),
+            ("theme", "subject"),
+            ("grade", "grade"),
+            ("book", "chapter__book_id"),
+        ):
+            if params.get(param):
+                queryset = queryset.filter(**{field: params[param]})
         if params.get("q"):
+            term = params["q"]
             queryset = queryset.filter(
-                Q(title__icontains=params["q"]) | Q(chapter__title__icontains=params["q"])
+                Q(title__icontains=term)
+                | Q(topic__icontains=term)
+                | Q(chapter__title__icontains=term)
+                | Q(subject_slug__icontains=term)
             )
-        paginator = self.pagination_class()
+        paginator = DefaultPagination()
         page = paginator.paginate_queryset(queryset, request, view=self)
-        return paginator.get_paginated_response(PresentationAdminSerializer(page, many=True).data)
+        titles = services.subject_titles(row.subject_slug for row in page)
+        data = PresentationAdminSerializer(page, many=True, context={"subject_titles": titles})
+        return paginator.get_paginated_response(data.data)
 
     @extend_schema(
         operation_id="admin_presentations_create",
         tags=TAG,
         request=PresentationCreateSerializer,
         responses={201: PresentationAdminSerializer},
-        summary="Yaratish (qoralama). Bir bo'limga bitta — aks holda 409 `presentation_exists`",
+        summary="Yaratish. `template`/`html` — darslik mavzusiga qoralama; `json` — `deck` "
+        "tekshiriladi (400, `details` — yo'l → kodlar), PPTX'dan PDF fonda tayyorlanadi; `pdf` — "
+        "fayl keyin `pdf/upload-*` bilan. Bitta mavzuga bitta — 409 `presentation_exists`",
     )
     def post(self, request):
         body = PresentationCreateSerializer(data=request.data)
         body.is_valid(raise_exception=True)
         with transaction.atomic():
-            presentation = services.create_presentation(request.user, body.validated_data)
+            presentation = authoring.create(request.user, body.validated_data)
             _record(request, "create", presentation)
-        return Response(PresentationAdminSerializer(_get(presentation.pk)).data, status=201)
+        # PPTX shablonli: tayyorlash navbatga tranzaksiyadan keyin qo'yilgan.
+        return Response(_serialize(_get(presentation.pk)), status=201)
+
+
+class PresentationValidateView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_presentations_validate",
+        tags=TAG,
+        request=DeckValidateRequestSerializer,
+        responses=DeckValidateResponseSerializer,
+        summary="PPTX shablonli (`json`) taqdimot JSON'ini saqlamasdan tekshirish (HTML "
+        "tozalanadi); xatolar 200 javobda",
+    )
+    def post(self, request):
+        body = DeckValidateRequestSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        slides, errors = validate_deck(body.validated_data["deck"])
+        return Response(
+            {
+                "valid": not errors,
+                "slides": slides if not errors else [],
+                "slide_count": len(slides),
+                "errors": errors,
+            }
+        )
 
 
 class PresentationAdminDetailView(APIView):
@@ -132,36 +185,25 @@ class PresentationAdminDetailView(APIView):
         operation_id="admin_presentations_retrieve", tags=TAG, responses=PresentationAdminSerializer
     )
     def get(self, request, pk):
-        presentation = _get(pk)
-        return Response(PresentationAdminSerializer(presentation).data)
+        return Response(_serialize(_get(pk)))
 
     @extend_schema(
         operation_id="admin_presentations_update",
         tags=TAG,
         request=PresentationUpdateSerializer,
         responses=PresentationAdminSerializer,
-        summary="Tahrirlash; nashr qilinganda slaydlar nashr qoidalaridan o'tishi shart",
+        summary="Tahrirlash. `slides` (`template`) nashr qilinganda nashr qoidalaridan o'tishi "
+        "shart; `deck`/`pptx_template` faqat `json` manbada (aks holda 400 `not_json_source`)",
     )
     def patch(self, request, pk):
         body = PresentationUpdateSerializer(data=request.data, partial=True)
         body.is_valid(raise_exception=True)
-        data = body.validated_data
         with transaction.atomic():
             presentation = _get(pk)
             before = audit.snapshot(presentation, SNAPSHOT_FIELDS)
-            # HTML/PDF manbada slaydlar fayl ichida: `slides` e'tiborsiz.
-            if "slides" in data and presentation.source == Source.TEMPLATE:
-                published = presentation.status == Status.PUBLISHED
-                slides, errors = validate_slides(data["slides"], publish=published)
-                if errors:
-                    raise ValidationError(errors)
-                presentation.slides = slides
-            for field in ("title", "subject", "theme_override"):
-                if field in data:
-                    setattr(presentation, field, data[field])
-            presentation.save()
+            authoring.update(presentation, body.validated_data)
             _record(request, "update", presentation, before)
-        return Response(PresentationAdminSerializer(presentation).data)
+        return Response(_serialize(_get(pk)))
 
     @extend_schema(operation_id="admin_presentations_destroy", tags=TAG, responses={204: None})
     def delete(self, request, pk):
@@ -195,7 +237,7 @@ class PresentationHtmlUploadView(APIView):
                 presentation, body.validated_data["file"], body.validated_data.get("cover")
             )
             _record(request, "html_upload", presentation, before)
-        return Response(PresentationAdminSerializer(presentation).data)
+        return Response(_serialize(presentation))
 
 
 class PresentationPdfUploadInitView(APIView):
@@ -249,7 +291,7 @@ class PresentationPdfUploadCompleteView(APIView):
         before = audit.snapshot(presentation, SNAPSHOT_FIELDS)
         services.complete_pdf_upload(presentation, body.validated_data["parts"])
         _record(request, "pdf_upload", presentation, before)
-        return Response(PresentationAdminSerializer(presentation).data)
+        return Response(_serialize(presentation))
 
 
 class PresentationPdfUploadAbortView(APIView):
@@ -287,7 +329,7 @@ class PresentationPdfUploadView(APIView):
         before = audit.snapshot(presentation, SNAPSHOT_FIELDS)
         services.upload_pdf(presentation, body.validated_data["file"])
         _record(request, "pdf_upload", presentation, before)
-        return Response(PresentationAdminSerializer(presentation).data)
+        return Response(_serialize(presentation))
 
 
 class PresentationPageCoverView(APIView):
@@ -309,7 +351,7 @@ class PresentationPageCoverView(APIView):
         with transaction.atomic():
             presentation = _get(pk)
             services.set_page_cover(presentation, body.validated_data["cover"])
-        return Response(PresentationAdminSerializer(presentation).data)
+        return Response(_serialize(presentation))
 
 
 class PresentationCoverView(APIView):
@@ -331,7 +373,7 @@ class PresentationCoverView(APIView):
             presentation = _get(pk)
             services.set_cover(presentation, body.validated_data["cover"])
             _record(request, "cover_upload", presentation)
-        return Response(PresentationAdminSerializer(presentation).data)
+        return Response(_serialize(presentation))
 
     @extend_schema(
         operation_id="admin_presentations_cover_remove",
@@ -345,7 +387,7 @@ class PresentationCoverView(APIView):
             presentation = _get(pk)
             services.remove_cover(presentation)
             _record(request, "cover_remove", presentation)
-        return Response(PresentationAdminSerializer(presentation).data)
+        return Response(_serialize(presentation))
 
 
 class PresentationPublishView(APIView):
@@ -356,14 +398,15 @@ class PresentationPublishView(APIView):
         tags=TAG,
         request=None,
         responses=PresentationAdminSerializer,
-        summary="Nashr: to'plam qoidalari (12–14 slayd, sarlavha/xayrlashuv, interaktiv, test)",
+        summary="Nashr. `template` — to'plam qoidalari (12–14 slayd, sarlavha/xayrlashuv, "
+        "interaktiv, test); `pdf` — fayl shart (409 `pdf_missing`), `html` — 409 `html_missing`",
     )
     def post(self, request, pk):
         with transaction.atomic():
             presentation = _get(pk)
             services.publish(presentation)
             _record(request, "publish", presentation)
-        return Response(PresentationAdminSerializer(presentation).data)
+        return Response(_serialize(presentation))
 
 
 class PresentationUnpublishView(APIView):
@@ -380,7 +423,7 @@ class PresentationUnpublishView(APIView):
             presentation = _get(pk)
             services.unpublish(presentation)
             _record(request, "unpublish", presentation)
-        return Response(PresentationAdminSerializer(presentation).data)
+        return Response(_serialize(presentation))
 
 
 class PresentationImportView(APIView):
@@ -425,3 +468,115 @@ class PresentationSampleView(APIView):
     )
     def get(self, request, subject):
         return Response(services.load_sample(subject))
+
+
+class NotPptxDeck(APIException):
+    status_code = 409
+    default_code = "not_pptx_deck"
+    default_detail = "Taqdimot PPTX shablonda emas."
+
+
+class PresentationRenderView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_presentations_render",
+        tags=TAG,
+        request=None,
+        responses=PresentationAdminSerializer,
+        summary="PPTX shablonli taqdimotni qayta tayyorlash (xato bo'lganda). Shablonsiz — 409 "
+        "`not_pptx_deck`",
+    )
+    def post(self, request, pk):
+        with transaction.atomic():
+            presentation = _get(pk)
+            if not presentation.pptx_template_id:
+                raise NotPptxDeck()
+            pptx_services.queue_render(presentation)
+        return Response(_serialize(_get(pk)))
+
+
+# --- PPTX shablonlar (`/admin/presentations/templates/…`) ---
+
+
+def _templates():
+    return PptxTemplate.objects.annotate(deck_count=Count("decks"))
+
+
+class PptxTemplateListView(APIView):
+    permission_classes = [IsEditor]
+    parser_classes = [MultiPartParser]
+
+    @extend_schema(
+        operation_id="admin_presentation_templates_list",
+        tags=TAG,
+        responses=PptxTemplateSerializer(many=True),
+        summary="PPTX shablonlar (paginatsiyasiz)",
+    )
+    def get(self, request):
+        return Response(PptxTemplateSerializer(_templates(), many=True).data)
+
+    @extend_schema(
+        operation_id="admin_presentation_templates_create",
+        tags=TAG,
+        request={"multipart/form-data": PptxTemplateUploadSerializer},
+        responses={201: PptxTemplateSerializer},
+        summary="PPTX shablon yuklash. Tekshiruv xatolari 400 `details.file`: "
+        "`layout_missing:<maket>`, `placeholder_missing:<maket>:<joy>`, `invalid_file`, "
+        "`unsafe_archive`, `file_too_large`",
+    )
+    def post(self, request):
+        body = PptxTemplateUploadSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        data = body.validated_data
+        with transaction.atomic():
+            template = pptx_services.create_template(
+                request.user, name=data["name"], subject=data["subject"], upload=data["file"]
+            )
+            audit.record(
+                request.user,
+                "create",
+                "deck_template",
+                template.pk,
+                label=template.name[:60],
+                request=request,
+            )
+        return Response(PptxTemplateSerializer(_templates().get(pk=template.pk)).data, status=201)
+
+
+class PptxTemplateDetailView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="admin_presentation_templates_destroy",
+        tags=TAG,
+        responses={204: None},
+        summary="O'chirish (faqat admin). Taqdimotlarda ishlatilsa — 409 `template_in_use`",
+    )
+    def delete(self, request, pk):
+        with transaction.atomic():
+            template = PptxTemplate.objects.select_for_update().filter(pk=pk).first()
+            if template is None:
+                raise NotFound()
+            audit.record(
+                request.user, "delete", "deck_template", template.pk, label=template.name[:60],
+                request=request,
+            )  # fmt: skip
+            pptx_services.delete_template(template)
+        return Response(status=204)
+
+
+class PptxTemplateSampleView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_presentation_templates_sample",
+        tags=TAG,
+        responses={(200, PPTX_MIME): OpenApiTypes.BINARY},
+        summary="Namuna shablon: 8 ta maket, matn joylari belgilangan bo'sh `.pptx`",
+    )
+    def get(self, request):
+        response = HttpResponse(build_template(), content_type=PPTX_MIME)
+        response["Content-Disposition"] = 'attachment; filename="darslik365-shablon.pptx"'
+        response["Cache-Control"] = "private, max-age=300"
+        return response

@@ -29,7 +29,7 @@ export const ROUTES = {
   games: "/games",
   /** Ochiq taqdimotlar katalogi (darsliklar mavzulari bo'yicha). */
   presentations: "/taqdimotlar",
-  /** Shablonli (JSON/PDF) taqdimotlar katalogi; 0007 dan keyin `/taqdimotlar` ning o'zi bo'ladi. */
+  /** Taqdimot sahifasi bazasi (`/taqdimot/<id>`); katalog — `presentations`, `/taqdimot` unga 308. */
   decks: "/taqdimot",
   /** Kutubxona (maktab darsliklaridan boshqa barcha kitoblar). */
   books: "/kutubxona",

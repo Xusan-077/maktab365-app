@@ -1,6 +1,5 @@
 /** Testlar uchun namunaviy prezentatsiya: 15 slayd turining har biri bittadan. */
 
-import type { PresentationAdmin } from "@/lib/presentations/editor";
 import type { Presentation, Slide } from "@/lib/presentations/types";
 
 export const MOCK_DECK_SLIDES: Slide[] = [
@@ -190,6 +189,7 @@ export const MOCK_DECK: Presentation = {
   id: "11111111-1111-4111-8111-111111111111",
   slug: "kvadrat-tenglama",
   title: "Kvadrat tenglama",
+  topic: "Kvadrat tenglama",
   chapter_id: "22222222-2222-4222-8222-222222222222",
   chapter_title: "Kvadrat tenglama",
   book: {
@@ -198,30 +198,19 @@ export const MOCK_DECK: Presentation = {
     grade: 9,
     title: { uz: "Algebra" },
   },
-  subject: "math",
+  subject: "algebra",
+  subject_title: { uz: "Algebra" },
   theme: "math",
   grade: 9,
   source: "template",
   status: "published",
+  pptx_template: null,
   slides: MOCK_DECK_SLIDES,
   slide_count: MOCK_DECK_SLIDES.length,
   pdf_url: null,
+  pptx_url: null,
   html_url: null,
   cover_url: null,
   published_at: "2026-12-01T10:00:00Z",
   updated_at: "2026-12-01T10:00:00Z",
 };
-
-/** Admin javobi (`GET admin/presentations/{id}/`) — muharrir testlari uchun qoralama. */
-export const mockAdminDeck = (over: Partial<PresentationAdmin> = {}): PresentationAdmin => ({
-  ...MOCK_DECK,
-  status: "draft",
-  published_at: null,
-  theme_override: "",
-  custom_cover: false,
-  page_cover: false,
-  html_size: 0,
-  pdf_size: 0,
-  created_at: "2026-12-01T09:00:00Z",
-  ...over,
-});

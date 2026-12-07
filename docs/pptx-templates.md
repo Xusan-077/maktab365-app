@@ -91,7 +91,7 @@ saqlash → render_status=queued (yangi render_token)
 - Natija faqat `render_token` mos kelsa yoziladi. Oraliqda taqdimot yana saqlangan bo'lsa, eski
   task natijasi tashlab yuboriladi.
 - Qayta tayyorlash faqat slaydlar yoki shablon o'zgarganda bo'ladi. Admin xato bo'lganda
-  `POST admin/decks/{id}/render/` ni chaqiradi.
+  `POST admin/presentations/{id}/render/` ni chaqiradi.
 - Saytda PPTX shablonli taqdimot PDF tayyor bo'lgach (`page_count > 0`) ko'rinadi. Qayta
   tayyorlash paytida eski PDF ko'rinib turadi.
 - Xato kodlari: `converter_unavailable` (serverda LibreOffice yo'q), `convert_failed`,
@@ -139,13 +139,16 @@ docker compose -f docker-compose.yml -f docker-compose.pptx.yml up -d --build ba
 
 ## API
 
-| So'rov                                 | Kim       | Vazifasi                                                       |
-| -------------------------------------- | --------- | -------------------------------------------------------------- |
-| `GET admin/deck-templates/`            | editor+   | shablonlar ro'yxati                                            |
-| `POST admin/deck-templates/`           | editor+   | yuklash (multipart `name`, `subject`, `file`)                  |
-| `DELETE admin/deck-templates/{id}/`    | admin     | o'chirish; taqdimotlarda ishlatilsa 409 `template_in_use`      |
-| `GET admin/deck-templates/sample/`     | editor+   | namuna shablon `.pptx`                                         |
-| `POST admin/decks/{id}/render/`        | editor+   | qayta tayyorlash                                               |
+Barcha taqdimotlar bitta API'da (`/api/v1/admin/presentations/…`, ochiq — `/api/v1/presentations/…`).
+
+| So'rov                                         | Kim     | Vazifasi                                                  |
+| ---------------------------------------------- | ------- | --------------------------------------------------------- |
+| `GET admin/presentations/templates/`           | editor+ | shablonlar ro'yxati                                       |
+| `POST admin/presentations/templates/`          | editor+ | yuklash (multipart `name`, `subject`, `file`)             |
+| `DELETE admin/presentations/templates/{id}/`   | admin   | o'chirish; taqdimotlarda ishlatilsa 409 `template_in_use` |
+| `GET admin/presentations/templates/sample/`    | editor+ | namuna shablon `.pptx`                                    |
+| `POST admin/presentations/validate/`           | editor+ | JSON'ni saqlamasdan tekshirish                            |
+| `POST admin/presentations/{id}/render/`        | editor+ | qayta tayyorlash                                          |
 
 - JSON taqdimot yaratishda `pptx_template` (uuid) majburiy (`required`, noma'lum —
   `unknown_template`); tahrirlashda shablonni almashtirish mumkin (qayta tayyorlanadi).

@@ -1335,12 +1335,81 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Prezentatsiyalar (`?status=&subject=&grade=&book_subject=&book=&q=`), oxirgi o'zgargan birinchi */
+        /** Barcha taqdimotlar (`?q=&status=&source=&subject=&theme=&grade=&book=`), oxirgi o'zgargan birinchi */
         get: operations["admin_presentations_list"];
         put?: never;
-        /** Yaratish (qoralama). Bir bo'limga bitta — aks holda 409 `presentation_exists` */
+        /** Yaratish. `template`/`html` — darslik mavzusiga qoralama; `json` — `deck` tekshiriladi (400, `details` — yo'l → kodlar), PPTX'dan PDF fonda tayyorlanadi; `pdf` — fayl keyin `pdf/upload-*` bilan. Bitta mavzuga bitta — 409 `presentation_exists` */
         post: operations["admin_presentations_create"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/validate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** PPTX shablonli (`json`) taqdimot JSON'ini saqlamasdan tekshirish (HTML tozalanadi); xatolar 200 javobda */
+        post: operations["admin_presentations_validate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/templates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PPTX shablonlar (paginatsiyasiz) */
+        get: operations["admin_presentation_templates_list"];
+        put?: never;
+        /** PPTX shablon yuklash. Tekshiruv xatolari 400 `details.file`: `layout_missing:<maket>`, `placeholder_missing:<maket>:<joy>`, `invalid_file`, `unsafe_archive`, `file_too_large` */
+        post: operations["admin_presentation_templates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/templates/sample/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Namuna shablon: 8 ta maket, matn joylari belgilangan bo'sh `.pptx` */
+        get: operations["admin_presentation_templates_sample"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/templates/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** O'chirish (faqat admin). Taqdimotlarda ishlatilsa — 409 `template_in_use` */
+        delete: operations["admin_presentation_templates_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1393,7 +1462,7 @@ export interface paths {
         delete: operations["admin_presentations_destroy"];
         options?: never;
         head?: never;
-        /** Tahrirlash; nashr qilinganda slaydlar nashr qoidalaridan o'tishi shart */
+        /** Tahrirlash. `slides` (`template`) nashr qilinganda nashr qoidalaridan o'tishi shart; `deck`/`pptx_template` faqat `json` manbada (aks holda 400 `not_json_source`) */
         patch: operations["admin_presentations_update"];
         trace?: never;
     };
@@ -1542,8 +1611,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Nashr: to'plam qoidalari (12–14 slayd, sarlavha/xayrlashuv, interaktiv, test) */
+        /** Nashr. `template` — to'plam qoidalari (12–14 slayd, sarlavha/xayrlashuv, interaktiv, test); `pdf` — fayl shart (409 `pdf_missing`), `html` — 409 `html_missing` */
         post: operations["admin_presentations_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/{id}/render/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** PPTX shablonli taqdimotni qayta tayyorlash (xato bo'lganda). Shablonsiz — 409 `not_pptx_deck` */
+        post: operations["admin_presentations_render"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1560,246 +1646,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["admin_presentations_unpublish"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/decks/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Taqdimotlar (`?q=&grade=&subject=&source=&book=`), oxirgi o'zgargan birinchi */
-        get: operations["admin_decks_list"];
-        put?: never;
-        /** Yaratish. JSON: `deck` tekshiriladi (400, `details` — yo'l → kodlar) va darhol nashr qilinadi. PDF: fayl keyin yuklanadi (`pdf/upload-*`), yuklangach saytda ko'rinadi */
-        post: operations["admin_decks_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/decks/validate/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** JSON'ni saqlamasdan tekshirish (HTML tozalanadi); xatolar 200 javobda */
-        post: operations["admin_decks_validate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/deck-templates/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** PPTX shablonlar (paginatsiyasiz) */
-        get: operations["admin_deck_templates_list"];
-        put?: never;
-        /** PPTX shablon yuklash. Tekshiruv xatolari 400 `details.file`: `layout_missing:<maket>`, `placeholder_missing:<maket>:<joy>`, `invalid_file`, `unsafe_archive`, `file_too_large` */
-        post: operations["admin_deck_templates_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/deck-templates/sample/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Namuna shablon: 8 ta maket, matn joylari belgilangan bo'sh `.pptx` */
-        get: operations["admin_deck_templates_sample"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/deck-templates/{id}/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** O'chirish (faqat admin). Taqdimotlarda ishlatilsa — 409 `template_in_use` */
-        delete: operations["admin_deck_templates_destroy"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/decks/{id}/render/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** PPTX shablonli taqdimotni qayta tayyorlash (xato bo'lganda). Shablonsiz — 409 `not_pptx_deck` */
-        post: operations["admin_decks_render"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/decks/{id}/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["admin_decks_retrieve"];
-        put?: never;
-        post?: never;
-        delete: operations["admin_decks_destroy"];
-        options?: never;
-        head?: never;
-        /** Tahrirlash; `deck` (JSON almashtirish) qayta tekshiriladi */
-        patch: operations["admin_decks_update"];
-        trace?: never;
-    };
-    "/api/v1/admin/decks/{id}/publish/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Saytda ko'rsatish (PDF uchun fayl yuklangan bo'lishi shart: 400 `pdf_missing`) */
-        post: operations["admin_decks_publish"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/decks/{id}/unpublish/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Saytdan yashirish (faqat admin) */
-        post: operations["admin_decks_unpublish"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/decks/{id}/pdf/upload-init/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** PDF yuklashni boshlash (R2/S3 multipart yoki lokal `proxy`). Xatolar: 409 `not_pdf_source`, 413 `file_too_large`, 415 `unsupported_type` */
-        post: operations["admin_decks_pdf_upload_init"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/decks/{id}/pdf/upload-complete/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Multipart'ni yakunlash: PDF tekshiriladi, eski fayl almashtiriladi */
-        post: operations["admin_decks_pdf_upload_complete"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/decks/{id}/pdf/upload-abort/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Tugallanmagan PDF yuklashni bekor qilish */
-        post: operations["admin_decks_pdf_upload_abort"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/decks/{id}/pdf/upload/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Lokal (dev): PDF'ni backend orqali yuklash (R2/S3 da 409 `direct_upload_required`) */
-        post: operations["admin_decks_pdf_upload"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/decks/{id}/page-cover/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** PDF 1-sahifasidan muqova (admin brauzeri pdf.js bilan chizib yuboradi) */
-        post: operations["admin_decks_page_cover_upload"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2732,7 +2578,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Taqdimotlar katalogi: sinf → fan → darslik → mundarija tartibida
+         * Barcha taqdimotlar katalogi (darslik mavzulari va erkin mavzular, har qanday manba): sinf → fan → darslik → mundarija tartibida
          * @description Ochiq katalog (`/taqdimotlar`): nashr qilingan kitoblardagi nashr qilingan taqdimotlar.
          */
         get: operations["presentations_list"];
@@ -2753,6 +2599,23 @@ export interface paths {
         };
         /** Katalog filtrlari: taqdimoti bor sinflar va fanlar (soni bilan) */
         get: operations["presentations_facets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/presentations/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Taqdimot sahifasi (katalogdagi har qanday taqdimot). Ochiq bo'lmagan — 404 */
+        get: operations["presentations_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2789,57 +2652,6 @@ export interface paths {
         get: operations["me_presentation_progress_retrieve"];
         /** Jarayonni yozish (idempotent; qat'iy yangiroq mijoz vaqti yutadi) */
         put: operations["me_presentation_progress_update"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/decks/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Taqdimotlar katalogi (`?q=&grade=&subject=`): sinf → fan → mavzu tartibida */
-        get: operations["decks_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/decks/facets/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Katalog filtrlari: taqdimoti bor sinflar va fanlar (soni bilan) */
-        get: operations["decks_facets"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/decks/{id}/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Taqdimot sahifasi: JSON slaydlar yoki PDF manzili. Nashr qilinmagan — 404 */
-        get: operations["decks_retrieve"];
-        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -3329,122 +3141,6 @@ export interface components {
             books_opened: number;
             books_read: number;
         };
-        /** @description Ochiq sahifa: slaydlar (JSON) yoki PDF manzili. */
-        Deck: {
-            /** Format: uuid */
-            readonly id: string;
-            readonly subject: string;
-            readonly subject_title: unknown;
-            readonly grade: number;
-            readonly topic: string;
-            readonly source: components["schemas"]["PresentationSourceEnum"];
-            /**
-             * Format: uuid
-             * @description PPTX shablon (JSON manba; sayt tayyorlangan PDF'ni ko'rsatadi)
-             */
-            readonly pptx_template: string | null;
-            readonly slide_count: number;
-            /** @description 1-sahifadan muqova (PDF yoki PPTX shablondan tayyorlangan PDF; bo'lsa) */
-            readonly cover_url: string | null;
-            /** Format: date-time */
-            readonly updated_at: string;
-            readonly slides: components["schemas"]["DeckSlides"];
-            /** @description PDF manba yoki PPTX shablondan tayyorlangan PDF (bo'lsa — sayt shuni ko'rsatadi) */
-            readonly pdf_url: string | null;
-            /** @description PPTX shablonli: tayyor `.pptx` fayl */
-            readonly pptx_url: string | null;
-        };
-        /** @description Ochiq sahifa: slaydlar (JSON) yoki PDF manzili. */
-        DeckAdmin: {
-            /** Format: uuid */
-            readonly id: string;
-            readonly subject: string;
-            readonly subject_title: unknown;
-            readonly grade: number;
-            readonly topic: string;
-            readonly source: components["schemas"]["PresentationSourceEnum"];
-            /**
-             * Format: uuid
-             * @description PPTX shablon (JSON manba; sayt tayyorlangan PDF'ni ko'rsatadi)
-             */
-            readonly pptx_template: string | null;
-            readonly slide_count: number;
-            /** @description 1-sahifadan muqova (PDF yoki PPTX shablondan tayyorlangan PDF; bo'lsa) */
-            readonly cover_url: string | null;
-            /** Format: date-time */
-            readonly updated_at: string;
-            readonly slides: components["schemas"]["DeckSlides"];
-            /** @description PDF manba yoki PPTX shablondan tayyorlangan PDF (bo'lsa — sayt shuni ko'rsatadi) */
-            readonly pdf_url: string | null;
-            /** @description PPTX shablonli: tayyor `.pptx` fayl */
-            readonly pptx_url: string | null;
-            readonly status: components["schemas"]["PdfBookAdminStatusEnum"];
-            readonly pdf_size: number;
-            /** @description PDF 1-sahifasidan avtomatik muqova bormi (`false` — admin sahifasi uni brauzerda chizib `page-cover/` ga yuklaydi) */
-            readonly page_cover: boolean;
-            readonly render_status: components["schemas"]["DeckRenderStatusEnum"];
-            readonly render_error: string;
-            /** @description Darslik mavzusi (sinf → darslik → mundarija bo'limi); bog'lanmagan — `null` */
-            readonly chapter: components["schemas"]["DeckChapter"] | null;
-            /** Format: date-time */
-            readonly created_at: string;
-        };
-        /** @description Katalog kartasi (slaydlarsiz). */
-        DeckCard: {
-            /** Format: uuid */
-            readonly id: string;
-            readonly subject: string;
-            readonly subject_title: unknown;
-            readonly grade: number;
-            readonly topic: string;
-            readonly source: components["schemas"]["PresentationSourceEnum"];
-            /**
-             * Format: uuid
-             * @description PPTX shablon (JSON manba; sayt tayyorlangan PDF'ni ko'rsatadi)
-             */
-            readonly pptx_template: string | null;
-            readonly slide_count: number;
-            /** @description 1-sahifadan muqova (PDF yoki PPTX shablondan tayyorlangan PDF; bo'lsa) */
-            readonly cover_url: string | null;
-            /** Format: date-time */
-            readonly updated_at: string;
-        };
-        /** @description Taqdimot bog'langan darslik mavzusi (mundarija bo'limi) va uning kitobi. */
-        DeckChapter: {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            /** Format: uuid */
-            book_id: string;
-            /** @description LocalizedText */
-            book_title: unknown;
-            grade: number;
-        };
-        DeckCreateRequest: {
-            /**
-             * Format: uuid
-             * @description Darslik mavzusi (mundarija bo'limi) id'si: fan, sinf va mavzu nomi kitobdan olinadi. Bitta mavzuga bitta taqdimot (409 `presentation_exists`)
-             */
-            chapter_id?: string;
-            /** @description Fan slug'i (`content.Subject`); `chapter_id` siz */
-            subject?: string;
-            grade?: number;
-            topic?: string;
-            source: components["schemas"]["DeckCreateSourceEnum"];
-            /**
-             * Format: uuid
-             * @description PPTX shablon id'si (JSON manba uchun majburiy)
-             */
-            pptx_template?: string;
-            /** @description JSON manba: `{subject, grade, topic, slides: [...]}` */
-            deck?: unknown;
-        };
-        /**
-         * @description * `json` - JSON
-         *     * `pdf` - PDF
-         * @enum {string}
-         */
-        DeckCreateSourceEnum: "json" | "pdf";
         /** DeckDefinitionSlide */
         DeckDefinitionSlide: {
             /**
@@ -3463,19 +3159,6 @@ export interface components {
             title: string;
             subject: components["schemas"]["PresentationThemeEnum"];
             slides: components["schemas"]["PresentationSlides"];
-        };
-        DeckFacetGrade: {
-            grade: number;
-            count: number;
-        };
-        DeckFacetSubject: {
-            slug: string;
-            title: unknown;
-            count: number;
-        };
-        DeckFacets: {
-            grades: components["schemas"]["DeckFacetGrade"][];
-            subjects: components["schemas"]["DeckFacetSubject"][];
         };
         /** DeckFactsSlide */
         DeckFactsSlide: {
@@ -4368,36 +4051,6 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Book"][];
         };
-        PaginatedDeckAdminList: {
-            /** @example 123 */
-            count: number;
-            /**
-             * Format: uri
-             * @example http://api.example.org/accounts/?page=4
-             */
-            next?: string | null;
-            /**
-             * Format: uri
-             * @example http://api.example.org/accounts/?page=2
-             */
-            previous?: string | null;
-            results: components["schemas"]["DeckAdmin"][];
-        };
-        PaginatedDeckCardList: {
-            /** @example 123 */
-            count: number;
-            /**
-             * Format: uri
-             * @example http://api.example.org/accounts/?page=4
-             */
-            next?: string | null;
-            /**
-             * Format: uri
-             * @example http://api.example.org/accounts/?page=2
-             */
-            previous?: string | null;
-            results: components["schemas"]["DeckCard"][];
-        };
         PaginatedGameTopicAdminList: {
             /** @example 123 */
             count: number;
@@ -4601,19 +4254,6 @@ export interface components {
             order?: number;
             is_active?: boolean;
         };
-        PatchedDeckUpdateRequest: {
-            /**
-             * Format: uuid
-             * @description Darslik mavzusi (mundarija bo'limi) id'si: fan, sinf va mavzu nomi kitobdan olinadi. Bitta mavzuga bitta taqdimot (409 `presentation_exists`)
-             */
-            chapter_id?: string;
-            subject?: string;
-            grade?: number;
-            topic?: string;
-            /** Format: uuid */
-            pptx_template?: string;
-            deck?: unknown;
-        };
         PatchedGameTopicUpdateRequest: {
             title?: string;
             grade?: number;
@@ -4640,10 +4280,27 @@ export interface components {
             cover_mode?: components["schemas"]["CoverModeEnum"];
         };
         PatchedPresentationUpdateRequest: {
+            /**
+             * Format: uuid
+             * @description Darslik mavzusi (mundarija bo'limi) id'si: fan, sinf va mavzu nomi kitobdan olinadi. Bitta mavzuga bitta taqdimot (409 `presentation_exists`)
+             */
+            chapter_id?: string;
             title?: string;
-            subject?: components["schemas"]["PresentationThemeEnum"];
+            topic?: string;
+            /** @description Fan slug'i */
+            subject?: string;
+            grade?: number;
+            base_theme?: components["schemas"]["PresentationThemeEnum"];
             theme_override?: components["schemas"]["PresentationThemeEnum"] | components["schemas"]["BlankEnum"];
+            /** @description `template` manba; nashr qilinganda nashr qoidalaridan o'tishi shart. Boshqa manbalarda e'tiborsiz */
             slides?: components["schemas"]["PresentationSlidesRequest"];
+            /**
+             * Format: uuid
+             * @description Faqat `json` manba
+             */
+            pptx_template?: string;
+            /** @description Faqat `json` manba */
+            deck?: unknown;
         };
         PatchedProfileUpdateRequest: {
             display_name?: string;
@@ -4904,68 +4561,124 @@ export interface components {
              */
             file: string;
         };
-        /** @description Ochiq javob (o'quvchi ham ko'radi). */
+        /** @description Ochiq taqdimot (o'quvchi ham ko'radi): `GET presentations/{id}/` va mavzu pleeri. */
         Presentation: {
             /** Format: uuid */
             readonly id: string;
             readonly slug: string;
             readonly title: string;
+            readonly topic: string;
             /** Format: uuid */
-            readonly chapter_id: string;
-            readonly chapter_title: string;
-            readonly book: components["schemas"]["PresentationBook"];
-            readonly subject: components["schemas"]["PresentationThemeEnum"];
+            readonly chapter_id: string | null;
+            readonly chapter_title: string | null;
+            readonly book: components["schemas"]["PresentationBook"] | null;
+            /** @description Fan slug'i (`content.Subject`) */
+            readonly subject: string;
+            /** @description Fan nomi (LocalizedText) */
+            readonly subject_title: unknown;
+            /**
+             * @description Tema: `theme_override` yoki asosiy
+             *
+             *     * `math` - Math
+             *     * `bio` - Bio
+             *     * `tarix` - Tarix
+             *     * `geo` - Geo
+             *     * `default` - Default
+             */
             readonly theme: components["schemas"]["PresentationThemeEnum"];
             readonly grade: number;
             readonly source: components["schemas"]["PresentationSourceEnum"];
             readonly status: components["schemas"]["PdfBookAdminStatusEnum"];
+            /**
+             * Format: uuid
+             * @description PPTX shablon (`json` manba; sayt tayyorlangan PDF'ni ko'rsatadi)
+             */
+            readonly pptx_template: string | null;
             readonly slides: components["schemas"]["PresentationSlides"];
             readonly slide_count: number;
-            /** @description PDF manba: fayl (ommaviy saqlash, Range so'rovlari bilan) — pleer uni brauzerda pdf.js bilan sahifama-sahifa chizadi; sahifalar soni `slide_count` da */
+            /** @description PDF manba yoki PPTX shablondan tayyorlangan PDF — pleer uni pdf.js bilan sahifama-sahifa chizadi; sahifalar soni `slide_count` da */
             readonly pdf_url: string | null;
+            /** @description PPTX shablonli: tayyor `.pptx` fayl */
+            readonly pptx_url: string | null;
             /** @description HTML manba: o'z-o'zidan ishlaydigan taqdimot fayli (`?embed=1` bilan ochiladi) */
             readonly html_url: string | null;
-            /** @description Muqova: admin yuklagan rasm, bo'lmasa PDF'ning 1-sahifasi */
+            /** @description Muqova: admin yuklagan rasm yoki 1-sahifa; bo'lmasa karta fan temasida chiziladi */
             readonly cover_url: string | null;
             /** Format: date-time */
             readonly published_at: string | null;
             /** Format: date-time */
             readonly updated_at: string;
         };
-        /** @description Ochiq javob (o'quvchi ham ko'radi). */
+        /** @description Ochiq taqdimot (o'quvchi ham ko'radi): `GET presentations/{id}/` va mavzu pleeri. */
         PresentationAdmin: {
             /** Format: uuid */
             readonly id: string;
             readonly slug: string;
             readonly title: string;
+            readonly topic: string;
             /** Format: uuid */
-            readonly chapter_id: string;
-            readonly chapter_title: string;
-            readonly book: components["schemas"]["PresentationBook"];
-            readonly subject: components["schemas"]["PresentationThemeEnum"];
+            readonly chapter_id: string | null;
+            readonly chapter_title: string | null;
+            readonly book: components["schemas"]["PresentationBook"] | null;
+            /** @description Fan slug'i (`content.Subject`) */
+            readonly subject: string;
+            /** @description Fan nomi (LocalizedText) */
+            readonly subject_title: unknown;
+            /**
+             * @description Tema: `theme_override` yoki asosiy
+             *
+             *     * `math` - Math
+             *     * `bio` - Bio
+             *     * `tarix` - Tarix
+             *     * `geo` - Geo
+             *     * `default` - Default
+             */
             readonly theme: components["schemas"]["PresentationThemeEnum"];
             readonly grade: number;
             readonly source: components["schemas"]["PresentationSourceEnum"];
             readonly status: components["schemas"]["PdfBookAdminStatusEnum"];
+            /**
+             * Format: uuid
+             * @description PPTX shablon (`json` manba; sayt tayyorlangan PDF'ni ko'rsatadi)
+             */
+            readonly pptx_template: string | null;
             readonly slides: components["schemas"]["PresentationSlides"];
             readonly slide_count: number;
-            /** @description PDF manba: fayl (ommaviy saqlash, Range so'rovlari bilan) — pleer uni brauzerda pdf.js bilan sahifama-sahifa chizadi; sahifalar soni `slide_count` da */
+            /** @description PDF manba yoki PPTX shablondan tayyorlangan PDF — pleer uni pdf.js bilan sahifama-sahifa chizadi; sahifalar soni `slide_count` da */
             readonly pdf_url: string | null;
+            /** @description PPTX shablonli: tayyor `.pptx` fayl */
+            readonly pptx_url: string | null;
             /** @description HTML manba: o'z-o'zidan ishlaydigan taqdimot fayli (`?embed=1` bilan ochiladi) */
             readonly html_url: string | null;
-            /** @description Muqova: admin yuklagan rasm, bo'lmasa PDF'ning 1-sahifasi */
+            /** @description Muqova: admin yuklagan rasm yoki 1-sahifa; bo'lmasa karta fan temasida chiziladi */
             readonly cover_url: string | null;
             /** Format: date-time */
             readonly published_at: string | null;
             /** Format: date-time */
             readonly updated_at: string;
-            /** @description Muqova admin yuklagan rasmmi (`false` — PDF'ning 1-sahifasi yoki yo'q) */
-            readonly custom_cover: boolean;
-            /** @description PDF 1-sahifasidan avtomatik muqova bormi (`false` — admin sahifasi uni brauzerda chizib `page-cover/` ga yuklaydi) */
-            readonly page_cover: boolean;
+            /**
+             * @description Asosiy tema kaliti (fandan); `theme_override` bo'lsa u ustun
+             *
+             *     * `math` - Math
+             *     * `bio` - Bio
+             *     * `tarix` - Tarix
+             *     * `geo` - Geo
+             *     * `default` - Default
+             */
+            readonly base_theme: components["schemas"]["PresentationThemeEnum"];
             readonly theme_override: string;
+            /** @description Darslik mavzusi (sinf → darslik → mundarija bo'limi); bog'lanmagan — `null` */
+            readonly chapter: components["schemas"]["PresentationChapter"] | null;
+            /** @description PPTX shablonli (`json`) taqdimot slaydlari; boshqa manbalarda `null` */
+            readonly deck_slides: components["schemas"]["DeckSlides"] | null;
+            /** @description Muqova admin yuklagan rasmmi (`false` — 1-sahifa muqovasi yoki yo'q) */
+            readonly custom_cover: boolean;
+            /** @description 1-sahifadan avtomatik muqova bormi (`false` — admin sahifasi uni brauzerda chizib `page-cover/` ga yuklaydi) */
+            readonly page_cover: boolean;
             readonly html_size: number;
             readonly pdf_size: number;
+            readonly render_status: components["schemas"]["DeckRenderStatusEnum"];
+            readonly render_error: string;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -4976,26 +4689,45 @@ export interface components {
             grade: number;
             title: unknown;
         };
-        /** @description Ochiq katalog kartasi: slaydlarsiz, faqat ko'rinish uchun yig'ma. */
+        /** @description Katalog kartasi: slaydlarsiz yig'ma. Darslikka bog'lanmagan taqdimotda `book` — `null`. */
         PresentationCard: {
             /** Format: uuid */
             readonly id: string;
             readonly title: string;
+            readonly topic: string;
             /** Format: uuid */
-            readonly chapter_id: string;
-            readonly chapter_title: string;
-            readonly book: components["schemas"]["PresentationCatalogBook"];
+            readonly chapter_id: string | null;
+            readonly chapter_title: string | null;
+            readonly book: components["schemas"]["PresentationCatalogBook"] | null;
+            /** @description Fan slug'i (`content.Subject`) */
+            readonly subject: string;
+            /** @description Fan nomi (LocalizedText) */
+            readonly subject_title: unknown;
+            /**
+             * @description Tema: `theme_override` yoki asosiy
+             *
+             *     * `math` - Math
+             *     * `bio` - Bio
+             *     * `tarix` - Tarix
+             *     * `geo` - Geo
+             *     * `default` - Default
+             */
             readonly theme: components["schemas"]["PresentationThemeEnum"];
             readonly grade: number;
+            readonly source: components["schemas"]["PresentationSourceEnum"];
+            /**
+             * Format: uuid
+             * @description PPTX shablon (`json` manba; sayt tayyorlangan PDF'ni ko'rsatadi)
+             */
+            readonly pptx_template: string | null;
             readonly slide_count: number;
             /** @description Sarlavha slaydining kirish matni (`**qalin**`, `$…$` bilan — klient tozalaydi). */
             readonly summary: string;
-            /** @description Takrorlanmas turlar, slaydlardagi tartibda. */
+            /** @description Takrorlanmas turlar, slaydlardagi tartibda (faqat `template` manba). */
             readonly slide_types: string[];
             readonly interactive_count: number;
             readonly quiz_questions: number;
-            readonly source: components["schemas"]["PresentationSourceEnum"];
-            /** @description Muqova: admin yuklagan rasm yoki PDF'ning 1-sahifasi; bo'lmasa karta fan temasida chiziladi */
+            /** @description Muqova: admin yuklagan rasm yoki 1-sahifa; bo'lmasa karta fan temasida chiziladi */
             readonly cover_url: string | null;
             /** Format: date-time */
             readonly updated_at: string;
@@ -5012,15 +4744,46 @@ export interface components {
             slug: string;
             title: unknown;
         };
-        PresentationCreateRequest: {
+        /** @description Taqdimot bog'langan darslik mavzusi (mundarija bo'limi) va uning kitobi. */
+        PresentationChapter: {
             /** Format: uuid */
-            chapter_id: string;
+            id: string;
             title: string;
+            /** Format: uuid */
+            book_id: string;
+            /** @description LocalizedText */
+            book_title: unknown;
+            grade: number;
+        };
+        /**
+         * @description Har qanday manba. `template`/`html` — darslik mavzusi (`chapter_id`) majburiy, qoralama
+         *     bo'lib yaratiladi. `json`/`pdf` — `chapter_id` yoki `subject`+`grade`+`topic`; darhol nashr
+         *     qilinadi (PDF fayl yuklangach, JSON PDF'i tayyor bo'lgach saytda ko'rinadi).
+         */
+        PresentationCreateRequest: {
             /** @default template */
             source: components["schemas"]["PresentationSourceEnum"];
-            subject?: components["schemas"]["PresentationThemeEnum"];
+            /**
+             * Format: uuid
+             * @description Darslik mavzusi (mundarija bo'limi) id'si: fan, sinf va mavzu nomi kitobdan olinadi. Bitta mavzuga bitta taqdimot (409 `presentation_exists`)
+             */
+            chapter_id?: string;
+            title?: string;
+            topic?: string;
+            /** @description Fan slug'i (`content.Subject`); `chapter_id` siz */
+            subject?: string;
+            grade?: number;
+            base_theme?: components["schemas"]["PresentationThemeEnum"];
             theme_override?: components["schemas"]["PresentationThemeEnum"] | components["schemas"]["BlankEnum"];
+            /** @description `template` manba: slaydlar (qoralama) */
             slides?: components["schemas"]["PresentationSlidesRequest"];
+            /**
+             * Format: uuid
+             * @description PPTX shablon id'si (`json` manba uchun majburiy)
+             */
+            pptx_template?: string;
+            /** @description `json` manba: `{subject, grade, topic, slides: [...]}` */
+            deck?: unknown;
         };
         PresentationFacetGrade: {
             grade: number;
@@ -8139,10 +7902,8 @@ export interface operations {
     admin_presentations_list: {
         parameters: {
             query?: {
-                /** @description Darslik id'si */
+                /** @description Darslik: shu kitob mavzularidagilari */
                 book?: string;
-                /** @description Kitob fanining slug'i (tema emas) */
-                book_subject?: string;
                 grade?: number;
                 /** @description A page number within the paginated result set. */
                 page?: number;
@@ -8150,18 +7911,29 @@ export interface operations {
                 page_size?: number;
                 q?: string;
                 /**
+                 * @description * `template` - Template
+                 *     * `json` - JSON
+                 *     * `pdf` - PDF
+                 *     * `html` - HTML
+                 */
+                source?: "template" | "json" | "pdf" | "html";
+                /**
                  * @description * `draft` - Draft
                  *     * `published` - Published
                  */
                 status?: "draft" | "published";
+                /** @description Fan slug'i */
+                subject?: string;
                 /**
-                 * @description * `math` - Math
+                 * @description Asosiy tema kaliti
+                 *
+                 *     * `math` - Math
                  *     * `bio` - Bio
                  *     * `tarix` - Tarix
                  *     * `geo` - Geo
                  *     * `default` - Default
                  */
-                subject?: "math" | "bio" | "tarix" | "geo" | "default";
+                theme?: "math" | "bio" | "tarix" | "geo" | "default";
             };
             header?: never;
             path?: never;
@@ -8186,7 +7958,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": components["schemas"]["PresentationCreateRequest"];
                 "application/x-www-form-urlencoded": components["schemas"]["PresentationCreateRequest"];
@@ -8201,6 +7973,112 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PresentationAdmin"];
                 };
+            };
+        };
+    };
+    admin_presentations_validate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeckValidateRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeckValidateRequestRequest"];
+                "multipart/form-data": components["schemas"]["DeckValidateRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckValidateResponse"];
+                };
+            };
+        };
+    };
+    admin_presentation_templates_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PptxTemplate"][];
+                };
+            };
+        };
+    };
+    admin_presentation_templates_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PptxTemplateUploadRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PptxTemplate"];
+                };
+            };
+        };
+    };
+    admin_presentation_templates_sample: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.presentationml.presentation": string;
+                };
+            };
+        };
+    };
+    admin_presentation_templates_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -8554,7 +8432,7 @@ export interface operations {
             };
         };
     };
-    admin_presentations_unpublish: {
+    admin_presentations_render: {
         parameters: {
             query?: never;
             header?: never;
@@ -8575,172 +8453,7 @@ export interface operations {
             };
         };
     };
-    admin_decks_list: {
-        parameters: {
-            query?: {
-                /** @description Darslik: shu kitob mavzularidagilari */
-                book?: string;
-                grade?: number;
-                /** @description A page number within the paginated result set. */
-                page?: number;
-                /** @description Number of results to return per page. */
-                page_size?: number;
-                q?: string;
-                /**
-                 * @description * `json` - JSON
-                 *     * `pdf` - PDF
-                 */
-                source?: "json" | "pdf";
-                subject?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedDeckAdminList"];
-                };
-            };
-        };
-    };
-    admin_decks_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DeckCreateRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["DeckCreateRequest"];
-                "multipart/form-data": components["schemas"]["DeckCreateRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeckAdmin"];
-                };
-            };
-        };
-    };
-    admin_decks_validate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DeckValidateRequestRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["DeckValidateRequestRequest"];
-                "multipart/form-data": components["schemas"]["DeckValidateRequestRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeckValidateResponse"];
-                };
-            };
-        };
-    };
-    admin_deck_templates_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PptxTemplate"][];
-                };
-            };
-        };
-    };
-    admin_deck_templates_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["PptxTemplateUploadRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PptxTemplate"];
-                };
-            };
-        };
-    };
-    admin_deck_templates_sample: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/vnd.openxmlformats-officedocument.presentationml.presentation": string;
-                };
-            };
-        };
-    };
-    admin_deck_templates_destroy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No response body */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    admin_decks_render: {
+    admin_presentations_unpublish: {
         parameters: {
             query?: never;
             header?: never;
@@ -8756,240 +8469,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeckAdmin"];
-                };
-            };
-        };
-    };
-    admin_decks_retrieve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeckAdmin"];
-                };
-            };
-        };
-    };
-    admin_decks_destroy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No response body */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    admin_decks_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["PatchedDeckUpdateRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedDeckUpdateRequest"];
-                "multipart/form-data": components["schemas"]["PatchedDeckUpdateRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeckAdmin"];
-                };
-            };
-        };
-    };
-    admin_decks_publish: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeckAdmin"];
-                };
-            };
-        };
-    };
-    admin_decks_unpublish: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeckAdmin"];
-                };
-            };
-        };
-    };
-    admin_decks_pdf_upload_init: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PdfUploadInitRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PdfUploadInitRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PdfUploadPlan"];
-                };
-            };
-        };
-    };
-    admin_decks_pdf_upload_complete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PdfUploadCompleteRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PdfUploadCompleteRequest"];
-                "multipart/form-data": components["schemas"]["PdfUploadCompleteRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeckAdmin"];
-                };
-            };
-        };
-    };
-    admin_decks_pdf_upload_abort: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No response body */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    admin_decks_pdf_upload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["PdfUploadFileRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeckAdmin"];
-                };
-            };
-        };
-    };
-    admin_decks_page_cover_upload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["CoverUploadRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeckAdmin"];
+                    "application/json": components["schemas"]["PresentationAdmin"];
                 };
             };
         };
@@ -10524,6 +10004,27 @@ export interface operations {
             };
         };
     };
+    presentations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Presentation"];
+                };
+            };
+        };
+    };
     topic_presentation_retrieve: {
         parameters: {
             query?: never;
@@ -10589,83 +10090,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PresentationProgress"];
-                };
-            };
-        };
-    };
-    decks_list: {
-        parameters: {
-            query?: {
-                /** @description Sinf (1–11) */
-                grade?: number;
-                /** @description A page number within the paginated result set. */
-                page?: number;
-                /** @description Number of results to return per page. */
-                page_size?: number;
-                /** @description Mavzu yoki fan */
-                q?: string;
-                /** @description Fan slug'i */
-                subject?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedDeckCardList"];
-                };
-            };
-        };
-    };
-    decks_facets: {
-        parameters: {
-            query?: {
-                /** @description Sinf (1–11) */
-                grade?: number;
-                /** @description Mavzu yoki fan */
-                q?: string;
-                /** @description Fan slug'i */
-                subject?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeckFacets"];
-                };
-            };
-        };
-    };
-    decks_retrieve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Deck"];
                 };
             };
         };

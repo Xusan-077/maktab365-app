@@ -1,11 +1,13 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { createHttpClient, unwrap, type HttpClient } from "@/lib/api/http-client";
+import { retryUnlessClientError } from "@/lib/api/retry";
 import {
   CATALOG_PAGE_SIZE,
   type PresentationCardPage,
   type PresentationCatalogFilters,
   type PresentationFacets,
 } from "./catalog";
+import type { Presentation } from "./types";
 
 const toQuery = (filters: PresentationCatalogFilters) => ({
   ...(filters.q && { q: filters.q }),
@@ -13,7 +15,10 @@ const toQuery = (filters: PresentationCatalogFilters) => ({
   ...(filters.subject && { subject: filters.subject }),
 });
 
-/** Ochiq taqdimotlar katalogi (`GET presentations/`, `presentations/facets/`) — mehmonga ham. */
+/**
+ * Ochiq taqdimotlar API'si — barcha manbalar bitta joyda (`GET presentations/`,
+ * `presentations/facets/`, `presentations/{id}/`); mehmonga ham.
+ */
 export class PresentationCatalogApi {
   constructor(private readonly client: HttpClient = createHttpClient()) {}
 
@@ -36,6 +41,12 @@ export class PresentationCatalogApi {
       }),
     );
   }
+
+  async get(id: string): Promise<Presentation> {
+    return unwrap(
+      await this.client.GET("/api/v1/presentations/{id}/", { params: { path: { id } } }),
+    );
+  }
 }
 
 let instance: PresentationCatalogApi | undefined;
@@ -51,6 +62,7 @@ export const presentationCatalogKeys = {
     ["presentations", "catalog", "list", filters] as const,
   facets: (filters: PresentationCatalogFilters) =>
     ["presentations", "catalog", "facets", filters] as const,
+  detail: (id: string) => ["presentations", "detail", id] as const,
 };
 
 export const presentationCatalogQueries = {
@@ -69,5 +81,12 @@ export const presentationCatalogQueries = {
       queryFn: () => getPresentationCatalogApi().facets(filters),
       staleTime: 60_000,
       placeholderData: (previous) => previous,
+    }),
+  detail: (id: string) =>
+    queryOptions({
+      queryKey: presentationCatalogKeys.detail(id),
+      queryFn: () => getPresentationCatalogApi().get(id),
+      staleTime: 60_000,
+      retry: retryUnlessClientError,
     }),
 };

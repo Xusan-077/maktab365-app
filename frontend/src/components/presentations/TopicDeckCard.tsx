@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/lib/i18n/navigation";
 import { presentationQueries } from "@/lib/presentations/queries";
 import type { Presentation } from "@/lib/presentations/types";
-import { presentationPath } from "@/lib/utils/routes";
+import { deckPath, presentationPath } from "@/lib/utils/routes";
 
 /** Mavzuning interaktiv prezentatsiyasi (yo'q, yuklanmoqda yoki xato — `null`). */
 export function useTopicDeck(chapterId: string): Presentation | null {
@@ -28,10 +28,14 @@ export function TopicDeckCard({ deck }: { deck: Presentation }) {
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-ds-ink text-sm font-bold">{t("title")}</p>
-        <p className="text-ds-muted text-xs">{t("count", { count: deck.slides.length })}</p>
+        <p className="text-ds-muted text-xs">{t("count", { count: deck.slide_count })}</p>
       </div>
       <Link
-        href={presentationPath(deck.book, deck.chapter_id)}
+        href={
+          deck.book && deck.chapter_id
+            ? presentationPath(deck.book, deck.chapter_id)
+            : deckPath(deck.id)
+        }
         className="bg-ds-accent hover:bg-ds-accent-ink text-ds-on-accent rounded-ds-sm inline-flex h-11 items-center px-4 text-sm font-bold"
       >
         {t("open")}

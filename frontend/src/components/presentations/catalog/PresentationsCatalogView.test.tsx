@@ -43,6 +43,7 @@ const t = uz.presentationsCatalog;
 const card = (over: Partial<PresentationCard> = {}): PresentationCard => ({
   id: "p1",
   title: "Kvadrat tenglama",
+  topic: "Kvadrat tenglama",
   chapter_id: "c1",
   chapter_title: "Kvadrat tenglama",
   book: {
@@ -52,8 +53,11 @@ const card = (over: Partial<PresentationCard> = {}): PresentationCard => ({
     title: { uz: "Algebra 9" },
     subject: { slug: "algebra", title: { uz: "Algebra" } },
   },
+  subject: "algebra",
+  subject_title: { uz: "Algebra" },
   theme: "math",
   grade: 9,
+  pptx_template: null,
   slide_count: 13,
   summary: "**Diskriminant**ni topamiz",
   slide_types: ["title", "graph", "quiz", "goodbye"],

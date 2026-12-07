@@ -3,8 +3,6 @@ from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
-from apps.presentations import deck_urls
-
 handler404 = "apps.core.views.not_found"
 handler500 = "apps.core.views.server_error"
 
@@ -15,7 +13,6 @@ urlpatterns = [
     path("api/v1/admin/", include("apps.games.admin_urls")),
     path("api/v1/admin/", include("apps.books.admin_urls")),
     path("api/v1/admin/", include("apps.presentations.admin_urls")),
-    path("api/v1/admin/", include(deck_urls.admin_urlpatterns)),
     path("api/v1/", include("apps.content.urls")),
     path("api/v1/", include("apps.learning.urls")),
     path("api/v1/", include("apps.support.urls")),
@@ -24,7 +21,6 @@ urlpatterns = [
     path("api/v1/", include("apps.quizzes.urls")),
     path("api/v1/", include("apps.books.urls")),
     path("api/v1/", include("apps.presentations.urls")),
-    path("api/v1/", include(deck_urls.public_urlpatterns)),
 ]
 
 # Dev: yuklangan fayllar (muqova rasmlari) lokal `media/` dan beriladi; prod'da S3-mos saqlash.

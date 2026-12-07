@@ -22,11 +22,12 @@ import { useToast } from "@/hooks/useToast";
 import { canDelete, canUnpublish } from "@/lib/admin/permissions";
 import { ADMIN_DECKS_PAGE_SIZE, getTemplateDecksAdminApi } from "@/lib/template-decks/admin-api";
 import { deckKeys, deckQueries } from "@/lib/template-decks/queries";
+import { presentationKeys } from "@/lib/presentations/queries";
 import type { DeckAdmin } from "@/lib/template-decks/types";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { formatDate } from "@/lib/utils/format-date";
-import { deckPath } from "@/lib/utils/routes";
+import { deckPath, presentationPath } from "@/lib/utils/routes";
 import type { LocalizedText } from "@/types/i18n";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { Pagination } from "../Pagination";
@@ -35,6 +36,14 @@ import { useAdminIdentity } from "../AdminRoleProvider";
 import { useAdminErrorText } from "../useAdminErrorText";
 
 /** Saqlangan taqdimotlar: saytda ochish, tahrirlash (JSON almashtirish), o'chirish, yashirish. */
+/** Manba qisqartmasi (texnik belgi, tarjima qilinmaydi). */
+const SOURCE_BADGE: Record<DeckAdmin["source"], string> = {
+  json: "JSON",
+  pdf: "PDF",
+  template: "JSON",
+  html: "HTML",
+};
+
 export function DeckList({
   editingId,
   onEdit,
@@ -55,7 +64,7 @@ export function DeckList({
 
   const list = useQuery(deckQueries.adminList({ q: q.trim() || undefined, page }));
   const refresh = () => queryClient.invalidateQueries({ queryKey: deckKeys.admin });
-  const publicRefresh = () => queryClient.invalidateQueries({ queryKey: deckKeys.root });
+  const publicRefresh = () => queryClient.invalidateQueries({ queryKey: presentationKeys.root });
 
   const remove = useMutation({
     mutationFn: (deck: DeckAdmin) => getTemplateDecksAdminApi().remove(deck.id),
@@ -126,6 +135,13 @@ export function DeckList({
             const failed = deck.render_status === "failed";
             const noFile =
               (deck.source === "pdf" && deck.slide_count === 0) || (pptx && !deck.pdf_url);
+            // Formada faqat PPTX shablonli (`json`) va PDF taqdimotlar tahrirlanadi; eski kod
+            // shablonli (`template`) va HTML taqdimotlar ro'yxatda — ko'rish, nashr, o'chirish.
+            const editable = deck.source === "json" || deck.source === "pdf";
+            const href =
+              deck.book && deck.chapter_id
+                ? presentationPath(deck.book, deck.chapter_id)
+                : deckPath(deck.id);
             return (
               <li
                 key={deck.id}
@@ -133,13 +149,13 @@ export function DeckList({
                 aria-current={editingId === deck.id ? "true" : undefined}
               >
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <p className="font-semibold text-balance">{deck.topic}</p>
+                  <p className="font-semibold text-balance">{deck.topic || deck.title}</p>
                   <p className="text-muted flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                     <span>
                       {subject} · {tc("card.grade", { grade: deck.grade })}
                     </span>
                     <Badge variant={deck.source === "json" ? "primary" : "neutral"}>
-                      {pptx ? "PPTX" : deck.source === "json" ? "JSON" : "PDF"}
+                      {pptx ? "PPTX" : SOURCE_BADGE[deck.source]}
                     </Badge>
                     {rendering ? (
                       <Badge variant="accent" data-testid="deck-rendering">
@@ -171,7 +187,7 @@ export function DeckList({
                     variant="ghost"
                     size="sm"
                     className="gap-1.5"
-                    onClick={() => window.open(deckPath(deck.id), "_blank", "noopener")}
+                    onClick={() => window.open(href, "_blank", "noopener")}
                     disabled={deck.status !== "published" || noFile}
                   >
                     <FileText className="size-4" aria-hidden="true" />
@@ -199,15 +215,17 @@ export function DeckList({
                       {t("retryRender")}
                     </Button>
                   )}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="gap-1.5"
-                    onClick={() => onEdit(deck)}
-                  >
-                    <Pencil className="size-4" aria-hidden="true" />
-                    {t("edit")}
-                  </Button>
+                  {editable && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="gap-1.5"
+                      onClick={() => onEdit(deck)}
+                    >
+                      <Pencil className="size-4" aria-hidden="true" />
+                      {t("edit")}
+                    </Button>
+                  )}
                   {(deck.status !== "published" || canUnpublish(role)) && (
                     <Button
                       variant="ghost"

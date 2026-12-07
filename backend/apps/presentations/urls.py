@@ -1,3 +1,5 @@
+"""Ochiq va o'quvchi: barcha taqdimotlar — `/api/v1/presentations/…` (yagona API)."""
+
 from django.urls import path
 
 from . import views
@@ -8,6 +10,11 @@ urlpatterns = [
         "presentations/facets/",
         views.PresentationFacetsView.as_view(),
         name="presentations-facets",
+    ),
+    path(
+        "presentations/<uuid:pk>/",
+        views.PresentationDetailView.as_view(),
+        name="presentation",
     ),
     path(
         "topics/<uuid:chapter_id>/presentation/",

@@ -22,7 +22,7 @@ import {
 } from "@/lib/presentations/catalog";
 import { plainText } from "@/lib/presentations/rich-text";
 import type { SlideType } from "@/lib/presentations/types";
-import { presentationPath } from "@/lib/utils/routes";
+import { deckPath, presentationPath } from "@/lib/utils/routes";
 import type { LocalizedText } from "@/types/i18n";
 import "@/components/presentations/deck.css";
 
@@ -51,20 +51,23 @@ export interface PresentationCatalogCardProps {
 
 /**
  * Katalog kartasi: tepada fan temasidagi «mini slayd» (slayd har doim yorug' qog'oz, `deck.css`),
- * ostida darslik, qisqa tavsif va sonlar. Butun karta — pleerga havola.
+ * ostida darslik (erkin mavzuda — fan), qisqa tavsif va sonlar. Butun karta — pleerga havola.
  */
 export function PresentationCatalogCard({ item, compact = false }: PresentationCatalogCardProps) {
   const t = useTranslations("presentationsCatalog");
   const locale = useLocale() as Locale;
-  const subject = item.book.subject ? localized(item.book.subject.title, locale) : "";
-  const bookTitle = localized(item.book.title, locale);
+  const subject = localized(item.subject_title ?? item.book?.subject?.title, locale);
+  // Darslik mavzusi — darslik ichidagi pleerga; erkin mavzu — `/taqdimot/<id>` sahifasiga.
+  const href =
+    item.book && item.chapter_id ? presentationPath(item.book, item.chapter_id) : deckPath(item.id);
+  const bookTitle = item.book ? localized(item.book.title, locale) : subject;
   const types = featuredSlideTypes(item.slide_types);
   const summary = compact ? "" : cardSummary(item.summary);
-  const title = plainText(item.title);
+  const title = plainText(item.title || item.topic);
 
   return (
     <Link
-      href={presentationPath(item.book, item.chapter_id)}
+      href={href}
       className="group border-border bg-surface focus-visible:ring-ring flex h-full flex-col overflow-hidden rounded-2xl border transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-transparent hover:shadow-[0_18px_40px_-18px_rgb(15_23_42/0.35)] focus-visible:ring-4 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       data-testid="presentation-card"
     >
