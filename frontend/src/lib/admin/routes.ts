@@ -15,6 +15,8 @@ export const ADMIN_ROUTES = {
   messages: `${ROUTES.admin}/xabarlar`,
   games: `${ROUTES.admin}/oyinlar`,
   presentations: `${ROUTES.admin}/taqdimotlar`,
+  /** Shablonlar: kartalar, qo'llanma, AI prompt. */
+  templates: `${ROUTES.admin}/shablonlar`,
 } as const;
 
 export const adminPdfBookPath = (id: string) => `${ADMIN_ROUTES.pdfBooks}/${id}`;

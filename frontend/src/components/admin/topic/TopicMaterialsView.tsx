@@ -17,7 +17,6 @@ import { getLocalized } from "@/lib/i18n/localized";
 import { Link } from "@/lib/i18n/navigation";
 import { readerPath } from "@/lib/utils/routes";
 import { QueryError } from "../QueryError";
-import { TopicDeckAdminCard } from "../presentations/TopicDeckAdminCard";
 import { PresentationEditor } from "./PresentationEditor";
 import { GameTestsTab } from "./GameTestsTab";
 
@@ -142,7 +141,6 @@ export function TopicMaterialsView({ bookId, topicId }: { bookId: string; topicI
             label: t("tabs.slides"),
             content: (
               <div className="flex flex-col gap-6">
-                <TopicDeckAdminCard topicId={topicId} title={topic.title} />
                 <PresentationEditor
                   book={book}
                   topicId={topicId}

@@ -1,0 +1,186 @@
+"use client";
+
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { AlertTriangle, Download, FileSliders, Trash2 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { useToast } from "@/hooks/useToast";
+import { canDelete } from "@/lib/admin/permissions";
+import type { Locale } from "@/lib/i18n/config";
+import { getLocalized } from "@/lib/i18n/localized";
+import { getTemplateDecksAdminApi } from "@/lib/template-decks/admin-api";
+import { PPTX_LAYOUTS } from "@/lib/template-decks/pptx";
+import { deckKeys } from "@/lib/template-decks/queries";
+import type { PptxTemplate } from "@/lib/template-decks/types";
+import type { LocalizedText } from "@/types/i18n";
+import { useAdminIdentity } from "../AdminRoleProvider";
+import { ConfirmDialog } from "../ConfirmDialog";
+import { useAdminErrorText } from "../useAdminErrorText";
+
+const LAYOUT_COUNT = Object.keys(PPTX_LAYOUTS).length;
+
+/** Yuklangan PPTX shablon kartasi (kod shablonlari bilan bitta to'rda). */
+export function PptxTemplateCard({
+  template,
+  subjectTitle,
+}: {
+  template: PptxTemplate;
+  subjectTitle?: LocalizedText;
+}) {
+  const t = useTranslations("templateDecks.admin.templates.pptx");
+  const tt = useTranslations("templateDecks.admin.templates");
+  const locale = useLocale() as Locale;
+  const { role } = useAdminIdentity();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const errorText = useAdminErrorText();
+  const [confirm, setConfirm] = useState(false);
+
+  const remove = useMutation({
+    mutationFn: () => getTemplateDecksAdminApi().removeTemplate(template.id),
+    onSuccess: async () => {
+      setConfirm(false);
+      toast({ variant: "success", title: t("deleted") });
+      await queryClient.invalidateQueries({ queryKey: deckKeys.pptxTemplates });
+    },
+  });
+
+  const subject = subjectTitle ? getLocalized(subjectTitle, locale) : template.subject;
+  const inUse = template.deck_count > 0;
+
+  return (
+    <article
+      className="border-border bg-surface flex min-w-0 flex-col gap-4 rounded-2xl border p-4"
+      data-testid="pptx-template-card"
+    >
+      <header className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2 className="text-lg font-bold [overflow-wrap:anywhere]">{template.name}</h2>
+          <p className="text-muted text-sm">{tt("forSubject", { subject })}</p>
+        </div>
+        <Badge variant="primary">{t("badge")}</Badge>
+      </header>
+      <div className="bg-primary-soft text-primary-soft-foreground flex aspect-video items-center justify-center rounded-lg">
+        <FileSliders className="size-12" aria-hidden="true" />
+      </div>
+      <p className="text-muted text-sm">
+        {t("layouts", { count: Object.keys(template.layouts).length || LAYOUT_COUNT })} ·{" "}
+        {t("decks", { count: template.deck_count })}
+      </p>
+      {template.missing_fonts.length > 0 && (
+        <p className="bg-accent-soft text-accent-soft-foreground flex gap-2 rounded-lg p-2 text-sm">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          {t("fontsWarn", { fonts: template.missing_fonts.join(", ") })}
+        </p>
+      )}
+      <div className="mt-auto flex flex-wrap gap-2">
+        {template.file_url && (
+          <a
+            href={template.file_url}
+            download
+            className="border-border hover:bg-subtle inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 text-sm font-semibold"
+          >
+            <Download className="size-4" aria-hidden="true" />
+            {t("download")}
+          </a>
+        )}
+        {canDelete(role) && (
+          <Button
+            type="button"
+            variant="ghost"
+            className="text-danger gap-2"
+            onClick={() => setConfirm(true)}
+          >
+            <Trash2 className="size-4" aria-hidden="true" />
+            {t("delete")}
+          </Button>
+        )}
+      </div>
+      <ConfirmDialog
+        open={confirm}
+        onOpenChange={(open) => {
+          setConfirm(open);
+          if (!open) remove.reset();
+        }}
+        title={t("deleteTitle")}
+        description={inUse ? t("inUse") : t("deleteText", { name: template.name })}
+        confirmLabel={t("delete")}
+        pending={remove.isPending}
+        error={remove.isError ? errorText(remove.error) : undefined}
+        onConfirm={() => (inUse ? setConfirm(false) : remove.mutate())}
+      />
+    </article>
+  );
+}
+
+/** «PPTX shablonni qanday tayyorlash»: oddiy tilda qadamlar, maketlar jadvali va maslahatlar. */
+export function PptxGuide() {
+  const t = useTranslations("templateDecks.admin.templates.pptx.how");
+  const steps = ["step1", "step2", "step3", "step4", "step5"] as const;
+  const tips = ["tip1", "tip2", "tip3", "tip4"] as const;
+  return (
+    <section aria-labelledby="pptx-how-title" className="flex flex-col gap-4">
+      <div>
+        <h2 id="pptx-how-title" className="text-lg font-bold">
+          {t("title")}
+        </h2>
+        <p className="text-muted text-sm">{t("lead")}</p>
+      </div>
+      <ol className="flex flex-col gap-3">
+        {steps.map((step, index) => (
+          <li
+            key={step}
+            className="border-border bg-surface flex min-w-0 gap-3 rounded-xl border p-4"
+          >
+            <span className="bg-primary-600 grid size-7 shrink-0 place-items-center rounded-full text-sm font-bold text-white">
+              {index + 1}
+            </span>
+            <div className="flex min-w-0 flex-col gap-1">
+              <h3 className="font-semibold">{t(step)}</h3>
+              <p className="text-muted text-sm [overflow-wrap:anywhere]">{t(`${step}Text`)}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <div className="flex flex-col gap-2">
+        <h3 className="font-semibold">{t("tableTitle")}</h3>
+        <div className="border-border overflow-x-auto rounded-xl border" tabIndex={0}>
+          <table className="w-full text-left text-sm" data-testid="pptx-rules">
+            <thead className="bg-subtle">
+              <tr>
+                <th className="px-3 py-2 font-semibold">{t("colLayout")}</th>
+                <th className="px-3 py-2 font-semibold">{t("colRequired")}</th>
+                <th className="px-3 py-2 font-semibold">{t("colOptional")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(PPTX_LAYOUTS).map(([layout, rule]) => (
+                <tr key={layout} className="border-border border-t align-top">
+                  <td className="px-3 py-2 font-mono font-semibold">{layout}</td>
+                  <td className="px-3 py-2 font-mono text-xs leading-relaxed">
+                    {rule.required.join(", ")}
+                  </td>
+                  <td className="text-muted px-3 py-2 font-mono text-xs">
+                    {rule.optional.join(", ") || "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <h3 className="font-semibold">{t("tipsTitle")}</h3>
+        <ul className="text-muted flex list-disc flex-col gap-1 pl-5 text-sm">
+          {tips.map((tip) => (
+            <li key={tip}>{t(tip)}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}

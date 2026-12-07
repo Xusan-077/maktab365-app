@@ -6,6 +6,7 @@ import {
   Inbox,
   LayoutDashboard,
   Library,
+  LayoutTemplate,
   Presentation,
   Users,
   type LucideIcon,
@@ -61,6 +62,13 @@ const ITEMS: AdminNavItem[] = [
     href: ADMIN_ROUTES.presentations,
     icon: Presentation,
     isActive: within(ADMIN_ROUTES.presentations),
+    allowed: () => true,
+  },
+  {
+    key: "templates",
+    href: ADMIN_ROUTES.templates,
+    icon: LayoutTemplate,
+    isActive: within(ADMIN_ROUTES.templates),
     allowed: () => true,
   },
   {
