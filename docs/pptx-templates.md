@@ -1,9 +1,10 @@
 # PPTX shablonlar
 
 Admin PowerPoint'da bezalgan `.pptx` shablonni yuklaydi. Taqdimotning JSON matnlari shu shablonga
-joylanadi, natija `.pptx` fayl bo'ladi va saytda PDF ko'rinishida ochiladi. Kod shablonlari
-(`frontend/src/presentation-templates/`) va JSON renderer o'zgarmagan, PPTX shablonlar ularning
-yonida ishlaydi.
+joylanadi, natija `.pptx` fayl bo'ladi va saytda PDF ko'rinishida ochiladi. JSON taqdimot uchun
+PPTX shablon yagona ko'rinish: kod shablonlari (`presentation-templates/`, `template_id`) va brauzerdagi
+JSON renderer olib tashlangan (migratsiya `presentations 0008`). Shablonsiz qolgan eski JSON
+taqdimotlar saytda ko'rinmaydi — admin ularga PPTX shablon tanlaydi yoki o'chiradi.
 
 ## Nomlash qoidasi
 
@@ -34,8 +35,7 @@ kontrakti ikkala tomonda tekshiradi.
 
 - Har JSON slayd uchun mos maketdan yangi slayd qo'shiladi. Shablondagi mavjud slaydlar olib
   tashlanadi.
-- Avtomatik bo'lish JSON renderer bilan bir xil (`deck_split.py` = `split.ts`, kontrakt
-  `template-deck-split.json`): 4 tadan ortiq band yoki 6 tadan ortiq qator keyingi sahifaga
+- Avtomatik bo'lish (`deck_split.py`, kontrakt `template-deck-split.json`): 4 tadan ortiq band yoki 6 tadan ortiq qator keyingi sahifaga
   o'tadi. Bo'lak sarlavhasiga `(1/2)` qo'shiladi.
 - `plan` va `summary` sarlavhasi JSON'da yo'q, shuning uchun «Dars rejasi» va «Xulosa» yoziladi.
 - `quiz` variantlari `A) …` ko'rinishida. To'g'ri javob doim slayd izohiga (Notes) yoziladi,
@@ -147,8 +147,8 @@ docker compose -f docker-compose.yml -f docker-compose.pptx.yml up -d --build ba
 | `GET admin/deck-templates/sample/`     | editor+   | namuna shablon `.pptx`                                         |
 | `POST admin/decks/{id}/render/`        | editor+   | qayta tayyorlash                                               |
 
-- Taqdimot yaratish va tahrirlashda `template_id` (kod shabloni) o'rniga `pptx_template`
-  (uuid) beriladi. Ikkalasi birga berilsa — `one_template_only` xatosi.
+- JSON taqdimot yaratishda `pptx_template` (uuid) majburiy (`required`, noma'lum —
+  `unknown_template`); tahrirlashda shablonni almashtirish mumkin (qayta tayyorlanadi).
 - Javoblarda yangi maydonlar:
   - `pptx_template`, `pptx_url`;
   - `pdf_url` (PDF manba yoki tayyorlangan PDF);

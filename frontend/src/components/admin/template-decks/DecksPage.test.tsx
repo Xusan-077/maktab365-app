@@ -12,7 +12,6 @@ const deck = {
   subject: "geografiya",
   grade: 9,
   source: "pdf",
-  template_id: "",
   status: "published",
   slide_count: 12,
   pdf_url: "https://cdn.test/d1.pdf",

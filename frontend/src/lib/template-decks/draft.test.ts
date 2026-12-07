@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import sample from "@/presentation-templates/geografiya/sample.json";
+import sample from "./sample.json";
 import { ApiError } from "@/lib/api/types";
 import { analyzeDraft, deckErrorsFrom, draftTextFrom } from "./draft";
 

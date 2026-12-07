@@ -56,7 +56,6 @@ SNAPSHOT_FIELDS = (
     "grade",
     "status",
     "source",
-    "template_id",
     "pptx_template_id",
 )
 CATALOG_CACHE = "public, max-age=60"
@@ -222,6 +221,7 @@ class DeckAdminListView(APIView):
         with transaction.atomic():
             deck = deck_services.create_deck(request.user, body.validated_data)
             _record(request, "create", deck)
+        deck.refresh_from_db()  # PPTX shablonli: tranzaksiyadan keyin tayyorlangan
         return Response(_serialize(deck), status=201)
 
 
@@ -274,6 +274,7 @@ class DeckAdminDetailView(APIView):
             before = audit.snapshot(deck, SNAPSHOT_FIELDS)
             deck_services.update_deck(deck, body.validated_data)
             _record(request, "update", deck, before)
+        deck.refresh_from_db()
         return Response(_serialize(deck))
 
     @extend_schema(operation_id="admin_decks_destroy", tags=ADMIN_TAG, responses={204: None})
@@ -447,6 +448,7 @@ class DeckRenderView(APIView):
             if not deck.pptx_template_id:
                 raise NotPptxDeck()
             pptx_services.queue_render(deck)
+        deck.refresh_from_db()
         return Response(_serialize(deck))
 
 

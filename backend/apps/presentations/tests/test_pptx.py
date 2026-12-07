@@ -21,10 +21,7 @@ from apps.presentations.pptx_sample import GEOGRAFIYA, build_template
 
 from .conftest import client_as, contract
 
-SAMPLE = (
-    Path(__file__).resolve().parents[4]
-    / "frontend/src/presentation-templates/geografiya/sample.json"
-)
+SAMPLE = Path(__file__).resolve().parents[4] / "frontend/src/lib/template-decks/sample.json"
 
 
 def sample() -> dict:
@@ -253,7 +250,7 @@ def test_pptx_deck_is_rendered_and_public(
     guest = client_as()
     public = guest.get(f"/api/v1/decks/{deck.pk}/")
     assert public.status_code == 200
-    assert public.data["pptx_template"] == template_id and public.data["template_id"] == ""
+    assert public.data["pptx_template"] == template_id and "template_id" not in public.data
     assert public.data["pdf_url"] and public.data["pptx_url"] and public.data["cover_url"]
     assert public.data["slide_count"] == 13
     assert guest.get("/api/v1/decks/").data["count"] == 1
@@ -302,33 +299,27 @@ def test_stale_render_result_is_dropped(subject, template_bytes, converter, db):
     assert deck.render_status == RenderStatus.NONE and not deck.pptx_file and converter == []
 
 
-def test_switch_to_code_template_drops_rendered_files(
+def test_switch_pptx_template_rerenders(
     subject, template_bytes, converter, django_capture_on_commit_callbacks
 ):
     editor = client_as("editor")
-    template_id = upload(editor, template_bytes).data["id"]
+    first = upload(editor, template_bytes).data["id"]
+    second = upload(editor, template_bytes, name="Ikkinchi").data["id"]
     with django_capture_on_commit_callbacks(execute=True):
-        deck_id = create_deck(editor, template_id).data["id"]
+        deck_id = create_deck(editor, first).data["id"]
+    url = f"/api/v1/admin/decks/{deck_id}/"
+    # O'sha shablon va o'zgarmagan kontent — qayta tayyorlanmaydi.
     with django_capture_on_commit_callbacks(execute=True):
-        response = editor.patch(
-            f"/api/v1/admin/decks/{deck_id}/", {"template_id": "geografiya"}, format="json"
-        )
-    assert response.status_code == 200
-    assert response.data["pptx_template"] is None and response.data["pdf_url"] is None
-    assert response.data["render_status"] == "none" and response.data["template_id"] == "geografiya"
-    # Kontent o'zgarmasa qayta tayyorlanmaydi; o'zgarsa — navbatga.
+        editor.patch(url, {"pptx_template": first}, format="json")
+    assert converter == [13]
     with django_capture_on_commit_callbacks(execute=True):
-        editor.patch(
-            f"/api/v1/admin/decks/{deck_id}/", {"pptx_template": template_id}, format="json"
-        )
+        response = editor.patch(url, {"pptx_template": second}, format="json")
+    assert response.status_code == 200 and response.data["pptx_template"] == second
     assert converter == [13, 13]
 
 
-def test_create_requires_one_template(subject, template_bytes):
+def test_create_requires_pptx_template(subject, template_bytes):
     editor = client_as("editor")
-    template_id = upload(editor, template_bytes).data["id"]
-    both = create_deck(editor, template_id, template_id="geografiya")
-    assert both.data["details"]["pptx_template"] == ["one_template_only"]
     unknown = create_deck(editor, "00000000-0000-4000-8000-000000000000")
     assert unknown.data["details"]["pptx_template"] == ["unknown_template"]
     none = create_deck(editor, None)
@@ -392,3 +383,127 @@ def test_table_font_is_readable():
     assert table_font_size(Inches(12.1), Inches(5.0), columns, rows[:3]) == 24
     long = [["juda uzun matn " * 6] * 3] * 6
     assert table_font_size(Inches(6), Inches(3), columns, long) == 12
+
+
+# --- Worker'siz: so'rov ichida aylantirish ---
+
+
+@pytest.mark.django_db(transaction=True)
+def test_inline_render_is_ready_in_response(template_bytes, converter, settings):
+    """Standart (`PPTX_RENDER_ASYNC=False`): javobda natija tayyor, qayta tayyorlashda ham."""
+    settings.PPTX_RENDER_ASYNC = False
+    Subject.objects.create(slug="geografiya", title={"uz": "Geografiya"}, order=1)
+    editor = client_as("editor")
+    template_id = upload(editor, template_bytes).data["id"]
+    response = create_deck(editor, template_id)
+    assert response.status_code == 201, response.data
+    assert response.data["render_status"] == "ready" and response.data["slide_count"] == 13
+    assert response.data["pdf_url"] and response.data["pptx_url"]
+
+    retry = editor.post(f"/api/v1/admin/decks/{response.data['id']}/render/")
+    assert retry.data["render_status"] == "ready" and converter == [13, 13]
+
+
+@pytest.mark.django_db(transaction=True)
+def test_inline_render_failure_and_retry(template_bytes, monkeypatch, settings):
+    settings.PPTX_RENDER_ASYNC = False
+    Subject.objects.create(slug="geografiya", title={"uz": "Geografiya"}, order=1)
+
+    def broken(_pptx):
+        raise pptx_convert.ConvertError("convert_timeout")
+
+    monkeypatch.setattr(pptx_convert, "to_pdf", broken)
+    editor = client_as("editor")
+    template_id = upload(editor, template_bytes).data["id"]
+    created = create_deck(editor, template_id)
+    assert created.data["render_status"] == "failed"
+    assert created.data["render_error"] == "convert_timeout"
+
+    monkeypatch.setattr(pptx_convert, "to_pdf", lambda pptx: fake_pdf(3))
+    retry = editor.post(f"/api/v1/admin/decks/{created.data['id']}/render/")
+    assert retry.data["render_status"] == "ready" and retry.data["render_error"] == ""
+
+
+def test_async_mode_queues_celery_task(
+    subject, template_bytes, monkeypatch, settings, django_capture_on_commit_callbacks
+):
+    """Worker qaytarilsa: `PPTX_RENDER_ASYNC=True` — javobda «queued», natija task'da."""
+    from apps.presentations import tasks
+
+    settings.PPTX_RENDER_ASYNC = True
+    queued = []
+    monkeypatch.setattr(tasks.render_pptx_deck, "delay", lambda *args: queued.append(args))
+    editor = client_as("editor")
+    template_id = upload(editor, template_bytes).data["id"]
+    with django_capture_on_commit_callbacks(execute=True):
+        response = create_deck(editor, template_id)
+    assert response.data["render_status"] == "queued"
+    assert queued == [(response.data["id"], Presentation.objects.get().render_token)]
+
+
+@pytest.mark.django_db(transaction=True)
+def test_only_one_conversion_at_a_time():
+    """Navbat: boshqa jarayon aylantirayotgan bo'lsa kutadi, `wait` tugasa `converter_busy`."""
+    from django.db import connections
+
+    other = connections.create_connection("default")
+    try:
+        with other.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_lock(%s)", [pptx_convert.LOCK_KEY])
+        with (
+            pytest.raises(pptx_convert.ConvertError) as busy,
+            pptx_convert.conversion_slot(wait=0.6),
+        ):
+            pass
+        assert busy.value.code == "converter_busy"
+        with other.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_unlock(%s)", [pptx_convert.LOCK_KEY])
+        with pptx_convert.conversion_slot(wait=0.6):
+            pass  # bo'shagach olinadi
+    finally:
+        other.close()
+
+
+class FakeSoffice:
+    """`subprocess.Popen` o'rnida: buyruqni yozadi, `--outdir` ga PDF qo'yadi yoki osiladi."""
+
+    commands: list[list[str]] = []
+    hang = False
+
+    def __init__(self, command, **_kwargs):
+        self.command, self.pid, self.returncode = command, 4242, 0
+        FakeSoffice.commands.append(command)
+
+    def communicate(self, timeout=None):
+        if FakeSoffice.hang and timeout is not None:
+            import subprocess
+
+            raise subprocess.TimeoutExpired(self.command, timeout)
+        outdir = Path(self.command[self.command.index("--outdir") + 1])
+        (outdir / "deck.pdf").write_bytes(fake_pdf(1))
+        return b"", b""
+
+
+@pytest.fixture
+def fake_soffice(monkeypatch):
+    FakeSoffice.commands, FakeSoffice.hang = [], False
+    monkeypatch.setattr(pptx_convert.shutil, "which", lambda _name: "/opt/soffice")
+    monkeypatch.setattr(pptx_convert.subprocess, "Popen", FakeSoffice)
+    return FakeSoffice
+
+
+def test_each_conversion_has_own_profile_and_timeout(db, fake_soffice, monkeypatch, settings):
+    settings.PPTX_CONVERT_TIMEOUT = 60
+    assert pptx_convert.to_pdf(b"a").startswith(b"%PDF")
+    assert pptx_convert.to_pdf(b"b").startswith(b"%PDF")
+    profiles = [
+        next(a for a in c if a.startswith("-env:UserInstallation=")) for c in fake_soffice.commands
+    ]
+    assert len(set(profiles)) == 2
+
+    killed = []
+    monkeypatch.setattr(pptx_convert, "_kill", lambda process: killed.append(process.pid))
+    fake_soffice.hang = True
+    with pytest.raises(pptx_convert.ConvertError) as timeout:
+        pptx_convert.to_pdf(b"c")
+    assert timeout.value.code == "convert_timeout" and killed == [4242]

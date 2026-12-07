@@ -1,9 +1,10 @@
-"""PPTX shablonlar: yuklash/o'chirish va taqdimotni fonda tayyorlash (`.pptx` + PDF).
+"""PPTX shablonlar: yuklash/o'chirish va taqdimotni tayyorlash (`.pptx` + PDF).
 
-Oqim: taqdimot saqlanadi → `queue_render` (holat `queued`, yangi token) → Celery
-`tasks.render_pptx_deck` → `render` (`processing` → `ready` | `failed`). Natija faqat token mos
-bo'lsa yoziladi (orada yana saqlangan bo'lsa eski natija tashlanadi); eski fayllar tranzaksiyadan
-keyin o'chadi.
+Oqim: taqdimot saqlanadi → `queue_render` (holat `queued`, yangi token) → tranzaksiya tugagach
+`render` (`processing` → `ready` | `failed`): standart holatda shu so'rov ichida (worker yo'q,
+javobda natija tayyor), `PPTX_RENDER_ASYNC=True` da Celery `tasks.render_pptx_deck` orqali fonda.
+Natija faqat token mos bo'lsa yoziladi (orada yana saqlangan bo'lsa eski natija tashlanadi);
+eski fayllar tranzaksiyadan keyin o'chadi.
 """
 
 import io
@@ -11,6 +12,7 @@ import uuid
 
 import pypdfium2 as pdfium
 import structlog
+from django.conf import settings
 from django.core.files.base import ContentFile
 from django.db import transaction
 from rest_framework.exceptions import APIException, ValidationError
@@ -77,13 +79,20 @@ def delete_template(template: PptxTemplate) -> None:
 
 
 def queue_render(deck: Presentation) -> None:
-    """Taqdimotni qayta tayyorlashga qo'yadi (saqlash tranzaksiyasi tugagach task ketadi)."""
+    """Taqdimotni qayta tayyorlashga qo'yadi; saqlash tranzaksiyasi tugagach tayyorlanadi.
+
+    Standart holatda — shu so'rov ichida (javob qaytishidan oldin; view `deck` ni qayta o'qiydi),
+    `PPTX_RENDER_ASYNC=True` da — Celery worker'da.
+    """
     from .tasks import render_pptx_deck
 
     token = uuid.uuid4().hex
     deck.render_status, deck.render_error, deck.render_token = RenderStatus.QUEUED, "", token
     deck.save(update_fields=["render_status", "render_error", "render_token", "updated_at"])
-    transaction.on_commit(lambda: render_pptx_deck.delay(str(deck.pk), token))
+    if settings.PPTX_RENDER_ASYNC:
+        transaction.on_commit(lambda: render_pptx_deck.delay(str(deck.pk), token))
+    else:
+        transaction.on_commit(lambda: render(deck.pk, token))
 
 
 def _cover(pdf: bytes) -> bytes:
@@ -128,7 +137,7 @@ def _claim(deck_id, token: str) -> Presentation | None:
 
 
 def render(deck_id, token: str) -> None:
-    """Celery task tanasi: `.pptx` yasaydi, PDF'ga aylantiradi, muqova chizadi va biriktiradi."""
+    """`.pptx` yasaydi, PDF'ga aylantiradi, muqova chizadi va biriktiradi (so'rov yoki task)."""
     deck = _claim(deck_id, token)
     if deck is None:
         return
@@ -169,12 +178,3 @@ def render(deck_id, token: str) -> None:
         row.render_error = error
         row.save()
         _drop_files(*stale)
-
-
-def drop_rendered(deck: Presentation) -> list[str]:
-    """PPTX shablondan kod shabloniga o'tganda: tayyor fayllar endi kerak emas."""
-    keys = [deck.pptx_file, deck.pdf_file.name if deck.pdf_file else "", deck.page_cover]
-    deck.pptx_file, deck.pptx_size = "", 0
-    deck.pdf_file.name, deck.pdf_size, deck.page_count, deck.page_cover = "", 0, 0, ""
-    deck.render_status, deck.render_error, deck.render_token = RenderStatus.NONE, "", ""
-    return keys

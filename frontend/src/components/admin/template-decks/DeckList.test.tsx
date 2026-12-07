@@ -17,7 +17,6 @@ const pptxDeck = {
   subject_title: { uz: "Geografiya" },
   grade: 9,
   source: "json",
-  template_id: "",
   pptx_template: "t1",
   status: "published",
   slide_count: 13,
