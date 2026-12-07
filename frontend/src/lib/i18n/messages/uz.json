@@ -3982,7 +3982,17 @@
             "invalid_template": "shablon fayli buzilgan"
           }
         },
-        "renderQueued": "PDF ko'rinishi fonda tayyorlanmoqda"
+        "renderQueued": "PDF ko'rinishi fonda tayyorlanmoqda",
+        "chapter": {
+          "label": "Darslik mavzusi",
+          "hint": "Sinf, darslik va mundarijadagi mavzuni tanlang — taqdimot o‘quvchiga shu mavzuda ko‘rinadi.",
+          "book": "{grade}-sinf · {book}",
+          "change": "O‘zgartirish",
+          "current": "Shu taqdimot",
+          "exists": "Taqdimot bor",
+          "taken": "Bu mavzuda taqdimot allaqachon bor. Boshqa mavzuni tanlang yoki o‘sha taqdimotni tahrirlang.",
+          "required": "Darslik mavzusini tanlang"
+        }
       },
       "templates": {
         "metaTitle": "Shablonlar",

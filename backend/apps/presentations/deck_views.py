@@ -145,10 +145,15 @@ class DeckDetailView(APIView):
 # --- Admin ---
 
 
+def _admin_decks():
+    """Admin: shablon (JSON) va PDF taqdimotlar — darslik mavzusiga bog'langanlari ham."""
+    return Presentation.objects.filter(source__in=[Source.JSON, Source.PDF]).select_related(
+        "chapter__book"
+    )
+
+
 def _get(pk) -> Presentation:
-    deck = Presentation.objects.filter(
-        pk=pk, source__in=[Source.JSON, Source.PDF], chapter__isnull=True
-    ).first()
+    deck = _admin_decks().filter(pk=pk).first()
     if deck is None:
         raise NotFound()
     return deck
@@ -181,22 +186,21 @@ class DeckAdminListView(APIView):
         tags=ADMIN_TAG,
         parameters=[DeckListQuerySerializer],
         responses=DeckAdminSerializer(many=True),
-        summary="Taqdimotlar (`?q=&grade=&subject=&source=`), oxirgi o'zgargan birinchi",
+        summary="Taqdimotlar (`?q=&grade=&subject=&source=&book=`), oxirgi o'zgargan birinchi",
     )
     def get(self, request):
         query = DeckListQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
         params = query.validated_data
-        # Faqat shablon (JSON) va PDF taqdimotlar; darslik mavzusiga bog'langanlari kirmaydi.
-        queryset = Presentation.objects.filter(
-            source__in=[Source.JSON, Source.PDF], chapter__isnull=True
-        ).order_by("-updated_at")
+        queryset = _admin_decks().order_by("-updated_at")
         if params.get("grade"):
             queryset = queryset.filter(grade=params["grade"])
         if params.get("subject"):
             queryset = queryset.filter(subject_slug=params["subject"])
         if params.get("source"):
             queryset = queryset.filter(source=params["source"])
+        if params.get("book"):
+            queryset = queryset.filter(chapter__book_id=params["book"])
         if params.get("q"):
             queryset = queryset.filter(
                 Q(topic__icontains=params["q"]) | Q(subject_slug__icontains=params["q"])

@@ -1573,7 +1573,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Taqdimotlar (`?q=&grade=&subject=&source=`), oxirgi o'zgargan birinchi */
+        /** Taqdimotlar (`?q=&grade=&subject=&source=&book=`), oxirgi o'zgargan birinchi */
         get: operations["admin_decks_list"];
         put?: never;
         /** Yaratish. JSON: `deck` tekshiriladi (400, `details` — yo'l → kodlar) va darhol nashr qilinadi. PDF: fayl keyin yuklanadi (`pdf/upload-*`), yuklangach saytda ko'rinadi */
@@ -3384,6 +3384,8 @@ export interface components {
             readonly page_cover: boolean;
             readonly render_status: components["schemas"]["DeckRenderStatusEnum"];
             readonly render_error: string;
+            /** @description Darslik mavzusi (sinf → darslik → mundarija bo'limi); bog'lanmagan — `null` */
+            readonly chapter: components["schemas"]["DeckChapter"] | null;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -3407,11 +3409,27 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
         };
-        DeckCreateRequest: {
-            /** @description Fan slug'i (`content.Subject`) */
-            subject: string;
+        /** @description Taqdimot bog'langan darslik mavzusi (mundarija bo'limi) va uning kitobi. */
+        DeckChapter: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** Format: uuid */
+            book_id: string;
+            /** @description LocalizedText */
+            book_title: unknown;
             grade: number;
-            topic: string;
+        };
+        DeckCreateRequest: {
+            /**
+             * Format: uuid
+             * @description Darslik mavzusi (mundarija bo'limi) id'si: fan, sinf va mavzu nomi kitobdan olinadi. Bitta mavzuga bitta taqdimot (409 `presentation_exists`)
+             */
+            chapter_id?: string;
+            /** @description Fan slug'i (`content.Subject`); `chapter_id` siz */
+            subject?: string;
+            grade?: number;
+            topic?: string;
             source: components["schemas"]["DeckCreateSourceEnum"];
             /**
              * Format: uuid
@@ -4584,6 +4602,11 @@ export interface components {
             is_active?: boolean;
         };
         PatchedDeckUpdateRequest: {
+            /**
+             * Format: uuid
+             * @description Darslik mavzusi (mundarija bo'limi) id'si: fan, sinf va mavzu nomi kitobdan olinadi. Bitta mavzuga bitta taqdimot (409 `presentation_exists`)
+             */
+            chapter_id?: string;
             subject?: string;
             grade?: number;
             topic?: string;
@@ -8555,6 +8578,8 @@ export interface operations {
     admin_decks_list: {
         parameters: {
             query?: {
+                /** @description Darslik: shu kitob mavzularidagilari */
+                book?: string;
                 grade?: number;
                 /** @description A page number within the paginated result set. */
                 page?: number;

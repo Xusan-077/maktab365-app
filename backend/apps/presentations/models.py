@@ -88,7 +88,7 @@ class Presentation(UUIDModel, TimeStampedModel):
     `theme_override` bo'lsa u ustun.
     """
 
-    # ESKIRGAN (0007 da olib tashlanadi): yangi (`json`/`pdf`) taqdimotlar mundarijaga bog'lanmaydi.
+    # Darslik mavzusi (mundarija bo'limi): admin «Taqdimot qo'shish» modalida tanlanadi.
     chapter = models.ForeignKey(
         "content.PdfBookChapter",
         on_delete=models.CASCADE,
