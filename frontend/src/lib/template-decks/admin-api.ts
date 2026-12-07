@@ -5,8 +5,12 @@ import type {
   DeckAdmin,
   DeckAdminPage,
   DeckCreateInput,
+  DeckDashboard,
+  DeckDashboardPeriod,
+  DeckFileKind,
   DeckPatch,
   DeckSource,
+  DeckStatus,
   DeckValidateResult,
   PptxTemplate,
 } from "./types";
@@ -22,6 +26,7 @@ export interface AdminDeckListParams {
   grade?: number;
   subject?: string;
   source?: DeckSource;
+  status?: DeckStatus;
   /** Darslik id'si: shu kitob mavzularidagi taqdimotlar. */
   book?: string;
   page?: number;
@@ -39,6 +44,7 @@ export class TemplateDecksAdminApi {
       ...(params.grade && { grade: params.grade }),
       ...(params.subject && { subject: params.subject }),
       ...(params.source && { source: params.source }),
+      ...(params.status && { status: params.status }),
       ...(params.book && { book: params.book }),
       page: params.page ?? 1,
       page_size: params.pageSize ?? ADMIN_DECKS_PAGE_SIZE,
@@ -123,6 +129,24 @@ export class TemplateDecksAdminApi {
       params: { path: { id } },
     });
     if (result.error) unwrap(result);
+  }
+
+  /** Yuklab olish havolasi (R2'da `attachment` bilan imzolangan, fayl nomi bilan). */
+  async download(id: string, kind: DeckFileKind): Promise<{ url: string; filename: string }> {
+    return unwrap(
+      await this.client.GET("/api/v1/admin/presentations/{id}/download/", {
+        params: { path: { id }, query: { kind } },
+      }),
+    );
+  }
+
+  /** «Analitika» tabi: kontent holati, ochilishlar, qamrov. */
+  async dashboard(days: DeckDashboardPeriod): Promise<DeckDashboard> {
+    return unwrap(
+      await this.client.GET("/api/v1/admin/presentations/dashboard/", {
+        params: { query: { days } },
+      }),
+    );
   }
 
   /** PPTX shablonli taqdimotni qayta tayyorlash (xato bo'lganda). */

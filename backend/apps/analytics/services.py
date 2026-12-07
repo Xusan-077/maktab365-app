@@ -29,6 +29,16 @@ def _bump(model, lookup: dict, field: str) -> None:
             model.objects.filter(**lookup).update(**{field: F(field) + 1})
 
 
+def local_today() -> date:
+    """Kunlik sanagichlar kuni (boshqa ilovalar uchun ham — taqdimotlar)."""
+    return _today()
+
+
+def bump(model, lookup: dict, field: str) -> None:
+    """Kunlik sanagichni atomik oshirish (boshqa ilovalar uchun ham)."""
+    _bump(model, lookup, field)
+
+
 def record_open(book_id) -> None:
     _bump(BookDailyStat, {"book_id": book_id, "day": _today()}, "opens")
 

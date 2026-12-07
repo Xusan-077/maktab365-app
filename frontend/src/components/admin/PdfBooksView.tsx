@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, FileText, Files, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -13,6 +13,7 @@ import { Select, type SelectOption } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/hooks/useToast";
 import { getAdminApi } from "@/lib/admin/api";
+import { withBooksSection } from "@/lib/admin/books-section";
 import { parseBookParams, serializeBookParams, withFilter } from "@/lib/admin/list-params";
 import { canDelete, canUnpublish } from "@/lib/admin/permissions";
 import { ADMIN_ROOT_KEY, adminQueries } from "@/lib/admin/queries";
@@ -128,7 +129,7 @@ function Filters({
 }
 
 /** PDF kitoblar: jadval yoki kartalar, tanlab ommaviy nashr/yashirish/o'chirish; filtrlar URL'da. */
-export function PdfBooksView() {
+export function PdfBooksView({ nav }: { nav?: ReactNode } = {}) {
   const t = useTranslations("admin.pdfBooks");
   const tg = useTranslations("admin.books");
   const te = useTranslations("admin.pdfEdit");
@@ -188,7 +189,7 @@ export function PdfBooksView() {
   const navigate = (next: BookListParams) => {
     // Tanlov faqat ko'rinib turgan sahifaga tegishli: sahifa yoki filtr o'zgarsa tozalanadi.
     clear();
-    const query = serializeBookParams(next);
+    const query = withBooksSection(searchParams, serializeBookParams(next));
     router.replace(query ? `${pathname}?${query}` : pathname);
   };
   const update = (patch: Partial<BookListParams>) => navigate(withFilter(params, patch));
@@ -324,6 +325,7 @@ export function PdfBooksView() {
   return (
     <>
       <PageHeader title={t("title")} description={t("description")} action={newLink} />
+      {nav}
       <Filters params={params} update={update} />
 
       {error ? (

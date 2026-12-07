@@ -12,7 +12,13 @@ import structlog
 from django.conf import settings
 
 from apps.content.admin_services import UploadError
-from apps.content.pdf_storage import PDF_MIME, UploadPlan, part_count, part_size_for
+from apps.content.pdf_storage import (
+    PDF_MIME,
+    UploadPlan,
+    content_disposition,
+    part_count,
+    part_size_for,
+)
 from apps.content.storage import covers_storage
 
 logger = structlog.get_logger(__name__)
@@ -100,3 +106,19 @@ def delete(key: str) -> None:
             covers_storage().delete(key)
         except Exception:  # noqa: BLE001 — yetim fayl asosiy amalni buzmasin
             logger.warning("presentation_file_delete_failed", key=key)
+
+
+def download_url(key: str, filename: str) -> str:
+    """Admin «Yuklab olish»: R2/S3 da `attachment` bilan imzolangan URL (fayl nomi bilan), lokal
+    saqlashda — ommaviy URL (dev; brauzer o'zi ochadi)."""
+    if not is_remote():
+        return covers_storage().url(key)
+    return _client().generate_presigned_url(
+        "get_object",
+        Params={
+            "Bucket": _bucket(),
+            "Key": key,
+            "ResponseContentDisposition": content_disposition(filename),
+        },
+        ExpiresIn=settings.PDF_SIGNED_URL_SECONDS,
+    )

@@ -521,6 +521,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/stats/dashboard/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Kitoblar analitikasi: ko'rsatkichlar, kunlik ochilish/yuklab olish, sinf va fan kesimi, eng ko'p o'qilgan kitob va betlar, kamchiliklar, sinf × fan qamrovi, Kutubxona
+         * @description «Kitoblar → Analitika»: darsliklar va Kutubxona bitta javobda.
+         */
+        get: operations["admin_books_dashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/uploads/": {
         parameters: {
             query?: never;
@@ -1363,6 +1383,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/presentations/dashboard/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Taqdimotlar analitikasi: kontent holati, davrdagi ochilishlar, fan/sinf/manba kesimi, eng ko'p ochilganlar, e'tibor talab qiladiganlar va darsliklar qamrovi */
+        get: operations["admin_presentations_dashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/presentations/templates/": {
         parameters: {
             query?: never;
@@ -1474,6 +1511,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["admin_presentations_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/{id}/download/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Yuklab olish havolasi (`?kind=`): `pdf` (PDF manba yoki PPTX natijasi) yoki `pptx` (PPTX shablonli). Fayl yo'q — 404 `file_missing` */
+        get: operations["admin_presentations_download"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2624,6 +2678,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/presentations/{id}/stats/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Anonim statistika: taqdimot ochildi
+         * @description Anonim sanagich: taqdimot ochildi (kitoblar `pdf-books/{id}/stats/` kabi). Faqat son,
+         *     kirish talab qilinmaydi; yashirin/noma'lum taqdimot jim e'tiborsiz (mavjudlik oshkor
+         *     bo'lmasin).
+         */
+        post: operations["presentations_stat_event"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/topics/{chapter_id}/presentation/": {
         parameters: {
             query?: never;
@@ -2849,6 +2925,16 @@ export interface components {
             readonly number: number;
             readonly text: string;
         };
+        /**
+         * @description * `no_file` - no_file
+         *     * `draft` - draft
+         *     * `no_toc` - no_toc
+         *     * `no_text_layer` - no_text_layer
+         *     * `no_description` - no_description
+         *     * `download_disabled` - download_disabled
+         * @enum {string}
+         */
+        BookProblemEnum: "no_file" | "draft" | "no_toc" | "no_text_layer" | "no_description" | "download_disabled";
         BookProgress: {
             /** Format: uuid */
             readonly book_id: string;
@@ -2931,6 +3017,105 @@ export interface components {
         };
         BookmarkWriteRequest: {
             page: number;
+        };
+        BooksCoverageGrade: {
+            grade: number;
+            /** @description Shu sinfga belgilangan fanlar */
+            expected: number;
+            /** @description Saytda darsligi bor fanlar */
+            covered: number;
+            subjects: components["schemas"]["BooksCoverageSubject"][];
+        };
+        BooksCoverageSubject: {
+            slug: string;
+            title: components["schemas"]["LocalizedText"];
+            books: number;
+            published: number;
+        };
+        BooksDashboard: {
+            days: number;
+            totals: components["schemas"]["BooksDashboardTotals"];
+            daily: components["schemas"]["BooksDashboardDay"][];
+            by_grade: components["schemas"]["BooksDashboardGrade"][];
+            by_subject: components["schemas"]["BooksDashboardSubject"][];
+            top_books: components["schemas"]["BooksDashboardTopBook"][];
+            top_pages: components["schemas"]["BooksDashboardPage"][];
+            attention: components["schemas"]["BooksDashboardAttention"][];
+            coverage: components["schemas"]["BooksCoverageGrade"][];
+            library: components["schemas"]["LibraryDashboard"];
+        };
+        BooksDashboardAttention: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            title: components["schemas"]["LocalizedText"];
+            grade: number;
+            subject_title: components["schemas"]["LocalizedText"];
+            status: string;
+            problems: components["schemas"]["BookProblemEnum"][];
+        };
+        BooksDashboardDay: {
+            /** Format: date */
+            day: string;
+            opens: number;
+            downloads: number;
+        };
+        BooksDashboardGrade: {
+            grade: number;
+            books: number;
+            published: number;
+            opens: number;
+        };
+        BooksDashboardPage: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            title: components["schemas"]["LocalizedText"];
+            grade: number;
+            subject_title: components["schemas"]["LocalizedText"];
+            status: string;
+            page: number;
+            views: number;
+        };
+        BooksDashboardSubject: {
+            slug: string;
+            title: components["schemas"]["LocalizedText"];
+            books: number;
+            opens: number;
+            downloads: number;
+        };
+        BooksDashboardTopBook: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            title: components["schemas"]["LocalizedText"];
+            grade: number;
+            subject_title: components["schemas"]["LocalizedText"];
+            status: string;
+            opens: number;
+            downloads: number;
+            readers: number;
+            finished: number;
+        };
+        BooksDashboardTotals: {
+            textbooks: number;
+            /** @description Saytda ko'rinadi (nashr + fayl) */
+            published: number;
+            draft: number;
+            /** @description Saytdagi darsliklar betlari */
+            pages: number;
+            /** @description Fayl/mundarija/matn qatlami yo'q yoki qoralama */
+            problems: number;
+            opens: number;
+            downloads: number;
+            all_time_downloads: number;
+            page_views: number;
+            /** @description Davrda o'qigan (kirgan) o'quvchilar */
+            readers: number;
+            /** @description Davrda oxirigacha o'qilgan kitoblar */
+            finished: number;
+            bookmarks: number;
+            never_opened: number;
         };
         BotBook: {
             /** Format: uuid */
@@ -3886,6 +4071,33 @@ export interface components {
          * @enum {string}
          */
         LanguageEnum: "uz" | "ru" | "en";
+        LibraryDashboard: {
+            total: number;
+            published: number;
+            readers: number;
+            bookmarks: number;
+            by_type: components["schemas"]["LibraryTypeStat"][];
+            by_language: components["schemas"]["LibraryLanguageStat"][];
+            top: components["schemas"]["LibraryTopBook"][];
+        };
+        LibraryLanguageStat: {
+            language: string;
+            books: number;
+        };
+        LibraryTopBook: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            author: string;
+            readers: number;
+        };
+        LibraryTypeStat: {
+            /** Format: uuid */
+            id: string | null;
+            name: components["schemas"]["LocalizedText"] | null;
+            books: number;
+            published: number;
+        };
         LinkIdentityRequestRequest: components["schemas"]["GoogleAuthRequest"] | components["schemas"]["TelegramAuthRequest"] | components["schemas"]["OtpVerifyRequest"];
         /**
          * @description * `uz` - Uzbek (Latin)
@@ -4755,6 +4967,24 @@ export interface components {
             book_title: unknown;
             grade: number;
         };
+        PresentationCoverageBook: {
+            /** Format: uuid */
+            id: string;
+            title: components["schemas"]["LocalizedText"];
+            subject_title: components["schemas"]["LocalizedText"];
+            status: string;
+            chapters: number;
+            /** @description Taqdimoti bor mavzular (har qanday holat) */
+            covered: number;
+            /** @description Nashr qilingan taqdimoti bor mavzular */
+            published: number;
+        };
+        PresentationCoverageGrade: {
+            grade: number;
+            chapters: number;
+            covered: number;
+            books: components["schemas"]["PresentationCoverageBook"][];
+        };
         /**
          * @description Har qanday manba. `template`/`html` — darslik mavzusi (`chapter_id`) majburiy, qoralama
          *     bo'lib yaratiladi. `json`/`pdf` — `chapter_id` yoki `subject`+`grade`+`topic`; darhol nashr
@@ -4784,6 +5014,113 @@ export interface components {
             pptx_template?: string;
             /** @description `json` manba: `{subject, grade, topic, slides: [...]}` */
             deck?: unknown;
+        };
+        PresentationDashboard: {
+            days: number;
+            totals: components["schemas"]["PresentationDashboardTotals"];
+            daily: components["schemas"]["PresentationDashboardDay"][];
+            by_source: components["schemas"]["PresentationDashboardSource"][];
+            by_subject: components["schemas"]["PresentationDashboardSubject"][];
+            by_grade: components["schemas"]["PresentationDashboardGrade"][];
+            top: components["schemas"]["PresentationDashboardRow"][];
+            attention: components["schemas"]["PresentationDashboardAttention"][];
+            coverage: components["schemas"]["PresentationCoverageGrade"][];
+        };
+        PresentationDashboardAttention: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            topic: string;
+            source: string;
+            pptx: boolean;
+            status: string;
+            grade: number;
+            subject: string | null;
+            subject_title: components["schemas"]["LocalizedText"] | null;
+            book_title: components["schemas"]["LocalizedText"] | null;
+            /** Format: uuid */
+            book_id: string | null;
+            /** Format: uuid */
+            chapter_id: string | null;
+            opens: number;
+            learners: number;
+            problem: components["schemas"]["ProblemEnum"];
+        };
+        PresentationDashboardDay: {
+            /** Format: date */
+            day: string;
+            opens: number;
+        };
+        PresentationDashboardGrade: {
+            grade: number;
+            presentations: number;
+            opens: number;
+        };
+        PresentationDashboardRow: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            topic: string;
+            source: string;
+            pptx: boolean;
+            status: string;
+            grade: number;
+            subject: string | null;
+            subject_title: components["schemas"]["LocalizedText"] | null;
+            book_title: components["schemas"]["LocalizedText"] | null;
+            /** Format: uuid */
+            book_id: string | null;
+            /** Format: uuid */
+            chapter_id: string | null;
+            opens: number;
+            learners: number;
+        };
+        PresentationDashboardSource: {
+            source: components["schemas"]["PresentationDashboardSourceSourceEnum"];
+            presentations: number;
+            opens: number;
+        };
+        /**
+         * @description * `pptx` - pptx
+         *     * `json` - json
+         *     * `pdf` - pdf
+         *     * `html` - html
+         *     * `template` - template
+         * @enum {string}
+         */
+        PresentationDashboardSourceSourceEnum: "pptx" | "json" | "pdf" | "html" | "template";
+        PresentationDashboardSubject: {
+            slug: string | null;
+            title: components["schemas"]["LocalizedText"] | null;
+            presentations: number;
+            published: number;
+            opens: number;
+        };
+        PresentationDashboardTotals: {
+            presentations: number;
+            published: number;
+            draft: number;
+            /** @description Saytda hozir ko'rinadiganlar */
+            visible: number;
+            /** @description Darslik mavzusiga bog'langanlar */
+            textbook: number;
+            /** @description Erkin mavzudagilar */
+            free: number;
+            /** @description Fayli yo'q yoki tayyorlashda xato */
+            problems: number;
+            /** @description Davrdagi ochilishlar */
+            opens: number;
+            all_time_opens: number;
+            /** @description Davrda kamida bir marta ochilgan */
+            opened_presentations: number;
+            /** @description Davrda jarayoni yozilgan o'quvchilar */
+            learners: number;
+            /** @description Saytda bor, lekin hech ochilmagan */
+            never_opened: number;
+        };
+        PresentationDownload: {
+            url: string;
+            filename: string;
         };
         PresentationFacetGrade: {
             grade: number;
@@ -4838,6 +5175,14 @@ export interface components {
          */
         PresentationSourceEnum: "template" | "json" | "pdf" | "html";
         /**
+         * @description * `open` - open
+         * @enum {string}
+         */
+        PresentationStatEventKindEnum: "open";
+        PresentationStatEventRequest: {
+            kind: components["schemas"]["PresentationStatEventKindEnum"];
+        };
+        /**
          * @description * `math` - Math
          *     * `bio` - Bio
          *     * `tarix` - Tarix
@@ -4846,6 +5191,13 @@ export interface components {
          * @enum {string}
          */
         PresentationThemeEnum: "math" | "bio" | "tarix" | "geo" | "default";
+        /**
+         * @description * `render_failed` - render_failed
+         *     * `no_file` - no_file
+         *     * `draft` - draft
+         * @enum {string}
+         */
+        ProblemEnum: "render_failed" | "no_file" | "draft";
         Profile: {
             readonly display_name: string;
             /** Format: uri */
@@ -6328,6 +6680,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StatsSummary"];
+                };
+            };
+        };
+    };
+    admin_books_dashboard: {
+        parameters: {
+            query?: {
+                days?: 30 | 7 | 90;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BooksDashboard"];
                 };
             };
         };
@@ -8001,6 +8374,27 @@ export interface operations {
             };
         };
     };
+    admin_presentations_dashboard: {
+        parameters: {
+            query?: {
+                days?: 30 | 7 | 90;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresentationDashboard"];
+                };
+            };
+        };
+    };
     admin_presentation_templates_list: {
         parameters: {
             query?: never;
@@ -8213,6 +8607,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeckExport"];
+                };
+            };
+        };
+    };
+    admin_presentations_download: {
+        parameters: {
+            query: {
+                kind: "pdf" | "pptx";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresentationDownload"];
                 };
             };
         };
@@ -10022,6 +10439,32 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Presentation"];
                 };
+            };
+        };
+    };
+    presentations_stat_event: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresentationStatEventRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PresentationStatEventRequest"];
+                "multipart/form-data": components["schemas"]["PresentationStatEventRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -7,6 +7,7 @@ import { PdfDeckViewer } from "@/components/presentations/PdfDeckViewer";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { usePresentationStats } from "@/hooks/usePresentationStats";
 import { ApiError } from "@/lib/api/types";
 import { Link } from "@/lib/i18n/navigation";
 import { presentationCatalogQueries } from "@/lib/presentations/catalog-api";
@@ -20,6 +21,7 @@ export function DeckPageView({ id }: { id: string }) {
   const t = useTranslations("templateDecks");
   const query = useQuery(presentationCatalogQueries.detail(id));
   const deck = query.data;
+  usePresentationStats(deck?.id);
 
   if (query.isPending) {
     return (

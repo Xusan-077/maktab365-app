@@ -1,15 +1,17 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { ArrowLeft, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
+import type { DeckListParams } from "@/lib/admin/deck-list";
 import type { DeckAdmin } from "@/lib/template-decks/types";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { DeckForm, type DeckSourceKind } from "./DeckForm";
 import { DeckList } from "./DeckList";
+import { DeckPreviewDialog } from "./DeckPreviewDialog";
 import { DeckTypePicker } from "./DeckTypePicker";
 
 /** Modal sessiyasi: `source: null` — tur tanlash qadami. `key` formani yangidan boshlaydi. */
@@ -23,17 +25,27 @@ interface Session {
 type Pending = { kind: "discard" } | { kind: "back" } | { kind: "edit"; deck: DeckAdmin };
 
 /**
- * Admin «Taqdimotlar»: ro'yxat va «Taqdimot qo'shish» tugmasi. Tugma modalni ochadi:
+ * Admin «Taqdimotlar» bo'limi: filtrli ro'yxat, ko'rish oynasi va «Taqdimot qo'shish» tugmasi. Tugma modalni ochadi:
  * 1) tur (shablon | PDF) → 2) forma. Modal yopilsa qoralama saqlanib turadi (tugma uni qayta ochadi);
  * kiritilgan narsa tashlab yuborilishidan oldin so'raladi.
  */
-export function DecksPage() {
+export function DecksPage({
+  nav,
+  params = {},
+  onParamsChange = () => undefined,
+}: {
+  /** Bo'limlar tablari (`DecksAdminView`). */
+  nav?: ReactNode;
+  params?: DeckListParams;
+  onParamsChange?: (next: DeckListParams) => void;
+}) {
   const t = useTranslations("templateDecks.admin.decks");
   const tf = useTranslations("templateDecks.admin.add.form");
   const [open, setOpen] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [dirty, setDirty] = useState(false);
   const [pending, setPending] = useState<Pending | null>(null);
+  const [previewing, setPreviewing] = useState<DeckAdmin | null>(null);
 
   const start = (source: DeckSourceKind | null, editing: DeckAdmin | null = null) => {
     setDirty(false);
@@ -90,7 +102,22 @@ export function DecksPage() {
           </Button>
         }
       />
-      <DeckList editingId={open ? (editing?.id ?? null) : null} onEdit={edit} />
+      {nav}
+      <DeckList
+        params={params}
+        onParamsChange={onParamsChange}
+        editingId={open ? (editing?.id ?? null) : null}
+        onEdit={edit}
+        onPreview={setPreviewing}
+      />
+      <DeckPreviewDialog
+        deck={previewing}
+        onClose={() => setPreviewing(null)}
+        onEdit={(deck) => {
+          setPreviewing(null);
+          edit(deck);
+        }}
+      />
 
       <Dialog
         open={open}

@@ -9,19 +9,22 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.analytics.services import bump, local_today
 from apps.content.cache import is_staff
 from apps.content.views import GRADE_PARAM, SUBJECT_PARAM, _int_param
 from apps.core.pagination import DefaultPagination
 from apps.core.permissions import IsLearner
+from apps.core.throttling import StatsThrottle
 
 from . import services
-from .models import Presentation, PresentationProgress, Status
+from .models import Presentation, PresentationDailyStat, PresentationProgress, Status
 from .serializers import (
     PresentationCardSerializer,
     PresentationFacetsSerializer,
     PresentationProgressSerializer,
     PresentationProgressWriteSerializer,
     PresentationSerializer,
+    PresentationStatEventSerializer,
 )
 
 TAGS = ["presentations"]
@@ -172,3 +175,27 @@ class PresentationProgressView(APIView):
         data = body.validated_data
         row = services.apply_progress(request.user, presentation, data, data.get("updated_at"))
         return Response(PresentationProgressSerializer(row).data)
+
+
+class PresentationStatEventView(APIView):
+    """Anonim sanagich: taqdimot ochildi (kitoblar `pdf-books/{id}/stats/` kabi). Faqat son,
+    kirish talab qilinmaydi; yashirin/noma'lum taqdimot jim e'tiborsiz (mavjudlik oshkor
+    bo'lmasin)."""
+
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+    throttle_classes = [StatsThrottle]
+
+    @extend_schema(
+        operation_id="presentations_stat_event",
+        request=PresentationStatEventSerializer,
+        responses={204: None},
+        summary="Anonim statistika: taqdimot ochildi",
+        tags=TAGS,
+    )
+    def post(self, request, pk):
+        body = PresentationStatEventSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        if services.public_presentations().filter(pk=pk).exists():
+            bump(PresentationDailyStat, {"presentation_id": pk, "day": local_today()}, "opens")
+        return Response(status=204)

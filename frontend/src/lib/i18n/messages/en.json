@@ -1320,23 +1320,6 @@
       "needImage": "Choose an image first.",
       "needFile": "Upload a PDF first to use its first page."
     },
-    "stats": {
-      "title": "Statistics",
-      "description": "Opens and downloads per book. Counts only — no personal data is collected.",
-      "period": "Period",
-      "lastDays": "Last {days} days",
-      "opens": "Opens",
-      "downloads": "Downloads",
-      "daily": "Daily opens",
-      "dailyLabel": "Chart of daily opens for the last {days} days",
-      "books": "Books",
-      "book": "Book",
-      "grade": "Grade {grade}",
-      "topPages": "Most read pages",
-      "page": "Page",
-      "views": "Views",
-      "empty": "No data for this period yet."
-    },
     "bulk": {
       "title": "Bulk upload",
       "description": "Drop several PDFs: grade, subject and title are guessed from the file name. Review them and create all as drafts.",
@@ -1896,6 +1879,117 @@
           }
         },
         "table": "Table view"
+      }
+    },
+    "booksTabs": {
+      "label": "Book sections",
+      "textbooks": "School textbooks",
+      "library": "Library",
+      "analytics": "Analytics"
+    },
+    "booksDashboard": {
+      "title": "Books analytics",
+      "description": "Textbooks and Library: reading, downloads, content health and coverage by grade.",
+      "period": "Period",
+      "lastDays": "Last {days} days",
+      "note": "Opens, downloads and pages come from an anonymous counter (numbers only). Readers are signed-in users.",
+      "table": "Table view",
+      "grade": "Grade {grade}",
+      "openBook": "Edit {title}",
+      "kpi": {
+        "textbooks": "Textbooks",
+        "textbooksHint": "{published} on site · {draft} drafts",
+        "pages": "Pages",
+        "pagesHint": "In textbooks on the site",
+        "opens": "Opens",
+        "opensHint": "{pages} page views · {never} never opened",
+        "downloads": "Downloads",
+        "downloadsHint": "{total} all time",
+        "readers": "Readers",
+        "readersHint": "{finished} books finished · {bookmarks} saved",
+        "problems": "Need attention",
+        "problemsHint": "Missing file, contents or text layer",
+        "problemsOk": "All good"
+      },
+      "activity": {
+        "title": "Daily opens",
+        "subtitle": "How often textbooks were opened in the reader",
+        "label": "Daily opens over the last {days} days",
+        "tooltip": "{day}: {opens} opens, {downloads} downloads",
+        "count": "Opens",
+        "empty": "No opens in this period yet."
+      },
+      "subjects": {
+        "title": "Subjects",
+        "subtitle": "By opens",
+        "empty": "No textbooks yet.",
+        "value": "{books} books · {opens} opens · {downloads} downloads"
+      },
+      "top": {
+        "title": "Most read textbooks",
+        "subtitle": "By opens in the period",
+        "empty": "No textbook was opened in this period.",
+        "opens": "{count} opens",
+        "details": "{downloads} downloads · {readers} readers · {finished} finished"
+      },
+      "attention": {
+        "title": "Needs attention",
+        "subtitle": "Textbooks hidden from the site or inconvenient for learners",
+        "empty": "All textbooks are fine.",
+        "problems": {
+          "no_file": "No PDF",
+          "draft": "Draft",
+          "no_toc": "No contents",
+          "no_text_layer": "No text layer",
+          "no_description": "No description",
+          "download_disabled": "Download off"
+        }
+      },
+      "pages": {
+        "title": "Most read pages",
+        "subtitle": "Views in the period",
+        "empty": "No data in this period yet.",
+        "page": "Page {page}"
+      },
+      "grades": {
+        "title": "Grades",
+        "subtitle": "Opens in the period",
+        "count": "Opens",
+        "tooltip": "Grade {grade}: {books} textbooks ({published} on site), {opens} opens"
+      },
+      "coverage": {
+        "title": "Textbook coverage",
+        "subtitle": "How many of each grade's subjects have a textbook on the site",
+        "value": "{covered} / {expected} subjects",
+        "books": "{count}",
+        "draftOnly": "draft only",
+        "missing": "no textbook",
+        "noSubjects": "No subjects assigned to this grade."
+      },
+      "library": {
+        "title": "Library",
+        "subtitle": "Fiction, test and other books",
+        "total": "Books",
+        "totalHint": "{published} on site",
+        "readers": "Readers",
+        "readersHint": "Read in the period",
+        "bookmarks": "Bookmarks",
+        "bookmarksHint": "All time",
+        "types": "Types",
+        "typesHint": "Types with books",
+        "byType": "By type",
+        "byLanguage": "By language",
+        "top": "Most readers",
+        "topEmpty": "No books read yet.",
+        "empty": "No books yet.",
+        "noType": "No type",
+        "typeValue": "{books} · {published} on site",
+        "readersCount": "{count} readers",
+        "languages": {
+          "uz": "Uzbek",
+          "ru": "Russian",
+          "en": "English"
+        }
       }
     }
   },
@@ -4097,6 +4191,160 @@
             "text": "Upload a ready presentation as a PDF — shown page by page on the site.",
             "meta": "PDF · up to 200 MB"
           }
+        }
+      },
+      "tabs": {
+        "label": "Presentation sections",
+        "list": "Presentations",
+        "templates": "Templates",
+        "analytics": "Analytics"
+      },
+      "filters": {
+        "label": "Filters",
+        "kind": "Type",
+        "kindAll": "All types",
+        "kinds": {
+          "pptx": "PPTX template",
+          "pdf": "PDF",
+          "html": "HTML",
+          "template": "Interactive"
+        },
+        "status": "Status",
+        "statusAll": "All statuses",
+        "statuses": {
+          "published": "On the site",
+          "draft": "Hidden"
+        },
+        "grade": "Grade",
+        "gradeAll": "All grades",
+        "gradeValue": "Grade {grade}",
+        "subject": "Subject",
+        "subjectAll": "All subjects",
+        "reset": "Clear filters",
+        "found": "{count} presentations",
+        "empty": "No presentations match these filters."
+      },
+      "row": {
+        "view": "View",
+        "downloadPdf": "PDF",
+        "downloadPdfLabel": "Download PDF",
+        "downloadPptx": "PPTX",
+        "downloadPptxLabel": "Download PPTX",
+        "downloadFailed": "Couldn't download the file",
+        "free": "Free topic",
+        "book": "{book}"
+      },
+      "preview": {
+        "meta": "{subject} · Grade {grade}",
+        "pages": "{count} pages",
+        "openAt": "Open slide {n}",
+        "more": "{count} more",
+        "openViewer": "View full screen",
+        "openOnSite": "Open on the site",
+        "edit": "Edit",
+        "template": "Template: {name}",
+        "rendering": "The PDF is being prepared — it will appear here in a few seconds.",
+        "failed": "Couldn't prepare the presentation: {reason}",
+        "noFile": "No file uploaded yet.",
+        "noPreview": "This kind of presentation only opens on the site.",
+        "loadError": "Couldn't open the presentation.",
+        "retry": "Try again",
+        "download": "Download",
+        "chapter": "Topic",
+        "updated": "Updated: {date}",
+        "close": "Close",
+        "slides": "Pages"
+      },
+      "current": {
+        "title": "Current presentation",
+        "pptx": "{count} slides · PPTX template",
+        "pdf": "{count} pages · PDF file",
+        "rendering": "Preparing…",
+        "replaceJson": "Replace slides",
+        "cancelReplace": "Keep the current slides",
+        "keepJson": "The slides stay as they are. If you pick another template, they are prepared again in the new design.",
+        "none": "No finished file yet"
+      },
+      "dashboard": {
+        "period": "Period",
+        "lastDays": "Last {days} days",
+        "note": "Opens are counted anonymously: once per presentation per session.",
+        "empty": "No presentations yet — add the first one in the Presentations section.",
+        "table": "Table view",
+        "kpi": {
+          "presentations": "Presentations",
+          "presentationsHint": "{published} on the site · {draft} hidden",
+          "visible": "Visible on the site",
+          "visibleHint": "{textbook} in textbook topics · {free} free topics",
+          "opens": "Opens",
+          "opensHint": "All time: {total}",
+          "opened": "Opened presentations",
+          "openedHint": "{never} never opened yet",
+          "learners": "Students",
+          "learnersHint": "Viewed presentations in the period (progress saved)",
+          "problems": "Need attention",
+          "problemsHint": "Missing file or preparation error",
+          "problemsOk": "All good"
+        },
+        "activity": {
+          "title": "Daily opens",
+          "subtitle": "How many times presentations were opened on the site",
+          "label": "Opens in the last {days} days",
+          "tooltip": "{day}: {count} opens",
+          "empty": "No presentations were opened in this period.",
+          "count": "Opens"
+        },
+        "sources": {
+          "title": "Types",
+          "pptx": "PPTX template",
+          "json": "JSON",
+          "pdf": "PDF",
+          "html": "HTML",
+          "template": "Interactive",
+          "value": "{count} · {opens} opens"
+        },
+        "subjects": {
+          "title": "Subjects",
+          "free": "No subject",
+          "value": "{count} · {opens} opens",
+          "empty": "No subjects yet."
+        },
+        "grades": {
+          "title": "Grades",
+          "tooltip": "Grade {grade}: {count} presentations, {opens} opens",
+          "grade": "Grade {grade}",
+          "count": "Presentations"
+        },
+        "top": {
+          "title": "Most opened",
+          "subtitle": "In the selected period",
+          "empty": "No opens in this period.",
+          "opens": "{count} opens",
+          "learners": "{count} students",
+          "free": "Free topic",
+          "view": "View"
+        },
+        "attention": {
+          "title": "Needs attention",
+          "subtitle": "Not visible on the site (recently changed first)",
+          "empty": "Every presentation is visible on the site.",
+          "problems": {
+            "render_failed": "Preparation error",
+            "no_file": "No file",
+            "draft": "Hidden"
+          },
+          "view": "View"
+        },
+        "coverage": {
+          "title": "Textbook coverage",
+          "subtitle": "How many contents topics have a presentation",
+          "grade": "Grade {grade}",
+          "value": "{covered} / {chapters} topics",
+          "percent": "{percent}%",
+          "published": "{count} on the site",
+          "empty": "No textbooks with contents yet.",
+          "draftBook": "Textbook hidden",
+          "books": "{count} textbooks"
         }
       }
     }

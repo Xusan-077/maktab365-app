@@ -7,7 +7,7 @@ import { getPdfBooksApi } from "@/lib/pdf-books/api";
 export const PAGE_DWELL_MS = 2000;
 
 /** Bir sessiyada bir xil hodisa qayta yuborilmaydi (qayta yuklash soni oshirmasin). */
-function firstTime(key: string): boolean {
+export function firstTime(key: string): boolean {
   try {
     if (sessionStorage.getItem(key)) return false;
     sessionStorage.setItem(key, "1");

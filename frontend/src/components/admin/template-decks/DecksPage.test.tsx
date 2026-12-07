@@ -24,6 +24,19 @@ const deck = {
   },
 } as unknown as DeckAdmin;
 
+const pptxDeck = {
+  ...deck,
+  id: "p1",
+  source: "json",
+  pptx_template: "t1",
+  slide_count: 13,
+  pdf_url: "https://cdn.test/p1.pdf",
+  pptx_url: "https://cdn.test/p1.pptx",
+  render_status: "ready",
+  deck_slides: [{ type: "title", title: "Okeanlar" }],
+} as unknown as DeckAdmin;
+const update = vi.fn(async () => pptxDeck);
+
 const book = {
   id: "b2",
   title: { uz: "Geografiya 7" },
@@ -47,14 +60,19 @@ vi.mock("@/lib/admin/api", () => ({
 }));
 vi.mock("@/lib/template-decks/admin-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  getTemplateDecksAdminApi: () => ({ list: deckList, listTemplates: async () => [] }),
+  getTemplateDecksAdminApi: () => ({ list: deckList, listTemplates: async () => [], update }),
 }));
 vi.mock("@/hooks/useToast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
 vi.mock("./DeckList", () => ({
   DeckList: ({ onEdit }: { onEdit: (deck: DeckAdmin) => void }) => (
-    <button type="button" onClick={() => onEdit(deck)}>
-      edit-d1
-    </button>
+    <>
+      <button type="button" onClick={() => onEdit(deck)}>
+        edit-d1
+      </button>
+      <button type="button" onClick={() => onEdit(pptxDeck)}>
+        edit-p1
+      </button>
+    </>
   ),
 }));
 
@@ -149,5 +167,23 @@ describe("DecksPage", () => {
     expect(screen.getByTestId("deck-chapter-title").textContent).toBe("Materiklar");
     expect(form.getByText("7-sinf · Geografiya 7")).toBeTruthy();
     expect(form.queryByText(t.add.chapter.required)).toBeNull();
+  });
+
+  it("PPTX tahriri PDF'dagidek: joriy taqdimot kartasi, slaydlar «Almashtirish» bilan", async () => {
+    setup();
+    fireEvent.click(screen.getByText("edit-p1"));
+    const form = within(dialog());
+    expect(screen.getByTestId("deck-current")).toBeTruthy();
+    expect(form.getByText(t.current.pptx.replace("{count}", "13"))).toBeTruthy();
+    expect(screen.queryByTestId("json-text")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("json-replace"));
+    expect(screen.getByTestId("json-text")).toBeTruthy();
+    fireEvent.click(form.getByRole("button", { name: t.current.cancelReplace }));
+    expect(screen.queryByTestId("json-text")).toBeNull();
+
+    // Slaydlarsiz saqlash: faqat mavzu (shablon o'zgarmagan) — slaydlar yuborilmaydi.
+    fireEvent.click(form.getByRole("button", { name: t.add.actions.saveChanges }));
+    await waitFor(() => expect(update).toHaveBeenCalledWith("p1", { chapter_id: "c1" }));
   });
 });

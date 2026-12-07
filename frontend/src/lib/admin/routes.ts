@@ -6,17 +6,21 @@ export const ADMIN_ROUTES = {
   pdfBooks: `${ROUTES.admin}/kitoblar`,
   newPdfBook: `${ROUTES.admin}/kitoblar/yangi`,
   bulkPdfBooks: `${ROUTES.admin}/kitoblar/ommaviy`,
+  /** Kutubxona kitoblari yo'llari prefiksi (`/yangi`, `/turlar`, `/<id>`); ro'yxat — `libraryList`. */
   library: `${ROUTES.admin}/kutubxona`,
+  /** «Kitoblar → Kutubxona» tabi. */
+  libraryList: `${ROUTES.admin}/kitoblar?bolim=kutubxona`,
   newLibraryBook: `${ROUTES.admin}/kutubxona/yangi`,
   libraryTypes: `${ROUTES.admin}/kutubxona/turlar`,
   subjects: `${ROUTES.admin}/fanlar`,
-  stats: `${ROUTES.admin}/statistika`,
+  /** «Kitoblar → Analitika» tabi. */
+  stats: `${ROUTES.admin}/kitoblar?bolim=analitika`,
   users: `${ROUTES.admin}/foydalanuvchilar`,
   messages: `${ROUTES.admin}/xabarlar`,
   games: `${ROUTES.admin}/oyinlar`,
   presentations: `${ROUTES.admin}/taqdimotlar`,
-  /** Shablonlar: kartalar, qo'llanma, AI prompt. */
-  templates: `${ROUTES.admin}/shablonlar`,
+  /** «Taqdimotlar → Shablonlar» tabi: PPTX shablonlar, qo'llanma, AI prompt. */
+  templates: `${ROUTES.admin}/taqdimotlar?bolim=shablonlar`,
 } as const;
 
 export const adminPdfBookPath = (id: string) => `${ADMIN_ROUTES.pdfBooks}/${id}`;

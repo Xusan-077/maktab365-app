@@ -17,6 +17,11 @@ urlpatterns = [
         name="presentation",
     ),
     path(
+        "presentations/<uuid:pk>/stats/",
+        views.PresentationStatEventView.as_view(),
+        name="presentation-stats",
+    ),
+    path(
         "topics/<uuid:chapter_id>/presentation/",
         views.TopicPresentationView.as_view(),
         name="topic-presentation",

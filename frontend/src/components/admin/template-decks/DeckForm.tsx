@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
-import { Upload } from "lucide-react";
+import { Upload, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Controller, useForm, useWatch, type Resolver } from "react-hook-form";
 import type { PickedChapter } from "@/components/admin/games/ChapterPicker";
@@ -29,6 +29,7 @@ import sampleDeck from "@/lib/template-decks/sample.json";
 import type { DeckAdmin } from "@/lib/template-decks/types";
 import { deckFormSchema, type DeckFormValues } from "@/lib/validation/template-deck";
 import { useAdminErrorText } from "../useAdminErrorText";
+import { CurrentDeckCard } from "./CurrentDeckCard";
 import { DeckChapterField, pickedFromDeck } from "./DeckChapterField";
 import { DeckErrorList } from "./DeckErrorList";
 
@@ -71,6 +72,7 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
   const ta = useTranslations("templateDecks.admin.add.actions");
   const tr = useTranslations("templateDecks.admin.add.result");
   const tch = useTranslations("templateDecks.admin.add.chapter");
+  const tc = useTranslations("templateDecks.admin.current");
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const errorText = useAdminErrorText();
@@ -108,6 +110,10 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
   const [initialChapterId] = useState(chapter?.id ?? null);
 
   const [initialText] = useState(text);
+  // Tahrirlashda PPTX slaydlari (JSON) PDF fayli kabi «Almashtirish» bilan ochiladi; yopiq bo'lsa
+  // faqat mavzu va shablon saqlanadi (slaydlar o'zgarmaydi).
+  const [replacing, setReplacing] = useState(!editing);
+  const jsonActive = source === "json" && replacing;
   const dirty =
     isDirty || text !== initialText || pdf !== null || (chapter?.id ?? null) !== initialChapterId;
   useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
@@ -184,8 +190,13 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
       // Fan, sinf va mavzu nomini server tanlangan bo'limning kitobidan oladi.
       const base = chapter ? { chapter_id: chapter.id } : {};
       if (values.source === "json") {
-        const deck = JSON.parse(text) as Record<string, unknown>;
         const choice = { pptx_template: values.templateId };
+        if (editing && !replacing) {
+          // Slaydlar o'zgarmaydi: shablon almashsa — qayta tayyorlanadi.
+          const changed = values.templateId !== editing.pptx_template ? choice : {};
+          return api.update(editing.id, { ...base, ...changed });
+        }
+        const deck = JSON.parse(text) as Record<string, unknown>;
         return editing
           ? api.update(editing.id, { ...base, ...choice, deck })
           : api.create({ ...base, source: "json", ...choice, deck });
@@ -235,7 +246,7 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
       setChapterError(tch("required"));
       return;
     }
-    if (values.source === "json" && analysis.status !== "ok") return;
+    if (jsonActive && analysis.status !== "ok") return;
     if (values.source === "pdf" && !pdf && !editing?.pdf_url) {
       setPdfProblem(tf("pdfRequired"));
       return;
@@ -244,7 +255,7 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
   });
 
   const jsonProblem =
-    source === "json" &&
+    jsonActive &&
     (analysis.status === "empty"
       ? tf("jsonRequired")
       : analysis.status === "parse_error"
@@ -267,6 +278,8 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
           disabled={busy}
         />
 
+        {editing && <CurrentDeckCard deck={editing} />}
+
         {source === "json" ? (
           <div className="flex flex-col gap-4">
             <Controller
@@ -287,66 +300,107 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
                 />
               )}
             />
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                ref={fileInput}
-                type="file"
-                accept="application/json,.json"
-                className="sr-only"
-                tabIndex={-1}
-                aria-hidden="true"
-                data-testid="json-file"
-                onChange={(event) => {
-                  void readFile(event.target.files?.[0]);
-                  event.target.value = "";
-                }}
-              />
-              <Button
-                type="button"
-                variant="secondary"
-                className="gap-2"
-                onClick={() => fileInput.current?.click()}
-              >
-                <Upload className="size-4" aria-hidden="true" />
-                {tf("jsonFile")}
-              </Button>
-              <Button type="button" variant="ghost" onClick={() => setText2(SAMPLE_TEXT)}>
-                {tf("jsonSample")}
-              </Button>
-              {fileName && (
-                <span className="text-muted text-sm">{tf("jsonFileName", { name: fileName })}</span>
-              )}
-            </div>
-            <Textarea
-              label={tf("json")}
-              hint={tf("jsonHint")}
-              rows={12}
-              spellCheck={false}
-              placeholder={tf("jsonPaste")}
-              className="font-mono text-xs"
-              value={text}
-              onChange={(event) => setText2(event.target.value)}
-              data-testid="json-text"
-              error={jsonProblem && text.trim() ? jsonProblem : undefined}
-            />
-            {clientErrors && (
-              <DeckErrorList
-                errors={clientErrors.errors}
-                slides={clientErrors.slides}
-                heading={tr("invalid", { count: Object.values(clientErrors.errors).flat().length })}
-              />
-            )}
-            {serverErrors && (
-              <DeckErrorList
-                errors={serverErrors}
-                slides={analysis.status === "ok" ? analysis.slides : clientErrors?.slides}
-                heading={tr("serverErrors", { count: Object.values(serverErrors).flat().length })}
-              />
-            )}
-            {analysis.status === "ok" && !serverErrors && (
-              <p className="text-success text-sm font-medium" role="status">
-                {tr("valid", { count: analysis.slides.length })}
-              </p>
+            {jsonActive ? (
+              <>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    ref={fileInput}
+                    type="file"
+                    accept="application/json,.json"
+                    className="sr-only"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    data-testid="json-file"
+                    onChange={(event) => {
+                      void readFile(event.target.files?.[0]);
+                      event.target.value = "";
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="gap-2"
+                    onClick={() => fileInput.current?.click()}
+                  >
+                    <Upload className="size-4" aria-hidden="true" />
+                    {tf("jsonFile")}
+                  </Button>
+                  <Button type="button" variant="ghost" onClick={() => setText2(SAMPLE_TEXT)}>
+                    {tf("jsonSample")}
+                  </Button>
+                  {fileName && (
+                    <span className="text-muted text-sm">
+                      {tf("jsonFileName", { name: fileName })}
+                    </span>
+                  )}
+                </div>
+                <Textarea
+                  label={tf("json")}
+                  hint={tf("jsonHint")}
+                  rows={12}
+                  spellCheck={false}
+                  placeholder={tf("jsonPaste")}
+                  className="font-mono text-xs"
+                  value={text}
+                  onChange={(event) => setText2(event.target.value)}
+                  data-testid="json-text"
+                  error={jsonProblem && text.trim() ? jsonProblem : undefined}
+                />
+                {clientErrors && (
+                  <DeckErrorList
+                    errors={clientErrors.errors}
+                    slides={clientErrors.slides}
+                    heading={tr("invalid", {
+                      count: Object.values(clientErrors.errors).flat().length,
+                    })}
+                  />
+                )}
+                {serverErrors && (
+                  <DeckErrorList
+                    errors={serverErrors}
+                    slides={analysis.status === "ok" ? analysis.slides : clientErrors?.slides}
+                    heading={tr("serverErrors", {
+                      count: Object.values(serverErrors).flat().length,
+                    })}
+                  />
+                )}
+                {analysis.status === "ok" && !serverErrors && (
+                  <p className="text-success text-sm font-medium" role="status">
+                    {tr("valid", { count: analysis.slides.length })}
+                  </p>
+                )}
+                {editing && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="gap-1.5 self-start"
+                    onClick={() => {
+                      setReplacing(false);
+                      setText(initialText);
+                      setServerErrors(null);
+                    }}
+                  >
+                    <X className="size-4" aria-hidden="true" />
+                    {tc("cancelReplace")}
+                  </Button>
+                )}
+              </>
+            ) : (
+              <div className="flex flex-col gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="gap-2 self-start"
+                  disabled={busy}
+                  onClick={() => setReplacing(true)}
+                  data-testid="json-replace"
+                >
+                  <Upload className="size-4" aria-hidden="true" />
+                  {tc("replaceJson")}
+                </Button>
+                <p className="text-muted text-sm">{tc("keepJson")}</p>
+              </div>
             )}
             {templateId && (
               <p className="text-muted text-sm" data-testid="pptx-preview-hint">
@@ -381,11 +435,7 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
                 {pdf || editing?.pdf_url ? tf("pdfReplace") : tf("pdfChoose")}
               </Button>
               <span className="text-muted text-sm">
-                {pdf
-                  ? pdf.name
-                  : editing?.pdf_url
-                    ? tf("pdfCurrent", { count: editing.slide_count })
-                    : tf("pdfNone")}
+                {pdf ? pdf.name : editing?.pdf_url ? "" : tf("pdfNone")}
               </span>
             </div>
             <p className="text-muted text-sm">{tf("pdfHint")}</p>
@@ -399,7 +449,7 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
         )}
 
         <div className="bg-surface border-border sticky -bottom-5 -mx-5 -mb-5 flex flex-wrap items-center gap-2 border-t px-5 py-3">
-          {source === "json" && (
+          {jsonActive && (
             <Button
               type="button"
               variant="secondary"
@@ -414,11 +464,7 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
           <Button type="button" variant="ghost" onClick={onCancel} disabled={save.isPending}>
             {ta("cancel")}
           </Button>
-          <Button
-            type="submit"
-            loading={busy}
-            disabled={source === "json" && analysis.status !== "ok"}
-          >
+          <Button type="submit" loading={busy} disabled={jsonActive && analysis.status !== "ok"}>
             {editing ? ta("saveChanges") : ta("save")}
           </Button>
         </div>

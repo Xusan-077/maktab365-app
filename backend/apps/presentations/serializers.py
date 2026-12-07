@@ -7,6 +7,8 @@ Barcha manbalar (`template`, `json` — PPTX shablon, `pdf`, `html`) bitta `Pres
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.content.serializers import LocalizedField
+
 from .deck_schemas import DeckSlides
 from .models import (
     PptxTemplate,
@@ -540,3 +542,105 @@ class PresentationProgressWriteSerializer(serializers.Serializer):
     )
     quiz_scores = serializers.DictField(child=QuizScoreSerializer(), default=dict)
     updated_at = serializers.DateTimeField(required=False)
+
+
+# --- Admin analitikasi va yuklab olish ---
+
+
+class PresentationStatEventSerializer(serializers.Serializer):
+    kind = serializers.ChoiceField(choices=["open"])
+
+
+class PresentationDownloadSerializer(serializers.Serializer):
+    url = serializers.CharField()
+    filename = serializers.CharField()
+
+
+class PresentationDashboardTotalsSerializer(serializers.Serializer):
+    presentations = serializers.IntegerField()
+    published = serializers.IntegerField()
+    draft = serializers.IntegerField()
+    visible = serializers.IntegerField(help_text="Saytda hozir ko'rinadiganlar")
+    textbook = serializers.IntegerField(help_text="Darslik mavzusiga bog'langanlar")
+    free = serializers.IntegerField(help_text="Erkin mavzudagilar")
+    problems = serializers.IntegerField(help_text="Fayli yo'q yoki tayyorlashda xato")
+    opens = serializers.IntegerField(help_text="Davrdagi ochilishlar")
+    all_time_opens = serializers.IntegerField()
+    opened_presentations = serializers.IntegerField(help_text="Davrda kamida bir marta ochilgan")
+    learners = serializers.IntegerField(help_text="Davrda jarayoni yozilgan o'quvchilar")
+    never_opened = serializers.IntegerField(help_text="Saytda bor, lekin hech ochilmagan")
+
+
+class PresentationDashboardDaySerializer(serializers.Serializer):
+    day = serializers.DateField()
+    opens = serializers.IntegerField()
+
+
+class PresentationDashboardSourceSerializer(serializers.Serializer):
+    source = serializers.ChoiceField(choices=["pptx", "json", "pdf", "html", "template"])
+    presentations = serializers.IntegerField()
+    opens = serializers.IntegerField()
+
+
+class PresentationDashboardSubjectSerializer(serializers.Serializer):
+    slug = serializers.CharField(allow_null=True)
+    title = LocalizedField(allow_null=True)
+    presentations = serializers.IntegerField()
+    published = serializers.IntegerField()
+    opens = serializers.IntegerField()
+
+
+class PresentationDashboardGradeSerializer(serializers.Serializer):
+    grade = serializers.IntegerField()
+    presentations = serializers.IntegerField()
+    opens = serializers.IntegerField()
+
+
+class PresentationDashboardRowSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    title = serializers.CharField()
+    topic = serializers.CharField()
+    source = serializers.CharField()
+    pptx = serializers.BooleanField()
+    status = serializers.CharField()
+    grade = serializers.IntegerField()
+    subject = serializers.CharField(allow_null=True)
+    subject_title = LocalizedField(allow_null=True)
+    book_title = LocalizedField(allow_null=True)
+    book_id = serializers.UUIDField(allow_null=True)
+    chapter_id = serializers.UUIDField(allow_null=True)
+    opens = serializers.IntegerField()
+    learners = serializers.IntegerField()
+
+
+class PresentationDashboardAttentionSerializer(PresentationDashboardRowSerializer):
+    problem = serializers.ChoiceField(choices=["render_failed", "no_file", "draft"])
+
+
+class PresentationCoverageBookSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    title = LocalizedField()
+    subject_title = LocalizedField()
+    status = serializers.CharField()
+    chapters = serializers.IntegerField()
+    covered = serializers.IntegerField(help_text="Taqdimoti bor mavzular (har qanday holat)")
+    published = serializers.IntegerField(help_text="Nashr qilingan taqdimoti bor mavzular")
+
+
+class PresentationCoverageGradeSerializer(serializers.Serializer):
+    grade = serializers.IntegerField()
+    chapters = serializers.IntegerField()
+    covered = serializers.IntegerField()
+    books = PresentationCoverageBookSerializer(many=True)
+
+
+class PresentationDashboardSerializer(serializers.Serializer):
+    days = serializers.IntegerField()
+    totals = PresentationDashboardTotalsSerializer()
+    daily = PresentationDashboardDaySerializer(many=True)
+    by_source = PresentationDashboardSourceSerializer(many=True)
+    by_subject = PresentationDashboardSubjectSerializer(many=True)
+    by_grade = PresentationDashboardGradeSerializer(many=True)
+    top = PresentationDashboardRowSerializer(many=True)
+    attention = PresentationDashboardAttentionSerializer(many=True)
+    coverage = PresentationCoverageGradeSerializer(many=True)

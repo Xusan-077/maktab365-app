@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Copy, Download, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -18,7 +18,7 @@ import { PptxGuide, PptxTemplateCard } from "./PptxTemplates";
 import { PptxTemplateDialog } from "./PptxTemplateDialog";
 
 /** «Shablonlar»: PPTX shablon kartalari, «PPTX shablon yuklash», PPTX ko'rsatmasi va AI prompt. */
-export function TemplatesView() {
+export function TemplatesView({ nav }: { nav?: ReactNode } = {}) {
   const t = useTranslations("templateDecks.admin.templates");
   const tp = useTranslations("templateDecks.admin.templates.pptx");
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -52,6 +52,7 @@ export function TemplatesView() {
           </Button>
         }
       />
+      {nav}
 
       <div className="bg-subtle flex flex-wrap items-center justify-between gap-3 rounded-xl p-4">
         <div className="flex min-w-0 flex-col gap-1">
