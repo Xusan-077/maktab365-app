@@ -823,7 +823,9 @@
         "label": "Вид",
         "list": "Список",
         "grid": "Карточки"
-      }
+      },
+      "showMore": "Ещё {count}",
+      "showLess": "Свернуть"
     },
     "bookStatus": {
       "draft": "Hidden",
@@ -1923,7 +1925,7 @@
         "title": "Предметы",
         "subtitle": "По открытиям",
         "empty": "Учебников пока нет.",
-        "value": "{books} кн. · {opens} откр. · {downloads} скач."
+        "value": "{opens} откр. · {books} шт."
       },
       "top": {
         "title": "Самые читаемые учебники",
@@ -1990,6 +1992,91 @@
           "ru": "Русский",
           "en": "Английский"
         }
+      }
+    },
+    "overview": {
+      "description": "Ключевые показатели платформы, активность и состояние контента.",
+      "period": "Период",
+      "lastDays": "Последние {days} дн.",
+      "table": "Таблица",
+      "series": {
+        "book_opens": "Открытия учебников",
+        "deck_opens": "Открытия презентаций",
+        "game_sessions": "Игры",
+        "downloads": "Скачивания",
+        "signups": "Новые пользователи"
+      },
+      "trend": {
+        "up": "+{percent}%",
+        "down": "−{percent}%",
+        "flat": "0%",
+        "new": "Новое",
+        "vsPrevious": "По сравнению с предыдущим периодом"
+      },
+      "kpi": {
+        "users": "Пользователи",
+        "usersHint": "{students} учеников · {teachers} учителей",
+        "active": "Активные ученики",
+        "activeHint": "Читали, смотрели или играли за период",
+        "bookOpens": "Открытия учебников",
+        "bookOpensHint": "{pages} просмотров страниц",
+        "deckOpens": "Открытия презентаций",
+        "deckOpensHint": "Страница презентации и плеер",
+        "games": "Игры",
+        "gamesHint": "{questions} активных вопросов",
+        "downloads": "Скачивания",
+        "downloadsHint": "PDF учебников"
+      },
+      "activity": {
+        "title": "Активность платформы",
+        "subtitle": "По дням. Нажмите на название, чтобы скрыть или показать ряд",
+        "legend": "Ряды",
+        "label": "Активность по дням за {days} дн.",
+        "day": "День"
+      },
+      "users": {
+        "title": "Пользователи",
+        "subtitle": "По ролям",
+        "label": "Пользователи по ролям",
+        "total": "всего",
+        "students": "Ученики",
+        "teachers": "Учителя",
+        "staff": "Сотрудники",
+        "percent": "{percent}%",
+        "signups": "{count} новых пользователей за {days} дн.",
+        "empty": "Пользователей пока нет."
+      },
+      "content": {
+        "title": "Готовность контента",
+        "subtitle": "Готово на сайте, с недочётами и не готово",
+        "ready": "{ready} / {total} готово",
+        "barLabel": "{section}: {ready} готово, {problems} с недочётами, {draft} не готово",
+        "sections": {
+          "textbooks": "Школьные учебники",
+          "library": "Библиотека",
+          "presentations": "Презентации",
+          "games": "Игровые темы"
+        },
+        "legend": {
+          "ready": "Готово на сайте",
+          "problems": "С недочётами",
+          "draft": "Не готово",
+          "problems_textbooks": "Нет оглавления или текстового слоя",
+          "problems_library": "С недочётами",
+          "problems_presentations": "Ошибка подготовки",
+          "problems_games": "Мало вопросов"
+        }
+      },
+      "subjects": {
+        "title": "Активность по предметам",
+        "subtitle": "Открытия учебников, презентаций и игры за период",
+        "empty": "За этот период активности нет.",
+        "barLabel": "{subject}: {books} учебн., {decks} презент., {games} игр"
+      },
+      "actions": {
+        "decks": "Презентации",
+        "games": "Игры",
+        "messages": "Сообщения ({count})"
       }
     }
   },
@@ -4301,7 +4388,8 @@
           "pdf": "PDF",
           "html": "HTML",
           "template": "Интерактивная",
-          "value": "{count} · открытий: {opens}"
+          "value": "{count} · открытий: {opens}",
+          "empty": "Презентаций пока нет."
         },
         "subjects": {
           "title": "Предметы",

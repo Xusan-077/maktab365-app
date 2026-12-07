@@ -24,7 +24,10 @@ export function ColumnChart({
   tableLabel,
   testId,
   className,
+  color,
 }: {
+  /** Ustunlar rangi (seriya identifikatsiyasi); berilmasa — asosiy rang. */
+  color?: string;
   data: ColumnDatum[];
   label: string;
   table: ReactNode;
@@ -43,7 +46,7 @@ export function ColumnChart({
           aria-hidden
           className="text-muted flex w-6 shrink-0 flex-col justify-between text-right text-xs tabular-nums"
         >
-          <span>{max}</span>
+          <span>{scale}</span>
           <span>0</span>
         </div>
         <div role="img" aria-label={label} className="relative flex min-w-0 flex-1 items-end">
@@ -60,10 +63,12 @@ export function ColumnChart({
             >
               <div
                 className={cn(
-                  "bg-primary-600 w-full max-w-6 rounded-t-[4px] transition-opacity",
+                  "w-full max-w-6 rounded-t-[4px] transition-opacity",
+                  !color && "bg-primary-600",
                   active !== null && active !== index && "opacity-50",
                 )}
                 style={{
+                  background: color,
                   height:
                     item.value > 0 ? `max(3px, calc(${(item.value / scale) * 100}% - 8px))` : 0,
                 }}
@@ -115,21 +120,39 @@ export interface BarDatum {
   barClassName?: string;
   /** Rang belgisi (legend vazifasi: nom yonida). */
   swatch?: boolean;
+  /** CSS rang (masalan `var(--chart-2)`). */
+  color?: string;
+  /** Fan ohangi (`subjectTone`): ustun fanning o'z rangida, nom yonida belgi. */
+  subjectTone?: number;
+}
+
+function barColor(item: BarDatum): string | undefined {
+  return item.color ?? (item.subjectTone === undefined ? undefined : "var(--subject)");
 }
 
 /** Gorizontal ulushlar (o'yin turlari, fanlar): nom va qiymat to'g'ridan-to'g'ri yozilgan. */
 export function BarList({ data, testId }: { data: BarDatum[]; testId?: string }) {
   const max = Math.max(1, ...data.map((item) => item.value));
+  const [active, setActive] = useState<string | null>(null);
   return (
-    <ul className="flex flex-col gap-3" data-testid={testId}>
+    <ul className="flex flex-col gap-3" data-testid={testId} onMouseLeave={() => setActive(null)}>
       {data.map((item) => (
-        <li key={item.key} className="flex flex-col gap-1.5">
+        <li
+          key={item.key}
+          className={cn(
+            "flex flex-col gap-1.5 transition-opacity motion-reduce:transition-none",
+            active !== null && active !== item.key && "opacity-50",
+          )}
+          data-subject-tone={item.subjectTone}
+          onMouseEnter={() => setActive(item.key)}
+        >
           <div className="flex items-baseline justify-between gap-3 text-sm">
             <span className="flex min-w-0 items-center gap-2">
-              {item.swatch && (
+              {(item.swatch || item.subjectTone !== undefined || item.color) && (
                 <i
                   aria-hidden
                   className={cn("size-2.5 shrink-0 rounded-full", item.barClassName)}
+                  style={{ background: barColor(item) }}
                 />
               )}
               <span className="text-foreground truncate font-medium">{item.label}</span>
@@ -138,8 +161,11 @@ export function BarList({ data, testId }: { data: BarDatum[]; testId?: string })
           </div>
           <div className="bg-subtle h-2 overflow-hidden rounded-full">
             <div
-              className={cn("h-full rounded-full", item.barClassName ?? "bg-primary-600")}
-              style={{ width: `${(item.value / max) * 100}%` }}
+              className={cn(
+                "h-full rounded-full",
+                item.barClassName ?? (barColor(item) ? undefined : "bg-primary-600"),
+              )}
+              style={{ width: `${(item.value / max) * 100}%`, background: barColor(item) }}
             />
           </div>
         </li>

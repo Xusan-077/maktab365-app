@@ -17,6 +17,8 @@ export type AdminChapterInput = Schemas["ChapterRequest"];
 export type AdminSlides = NonNullable<AdminChapter["slides"]>;
 export type AdminDashboard = Schemas["AdminDashboard"];
 export type AuditEntry = Schemas["AuditEntry"];
+export type AdminOverview = Schemas["AdminOverview"];
+export type AdminOverviewPeriod = 7 | 30 | 90;
 export type BooksDashboard = Schemas["BooksDashboard"];
 export type BooksDashboardPeriod = 7 | 30 | 90;
 /** Darslik qatorining umumiy maydonlari (top, kamchiliklar). */

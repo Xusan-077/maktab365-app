@@ -335,6 +335,7 @@ SPECTACULAR_SETTINGS = {
         "ReadingModeEnum": "apps.books.models.ReadingMode.choices",
         "BookStatusEnum": "apps.books.models.BookStatus.choices",
         "BookProblemEnum": "apps.analytics.dashboard.PROBLEMS",
+        "OverviewSectionEnum": "apps.analytics.overview.SECTIONS",
         "PresentationThemeEnum": "apps.presentations.models.ThemeChoices.choices",
         "PresentationSourceEnum": "apps.presentations.models.Source.choices",
         "DeckRenderStatusEnum": "apps.presentations.models.RenderStatus.choices",

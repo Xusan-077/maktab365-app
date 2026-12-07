@@ -1,146 +1,456 @@
 "use client";
 
+import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BarChart3, BookOpen, Files, Inbox, Layers, Library, Plus, RefreshCw } from "lucide-react";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  BookMarked,
+  BookOpen,
+  Download,
+  Files,
+  Gamepad2,
+  Inbox,
+  Layers,
+  Library,
+  Minus,
+  Plus,
+  Presentation,
+  RefreshCw,
+  Sparkles,
+  UserPlus,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { Panel } from "@/components/admin/games/DashboardParts";
+import {
+  ChartTable,
+  DonutChart,
+  Legend,
+  LineChart,
+  SeriesLegend,
+  StackedBar,
+} from "@/components/admin/overview/OverviewCharts";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button, buttonVariants } from "@/components/ui/Button";
-import { Card, CardTitle } from "@/components/ui/Card";
+import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { OVERVIEW_SERIES, seriesColor, trend, type OverviewSeries } from "@/lib/admin/overview";
 import { adminQueries } from "@/lib/admin/queries";
 import { ADMIN_ROUTES } from "@/lib/admin/routes";
-import type { AdminDashboard } from "@/lib/admin/types";
+import type { AdminDashboard, AdminOverview, AdminOverviewPeriod } from "@/lib/admin/types";
 import type { Locale } from "@/lib/i18n/config";
+import { getLocalized } from "@/lib/i18n/localized";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { formatDate } from "@/lib/utils/format-date";
+import type { LocalizedText } from "@/types/i18n";
 import { QueryError } from "./QueryError";
 
-function Stat({
+const PERIODS: readonly AdminOverviewPeriod[] = [7, 30, 90];
+const NS = "admin.overview";
+
+function TrendBadge({ current, previous }: { current: number; previous: number }) {
+  const t = useTranslations(`${NS}.trend`);
+  const value = trend(current, previous);
+  const Icon: LucideIcon =
+    value.kind === "up" || value.kind === "new"
+      ? ArrowUpRight
+      : value.kind === "down"
+        ? ArrowDownRight
+        : Minus;
+  const text =
+    value.kind === "up" || value.kind === "down"
+      ? t(value.kind, { percent: value.percent })
+      : t(value.kind);
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-medium",
+        value.kind === "up" || value.kind === "new"
+          ? "bg-success-soft text-success-soft-foreground"
+          : value.kind === "down"
+            ? "bg-danger-soft text-danger-soft-foreground"
+            : "bg-subtle text-muted",
+      )}
+      title={t("vsPrevious")}
+    >
+      <Icon aria-hidden className="size-3.5" />
+      {text}
+    </span>
+  );
+}
+
+/** Ko'rsatkich: chapda seriya rangidagi belgi (diagramma bilan bir xil identifikatsiya). */
+function KpiTile({
+  icon: Icon,
   label,
   value,
   hint,
+  color,
   href,
+  trendOf,
+  testId,
 }: {
+  icon: LucideIcon;
   label: string;
   value: number;
-  hint?: string;
-  href?: string;
+  hint: ReactNode;
+  color: string;
+  href: string;
+  trendOf?: [number, number];
+  testId: string;
 }) {
-  const body = (
-    <>
-      <dt className="text-muted text-sm">{label}</dt>
-      <dd className="text-2xl font-bold tabular-nums">{value}</dd>
-      {hint && <dd className="text-muted text-xs">{hint}</dd>}
-    </>
-  );
-  if (!href) return <div className="flex flex-col gap-0.5">{body}</div>;
   return (
     <Link
       href={href}
-      title={hint}
-      className="hover:bg-subtle -m-2 flex flex-col gap-0.5 rounded-lg p-2 transition-colors"
+      data-testid={testId}
+      className="border-border bg-surface hover:border-primary-600/40 focus-visible:ring-ring group flex flex-col gap-3 rounded-xl border p-4 transition-shadow hover:shadow-md focus-visible:ring-4 focus-visible:outline-none"
     >
-      {body}
+      <span className="flex items-center justify-between gap-2">
+        <span
+          aria-hidden
+          className="flex size-9 items-center justify-center rounded-lg text-white"
+          style={{ background: color }}
+        >
+          <Icon className="size-5" />
+        </span>
+        {trendOf && <TrendBadge current={trendOf[0]} previous={trendOf[1]} />}
+      </span>
+      <span className="flex flex-col gap-0.5">
+        <span className="text-muted text-sm">{label}</span>
+        <span className="text-3xl font-bold tabular-nums">{value}</span>
+        <span className="text-muted text-xs">{hint}</span>
+      </span>
     </Link>
   );
 }
 
-function Counts({ data }: { data: AdminDashboard }) {
-  const t = useTranslations("admin.dashboard");
-  const tb = useTranslations("admin.bookStatus");
-  const { total, published, draft } = data.pdf_books;
-  const percent = total === 0 ? 0 : Math.round((published / total) * 100);
+function Kpis({ data }: { data: AdminOverview }) {
+  const t = useTranslations(`${NS}.kpi`);
+  const { totals, period, previous } = data;
   return (
-    <div className="grid gap-4 md:grid-cols-3">
-      <Card>
-        <CardTitle className="flex items-center gap-2">
-          <BookOpen className="text-link size-5" aria-hidden />
-          {t("books")}
-        </CardTitle>
-        <dl className="mt-4 grid grid-cols-3 gap-3" data-testid="books-counts">
-          <Stat
-            label={t("total")}
-            value={total}
-            hint={t("openBooks")}
-            href={ADMIN_ROUTES.pdfBooks}
-          />
-          <Stat
-            label={tb("published")}
-            value={published}
-            hint={t("publishedHint")}
-            href={`${ADMIN_ROUTES.pdfBooks}?status=published`}
-          />
-          <Stat
-            label={tb("draft")}
-            value={draft}
-            hint={t("draftHint")}
-            href={`${ADMIN_ROUTES.pdfBooks}?status=draft`}
-          />
-        </dl>
-        <div className="mt-4 flex flex-col gap-1">
-          <ProgressBar value={percent} label={t("publishedShare")} />
-          <p className="text-muted text-xs">{t("shareValue", { percent })}</p>
-        </div>
-      </Card>
-      <Card>
-        <CardTitle className="flex items-center gap-2">
-          <Library className="text-link size-5" aria-hidden />
-          {t("subjects")}
-        </CardTitle>
-        <dl className="mt-4" data-testid="subjects-count">
-          <Stat
-            label={t("total")}
-            value={data.subjects_count}
-            hint={t("openSubjects")}
-            href={ADMIN_ROUTES.subjects}
-          />
-        </dl>
-      </Card>
-      <Card>
-        <CardTitle className="flex items-center gap-2">
-          <Inbox className="text-link size-5" aria-hidden />
-          {t("messages")}
-        </CardTitle>
-        <dl className="mt-4">
-          <Stat
-            label={t("newMessages")}
-            value={data.new_messages}
-            hint={t("openMessages")}
-            href={ADMIN_ROUTES.messages}
-          />
-        </dl>
-      </Card>
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <KpiTile
+        icon={Users}
+        label={t("users")}
+        value={totals.users}
+        hint={t("usersHint", { students: totals.students, teachers: totals.teachers })}
+        color="var(--chart-5)"
+        href={ADMIN_ROUTES.users}
+        trendOf={[period.signups, previous.signups]}
+        testId="kpi-users"
+      />
+      <KpiTile
+        icon={Sparkles}
+        label={t("active")}
+        value={totals.active_learners}
+        hint={t("activeHint")}
+        color="var(--color-primary-600)"
+        href={ADMIN_ROUTES.stats}
+        testId="kpi-active"
+      />
+      <KpiTile
+        icon={BookOpen}
+        label={t("bookOpens")}
+        value={period.book_opens}
+        hint={t("bookOpensHint", { pages: totals.page_views })}
+        color={seriesColor("book_opens")}
+        href={ADMIN_ROUTES.stats}
+        trendOf={[period.book_opens, previous.book_opens]}
+        testId="kpi-book-opens"
+      />
+      <KpiTile
+        icon={Presentation}
+        label={t("deckOpens")}
+        value={period.deck_opens}
+        hint={t("deckOpensHint")}
+        color={seriesColor("deck_opens")}
+        href={`${ADMIN_ROUTES.presentations}?bolim=analitika`}
+        trendOf={[period.deck_opens, previous.deck_opens]}
+        testId="kpi-deck-opens"
+      />
+      <KpiTile
+        icon={Gamepad2}
+        label={t("games")}
+        value={period.game_sessions}
+        hint={t("gamesHint", { questions: totals.questions })}
+        color={seriesColor("game_sessions")}
+        href={ADMIN_ROUTES.games}
+        trendOf={[period.game_sessions, previous.game_sessions]}
+        testId="kpi-games"
+      />
+      <KpiTile
+        icon={Download}
+        label={t("downloads")}
+        value={period.downloads}
+        hint={t("downloadsHint")}
+        color={seriesColor("downloads")}
+        href={ADMIN_ROUTES.stats}
+        trendOf={[period.downloads, previous.downloads]}
+        testId="kpi-downloads"
+      />
     </div>
   );
 }
 
-function QuickActions() {
+function Activity({ data }: { data: AdminOverview }) {
+  const t = useTranslations(NS);
+  const locale = useLocale() as Locale;
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set(["downloads", "signups"]));
+  const labels = data.daily.map((day) => formatDate(day.day, locale, "dayMonth"));
+  const visible = OVERVIEW_SERIES.filter((series) => !hidden.has(series.key));
+  const toggle = (key: string) =>
+    setHidden((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      // Kamida bitta seriya ko'rinib turadi.
+      else if (OVERVIEW_SERIES.length - next.size > 1) next.add(key);
+      return next;
+    });
+  const name = (key: OverviewSeries) => t(`series.${key}`);
+  return (
+    <Panel
+      id="overview-activity"
+      title={t("activity.title")}
+      subtitle={t("activity.subtitle")}
+      className="lg:col-span-2"
+    >
+      <SeriesLegend
+        label={t("activity.legend")}
+        hidden={hidden}
+        onToggle={toggle}
+        items={OVERVIEW_SERIES.map((series) => ({
+          key: series.key,
+          label: name(series.key),
+          color: series.color,
+          total: data.period[series.key],
+        }))}
+      />
+      <LineChart
+        label={t("activity.label", { days: data.days })}
+        labels={labels}
+        axisEvery={data.days <= 7 ? 1 : data.days <= 30 ? 5 : 15}
+        testId="overview-activity-chart"
+        series={visible.map((series) => ({
+          key: series.key,
+          label: name(series.key),
+          color: series.color,
+          values: data.daily.map((day) => day[series.key]),
+        }))}
+      />
+      <ChartTable
+        summary={t("table")}
+        head={[t("activity.day"), ...OVERVIEW_SERIES.map((series) => name(series.key))]}
+        rows={data.daily.map((day, i) => [
+          labels[i],
+          ...OVERVIEW_SERIES.map((series) => day[series.key]),
+        ])}
+      />
+    </Panel>
+  );
+}
+
+function UsersPanel({ data }: { data: AdminOverview }) {
+  const t = useTranslations(`${NS}.users`);
+  const { totals } = data;
+  return (
+    <Panel id="overview-users" title={t("title")} subtitle={t("subtitle")}>
+      {totals.users === 0 ? (
+        <p className="text-muted text-sm">{t("empty")}</p>
+      ) : (
+        <DonutChart
+          testId="overview-users"
+          label={t("label")}
+          centerLabel={t("total")}
+          centerValue={totals.users}
+          percentLabel={(percent) => t("percent", { percent })}
+          items={[
+            {
+              key: "students",
+              label: t("students"),
+              value: totals.students,
+              color: "var(--chart-1)",
+            },
+            {
+              key: "teachers",
+              label: t("teachers"),
+              value: totals.teachers,
+              color: "var(--chart-2)",
+            },
+            { key: "staff", label: t("staff"), value: totals.staff, color: "var(--chart-3)" },
+          ]}
+        />
+      )}
+      <p className="text-muted flex items-center gap-2 text-sm">
+        <UserPlus aria-hidden className="size-4" />
+        {t("signups", { count: data.period.signups, days: data.days })}
+      </p>
+    </Panel>
+  );
+}
+
+const CONTENT_META = {
+  textbooks: { icon: BookOpen, href: ADMIN_ROUTES.pdfBooks },
+  library: { icon: BookMarked, href: ADMIN_ROUTES.libraryList },
+  presentations: { icon: Presentation, href: ADMIN_ROUTES.presentations },
+  games: { icon: Gamepad2, href: ADMIN_ROUTES.games },
+} as const;
+
+function ContentPanel({ data }: { data: AdminOverview }) {
+  const t = useTranslations(`${NS}.content`);
+  return (
+    <Panel id="overview-content" title={t("title")} subtitle={t("subtitle")}>
+      <ul className="flex flex-col gap-4" data-testid="overview-content">
+        {data.content.map((row) => {
+          const { icon: Icon, href } = CONTENT_META[row.key];
+          return (
+            <li key={row.key} className="flex flex-col gap-2">
+              <div className="flex items-center gap-2 text-sm">
+                <Icon aria-hidden className="text-muted size-4" />
+                <Link href={href} className="font-medium underline-offset-4 hover:underline">
+                  {t(`sections.${row.key}`)}
+                </Link>
+                <span className="text-muted ml-auto tabular-nums">
+                  {t("ready", { ready: row.ready, total: row.total })}
+                </span>
+              </div>
+              <StackedBar
+                label={t("barLabel", {
+                  section: t(`sections.${row.key}`),
+                  ready: row.ready,
+                  problems: row.problems,
+                  draft: row.draft,
+                })}
+                segments={[
+                  {
+                    key: "ready",
+                    label: t("legend.ready"),
+                    value: row.ready,
+                    className: "bg-success",
+                  },
+                  {
+                    key: "problems",
+                    label: t(`legend.problems_${row.key}`),
+                    value: row.problems,
+                    className: "bg-danger",
+                  },
+                  {
+                    key: "draft",
+                    label: t("legend.draft"),
+                    value: row.draft,
+                    className: "bg-muted/40",
+                  },
+                ]}
+              />
+            </li>
+          );
+        })}
+      </ul>
+      <Legend
+        items={[
+          { key: "ready", label: t("legend.ready"), className: "bg-success" },
+          { key: "problems", label: t("legend.problems"), className: "bg-danger" },
+          { key: "draft", label: t("legend.draft"), className: "bg-muted/40" },
+        ]}
+      />
+    </Panel>
+  );
+}
+
+const SUBJECT_SERIES = ["book_opens", "deck_opens", "game_sessions"] as const;
+
+function SubjectsPanel({ data }: { data: AdminOverview }) {
+  const t = useTranslations(NS);
+  const locale = useLocale() as Locale;
+  const max = Math.max(1, ...data.subjects.map((row) => row.total));
+  return (
+    <Panel
+      id="overview-subjects"
+      title={t("subjects.title")}
+      subtitle={t("subjects.subtitle")}
+      className="lg:col-span-2"
+    >
+      {data.subjects.length === 0 ? (
+        <p className="text-muted py-6 text-center text-sm">{t("subjects.empty")}</p>
+      ) : (
+        <>
+          <ul className="flex flex-col gap-3" data-testid="overview-subjects">
+            {data.subjects.map((row) => {
+              const title = row.title ? getLocalized(row.title as LocalizedText, locale) : row.slug;
+              return (
+                <li
+                  key={row.slug}
+                  className="grid grid-cols-[8rem_1fr_3rem] items-center gap-3 text-sm"
+                >
+                  <span className="truncate" title={title}>
+                    {title}
+                  </span>
+                  <StackedBar
+                    max={max}
+                    label={t("subjects.barLabel", {
+                      subject: title,
+                      books: row.book_opens,
+                      decks: row.deck_opens,
+                      games: row.game_sessions,
+                    })}
+                    segments={SUBJECT_SERIES.map((key) => ({
+                      key,
+                      label: t(`series.${key}`),
+                      value: row[key],
+                      color: seriesColor(key),
+                    }))}
+                  />
+                  <span className="text-right font-semibold tabular-nums">{row.total}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <Legend
+            items={SUBJECT_SERIES.map((key) => ({
+              key,
+              label: t(`series.${key}`),
+              color: seriesColor(key),
+            }))}
+          />
+        </>
+      )}
+    </Panel>
+  );
+}
+
+function QuickActions({ newMessages }: { newMessages: number }) {
   const t = useTranslations("admin.dashboard");
+  const to = useTranslations(NS);
   const actions = [
     { href: ADMIN_ROUTES.newPdfBook, label: t("addBook"), Icon: Plus, primary: true },
     { href: ADMIN_ROUTES.bulkPdfBooks, label: t("bulkUpload"), Icon: Files },
+    { href: ADMIN_ROUTES.presentations, label: to("actions.decks"), Icon: Presentation },
+    { href: ADMIN_ROUTES.games, label: to("actions.games"), Icon: Gamepad2 },
     { href: ADMIN_ROUTES.subjects, label: t("addSubject"), Icon: Library },
-    { href: ADMIN_ROUTES.stats, label: t("stats"), Icon: BarChart3 },
+    {
+      href: ADMIN_ROUTES.messages,
+      label: to("actions.messages", { count: newMessages }),
+      Icon: Inbox,
+    },
   ] as const;
   return (
-    <Card>
-      <CardTitle>{t("quickTitle")}</CardTitle>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {actions.map(({ href, label, Icon, ...rest }) => (
-          <Link
-            key={href}
-            href={href}
-            className={cn(buttonVariants({ variant: "primary" in rest ? "primary" : "secondary" }))}
-          >
-            <Icon className="size-4" aria-hidden />
-            {label}
-          </Link>
-        ))}
-      </div>
-    </Card>
+    <div className="flex flex-wrap gap-2">
+      {actions.map(({ href, label, Icon, ...rest }) => (
+        <Link
+          key={href}
+          href={href}
+          className={cn(
+            buttonVariants({ variant: "primary" in rest ? "primary" : "secondary", size: "sm" }),
+          )}
+        >
+          <Icon className="size-4" aria-hidden />
+          {label}
+        </Link>
+      ))}
+    </div>
   );
 }
 
@@ -148,20 +458,22 @@ function RecentMessages({ data }: { data: AdminDashboard }) {
   const t = useTranslations("admin.dashboard");
   const tk = useTranslations("support.kinds");
   return (
-    <Card>
-      <CardTitle className="flex items-baseline justify-between gap-3">
-        {t("recentMessages")}
+    <Panel
+      id="overview-messages"
+      title={t("recentMessages")}
+      action={
         <Link
           href={ADMIN_ROUTES.messages}
           className="text-link text-sm font-medium hover:underline"
         >
           {t("allMessages")}
         </Link>
-      </CardTitle>
+      }
+    >
       {data.recent_messages.length === 0 ? (
-        <p className="text-muted mt-3 text-sm">{t("noMessages")}</p>
+        <p className="text-muted text-sm">{t("noMessages")}</p>
       ) : (
-        <ul className="divide-border mt-3 divide-y">
+        <ul className="divide-border divide-y">
           {data.recent_messages.map((message) => (
             <li key={message.id} className="flex flex-col gap-0.5 py-2.5 first:pt-0 last:pb-0">
               <span className="text-muted text-xs">{tk(message.kind ?? "question")}</span>
@@ -170,7 +482,7 @@ function RecentMessages({ data }: { data: AdminDashboard }) {
           ))}
         </ul>
       )}
-    </Card>
+    </Panel>
   );
 }
 
@@ -179,16 +491,16 @@ function RecentActivity({ data }: { data: AdminDashboard }) {
   const ta = useTranslations("admin.audit");
   const locale = useLocale() as Locale;
   return (
-    <Card>
-      <CardTitle>{t("recentActivity")}</CardTitle>
+    <Panel id="overview-recent" title={t("recentActivity")} className="lg:col-span-2">
       {data.recent_activity.length === 0 ? (
-        <div className="mt-3">
-          <EmptyState icon={Layers}>{t("noActivity")}</EmptyState>
-        </div>
+        <EmptyState icon={Layers}>{t("noActivity")}</EmptyState>
       ) : (
-        <ol className="divide-border mt-3 divide-y" data-testid="recent-activity">
+        <ol className="divide-border divide-y" data-testid="recent-activity">
           {data.recent_activity.map((entry) => (
-            <li key={entry.id} className="flex flex-col gap-0.5 py-2.5 first:pt-0 last:pb-0">
+            <li
+              key={entry.id}
+              className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-2.5 first:pt-0 last:pb-0"
+            >
               <p className="text-sm">
                 <span className="font-medium">{entry.actor_label}</span>{" "}
                 {ta.has(`actions.${entry.action}`) ? ta(`actions.${entry.action}`) : entry.action}{" "}
@@ -206,53 +518,86 @@ function RecentActivity({ data }: { data: AdminDashboard }) {
           ))}
         </ol>
       )}
-    </Card>
+    </Panel>
   );
 }
 
-/** Dashboard: kitob/fan sonlari (kitoblar status bo'yicha), yangi xabarlar va oxirgi o'zgarishlar. */
+/**
+ * Admin bosh sahifasi: davr (7/30/90 kun), asosiy ko'rsatkichlar (oldingi davr bilan), platforma
+ * faolligi (ko'p seriyali, interaktiv), foydalanuvchilar, kontent tayyorligi, fanlar bo'yicha
+ * faollik, tezkor amallar, oxirgi o'zgarishlar va yangi xabarlar.
+ */
 export function DashboardView() {
   const t = useTranslations("admin.dashboard");
-  const { data, error, isPending, isFetching, refetch } = useQuery(adminQueries.dashboard());
+  const to = useTranslations(NS);
+  const [days, setDays] = useState<AdminOverviewPeriod>(30);
+  const overview = useQuery(adminQueries.overview(days));
+  const recent = useQuery(adminQueries.dashboard());
+  const fetching = overview.isFetching || recent.isFetching;
 
   return (
-    <>
+    <div className="flex flex-col gap-6">
       <PageHeader
         title={t("title")}
-        description={t("description")}
+        description={to("description")}
         action={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="secondary" disabled={isFetching} onClick={() => void refetch()}>
-              <RefreshCw className={cn("size-4", isFetching && "animate-spin")} aria-hidden />
-              {t("refresh")}
-            </Button>
-            <Link
-              href={ADMIN_ROUTES.pdfBooks}
-              className="text-link text-sm font-medium underline-offset-4 hover:underline"
-            >
-              {t("allBooks")}
-            </Link>
-          </div>
+          <Button
+            variant="secondary"
+            disabled={fetching}
+            onClick={() => {
+              void overview.refetch();
+              void recent.refetch();
+            }}
+          >
+            <RefreshCw className={cn("size-4", fetching && "animate-spin")} aria-hidden />
+            {t("refresh")}
+          </Button>
         }
       />
-      {isPending ? (
-        <div role="status" aria-label={t("loading")} className="grid gap-4 md:grid-cols-3">
-          <Skeleton className="h-36" />
-          <Skeleton className="h-36" />
-          <Skeleton className="h-36" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div role="group" aria-label={to("period")} className="flex gap-2">
+          {PERIODS.map((period) => (
+            <Chip key={period} selected={days === period} onClick={() => setDays(period)}>
+              {to("lastDays", { days: period })}
+            </Chip>
+          ))}
         </div>
-      ) : error ? (
-        <QueryError error={error} onRetry={() => void refetch()} />
-      ) : (
-        <>
-          <Counts data={data} />
-          <QuickActions />
-          <div className="grid gap-4 lg:grid-cols-2">
-            <RecentActivity data={data} />
-            <RecentMessages data={data} />
+        <QuickActions newMessages={overview.data?.totals.new_messages ?? 0} />
+      </div>
+
+      {overview.error ? (
+        <QueryError error={overview.error} onRetry={() => void overview.refetch()} />
+      ) : overview.isPending ? (
+        <div role="status" aria-label={t("loading")} className="flex flex-col gap-4">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+            {Array.from({ length: 6 }, (_, i) => (
+              <Skeleton key={i} className="h-36 rounded-xl" />
+            ))}
           </div>
-        </>
+          <Skeleton className="h-80 rounded-xl" />
+        </div>
+      ) : (
+        <div className="flex flex-col gap-4" data-testid="overview">
+          <Kpis data={overview.data} />
+          <div className="grid gap-4 lg:grid-cols-3">
+            <Activity data={overview.data} />
+            <UsersPanel data={overview.data} />
+            <SubjectsPanel data={overview.data} />
+            <ContentPanel data={overview.data} />
+          </div>
+        </div>
       )}
-    </>
+
+      {recent.error ? (
+        <QueryError error={recent.error} onRetry={() => void recent.refetch()} />
+      ) : recent.isPending ? (
+        <Skeleton className="h-48 rounded-xl" />
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-3">
+          <RecentActivity data={recent.data} />
+          <RecentMessages data={recent.data} />
+        </div>
+      )}
+    </div>
   );
 }

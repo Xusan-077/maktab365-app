@@ -823,7 +823,9 @@
         "label": "Ko'rinish",
         "list": "Ro'yxat",
         "grid": "Kartalar"
-      }
+      },
+      "showMore": "Yana {count} ta",
+      "showLess": "Kamroq ko'rsatish"
     },
     "bookStatus": {
       "draft": "Yashirin",
@@ -1923,7 +1925,7 @@
         "title": "Fanlar",
         "subtitle": "Ochilishlar bo'yicha",
         "empty": "Hali darslik yo'q.",
-        "value": "{books} ta kitob · {opens} ochilish · {downloads} yuklab olish"
+        "value": "{opens} ochilish · {books} ta"
       },
       "top": {
         "title": "Eng ko'p o'qilgan darsliklar",
@@ -1990,6 +1992,91 @@
           "ru": "Ruscha",
           "en": "Inglizcha"
         }
+      }
+    },
+    "overview": {
+      "description": "Platforma bo'yicha asosiy ko'rsatkichlar, faollik va kontent holati.",
+      "period": "Davr",
+      "lastDays": "Oxirgi {days} kun",
+      "table": "Jadval ko'rinishi",
+      "series": {
+        "book_opens": "Darslik ochilishlari",
+        "deck_opens": "Taqdimot ochilishlari",
+        "game_sessions": "O'yinlar",
+        "downloads": "Yuklab olishlar",
+        "signups": "Yangi foydalanuvchilar"
+      },
+      "trend": {
+        "up": "+{percent}%",
+        "down": "−{percent}%",
+        "flat": "0%",
+        "new": "Yangi",
+        "vsPrevious": "Oldingi teng davrga nisbatan"
+      },
+      "kpi": {
+        "users": "Foydalanuvchilar",
+        "usersHint": "{students} o'quvchi · {teachers} ustoz",
+        "active": "Faol o'quvchilar",
+        "activeHint": "Davrda o'qigan, ko'rgan yoki o'ynagan",
+        "bookOpens": "Darslik ochilishlari",
+        "bookOpensHint": "{pages} bet ko'rildi",
+        "deckOpens": "Taqdimot ochilishlari",
+        "deckOpensHint": "Taqdimotlar sahifasi va pleer",
+        "games": "O'yinlar",
+        "gamesHint": "{questions} ta faol savol",
+        "downloads": "Yuklab olishlar",
+        "downloadsHint": "Darslik PDF'lari"
+      },
+      "activity": {
+        "title": "Platforma faolligi",
+        "subtitle": "Kunlar bo'yicha. Seriyani yashirish yoki ko'rsatish uchun nomini bosing",
+        "legend": "Seriyalar",
+        "label": "Oxirgi {days} kundagi kunlik faollik",
+        "day": "Kun"
+      },
+      "users": {
+        "title": "Foydalanuvchilar",
+        "subtitle": "Rollar bo'yicha",
+        "label": "Foydalanuvchilar rollar bo'yicha",
+        "total": "jami",
+        "students": "O'quvchilar",
+        "teachers": "Ustozlar",
+        "staff": "Xodimlar",
+        "percent": "{percent}%",
+        "signups": "Oxirgi {days} kunda {count} ta yangi foydalanuvchi",
+        "empty": "Hali foydalanuvchi yo'q."
+      },
+      "content": {
+        "title": "Kontent tayyorligi",
+        "subtitle": "Saytda tayyor, kamchilikli va tayyor emaslar",
+        "ready": "{ready} / {total} tayyor",
+        "barLabel": "{section}: {ready} tayyor, {problems} kamchilikli, {draft} tayyor emas",
+        "sections": {
+          "textbooks": "Maktab darsliklari",
+          "library": "Kutubxona",
+          "presentations": "Taqdimotlar",
+          "games": "O'yin mavzulari"
+        },
+        "legend": {
+          "ready": "Saytda tayyor",
+          "problems": "Kamchilikli",
+          "draft": "Tayyor emas",
+          "problems_textbooks": "Mundarija yoki matn qatlami yo'q",
+          "problems_library": "Kamchilikli",
+          "problems_presentations": "Tayyorlashda xato",
+          "problems_games": "Savollar yetarli emas"
+        }
+      },
+      "subjects": {
+        "title": "Fanlar bo'yicha faollik",
+        "subtitle": "Davrdagi darslik, taqdimot ochilishlari va o'yinlar",
+        "empty": "Bu davrda hali faollik yo'q.",
+        "barLabel": "{subject}: {books} darslik, {decks} taqdimot, {games} o'yin"
+      },
+      "actions": {
+        "decks": "Taqdimotlar",
+        "games": "O'yinlar",
+        "messages": "Xabarlar ({count})"
       }
     }
   },
@@ -4301,7 +4388,8 @@
           "pdf": "PDF",
           "html": "HTML",
           "template": "Interaktiv",
-          "value": "{count} ta · {opens} ochilish"
+          "value": "{count} ta · {opens} ochilish",
+          "empty": "Hali taqdimot yo'q."
         },
         "subjects": {
           "title": "Fanlar",

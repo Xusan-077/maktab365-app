@@ -823,7 +823,9 @@
         "label": "Кўриниш",
         "list": "Рўйхат",
         "grid": "Карталар"
-      }
+      },
+      "showMore": "Яна {count} та",
+      "showLess": "Камроқ кўрсатиш"
     },
     "bookStatus": {
       "draft": "Яширин",
@@ -1923,7 +1925,7 @@
         "title": "Фанлар",
         "subtitle": "Очилишлар бўйича",
         "empty": "Ҳали дарслик йўқ.",
-        "value": "{books} та китоб · {opens} очилиш · {downloads} юклаб олиш"
+        "value": "{opens} очилиш · {books} та"
       },
       "top": {
         "title": "Энг кўп ўқилган дарсликлар",
@@ -1990,6 +1992,91 @@
           "ru": "Русча",
           "en": "Инглизча"
         }
+      }
+    },
+    "overview": {
+      "description": "Платформа бўйича асосий кўрсаткичлар, фаоллик ва контент ҳолати.",
+      "period": "Давр",
+      "lastDays": "Охирги {days} кун",
+      "table": "Жадвал кўриниши",
+      "series": {
+        "book_opens": "Дарслик очилишлари",
+        "deck_opens": "Тақдимот очилишлари",
+        "game_sessions": "Ўйинлар",
+        "downloads": "Юклаб олишлар",
+        "signups": "Янги фойдаланувчилар"
+      },
+      "trend": {
+        "up": "+{percent}%",
+        "down": "−{percent}%",
+        "flat": "0%",
+        "new": "Янги",
+        "vsPrevious": "Олдинги тенг даврга нисбатан"
+      },
+      "kpi": {
+        "users": "Фойдаланувчилар",
+        "usersHint": "{students} ўқувчи · {teachers} устоз",
+        "active": "Фаол ўқувчилар",
+        "activeHint": "Даврда ўқиган, кўрган ёки ўйнаган",
+        "bookOpens": "Дарслик очилишлари",
+        "bookOpensHint": "{pages} бет кўрилди",
+        "deckOpens": "Тақдимот очилишлари",
+        "deckOpensHint": "Тақдимотлар саҳифаси ва плеер",
+        "games": "Ўйинлар",
+        "gamesHint": "{questions} та фаол савол",
+        "downloads": "Юклаб олишлар",
+        "downloadsHint": "Дарслик PDF'лари"
+      },
+      "activity": {
+        "title": "Платформа фаоллиги",
+        "subtitle": "Кунлар бўйича. Серияни яшириш ёки кўрсатиш учун номини босинг",
+        "legend": "Сериялар",
+        "label": "Охирги {days} кундаги кунлик фаоллик",
+        "day": "Кун"
+      },
+      "users": {
+        "title": "Фойдаланувчилар",
+        "subtitle": "Роллар бўйича",
+        "label": "Фойдаланувчилар роллар бўйича",
+        "total": "жами",
+        "students": "Ўқувчилар",
+        "teachers": "Устозлар",
+        "staff": "Ходимлар",
+        "percent": "{percent}%",
+        "signups": "Охирги {days} кунда {count} та янги фойдаланувчи",
+        "empty": "Ҳали фойдаланувчи йўқ."
+      },
+      "content": {
+        "title": "Контент тайёрлиги",
+        "subtitle": "Сайтда тайёр, камчиликли ва тайёр эмаслар",
+        "ready": "{ready} / {total} тайёр",
+        "barLabel": "{section}: {ready} тайёр, {problems} камчиликли, {draft} тайёр эмас",
+        "sections": {
+          "textbooks": "Мактаб дарсликлари",
+          "library": "Кутубхона",
+          "presentations": "Тақдимотлар",
+          "games": "Ўйин мавзулари"
+        },
+        "legend": {
+          "ready": "Сайтда тайёр",
+          "problems": "Камчиликли",
+          "draft": "Тайёр эмас",
+          "problems_textbooks": "Мундарижа ёки матн қатлами йўқ",
+          "problems_library": "Камчиликли",
+          "problems_presentations": "Тайёрлашда хато",
+          "problems_games": "Саволлар етарли эмас"
+        }
+      },
+      "subjects": {
+        "title": "Фанлар бўйича фаоллик",
+        "subtitle": "Даврдаги дарслик, тақдимот очилишлари ва ўйинлар",
+        "empty": "Бу даврда ҳали фаоллик йўқ.",
+        "barLabel": "{subject}: {books} дарслик, {decks} тақдимот, {games} ўйин"
+      },
+      "actions": {
+        "decks": "Тақдимотлар",
+        "games": "Ўйинлар",
+        "messages": "Хабарлар ({count})"
       }
     }
   },
@@ -4301,7 +4388,8 @@
           "pdf": "PDF",
           "html": "HTML",
           "template": "Интерактив",
-          "value": "{count} та · {opens} очилиш"
+          "value": "{count} та · {opens} очилиш",
+          "empty": "Ҳали тақдимот йўқ."
         },
         "subjects": {
           "title": "Фанлар",

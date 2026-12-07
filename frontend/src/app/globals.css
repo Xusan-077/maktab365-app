@@ -130,6 +130,11 @@
 
 /* Tema bo'yicha o'zgaradigan semantik tokenlar (CSS o'zgaruvchilar orqali). */
 @theme inline {
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-subtle: var(--subtle);
@@ -304,6 +309,12 @@
   --game-neutral-text: #0f172a;
   --game-neutral-text-2: #475569;
   --game-neutral-muted: #64748b;
+  /* Diagramma seriyalari (kategorial, qat'iy tartibda; dataviz validatoridan o'tgan). */
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
   --background: #ffffff;
   --surface: #ffffff;
   --subtle: #f4f6fa;
@@ -398,6 +409,11 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
   --game-ok-soft: #052e22;
   --game-bad-soft: #3a0d0d;
   --game-gold-soft: #2d1f05;
@@ -728,6 +744,11 @@ dialog[open]::backdrop {
   :root,
   :root[data-theme="dark"] {
     color-scheme: light;
+    --chart-1: #257de0;
+    --chart-2: #f47230;
+    --chart-3: #00b894;
+    --chart-4: #f2a600;
+    --chart-5: #ee7fac;
     --background: #ffffff;
     --surface: #ffffff;
     --subtle: #f1f5f9;

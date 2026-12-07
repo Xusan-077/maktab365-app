@@ -12,9 +12,10 @@ import {
   Presentation,
   Users,
 } from "lucide-react";
+import { subjectTone } from "@/lib/games/subject-tone";
 import { useLocale, useTranslations } from "next-intl";
 import { BarList, ColumnChart } from "@/components/admin/games/DashboardCharts";
-import { Kpi, Panel, SimpleTable } from "@/components/admin/games/DashboardParts";
+import { Kpi, MoreButton, Panel, SimpleTable } from "@/components/admin/games/DashboardParts";
 import { QueryError } from "@/components/admin/QueryError";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Badge } from "@/components/ui/Badge";
@@ -60,6 +61,7 @@ function Kpis({ data }: { data: DeckDashboard }) {
         label={t("presentations")}
         value={totals.presentations}
         hint={t("presentationsHint", { published: totals.published, draft: totals.draft })}
+        color="var(--chart-2)"
         testId="kpi-presentations"
       />
       <Kpi
@@ -74,6 +76,7 @@ function Kpis({ data }: { data: DeckDashboard }) {
         label={t("opens")}
         value={totals.opens}
         hint={t("opensHint", { total: totals.all_time_opens })}
+        color="var(--chart-2)"
         testId="kpi-opens"
       />
       <Kpi
@@ -81,6 +84,7 @@ function Kpis({ data }: { data: DeckDashboard }) {
         label={t("opened")}
         value={totals.opened_presentations}
         hint={t("openedHint", { never: totals.never_opened })}
+        color="var(--chart-4)"
         testId="kpi-opened"
       />
       <Kpi
@@ -88,6 +92,7 @@ function Kpis({ data }: { data: DeckDashboard }) {
         label={t("learners")}
         value={totals.learners}
         hint={t("learnersHint")}
+        color="var(--chart-5)"
         testId="kpi-learners"
       />
       <Kpi
@@ -131,6 +136,7 @@ function Activity({ data }: { data: DeckDashboard }) {
           data={days}
           label={t("activity.label", { days: data.days })}
           testId="decks-activity-chart"
+          color="var(--chart-2)"
           tableLabel={t("table")}
           table={
             <SimpleTable
@@ -149,17 +155,21 @@ function BySource({ data }: { data: DeckDashboard }) {
   const total = data.totals.presentations;
   return (
     <Panel id="decks-by-source" title={t("sources.title")}>
-      <BarList
-        testId="decks-by-source"
-        data={data.by_source.map((row) => ({
-          key: row.source,
-          label: t(`sources.${row.source}`),
-          value: row.presentations,
-          valueLabel: `${t("sources.value", { count: row.presentations, opens: row.opens })} · ${sharePercent(row.presentations, total)}%`,
-          barClassName: SOURCE_BAR[row.source],
-          swatch: true,
-        }))}
-      />
+      {data.by_source.length === 0 ? (
+        <p className="text-muted text-sm">{t("sources.empty")}</p>
+      ) : (
+        <BarList
+          testId="decks-by-source"
+          data={data.by_source.map((row) => ({
+            key: row.source,
+            label: t(`sources.${row.source}`),
+            value: row.presentations,
+            valueLabel: `${t("sources.value", { count: row.presentations, opens: row.opens })} · ${sharePercent(row.presentations, total)}%`,
+            barClassName: SOURCE_BAR[row.source],
+            swatch: true,
+          }))}
+        />
+      )}
     </Panel>
   );
 }
@@ -179,6 +189,7 @@ function BySubject({ data }: { data: DeckDashboard }) {
             label: row.title
               ? getLocalized(row.title as LocalizedText, locale)
               : (row.slug ?? t("subjects.free")),
+            subjectTone: subjectTone(row.slug),
             value: row.presentations,
             valueLabel: t("subjects.value", { count: row.presentations, opens: row.opens }),
           }))}
@@ -205,6 +216,7 @@ function ByGrade({ data }: { data: DeckDashboard }) {
         }))}
         label={t("grades.title")}
         testId="decks-by-grade"
+        color="var(--chart-2)"
         tableLabel={t("table")}
         table={
           <SimpleTable
@@ -294,8 +306,12 @@ function TopDecks({ data, onOpen }: { data: DeckDashboard; onOpen: Open }) {
   );
 }
 
+const ATTENTION_VISIBLE = 6;
+
 function Attention({ data, onOpen }: { data: DeckDashboard; onOpen: Open }) {
   const t = useTranslations("templateDecks.admin.dashboard.attention");
+  const [all, setAll] = useState(false);
+  const rows = all ? data.attention : data.attention.slice(0, ATTENTION_VISIBLE);
   return (
     <Panel id="decks-attention" title={t("title")} subtitle={t("subtitle")}>
       {data.attention.length === 0 ? (
@@ -305,7 +321,7 @@ function Attention({ data, onOpen }: { data: DeckDashboard; onOpen: Open }) {
         </p>
       ) : (
         <ul className="divide-border -mx-2 flex flex-col divide-y" data-testid="decks-attention">
-          {data.attention.map((row) => (
+          {rows.map((row) => (
             <DeckRow
               key={row.id}
               row={row}
@@ -320,6 +336,11 @@ function Attention({ data, onOpen }: { data: DeckDashboard; onOpen: Open }) {
           ))}
         </ul>
       )}
+      <MoreButton
+        hidden={data.attention.length - ATTENTION_VISIBLE}
+        expanded={all}
+        onToggle={() => setAll((value) => !value)}
+      />
     </Panel>
   );
 }

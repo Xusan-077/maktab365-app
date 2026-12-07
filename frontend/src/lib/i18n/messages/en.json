@@ -823,7 +823,9 @@
         "label": "View",
         "list": "List",
         "grid": "Cards"
-      }
+      },
+      "showMore": "{count} more",
+      "showLess": "Show less"
     },
     "bookStatus": {
       "draft": "Hidden",
@@ -1923,7 +1925,7 @@
         "title": "Subjects",
         "subtitle": "By opens",
         "empty": "No textbooks yet.",
-        "value": "{books} books · {opens} opens · {downloads} downloads"
+        "value": "{opens} opens · {books} books"
       },
       "top": {
         "title": "Most read textbooks",
@@ -1990,6 +1992,91 @@
           "ru": "Russian",
           "en": "English"
         }
+      }
+    },
+    "overview": {
+      "description": "Key platform numbers, activity and content health.",
+      "period": "Period",
+      "lastDays": "Last {days} days",
+      "table": "Table view",
+      "series": {
+        "book_opens": "Textbook opens",
+        "deck_opens": "Presentation opens",
+        "game_sessions": "Games",
+        "downloads": "Downloads",
+        "signups": "New users"
+      },
+      "trend": {
+        "up": "+{percent}%",
+        "down": "−{percent}%",
+        "flat": "0%",
+        "new": "New",
+        "vsPrevious": "Compared with the previous period"
+      },
+      "kpi": {
+        "users": "Users",
+        "usersHint": "{students} students · {teachers} teachers",
+        "active": "Active learners",
+        "activeHint": "Read, viewed or played in the period",
+        "bookOpens": "Textbook opens",
+        "bookOpensHint": "{pages} page views",
+        "deckOpens": "Presentation opens",
+        "deckOpensHint": "Presentation page and player",
+        "games": "Games",
+        "gamesHint": "{questions} active questions",
+        "downloads": "Downloads",
+        "downloadsHint": "Textbook PDFs"
+      },
+      "activity": {
+        "title": "Platform activity",
+        "subtitle": "By day. Click a name to hide or show a series",
+        "legend": "Series",
+        "label": "Daily activity over the last {days} days",
+        "day": "Day"
+      },
+      "users": {
+        "title": "Users",
+        "subtitle": "By role",
+        "label": "Users by role",
+        "total": "total",
+        "students": "Students",
+        "teachers": "Teachers",
+        "staff": "Staff",
+        "percent": "{percent}%",
+        "signups": "{count} new users in the last {days} days",
+        "empty": "No users yet."
+      },
+      "content": {
+        "title": "Content readiness",
+        "subtitle": "Ready on the site, with issues, and not ready",
+        "ready": "{ready} / {total} ready",
+        "barLabel": "{section}: {ready} ready, {problems} with issues, {draft} not ready",
+        "sections": {
+          "textbooks": "School textbooks",
+          "library": "Library",
+          "presentations": "Presentations",
+          "games": "Game topics"
+        },
+        "legend": {
+          "ready": "Ready on site",
+          "problems": "With issues",
+          "draft": "Not ready",
+          "problems_textbooks": "No contents or text layer",
+          "problems_library": "With issues",
+          "problems_presentations": "Render failed",
+          "problems_games": "Not enough questions"
+        }
+      },
+      "subjects": {
+        "title": "Activity by subject",
+        "subtitle": "Textbook and presentation opens and games in the period",
+        "empty": "No activity in this period yet.",
+        "barLabel": "{subject}: {books} textbooks, {decks} presentations, {games} games"
+      },
+      "actions": {
+        "decks": "Presentations",
+        "games": "Games",
+        "messages": "Messages ({count})"
       }
     }
   },
@@ -4301,7 +4388,8 @@
           "pdf": "PDF",
           "html": "HTML",
           "template": "Interactive",
-          "value": "{count} · {opens} opens"
+          "value": "{count} · {opens} opens",
+          "empty": "No presentations yet."
         },
         "subjects": {
           "title": "Subjects",
