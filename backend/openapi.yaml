@@ -727,6 +727,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminDashboard'
           description: ''
+  /api/v1/admin/dashboard/overview/:
+    get:
+      operationId: admin_overview
+      description: 'Admin bosh sahifasi: butun platforma bo''yicha ko''rsatkichlar
+        va faollik.'
+      summary: 'Umumiy ko''rinish: foydalanuvchilar, kunlik faollik, oldingi davr
+        bilan solishtirish, kontent tayyorligi, fanlar'
+      parameters:
+      - in: query
+        name: days
+        schema:
+          type: integer
+          enum:
+          - 30
+          - 7
+          - 90
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOverview'
+          description: ''
   /api/v1/admin/stats/:
     get:
       operationId: admin_stats
@@ -5430,6 +5457,39 @@ components:
       - recent_activity
       - recent_messages
       - subjects_count
+    AdminOverview:
+      type: object
+      properties:
+        days:
+          type: integer
+        totals:
+          $ref: '#/components/schemas/OverviewTotals'
+        period:
+          $ref: '#/components/schemas/OverviewActivity'
+        previous:
+          allOf:
+          - $ref: '#/components/schemas/OverviewActivity'
+          description: Oldingi teng davr (o'zgarish foizi uchun)
+        daily:
+          type: array
+          items:
+            $ref: '#/components/schemas/OverviewDay'
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/OverviewContent'
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/OverviewSubject'
+      required:
+      - content
+      - daily
+      - days
+      - period
+      - previous
+      - subjects
+      - totals
     AdminSubjectRef:
       type: object
       properties:
@@ -9129,6 +9189,139 @@ components:
       required:
       - code
       - email
+    OverviewActivity:
+      type: object
+      properties:
+        book_opens:
+          type: integer
+        deck_opens:
+          type: integer
+        game_sessions:
+          type: integer
+        downloads:
+          type: integer
+        signups:
+          type: integer
+      required:
+      - book_opens
+      - deck_opens
+      - downloads
+      - game_sessions
+      - signups
+    OverviewContent:
+      type: object
+      properties:
+        key:
+          $ref: '#/components/schemas/OverviewSectionEnum'
+        total:
+          type: integer
+        ready:
+          type: integer
+          description: Saytda tayyor
+        problems:
+          type: integer
+          description: Saytda bor, lekin chala yoki xatoli
+        draft:
+          type: integer
+          description: Qoralama / yashirin / tayyor emas
+      required:
+      - draft
+      - key
+      - problems
+      - ready
+      - total
+    OverviewDay:
+      type: object
+      properties:
+        book_opens:
+          type: integer
+        deck_opens:
+          type: integer
+        game_sessions:
+          type: integer
+        downloads:
+          type: integer
+        signups:
+          type: integer
+        day:
+          type: string
+          format: date
+      required:
+      - book_opens
+      - day
+      - deck_opens
+      - downloads
+      - game_sessions
+      - signups
+    OverviewSectionEnum:
+      enum:
+      - textbooks
+      - library
+      - presentations
+      - games
+      type: string
+      description: |-
+        * `textbooks` - textbooks
+        * `library` - library
+        * `presentations` - presentations
+        * `games` - games
+    OverviewSubject:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          allOf:
+          - $ref: '#/components/schemas/LocalizedText'
+          nullable: true
+        book_opens:
+          type: integer
+        deck_opens:
+          type: integer
+        game_sessions:
+          type: integer
+        total:
+          type: integer
+      required:
+      - book_opens
+      - deck_opens
+      - game_sessions
+      - slug
+      - title
+      - total
+    OverviewTotals:
+      type: object
+      properties:
+        users:
+          type: integer
+        students:
+          type: integer
+        teachers:
+          type: integer
+        staff:
+          type: integer
+        active_learners:
+          type: integer
+          description: Davrda o'qigan, taqdimot ko'rgan yoki o'ynagan
+        subjects:
+          type: integer
+        questions:
+          type: integer
+          description: Faol o'yin savollari
+        page_views:
+          type: integer
+        new_messages:
+          type: integer
+      required:
+      - active_learners
+      - new_messages
+      - page_views
+      - questions
+      - staff
+      - students
+      - subjects
+      - teachers
+      - users
     PaginatedBookAdminList:
       type: object
       required:

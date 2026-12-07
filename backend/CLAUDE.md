@@ -111,7 +111,7 @@ Bitta Django monolit: Python 3.12 · Django 5.2 · DRF · drf-spectacular · sim
 - `/api/v1/admin/` (`admin_urls.py`; view'lar `admin_views.py`, serializer'lar `admin_serializers.py`, mantiq `admin_services.py`): ruxsat
   `IsRole("editor","admin")`, o'chirish faqat `admin`. Resurslar: `subjects` (CRUD; slug yaratishda beriladi va o'zgarmaydi —
   `slug_immutable`; PDF kitobi bor fan o'chirilmaydi — `409 has_dependents`; `pdf_books_count`), `pdf-books` (qarang "PDF darsliklar"),
-  `uploads/`, `dashboard/` (`pdf_books` {total, published, draft}, `subjects_count`, yangi xabarlar, oxirgi o'zgarishlar), `users/` (faqat admin).
+  `uploads/`, `dashboard/` (`pdf_books` {total, published, draft}, `subjects_count`, yangi xabarlar, oxirgi o'zgarishlar), `dashboard/overview/?days=7|30|90` (bosh sahifa, `analytics/overview.py`: `totals` — foydalanuvchilar rollar bo'yicha, faol o'quvchilar (davrda `PdfReadProgress`/`PresentationProgress`/`GameSession`), fanlar, faol savollar, bet ko'rishlari, yangi xabarlar; `period` va oldingi teng davr `previous` — `book_opens|deck_opens|game_sessions|downloads|signups`; `daily` — shu seriyalar mahalliy kun bo'yicha; `content` — `OverviewSectionEnum` bo'limlari `ready|problems|draft`; `subjects` — fanlar bo'yicha faollik, 8 ta), `users/` (faqat admin).
 - `POST uploads/` (multipart `file`, `kind` = cover|image|pdf): hajm `ADMIN_UPLOAD_MAX_IMAGE_BYTES/PDF_BYTES`, tur fayl boshidagi imzo bilan
   (JPEG/PNG/WebP, `%PDF`); xatolar `unsupported_type` (415), `file_too_large` (413), `validation_error` (400).
 - Audit: `apps/accounts/audit.py` — `record(actor, action, target_type, target_id, label=, before=, after=, request=)` va `snapshot(instance, fields)`.

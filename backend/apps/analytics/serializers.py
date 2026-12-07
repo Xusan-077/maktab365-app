@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from apps.content.serializers import LocalizedField
 
-from . import dashboard
+from . import dashboard, overview
 
 
 class StatEventSerializer(serializers.Serializer):
@@ -171,3 +171,59 @@ class BooksDashboardSerializer(serializers.Serializer):
     attention = BooksDashboardAttentionSerializer(many=True)
     coverage = BooksCoverageGradeSerializer(many=True)
     library = LibraryDashboardSerializer()
+
+
+# --- Admin bosh sahifasi (`GET admin/dashboard/overview/`) ---
+
+
+class OverviewTotalsSerializer(serializers.Serializer):
+    users = serializers.IntegerField()
+    students = serializers.IntegerField()
+    teachers = serializers.IntegerField()
+    staff = serializers.IntegerField()
+    active_learners = serializers.IntegerField(
+        help_text="Davrda o'qigan, taqdimot ko'rgan yoki o'ynagan"
+    )
+    subjects = serializers.IntegerField()
+    questions = serializers.IntegerField(help_text="Faol o'yin savollari")
+    page_views = serializers.IntegerField()
+    new_messages = serializers.IntegerField()
+
+
+class OverviewActivitySerializer(serializers.Serializer):
+    book_opens = serializers.IntegerField()
+    deck_opens = serializers.IntegerField()
+    game_sessions = serializers.IntegerField()
+    downloads = serializers.IntegerField()
+    signups = serializers.IntegerField()
+
+
+class OverviewDaySerializer(OverviewActivitySerializer):
+    day = serializers.DateField()
+
+
+class OverviewContentSerializer(serializers.Serializer):
+    key = serializers.ChoiceField(choices=overview.SECTIONS)
+    total = serializers.IntegerField()
+    ready = serializers.IntegerField(help_text="Saytda tayyor")
+    problems = serializers.IntegerField(help_text="Saytda bor, lekin chala yoki xatoli")
+    draft = serializers.IntegerField(help_text="Qoralama / yashirin / tayyor emas")
+
+
+class OverviewSubjectSerializer(serializers.Serializer):
+    slug = serializers.CharField()
+    title = LocalizedField(allow_null=True)
+    book_opens = serializers.IntegerField()
+    deck_opens = serializers.IntegerField()
+    game_sessions = serializers.IntegerField()
+    total = serializers.IntegerField()
+
+
+class AdminOverviewSerializer(serializers.Serializer):
+    days = serializers.IntegerField()
+    totals = OverviewTotalsSerializer()
+    period = OverviewActivitySerializer()
+    previous = OverviewActivitySerializer(help_text="Oldingi teng davr (o'zgarish foizi uchun)")
+    daily = OverviewDaySerializer(many=True)
+    content = OverviewContentSerializer(many=True)
+    subjects = OverviewSubjectSerializer(many=True)

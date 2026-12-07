@@ -13,6 +13,8 @@ import {
   type QuestionImportResult,
   type AdminPdfBook,
   type AdminPdfBookInput,
+  type AdminOverview,
+  type AdminOverviewPeriod,
   type BooksDashboard,
   type BooksDashboardPeriod,
   type AdminGameCoverageTopic,
@@ -53,6 +55,12 @@ export class AdminApi {
   }
 
   /** Anonim sonlar: oxirgi `days` (7 yoki 30) kun. */
+  async overview(days: AdminOverviewPeriod): Promise<AdminOverview> {
+    return unwrap(
+      await this.client.GET("/api/v1/admin/dashboard/overview/", { params: { query: { days } } }),
+    );
+  }
+
   async booksDashboard(days: BooksDashboardPeriod): Promise<BooksDashboard> {
     return unwrap(
       await this.client.GET("/api/v1/admin/stats/dashboard/", { params: { query: { days } } }),

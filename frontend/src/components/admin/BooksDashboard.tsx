@@ -13,9 +13,11 @@ import {
   MousePointerClick,
   Users,
 } from "lucide-react";
+import { subjectTone } from "@/lib/games/subject-tone";
 import { useLocale, useTranslations } from "next-intl";
 import { BarList, ColumnChart } from "@/components/admin/games/DashboardCharts";
-import { Kpi, Panel, SimpleTable } from "@/components/admin/games/DashboardParts";
+import { Kpi, MoreButton, Panel, SimpleTable } from "@/components/admin/games/DashboardParts";
+import { ChartTable, LineChart, SeriesLegend } from "@/components/admin/overview/OverviewCharts";
 import { QueryError } from "@/components/admin/QueryError";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Badge } from "@/components/ui/Badge";
@@ -50,6 +52,7 @@ function Kpis({ data }: { data: Dashboard }) {
         label={t("textbooks")}
         value={totals.textbooks}
         hint={t("textbooksHint", { published: totals.published, draft: totals.draft })}
+        color="var(--chart-1)"
         testId="kpi-textbooks"
       />
       <Kpi
@@ -64,6 +67,7 @@ function Kpis({ data }: { data: Dashboard }) {
         label={t("opens")}
         value={totals.opens}
         hint={t("opensHint", { pages: totals.page_views, never: totals.never_opened })}
+        color="var(--chart-1)"
         testId="kpi-opens"
       />
       <Kpi
@@ -71,6 +75,7 @@ function Kpis({ data }: { data: Dashboard }) {
         label={t("downloads")}
         value={totals.downloads}
         hint={t("downloadsHint", { total: totals.all_time_downloads })}
+        color="var(--chart-4)"
         testId="kpi-downloads"
       />
       <Kpi
@@ -78,6 +83,7 @@ function Kpis({ data }: { data: Dashboard }) {
         label={t("readers")}
         value={totals.readers}
         hint={t("readersHint", { finished: totals.finished, bookmarks: totals.bookmarks })}
+        color="var(--chart-5)"
         testId="kpi-readers"
       />
       <Kpi
@@ -92,22 +98,27 @@ function Kpis({ data }: { data: Dashboard }) {
   );
 }
 
+const ACTIVITY = [
+  { key: "opens", color: "var(--chart-1)" },
+  { key: "downloads", color: "var(--chart-4)" },
+] as const;
+
+/** Kunlik ochilish va yuklab olish: bitta o'q, legenda seriyani yashiradi/ko'rsatadi. */
 function Activity({ data }: { data: Dashboard }) {
   const t = useTranslations(`${NS}.activity`);
   const tc = useTranslations(NS);
+  const tk = useTranslations(`${NS}.kpi`);
   const locale = useLocale() as Locale;
-  const step = data.days <= 7 ? 1 : data.days <= 30 ? 5 : 15;
-  const last = data.daily.length - 1;
-  const days = data.daily.map((day, index) => {
-    const label = formatDate(day.day, locale, "dayMonth");
-    return {
-      key: day.day,
-      value: day.opens,
-      axisLabel: (last - index) % step === 0 ? label : "",
-      tooltip: t("tooltip", { day: label, opens: day.opens, downloads: day.downloads }),
-      label,
-    };
-  });
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
+  const labels = data.daily.map((day) => formatDate(day.day, locale, "dayMonth"));
+  const name = (key: (typeof ACTIVITY)[number]["key"]) => tk(key);
+  const toggle = (key: string) =>
+    setHidden((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else if (ACTIVITY.length - next.size > 1) next.add(key);
+      return next;
+    });
   return (
     <Panel
       id="books-activity"
@@ -118,18 +129,36 @@ function Activity({ data }: { data: Dashboard }) {
       {data.totals.opens === 0 && data.totals.downloads === 0 ? (
         <p className="text-muted py-10 text-center text-sm">{t("empty")}</p>
       ) : (
-        <ColumnChart
-          data={days}
-          label={t("label", { days: data.days })}
-          testId="books-activity-chart"
-          tableLabel={tc("table")}
-          table={
-            <SimpleTable
-              head={[t("title"), t("count")]}
-              rows={days.map((day) => [day.label, day.value])}
-            />
-          }
-        />
+        <>
+          <SeriesLegend
+            label={t("title")}
+            hidden={hidden}
+            onToggle={toggle}
+            items={ACTIVITY.map((series) => ({
+              key: series.key,
+              label: name(series.key),
+              color: series.color,
+              total: data.totals[series.key],
+            }))}
+          />
+          <LineChart
+            label={t("label", { days: data.days })}
+            labels={labels}
+            axisEvery={data.days <= 7 ? 1 : data.days <= 30 ? 5 : 15}
+            testId="books-activity-chart"
+            series={ACTIVITY.filter((series) => !hidden.has(series.key)).map((series) => ({
+              key: series.key,
+              label: name(series.key),
+              color: series.color,
+              values: data.daily.map((day) => day[series.key]),
+            }))}
+          />
+          <ChartTable
+            summary={tc("table")}
+            head={[t("title"), name("opens"), name("downloads")]}
+            rows={data.daily.map((day, i) => [labels[i], day.opens, day.downloads])}
+          />
+        </>
       )}
     </Panel>
   );
@@ -148,6 +177,7 @@ function BySubject({ data }: { data: Dashboard }) {
           data={data.by_subject.slice(0, 10).map((row) => ({
             key: row.slug,
             label: getLocalized(row.title as LocalizedText, locale),
+            subjectTone: subjectTone(row.slug),
             value: row.opens,
             valueLabel: t("value", {
               books: row.books,
@@ -236,8 +266,12 @@ function TopBooks({ data }: { data: Dashboard }) {
 
 const BLOCKING = new Set(["no_file", "draft", "no_toc", "no_text_layer"]);
 
+const ATTENTION_VISIBLE = 6;
+
 function Attention({ data }: { data: Dashboard }) {
   const t = useTranslations(`${NS}.attention`);
+  const [all, setAll] = useState(false);
+  const rows = all ? data.attention : data.attention.slice(0, ATTENTION_VISIBLE);
   return (
     <Panel id="books-attention" title={t("title")} subtitle={t("subtitle")}>
       {data.attention.length === 0 ? (
@@ -247,7 +281,7 @@ function Attention({ data }: { data: Dashboard }) {
         </p>
       ) : (
         <ul className="divide-border -mx-2 flex flex-col divide-y" data-testid="books-attention">
-          {data.attention.map((book) => (
+          {rows.map((book) => (
             <BookRow
               key={book.id}
               book={book}
@@ -265,6 +299,11 @@ function Attention({ data }: { data: Dashboard }) {
           ))}
         </ul>
       )}
+      <MoreButton
+        hidden={data.attention.length - ATTENTION_VISIBLE}
+        expanded={all}
+        onToggle={() => setAll((value) => !value)}
+      />
     </Panel>
   );
 }
@@ -321,6 +360,7 @@ function ByGrade({ data }: { data: Dashboard }) {
         }))}
         label={t("title")}
         testId="books-by-grade"
+        color="var(--chart-1)"
         tableLabel={tc("table")}
         table={
           <SimpleTable
@@ -428,6 +468,7 @@ function Library({ data }: { data: Dashboard }) {
           label={t("readers")}
           value={library.readers}
           hint={t("readersHint")}
+          color="var(--chart-5)"
           testId="kpi-library-readers"
         />
         <Kpi
@@ -435,6 +476,7 @@ function Library({ data }: { data: Dashboard }) {
           label={t("bookmarks")}
           value={library.bookmarks}
           hint={t("bookmarksHint")}
+          color="var(--chart-4)"
           testId="kpi-library-bookmarks"
         />
         <Kpi

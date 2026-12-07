@@ -8,8 +8,13 @@ from apps.content.pdf_services import public_pdf_books
 from apps.core.permissions import IsRole
 from apps.core.throttling import StatsThrottle
 
-from . import dashboard, services
-from .serializers import BooksDashboardSerializer, StatEventSerializer, StatsSummarySerializer
+from . import dashboard, overview, services
+from .serializers import (
+    AdminOverviewSerializer,
+    BooksDashboardSerializer,
+    StatEventSerializer,
+    StatsSummarySerializer,
+)
 
 
 class BookStatEventView(APIView):
@@ -72,4 +77,25 @@ class AdminBooksDashboardView(APIView):
         days = int(raw) if raw.isdigit() and int(raw) in dashboard.PERIODS else None
         return Response(
             BooksDashboardSerializer(dashboard.dashboard(days or dashboard.DEFAULT_PERIOD)).data
+        )
+
+
+class AdminOverviewView(APIView):
+    """Admin bosh sahifasi: butun platforma bo'yicha ko'rsatkichlar va faollik."""
+
+    permission_classes = [IsRole(Role.EDITOR, Role.ADMIN)]
+
+    @extend_schema(
+        operation_id="admin_overview",
+        parameters=[OpenApiParameter("days", int, enum=list(overview.PERIODS))],
+        responses=AdminOverviewSerializer,
+        summary="Umumiy ko'rinish: foydalanuvchilar, kunlik faollik, oldingi davr bilan "
+        "solishtirish, kontent tayyorligi, fanlar",
+        tags=["admin"],
+    )
+    def get(self, request):
+        raw = request.query_params.get("days", "")
+        days = int(raw) if raw.isdigit() and int(raw) in overview.PERIODS else None
+        return Response(
+            AdminOverviewSerializer(overview.overview(days or overview.DEFAULT_PERIOD)).data
         )

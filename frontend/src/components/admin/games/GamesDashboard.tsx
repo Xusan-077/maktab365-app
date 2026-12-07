@@ -16,6 +16,7 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
+import { subjectTone } from "@/lib/games/subject-tone";
 import { useLocale, useTranslations } from "next-intl";
 import { QueryError } from "@/components/admin/QueryError";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -71,6 +72,7 @@ function Kpis({ data }: { data: AdminGameDashboard }) {
         label={t("sessions")}
         value={totals.sessions}
         hint={t("sessionsHint", { finished: totals.finished })}
+        color="var(--chart-3)"
         testId="kpi-sessions"
       />
       <Kpi
@@ -78,6 +80,7 @@ function Kpis({ data }: { data: AdminGameDashboard }) {
         label={t("players")}
         value={totals.players}
         hint={t("playersHint")}
+        color="var(--chart-5)"
         testId="kpi-players"
       />
       <Kpi
@@ -85,6 +88,7 @@ function Kpis({ data }: { data: AdminGameDashboard }) {
         label={t("duration")}
         value={duration ? t("durationValue", duration) : t("noData")}
         hint={" "}
+        color="var(--chart-4)"
         testId="kpi-duration"
       />
       <Kpi
@@ -142,6 +146,7 @@ function Activity({ data }: { data: AdminGameDashboard }) {
           data={days}
           label={t("activity.label", { days: data.days })}
           testId="games-activity-chart"
+          color="var(--chart-3)"
           tableLabel={t("table")}
           table={
             <SimpleTable
@@ -199,6 +204,7 @@ function BySubject({ data }: { data: AdminGameDashboard }) {
           data={data.by_subject.map((row) => ({
             key: row.slug ?? "free",
             label: row.title ? getLocalized(row.title, locale) : t("subjects.free"),
+            subjectTone: subjectTone(row.slug),
             value: row.sessions,
             valueLabel: `${t("plays", { count: row.sessions })} · ${t("share", { percent: sharePercent(row.sessions, total) })}`,
           }))}
@@ -222,6 +228,7 @@ function ByGrade({ data }: { data: AdminGameDashboard }) {
         data={grades}
         label={t("grades.title")}
         testId="games-by-grade"
+        color="var(--chart-3)"
         tableLabel={t("table")}
         table={
           <SimpleTable

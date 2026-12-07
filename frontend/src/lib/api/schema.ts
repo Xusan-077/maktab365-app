@@ -505,6 +505,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/dashboard/overview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Umumiy ko'rinish: foydalanuvchilar, kunlik faollik, oldingi davr bilan solishtirish, kontent tayyorligi, fanlar
+         * @description Admin bosh sahifasi: butun platforma bo'yicha ko'rsatkichlar va faollik.
+         */
+        get: operations["admin_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/stats/": {
         parameters: {
             query?: never;
@@ -2746,6 +2766,16 @@ export interface components {
             recent_messages: components["schemas"]["RecentMessage"][];
             recent_activity: components["schemas"]["AuditEntry"][];
         };
+        AdminOverview: {
+            days: number;
+            totals: components["schemas"]["OverviewTotals"];
+            period: components["schemas"]["OverviewActivity"];
+            /** @description Oldingi teng davr (o'zgarish foizi uchun) */
+            previous: components["schemas"]["OverviewActivity"];
+            daily: components["schemas"]["OverviewDay"][];
+            content: components["schemas"]["OverviewContent"][];
+            subjects: components["schemas"]["OverviewSubject"][];
+        };
         AdminSubjectRef: {
             slug: string;
             title: components["schemas"]["LocalizedText"];
@@ -4232,6 +4262,61 @@ export interface components {
             /** Format: email */
             email: string;
             code: string;
+        };
+        OverviewActivity: {
+            book_opens: number;
+            deck_opens: number;
+            game_sessions: number;
+            downloads: number;
+            signups: number;
+        };
+        OverviewContent: {
+            key: components["schemas"]["OverviewSectionEnum"];
+            total: number;
+            /** @description Saytda tayyor */
+            ready: number;
+            /** @description Saytda bor, lekin chala yoki xatoli */
+            problems: number;
+            /** @description Qoralama / yashirin / tayyor emas */
+            draft: number;
+        };
+        OverviewDay: {
+            book_opens: number;
+            deck_opens: number;
+            game_sessions: number;
+            downloads: number;
+            signups: number;
+            /** Format: date */
+            day: string;
+        };
+        /**
+         * @description * `textbooks` - textbooks
+         *     * `library` - library
+         *     * `presentations` - presentations
+         *     * `games` - games
+         * @enum {string}
+         */
+        OverviewSectionEnum: "textbooks" | "library" | "presentations" | "games";
+        OverviewSubject: {
+            slug: string;
+            title: components["schemas"]["LocalizedText"] | null;
+            book_opens: number;
+            deck_opens: number;
+            game_sessions: number;
+            total: number;
+        };
+        OverviewTotals: {
+            users: number;
+            students: number;
+            teachers: number;
+            staff: number;
+            /** @description Davrda o'qigan, taqdimot ko'rgan yoki o'ynagan */
+            active_learners: number;
+            subjects: number;
+            /** @description Faol o'yin savollari */
+            questions: number;
+            page_views: number;
+            new_messages: number;
         };
         PaginatedBookAdminList: {
             /** @example 123 */
@@ -6659,6 +6744,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminDashboard"];
+                };
+            };
+        };
+    };
+    admin_overview: {
+        parameters: {
+            query?: {
+                days?: 30 | 7 | 90;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOverview"];
                 };
             };
         };

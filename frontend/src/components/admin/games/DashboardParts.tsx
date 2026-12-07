@@ -1,6 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
@@ -49,6 +51,7 @@ export function Kpi({
   value,
   hint,
   tone = "neutral",
+  color,
   testId,
 }: {
   icon: LucideIcon;
@@ -56,26 +59,40 @@ export function Kpi({
   value: ReactNode;
   hint: ReactNode;
   tone?: "neutral" | "danger" | "success";
+  /** Ikonka kvadratining rangi (seriya identifikatsiyasi, masalan `var(--chart-1)`). */
+  color?: string;
   testId: string;
 }) {
+  const background =
+    tone === "danger"
+      ? "var(--color-danger)"
+      : tone === "success"
+        ? "var(--color-success)"
+        : (color ?? "var(--color-primary-600)");
   return (
     <div
-      className="border-border bg-surface flex flex-col gap-2 rounded-xl border p-4"
+      className="border-border bg-surface flex flex-col gap-3 rounded-xl border p-4 transition-shadow hover:shadow-md"
       data-testid={testId}
     >
-      <dt className="text-muted flex items-center gap-2 text-sm">
-        <Icon
+      <dt className="text-muted flex items-center gap-2.5 text-sm">
+        <span
           aria-hidden
-          className={cn(
-            "size-4",
-            tone === "danger" && "text-danger",
-            tone === "success" && "text-success",
-          )}
-        />
+          className="flex size-9 shrink-0 items-center justify-center rounded-lg text-white"
+          style={{ background }}
+        >
+          <Icon className="size-5" />
+        </span>
         {label}
       </dt>
       <dd className="flex flex-col gap-0.5">
-        <span className="text-2xl font-bold tabular-nums">{value}</span>
+        <span
+          className={cn(
+            "font-bold tabular-nums",
+            typeof value === "number" ? "text-3xl" : "text-2xl whitespace-nowrap",
+          )}
+        >
+          {value}
+        </span>
         <span
           className={cn(
             "text-sm",
@@ -107,5 +124,33 @@ export function SimpleTable({ head, rows }: { head: [string, string]; rows: [str
         ))}
       </tbody>
     </table>
+  );
+}
+
+/** Uzun ro'yxatni yig'ish/yoyish: `hidden` — yashirin qatorlar soni (0 bo'lsa tugma yo'q). */
+export function MoreButton({
+  hidden,
+  expanded,
+  onToggle,
+}: {
+  hidden: number;
+  expanded: boolean;
+  onToggle: () => void;
+}) {
+  const t = useTranslations("admin.common");
+  if (hidden <= 0) return null;
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={expanded}
+      className="text-link hover:bg-subtle focus-visible:ring-ring inline-flex min-h-9 w-fit items-center gap-1 rounded-lg px-2 text-sm font-medium focus-visible:ring-4 focus-visible:outline-none"
+    >
+      <ChevronDown
+        aria-hidden
+        className={cn("size-4 transition-transform", expanded && "rotate-180")}
+      />
+      {expanded ? t("showLess") : t("showMore", { count: hidden })}
+    </button>
   );
 }
