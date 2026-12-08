@@ -25,6 +25,11 @@ export interface SlideColors {
   /** Fonda ajratilgan matn (sana): to'q ohangda to'qlashgan accent. */
   accentText: string;
   onAccent: string;
+  /** Ikkinchi accent (juftlikning ikkinchi tomoni: kamchilik, «keyin»); odatda shablondan hisoblanadi
+   * — shuning uchun o'qiladigan qilinadi, lekin `fixes` ga yozilmaydi. */
+  accent2: string;
+  accent2Text: string;
+  onAccent2: string;
 }
 
 export interface ResolvedKind {
@@ -47,6 +52,8 @@ function resolveKind(kind: SlideBackground, part: HtmlThemeKind, fixes: ColorFix
   // tekshiriladi. Shablonning karta ranglari (`card*`, `border`) HTML'da ishlatilmaydi.
   const { style, surface } = part;
   const accentText = style.tone === "light" ? style.text : withLightness(style.accent, 0.18, 0.42);
+  const accent2Text =
+    style.tone === "light" ? style.text : withLightness(style.accent2, 0.18, 0.42);
 
   const check = (role: ColorFix["role"], color: string, bg: string, min: number) => {
     const next = readable(color, bg, min);
@@ -66,6 +73,9 @@ function resolveKind(kind: SlideBackground, part: HtmlThemeKind, fixes: ColorFix
       accent: css(style.accent),
       accentText: check("accentText", accentText, surface, CONTRAST_LARGE),
       onAccent: check("onAccent", style.on_accent, style.accent, CONTRAST_LARGE),
+      accent2: css(style.accent2),
+      accent2Text: css(readable(accent2Text, surface, CONTRAST_LARGE)),
+      onAccent2: css(readable(style.on_accent, style.accent2, CONTRAST_LARGE)),
     },
   };
 }

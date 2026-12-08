@@ -79,11 +79,14 @@ export function SlideHeading({ title, children }: { title: string; children: Rea
  */
 export function Card({
   edge = "top",
+  color,
   className,
   style,
   children,
 }: {
   edge?: "top" | "left";
+  /** Chiziq rangi (standart — accent). */
+  color?: string;
   className?: string;
   style?: CSSProperties;
   children: ReactNode;
@@ -105,7 +108,7 @@ export function Card({
           edge === "top" ? "inset-x-0 top-0" : "inset-y-0 left-0",
         )}
         style={{
-          background: kind.colors.accent,
+          background: color ?? kind.colors.accent,
           [edge === "top" ? "height" : "width"]: SIZE.edge * 0.6,
         }}
       />
@@ -114,18 +117,38 @@ export function Card({
   );
 }
 
+/** Juftlikdagi tomon: `a` — accent, `b` — ikkinchi accent. */
+export type Tone = "a" | "b";
+
+export function toneColors(colors: ResolvedKind["colors"], tone: Tone) {
+  return tone === "a"
+    ? { fill: colors.accent, on: colors.onAccent, text: colors.accentText }
+    : { fill: colors.accent2, on: colors.onAccent2, text: colors.accent2Text };
+}
+
 /** Raqam doirasi (accent fonda). */
-export function Badge({ label, size = SIZE.badge }: { label: string; size?: number }) {
+export function Badge({
+  label,
+  size = SIZE.badge,
+  tone = "a",
+  fontSize = SIZE.badgeText,
+}: {
+  label: string;
+  size?: number;
+  tone?: Tone;
+  fontSize?: number;
+}) {
   const { colors } = useKind();
+  const { fill, on } = toneColors(colors, tone);
   return (
     <div
       className="flex shrink-0 items-center justify-center rounded-full font-bold"
       style={{
         width: size,
         height: size,
-        background: colors.accent,
-        color: colors.onAccent,
-        fontSize: SIZE.badgeText,
+        background: fill,
+        color: on,
+        fontSize,
       }}
     >
       {label}

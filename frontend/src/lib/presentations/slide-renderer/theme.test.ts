@@ -86,6 +86,19 @@ describe("resolveTheme", () => {
     );
   });
 
+  it("ikkinchi accent o'qiladigan qilinadi, lekin ogohlantirish bermaydi", () => {
+    // Och accent2 oq fonda va undagi oq raqam — ikkalasi ham yetmaydi.
+    const result = resolveTheme(theme(kind({ accent2: "B8E0B0" })));
+    const { colors } = result.content;
+    expect(result.fixes).toEqual([]);
+    expect(contrastRatio(colors.accent2Text.slice(1), "FFFFFF")).toBeGreaterThanOrEqual(
+      CONTRAST_LARGE,
+    );
+    expect(contrastRatio(colors.onAccent2.slice(1), "B8E0B0")).toBeGreaterThanOrEqual(
+      CONTRAST_LARGE,
+    );
+  });
+
   it("karta ranglari ishlatilmaydi — matn faqat slayd foniga qarab tekshiriladi", () => {
     // Shablon kartasi to'q va matni oq — HTML'da karta yo'q, oq fonda to'q matn qoladi.
     const result = resolveTheme(theme(kind({ card: "000000", card_text: "FFFFFF" })));

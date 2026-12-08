@@ -81,6 +81,51 @@ export interface DiscussionSlide {
   prompts: string[];
 }
 
+/** Ikki yoki uch ustunli taqqoslash. */
+export interface ComparisonSlide {
+  type: "comparison_2" | "comparison_3";
+  title: string;
+  columns: { title: string; items: string[] }[];
+}
+
+export interface ProsConsSlide {
+  type: "pros_cons";
+  title: string;
+  prosTitle: string;
+  pros: string[];
+  consTitle: string;
+  cons: string[];
+}
+
+export interface BeforeAfterSlide {
+  type: "before_after";
+  title: string;
+  before: { title: string; items: string[] };
+  after: { title: string; items: string[] };
+}
+
+export interface CauseEffectSlide {
+  type: "cause_effect";
+  title: string;
+  causes: string[];
+  event?: string | null;
+  effects: string[];
+}
+
+export interface VerticalTimelineSlide {
+  type: "vertical_timeline";
+  title: string;
+  events: { date: string; title?: string | null; text: string }[];
+}
+
+export interface StepsSlide {
+  type: "process_steps" | "cycle";
+  title: string;
+  /** Faqat `cycle`: halqa markazidagi so'z. */
+  center?: string | null;
+  steps: { title: string; text: string }[];
+}
+
 export type SupportedSlide =
   | TitleSlide
   | PlanSlide
@@ -93,7 +138,13 @@ export type SupportedSlide =
   | PointsSlide
   | KeyTakeawaySlide
   | VocabularySlide
-  | DiscussionSlide;
+  | DiscussionSlide
+  | ComparisonSlide
+  | ProsConsSlide
+  | BeforeAfterSlide
+  | CauseEffectSlide
+  | VerticalTimelineSlide
+  | StepsSlide;
 export type SupportedType = SupportedSlide["type"];
 
 /** Ixtiyoriy slayd (JSON'dan): kamida `type`. */
@@ -116,6 +167,14 @@ export const SUPPORTED_TYPES: readonly SupportedType[] = [
   "key_takeaway",
   "vocabulary",
   "discussion",
+  "comparison_2",
+  "comparison_3",
+  "pros_cons",
+  "before_after",
+  "cause_effect",
+  "vertical_timeline",
+  "process_steps",
+  "cycle",
 ];
 
 export function isSupported(slide: AnySlide): boolean {
@@ -212,6 +271,76 @@ export function toSupported(slide: AnySlide): SupportedSlide | null {
         question: str(slide.question),
         prompts: list(slide.prompts).map(str),
       };
+    case "comparison_2": {
+      const side = (value: unknown) => ({
+        title: str(obj(value).title),
+        items: list(obj(value).items).map(str),
+      });
+      return {
+        type: "comparison_2",
+        title: str(slide.title),
+        columns: [side(slide.left), side(slide.right)],
+      };
+    }
+    case "comparison_3":
+      return {
+        type: "comparison_3",
+        title: str(slide.title),
+        columns: list(slide.columns).map((column) => ({
+          title: str(obj(column).title),
+          items: list(obj(column).items).map(str),
+        })),
+      };
+    case "pros_cons":
+      return {
+        type: "pros_cons",
+        title: str(slide.title),
+        prosTitle: str(slide.pros_title) || SLIDE_WORDS.pros,
+        pros: list(slide.pros).map(str),
+        consTitle: str(slide.cons_title) || SLIDE_WORDS.cons,
+        cons: list(slide.cons).map(str),
+      };
+    case "before_after": {
+      const side = (value: unknown, fallback: string) => ({
+        title: str(obj(value).title) || fallback,
+        items: list(obj(value).items).map(str),
+      });
+      return {
+        type: "before_after",
+        title: str(slide.title),
+        before: side(slide.before, SLIDE_WORDS.before),
+        after: side(slide.after, SLIDE_WORDS.after),
+      };
+    }
+    case "cause_effect":
+      return {
+        type: "cause_effect",
+        title: str(slide.title),
+        causes: list(slide.causes).map(str),
+        event: str(slide.event) || null,
+        effects: list(slide.effects).map(str),
+      };
+    case "vertical_timeline":
+      return {
+        type: "vertical_timeline",
+        title: str(slide.title),
+        events: list(slide.events).map((event) => ({
+          date: str(obj(event).date),
+          title: str(obj(event).title) || null,
+          text: str(obj(event).text),
+        })),
+      };
+    case "process_steps":
+    case "cycle":
+      return {
+        type: slide.type,
+        title: str(slide.title),
+        center: slide.type === "cycle" ? str(slide.center) || null : null,
+        steps: list(slide.steps).map((step) => ({
+          title: str(obj(step).title),
+          text: str(obj(step).text),
+        })),
+      };
     default:
       return null;
   }
@@ -233,7 +362,15 @@ export const DEFAULT_TITLES = {
 } as const;
 
 /** Slayd ichidagi so'zlar (backend bilan bir xil). */
-export const SLIDE_WORDS = { source: "Manba" } as const;
+export const SLIDE_WORDS = {
+  source: "Manba",
+  pros: "Afzalliklari",
+  cons: "Kamchiliklari",
+  before: "Avval",
+  after: "Keyin",
+  causes: "Sabablar",
+  effects: "Oqibatlar",
+} as const;
 
 export type ParsedDeck =
   { ok: true; slides: AnySlide[] } | { ok: false; error: "parse" | "shape"; message?: string };
