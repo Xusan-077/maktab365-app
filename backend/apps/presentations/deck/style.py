@@ -10,7 +10,7 @@ Matn rangi admin belgilagan ohangga (`light` — och matn, to'q fon; `dark` — 
 import colorsys
 import re
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 from pptx.oxml.ns import qn
@@ -92,6 +92,13 @@ class Style:
     card_text: str
     card_muted: str
     tone: str
+    heading: str = ""  # slayd sarlavhasi rangi; bo'sh — `text`
+    border: str | None = None  # karta chegarasi rangi
+    border_pt: float = 0.0  # karta chegarasi qalinligi; 0 — chegarasiz
+
+    @property
+    def heading_color(self) -> str:
+        return self.heading or self.text
 
     def accent_text(self) -> str:
         """Fonda ajratilgan matn rangi (sana, atama): to'q ohangda — to'qlashgan accent."""
@@ -240,10 +247,53 @@ def _accent(palette: Palette, theme: Theme, picture: str | None = None) -> tuple
 
 
 def build_style(
-    palette: Palette, theme: Theme, tone: str, picture: str | None = None, accent: str | None = None
+    palette: Palette,
+    theme: Theme,
+    tone: str,
+    picture: str | None = None,
+    accent: str | None = None,
+    overrides: dict | None = None,
 ) -> Style:
     """`picture` — fon rasmidan olingan rang (boshqa manba bo'lmasa), `accent` — admin
-    tanlagani (hammasidan ustun)."""
+    tanlagani (hammasidan ustun). `overrides` — admin sozlamasi (`apply_overrides`)."""
+    style = _auto_style(palette, theme, tone, picture, accent)
+    return apply_overrides(style, overrides) if overrides else style
+
+
+def apply_overrides(style: Style, overrides: dict) -> Style:
+    """Admin tanlagan shrift va ranglar (`None` — avtomatik qoladi):
+    `{heading_font, body_font, colors: {heading, text, card, card_text, border}, border_width}`.
+    Karta foni berilsa, u shaffof emas; karta matni berilmasa — fonda o'qiladigan rang."""
+    colors = overrides.get("colors") or {}
+    changes: dict = {}
+    if overrides.get("heading_font"):
+        changes["heading_font"] = overrides["heading_font"]
+    if overrides.get("body_font"):
+        changes["body_font"] = overrides["body_font"]
+    if colors.get("text"):
+        changes["text"] = colors["text"]
+        changes["muted"] = mix(colors["text"], "9CA3AF", 0.3)
+    if colors.get("heading"):
+        changes["heading"] = colors["heading"]
+    card = colors.get("card")
+    if card:
+        changes |= {"card": card, "card_alpha": None}
+    card_text = colors.get("card_text") or (readable_on(card) if card else None)
+    if card_text:
+        changes["card_text"] = card_text
+    if card or card_text:
+        changes["card_muted"] = mix(
+            changes.get("card_text", style.card_text), changes.get("card", style.card), 0.3
+        )
+    width = float(overrides.get("border_width") or 0)
+    if width > 0:
+        changes |= {"border": colors.get("border") or style.accent, "border_pt": width}
+    return replace(style, **changes)
+
+
+def _auto_style(
+    palette: Palette, theme: Theme, tone: str, picture: str | None, accent: str | None
+) -> Style:
     if accent:
         _h, light, _s = hls(accent)
         accent2 = with_lightness(accent, light + 0.14, light + 0.14)

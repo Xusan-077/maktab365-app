@@ -22,6 +22,24 @@ const edges = yup
 
 const tone = yup.mixed<"light" | "dark">().oneOf(["light", "dark"]).required();
 
+/** Admin tanlaydigan ranglar (har slayd turi uchun); bo'sh satr — shablondan avtomatik. */
+export const COLOR_ROLES = ["heading", "text", "card", "card_text", "border"] as const;
+export type ColorRole = (typeof COLOR_ROLES)[number];
+/** Karta chegarasi qalinligi (pt): 0 — chegarasiz. */
+export const BORDER_WIDTHS = ["0", "1", "2", "3"] as const;
+
+const optionalColor = yup
+  .string()
+  .matches(/^(#[0-9a-fA-F]{6})?$/, "color")
+  .default("");
+const kindColors = yup.object({
+  heading: optionalColor,
+  text: optionalColor,
+  card: optionalColor,
+  card_text: optionalColor,
+  border: optionalColor,
+});
+
 export const templateDesignSchema = yup.object({
   title: edges.required(),
   content: edges.required(),
@@ -35,6 +53,11 @@ export const templateDesignSchema = yup.object({
     .string()
     .matches(/^#[0-9a-fA-F]{6}$/, "color")
     .required(),
+  /** Bo'sh satr — shablondagi shrift. */
+  headingFont: yup.string().default(""),
+  bodyFont: yup.string().default(""),
+  colors: yup.object({ title: kindColors.required(), content: kindColors.required() }).required(),
+  borderWidth: yup.mixed<(typeof BORDER_WIDTHS)[number]>().oneOf(BORDER_WIDTHS).required(),
 });
 export type TemplateDesignValues = yup.InferType<typeof templateDesignSchema>;
 
@@ -47,6 +70,37 @@ export const designFormValues = (design: TemplateDesign): TemplateDesignValues =
   contentSlide: design.content_slide ?? 2,
   autoAccent: false,
   accent: `#${design.accent ?? "2563EB"}`,
+  headingFont: design.heading_font ?? "",
+  bodyFont: design.body_font ?? "",
+  colors: { title: colorValues(design, "title"), content: colorValues(design, "content") },
+  borderWidth: nearestBorder(design.border_width ?? 0),
+});
+
+function colorValues(design: TemplateDesign, kind: DesignKind) {
+  const colors = design.colors?.[kind];
+  const pick = (role: ColorRole) => (colors?.[role] ? `#${colors[role]}` : "");
+  return {
+    heading: pick("heading"),
+    text: pick("text"),
+    card: pick("card"),
+    card_text: pick("card_text"),
+    border: pick("border"),
+  };
+}
+
+function nearestBorder(width: number): (typeof BORDER_WIDTHS)[number] {
+  return BORDER_WIDTHS.reduce((best, item) =>
+    Math.abs(Number(item) - width) < Math.abs(Number(best) - width) ? item : best,
+  );
+}
+
+const toHex = (value: string) => (value ? value.slice(1).toUpperCase() : null);
+const kindPatch = (values: TemplateDesignValues["colors"]["title"]) => ({
+  heading: toHex(values.heading),
+  text: toHex(values.text),
+  card: toHex(values.card),
+  card_text: toHex(values.card_text),
+  border: toHex(values.border),
 });
 
 /** Forma → `PATCH templates/{id}/`; avtomatik rang — `accent: null` (server qayta taxmin qiladi). */
@@ -58,6 +112,10 @@ export function designPatch(
     safe_area: { title: values.title, content: values.content },
     text_tone: { title: values.titleTone, content: values.contentTone },
     accent: values.autoAccent ? null : values.accent.slice(1).toUpperCase(),
+    heading_font: (values.headingFont || null) as TemplateDesignPatch["heading_font"],
+    body_font: (values.bodyFont || null) as TemplateDesignPatch["body_font"],
+    colors: { title: kindPatch(values.colors.title), content: kindPatch(values.colors.content) },
+    border_width: Number(values.borderWidth),
   };
   if (design.mode === "slides") {
     patch.title_slide = values.titleSlide;

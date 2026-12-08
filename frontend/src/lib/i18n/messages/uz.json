@@ -4315,6 +4315,37 @@
             "tooSmall": "Matn hududi eni va bo'yi kamida {min}% bo'lsin",
             "slide": "1 dan {max} gacha",
             "color": "Rang noto'g'ri"
+          },
+          "colorAuto": "Avtomatik · tanlash",
+          "colorReset": "«{name}» — avtomatikka qaytarish",
+          "stylePreview": "Tanlangan shrift va ranglar namunasi",
+          "colors": {
+            "title": "Ranglar",
+            "heading": "Sarlavha",
+            "text": "Matn",
+            "card": "Karta foni",
+            "card_text": "Karta matni",
+            "border": "Karta chegarasi",
+            "hint": "Avtomatik — shablondan olinadi. Chegara rangi berilmasa, ajratilgan rang ishlatiladi."
+          },
+          "fonts": {
+            "title": "Shrift va karta chegarasi",
+            "headingFont": "Sarlavha shrifti",
+            "bodyFont": "Matn shrifti",
+            "auto": "Shablondagi shrift",
+            "hint": "Faqat serverda bor shriftlar — PDF'da ham aynan shunday chiqadi."
+          },
+          "border": {
+            "title": "Karta chegarasi",
+            "w0": "Yo'q",
+            "w1": "Ingichka",
+            "w2": "O'rta",
+            "w3": "Qalin"
+          },
+          "sample": {
+            "heading": "Slayd sarlavhasi",
+            "text": "Fondagi oddiy matn",
+            "card": "Karta ichidagi matn"
           }
         },
         "forSubject": "Fan: {subject}"

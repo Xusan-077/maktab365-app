@@ -2,11 +2,13 @@
 
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Controller, useForm, useWatch, type FieldError, type Resolver } from "react-hook-form";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Switch } from "@/components/ui/Switch";
 import { useToast } from "@/hooks/useToast";
@@ -14,7 +16,10 @@ import { getTemplateDecksAdminApi } from "@/lib/template-decks/admin-api";
 import { deckKeys } from "@/lib/template-decks/queries";
 import type { PptxTemplate, SafeAreaEdges, TemplateDesign } from "@/lib/template-decks/types";
 import {
+  BORDER_WIDTHS,
+  COLOR_ROLES,
   DESIGN_KINDS,
+  type ColorRole,
   designFormValues,
   designPatch,
   templateDesignSchema,
@@ -47,10 +52,129 @@ function SafeAreaPreview({ edges, label }: { edges: Partial<SafeAreaEdges>; labe
   );
 }
 
+/** Brauzerda shrift bo'lmasa — serif emas, oddiy sans-serif. */
+const fontStack = (font?: string) => (font ? `"${font}", sans-serif` : undefined);
+
+/** Ixtiyoriy rang: bo'sh — «Avtomatik» (shablondan), tanlansa — rang va tozalash tugmasi. */
+function OptionalColor({
+  label,
+  value,
+  fallback,
+  onChange,
+  testId,
+}: {
+  label: string;
+  value: string;
+  /** «Tanlash» bosilganda boshlang'ich rang. */
+  fallback: string;
+  onChange: (value: string) => void;
+  testId: string;
+}) {
+  const t = useTranslations("templateDecks.admin.templates.design");
+  return (
+    <div className="flex min-w-0 items-center justify-between gap-2 text-sm">
+      <span className="min-w-0 truncate">{label}</span>
+      {value ? (
+        <span className="flex shrink-0 items-center gap-1.5">
+          <input
+            type="color"
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            aria-label={label}
+            className="border-border h-8 w-10 cursor-pointer rounded-md border bg-transparent"
+            data-testid={testId}
+          />
+          <span className="w-16 font-mono text-xs">{value.toUpperCase()}</span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="size-8 p-0"
+            onClick={() => onChange("")}
+            aria-label={t("colorReset", { name: label })}
+          >
+            <X className="size-4" aria-hidden="true" />
+          </Button>
+        </span>
+      ) : (
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          onClick={() => onChange(fallback)}
+          data-testid={`${testId}-pick`}
+        >
+          {t("colorAuto")}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 /**
- * Yangi tizim shabloni sozlamasi: titul va oddiy slayd uchun xavfsiz hudud va matn ohangi,
- * ajratilgan rang (avtomatik — shablon yoki fon rasmidan), Canva faylida fon slaydlari.
- * Saqlansa shu shablondagi taqdimotlar qayta tayyorlanadi.
+ * Tanlangan shrift va ranglarning taxminiy ko'rinishi (fon shablondan — bu yerda neytral).
+ * Shrift brauzerda bo'lmasa, o'xshashi bilan chiqadi; PDF serverdagi shrift bilan chiziladi.
+ */
+function StylePreview({
+  colors,
+  headingFont,
+  bodyFont,
+  border,
+  label,
+  heading,
+  text,
+  card,
+}: {
+  colors: Partial<Record<ColorRole, string>>;
+  headingFont?: string;
+  bodyFont?: string;
+  border: number;
+  label: string;
+  heading: string;
+  text: string;
+  card: string;
+}) {
+  return (
+    <div
+      role="img"
+      aria-label={label}
+      className="border-border bg-subtle flex flex-col gap-2 rounded-lg border p-3"
+    >
+      <span
+        className="text-foreground text-base font-bold"
+        style={{ color: colors.heading || undefined, fontFamily: fontStack(headingFont) }}
+      >
+        {heading}
+      </span>
+      <span
+        className="text-muted text-xs"
+        style={{ color: colors.text || undefined, fontFamily: fontStack(bodyFont) }}
+      >
+        {text}
+      </span>
+      <span
+        className="bg-surface text-foreground rounded-md p-2 text-xs"
+        style={{
+          background: colors.card || undefined,
+          color: colors.card_text || undefined,
+          fontFamily: fontStack(bodyFont),
+          border:
+            border > 0
+              ? `${border}px solid ${colors.border || "var(--color-primary-600)"}`
+              : undefined,
+        }}
+      >
+        {card}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Yangi tizim shabloni sozlamasi: titul va oddiy slayd uchun xavfsiz hudud, matn ohangi va
+ * ranglar (sarlavha, matn, karta foni/matni, chegara), shriftlar va karta chegarasi, ajratilgan
+ * rang (avtomatik — shablon yoki fon rasmidan), Canva faylida fon slaydlari. Bo'sh qoldirilgan
+ * shrift va rang shablondan olinadi. Saqlansa shu shablondagi taqdimotlar qayta tayyorlanadi.
  */
 export function PptxTemplateDesignDialog({
   template,
@@ -159,6 +283,36 @@ export function PptxTemplateDesignDialog({
             />
           )}
         />
+        <div className="flex flex-col gap-2" data-testid={`design-${kind}-colors`}>
+          <span className="text-sm font-semibold">{t("colors.title")}</span>
+          {COLOR_ROLES.map((role) => (
+            <Controller
+              key={role}
+              control={control}
+              name={`colors.${kind}.${role}`}
+              render={({ field }) => (
+                <OptionalColor
+                  label={t(`colors.${role}`)}
+                  value={field.value ?? ""}
+                  fallback={watched.accent ?? "#1554D1"}
+                  onChange={field.onChange}
+                  testId={`design-${kind}-${role}`}
+                />
+              )}
+            />
+          ))}
+          <p className="text-muted text-xs">{t("colors.hint")}</p>
+        </div>
+        <StylePreview
+          colors={watched.colors?.[kind] ?? {}}
+          headingFont={watched.headingFont}
+          bodyFont={watched.bodyFont}
+          border={Number(watched.borderWidth ?? 0)}
+          label={t("stylePreview")}
+          heading={t("sample.heading")}
+          text={t("sample.text")}
+          card={t("sample.card")}
+        />
       </fieldset>
     );
   };
@@ -206,6 +360,47 @@ export function PptxTemplateDesignDialog({
         <div className="grid gap-3 md:grid-cols-2">{DESIGN_KINDS.map(kindSection)}</div>
 
         <fieldset className="border-border flex flex-col gap-3 rounded-xl border p-3">
+          <legend className="px-1 font-semibold">{t("fonts.title")}</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {(["headingFont", "bodyFont"] as const).map((name) => (
+              <Controller
+                key={name}
+                control={control}
+                name={name}
+                render={({ field }) => (
+                  <Select
+                    label={t(`fonts.${name}`)}
+                    value={field.value ?? ""}
+                    onChange={field.onChange}
+                    options={[
+                      { value: "", label: t("fonts.auto") },
+                      ...template.font_choices.map((font) => ({ value: font, label: font })),
+                    ]}
+                  />
+                )}
+              />
+            ))}
+          </div>
+          <p className="text-muted text-xs">{t("fonts.hint")}</p>
+          <Controller
+            control={control}
+            name="borderWidth"
+            render={({ field }) => (
+              <SegmentedControl
+                legend={t("border.title")}
+                value={field.value}
+                onChange={field.onChange}
+                options={BORDER_WIDTHS.map((width) => ({
+                  value: width,
+                  label: t(`border.w${width}`),
+                  testId: `design-border-${width}`,
+                }))}
+              />
+            )}
+          />
+        </fieldset>
+
+        <fieldset className="border-border flex flex-col gap-3 rounded-xl border p-3">
           <legend className="px-1 font-semibold">{t("accent")}</legend>
           <Controller
             control={control}
@@ -221,11 +416,21 @@ export function PptxTemplateDesignDialog({
           />
           {!watched.autoAccent && (
             <label className="flex items-center gap-3 text-sm">
-              <input
-                type="color"
-                className="border-border h-10 w-16 cursor-pointer rounded-lg border bg-transparent"
-                {...register("accent")}
-                data-testid="design-accent"
+              {/* Boshqariladigan: `register` bilan rang maydoni ochilganda qora (#000000) qolardi. */}
+              <Controller
+                control={control}
+                name="accent"
+                render={({ field }) => (
+                  <input
+                    type="color"
+                    className="border-border h-10 w-16 cursor-pointer rounded-lg border bg-transparent"
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    aria-label={t("accent")}
+                    data-testid="design-accent"
+                  />
+                )}
               />
               <span className="font-mono">{watched.accent?.toUpperCase()}</span>
               <span className="text-muted">{t("accentHint")}</span>
