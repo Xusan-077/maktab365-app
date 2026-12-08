@@ -154,7 +154,7 @@ def _design_code(error: dict) -> str:
 def delete_template(template: PptxTemplate) -> None:
     if template.decks.exists():
         raise TemplateInUse()
-    keys = (template.file.name, template.preview)
+    keys = (template.file.name, template.preview, *_theme_keys(template.html_theme))
     template.delete()
     _drop_files(*keys)
 
@@ -166,14 +166,60 @@ LEGACY_PREVIEW_SLIDE = {"type": "title", "title": "Mavzu nomi", "subtitle": "Fan
 
 
 def queue_template_preview(template: PptxTemplate) -> None:
-    """Titul slayd namunasini chizib, kartadagi rasmni yangilaydi (tranzaksiyadan keyin)."""
+    """Kartadagi rasm va HTML temasini (fonlar, uslub) yangilaydi (tranzaksiyadan keyin)."""
     from .tasks import render_template_preview
 
     template_id = template.pk
     if settings.PPTX_RENDER_ASYNC:
         transaction.on_commit(lambda: render_template_preview.delay(str(template_id)))
     else:
-        transaction.on_commit(lambda: _run_detached(build_template_preview, template_id))
+        transaction.on_commit(lambda: _run_detached(refresh_template_assets, template_id))
+
+
+def refresh_template_assets(template_id) -> None:
+    build_template_preview(template_id)
+    build_template_theme(template_id)
+
+
+def _theme_keys(theme: dict) -> list[str]:
+    return [
+        part.get("background", "")
+        for part in (theme or {}).values()
+        if isinstance(part, dict) and part.get("background")
+    ]
+
+
+def build_template_theme(template_id) -> bool:
+    """HTML renderer temasi: fon rasmlari (1920 × 1080 WebP) va uslub. Faqat `design` shablon;
+    xato bo'lsa (masalan, LibreOffice yo'q) eski tema qoladi. Qaytaradi: yangilandimi."""
+    from .deck import html_theme
+
+    template = PptxTemplate.objects.filter(pk=template_id).first()
+    if template is None or template.kind != TemplateKind.DESIGN:
+        return False
+    design = template.design
+    try:
+        result = html_theme.build(_read(template.file.name), design, pptx_convert.to_pdf)
+    except Exception:  # noqa: BLE001 — tema ixtiyoriy, PPTX oqimi ishlayveradi
+        logger.warning("template_theme_failed", template=str(template_id), exc_info=True)
+        return False
+    theme = dict(result.theme)
+    new_keys = []
+    for kind, data in result.images.items():
+        key = covers_storage().save(
+            f"deck-templates/{template_id}/bg-{kind}-{uuid.uuid4().hex}.webp", ContentFile(data)
+        )
+        new_keys.append(key)
+        theme[kind] = {**theme[kind], "background": key}
+    with transaction.atomic():
+        row = PptxTemplate.objects.select_for_update().filter(pk=template_id).first()
+        if row is None or row.design != design:  # o'chirilgan yoki orada sozlama o'zgargan
+            _drop_files(*new_keys)
+            return False
+        old, row.html_theme = _theme_keys(row.html_theme), theme
+        row.save(update_fields=["html_theme"])
+        _drop_files(*old)
+    return True
 
 
 def build_template_preview(template_id) -> bool:

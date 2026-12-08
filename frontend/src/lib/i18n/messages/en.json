@@ -4275,7 +4275,8 @@
           },
           "accent": "Colour",
           "settings": "Settings",
-          "previewAlt": "Title slide of the “{name}” template"
+          "previewAlt": "Title slide of the “{name}” template",
+          "htmlRenderer": "HTML renderer (beta)"
         },
         "design": {
           "title": "“{name}” settings",
@@ -4568,6 +4569,48 @@
         "warnings": "Text that did not fit ({count}) — shorten it:",
         "warning": "Slide {slide}: “{text}…”",
         "startFailed": "Could not start the preview"
+      }
+    }
+  },
+  "slideRenderer": {
+    "unsupported": "The «{type}» type is not supported by the HTML renderer yet",
+    "lab": {
+      "title": "HTML renderer (beta)",
+      "lead": "Slide JSON is drawn in the browser with the template theme — no PPTX or LibreOffice. Nothing is saved.",
+      "back": "Back to templates",
+      "template": "Template",
+      "templatePlaceholder": "Choose a template",
+      "themePending": "{name} — theme is being prepared",
+      "noTemplates": "There are no new-system (design) PPTX templates. Upload one in «Templates» first.",
+      "noTheme": "This template's HTML theme (background images) is not ready yet. Refresh the page in a moment.",
+      "slides": "Slides",
+      "slideLabel": "Slide {number}: {type}",
+      "overflowBadge": "Text does not fit",
+      "empty": "No slides: add slides to the JSON.",
+      "json": "Slides JSON",
+      "jsonHint": "Presentation JSON (with a «slides» field) or a list of slides. Slides update as you type.",
+      "parseError": "Could not read JSON: {message}",
+      "shapeError": "Each slide must be an object with a «type» field.",
+      "allGood": "Everything fits and colour contrast is sufficient.",
+      "warnings": "Warnings",
+      "overflowTitle": "Text does not fit even at the smallest size (24px)",
+      "overflowItem": "Slide {number}: «{text}»",
+      "unsupportedTitle": "Types not drawn in this stage",
+      "unsupportedItem": "Slide {number}: {type}",
+      "contrastTitle": "Colours replaced automatically for contrast (WCAG)",
+      "contrastItem": "{kind}: {role} {from} → {to}",
+      "kinds": {
+        "title": "Title slide",
+        "content": "Content slide"
+      },
+      "roles": {
+        "heading": "heading",
+        "text": "text",
+        "muted": "secondary text",
+        "accentText": "highlighted text",
+        "onAccent": "number (on accent)",
+        "cardText": "card text",
+        "cardMuted": "card note"
       }
     }
   }

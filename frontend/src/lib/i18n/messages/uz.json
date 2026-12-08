@@ -4275,7 +4275,8 @@
           },
           "accent": "Rang",
           "settings": "Sozlamalar",
-          "previewAlt": "«{name}» shablonining titul slaydi"
+          "previewAlt": "«{name}» shablonining titul slaydi",
+          "htmlRenderer": "HTML renderer (sinov)"
         },
         "design": {
           "title": "«{name}» sozlamalari",
@@ -4568,6 +4569,48 @@
         "warnings": "Sig'magan matnlar ({count}) — qisqartiring:",
         "warning": "{slide}-slayd: «{text}…»",
         "startFailed": "Ko'rinishni boshlab bo'lmadi"
+      }
+    }
+  },
+  "slideRenderer": {
+    "unsupported": "«{type}» turi HTML renderer'da hali yo'q",
+    "lab": {
+      "title": "HTML renderer (sinov)",
+      "lead": "Slayd JSON'i shablon temasida brauzerda chiziladi — PPTX va LibreOffice'siz. Hech narsa saqlanmaydi.",
+      "back": "Shablonlarga qaytish",
+      "template": "Shablon",
+      "templatePlaceholder": "Shablonni tanlang",
+      "themePending": "{name} — tema tayyorlanmoqda",
+      "noTemplates": "Yangi tizimdagi (design) PPTX shablon yo'q. Avval «Shablonlar» bo'limida shablon yuklang.",
+      "noTheme": "Bu shablonning HTML temasi (fon rasmlari) hali tayyor emas. Birozdan keyin sahifani yangilang.",
+      "slides": "Slaydlar",
+      "slideLabel": "{number}-slayd: {type}",
+      "overflowBadge": "Matn sig'madi",
+      "empty": "Slayd yo'q: JSON'ga slaydlar qo'shing.",
+      "json": "Slaydlar JSON'i",
+      "jsonHint": "Taqdimot JSON'i («slides» maydoni bilan) yoki slaydlar ro'yxati. O'zgartirishingiz bilan slaydlar yangilanadi.",
+      "parseError": "JSON o'qilmadi: {message}",
+      "shapeError": "Har slayd «type» maydoni bor obyekt bo'lishi kerak.",
+      "allGood": "Hammasi sig'di, ranglar kontrasti yetarli.",
+      "warnings": "Ogohlantirishlar",
+      "overflowTitle": "Matn eng kichik o'lchamda (24px) ham sig'madi",
+      "overflowItem": "{number}-slayd: «{text}»",
+      "unsupportedTitle": "Bu bosqichda chizilmaydigan turlar",
+      "unsupportedItem": "{number}-slayd: {type}",
+      "contrastTitle": "Kontrast uchun avtomatik almashtirilgan ranglar (WCAG)",
+      "contrastItem": "{kind}: {role} {from} → {to}",
+      "kinds": {
+        "title": "Titul slayd",
+        "content": "Oddiy slayd"
+      },
+      "roles": {
+        "heading": "sarlavha",
+        "text": "matn",
+        "muted": "ikkinchi darajali matn",
+        "accentText": "ajratilgan matn",
+        "onAccent": "raqam (accent ustida)",
+        "cardText": "karta matni",
+        "cardMuted": "karta izohi"
       }
     }
   }

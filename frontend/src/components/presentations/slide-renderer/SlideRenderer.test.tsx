@@ -1,0 +1,111 @@
+// @vitest-environment jsdom
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import uz from "@/lib/i18n/messages/uz.json";
+import type { AnySlide } from "@/lib/presentations/slide-renderer/slides";
+import { resolveTheme, type HtmlThemeKind } from "@/lib/presentations/slide-renderer/theme";
+
+// `next/font` faqat Next kompilyatorida ishlaydi.
+vi.mock("./fonts", () => ({ fontStack: (name: string) => `"${name}", sans-serif` }));
+
+import { largestFit } from "./FitText";
+import { SlideRenderer } from "./SlideRenderer";
+
+beforeAll(() => {
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
+});
+afterEach(cleanup);
+
+const kind: HtmlThemeKind = {
+  background_url: "https://cdn.test/bg.webp",
+  surface: "FFFFFF",
+  safe_area: { left: 7, top: 9, right: 7, bottom: 9 },
+  style: {
+    heading_font: "Playfair Display",
+    body_font: "Inter",
+    text: "1F2937",
+    muted: "4B5563",
+    accent: "15540D",
+    accent2: "249217",
+    on_accent: "FFFFFF",
+    card: "FFFFFF",
+    card_alpha: null,
+    card_text: "111111",
+    card_muted: "333333",
+    tone: "dark",
+    heading: "",
+    border: null,
+    border_pt: 0,
+  },
+};
+const theme = resolveTheme({ version: 1, title: kind, content: kind });
+
+function show(slide: AnySlide) {
+  return render(
+    <NextIntlClientProvider locale="uz" messages={uz}>
+      <SlideRenderer slide={slide} theme={theme} />
+    </NextIntlClientProvider>,
+  );
+}
+
+describe("SlideRenderer", () => {
+  it("titul: sarlavha, izoh va fon rasmi, xavfsiz hudud foizda", () => {
+    const { container } = show({ type: "title", title: "Hujayra", subtitle: "Biologiya, 7-sinf" });
+    expect(screen.getByTestId("slide-title").textContent).toContain("Hujayra");
+    expect(screen.getByText("Biologiya, 7-sinf")).toBeTruthy();
+    expect(container.innerHTML).toContain("https://cdn.test/bg.webp");
+    const area = screen.getByTestId("slide-area");
+    expect(area.style.left).toBe("7%");
+    expect(area.style.bottom).toBe("9%");
+  });
+
+  it("plan va summary: standart sarlavha va raqamlar", () => {
+    show({ type: "plan", items: ["Kirish", "Asosiy qism"] });
+    expect(screen.getByTestId("slide-heading").textContent).toContain("Dars rejasi");
+    expect(screen.getByText("2")).toBeTruthy();
+    cleanup();
+    show({ type: "summary", items: ["Xulosa bandi"] });
+    expect(screen.getByTestId("slide-heading").textContent).toContain("Xulosa");
+  });
+
+  it("cards_4 va timeline: har element kartada", () => {
+    show({
+      type: "cards_4",
+      title: "Organoidlar",
+      items: [
+        { title: "Yadro", text: "Boshqaradi" },
+        { title: "Ribosoma", text: "Oqsil" },
+      ],
+    });
+    expect(screen.getAllByTestId("slide-card")).toHaveLength(2);
+    cleanup();
+    show({
+      type: "timeline",
+      title: "Sanalar",
+      events: [
+        { date: "1665", title: "Guk", text: "Hujayra" },
+        { date: "1839", text: "Nazariya" },
+      ],
+    });
+    expect(screen.getByText("1665")).toBeTruthy();
+    expect(screen.getAllByTestId("slide-card")).toHaveLength(2);
+  });
+
+  it("hali yo'q type — belgi, yiqilmaydi", () => {
+    show({ type: "quiz", question: "?" });
+    expect(screen.getByText("«quiz» turi HTML renderer'da hali yo'q")).toBeTruthy();
+  });
+});
+
+describe("largestFit", () => {
+  it("eng katta sig'adigan o'lcham yoki null", () => {
+    expect(largestFit((px) => px <= 100, 24, 72)).toBe(72);
+    expect(largestFit((px) => px <= 40, 24, 72)).toBe(40);
+    expect(largestFit(() => false, 24, 72)).toBeNull();
+  });
+});

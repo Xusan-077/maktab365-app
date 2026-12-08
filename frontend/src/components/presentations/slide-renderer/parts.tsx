@@ -1,0 +1,126 @@
+"use client";
+
+import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
+import type { ResolvedKind } from "@/lib/presentations/slide-renderer/theme";
+import { cn } from "@/lib/utils/cn";
+import { FitText } from "./FitText";
+import { fontStack } from "./fonts";
+
+/**
+ * Slayd bloklari (1920 × 1080 sahna, px). O'lchamlar backend `deck/typography.py` va
+ * `kinds/_parts.py` dan (20 × 11.25" slayd: 1pt = 4/3 px): sarlavha 54pt = 72px, karta sarlavhasi va
+ * matn 30pt = 40px, titul 72pt = 96px. Joylashuv faqat flex/grid.
+ */
+export const SIZE = {
+  coverTitle: 96,
+  coverTitleMin: 48,
+  coverSubtitle: 43,
+  slideTitle: 72,
+  body: 40,
+  date: 53,
+  dateMin: 37,
+  badge: 76,
+  badgeText: 36,
+  edge: 10,
+  radius: 22,
+  pad: 30,
+  gap: 27,
+} as const;
+
+export const KindContext = createContext<ResolvedKind | null>(null);
+
+export function useKind(): ResolvedKind {
+  const kind = useContext(KindContext);
+  if (!kind) throw new Error("useKind: SlideRenderer ichida emas");
+  return kind;
+}
+
+export function useFonts() {
+  const kind = useKind();
+  return { heading: fontStack(kind.headingFont), body: fontStack(kind.bodyFont) };
+}
+
+/** Slayd sarlavhasi (hududning 17% i, pastga tekis) va accent chiziq; qolgan joy — `children`. */
+export function SlideHeading({ title, children }: { title: string; children: ReactNode }) {
+  const { colors } = useKind();
+  const fonts = useFonts();
+  return (
+    <div className="flex size-full flex-col">
+      <div className="flex basis-[17%] flex-col">
+        <FitText
+          text={title}
+          max={SIZE.slideTitle}
+          anchor="bottom"
+          className="flex-1"
+          lineHeight={1.25}
+          font={fonts.heading}
+          style={{ fontFamily: fonts.heading, color: colors.heading, fontWeight: 700 }}
+          data-testid="slide-heading"
+        />
+      </div>
+      <div
+        className="mt-[20px] w-[min(173px,25%)] shrink-0 rounded-full"
+        style={{ height: SIZE.edge, background: colors.accent }}
+      />
+      <div className="mt-[38px] flex min-h-0 flex-1 flex-col">{children}</div>
+    </div>
+  );
+}
+
+/** Karta: shablon rangi (shaffoflik bilan), chegara va accent chiziq (tepada yoki chapda). */
+export function Card({
+  edge = "top",
+  className,
+  style,
+  children,
+}: {
+  edge?: "top" | "left";
+  className?: string;
+  style?: CSSProperties;
+  children: ReactNode;
+}) {
+  const kind = useKind();
+  return (
+    <div
+      className={cn("relative flex min-h-0 min-w-0 overflow-hidden", className)}
+      style={{
+        background: kind.colors.card,
+        borderRadius: SIZE.radius,
+        border: kind.borderPx ? `${kind.borderPx}px solid ${kind.colors.border}` : undefined,
+        boxShadow: "0 6px 24px rgb(0 0 0 / 0.08)",
+        color: kind.colors.cardText,
+        ...style,
+      }}
+      data-testid="slide-card"
+    >
+      <div
+        aria-hidden="true"
+        className={cn("absolute", edge === "top" ? "inset-x-0 top-0" : "inset-y-0 left-0")}
+        style={{
+          background: kind.colors.accent,
+          [edge === "top" ? "height" : "width"]: SIZE.edge,
+        }}
+      />
+      {children}
+    </div>
+  );
+}
+
+/** Raqam doirasi (accent fonda). */
+export function Badge({ label, size = SIZE.badge }: { label: string; size?: number }) {
+  const { colors } = useKind();
+  return (
+    <div
+      className="flex shrink-0 items-center justify-center rounded-full font-bold"
+      style={{
+        width: size,
+        height: size,
+        background: colors.accent,
+        color: colors.onAccent,
+        fontSize: SIZE.badgeText,
+      }}
+    >
+      {label}
+    </div>
+  );
+}

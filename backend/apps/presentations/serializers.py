@@ -544,6 +544,66 @@ class DeckValidateResponseSerializer(serializers.Serializer):
 # --- PPTX shablonlar ---
 
 
+class HtmlThemeStyleSerializer(serializers.Serializer):
+    """PPTX renderer'dagi `deck.style.Style` (ranglar `RRGGBB`)."""
+
+    heading_font = serializers.CharField()
+    body_font = serializers.CharField()
+    text = serializers.CharField(help_text="Fondagi asosiy matn")
+    muted = serializers.CharField(help_text="Fondagi ikkinchi darajali matn")
+    accent = serializers.CharField()
+    accent2 = serializers.CharField()
+    on_accent = serializers.CharField(help_text="Accent ustidagi matn")
+    card = serializers.CharField(help_text="Karta foni")
+    card_alpha = serializers.IntegerField(
+        allow_null=True, help_text="Karta shaffofligi (foiz, 100 — to'liq); null — to'liq"
+    )
+    card_text = serializers.CharField()
+    card_muted = serializers.CharField()
+    tone = serializers.ChoiceField(choices=["light", "dark"])
+    heading = serializers.CharField(allow_blank=True, help_text="Sarlavha rangi; bo'sh — `text`")
+    border = serializers.CharField(allow_null=True, help_text="Karta chegarasi rangi")
+    border_pt = serializers.FloatField(help_text="Karta chegarasi (pt); 0 — chegarasiz")
+
+
+class SafeAreaSerializer(serializers.Serializer):
+    left = serializers.FloatField()
+    top = serializers.FloatField()
+    right = serializers.FloatField()
+    bottom = serializers.FloatField()
+
+
+class HtmlThemeKindSerializer(serializers.Serializer):
+    style = HtmlThemeStyleSerializer()
+    safe_area = SafeAreaSerializer(help_text="Matn hududi: chetlardan foizda")
+    surface = serializers.CharField(help_text="Xavfsiz hudud ichidagi fonning o'rtacha rangi")
+    background_url = serializers.CharField(
+        allow_null=True, help_text="Matnsiz fon rasmi (1920 × 1080 WebP)"
+    )
+
+
+class HtmlThemeSerializer(serializers.Serializer):
+    version = serializers.IntegerField()
+    title = HtmlThemeKindSerializer()
+    content = HtmlThemeKindSerializer()
+
+
+def html_theme_data(theme: dict) -> dict | None:
+    """Saqlangan tema → API (fon kaliti → URL); bo'sh yoki to'liq bo'lmasa None."""
+    if not theme or not all(isinstance(theme.get(kind), dict) for kind in ("title", "content")):
+        return None
+    data = {"version": theme.get("version", 1)}
+    for kind in ("title", "content"):
+        part = theme[kind]
+        data[kind] = {
+            "style": part["style"],
+            "safe_area": part["safe_area"],
+            "surface": part["surface"],
+            "background_url": file_url(part.get("background", "")),
+        }
+    return data
+
+
 class PptxTemplateSerializer(serializers.ModelSerializer):
     subject = serializers.CharField(source="subject_slug", read_only=True)
     file_url = serializers.SerializerMethodField(help_text="Yuklangan shablon fayli")
@@ -571,6 +631,9 @@ class PptxTemplateSerializer(serializers.ModelSerializer):
     font_choices = serializers.SerializerMethodField(
         help_text="Sozlamada tanlash mumkin bo'lgan shriftlar (serverda bor)"
     )
+    html_theme = serializers.SerializerMethodField(
+        help_text="HTML renderer temasi (fonlar, uslub); chizilmagan yoki `legacy` — null"
+    )
 
     class Meta:
         model = PptxTemplate
@@ -581,6 +644,7 @@ class PptxTemplateSerializer(serializers.ModelSerializer):
             "size",
             "file_url",
             "preview_url",
+            "html_theme",
             "font_choices",
             "layouts",
             "kind",
@@ -604,6 +668,10 @@ class PptxTemplateSerializer(serializers.ModelSerializer):
 
     def get_preview_url(self, obj: PptxTemplate) -> str | None:
         return file_url(obj.preview)
+
+    @extend_schema_field(HtmlThemeSerializer(allow_null=True))
+    def get_html_theme(self, obj: PptxTemplate) -> dict | None:
+        return html_theme_data(obj.html_theme)
 
 
 class PptxTemplateUploadSerializer(serializers.Serializer):

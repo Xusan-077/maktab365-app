@@ -4275,7 +4275,8 @@
           },
           "accent": "Цвет",
           "settings": "Настройки",
-          "previewAlt": "Титульный слайд шаблона «{name}»"
+          "previewAlt": "Титульный слайд шаблона «{name}»",
+          "htmlRenderer": "HTML-рендерер (тест)"
         },
         "design": {
           "title": "Настройки «{name}»",
@@ -4568,6 +4569,48 @@
         "warnings": "Не поместившийся текст ({count}) — сократите:",
         "warning": "Слайд {slide}: «{text}…»",
         "startFailed": "Не удалось начать просмотр"
+      }
+    }
+  },
+  "slideRenderer": {
+    "unsupported": "Тип «{type}» пока не поддерживается HTML-рендерером",
+    "lab": {
+      "title": "HTML-рендерер (тест)",
+      "lead": "JSON слайдов рисуется в браузере в теме шаблона — без PPTX и LibreOffice. Ничего не сохраняется.",
+      "back": "К шаблонам",
+      "template": "Шаблон",
+      "templatePlaceholder": "Выберите шаблон",
+      "themePending": "{name} — тема готовится",
+      "noTemplates": "Нет PPTX-шаблонов новой системы (design). Сначала загрузите шаблон в разделе «Шаблоны».",
+      "noTheme": "HTML-тема этого шаблона (фоновые изображения) ещё не готова. Обновите страницу чуть позже.",
+      "slides": "Слайды",
+      "slideLabel": "Слайд {number}: {type}",
+      "overflowBadge": "Текст не поместился",
+      "empty": "Нет слайдов: добавьте слайды в JSON.",
+      "json": "JSON слайдов",
+      "jsonHint": "JSON презентации (с полем «slides») или список слайдов. Слайды обновляются по мере ввода.",
+      "parseError": "Не удалось прочитать JSON: {message}",
+      "shapeError": "Каждый слайд должен быть объектом с полем «type».",
+      "allGood": "Всё поместилось, контраст цветов достаточный.",
+      "warnings": "Предупреждения",
+      "overflowTitle": "Текст не поместился даже в минимальном размере (24px)",
+      "overflowItem": "Слайд {number}: «{text}»",
+      "unsupportedTitle": "Типы, которые пока не рисуются",
+      "unsupportedItem": "Слайд {number}: {type}",
+      "contrastTitle": "Цвета, автоматически заменённые для контраста (WCAG)",
+      "contrastItem": "{kind}: {role} {from} → {to}",
+      "kinds": {
+        "title": "Титульный слайд",
+        "content": "Обычный слайд"
+      },
+      "roles": {
+        "heading": "заголовок",
+        "text": "текст",
+        "muted": "второстепенный текст",
+        "accentText": "выделенный текст",
+        "onAccent": "номер (на акценте)",
+        "cardText": "текст карточки",
+        "cardMuted": "пояснение карточки"
       }
     }
   }

@@ -527,7 +527,8 @@ def test_template_preview_is_drawn_from_title_slide(
     with django_capture_on_commit_callbacks(execute=True):
         response = upload(editor, data)
     assert response.status_code == 201, response.data
-    assert converter == [1]  # faqat titul slayd chiziladi
+    # Kartadagi rasm — faqat titul slayd; `design` shablonda HTML temasi fonlari (titul, oddiy) ham.
+    assert converter == ([1] if kind == "legacy" else [1, 2])
     template = PptxTemplate.objects.get()
     assert template.kind == kind and template.preview.endswith(".webp")
     listed = editor.get("/api/v1/admin/presentations/templates/").data[0]
