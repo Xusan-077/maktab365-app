@@ -2,21 +2,16 @@
 
 import {
   DEFAULT_TITLES,
-  type Cards4Slide,
   type PlanSlide,
+  type PointsSlide,
   type SummarySlide,
   type TimelineSlide,
   type TitleSlide,
 } from "@/lib/presentations/slide-renderer/slides";
 import { FitText } from "../FitText";
-import { Badge, Card, SIZE, SlideHeading, useFonts, useKind } from "../parts";
+import { Card, SIZE, SlideHeading, useFonts, useKind } from "../parts";
+import { useAreaWidth } from "./area";
 import { NumberedRows } from "./NumberedRows";
-
-/** Hudud eni (px): ustunlar sonini tanlash uchun. */
-function useAreaWidth(): number {
-  const { safeArea } = useKind();
-  return 1920 * (1 - (safeArea.left + safeArea.right) / 100);
-}
 
 // --- title ---
 
@@ -70,64 +65,24 @@ export function PlanView({ slide }: { slide: PlanSlide }) {
   );
 }
 
+// --- points: belgili bandlar (4 tadan ko'p va keng hududda — 2 ustun) ---
+
+export function PointsView({ slide }: { slide: PointsSlide }) {
+  const width = useAreaWidth();
+  const columns = slide.items.length > 4 && width >= 1000 ? 2 : 1;
+  return (
+    <SlideHeading title={slide.title}>
+      <NumberedRows items={slide.items} maxRow={150} columns={columns} marker="dot" />
+    </SlideHeading>
+  );
+}
+
 // --- summary ---
 
 export function SummaryView({ slide }: { slide: SummarySlide }) {
   return (
     <SlideHeading title={slide.title?.trim() || DEFAULT_TITLES.summary}>
       <NumberedRows items={slide.items} maxRow={173} />
-    </SlideHeading>
-  );
-}
-
-// --- cards_4 ---
-
-export function Cards4View({ slide }: { slide: Cards4Slide }) {
-  const fonts = useFonts();
-  const width = useAreaWidth();
-  const count = slide.items.length;
-  const columns = count === 4 && width < 1300 ? 2 : Math.max(count, 1);
-  return (
-    <SlideHeading title={slide.title}>
-      <div className="flex min-h-0 flex-1 items-center">
-        <div
-          className="grid size-full max-h-[640px]"
-          style={{
-            gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-            gridAutoRows: "minmax(0, 1fr)",
-            gap: SIZE.gap,
-          }}
-        >
-          {slide.items.map((item, index) => (
-            <Card
-              key={index}
-              className="flex-col gap-[18px]"
-              style={{ padding: `${SIZE.pad + SIZE.edge}px ${SIZE.pad}px ${SIZE.pad}px` }}
-            >
-              <div className="flex shrink-0 items-center gap-[20px]" style={{ height: SIZE.badge }}>
-                <Badge label={String(index + 1)} />
-                <FitText
-                  text={item.title}
-                  max={SIZE.body}
-                  anchor="middle"
-                  lineHeight={1.1}
-                  className="h-full flex-1"
-                  font={fonts.heading}
-                  group="card-title"
-                  style={{ fontFamily: fonts.heading, fontWeight: 700 }}
-                />
-              </div>
-              <FitText
-                text={item.text}
-                max={SIZE.body}
-                className="flex-1"
-                font={fonts.body}
-                group="card-text"
-              />
-            </Card>
-          ))}
-        </div>
-      </div>
     </SlideHeading>
   );
 }

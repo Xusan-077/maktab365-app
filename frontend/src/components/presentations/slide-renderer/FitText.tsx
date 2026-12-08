@@ -69,7 +69,7 @@ export interface FitTextProps {
   min?: number;
   /** Qutidagi vertikal joy. */
   anchor?: "top" | "middle" | "bottom";
-  align?: "left" | "center";
+  align?: "left" | "center" | "right";
   className?: string;
   style?: CSSProperties;
   lineHeight?: number;
@@ -150,18 +150,25 @@ export function FitText({
   const measure = useCallback(() => {
     const box = boxRef.current;
     const inner = innerRef.current;
-    if (!box || !inner || !box.clientHeight) return;
+    if (!box || !inner || !box.clientWidth) return; // hali chizilmagan yoki yashirin
+    if (!box.clientHeight) {
+      // Eni bor, bo'yi yo'q: qo'shni bloklar joyni to'liq egallagan — matn ko'rinmaydi.
+      setOwn(floor);
+      setOverflow(text.trim().length > 0);
+      groupSet?.(id, null);
+      return;
+    }
     const best = largestFit((px) => fits(box, inner, px), floor, max);
     inner.style.fontSize = `${sizeRef.current}px`;
     const next = best ?? floor;
     setOwn(next);
     setOverflow(best === null);
     groupSet?.(id, next);
-  }, [floor, max, id, groupSet]);
+  }, [floor, max, id, groupSet, text]);
 
   useLayoutEffect(() => {
     measure();
-  }, [measure, text, font, lineHeight]);
+  }, [measure, font, lineHeight]);
 
   useLayoutEffect(() => {
     const box = boxRef.current;
@@ -206,6 +213,7 @@ export function FitText({
         className={cn(
           "w-full shrink-0 whitespace-pre-line",
           align === "center" && "text-center",
+          align === "right" && "text-right",
           overflow && "break-words",
         )}
         style={{ fontSize: `${size}px`, lineHeight, ...style }}

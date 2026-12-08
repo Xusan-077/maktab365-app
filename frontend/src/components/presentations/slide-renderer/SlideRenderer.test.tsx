@@ -96,6 +96,42 @@ describe("SlideRenderer", () => {
     expect(screen.getAllByTestId("slide-card")).toHaveLength(2);
   });
 
+  it.each([
+    [
+      { type: "cards_2x2", title: "Asboblar", items: [{ title: "Kompas", text: "Shimol" }] },
+      ["Kompas", "Shimol"],
+    ],
+    [
+      { type: "cards_3", title: "Natijalar", items: [{ title: "Fan", text: "Xarita" }] },
+      ["Fan", "Xarita"],
+    ],
+    [
+      { type: "facts", title: "Raqamlar", stats: [{ value: "1492", label: "Amerika" }] },
+      ["1492", "Amerika"],
+    ],
+    [
+      { type: "did_you_know", text: "Fakt", source: "Kundalik" },
+      ["Bilasizmi?", "Fakt", "Manba: Kundalik"],
+    ],
+    [{ type: "points", title: "Safar", items: ["Uchta kema"] }, ["Safar", "Uchta kema"]],
+    [{ type: "key_takeaway", text: "Asosiy jumla" }, ["Asosiy fikr", "Asosiy jumla"]],
+    [
+      {
+        type: "vocabulary",
+        words: [{ word: "coast", translation: "qirg'oq", example: "By the coast" }],
+      },
+      ["Yangi so'zlar", "coast", "qirg'oq", "By the coast"],
+    ],
+    [
+      { type: "discussion", question: "Foydami?", prompts: ["Kim yutdi?"] },
+      ["Muhokama", "Foydami?", "Kim yutdi?"],
+    ],
+  ])("%o — chiziladi", (slide, texts) => {
+    const { container } = show(slide as AnySlide);
+    for (const text of texts) expect(container.textContent).toContain(text);
+    expect(container.textContent).not.toContain("hali yo'q");
+  });
+
   it("hali yo'q type — belgi, yiqilmaydi", () => {
     show({ type: "quiz", question: "?" });
     expect(screen.getByText("«quiz» turi HTML renderer'da hali yo'q")).toBeTruthy();
