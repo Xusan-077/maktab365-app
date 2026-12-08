@@ -22,6 +22,8 @@ ENABLE_API_DOCS = True
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 CELERY_TASK_ALWAYS_EAGER = True
+# PPTX tayyorlash `on_commit` ichida sinxron (testlar natijani darrov tekshiradi).
+PPTX_RENDER_IN_THREAD = False
 SENTRY_DSN = ""
 REST_FRAMEWORK = {  # noqa: F405
     **REST_FRAMEWORK,  # noqa: F405

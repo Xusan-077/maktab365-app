@@ -167,8 +167,11 @@ SOFFICE_BIN = env("SOFFICE_BIN", default="soffice")
 # Kutish + aylantirish gunicorn `GUNICORN_TIMEOUT` (180) dan kichik bo'lishi kerak.
 PPTX_CONVERT_TIMEOUT = env.int("PPTX_CONVERT_TIMEOUT", default=60)
 PPTX_CONVERT_WAIT = env.int("PPTX_CONVERT_WAIT", default=90)
-# `False` (standart) — so'rov ichida, darrov tayyor; `True` — Celery worker'da (fonda, «queued»).
+# `False` (standart) — shu jarayonda; `True` — Celery worker'da. Ikkalasida ham javob «queued».
 PPTX_RENDER_ASYNC = env.bool("PPTX_RENDER_ASYNC", default=False)
+# Worker'siz rejimda tayyorlash fon oqimida (so'rov LibreOffice'ni kutmaydi — aks holda klient
+# 10 s timeout bilan xato ko'rsatardi, taqdimot esa saqlangan bo'lardi). Testlarda `False`.
+PPTX_RENDER_IN_THREAD = env.bool("PPTX_RENDER_IN_THREAD", default=True)
 
 # --- PDF darsliklar (apps/content/pdf_*.py) ---
 # Ixtiyoriy: o'rnatilmagan, bo'sh yoki 0 — ilova darajasida hajm chegarasi yo'q.
