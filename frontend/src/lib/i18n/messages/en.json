@@ -4610,10 +4610,7 @@
         "text": "text",
         "muted": "secondary text",
         "accentText": "highlighted text",
-        "onAccent": "number (on accent)",
-        "cardText": "card text",
-        "cardMuted": "card note",
-        "cardAccent": "card accent"
+        "onAccent": "number (on accent)"
       }
     },
     "preview": {

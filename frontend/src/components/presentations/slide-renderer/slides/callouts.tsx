@@ -11,32 +11,26 @@ import { FitText } from "../FitText";
 import { Card, SIZE, SlideHeading, useFonts, useKind } from "../parts";
 import { useAreaWidth } from "./area";
 
-/** Accent rangli blok (asosiy fikr, savol): matn `onAccent`, markazda. */
+/**
+ * Ajratilgan fikr (asosiy fikr, savol): fonsiz — katta qalin matn ajratilgan rangda, chapda accent
+ * chiziq.
+ */
 function AccentBlock({ text, max, className }: { text: string; max: number; className?: string }) {
   const { colors } = useKind();
   const fonts = useFonts();
   return (
-    <div
-      className={`flex min-h-0 shrink-0 px-[64px] py-[44px] ${className ?? ""}`}
-      style={{
-        background: colors.accent,
-        color: colors.onAccent,
-        borderRadius: SIZE.radius,
-        boxShadow: "0 6px 24px rgb(0 0 0 / 0.12)",
-      }}
-      data-testid="slide-accent"
-    >
+    <Card edge="left" className={`shrink-0 py-[12px] pr-[24px] pl-[56px] ${className ?? ""}`}>
       <FitText
         text={text}
         max={max}
         anchor="middle"
-        align="center"
         lineHeight={1.25}
         className="flex-1"
         font={fonts.heading}
-        style={{ fontFamily: fonts.heading, fontWeight: 700 }}
+        style={{ fontFamily: fonts.heading, fontWeight: 700, color: colors.accentText }}
+        data-testid="slide-accent"
       />
-    </div>
+    </Card>
   );
 }
 
@@ -63,7 +57,7 @@ export function DidYouKnowView({ slide }: { slide: DidYouKnowSlide }) {
       <Card
         edge="left"
         className="flex-1 items-stretch gap-[40px]"
-        style={{ padding: "48px 56px 40px 64px" }}
+        style={{ padding: "12px 0 12px 56px" }}
       >
         <div
           aria-hidden="true"
@@ -88,7 +82,7 @@ export function DidYouKnowView({ slide }: { slide: DidYouKnowSlide }) {
               align="right"
               className="shrink-0 basis-[14%]"
               font={fonts.body}
-              style={{ color: colors.cardMuted, fontStyle: "italic" }}
+              style={{ color: colors.muted, fontStyle: "italic" }}
             />
           )}
         </div>
@@ -122,12 +116,11 @@ export function DiscussionView({ slide }: { slide: DiscussionSlide }) {
             }}
           >
             {prompts.map((prompt, index) => (
-              <Card key={index} edge="left" className="px-[34px] py-[22px]">
+              <Card key={index} edge="left" className="py-[8px] pr-[8px] pl-[34px]">
                 <FitText
                   text={prompt}
                   max={SIZE.body}
                   anchor="middle"
-                  align="center"
                   className="flex-1"
                   font={fonts.body}
                   group="prompt"

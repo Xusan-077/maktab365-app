@@ -1,13 +1,5 @@
 import type { components } from "@/lib/api/schema";
-import {
-  CONTRAST_LARGE,
-  CONTRAST_TEXT,
-  css,
-  cssAlpha,
-  mix,
-  readable,
-  withLightness,
-} from "./contrast";
+import { CONTRAST_LARGE, CONTRAST_TEXT, css, readable, withLightness } from "./contrast";
 
 /** API'dagi shablon temasi (`PptxTemplate.html_theme`): backend PPTX renderer'i bilan bir xil. */
 export type HtmlTheme = components["schemas"]["HtmlTheme"];
@@ -20,15 +12,7 @@ export const PT = 1920 / (20 * 72);
 /** Kontrast tekshiruvida o'zgargan rang (admin ogohlantirishi uchun). */
 export interface ColorFix {
   kind: SlideBackground;
-  role:
-    | "heading"
-    | "text"
-    | "muted"
-    | "accentText"
-    | "onAccent"
-    | "cardText"
-    | "cardMuted"
-    | "cardAccent";
+  role: "heading" | "text" | "muted" | "accentText" | "onAccent";
   from: string;
   to: string;
 }
@@ -41,13 +25,6 @@ export interface SlideColors {
   /** Fonda ajratilgan matn (sana): to'q ohangda to'qlashgan accent. */
   accentText: string;
   onAccent: string;
-  /** Karta foni (CSS, shaffoflik bilan). */
-  card: string;
-  cardText: string;
-  cardMuted: string;
-  /** Karta ichidagi ajratilgan rang (katta raqam, so'z). */
-  cardAccent: string;
-  border: string | null;
 }
 
 export interface ResolvedKind {
@@ -57,7 +34,6 @@ export interface ResolvedKind {
   headingFont: string;
   bodyFont: string;
   colors: SlideColors;
-  borderPx: number;
 }
 
 export interface ResolvedTheme {
@@ -67,12 +43,9 @@ export interface ResolvedTheme {
 }
 
 function resolveKind(kind: SlideBackground, part: HtmlThemeKind, fixes: ColorFix[]): ResolvedKind {
+  // Matn kartasiz — to'g'ridan-to'g'ri slayd foni ustida: hamma rang fonga (`surface`) qarab
+  // tekshiriladi. Shablonning karta ranglari (`card*`, `border`) HTML'da ishlatilmaydi.
   const { style, surface } = part;
-  // Yarim shaffof karta foni ostidagi fon bilan aralashadi — matn shu rangda o'qiladi.
-  const cardSolid =
-    style.card_alpha !== null && style.card_alpha < 100
-      ? mix(style.card, surface, 1 - style.card_alpha / 100)
-      : style.card;
   const accentText = style.tone === "light" ? style.text : withLightness(style.accent, 0.18, 0.42);
 
   const check = (role: ColorFix["role"], color: string, bg: string, min: number) => {
@@ -93,13 +66,7 @@ function resolveKind(kind: SlideBackground, part: HtmlThemeKind, fixes: ColorFix
       accent: css(style.accent),
       accentText: check("accentText", accentText, surface, CONTRAST_LARGE),
       onAccent: check("onAccent", style.on_accent, style.accent, CONTRAST_LARGE),
-      card: cssAlpha(style.card, style.card_alpha),
-      cardText: check("cardText", style.card_text, cardSolid, CONTRAST_TEXT),
-      cardMuted: check("cardMuted", style.card_muted, cardSolid, CONTRAST_TEXT),
-      cardAccent: check("cardAccent", style.accent, cardSolid, CONTRAST_LARGE),
-      border: style.border && style.border_pt > 0 ? css(style.border) : null,
     },
-    borderPx: style.border && style.border_pt > 0 ? style.border_pt * PT : 0,
   };
 }
 
