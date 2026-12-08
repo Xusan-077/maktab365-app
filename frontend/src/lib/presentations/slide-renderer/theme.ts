@@ -20,7 +20,15 @@ export const PT = 1920 / (20 * 72);
 /** Kontrast tekshiruvida o'zgargan rang (admin ogohlantirishi uchun). */
 export interface ColorFix {
   kind: SlideBackground;
-  role: "heading" | "text" | "muted" | "accentText" | "onAccent" | "cardText" | "cardMuted";
+  role:
+    | "heading"
+    | "text"
+    | "muted"
+    | "accentText"
+    | "onAccent"
+    | "cardText"
+    | "cardMuted"
+    | "cardAccent";
   from: string;
   to: string;
 }
@@ -37,6 +45,8 @@ export interface SlideColors {
   card: string;
   cardText: string;
   cardMuted: string;
+  /** Karta ichidagi ajratilgan rang (katta raqam, so'z). */
+  cardAccent: string;
   border: string | null;
 }
 
@@ -86,6 +96,7 @@ function resolveKind(kind: SlideBackground, part: HtmlThemeKind, fixes: ColorFix
       card: cssAlpha(style.card, style.card_alpha),
       cardText: check("cardText", style.card_text, cardSolid, CONTRAST_TEXT),
       cardMuted: check("cardMuted", style.card_muted, cardSolid, CONTRAST_TEXT),
+      cardAccent: check("cardAccent", style.accent, cardSolid, CONTRAST_LARGE),
       border: style.border && style.border_pt > 0 ? css(style.border) : null,
     },
     borderPx: style.border && style.border_pt > 0 ? style.border_pt * PT : 0,

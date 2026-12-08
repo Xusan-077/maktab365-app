@@ -4612,7 +4612,8 @@
         "accentText": "ajratilgan matn",
         "onAccent": "raqam (accent ustida)",
         "cardText": "karta matni",
-        "cardMuted": "karta izohi"
+        "cardMuted": "karta izohi",
+        "cardAccent": "kartadagi ajratilgan"
       }
     },
     "preview": {

@@ -4612,7 +4612,8 @@
         "accentText": "highlighted text",
         "onAccent": "number (on accent)",
         "cardText": "card text",
-        "cardMuted": "card note"
+        "cardMuted": "card note",
+        "cardAccent": "card accent"
       }
     },
     "preview": {

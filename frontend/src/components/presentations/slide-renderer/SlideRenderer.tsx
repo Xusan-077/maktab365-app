@@ -14,7 +14,9 @@ import { cn } from "@/lib/utils/cn";
 import { FitGroup, FitReportContext } from "./FitText";
 import { fontStack } from "./fonts";
 import { KindContext } from "./parts";
-import { Cards4View, PlanView, SummaryView, TimelineView, TitleView } from "./slides/kinds";
+import { DidYouKnowView, DiscussionView, KeyTakeawayView } from "./slides/callouts";
+import { Cards4View, CardsView, FactsView, VocabularyView } from "./slides/cards";
+import { PlanView, PointsView, SummaryView, TimelineView, TitleView } from "./slides/kinds";
 
 export interface SlideRendererProps {
   slide: AnySlide;
@@ -37,6 +39,21 @@ function SlideBody({ slide }: { slide: SupportedSlide }) {
       return <TimelineView slide={slide} />;
     case "summary":
       return <SummaryView slide={slide} />;
+    case "cards_2x2":
+    case "cards_3":
+      return <CardsView slide={slide} />;
+    case "facts":
+      return <FactsView slide={slide} />;
+    case "did_you_know":
+      return <DidYouKnowView slide={slide} />;
+    case "points":
+      return <PointsView slide={slide} />;
+    case "key_takeaway":
+      return <KeyTakeawayView slide={slide} />;
+    case "vocabulary":
+      return <VocabularyView slide={slide} />;
+    case "discussion":
+      return <DiscussionView slide={slide} />;
     default: {
       const never: never = slide;
       return never;

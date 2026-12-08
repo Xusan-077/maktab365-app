@@ -1,10 +1,10 @@
 "use client";
 
 import { FitText } from "../FitText";
-import { Badge, Card, SIZE, useFonts } from "../parts";
+import { Badge, Card, SIZE, useFonts, useKind } from "../parts";
 
 /**
- * Raqamli qatorlar (`plan`, `summary`): har band chapda accent chiziqli kartada, raqam doirasi va
+ * Raqamli (yoki belgili) qatorlar (`plan`, `summary`, `points`): har band chapda accent chiziqli kartada, raqam doirasi va
  * matn; qatorlar bir xil bo'yda (`maxRow` dan oshmaydi), shrift hammasida bir xil. `columns` — 2 bo'lsa
  * raqamlash ustundan ustunga davom etadi.
  */
@@ -12,12 +12,16 @@ export function NumberedRows({
   items,
   maxRow,
   columns = 1,
+  marker = "number",
 }: {
   items: string[];
   maxRow: number;
   columns?: 1 | 2;
+  /** `dot` — raqam o'rnida kichik accent doira (`points`). */
+  marker?: "number" | "dot";
 }) {
   const fonts = useFonts();
+  const { colors } = useKind();
   const rows = Math.ceil(items.length / columns);
   return (
     <ol
@@ -34,7 +38,15 @@ export function NumberedRows({
             edge="left"
             className="flex-1 items-center gap-[26px] py-[12px] pr-[30px] pl-[34px]"
           >
-            <Badge label={String(index + 1)} size={Math.min(SIZE.badge, maxRow - 24)} />
+            {marker === "number" ? (
+              <Badge label={String(index + 1)} size={Math.min(SIZE.badge, maxRow - 24)} />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="size-[22px] shrink-0 rounded-full"
+                style={{ background: colors.accent }}
+              />
+            )}
             <FitText
               text={item}
               max={SIZE.body}

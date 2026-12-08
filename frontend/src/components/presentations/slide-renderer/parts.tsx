@@ -17,6 +17,12 @@ export const SIZE = {
   coverSubtitle: 43,
   slideTitle: 72,
   body: 40,
+  /** Karta / ustun sarlavhasi (32pt). */
+  cardTitle: 43,
+  /** Bitta asosiy fikr, savol (40pt). */
+  large: 53,
+  /** Statistika qiymati (80pt). */
+  number: 107,
   date: 53,
   dateMin: 37,
   badge: 76,
