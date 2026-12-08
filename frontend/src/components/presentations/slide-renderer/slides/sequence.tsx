@@ -1,6 +1,10 @@
 "use client";
 
-import type { StepsSlide, VerticalTimelineSlide } from "@/lib/presentations/slide-renderer/slides";
+import type {
+  PyramidSlide,
+  StepsSlide,
+  VerticalTimelineSlide,
+} from "@/lib/presentations/slide-renderer/slides";
 import { FitText } from "../FitText";
 import { Badge, Card, SIZE, SlideHeading, useFonts, useKind } from "../parts";
 import { useAreaWidth, useBodyHeight } from "./area";
@@ -199,6 +203,75 @@ export function CycleView({ slide }: { slide: StepsSlide }) {
         </div>
         <div className="flex min-h-0 min-w-0 flex-1 self-stretch">{rows}</div>
       </div>
+    </SlideHeading>
+  );
+}
+
+// --- pyramid: tepadan pastga kengayadigan pog'onalar (accent), izohlar — o'ngda shu qatorda ---
+
+export function PyramidView({ slide }: { slide: PyramidSlide }) {
+  const fonts = useFonts();
+  const { colors } = useKind();
+  const count = slide.levels.length;
+  const notes = slide.levels.some((level) => level.text?.trim());
+  // Pog'ona eni (ustun eniga nisbatan): tepasi 40% (sarlavha sig'sin), asosi 100%.
+  const edgeAt = (step: number) => 0.4 + (0.6 * step) / count;
+  return (
+    <SlideHeading title={slide.title}>
+      <ol
+        className="grid min-h-0 flex-1 content-center"
+        style={{
+          gridTemplateColumns: notes ? "minmax(0, 0.9fr) minmax(0, 1fr)" : "minmax(0, 0.7fr)",
+          gridTemplateRows: `repeat(${count}, minmax(0, 150px))`,
+          justifyContent: "center",
+          columnGap: 48,
+          rowGap: 8,
+        }}
+      >
+        {slide.levels.map((level, index) => {
+          const top = edgeAt(index);
+          const bottom = edgeAt(index + 1);
+          const side = (edge: number) => `${((1 - edge) / 2) * 100}%`;
+          const far = (edge: number) => `${((1 + edge) / 2) * 100}%`;
+          return (
+            <li key={index} className="contents">
+              <div className="relative flex min-h-0 items-center justify-center">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0"
+                  style={{
+                    background: colors.accent,
+                    clipPath: `polygon(${side(top)} 0, ${far(top)} 0, ${far(bottom)} 100%, ${side(bottom)} 100%)`,
+                  }}
+                />
+                <div className="relative flex h-full" style={{ width: `${bottom * 85}%` }}>
+                  <FitText
+                    text={level.title}
+                    max={SIZE.cardTitle}
+                    anchor="middle"
+                    align="center"
+                    lineHeight={1.1}
+                    className="flex-1 py-[6px]"
+                    font={fonts.heading}
+                    group="level-title"
+                    style={{ fontFamily: fonts.heading, fontWeight: 700, color: colors.onAccent }}
+                  />
+                </div>
+              </div>
+              {notes && (
+                <FitText
+                  text={level.text?.trim() ?? ""}
+                  max={SIZE.body}
+                  anchor="middle"
+                  className="h-full"
+                  font={fonts.body}
+                  group="level-text"
+                />
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </SlideHeading>
   );
 }

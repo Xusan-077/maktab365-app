@@ -18,7 +18,15 @@ import { DidYouKnowView, DiscussionView, KeyTakeawayView } from "./slides/callou
 import { Cards4View, CardsView, FactsView, VocabularyView } from "./slides/cards";
 import { BeforeAfterView, CauseEffectView, ComparisonView, ProsConsView } from "./slides/compare";
 import { PlanView, PointsView, SummaryView, TimelineView, TitleView } from "./slides/kinds";
-import { CycleView, ProcessStepsView, VerticalTimelineView } from "./slides/sequence";
+import { FormulaView, SolutionStepsView } from "./slides/math";
+import { CycleView, ProcessStepsView, PyramidView, VerticalTimelineView } from "./slides/sequence";
+import {
+  CodeView,
+  DefinitionView,
+  QuoteView,
+  SubtitleDescriptionView,
+  TaskView,
+} from "./slides/text";
 
 export interface SlideRendererProps {
   slide: AnySlide;
@@ -71,6 +79,22 @@ function SlideBody({ slide }: { slide: SupportedSlide }) {
       return <ProcessStepsView slide={slide} />;
     case "cycle":
       return <CycleView slide={slide} />;
+    case "pyramid":
+      return <PyramidView slide={slide} />;
+    case "subtitle_description":
+      return <SubtitleDescriptionView slide={slide} />;
+    case "definition":
+      return <DefinitionView slide={slide} />;
+    case "quote":
+      return <QuoteView slide={slide} />;
+    case "formula":
+      return <FormulaView slide={slide} />;
+    case "solution_steps":
+      return <SolutionStepsView slide={slide} />;
+    case "task":
+      return <TaskView slide={slide} />;
+    case "code":
+      return <CodeView slide={slide} />;
     default: {
       const never: never = slide;
       return never;
