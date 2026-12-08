@@ -17,18 +17,15 @@ function renderSample(sample: unknown) {
 afterEach(cleanup);
 
 describe("SlideSample", () => {
-  it("quiz: savol, 4 variant va to'g'ri javob belgilangan", () => {
-    const slide = renderSample({
-      type: "quiz",
-      question: "Hindistonga dengiz yo'lini kim ochgan?",
-      options: ["Kolumb", "Vasko da Gama", "Magellan", "Vespuchchi"],
-      answer: 1,
-    });
-    expect(slide.dataset.type).toBe("quiz");
-    expect(within(slide).getByText("Hindistonga dengiz yo'lini kim ochgan?")).toBeTruthy();
-    expect(within(slide).getByText("Vasko da Gama").parentElement?.className).toContain(
-      "bg-success-soft",
-    );
+  it("quiz va true_false — oddiy raqamli ro'yxat (variant va javobsiz)", () => {
+    const quiz = renderSample({ type: "quiz", questions: ["Birinchi savol?", "Ikkinchi savol?"] });
+    expect(quiz.dataset.type).toBe("quiz");
+    expect(within(quiz).getByText("Savollar")).toBeTruthy();
+    expect(within(quiz).getByText("Ikkinchi savol?")).toBeTruthy();
+    cleanup();
+    const statements = renderSample({ type: "true_false", statements: ["Yer yumaloq."] });
+    expect(within(statements).getByText("To'g'ri yoki noto'g'ri?")).toBeTruthy();
+    expect(within(statements).getByText("Yer yumaloq.")).toBeTruthy();
   });
 
   it("sarlavhasiz type'da standart sarlavha (backend DEFAULT_TITLE)", () => {

@@ -55,15 +55,27 @@ class RenderResult:
     overflows: list[Overflow] = field(default_factory=list)
 
 
+# Har taqdimot oxirida (JSON'ga yozilmaydi): titul fonida, o'rtada. Frontend `ENDING_SLIDE`
+# bilan bir xil (`lib/presentations/slide-renderer/slides.ts`).
+ENDING = {
+    "type": "title",
+    "title": "E'tiboringiz uchun rahmat!",
+    "subtitle": "Taqdimot yakunlandi. Savollaringiz bo'lsa, bemalol so'rang.",
+}
+
+
 def render_design(
     template: bytes,
     slides: list[dict],
     design: dict,
     topic: str = "",
     images: Callable[[str], bytes | None] | None = None,
+    *,
+    ending: bool = False,
 ) -> RenderResult:
     """`images` — rasm kaliti (`asset_id`) → baytlar; berilmasa rasmlar chizilmaydi (matn joyni
-    egallaydi)."""
+    egallaydi). `ending` — oxiriga yakuniy slayd (`ENDING`; to'liq taqdimot uchun, namunalarda
+    emas)."""
     try:
         prs = PptxFile(io.BytesIO(template))
     except Exception as exc:  # noqa: BLE001
@@ -78,7 +90,7 @@ def render_design(
     areas = {kind: area_box((design.get("safe_area") or {}).get(kind)) for kind in KINDS}
 
     overflows: list[Overflow] = []
-    for index, data in enumerate(slides):
+    for index, data in enumerate([*slides, ENDING] if ending else slides):
         kind = REGISTRY[data["type"]]
         slide = backgrounds.new_slide(kind.background)
         canvas = Canvas(

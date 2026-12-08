@@ -18,7 +18,7 @@ from apps.presentations.deck.registry import (
     limits,
     sample_deck,
 )
-from apps.presentations.deck.render import render_design
+from apps.presentations.deck.render import ENDING, render_design
 from apps.presentations.deck.stress import extreme_deck
 from apps.presentations.deck.validate import validate_design
 from apps.presentations.models import DeckPreview, PptxTemplate, RenderStatus
@@ -148,8 +148,20 @@ def test_render_has_no_overflow(light_template, dark_template, tone, deck):
     assert result.overflows == []
     prs = PptxFile(io.BytesIO(result.data))
     assert len(prs.slides) == len(slides)
-    quiz = next(i for i, s in enumerate(slides) if s["type"] == "quiz")
-    assert "To‘g‘ri javob" in prs.slides[quiz].notes_slide.notes_text_frame.text
+
+
+def test_ending_slide_only_for_full_deck(light_template):
+    design = design_of(light_template)
+    raw = sample_deck()
+    slides, _errors = validate_design(raw)
+    full = render_design(light_template, slides, design, raw["topic"], ending=True)
+    prs = PptxFile(io.BytesIO(full.data))
+    assert len(prs.slides) == len(slides) + 1
+    last = " ".join(
+        shape.text_frame.text for shape in prs.slides[-1].shapes if shape.has_text_frame
+    )
+    assert ENDING["title"] in last and ENDING["subtitle"] in last
+    assert full.overflows == []
 
 
 def test_render_respects_safe_area(light_template):
@@ -362,7 +374,8 @@ def test_design_deck_is_rendered(
     with django_capture_on_commit_callbacks(execute=True):
         response = editor.post("/api/v1/admin/presentations/", body, format="json")
     assert response.status_code == 201, response.data
-    assert converter == [len(sample_deck()["slides"])]
+    # JSON slaydlari + oxirida yakuniy slayd («E'tiboringiz uchun rahmat!»).
+    assert converter == [len(sample_deck()["slides"]) + 1]
     detail = editor.get(f"/api/v1/admin/presentations/{response.data['id']}/").data
     assert detail["render_status"] == RenderStatus.READY
 
@@ -382,7 +395,7 @@ def test_preview_flow(subject, light_template, converter, django_capture_on_comm
     assert response.status_code == 201, response.data
     detail = editor.get(f"{url}{response.data['id']}/").data
     assert detail["render_status"] == RenderStatus.READY
-    assert detail["page_count"] == len(sample_deck()["slides"])
+    assert detail["page_count"] == len(sample_deck()["slides"]) + 1  # + yakuniy slayd
     assert detail["pdf_url"] and detail["pptx_url"] and detail["warnings"] == []
     assert DeckPreview.objects.count() == 1
     assert PptxTemplate.objects.filter(pk=template).exists()

@@ -4,6 +4,7 @@ import {
   DEFAULT_TITLES,
   type PlanSlide,
   type PointsSlide,
+  type QuestionListSlide,
   type SummarySlide,
   type TimelineSlide,
   type TitleSlide,
@@ -73,6 +74,19 @@ export function PointsView({ slide }: { slide: PointsSlide }) {
   return (
     <SlideHeading title={slide.title}>
       <NumberedRows items={slide.items} maxRow={150} columns={columns} marker="dot" />
+    </SlideHeading>
+  );
+}
+
+// --- quiz, true_false: savollar / tasdiqlar raqamli ro'yxatda (4 tadan ko'p va keng hududda — 2 ustun) ---
+
+export function QuestionListView({ slide }: { slide: QuestionListSlide }) {
+  const width = useAreaWidth();
+  const items = slide.items.filter((item) => item.trim());
+  const columns = items.length > 4 && width >= 1000 ? 2 : 1;
+  return (
+    <SlideHeading title={slide.title?.trim() || DEFAULT_TITLES[slide.type]}>
+      <NumberedRows items={items} maxRow={150} columns={columns} />
     </SlideHeading>
   );
 }

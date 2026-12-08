@@ -186,6 +186,14 @@ export interface CodeSlide {
   text?: string | null;
 }
 
+/** Savollar (`quiz`) yoki tasdiqlar (`true_false`): oddiy raqamli ro'yxat, variant/javobsiz. Eski
+ * JSON (`question` + `options`, `statements: [{text, answer}]`) ham o'qiladi. */
+export interface QuestionListSlide {
+  type: "quiz" | "true_false";
+  title?: string | null;
+  items: string[];
+}
+
 export type SupportedSlide =
   | TitleSlide
   | PlanSlide
@@ -212,7 +220,8 @@ export type SupportedSlide =
   | FormulaSlide
   | SolutionStepsSlide
   | TaskSlide
-  | CodeSlide;
+  | CodeSlide
+  | QuestionListSlide;
 export type SupportedType = SupportedSlide["type"];
 
 /** Ixtiyoriy slayd (JSON'dan): kamida `type`. */
@@ -251,6 +260,8 @@ export const SUPPORTED_TYPES: readonly SupportedType[] = [
   "solution_steps",
   "task",
   "code",
+  "quiz",
+  "true_false",
 ];
 
 export function isSupported(slide: AnySlide): boolean {
@@ -480,6 +491,22 @@ export function toSupported(slide: AnySlide): SupportedSlide | null {
         code: str(slide.code),
         text: str(slide.text) || null,
       };
+    case "quiz": {
+      const questions = list(slide.questions).map(str);
+      return {
+        type: "quiz",
+        title: str(slide.title) || null,
+        items: questions.length ? questions : [str(slide.question)].filter(Boolean),
+      };
+    }
+    case "true_false":
+      return {
+        type: "true_false",
+        title: str(slide.title) || null,
+        items: list(slide.statements).map((item) =>
+          typeof item === "string" ? item : str(obj(item).text),
+        ),
+      };
     default:
       return null;
   }
@@ -499,7 +526,22 @@ export const DEFAULT_TITLES = {
   vocabulary: "Yangi so'zlar",
   discussion: "Muhokama",
   task: "Mustaqil topshiriq",
+  quiz: "Savollar",
+  true_false: "To'g'ri yoki noto'g'ri?",
 } as const;
+
+/**
+ * Har taqdimot oxiridagi yakuniy slayd (JSON'ga yozilmaydi, titul fonida, o'rtada). Backend
+ * `deck/render.py` `ENDING` bilan bir xil — PPTX oxirida ham shu.
+ */
+export const ENDING_SLIDE: TitleSlide & AnySlide = {
+  type: "title",
+  title: "E'tiboringiz uchun rahmat!",
+  subtitle: "Taqdimot yakunlandi. Savollaringiz bo'lsa, bemalol so'rang.",
+};
+
+/** Taqdimot slaydlari + oxirida yakuniy slayd. */
+export const withEnding = (slides: AnySlide[]): AnySlide[] => [...slides, ENDING_SLIDE];
 
 /** Slayd ichidagi so'zlar (backend bilan bir xil). */
 export const SLIDE_WORDS = {

@@ -20,6 +20,7 @@ import { Link } from "@/lib/i18n/navigation";
 import {
   backgroundOf,
   SUPPORTED_TYPES,
+  withEnding,
   toSupported,
   type AnySlide,
 } from "@/lib/presentations/slide-renderer/slides";
@@ -47,12 +48,15 @@ import { TemplateDesignFields } from "./TemplateDesignFields";
 /** Forma o'zgarishi shuncha to'xtagach ko'rik so'raladi. */
 const PREVIEW_DEBOUNCE_MS = 300;
 
-/** Renderer biladigan har type'ning namunasi (backend registry'dan) — shu tartibda. */
+/** Renderer biladigan har type'ning namunasi (backend registry'dan) — shu tartibda; oxirida
+ * har taqdimotdagi yakuniy slayd. */
 function samplesOf(types: SlideTypes): AnySlide[] {
-  return SUPPORTED_TYPES.flatMap((type) => {
-    const sample = types.types.find((item) => item.type === type)?.sample as AnySlide | undefined;
-    return sample && toSupported(sample) ? [sample] : [];
-  });
+  return withEnding(
+    SUPPORTED_TYPES.flatMap((type) => {
+      const sample = types.types.find((item) => item.type === type)?.sample as AnySlide | undefined;
+      return sample && toSupported(sample) ? [sample] : [];
+    }),
+  );
 }
 
 /** Ko'rik uchun: fon slaydi tanlovi yuborilmaydi (fon rasmi bu yerda o'zgarmaydi). */

@@ -60,7 +60,8 @@ const types = {
     sample("cards_4", { title: "Organoidlar", items: [{ title: "Yadro", text: "Boshqaradi" }] }),
     sample("timeline", { title: "Sanalar", events: [{ date: "1665", text: "Guk" }] }),
     sample("summary", { items: ["Xulosa"] }),
-    sample("quiz", { question: "?" }),
+    sample("quiz", { questions: ["?"] }),
+    sample("table", { title: "Jadval" }),
   ],
 };
 const previewTemplateTheme = vi.fn(async () => ({
@@ -126,10 +127,13 @@ describe("TemplatePreviewView", () => {
       "cards_4",
       "timeline",
       "summary",
+      "quiz",
+      "title", // oxirida yakuniy slayd
     ]);
+    expect(cards.at(-1)?.textContent).toContain("E'tiboringiz uchun rahmat!");
     const bad = cards.filter((card) => card.dataset.problem).map((card) => card.dataset.type);
-    expect(bad).toEqual(["plan", "cards_4", "timeline", "summary"]);
-    expect(screen.getByTestId("preview-summary").textContent).toContain("4 / 5");
+    expect(bad).toEqual(["plan", "cards_4", "timeline", "summary", "quiz"]);
+    expect(screen.getByTestId("preview-summary").textContent).toContain("5 / 7");
     expect((screen.getByTestId("preview-save") as HTMLButtonElement).disabled).toBe(true);
   });
 

@@ -16,6 +16,7 @@ import {
   isSupported,
   parseDeck,
   SUPPORTED_TYPES,
+  withEnding,
   type AnySlide,
 } from "@/lib/presentations/slide-renderer/slides";
 import { resolveTheme, type ColorFix } from "@/lib/presentations/slide-renderer/theme";
@@ -61,7 +62,8 @@ export function HtmlRendererLab() {
   const text = edited ?? (slideTypes.data ? sampleText(slideTypes.data) : "");
   const deferred = useDeferredValue(text);
   const parsed = useMemo(() => (deferred.trim() ? parseDeck(deferred) : null), [deferred]);
-  const slides: AnySlide[] = useMemo(() => (parsed?.ok ? parsed.slides : []), [parsed]);
+  // Taqdimotdagidek oxirida yakuniy slayd (JSON'da yozilmaydi).
+  const slides: AnySlide[] = useMemo(() => (parsed?.ok ? withEnding(parsed.slides) : []), [parsed]);
 
   const [selected, setSelected] = useState(0);
   const current = Math.min(selected, Math.max(slides.length - 1, 0));
