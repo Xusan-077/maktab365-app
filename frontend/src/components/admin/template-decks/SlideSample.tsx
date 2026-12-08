@@ -2,7 +2,7 @@
 
 import "katex/dist/katex.min.css";
 import type { ReactNode } from "react";
-import { Check, ImageIcon, Lightbulb, X } from "lucide-react";
+import { ImageIcon, Lightbulb } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { TexMath } from "@/components/presentations/RichText";
 import { cn } from "@/lib/utils/cn";
@@ -33,6 +33,7 @@ const SLIDE_TEXT = {
   plan: "Dars rejasi",
   fillBlanks: "Bo'sh joyni to'ldiring",
   trueFalse: "To'g'ri yoki noto'g'ri?",
+  quiz: "Savollar",
   matching: "Moslashtiring",
   didYouKnow: "Bilasizmi?",
   pros: "Afzalliklari",
@@ -41,8 +42,6 @@ const SLIDE_TEXT = {
   effects: "Oqibatlar",
   answer: "Javob",
   source: "Manba",
-  true: "To'g'ri",
-  false: "Noto'g'ri",
 } as const;
 
 // --- Umumiy bloklar ---
@@ -617,18 +616,27 @@ function Body({ s, unknown }: { s: Json; unknown: string }): ReactNode {
       );
     case "plan":
     case "summary":
-    case "points": {
-      const fallback =
-        type === "plan" ? SLIDE_TEXT.plan : type === "summary" ? SLIDE_TEXT.summary : "";
+    case "points":
+    case "quiz":
+    case "true_false": {
+      const fallbacks: Record<string, string> = {
+        plan: SLIDE_TEXT.plan,
+        summary: SLIDE_TEXT.summary,
+        quiz: SLIDE_TEXT.quiz,
+        true_false: SLIDE_TEXT.trueFalse,
+      };
+      const fallback = fallbacks[type] ?? "";
+      // quiz — savollar, true_false — tasdiqlar (eski `{text, answer}` shakli ham).
+      const items = type === "quiz" ? s.questions : type === "true_false" ? s.statements : s.items;
       return (
         <>
           <Title>{str(s.title) || fallback}</Title>
           <ol className="flex flex-col gap-[0.4em]">
-            {list(s.items).map((item, index) => (
+            {list(items).map((item, index) => (
               <li key={index}>
                 <Box className="flex items-center gap-[0.5em] py-[0.4em]">
                   {type === "points" ? <Badge>•</Badge> : <Badge>{index + 1}</Badge>}
-                  <span className="text-[0.95em]">{str(item)}</span>
+                  <span className="text-[0.95em]">{str(obj(item).text) || str(item)}</span>
                 </Box>
               </li>
             ))}
@@ -656,32 +664,6 @@ function Body({ s, unknown }: { s: Json; unknown: string }): ReactNode {
           </Box>
         </div>
       );
-    case "quiz": {
-      const answer = Number(s.answer);
-      return (
-        <>
-          <Title>{str(s.question)}</Title>
-          <Grid cols={2}>
-            {list(s.options).map((option, index) => {
-              const right = index === answer;
-              return (
-                <Box
-                  key={index}
-                  className={cn(
-                    "flex items-center gap-[0.5em] py-[0.7em]",
-                    right && "border-success bg-success-soft ring-success ring-[0.1em]",
-                  )}
-                >
-                  <Badge className={cn(right && "bg-success")}>{LETTERS[index]}</Badge>
-                  <span className="flex-1">{str(option)}</span>
-                  {right && <Check className="text-success size-[1.1em]" aria-hidden="true" />}
-                </Box>
-              );
-            })}
-          </Grid>
-        </>
-      );
-    }
     case "formula":
       return (
         <>
@@ -768,37 +750,6 @@ function Body({ s, unknown }: { s: Json; unknown: string }): ReactNode {
               );
             })}
           </ol>
-        </>
-      );
-    case "true_false":
-      return (
-        <>
-          <Title>{str(s.title) || SLIDE_TEXT.trueFalse}</Title>
-          <div className="flex flex-col gap-[0.4em]">
-            {list(s.statements).map((raw, index) => {
-              const right = obj(raw).answer === true;
-              return (
-                <Box key={index} className="flex items-center gap-[0.5em]">
-                  <span className="flex-1">{str(obj(raw).text)}</span>
-                  <span
-                    className={cn(
-                      "inline-flex items-center gap-[0.2em] rounded-full px-[0.5em] py-[0.1em] text-[0.8em] font-bold",
-                      right
-                        ? "bg-success-soft text-success-soft-foreground"
-                        : "bg-danger-soft text-danger-soft-foreground",
-                    )}
-                  >
-                    {right ? (
-                      <Check className="size-[1em]" aria-hidden="true" />
-                    ) : (
-                      <X className="size-[1em]" aria-hidden="true" />
-                    )}
-                    {right ? SLIDE_TEXT.true : SLIDE_TEXT.false}
-                  </span>
-                </Box>
-              );
-            })}
-          </div>
         </>
       );
     case "matching": {

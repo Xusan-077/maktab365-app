@@ -110,7 +110,9 @@ export function PanelSearch({
       >
         <Search className="size-4 shrink-0" aria-hidden />
         {variant === "icon" ? (
-          <kbd className="text-faint hidden font-sans text-xs font-medium whitespace-nowrap lg:inline">Ctrl K</kbd>
+          <kbd className="text-faint hidden font-sans text-xs font-medium whitespace-nowrap lg:inline">
+            Ctrl K
+          </kbd>
         ) : (
           <>
             <span className="hidden flex-1 text-left lg:inline">{t("placeholder")}</span>
@@ -182,10 +184,7 @@ export function PanelSearch({
               <ul>
                 {subjectHits.map((subject) => (
                   <li key={subject.slug}>
-                    <Link
-                      href={`${ROUTES.textbooks}?fan=${subject.slug}`}
-                      className={itemClasses}
-                    >
+                    <Link href={`${ROUTES.textbooks}?fan=${subject.slug}`} className={itemClasses}>
                       <span className="font-medium">{getLocalized(subject.title, locale)}</span>
                     </Link>
                   </li>

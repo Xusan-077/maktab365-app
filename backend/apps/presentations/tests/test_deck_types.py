@@ -87,7 +87,9 @@ def test_sample_is_valid_and_has_limits(name):
 
 def test_limits_describe_numbers_and_booleans():
     fields = {f["path"]: f for f in limits(REGISTRY["true_false"].schema)}
-    assert fields["statements.*.answer"]["kind"] == "boolean"
+    assert fields["statements"] == {"path": "statements", "required": True, "kind": "list",
+                                    "min": 1, "max": 6}  # fmt: skip
+    assert fields["statements.*"]["kind"] == "text"
     fields = {f["path"]: f for f in limits(REGISTRY["labeled_diagram"].schema)}
     assert fields["labels.*.x"] == {"path": "labels.*.x", "required": True, "kind": "number",
                                     "min": 0, "max": 100}  # fmt: skip
@@ -146,8 +148,8 @@ def test_code_limits_and_raw_text():
 
 def test_types_and_ranges():
     statements = copy.deepcopy(REGISTRY["true_false"].sample)
-    statements["statements"][0]["answer"] = "ha"
-    assert errors_of(statements) == {"slides.1.statements.0.answer": ["invalid_type"]}
+    statements["statements"] = statements["statements"] * 2
+    assert errors_of(statements) == {"slides.1.statements": ["too_many"]}
     pie = copy.deepcopy(REGISTRY["pie_chart"].sample)
     pie["items"][0]["value"] = 0
     assert errors_of(pie) == {"slides.1.items.0.value": ["out_of_range"]}
@@ -205,9 +207,33 @@ def test_answers_go_to_notes(templates):
     deck = deck_of(*(REGISTRY[n].sample for n in ("true_false", "matching", "fill_blanks")))
     _slides, result = _render(templates, "light", deck)
     notes = [s.notes_slide.notes_text_frame.text for s in PptxFile(io.BytesIO(result.data)).slides]
-    assert notes[1].startswith("Javoblar") and "2. T" in notes[1]
+    assert notes[1] == ""  # true_false — javobsiz ro'yxat
     assert notes[2].startswith("Javoblar") and "1–" in notes[2]
     assert "1492" in notes[3]
+
+
+def test_quiz_and_true_false_accept_legacy_json():
+    """Bazadagi eski shakl: bitta savol + variantlar, tasdiq + javob — savol/tasdiq matni qoladi."""
+    quiz = {"type": "quiz", "question": "Kim?", "options": ["A", "B", "C", "D"], "answer": 1}
+    statements = {"type": "true_false", "statements": [{"text": "Yer yumaloq.", "answer": True}]}
+    slides, errors = validate_design(deck_of(quiz, statements))
+    assert errors == {}
+    assert slides[1] == {"type": "quiz", "questions": ["Kim?"]}
+    assert slides[2] == {"type": "true_false", "statements": ["Yer yumaloq."]}
+
+
+def test_quiz_and_true_false_render_legacy_slides(templates):
+    """Bazada saqlangan eski shakl (validatsiyasiz) ham chiziladi."""
+    quiz = {"type": "quiz", "question": "Kim?", "options": ["A", "B", "C", "D"], "answer": 1}
+    statements = {"type": "true_false", "statements": [{"text": "Yer yumaloq.", "answer": True}]}
+    deck = deck_of(quiz, statements)
+    data, _design = templates["light"]
+    result = render_design(data, deck["slides"], _design)
+    texts = [
+        " ".join(shape.text_frame.text for shape in slide.shapes if shape.has_text_frame)
+        for slide in PptxFile(io.BytesIO(result.data)).slides
+    ]
+    assert "Kim?" in texts[1] and "Yer yumaloq." in texts[2]
 
 
 def test_formula_is_a_picture(templates):

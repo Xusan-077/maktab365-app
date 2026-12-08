@@ -17,7 +17,14 @@ import { KindContext } from "./parts";
 import { DidYouKnowView, DiscussionView, KeyTakeawayView } from "./slides/callouts";
 import { Cards4View, CardsView, FactsView, VocabularyView } from "./slides/cards";
 import { BeforeAfterView, CauseEffectView, ComparisonView, ProsConsView } from "./slides/compare";
-import { PlanView, PointsView, SummaryView, TimelineView, TitleView } from "./slides/kinds";
+import {
+  PlanView,
+  PointsView,
+  QuestionListView,
+  SummaryView,
+  TimelineView,
+  TitleView,
+} from "./slides/kinds";
 import { FormulaView, SolutionStepsView } from "./slides/math";
 import { CycleView, ProcessStepsView, PyramidView, VerticalTimelineView } from "./slides/sequence";
 import {
@@ -95,6 +102,9 @@ function SlideBody({ slide }: { slide: SupportedSlide }) {
       return <TaskView slide={slide} />;
     case "code":
       return <CodeView slide={slide} />;
+    case "quiz":
+    case "true_false":
+      return <QuestionListView slide={slide} />;
     default: {
       const never: never = slide;
       return never;

@@ -240,6 +240,22 @@ describe("SlideRenderer", () => {
       { type: "code", title: "T", language: "Python", code: "print(1)\n  x = 2", text: "Izoh" },
       ["Python", "print(1)\n  x = 2", "Izoh"],
     ],
+    [
+      { type: "quiz", questions: ["Kim ochgan?", "Qachon?"] },
+      ["Savollar", "Kim ochgan?", "Qachon?"],
+    ],
+    [
+      { type: "quiz", question: "Eski savol?", options: ["A", "B", "C", "D"], answer: 1 },
+      ["Savollar", "Eski savol?"],
+    ],
+    [
+      { type: "true_false", title: "Tekshiring", statements: ["Yer yumaloq."] },
+      ["Tekshiring", "Yer yumaloq."],
+    ],
+    [
+      { type: "true_false", statements: [{ text: "Eski tasdiq.", answer: true }] },
+      ["To'g'ri yoki noto'g'ri?", "Eski tasdiq."],
+    ],
   ])("%o — chiziladi", (slide, texts) => {
     const { container } = show(slide as AnySlide);
     for (const text of texts) expect(container.textContent).toContain(text);
@@ -258,8 +274,8 @@ describe("SlideRenderer", () => {
   });
 
   it("hali yo'q type — belgi, yiqilmaydi", () => {
-    show({ type: "quiz", question: "?" });
-    expect(screen.getByText("«quiz» turi HTML renderer'da hali yo'q")).toBeTruthy();
+    show({ type: "table", title: "?" });
+    expect(screen.getByText("«table» turi HTML renderer'da hali yo'q")).toBeTruthy();
   });
 });
 

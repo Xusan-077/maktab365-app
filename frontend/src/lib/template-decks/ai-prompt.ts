@@ -47,7 +47,7 @@ Qoidalar:
 4. Belgi va son chegaralari (oshirib yuborilsa taqdimot qabul qilinmaydi — matnni qisqa va aniq yoz):
 ${limits}
 5. Ro'yxatlarda elementlar soni chegaradan oshmasin; kam bo'lsa ham bo'ladi — bo'sh element yozma.
-6. quiz: "options" aynan 4 ta; "answer" — to'g'ri variant tartib raqami 0 dan 3 gacha (0 — birinchi). To'g'ri javob variantlar orasida turlicha joylashsin.
+6. quiz — mavzu bo'yicha 5–6 ta savol ("questions"), true_false — 5–6 ta tasdiq ("statements"): faqat matn, variant va javob yozma. Oxirgi "Rahmat" slaydini yozma — u avtomatik qo'shiladi.
 7. Formula maydonlari — LaTeX, $ belgisisiz (masalan \frac{a}{b}). fill_blanks gaplarida bo'sh joy "___". code — qatorlar "\n" bilan. Jadval qatorlari va diagramma qiymatlari soni ustunlar/toifalar soniga teng bo'lsin. Rasmlarda "asset_id": null qoldir — rasmni admin o'zi yuklaydi.
 8. Faktlar aniq va o'quv dasturiga mos bo'lsin; ishonching komil bo'lmagan sana yoki raqamni yozma.
 

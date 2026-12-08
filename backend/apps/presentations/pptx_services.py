@@ -380,7 +380,7 @@ def build_pptx(
     `warnings` berilsa, sig'magan matnlar unga yoziladi (`{slide, text}`)."""
     data = _read(template.file.name)
     if template.kind == TemplateKind.DESIGN:
-        result = render_design(data, slides, template.design, topic, images=_image)
+        result = render_design(data, slides, template.design, topic, images=_image, ending=True)
         if result.overflows:
             logger.warning("deck_text_overflow", count=len(result.overflows))
         if warnings is not None:

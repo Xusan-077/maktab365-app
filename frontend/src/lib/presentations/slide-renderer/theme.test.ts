@@ -10,7 +10,7 @@ import {
   readable,
   withLightness,
 } from "./contrast";
-import { parseDeck } from "./slides";
+import { ENDING_SLIDE, parseDeck, toSupported, withEnding } from "./slides";
 import { resolveTheme, type HtmlTheme, type HtmlThemeKind } from "./theme";
 
 const kind = (style: Partial<HtmlThemeKind["style"]> = {}, surface = "FFFFFF"): HtmlThemeKind => ({
@@ -124,8 +124,7 @@ describe("parseDeck", () => {
 });
 
 describe("toSupported", () => {
-  it("noto'g'ri maydonlar bo'sh bo'ladi, renderer yiqilmaydi", async () => {
-    const { toSupported } = await import("./slides");
+  it("noto'g'ri maydonlar bo'sh bo'ladi, renderer yiqilmaydi", () => {
     expect(toSupported({ type: "cards_4", title: 5, items: [null, { title: "A" }] })).toEqual({
       type: "cards_4",
       title: "5",
@@ -139,6 +138,18 @@ describe("toSupported", () => {
       title: null,
       items: [],
     });
-    expect(toSupported({ type: "quiz" })).toBeNull();
+    expect(toSupported({ type: "quiz" })).toEqual({ type: "quiz", title: null, items: [] });
+    expect(toSupported({ type: "table" })).toBeNull();
+  });
+});
+
+describe("withEnding", () => {
+  it("oxiriga yakuniy slayd (titul fonida) qo'shiladi, asl ro'yxat o'zgarmaydi", () => {
+    const slides = [{ type: "title", title: "Mavzu" }];
+    const deck = withEnding(slides);
+    expect(deck).toHaveLength(2);
+    expect(deck[1]).toBe(ENDING_SLIDE);
+    expect(slides).toHaveLength(1);
+    expect(toSupported(ENDING_SLIDE)).toMatchObject({ type: "title", title: ENDING_SLIDE.title });
   });
 });
