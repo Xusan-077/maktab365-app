@@ -20,7 +20,7 @@ from apps.presentations.pptx_sample import DARK, build_design_template
 PHASE_2 = {
     "cards_2x2", "cards_3", "quote", "key_takeaway", "comparison_3", "pros_cons", "cause_effect",
     "before_after", "vertical_timeline", "process_steps", "cycle", "pyramid", "statistics",
-    "table", "image_text",
+    "image_text",
 }  # fmt: skip
 PHASE_3 = {
     "bar_chart", "line_chart", "pie_chart", "image_gallery", "full_image", "person_profile",
@@ -28,7 +28,7 @@ PHASE_3 = {
 }  # fmt: skip
 SUBJECT = {
     "plan", "formula", "solution_steps", "task", "discussion", "fill_blanks", "true_false",
-    "matching", "did_you_know", "vocabulary", "code",
+    "did_you_know", "vocabulary", "code",
 }  # fmt: skip
 # Tarix shablonidagi kabi tor xavfsiz hudud — chegaralar shunda ham sig'ishi kerak.
 NARROW = {"left": 10, "top": 15, "right": 13, "bottom": 12}
@@ -74,8 +74,10 @@ def test_registry_has_all_planned_types():
     assert {stages[name] for name in PHASE_2} == {2}
     assert {stages[name] for name in PHASE_3} == {3}
     assert {stages[name] for name in SUBJECT} == {4}
-    # Eski JSON type'lari yangi shablonda ham chiziladi.
-    assert set(DECK_SLIDE_TYPES) <= set(REGISTRY)
+    # Eski JSON type'lari yangi shablonda ham chiziladi — olib tashlangan `table` dan tashqari
+    # (u faqat eski maketli shablonda qoldi).
+    assert set(DECK_SLIDE_TYPES) - set(REGISTRY) == {"table"}
+    assert not {"matching", "table"} & set(REGISTRY)
 
 
 @pytest.mark.parametrize("name", sorted(REGISTRY))
@@ -117,10 +119,7 @@ def test_formula_inside_steps_and_symbols_is_checked():
     assert errors_of(slide) == {"slides.1.symbols.0.symbol": ["invalid_formula"]}
 
 
-def test_row_and_series_lengths_must_match():
-    table = copy.deepcopy(REGISTRY["table"].sample)
-    table["rows"][1] = ["faqat", "ikki"]
-    assert errors_of(table) == {"slides.1.rows": ["length_mismatch"]}
+def test_series_lengths_must_match():
     chart = copy.deepcopy(REGISTRY["line_chart"].sample)
     chart["series"][0]["values"] = [1, 2]
     assert errors_of(chart) == {"slides.1.series": ["length_mismatch"]}
@@ -194,22 +193,32 @@ def test_longest_text_fits(templates, tone, index):
     assert result.overflows == [], [(slides[o.slide]["type"], o.text) for o in result.overflows]
 
 
-def test_charts_and_tables_are_native_objects(templates):
-    deck = deck_of(*(REGISTRY[name].sample for name in ("bar_chart", "line_chart", "pie_chart",
-                                                         "table")))  # fmt: skip
+def test_charts_are_native_objects(templates):
+    deck = deck_of(*(REGISTRY[name].sample for name in ("bar_chart", "line_chart", "pie_chart")))
     _slides, result = _render(templates, "light", deck)
     prs = PptxFile(io.BytesIO(result.data))
     assert [any(s.has_chart for s in prs.slides[i].shapes) for i in (1, 2, 3)] == [True] * 3
-    assert any(s.has_table for s in prs.slides[4].shapes)
+
+
+def test_removed_types_are_rejected_and_skipped_when_stored(templates):
+    """`matching` va `table` olib tashlangan: yangi JSON'da xato, bazadagi eski taqdimotda esa shu
+    slayd tushirib qoldiriladi (qolgani chiziladi)."""
+    matching = {"type": "matching", "left": ["a", "b"], "right": ["1", "2"]}
+    table = {"type": "table", "title": "T", "columns": ["a", "b"], "rows": [["1", "2"]]}
+    assert errors_of(matching) == {"slides.1.type": ["unknown_type"]}
+    assert errors_of(table) == {"slides.1.type": ["unknown_type"]}
+    stored = deck_of(table, REGISTRY["quote"].sample)["slides"]
+    data, design = templates["light"]
+    prs = PptxFile(io.BytesIO(render_design(data, stored, design).data))
+    assert len(prs.slides) == len(stored) - 1
 
 
 def test_answers_go_to_notes(templates):
-    deck = deck_of(*(REGISTRY[n].sample for n in ("true_false", "matching", "fill_blanks")))
+    deck = deck_of(*(REGISTRY[n].sample for n in ("true_false", "fill_blanks")))
     _slides, result = _render(templates, "light", deck)
     notes = [s.notes_slide.notes_text_frame.text for s in PptxFile(io.BytesIO(result.data)).slides]
     assert notes[1] == ""  # true_false — javobsiz ro'yxat
-    assert notes[2].startswith("Javoblar") and "1–" in notes[2]
-    assert "1492" in notes[3]
+    assert notes[2].startswith("Javoblar") and "1492" in notes[2]
 
 
 def test_quiz_and_true_false_accept_legacy_json():

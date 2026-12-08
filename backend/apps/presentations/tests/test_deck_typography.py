@@ -106,21 +106,6 @@ def test_statistics_numbers_are_large_and_accented(template):
     assert len(accent) == 1 and accent != {str(r.font.color.rgb) for r in labels}
 
 
-def test_table_is_large_bold_first_column_and_fills_space(template):
-    slides, pptx, scale = _render(template, REGISTRY["table"].sample)
-    slide = _slide_of(slides, pptx, "table")
-    table = next(s for s in slide.shapes if s.has_table)
-    grid = table.table
-    for r, row in enumerate(grid.rows):
-        for c, cell in enumerate(row.cells):
-            run = cell.text_frame.paragraphs[0].runs[0]
-            assert run.font.size.pt >= typo.TABLE_MIN * scale - 0.05
-            assert run.font.bold == (r == 0 or c == 0)
-    heights = {row.height for row in list(grid.rows)[1:]}
-    assert max(heights) - min(heights) < 914400 * 0.05  # qatorlar teng cho'zilgan
-    assert table.height > pptx.slide_height * 0.4
-
-
 def test_plan_two_columns_equal_rows_and_font(template):
     items = [f"{n}-band: kashfiyotlar va ularning natijalari" for n in range(1, 8)]
     plan = {"type": "plan", "title": "Dars rejasi", "items": items}

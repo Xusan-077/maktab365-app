@@ -6,18 +6,14 @@ import math
 import random
 from typing import Annotated
 
-from pptx.dml.color import RGBColor
-from pptx.enum.text import MSO_ANCHOR
-from pptx.util import Pt
 from pydantic import AfterValidator, Field, StringConstraints
 from pydantic_core import PydanticCustomError
 
 from .. import typography as typo
-from ..canvas import Canvas, Overflow
+from ..canvas import Canvas
 from ..formula import formula_error
 from ..geometry import Box, centered_offset
 from ..style import readable_on
-from ..text import SAFETY as fitting_safety
 from . import Strict, text
 
 # --- Schema qismlari ---
@@ -183,108 +179,6 @@ def arrows_between(ctx: Canvas, cells: list[Box], color: str | None = None) -> N
         width = size / ctx.aspect
         mid_y = left.y + left.h / 2
         ctx.arrow(Box(left.right + (gap - width) / 2, mid_y - size / 2, width, size), color)
-
-
-def table(
-    ctx: Canvas,
-    box: Box,
-    columns: list[str],
-    rows: list[list[str]],
-    *,
-    max_pt: float = typo.BODY_MAX,
-    widths: list[float] | None = None,
-):
-    """PowerPoint'ning o'z jadvali: sarlavha qatori accent rangda, qolgani karta rangida,
-    birinchi ustun qalin. Shrift barcha kataklarga sig'adigan umumiy o'lchamda (kamida
-    `typo.TABLE_MIN`), qatorlar hududni to'liq egallaydi."""
-    style = ctx.style
-    count = len(rows) + 1
-    widths = widths or [1 / len(columns)] * len(columns)
-    pad = 0.015
-    row_h = box.h / count
-
-    def cell_boxes(row_height: float) -> list[tuple[Box, str]]:
-        out = []
-        for values in [columns, *rows]:
-            for share, value in zip(widths, values, strict=True):
-                out.append((Box(0, 0, box.w * share - 2 * pad / ctx.aspect,
-                                row_height - 2 * pad), value))  # fmt: skip
-        return out
-
-    size = ctx.fit_pt(cell_boxes(row_h), max_pt=max_pt, min_pt=typo.TABLE_MIN, bold=True)
-
-    def needs(pt: float) -> list[float]:
-        # Qator bo'yi — eng ko'p qatorli katakka yetarli (LibreOffice qatorni o'zi cho'zadi,
-        # shuning uchun jami bo'y hududdan oshmasligi shart).
-        # `height_of` matn ramkasi chekkalarini (inset) qo'shadi — katakda ular yo'q, o'rniga
-        # `pad` margin: enga qaytarib qo'shiladi, bo'ydan ayiriladi.
-        inset_w, inset_h = 2 * ctx._inset() / ctx.width, 2 * ctx._inset() / ctx.height
-        return [
-            max(
-                (ctx.height_of(Box(0, 0, box.w * share - 2 * pad / ctx.aspect + inset_w, 1),
-                               value, pt, bold=index == 0 or column == 0) - inset_h)
-                * fitting_safety
-                for column, (share, value) in enumerate(zip(widths, values, strict=True))
-            )
-            + pad
-            for index, values in enumerate([columns, *rows])
-        ]  # fmt: skip
-
-    need = needs(size)
-    # 24pt da sig'masa (schema chegarasidagi matn) — kartadan chiqmasin, kichrayadi.
-    while sum(need) > box.h and size > typo.EMERGENCY:
-        size = max(typo.EMERGENCY, size - 0.5)
-        need = needs(size)
-    if sum(need) > box.h:  # oxirgi chora: kataklar ichki bo'shlig'i kichrayadi
-        pad = 0.008
-        need = needs(size)
-    if sum(need) > box.h:
-        ctx.overflows.append(Overflow(" ".join(columns)[:60], size))
-    head_size = size
-    total = sum(need)
-    # Qatorlar hududni to'liq egallaydi: qo'shimcha joy qatorlarga teng bo'linadi.
-    spare = max(0.0, box.h - total) / count
-    heights = [h + spare for h in need] if total <= box.h else [h * box.h / total for h in need]
-    height = sum(heights)
-    top = box.y + centered_offset(box.h, height, 0.2)
-    shape = ctx.slide.shapes.add_table(
-        count, len(columns), *ctx._emu(Box(box.x, top, box.w, height))
-    )
-    grid = shape.table
-    grid.first_row = True
-    grid.horz_banding = False
-    for index, share in enumerate(widths):
-        grid.columns[index].width = int(box.w * share * ctx.width)
-    for index, value in enumerate(heights):
-        grid.rows[index].height = int(value * ctx.height)
-    inset = int(pad * ctx.height)
-    for r, values in enumerate([columns, *rows]):
-        for c, value in enumerate(values):
-            cell = grid.cell(r, c)
-            cell.margin_left = cell.margin_right = inset
-            cell.margin_top = cell.margin_bottom = inset // 2
-            cell.fill.solid()
-            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
-
-            fill = style.accent if r == 0 else (style.card if r % 2 else _zebra(style))
-            cell.fill.fore_color.rgb = RGBColor.from_string(fill)
-            frame = cell.text_frame
-            frame.word_wrap = True
-            paragraph = frame.paragraphs[0]
-            run = paragraph.add_run()
-            run.text = value
-            run.font.size = Pt(ctx.pt(head_size if r == 0 else size))
-            run.font.bold = r == 0 or c == 0
-            run.font.name = style.body_font
-            color = readable_on(style.accent) if r == 0 else style.card_text
-            run.font.color.rgb = RGBColor.from_string(color)
-    return shape
-
-
-def _zebra(style) -> str:
-    from ..style import mix
-
-    return mix(style.card, style.accent, 0.08)
 
 
 def list_card(
