@@ -35,6 +35,10 @@ export const SIZE = {
 
 export const KindContext = createContext<ResolvedKind | null>(null);
 
+/** Yuklangan rasm yo'li (`asset_id`) → manzil (`SlideRenderer imageUrl`); berilmasa `null`. */
+export type ImageUrlResolver = (assetId: string) => string | null;
+export const ImageUrlContext = createContext<ImageUrlResolver | null>(null);
+
 export function useKind(): ResolvedKind {
   const kind = useContext(KindContext);
   if (!kind) throw new Error("useKind: SlideRenderer ichida emas");

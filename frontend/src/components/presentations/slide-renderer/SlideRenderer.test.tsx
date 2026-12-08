@@ -45,10 +45,10 @@ const kind: HtmlThemeKind = {
 };
 const theme = resolveTheme({ version: 1, title: kind, content: kind });
 
-function show(slide: AnySlide) {
+function show(slide: AnySlide, imageUrl?: (assetId: string) => string | null) {
   return render(
     <NextIntlClientProvider locale="uz" messages={uz}>
-      <SlideRenderer slide={slide} theme={theme} />
+      <SlideRenderer slide={slide} theme={theme} imageUrl={imageUrl} />
     </NextIntlClientProvider>,
   );
 }
@@ -256,6 +256,101 @@ describe("SlideRenderer", () => {
       { type: "true_false", statements: [{ text: "Eski tasdiq.", answer: true }] },
       ["To'g'ri yoki noto'g'ri?", "Eski tasdiq."],
     ],
+    [
+      { type: "fill_blanks", sentences: [{ text: "Amerikani ___ yilda.", answer: "1492" }] },
+      ["Bo'sh joyni to'ldiring", "Amerikani ________ yilda."],
+    ],
+    [
+      {
+        type: "statistics",
+        title: "T",
+        stats: [{ value: "270", label: "dengizchi", text: "Boshida" }],
+      },
+      ["270", "dengizchi", "Boshida"],
+    ],
+    [
+      {
+        type: "bar_chart",
+        title: "T",
+        unit: "oy",
+        categories: ["Diash", "Kolumb"],
+        series: [{ name: "A", values: [16, 7.5] }],
+      },
+      ["oy", "Diash", "Kolumb", "16", "7.5"],
+    ],
+    [
+      {
+        type: "line_chart",
+        title: "T",
+        categories: ["1520", "1540"],
+        series: [
+          { name: "Kumush", values: [2, 18] },
+          { name: "Oltin", values: [1, 3] },
+        ],
+      },
+      ["Kumush", "Oltin", "1520", "18"],
+    ],
+    [
+      {
+        type: "pie_chart",
+        title: "T",
+        items: [
+          { label: "Ispaniya", value: 3 },
+          { label: "Angliya", value: 1 },
+        ],
+      },
+      ["Ispaniya", "75%", "Angliya", "25%"],
+    ],
+    [
+      {
+        type: "image_text",
+        title: "T",
+        text: "Karavella",
+        image: { description: "Kema", asset_id: null },
+      },
+      ["Karavella"],
+    ],
+    [
+      {
+        type: "full_image",
+        image: { description: "Qirg'oq rasmi", asset_id: null },
+        title: "1492",
+        caption: "Bagama",
+      },
+      ["Qirg'oq rasmi", "1492", "Bagama"],
+    ],
+    [
+      {
+        type: "image_gallery",
+        title: "T",
+        images: [
+          { image: { description: "Xarita" }, caption: "Ptolemey" },
+          { image: { description: "Xarita 2" } },
+        ],
+      },
+      ["Xarita", "Ptolemey", "Xarita 2"],
+    ],
+    [
+      {
+        type: "person_profile",
+        name: "Vasko da Gama",
+        years: "1469–1524",
+        facts: ["Kalikutga yetdi"],
+      },
+      ["Vasko da Gama", "1469–1524", "Kalikutga yetdi"],
+    ],
+    [
+      {
+        type: "labeled_diagram",
+        title: "T",
+        image: { description: "Chizma" },
+        labels: [
+          { x: 30, y: 25, text: "Yelkan" },
+          { x: 80, y: 60, text: "Rul" },
+        ],
+      },
+      ["Chizma", "Yelkan", "Rul"],
+    ],
   ])("%o — chiziladi", (slide, texts) => {
     const { container } = show(slide as AnySlide);
     for (const text of texts) expect(container.textContent).toContain(text);
@@ -271,6 +366,35 @@ describe("SlideRenderer", () => {
     } as AnySlide);
     expect(container.querySelector("[data-testid='slide-formula'] .katex")).toBeTruthy();
     expect(container.textContent).toContain("— son");
+  });
+
+  it("rasm: JSON'dagi url yoki asset_id → imageUrl; yo'q bo'lsa tavsifli joy", () => {
+    const slide = {
+      type: "image_gallery",
+      title: "T",
+      images: [
+        { image: { description: "A", asset_id: "images/a-1.png" } },
+        { image: { description: "B", url: "https://cdn/b.webp" } },
+        { image: { description: "C", asset_id: "images/c-1.png" } },
+      ],
+    } as AnySlide;
+    const { container } = show(slide, (id) =>
+      id === "images/a-1.png" ? `https://cdn/${id}` : null,
+    );
+    const sources = [...container.querySelectorAll("img")].map((img) => img.getAttribute("src"));
+    expect(sources).toEqual(["https://cdn/images/a-1.png", "https://cdn/b.webp"]);
+    expect(container.querySelectorAll("[data-testid='slide-image-placeholder']")).toHaveLength(1);
+  });
+
+  it("image_text: rasm yo'q — rasm joyi ham yo'q, matn butun enda", () => {
+    const { container } = show({
+      type: "image_text",
+      title: "T",
+      text: "Matn",
+      image: { description: "Kema", asset_id: null },
+    } as AnySlide);
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("[data-testid='slide-image-placeholder']")).toBeNull();
   });
 
   it("hali yo'q type — belgi, yiqilmaydi", () => {

@@ -3,6 +3,7 @@
 import {
   DEFAULT_TITLES,
   type PlanSlide,
+  type FillBlanksSlide,
   type PointsSlide,
   type QuestionListSlide,
   type SummarySlide,
@@ -87,6 +88,20 @@ export function QuestionListView({ slide }: { slide: QuestionListSlide }) {
   return (
     <SlideHeading title={slide.title?.trim() || DEFAULT_TITLES[slide.type]}>
       <NumberedRows items={items} maxRow={150} columns={columns} />
+    </SlideHeading>
+  );
+}
+
+// --- fill_blanks: gaplar, `___` o'rnida chiziq (javob slaydda emas — backend izohga yozadi) ---
+
+/** Backend `fill_blanks.SHOWN` bilan bir xil. */
+const BLANK_SHOWN = "________";
+
+export function FillBlanksView({ slide }: { slide: FillBlanksSlide }) {
+  const items = slide.sentences.map((sentence) => sentence.replaceAll("___", BLANK_SHOWN));
+  return (
+    <SlideHeading title={slide.title?.trim() || DEFAULT_TITLES.fill_blanks}>
+      <NumberedRows items={items} maxRow={150} />
     </SlideHeading>
   );
 }
