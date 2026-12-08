@@ -4610,10 +4610,7 @@
         "text": "matn",
         "muted": "ikkinchi darajali matn",
         "accentText": "ajratilgan matn",
-        "onAccent": "raqam (accent ustida)",
-        "cardText": "karta matni",
-        "cardMuted": "karta izohi",
-        "cardAccent": "kartadagi ajratilgan"
+        "onAccent": "raqam (accent ustida)"
       }
     },
     "preview": {

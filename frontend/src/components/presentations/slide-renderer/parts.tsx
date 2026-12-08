@@ -73,7 +73,10 @@ export function SlideHeading({ title, children }: { title: string; children: Rea
   );
 }
 
-/** Karta: shablon rangi (shaffoflik bilan), chegara va accent chiziq (tepada yoki chapda). */
+/**
+ * Blok (karta o'rnida): fonsiz, soyasiz va chegarasiz — matnning o'zi slayd foni ustida; faqat
+ * ingichka accent chiziq (tepada yoki chapda) bloklarni ajratadi.
+ */
 export function Card({
   edge = "top",
   className,
@@ -90,21 +93,20 @@ export function Card({
     <div
       className={cn("relative flex min-h-0 min-w-0 overflow-hidden", className)}
       style={{
-        background: kind.colors.card,
-        borderRadius: SIZE.radius,
-        border: kind.borderPx ? `${kind.borderPx}px solid ${kind.colors.border}` : undefined,
-        boxShadow: "0 6px 24px rgb(0 0 0 / 0.08)",
-        color: kind.colors.cardText,
+        color: kind.colors.text,
         ...style,
       }}
       data-testid="slide-card"
     >
       <div
         aria-hidden="true"
-        className={cn("absolute", edge === "top" ? "inset-x-0 top-0" : "inset-y-0 left-0")}
+        className={cn(
+          "absolute rounded-full",
+          edge === "top" ? "inset-x-0 top-0" : "inset-y-0 left-0",
+        )}
         style={{
           background: kind.colors.accent,
-          [edge === "top" ? "height" : "width"]: SIZE.edge,
+          [edge === "top" ? "height" : "width"]: SIZE.edge * 0.6,
         }}
       />
       {children}

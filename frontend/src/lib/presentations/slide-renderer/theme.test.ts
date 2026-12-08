@@ -86,19 +86,11 @@ describe("resolveTheme", () => {
     );
   });
 
-  it("yarim shaffof karta matni fon bilan aralashgan rangga qarab tekshiriladi", () => {
-    // Oq karta 50% to'q fonda — kulrang; oq matn yetmaydi.
-    const card = kind({ card: "FFFFFF", card_alpha: 50, card_text: "FFFFFF" }, "000000");
-    const result = resolveTheme(theme(card));
-    expect(result.content.colors.card).toBe("rgb(255 255 255 / 50%)");
-    expect(result.fixes.some((fix) => fix.role === "cardText")).toBe(true);
-  });
-
-  it("chegara faqat qalinlik berilganda", () => {
-    expect(resolveTheme(theme(kind({ border: "15540D", border_pt: 0 }))).content.borderPx).toBe(0);
-    const bordered = resolveTheme(theme(kind({ border: "15540D", border_pt: 1.5 }))).content;
-    expect(bordered.colors.border).toBe("#15540D");
-    expect(bordered.borderPx).toBeCloseTo(2, 5);
+  it("karta ranglari ishlatilmaydi — matn faqat slayd foniga qarab tekshiriladi", () => {
+    // Shablon kartasi to'q va matni oq — HTML'da karta yo'q, oq fonda to'q matn qoladi.
+    const result = resolveTheme(theme(kind({ card: "000000", card_text: "FFFFFF" })));
+    expect(result.fixes).toEqual([]);
+    expect(result.content.colors).not.toHaveProperty("card");
   });
 });
 

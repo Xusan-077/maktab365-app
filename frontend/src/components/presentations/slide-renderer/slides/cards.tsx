@@ -57,7 +57,7 @@ export function CardGrid({
             key={index}
             className="flex-col"
             style={{
-              padding: `${pad + SIZE.edge}px ${SIZE.pad}px ${pad}px`,
+              padding: `${pad + SIZE.edge}px 0 0`,
               gap: compact ? 8 : 16,
             }}
           >
@@ -77,7 +77,7 @@ export function CardGrid({
                 style={{
                   fontFamily: fonts.heading,
                   fontWeight: 700,
-                  color: numbered ? undefined : colors.cardAccent,
+                  color: numbered ? undefined : colors.accentText,
                 }}
               />
             </div>
@@ -95,7 +95,7 @@ export function CardGrid({
                 className="flex-[2] basis-0"
                 font={fonts.body}
                 group="card-note"
-                style={{ color: colors.cardMuted, fontStyle: "italic" }}
+                style={{ color: colors.muted, fontStyle: "italic" }}
               />
             )}
           </Card>
@@ -192,7 +192,7 @@ export function FactsView({ slide }: { slide: FactsSlide }) {
                 className="basis-[48%]"
                 font={fonts.heading}
                 group="stat-value"
-                style={{ fontFamily: fonts.heading, fontWeight: 700, color: colors.cardAccent }}
+                style={{ fontFamily: fonts.heading, fontWeight: 700, color: colors.accentText }}
               />
               <FitText
                 text={stat.label}

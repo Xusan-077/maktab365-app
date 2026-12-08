@@ -4610,10 +4610,7 @@
         "text": "матн",
         "muted": "иккинчи даражали матн",
         "accentText": "ажратилган матн",
-        "onAccent": "рақам (accent устида)",
-        "cardText": "карта матни",
-        "cardMuted": "карта изоҳи",
-        "cardAccent": "картадаги ажратилган"
+        "onAccent": "рақам (accent устида)"
       }
     },
     "preview": {
