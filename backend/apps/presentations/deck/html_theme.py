@@ -7,6 +7,7 @@ beriladi — brauzer matn kontrastini shunga qarab tekshiradi.
 """
 
 import io
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 
 import pypdfium2 as pdfium
@@ -19,6 +20,8 @@ from .style import mean_color
 
 WIDTH, HEIGHT = 1920, 1080
 WEBP_QUALITY = 84
+# Shu sozlamalar fon rasmini o'zgartiradi (LibreOffice kerak); qolganlari — faqat uslub.
+BACKGROUND_KEYS = ("mode", "title_slide", "content_slide")
 VERSION = 1  # tema tuzilishi o'zgarsa oshiriladi (frontend eski temani qayta so'ramaydi)
 
 
@@ -91,4 +94,52 @@ def build(template: bytes, design: dict, to_pdf) -> ThemeImages:
             "safe_area": safe,
             "surface": _surface(image, safe),
         }
-    return ThemeImages(images, {"version": VERSION, **kinds})
+    return ThemeImages(images, {"version": VERSION, "source": background_source(design), **kinds})
+
+
+def background_source(design: dict) -> dict:
+    """Fon rasmlari qaysi sozlamadan chizilgani (temada saqlanadi)."""
+    return {key: design.get(key) for key in BACKGROUND_KEYS}
+
+
+def same_backgrounds(before: dict, after: dict) -> bool:
+    return background_source(before) == background_source(after)
+
+
+def styles(template: bytes, design: dict) -> dict[str, dict]:
+    """Faqat uslub (ranglar, shriftlar) — LibreOffice'siz, tez."""
+    try:
+        prs = PptxFile(io.BytesIO(template))
+        backgrounds = Backgrounds(prs, design)
+    except LookupError as exc:
+        raise RenderError(str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise RenderError("invalid_template") from exc
+    return {kind: asdict(style) for kind, style in resolve_styles(prs, backgrounds, design).items()}
+
+
+def restyle(theme: dict, template: bytes, design: dict, image: Callable[[str], bytes]) -> dict:
+    """Mavjud fon rasmlari bilan yangi sozlama temasi: uslub, xavfsiz hudud va `surface` qayta
+    hisoblanadi, fon kalitlari o'zgarmaydi. `image` — fon kaliti → WebP baytlari. Fonlar boshqa
+    sozlamadan chizilgan bo'lsa — `LookupError`."""
+    from PIL import Image
+
+    source = theme.get("source")
+    if source is not None and source != background_source(design):
+        raise LookupError("background_changed")
+
+    computed = styles(template, design)
+    result = {"version": VERSION, "source": background_source(design)}
+    for kind in KINDS:
+        part = theme[kind]
+        safe = (design.get("safe_area") or {}).get(kind) or default_safe_area()
+        picture = Image.open(io.BytesIO(image(part["background"]))).convert("RGB")
+        if picture.size != (WIDTH, HEIGHT):
+            picture = picture.resize((WIDTH, HEIGHT))
+        result[kind] = {
+            "style": computed[kind],
+            "safe_area": safe,
+            "surface": _surface(picture, safe),
+            "background": part["background"],
+        }
+    return result

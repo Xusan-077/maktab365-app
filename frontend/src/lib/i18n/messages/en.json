@@ -1028,7 +1028,8 @@
         "ocr_not_needed": "This book already has a text layer — OCR is not needed.",
         "ocr_in_progress": "OCR is already queued or running.",
         "processing_in_progress": "Pages are being prepared right now. Wait until it finishes.",
-        "system_type": "A system type cannot be deleted or disabled."
+        "system_type": "A system type cannot be deleted or disabled.",
+        "theme_pending": "The template theme is still being prepared — try again shortly."
       },
       "fields": {
         "invalid": "Invalid value",
@@ -4276,7 +4277,8 @@
           "accent": "Colour",
           "settings": "Settings",
           "previewAlt": "Title slide of the “{name}” template",
-          "htmlRenderer": "HTML renderer (beta)"
+          "htmlRenderer": "HTML renderer (beta)",
+          "templatePreview": "Template preview"
         },
         "design": {
           "title": "“{name}” settings",
@@ -4612,6 +4614,26 @@
         "cardText": "card text",
         "cardMuted": "card note"
       }
+    },
+    "preview": {
+      "title": "Template preview",
+      "lead": "Pick a template: every slide type is shown in it. Changes to the area, colours and fonts appear on all slides at once; Save writes them to the template.",
+      "back": "Back to templates",
+      "template": "Template",
+      "templatePlaceholder": "Choose a template",
+      "themePending": "{name} (theme in progress)",
+      "noTemplates": "No new-system templates — upload a PPTX template first.",
+      "noTheme": "This template's theme isn't ready yet (backgrounds are being extracted). Refresh the page shortly.",
+      "slides": "Slide types",
+      "settings": "Template settings",
+      "problems": "{count} of {total} slides have problems",
+      "allGood": "All slides are fine: text fits, colours are readable",
+      "unsaved": "unsaved changes",
+      "updating": "updating…",
+      "reset": "Cancel",
+      "problem": "Problem",
+      "overflowItem": "Text doesn't fit: “{text}”",
+      "contrastItem": "{role} colour lacks contrast ({from}) — {to} is used instead"
     }
   }
 }

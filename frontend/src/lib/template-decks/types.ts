@@ -17,6 +17,10 @@ export type TemplateKind = Schemas["PptxTemplateKindEnum"];
 /** Yangi tizim shabloni sozlamasi: fon manbasi, xavfsiz hudud, matn ohangi, ajratilgan rang. */
 export type TemplateDesign = Schemas["DesignSettings"];
 export type TemplateDesignPatch = Schemas["PatchedPptxTemplateDesignUpdateRequest"];
+/** Shablon ko'rigi: saqlanmaydigan o'zgarish (fon slaydi tanlovisiz). */
+export type TemplateThemePreviewPatch = Schemas["PptxTemplateThemePreviewRequest"];
+/** HTML renderer temasi (`html_theme`): fon rasmlari, uslub, xavfsiz hudud. */
+export type TemplateHtmlTheme = Schemas["HtmlTheme"];
 export type SafeAreaEdges = Schemas["Edges"];
 export type TextTone = Schemas["TextToneEnum"];
 /** Fon turi: titul yoki oddiy slayd. */

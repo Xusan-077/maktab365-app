@@ -34,6 +34,7 @@ export const KNOWN_ERROR_CODES = [
   "ocr_in_progress",
   "processing_in_progress",
   "system_type",
+  "theme_pending",
 ] as const;
 
 export type KnownErrorCode = (typeof KNOWN_ERROR_CODES)[number];

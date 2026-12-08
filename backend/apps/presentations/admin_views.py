@@ -42,9 +42,11 @@ from .serializers import (
     DeckPreviewSerializer,
     DeckValidateRequestSerializer,
     DeckValidateResponseSerializer,
+    HtmlThemeSerializer,
     HtmlUploadSerializer,
     PptxTemplateDesignUpdateSerializer,
     PptxTemplateSerializer,
+    PptxTemplateThemePreviewSerializer,
     PptxTemplateUploadSerializer,
     PresentationAdminSerializer,
     PresentationCreateSerializer,
@@ -53,6 +55,7 @@ from .serializers import (
     PresentationListQuerySerializer,
     PresentationUpdateSerializer,
     SlideTypesSerializer,
+    html_theme_data,
 )
 from .services import SAMPLE_SUBJECTS
 
@@ -600,6 +603,28 @@ class PptxTemplateDetailView(APIView):
             )  # fmt: skip
             pptx_services.delete_template(template)
         return Response(status=204)
+
+
+class PptxTemplateThemePreviewView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_presentation_templates_theme_preview",
+        tags=TAG,
+        request=PptxTemplateThemePreviewSerializer,
+        responses=HtmlThemeSerializer,
+        summary="Shablon ko'rigi: sozlama o'zgarishi bilan HTML temasi, **saqlanmaydi** "
+        "(LibreOffice'siz, fon rasmlari joriy). Kodlar: `design.*` (PATCH bilan bir xil), "
+        "409 `theme_pending` — fon rasmlari hali chiqarilmagan",
+    )
+    def post(self, request, pk):
+        body = PptxTemplateThemePreviewSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        template = PptxTemplate.objects.filter(pk=pk).first()
+        if template is None:
+            raise NotFound()
+        theme = pptx_services.preview_theme(template, body.validated_data)
+        return Response(html_theme_data(theme))
 
 
 class PptxTemplateSampleView(APIView):

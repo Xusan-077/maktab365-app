@@ -23,6 +23,7 @@ export const ADMIN_ROUTES = {
   templates: `${ROUTES.admin}/taqdimotlar?bolim=shablonlar`,
   /** HTML renderer sinovi (shablon temasi + JSON → slaydlar; hech narsa saqlanmaydi). */
   htmlRenderer: `${ROUTES.admin}/html-taqdimot`,
+  templatePreview: `${ROUTES.admin}/shablon-korigi`,
 } as const;
 
 export const adminPdfBookPath = (id: string) => `${ADMIN_ROUTES.pdfBooks}/${id}`;
