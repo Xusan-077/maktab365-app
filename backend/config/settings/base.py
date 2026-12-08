@@ -333,6 +333,7 @@ SPECTACULAR_SETTINGS = {
         "SupportKindEnum": "apps.support.models.Kind.choices",
         "SupportStatusEnum": "apps.support.models.Status.choices",
         "ReadingModeEnum": "apps.books.models.ReadingMode.choices",
+        "FontEnum": "apps.presentations.pptx_rules.FONT_CHOICES",
         "BookStatusEnum": "apps.books.models.BookStatus.choices",
         "BookProblemEnum": "apps.analytics.dashboard.PROBLEMS",
         "OverviewSectionEnum": "apps.analytics.overview.SECTIONS",

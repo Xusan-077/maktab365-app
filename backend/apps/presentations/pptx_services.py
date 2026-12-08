@@ -91,6 +91,8 @@ def update_design(template: PptxTemplate, data: dict) -> PptxTemplate:
     if template.kind != TemplateKind.DESIGN:
         raise ValidationError({"design": ["not_design_template"]})
     merged = {**template.design, **data}
+    if "colors" in data:  # berilmagan tur saqlanadi
+        merged["colors"] = {**(template.design.get("colors") or {}), **data["colors"]}
     if "accent" in data and data["accent"] is None:  # qayta taxmin
         merged["accent"] = _guess_accent(template, merged)
     try:

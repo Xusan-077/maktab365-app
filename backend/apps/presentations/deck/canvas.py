@@ -114,6 +114,10 @@ class Canvas:
             alpha = self.style.card_alpha
         shape = self.slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, *self._emu(box))
         self._fill(shape, color, alpha)
+        if color == self.style.card and self.style.border and self.style.border_pt > 0:
+            shape.line.fill.solid()
+            shape.line.color.rgb = RGBColor.from_string(self.style.border)
+            shape.line.width = Pt(self.style.border_pt * self.scale)
         # Burchak radiusi qisqa tomonga nisbatan bir xil ko'rinsin.
         short = min(box.w * self.width, box.h * self.height)
         shape.adjustments[0] = min(0.5, radius * self.height * 0.25 / short)
@@ -287,7 +291,8 @@ class Canvas:
             run.font.size = Pt(result.size)
             run.font.bold = bold or heading
             run.font.name = font
-            run.font.color.rgb = RGBColor.from_string(color or self.style.text)
+            fallback = self.style.heading_color if heading else self.style.text
+            run.font.color.rgb = RGBColor.from_string(color or fallback)
         return shape
 
     def _inset(self) -> int:

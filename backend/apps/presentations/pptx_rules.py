@@ -48,16 +48,14 @@ MAX_UNPACKED_RATIO = 20
 
 # Worker image'ida (`Dockerfile.worker`) bor shriftlar va LibreOffice metrik o'rinbosarlari bor
 # keng tarqalgan nomlar. Boshqa shrift PDF'da o'xshashi bilan almashadi — admin ogohlantiriladi.
-SERVER_FONTS = frozenset(
-    name.lower()
-    for name in (
-        "Arial", "Calibri", "Calibri Light", "Cambria", "Courier New",
-        "Times New Roman", "Liberation Sans", "Liberation Serif", "Liberation Mono",
-        "Carlito", "Caladea", "DejaVu Sans", "DejaVu Serif", "DejaVu Sans Mono",
-        "Open Sans", "Roboto", "Roboto Condensed", "Lato", "Montserrat", "Inter",
-        "Symbol", "Wingdings",
-    )
+# Admin shablon sozlamasida tanlay oladigan shriftlar (serverda bor — PDF'da almashmaydi).
+FONT_CHOICES = (
+    "Arial", "Calibri", "Calibri Light", "Cambria", "Courier New",
+    "Times New Roman", "Liberation Sans", "Liberation Serif", "Liberation Mono",
+    "Carlito", "Caladea", "DejaVu Sans", "DejaVu Serif", "DejaVu Sans Mono",
+    "Open Sans", "Roboto", "Roboto Condensed", "Lato", "Montserrat", "Inter",
 )  # fmt: skip
+SERVER_FONTS = frozenset(name.lower() for name in (*FONT_CHOICES, "Symbol", "Wingdings"))
 
 
 # Yuklangan fayl XML'i uchun: entity'lar ochilmaydi, DTD va tarmoq yo'q (XXE / «billion laughs»).

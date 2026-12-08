@@ -6956,6 +6956,22 @@ components:
       - r
       title: CircleShape
       type: object
+    Colors:
+      additionalProperties: false
+      properties:
+        title:
+          $ref: '#/components/schemas/KindColors'
+        content:
+          $ref: '#/components/schemas/KindColors'
+      title: Colors
+      type: object
+    ColorsRequest:
+      type: object
+      properties:
+        title:
+          $ref: '#/components/schemas/KindColorsRequest'
+        content:
+          $ref: '#/components/schemas/KindColorsRequest'
     CompareRow:
       additionalProperties: false
       properties:
@@ -7292,6 +7308,64 @@ components:
           type: string
           title: Accent
           nullable: true
+        heading_font:
+          enum:
+          - Arial
+          - Calibri
+          - Calibri Light
+          - Cambria
+          - Courier New
+          - Times New Roman
+          - Liberation Sans
+          - Liberation Serif
+          - Liberation Mono
+          - Carlito
+          - Caladea
+          - DejaVu Sans
+          - DejaVu Serif
+          - DejaVu Sans Mono
+          - Open Sans
+          - Roboto
+          - Roboto Condensed
+          - Lato
+          - Montserrat
+          - Inter
+          type: string
+          title: Heading Font
+          nullable: true
+        body_font:
+          enum:
+          - Arial
+          - Calibri
+          - Calibri Light
+          - Cambria
+          - Courier New
+          - Times New Roman
+          - Liberation Sans
+          - Liberation Serif
+          - Liberation Mono
+          - Carlito
+          - Caladea
+          - DejaVu Sans
+          - DejaVu Serif
+          - DejaVu Sans Mono
+          - Open Sans
+          - Roboto
+          - Roboto Condensed
+          - Lato
+          - Montserrat
+          - Inter
+          type: string
+          title: Body Font
+          nullable: true
+        colors:
+          $ref: '#/components/schemas/Colors'
+        border_width:
+          default: 0
+          maximum: 6
+          minimum: 0
+          title: Border Width
+          type: number
       required:
       - mode
       - safe_area
@@ -7586,6 +7660,50 @@ components:
       - cards
       title: FlipcardsSlide
       type: object
+    FontEnum:
+      enum:
+      - Arial
+      - Calibri
+      - Calibri Light
+      - Cambria
+      - Courier New
+      - Times New Roman
+      - Liberation Sans
+      - Liberation Serif
+      - Liberation Mono
+      - Carlito
+      - Caladea
+      - DejaVu Sans
+      - DejaVu Serif
+      - DejaVu Sans Mono
+      - Open Sans
+      - Roboto
+      - Roboto Condensed
+      - Lato
+      - Montserrat
+      - Inter
+      type: string
+      description: |-
+        * `Arial` - Arial
+        * `Calibri` - Calibri
+        * `Calibri Light` - Calibri Light
+        * `Cambria` - Cambria
+        * `Courier New` - Courier New
+        * `Times New Roman` - Times New Roman
+        * `Liberation Sans` - Liberation Sans
+        * `Liberation Serif` - Liberation Serif
+        * `Liberation Mono` - Liberation Mono
+        * `Carlito` - Carlito
+        * `Caladea` - Caladea
+        * `DejaVu Sans` - DejaVu Sans
+        * `DejaVu Serif` - DejaVu Serif
+        * `DejaVu Sans Mono` - DejaVu Sans Mono
+        * `Open Sans` - Open Sans
+        * `Roboto` - Roboto
+        * `Roboto Condensed` - Roboto Condensed
+        * `Lato` - Lato
+        * `Montserrat` - Montserrat
+        * `Inter` - Inter
     FormulaLabSlide:
       additionalProperties: false
       description: 'Formula + slayderlar → jonli natija (masalan, xarita masshtabi:
@@ -8781,6 +8899,72 @@ components:
       - alt
       title: ImageSlide
       type: object
+    KindColors:
+      additionalProperties: false
+      description: Admin tanlagan ranglar (`RRGGBB`); `None` — shablondan avtomatik.
+      properties:
+        heading:
+          pattern: ^[0-9A-F]{6}$
+          type: string
+          title: Heading
+          nullable: true
+        text:
+          pattern: ^[0-9A-F]{6}$
+          type: string
+          title: Text
+          nullable: true
+        card:
+          pattern: ^[0-9A-F]{6}$
+          type: string
+          title: Card
+          nullable: true
+        card_text:
+          pattern: ^[0-9A-F]{6}$
+          type: string
+          title: Card Text
+          nullable: true
+        border:
+          pattern: ^[0-9A-F]{6}$
+          type: string
+          title: Border
+          nullable: true
+      title: KindColors
+      type: object
+    KindColorsRequest:
+      type: object
+      description: Bitta slayd turi (titul yoki oddiy) ranglari; `null` — shablondan
+        avtomatik.
+      properties:
+        heading:
+          type: string
+          nullable: true
+          minLength: 1
+          description: Slayd sarlavhasi
+          pattern: ^#?[0-9A-Fa-f]{6}$
+        text:
+          type: string
+          nullable: true
+          minLength: 1
+          description: Fondagi matn
+          pattern: ^#?[0-9A-Fa-f]{6}$
+        card:
+          type: string
+          nullable: true
+          minLength: 1
+          description: Karta foni
+          pattern: ^#?[0-9A-Fa-f]{6}$
+        card_text:
+          type: string
+          nullable: true
+          minLength: 1
+          description: Karta ichidagi matn
+          pattern: ^#?[0-9A-Fa-f]{6}$
+        border:
+          type: string
+          nullable: true
+          minLength: 1
+          description: Karta chegarasi (berilmasa — accent)
+          pattern: ^#?[0-9A-Fa-f]{6}$
     LanguageEnum:
       enum:
       - uz
@@ -9821,6 +10005,72 @@ components:
           minLength: 1
           description: Ajratilgan rang `RRGGBB`; `null` — shablondan taxmin
           pattern: ^#?[0-9A-Fa-f]{6}$
+        heading_font:
+          nullable: true
+          description: |-
+            `null` — shablondan
+
+            * `Arial` - Arial
+            * `Calibri` - Calibri
+            * `Calibri Light` - Calibri Light
+            * `Cambria` - Cambria
+            * `Courier New` - Courier New
+            * `Times New Roman` - Times New Roman
+            * `Liberation Sans` - Liberation Sans
+            * `Liberation Serif` - Liberation Serif
+            * `Liberation Mono` - Liberation Mono
+            * `Carlito` - Carlito
+            * `Caladea` - Caladea
+            * `DejaVu Sans` - DejaVu Sans
+            * `DejaVu Serif` - DejaVu Serif
+            * `DejaVu Sans Mono` - DejaVu Sans Mono
+            * `Open Sans` - Open Sans
+            * `Roboto` - Roboto
+            * `Roboto Condensed` - Roboto Condensed
+            * `Lato` - Lato
+            * `Montserrat` - Montserrat
+            * `Inter` - Inter
+          oneOf:
+          - $ref: '#/components/schemas/FontEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        body_font:
+          nullable: true
+          description: |-
+            `null` — shablondan
+
+            * `Arial` - Arial
+            * `Calibri` - Calibri
+            * `Calibri Light` - Calibri Light
+            * `Cambria` - Cambria
+            * `Courier New` - Courier New
+            * `Times New Roman` - Times New Roman
+            * `Liberation Sans` - Liberation Sans
+            * `Liberation Serif` - Liberation Serif
+            * `Liberation Mono` - Liberation Mono
+            * `Carlito` - Carlito
+            * `Caladea` - Caladea
+            * `DejaVu Sans` - DejaVu Sans
+            * `DejaVu Serif` - DejaVu Serif
+            * `DejaVu Sans Mono` - DejaVu Sans Mono
+            * `Open Sans` - Open Sans
+            * `Roboto` - Roboto
+            * `Roboto Condensed` - Roboto Condensed
+            * `Lato` - Lato
+            * `Montserrat` - Montserrat
+            * `Inter` - Inter
+          oneOf:
+          - $ref: '#/components/schemas/FontEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        colors:
+          allOf:
+          - $ref: '#/components/schemas/ColorsRequest'
+          description: Titul va oddiy slayd ranglari (berilgan tur to'liq almashadi)
+        border_width:
+          type: number
+          format: double
+          maximum: 6
+          minimum: 0
+          description: Karta chegarasi (pt), 0 — chegarasiz
     PatchedPresentationUpdateRequest:
       type: object
       properties:
@@ -10515,6 +10765,12 @@ components:
           readOnly: true
           description: 'Kartadagi rasm: titul slayd namunasi (WebP); hali chizilmagan
             bo''lsa null'
+        font_choices:
+          type: array
+          items:
+            type: string
+          readOnly: true
+          description: Sozlamada tanlash mumkin bo'lgan shriftlar (serverda bor)
         layouts:
           type: object
           additionalProperties:
@@ -10561,6 +10817,7 @@ components:
       - deck_count
       - design
       - file_url
+      - font_choices
       - fonts
       - id
       - kind

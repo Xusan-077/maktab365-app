@@ -54,8 +54,18 @@ def render_design(
         source = backgrounds.sources[kind]
         palette = collect([source.element], width * height)
         tone = (design.get("text_tone") or {}).get(kind) or "dark"
+        overrides = {
+            "heading_font": design.get("heading_font"),
+            "body_font": design.get("body_font"),
+            "colors": (design.get("colors") or {}).get(kind) or {},
+            "border_width": design.get("border_width") or 0,
+        }
         styles[kind] = build_style(
-            palette, read_theme(source.master), tone, accent=design.get("accent")
+            palette,
+            read_theme(source.master),
+            tone,
+            accent=design.get("accent"),
+            overrides=overrides,
         )
     areas = {kind: area_box((design.get("safe_area") or {}).get(kind)) for kind in KINDS}
 

@@ -6,16 +6,23 @@
   "title_slide": 1, "content_slide": 2,  # faqat `slides` rejimida (1 dan)
   "slide_count": 11,                     # shablondagi slaydlar (ma'lumot uchun)
   "safe_area": {"title": {"left": 10, "top": 10, "right": 10, "bottom": 47}, "content": {...}},
-  "text_tone": {"title": "light", "content": "dark"}
+  "text_tone": {"title": "light", "content": "dark"},
+  "accent": "1554D1",                    # null — shablondan taxmin
+  "heading_font": "Montserrat",          # null — shablondan (`pptx_rules.FONT_CHOICES` dan)
+  "body_font": null,
+  "colors": {"title": {...}, "content": {"heading": "112233", "text": null, "card": null,
+             "card_text": null, "border": "1554D1"}},   # null — shablondan
+  "border_width": 1.5                    # karta chegarasi (pt), 0 — chegarasiz
 }
 ```
 """
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pptx.oxml.ns import qn
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from ..pptx_rules import FONT_CHOICES
 from .background import (
     KINDS,
     Source,
@@ -35,6 +42,8 @@ from .style import (
 )
 
 Tone = Literal["light", "dark"]
+Hex = Annotated[str, Field(pattern=r"^[0-9A-F]{6}$")]
+Font = Literal[FONT_CHOICES]  # type: ignore[valid-type]
 MIN_SIDE = 20.0  # xavfsiz hudud eni/bo'yi kamida 20%
 
 
@@ -67,6 +76,23 @@ class Tones(PerKind):
     content: Tone
 
 
+class KindColors(BaseModel):
+    """Admin tanlagan ranglar (`RRGGBB`); `None` — shablondan avtomatik."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    heading: Hex | None = None  # slayd sarlavhasi
+    text: Hex | None = None  # fondagi matn
+    card: Hex | None = None  # karta foni
+    card_text: Hex | None = None  # karta ichidagi matn
+    border: Hex | None = None  # karta chegarasi (berilmasa — accent)
+
+
+class Colors(PerKind):
+    title: KindColors = Field(default_factory=KindColors)
+    content: KindColors = Field(default_factory=KindColors)
+
+
 class DesignSettings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -78,6 +104,10 @@ class DesignSettings(BaseModel):
     text_tone: Tones
     # Ajratilgan rang (`RRGGBB`): yuklashda mavzu, shakllar yoki fon rasmidan taxmin qilinadi.
     accent: str | None = Field(default=None, pattern=r"^[0-9A-F]{6}$")
+    heading_font: Font | None = None
+    body_font: Font | None = None
+    colors: Colors = Field(default_factory=Colors)
+    border_width: float = Field(default=0, ge=0, le=6)  # pt; 0 — chegarasiz
 
 
 # --- Yuklashda taxmin qilish ---

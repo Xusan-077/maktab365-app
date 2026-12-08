@@ -3351,6 +3351,15 @@ export interface components {
             /** R */
             r: number;
         };
+        /** Colors */
+        Colors: {
+            title?: components["schemas"]["KindColors"];
+            content?: components["schemas"]["KindColors"];
+        };
+        ColorsRequest: {
+            title?: components["schemas"]["KindColorsRequest"];
+            content?: components["schemas"]["KindColorsRequest"];
+        };
         /** CompareRow */
         CompareRow: {
             /** Label */
@@ -3500,6 +3509,22 @@ export interface components {
             text_tone: components["schemas"]["Tones"];
             /** Accent */
             accent?: string | null;
+            /**
+             * Heading Font
+             * @enum {string|null}
+             */
+            heading_font?: "Arial" | "Calibri" | "Calibri Light" | "Cambria" | "Courier New" | "Times New Roman" | "Liberation Sans" | "Liberation Serif" | "Liberation Mono" | "Carlito" | "Caladea" | "DejaVu Sans" | "DejaVu Serif" | "DejaVu Sans Mono" | "Open Sans" | "Roboto" | "Roboto Condensed" | "Lato" | "Montserrat" | "Inter" | null;
+            /**
+             * Body Font
+             * @enum {string|null}
+             */
+            body_font?: "Arial" | "Calibri" | "Calibri Light" | "Cambria" | "Courier New" | "Times New Roman" | "Liberation Sans" | "Liberation Serif" | "Liberation Mono" | "Carlito" | "Caladea" | "DejaVu Sans" | "DejaVu Serif" | "DejaVu Sans Mono" | "Open Sans" | "Roboto" | "Roboto Condensed" | "Lato" | "Montserrat" | "Inter" | null;
+            colors?: components["schemas"]["Colors"];
+            /**
+             * Border Width
+             * @default 0
+             */
+            border_width: number;
         };
         /** @enum {string} */
         DesignSettingsModeEnum: "layouts" | "slides";
@@ -3617,6 +3642,30 @@ export interface components {
             /** Cards */
             cards: components["schemas"]["FlipCard"][];
         };
+        /**
+         * @description * `Arial` - Arial
+         *     * `Calibri` - Calibri
+         *     * `Calibri Light` - Calibri Light
+         *     * `Cambria` - Cambria
+         *     * `Courier New` - Courier New
+         *     * `Times New Roman` - Times New Roman
+         *     * `Liberation Sans` - Liberation Sans
+         *     * `Liberation Serif` - Liberation Serif
+         *     * `Liberation Mono` - Liberation Mono
+         *     * `Carlito` - Carlito
+         *     * `Caladea` - Caladea
+         *     * `DejaVu Sans` - DejaVu Sans
+         *     * `DejaVu Serif` - DejaVu Serif
+         *     * `DejaVu Sans Mono` - DejaVu Sans Mono
+         *     * `Open Sans` - Open Sans
+         *     * `Roboto` - Roboto
+         *     * `Roboto Condensed` - Roboto Condensed
+         *     * `Lato` - Lato
+         *     * `Montserrat` - Montserrat
+         *     * `Inter` - Inter
+         * @enum {string}
+         */
+        FontEnum: "Arial" | "Calibri" | "Calibri Light" | "Cambria" | "Courier New" | "Times New Roman" | "Liberation Sans" | "Liberation Serif" | "Liberation Mono" | "Carlito" | "Caladea" | "DejaVu Sans" | "DejaVu Serif" | "DejaVu Sans Mono" | "Open Sans" | "Roboto" | "Roboto Condensed" | "Lato" | "Montserrat" | "Inter";
         /**
          * FormulaLabSlide
          * @description Formula + slayderlar → jonli natija (masalan, xarita masshtabi: sm → km).
@@ -4114,6 +4163,35 @@ export interface components {
             caption?: string | null;
         };
         /**
+         * KindColors
+         * @description Admin tanlagan ranglar (`RRGGBB`); `None` — shablondan avtomatik.
+         */
+        KindColors: {
+            /** Heading */
+            heading?: string | null;
+            /** Text */
+            text?: string | null;
+            /** Card */
+            card?: string | null;
+            /** Card Text */
+            card_text?: string | null;
+            /** Border */
+            border?: string | null;
+        };
+        /** @description Bitta slayd turi (titul yoki oddiy) ranglari; `null` — shablondan avtomatik. */
+        KindColorsRequest: {
+            /** @description Slayd sarlavhasi */
+            heading?: string | null;
+            /** @description Fondagi matn */
+            text?: string | null;
+            /** @description Karta foni */
+            card?: string | null;
+            /** @description Karta ichidagi matn */
+            card_text?: string | null;
+            /** @description Karta chegarasi (berilmasa — accent) */
+            border?: string | null;
+        };
+        /**
          * @description * `uz` - Uzbek
          *     * `ru` - Russian
          *     * `en` - English
@@ -4599,6 +4677,63 @@ export interface components {
             content_slide?: number | null;
             /** @description Ajratilgan rang `RRGGBB`; `null` — shablondan taxmin */
             accent?: string | null;
+            /**
+             * @description `null` — shablondan
+             *
+             *     * `Arial` - Arial
+             *     * `Calibri` - Calibri
+             *     * `Calibri Light` - Calibri Light
+             *     * `Cambria` - Cambria
+             *     * `Courier New` - Courier New
+             *     * `Times New Roman` - Times New Roman
+             *     * `Liberation Sans` - Liberation Sans
+             *     * `Liberation Serif` - Liberation Serif
+             *     * `Liberation Mono` - Liberation Mono
+             *     * `Carlito` - Carlito
+             *     * `Caladea` - Caladea
+             *     * `DejaVu Sans` - DejaVu Sans
+             *     * `DejaVu Serif` - DejaVu Serif
+             *     * `DejaVu Sans Mono` - DejaVu Sans Mono
+             *     * `Open Sans` - Open Sans
+             *     * `Roboto` - Roboto
+             *     * `Roboto Condensed` - Roboto Condensed
+             *     * `Lato` - Lato
+             *     * `Montserrat` - Montserrat
+             *     * `Inter` - Inter
+             */
+            heading_font?: (components["schemas"]["FontEnum"] | components["schemas"]["NullEnum"]) | null;
+            /**
+             * @description `null` — shablondan
+             *
+             *     * `Arial` - Arial
+             *     * `Calibri` - Calibri
+             *     * `Calibri Light` - Calibri Light
+             *     * `Cambria` - Cambria
+             *     * `Courier New` - Courier New
+             *     * `Times New Roman` - Times New Roman
+             *     * `Liberation Sans` - Liberation Sans
+             *     * `Liberation Serif` - Liberation Serif
+             *     * `Liberation Mono` - Liberation Mono
+             *     * `Carlito` - Carlito
+             *     * `Caladea` - Caladea
+             *     * `DejaVu Sans` - DejaVu Sans
+             *     * `DejaVu Serif` - DejaVu Serif
+             *     * `DejaVu Sans Mono` - DejaVu Sans Mono
+             *     * `Open Sans` - Open Sans
+             *     * `Roboto` - Roboto
+             *     * `Roboto Condensed` - Roboto Condensed
+             *     * `Lato` - Lato
+             *     * `Montserrat` - Montserrat
+             *     * `Inter` - Inter
+             */
+            body_font?: (components["schemas"]["FontEnum"] | components["schemas"]["NullEnum"]) | null;
+            /** @description Titul va oddiy slayd ranglari (berilgan tur to'liq almashadi) */
+            colors?: components["schemas"]["ColorsRequest"];
+            /**
+             * Format: double
+             * @description Karta chegarasi (pt), 0 — chegarasiz
+             */
+            border_width?: number;
         };
         PatchedPresentationUpdateRequest: {
             /**
@@ -4869,6 +5004,8 @@ export interface components {
             readonly file_url: string | null;
             /** @description Kartadagi rasm: titul slayd namunasi (WebP); hali chizilmagan bo'lsa null */
             readonly preview_url: string | null;
+            /** @description Sozlamada tanlash mumkin bo'lgan shriftlar (serverda bor) */
+            readonly font_choices: string[];
             /** @description Maket → topilgan matn joylari */
             readonly layouts: {
                 [key: string]: string[];

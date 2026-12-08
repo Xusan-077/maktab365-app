@@ -4315,6 +4315,37 @@
             "tooSmall": "The text area must be at least {min}% wide and tall",
             "slide": "From 1 to {max}",
             "color": "Invalid colour"
+          },
+          "colorAuto": "Auto · pick",
+          "colorReset": "Reset “{name}” to auto",
+          "stylePreview": "Sample of the chosen fonts and colours",
+          "colors": {
+            "title": "Colours",
+            "heading": "Heading",
+            "text": "Text",
+            "card": "Card fill",
+            "card_text": "Card text",
+            "border": "Card border",
+            "hint": "Auto — taken from the template. Without a border colour the accent colour is used."
+          },
+          "fonts": {
+            "title": "Font and card border",
+            "headingFont": "Heading font",
+            "bodyFont": "Body font",
+            "auto": "Template font",
+            "hint": "Only fonts installed on the server — the PDF looks the same."
+          },
+          "border": {
+            "title": "Card border",
+            "w0": "None",
+            "w1": "Thin",
+            "w2": "Medium",
+            "w3": "Thick"
+          },
+          "sample": {
+            "heading": "Slide heading",
+            "text": "Plain text on the background",
+            "card": "Text inside a card"
           }
         },
         "forSubject": "Subject: {subject}"

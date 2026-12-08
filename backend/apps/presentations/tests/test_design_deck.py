@@ -6,6 +6,7 @@ import io
 import pytest
 from PIL import Image
 from pptx import Presentation as PptxFile
+from pptx.enum.dml import MSO_FILL
 from pptx.util import Emu
 
 from apps.presentations import pptx_services
@@ -238,6 +239,71 @@ def test_upload_design_template_and_update_settings(subject, light_template):
     bad = editor.patch(url, too_small, format="json")
     assert bad.status_code == 400 and bad.data["details"]["design"] == ["safe_area_too_small"]
     assert client_as("student").patch(url, body, format="json").status_code == 403
+
+
+def _runs(prs) -> list:
+    return [
+        run
+        for slide in prs.slides
+        for shape in slide.shapes
+        if shape.has_text_frame
+        for paragraph in shape.text_frame.paragraphs
+        for run in paragraph.runs
+    ]
+
+
+def test_fonts_colors_and_border_from_settings(subject, light_template):
+    editor = client_as("editor")
+    created = upload(editor, light_template).data
+    assert "Montserrat" in created["font_choices"]
+    url = f"/api/v1/admin/presentations/templates/{created['id']}/"
+    body = {
+        "heading_font": "Montserrat",
+        "body_font": "Lato",
+        "colors": {"content": {"heading": "#aa0000", "text": "112233", "card": "FFF8E1",
+                               "card_text": None, "border": "#00aa00"}},
+        "border_width": 2,
+    }  # fmt: skip
+    updated = editor.patch(url, body, format="json")
+    assert updated.status_code == 200, updated.data
+    design = updated.data["design"]
+    assert design["heading_font"] == "Montserrat" and design["border_width"] == 2
+    assert design["colors"]["content"]["heading"] == "AA0000"
+    assert design["colors"]["title"]["heading"] is None  # berilmagan tur — avtomatik
+
+    # Faqat titul ranglari o'zgarsa, oddiy slayd ranglari saqlanadi.
+    title_only = {"colors": {"title": {"heading": "FFFFFF"}}}
+    kept = editor.patch(url, title_only, format="json").data["design"]["colors"]
+    assert kept["title"]["heading"] == "FFFFFF" and kept["content"]["border"] == "00AA00"
+
+    assert editor.patch(url, {"heading_font": "Comic Sans"}, format="json").status_code == 400
+    assert (
+        editor.patch(url, {"colors": {"content": {"text": "red"}}}, format="json").status_code
+        == 400
+    )
+    assert editor.patch(url, {"border_width": 9}, format="json").status_code == 400
+
+    template = PptxTemplate.objects.get(pk=created["id"])
+    slides = [REGISTRY["title"].sample, REGISTRY["cards_4"].sample]
+    prs = PptxFile(io.BytesIO(render_design(light_template, slides, template.design).data))
+    content = _runs(
+        PptxFile(io.BytesIO(render_design(light_template, slides[1:], template.design).data))
+    )
+    heading = next(run for run in content if run.text == slides[1]["title"])
+    assert heading.font.name == "Montserrat" and str(heading.font.color.rgb) == "AA0000"
+    card_text = next(run for run in content if run.text == slides[1]["items"][0]["text"])
+    assert card_text.font.name == "Lato"
+    assert str(card_text.font.color.rgb) not in ("112233", "AA0000")  # karta matni — kartaga mos
+    cards = [shape for shape in prs.slides[1].shapes if shape.name == "card"]
+    assert cards and all(str(shape.fill.fore_color.rgb) == "FFF8E1" for shape in cards)
+    assert all(str(shape.line.color.rgb) == "00AA00" for shape in cards)
+    title = next(run for run in _runs(prs) if run.text == slides[0]["title"])
+    assert str(title.font.color.rgb) == "FFFFFF"
+
+    no_border = editor.patch(url, {"border_width": 0}, format="json").data["design"]
+    plain = PptxFile(io.BytesIO(render_design(light_template, slides[1:], no_border).data))
+    cards = [shape for shape in plain.slides[0].shapes if shape.name == "card"]
+    assert cards and all(shape.line.fill.type == MSO_FILL.BACKGROUND for shape in cards)
 
 
 def test_patch_legacy_template_is_rejected(subject):

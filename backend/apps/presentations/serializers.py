@@ -20,7 +20,7 @@ from .models import (
     TemplateKind,
     ThemeChoices,
 )
-from .pptx_rules import LAYOUT_RULES
+from .pptx_rules import FONT_CHOICES, LAYOUT_RULES
 from .schemas import INTERACTIVE_TYPES, PresentationSlides
 from .services import subject_titles
 from .storage import file_url
@@ -568,6 +568,9 @@ class PptxTemplateSerializer(serializers.ModelSerializer):
     preview_url = serializers.SerializerMethodField(
         help_text="Kartadagi rasm: titul slayd namunasi (WebP); hali chizilmagan bo'lsa null"
     )
+    font_choices = serializers.SerializerMethodField(
+        help_text="Sozlamada tanlash mumkin bo'lgan shriftlar (serverda bor)"
+    )
 
     class Meta:
         model = PptxTemplate
@@ -578,6 +581,7 @@ class PptxTemplateSerializer(serializers.ModelSerializer):
             "size",
             "file_url",
             "preview_url",
+            "font_choices",
             "layouts",
             "kind",
             "design",
@@ -594,6 +598,9 @@ class PptxTemplateSerializer(serializers.ModelSerializer):
 
     def get_file_url(self, obj: PptxTemplate) -> str | None:
         return obj.file.url if obj.file else None
+
+    def get_font_choices(self, obj: PptxTemplate) -> list[str]:
+        return list(FONT_CHOICES)
 
     def get_preview_url(self, obj: PptxTemplate) -> str | None:
         return file_url(obj.preview)
@@ -625,6 +632,34 @@ class TonesSerializer(serializers.Serializer):
     content = serializers.ChoiceField(choices=TONES)
 
 
+def _hex(value: str | None) -> str | None:
+    return value.lstrip("#").upper() if value else None
+
+
+def _color_field(help_text: str):
+    return serializers.RegexField(
+        r"^#?[0-9A-Fa-f]{6}$", required=False, allow_null=True, help_text=help_text
+    )
+
+
+class KindColorsSerializer(serializers.Serializer):
+    """Bitta slayd turi (titul yoki oddiy) ranglari; `null` — shablondan avtomatik."""
+
+    heading = _color_field("Slayd sarlavhasi")
+    text = _color_field("Fondagi matn")
+    card = _color_field("Karta foni")
+    card_text = _color_field("Karta ichidagi matn")
+    border = _color_field("Karta chegarasi (berilmasa — accent)")
+
+    def validate(self, attrs):
+        return {key: _hex(value) for key, value in attrs.items()}
+
+
+class ColorsSerializer(serializers.Serializer):
+    title = KindColorsSerializer(required=False)
+    content = KindColorsSerializer(required=False)
+
+
 class PptxTemplateDesignUpdateSerializer(serializers.Serializer):
     """`design` shablon sozlamasini o'zgartirish (berilgan maydonlar almashadi)."""
 
@@ -639,8 +674,21 @@ class PptxTemplateDesignUpdateSerializer(serializers.Serializer):
         help_text="Ajratilgan rang `RRGGBB`; `null` — shablondan taxmin",
     )
 
+    heading_font = serializers.ChoiceField(
+        choices=FONT_CHOICES, required=False, allow_null=True, help_text="`null` — shablondan"
+    )
+    body_font = serializers.ChoiceField(
+        choices=FONT_CHOICES, required=False, allow_null=True, help_text="`null` — shablondan"
+    )
+    colors = ColorsSerializer(
+        required=False, help_text="Titul va oddiy slayd ranglari (berilgan tur to'liq almashadi)"
+    )
+    border_width = serializers.FloatField(
+        min_value=0, max_value=6, required=False, help_text="Karta chegarasi (pt), 0 — chegarasiz"
+    )
+
     def validate_accent(self, value: str | None) -> str | None:
-        return value.lstrip("#").upper() if value else None
+        return _hex(value)
 
 
 # --- O'quvchi jarayoni ---
