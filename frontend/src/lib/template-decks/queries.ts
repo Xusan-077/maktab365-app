@@ -17,6 +17,8 @@ export const deckKeys = {
 
 /** PPTX taqdimot fonda tayyorlanayotgan bo'lsa ro'yxat har 3 s yangilanadi. */
 export const RENDER_POLL_MS = 3000;
+/** Shablon rasmi kutiladigan so'rovlar soni (~2 daqiqa). */
+const TEMPLATE_PREVIEW_POLLS = 40;
 const rendering = (status: string | undefined) => status === "queued" || status === "processing";
 
 export const deckQueries = {
@@ -35,6 +37,13 @@ export const deckQueries = {
       queryKey: deckKeys.pptxTemplates,
       queryFn: () => getTemplateDecksAdminApi().listTemplates(),
       staleTime: 30_000,
+      // Kartadagi rasm serverda fonda chiziladi: rasmsiz shablon bo'lsa bir muddat so'rab turiladi
+      // (chizilmasa — masalan, LibreOffice yo'q — cheksiz so'ramaslik uchun chegara bor).
+      refetchInterval: (query) =>
+        query.state.data?.some((template) => !template.preview_url) &&
+        query.state.dataUpdateCount < TEMPLATE_PREVIEW_POLLS
+          ? RENDER_POLL_MS
+          : false,
     }),
   /** Type'lar ro'yxati kod bilan birga o'zgaradi — sahifa ochiq turganda qayta so'ralmaydi. */
   slideTypes: () =>

@@ -1,13 +1,15 @@
 """PPTX shablonlar: yuklash/o'chirish va taqdimotni tayyorlash (`.pptx` + PDF).
 
 Oqim: taqdimot saqlanadi → `queue_render` (holat `queued`, yangi token) → tranzaksiya tugagach
-`render` (`processing` → `ready` | `failed`): standart holatda shu so'rov ichida (worker yo'q,
-javobda natija tayyor), `PPTX_RENDER_ASYNC=True` da Celery `tasks.render_pptx_deck` orqali fonda.
+`render` (`processing` → `ready` | `failed`): standart holatda shu jarayondagi fon oqimida (worker
+yo'q; javob darrov `queued` bilan qaytadi — LibreOffice uzoq ishlaydi, so'rov kutib qolmasin),
+`PPTX_RENDER_ASYNC=True` da Celery `tasks.render_pptx_deck` orqali.
 Natija faqat token mos bo'lsa yoziladi (orada yana saqlangan bo'lsa eski natija tashlanadi);
 eski fayllar tranzaksiyadan keyin o'chadi.
 """
 
 import io
+import threading
 import uuid
 from datetime import timedelta
 
@@ -15,7 +17,7 @@ import pypdfium2 as pdfium
 import structlog
 from django.conf import settings
 from django.core.files.base import ContentFile
-from django.db import transaction
+from django.db import close_old_connections, connection, transaction
 from django.utils import timezone
 from pydantic import ValidationError as PydanticError
 from rest_framework.exceptions import APIException, ValidationError
@@ -34,6 +36,25 @@ from .services import _drop_files
 logger = structlog.get_logger(__name__)
 
 COVER_WIDTH = 640
+
+
+def _run_detached(fn, *args) -> None:
+    """Tranzaksiyadan keyin `fn(*args)`: `PPTX_RENDER_IN_THREAD` da fon oqimida (javob kutmaydi),
+    aks holda (testlar) shu yerda."""
+    if not settings.PPTX_RENDER_IN_THREAD:
+        fn(*args)
+        return
+
+    def run() -> None:
+        close_old_connections()
+        try:
+            fn(*args)
+        except Exception:  # noqa: BLE001 — oqimdagi xato faqat log
+            logger.exception("pptx_background_failed", job=getattr(fn, "__name__", "?"))
+        finally:
+            connection.close()
+
+    threading.Thread(target=run, daemon=True, name="pptx-render").start()
 
 
 class TemplateInUse(APIException):
@@ -152,7 +173,7 @@ def queue_template_preview(template: PptxTemplate) -> None:
     if settings.PPTX_RENDER_ASYNC:
         transaction.on_commit(lambda: render_template_preview.delay(str(template_id)))
     else:
-        transaction.on_commit(lambda: build_template_preview(template_id))
+        transaction.on_commit(lambda: _run_detached(build_template_preview, template_id))
 
 
 def build_template_preview(template_id) -> bool:
@@ -194,8 +215,8 @@ def build_template_preview(template_id) -> bool:
 def queue_render(deck: Presentation) -> None:
     """Taqdimotni qayta tayyorlashga qo'yadi; saqlash tranzaksiyasi tugagach tayyorlanadi.
 
-    Standart holatda — shu so'rov ichida (javob qaytishidan oldin; view `deck` ni qayta o'qiydi),
-    `PPTX_RENDER_ASYNC=True` da — Celery worker'da.
+    Standart holatda — fon oqimida (javob `queued` bilan darrov qaytadi, admin ro'yxati holatni
+    so'rab turadi), `PPTX_RENDER_ASYNC=True` da — Celery worker'da.
     """
     from .tasks import render_pptx_deck
 
@@ -205,7 +226,7 @@ def queue_render(deck: Presentation) -> None:
     if settings.PPTX_RENDER_ASYNC:
         transaction.on_commit(lambda: render_pptx_deck.delay(str(deck.pk), token))
     else:
-        transaction.on_commit(lambda: render(deck.pk, token))
+        transaction.on_commit(lambda: _run_detached(render, deck.pk, token))
 
 
 def _cover(pdf: bytes) -> bytes:
@@ -332,7 +353,7 @@ def create_preview(user, template: PptxTemplate, slides: list[dict], topic: str)
     if settings.PPTX_RENDER_ASYNC:
         transaction.on_commit(lambda: render_deck_preview.delay(str(preview.pk)))
     else:
-        transaction.on_commit(lambda: render_preview(preview.pk))
+        transaction.on_commit(lambda: _run_detached(render_preview, preview.pk))
     return preview
 
 
