@@ -126,6 +126,85 @@ describe("SlideRenderer", () => {
       { type: "discussion", question: "Foydami?", prompts: ["Kim yutdi?"] },
       ["Muhokama", "Foydami?", "Kim yutdi?"],
     ],
+    [
+      {
+        type: "comparison_2",
+        title: "T",
+        left: { title: "Kolumb", items: ["1492"] },
+        right: { title: "Magellan", items: ["1519"] },
+      },
+      ["Kolumb", "1492", "Magellan", "1519"],
+    ],
+    [
+      {
+        type: "comparison_3",
+        title: "T",
+        columns: [
+          { title: "A", items: ["a1"] },
+          { title: "B", items: ["b1"] },
+          { title: "C", items: ["c1"] },
+        ],
+      },
+      ["a1", "b1", "c1"],
+    ],
+    [
+      { type: "pros_cons", title: "T", pros: ["Savdo"], cons: ["Kasallik"] },
+      ["Afzalliklari", "Savdo", "Kamchiliklari", "Kasallik", "+", "−"],
+    ],
+    [
+      {
+        type: "before_after",
+        title: "T",
+        before: { items: ["Uch materik"] },
+        after: { title: "XVI asr", items: ["Amerika"] },
+      },
+      ["Avval", "Uch materik", "XVI asr", "Amerika"],
+    ],
+    [
+      {
+        type: "cause_effect",
+        title: "T",
+        causes: ["Yopildi"],
+        event: "Qidiruv",
+        effects: ["Kashf"],
+      },
+      ["Sabablar", "Yopildi", "Qidiruv", "Oqibatlar", "Kashf"],
+    ],
+    [
+      {
+        type: "vertical_timeline",
+        title: "T",
+        events: [
+          { date: "1519", title: "Jo'nash", text: "Suzdi" },
+          { date: "1521", text: "Halok" },
+        ],
+      },
+      ["1519", "Jo'nash: Suzdi", "1521", "Halok"],
+    ],
+    [
+      {
+        type: "process_steps",
+        title: "T",
+        steps: [
+          { title: "Homiy", text: "Mablag'" },
+          { title: "Kema", text: "Qurildi" },
+        ],
+      },
+      ["Homiy", "Mablag'", "Kema"],
+    ],
+    [
+      {
+        type: "cycle",
+        title: "T",
+        center: "Suv",
+        steps: [
+          { title: "Bug'", text: "Isiydi" },
+          { title: "Bulut", text: "Sovuydi" },
+          { title: "Yomg'ir", text: "Yog'adi" },
+        ],
+      },
+      ["Bug': Isiydi", "Bulut: Sovuydi", "Yomg'ir: Yog'adi"],
+    ],
   ])("%o — chiziladi", (slide, texts) => {
     const { container } = show(slide as AnySlide);
     for (const text of texts) expect(container.textContent).toContain(text);

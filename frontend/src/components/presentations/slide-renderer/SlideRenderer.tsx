@@ -16,7 +16,9 @@ import { fontStack } from "./fonts";
 import { KindContext } from "./parts";
 import { DidYouKnowView, DiscussionView, KeyTakeawayView } from "./slides/callouts";
 import { Cards4View, CardsView, FactsView, VocabularyView } from "./slides/cards";
+import { BeforeAfterView, CauseEffectView, ComparisonView, ProsConsView } from "./slides/compare";
 import { PlanView, PointsView, SummaryView, TimelineView, TitleView } from "./slides/kinds";
+import { CycleView, ProcessStepsView, VerticalTimelineView } from "./slides/sequence";
 
 export interface SlideRendererProps {
   slide: AnySlide;
@@ -54,6 +56,21 @@ function SlideBody({ slide }: { slide: SupportedSlide }) {
       return <VocabularyView slide={slide} />;
     case "discussion":
       return <DiscussionView slide={slide} />;
+    case "comparison_2":
+    case "comparison_3":
+      return <ComparisonView slide={slide} />;
+    case "pros_cons":
+      return <ProsConsView slide={slide} />;
+    case "before_after":
+      return <BeforeAfterView slide={slide} />;
+    case "cause_effect":
+      return <CauseEffectView slide={slide} />;
+    case "vertical_timeline":
+      return <VerticalTimelineView slide={slide} />;
+    case "process_steps":
+      return <ProcessStepsView slide={slide} />;
+    case "cycle":
+      return <CycleView slide={slide} />;
     default: {
       const never: never = slide;
       return never;
