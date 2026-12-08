@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box, centered_offset
 from . import Heading, Strict, optional_text, text
@@ -46,14 +47,26 @@ def render(ctx: Canvas, slide: dict) -> None:
     formula_h = body.h * ((0.3 if symbols else 0.45) if symbols or explanation else 0.7)
     card = Box(body.x, body.y, body.w, formula_h)
     ctx.card(card)
-    ctx.formula(card.shrink(0.03 / ctx.aspect, 0.03), slide["formula"], max_pt=40, min_pt=12,
-                color=style.card_text)  # fmt: skip
+    ctx.formula(
+        card.shrink(0.03 / ctx.aspect, 0.03),
+        slide["formula"],
+        max_pt=40,
+        min_pt=typo.FLOOR,
+        color=style.card_text,
+    )
     top = card.bottom + 0.02
     if explanation:
         box = Box(body.x, top, body.w, min(0.1, (body.bottom - top) * 0.35 if symbols else 0.2))
         ctx.card(box)  # fon rasmi ustida ham o'qilsin
-        ctx.text(box.shrink(0.02 / ctx.aspect, 0.008), explanation, max_pt=20, min_pt=12,
-                 color=style.card_text, align="center", anchor="middle")  # fmt: skip
+        ctx.text(
+            box.shrink(0.02 / ctx.aspect, 0.008),
+            explanation,
+            max_pt=typo.BODY_MAX,
+            min_pt=typo.FLOOR,
+            color=style.card_text,
+            align="center",
+            anchor="middle",
+        )
         top = box.bottom + 0.015
     if not symbols:
         return
@@ -69,11 +82,11 @@ def render(ctx: Canvas, slide: dict) -> None:
     meanings = [Box(c.x + w + 0.015 / ctx.aspect, c.y, c.w - w - 0.03 / ctx.aspect, c.h)
                 for c, w in zip(cells, sym_w, strict=True)]  # fmt: skip
     size = ctx.fit_pt([(m, s["meaning"]) for m, s in zip(meanings, symbols, strict=True)],
-                      max_pt=18, min_pt=11)  # fmt: skip
+                      max_pt=typo.BODY_MAX, min_pt=typo.FLOOR)  # fmt: skip
     for symbol, cell, width, meaning in zip(symbols, cells, sym_w, meanings, strict=True):
         ctx.card(cell)
         ctx.formula(Box(cell.x + 0.01 / ctx.aspect, cell.y + 0.008, width - 0.01 / ctx.aspect,
-                        cell.h - 0.016), symbol["symbol"], max_pt=20, min_pt=10,
+                        cell.h - 0.016), symbol["symbol"], max_pt=typo.BODY_MAX, min_pt=typo.FLOOR,
                     color=style.accent_text() if style.tone == "dark" else style.card_text,
                     align="right")  # fmt: skip
         ctx.text(meaning, "— " + symbol["meaning"], max_pt=size, min_pt=size,

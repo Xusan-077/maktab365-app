@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box
 from ..style import readable_on
@@ -61,8 +62,8 @@ def render(ctx: Canvas, slide: dict) -> None:
         ctx.text(
             header.shrink(0.015 / ctx.aspect, 0.01),
             side["title"],
-            max_pt=24,
-            min_pt=14,
+            max_pt=typo.BODY_MAX,
+            min_pt=typo.FLOOR,
             heading=True,
             color=on_color,
             align="center",
@@ -73,8 +74,8 @@ def render(ctx: Canvas, slide: dict) -> None:
         ctx.text(
             card.shrink(0.025 / ctx.aspect, 0.03),
             side["items"],
-            max_pt=20,
-            min_pt=12,
+            max_pt=typo.BODY_MAX,
+            min_pt=typo.FLOOR,
             color=style.card_text,
             bullet="•",
         )

@@ -8,6 +8,7 @@ from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_LEGEND_POSITION
 from pptx.util import Pt
 from pydantic import Field, FiniteFloat, field_validator
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box
 from ..style import mix
@@ -52,7 +53,7 @@ def palette(ctx: Canvas, count: int) -> list[str]:
 
 
 def _style_text(chart, ctx: Canvas, size: float) -> None:
-    chart.font.size = Pt(ctx.pt(size))
+    chart.font.size = Pt(ctx.pt(max(size, typo.FLOOR)))
     chart.font.name = ctx.style.body_font
     chart.font.color.rgb = RGBColor.from_string(ctx.style.card_text)
 
@@ -100,7 +101,7 @@ def category_chart(ctx: Canvas, body: Box, slide: dict, kind: str):
             plot.has_data_labels = True
             labels = plot.data_labels
             labels.position = XL_LABEL_POSITION.OUTSIDE_END
-            labels.font.size = Pt(ctx.pt(13))
+            labels.font.size = Pt(ctx.pt(typo.FLOOR))
     axis = chart.value_axis
     axis.has_major_gridlines = True
     axis.major_gridlines.format.line.color.rgb = RGBColor.from_string(
@@ -109,7 +110,7 @@ def category_chart(ctx: Canvas, body: Box, slide: dict, kind: str):
     if slide.get("unit"):
         axis.has_title = True
         axis.axis_title.text_frame.text = slide["unit"]
-        axis.axis_title.text_frame.paragraphs[0].runs[0].font.size = Pt(ctx.pt(12))
+        axis.axis_title.text_frame.paragraphs[0].runs[0].font.size = Pt(ctx.pt(typo.FLOOR))
     return chart
 
 
@@ -132,7 +133,7 @@ def pie_chart(ctx: Canvas, body: Box, items: list[dict]):
     labels.show_percentage = True
     labels.show_value = False
     labels.position = XL_LABEL_POSITION.CENTER
-    labels.font.size = Pt(ctx.pt(14))
+    labels.font.size = Pt(ctx.pt(typo.FLOOR))
     labels.font.bold = True
     colors = palette(ctx, len(items))
     for point, color in zip(plot.series[0].points, colors, strict=True):

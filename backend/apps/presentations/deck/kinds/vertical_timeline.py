@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box, centered_offset
 from . import Heading, Strict, text
@@ -42,9 +43,13 @@ def _event_text(event: dict) -> str:
 
 
 def render(ctx: Canvas, slide: dict) -> None:
-    body = ctx.heading(slide["title"])
+    draw(ctx, ctx.heading(slide["title"]), slide["events"])
+
+
+def draw(ctx: Canvas, body: Box, events: list[dict], *, measure: bool = False) -> float:
+    """Vertikal vaqt chizig'i (gorizontal `timeline` tor hududda ham shuni ishlatadi).
+    `measure` — chizmaydi, matn shriftini qaytaradi (sig'masa 0)."""
     style = ctx.style
-    events = slide["events"]
     count = len(events)
     gap = 0.018
     row_h = min((body.h - gap * (count - 1)) / count, 0.17)
@@ -58,10 +63,13 @@ def render(ctx: Canvas, slide: dict) -> None:
     cards = [Box(card_x, r.y, body.right - card_x, r.h) for r in rows]
     inner = [c.shrink(0.02 / ctx.aspect, min(0.015, c.h * 0.1)) for c in cards]
     size = ctx.fit_pt([(b, _event_text(e)) for b, e in zip(inner, events, strict=True)],
-                      max_pt=20, min_pt=12)  # fmt: skip
+                      max_pt=typo.BODY_MAX, min_pt=typo.FLOOR)  # fmt: skip
+    if measure:
+        fits = all(ctx.fits(b, _event_text(e), size) for b, e in zip(inner, events, strict=True))
+        return size if fits else 0.0
     date_boxes = [Box(r.x, r.y, date_w, r.h) for r in rows]
     date_pt = ctx.fit_pt([(b, e["date"]) for b, e in zip(date_boxes, events, strict=True)],
-                         max_pt=24, min_pt=12, bold=True)  # fmt: skip
+                         max_pt=typo.DATE, min_pt=typo.FLOOR, bold=True)  # fmt: skip
     ctx.line((line_x, rows[0].y + row_h / 2), (line_x, rows[-1].y + row_h / 2), style.accent, 3)
     for event, row, card, box, date_box in zip(events, rows, cards, inner, date_boxes, strict=True):
         ctx.text(date_box, event["date"], max_pt=date_pt, min_pt=date_pt, heading=True,
@@ -71,3 +79,4 @@ def render(ctx: Canvas, slide: dict) -> None:
         ctx.card(card)
         ctx.text(box, _event_text(event), max_pt=size, min_pt=size, color=style.card_text,
                  anchor="middle")  # fmt: skip
+    return size

@@ -18,7 +18,6 @@ from pptx.oxml.ns import qn
 from ..pptx_rules import parse_part_xml
 
 DEFAULT_ACCENTS = {"4F81BD", "4472C4", "156082", "5B9BD5", "0F6FC6", "1CADE4"}
-DEFAULT_FONTS = {"calibri", "calibri light", "aptos", "aptos display", "arial", ""}
 WEIGHTS = re.compile(
     r"\s+(thin|extra[- ]?light|light|regular|book|medium|semi[- ]?bold|demi[- ]?bold|bold|"
     r"extra[- ]?bold|black|heavy)$",
@@ -26,6 +25,11 @@ WEIGHTS = re.compile(
 )
 FALLBACK_ACCENT = "2563EB"
 DARK_TEXT = "1F2937"
+# Standart shriftlar (serverda o'rnatilgan): sarlavha — serif, matn — Inter. Admin sozlamasi ustun.
+DEFAULT_HEADING_FONT = "Playfair Display"
+DEFAULT_BODY_FONT = "Inter"
+# Ikkinchi darajali matn asosiy rangga yaqin (kulrang emas — kontrast).
+MUTED_MIX = 0.15
 LIGHT_TEXT = "FFFFFF"
 
 
@@ -272,7 +276,7 @@ def apply_overrides(style: Style, overrides: dict) -> Style:
         changes["body_font"] = overrides["body_font"]
     if colors.get("text"):
         changes["text"] = colors["text"]
-        changes["muted"] = mix(colors["text"], "9CA3AF", 0.3)
+        changes["muted"] = mix(colors["text"], "9CA3AF", MUTED_MIX)
     if colors.get("heading"):
         changes["heading"] = colors["heading"]
     card = colors.get("card")
@@ -283,7 +287,7 @@ def apply_overrides(style: Style, overrides: dict) -> Style:
         changes["card_text"] = card_text
     if card or card_text:
         changes["card_muted"] = mix(
-            changes.get("card_text", style.card_text), changes.get("card", style.card), 0.3
+            changes.get("card_text", style.card_text), changes.get("card", style.card), MUTED_MIX
         )
     width = float(overrides.get("border_width") or 0)
     if width > 0:
@@ -299,14 +303,8 @@ def _auto_style(
         accent2 = with_lightness(accent, light + 0.14, light + 0.14)
     else:
         accent, accent2 = _accent(palette, theme, picture)
-    detected_fonts = [family(face) for face, _count in palette.fonts.most_common()]
-    heading_font = family(palette.heading[2]) if palette.heading and palette.heading[2] else ""
-    if not theme.is_default or theme.major.lower() not in DEFAULT_FONTS or not detected_fonts:
-        heading_font = family(theme.major) or "Calibri"
-        body_font = family(theme.minor) or heading_font
-    else:
-        heading_font = heading_font or detected_fonts[0]
-        body_font = next((face for face in detected_fonts if face != heading_font), heading_font)
+    # Shriftlar shablondan emas — yagona dizayn (admin sozlamasi `apply_overrides` da ustun).
+    heading_font, body_font = DEFAULT_HEADING_FONT, DEFAULT_BODY_FONT
 
     theme_light = theme.colors.get("lt1", "")
     if not theme_light or theme.is_default or luminance(theme_light) < 0.6:
@@ -316,10 +314,10 @@ def _auto_style(
         theme_dark = DARK_TEXT
     if tone == "light":
         text = palette.light_text.most_common(1)[0][0] if palette.light_text else theme_light
-        muted = mix(text, "9CA3AF", 0.25)
+        muted = mix(text, "9CA3AF", MUTED_MIX)
     else:
         text = palette.dark_text.most_common(1)[0][0] if palette.dark_text else theme_dark
-        muted = mix(text, "FFFFFF", 0.32)
+        muted = mix(text, "FFFFFF", MUTED_MIX)
 
     light_fills = [c for c, _a in palette.fills.most_common() if luminance(c) > 0.6]
     card_alpha: int | None = None
@@ -344,7 +342,7 @@ def _auto_style(
         card=card,
         card_alpha=card_alpha,
         card_text=card_text,
-        card_muted=mix(card_text, card, 0.3),
+        card_muted=mix(card_text, card, MUTED_MIX),
         tone=tone,
     )
 

@@ -2,6 +2,7 @@
 
 from typing import Literal
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box
 from . import Heading, Strict, text
@@ -43,7 +44,7 @@ def render(ctx: Canvas, slide: dict) -> None:
     )  # fmt: skip
     space = area.below(term_box.bottom + 0.05)
     _bar, inner = _text_box(ctx, space)
-    size = ctx.fit_pt([(inner, slide["text"])], max_pt=30, min_pt=16)
+    size = ctx.fit_pt([(inner, slide["text"])], max_pt=30, min_pt=typo.FLOOR)
     height = min(space.h, ctx.height_of(inner, slide["text"], size) + 2 * 0.045 + 0.02)
     card = Box(space.x, space.y, space.w, max(height, 0.2))
     ctx.card(card)

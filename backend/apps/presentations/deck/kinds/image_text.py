@@ -3,6 +3,7 @@ yuklanmagan bo'lsa matn butun enni egallaydi."""
 
 from typing import Literal
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box
 from . import Heading, Strict, text
@@ -44,5 +45,11 @@ def render(ctx: Canvas, slide: dict) -> None:
         text_area = Box(body.x if right else image_box.right + gap, body.y, body.w - image_w - gap,
                         body.h)  # fmt: skip
     ctx.card(text_area)
-    ctx.text(text_area.shrink(0.03 / ctx.aspect, 0.035), slide["text"], max_pt=28, min_pt=13,
-             color=ctx.style.card_text, anchor="middle")  # fmt: skip
+    ctx.text(
+        text_area.shrink(0.03 / ctx.aspect, 0.035),
+        slide["text"],
+        max_pt=28,
+        min_pt=typo.FLOOR,
+        color=ctx.style.card_text,
+        anchor="middle",
+    )

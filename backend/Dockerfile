@@ -18,6 +18,18 @@ RUN apt-get update \
         fonts-inter \
     && rm -rf /var/lib/apt/lists/*
 
+# Taqdimot sarlavhalari shrifti (`deck/style.py` DEFAULT_HEADING_FONT): Debian'da paketi yo'q —
+# Google Fonts repozitoriyasidan qat'iy commit va sha256 bilan (OFL litsenziyasi yonida).
+ARG PLAYFAIR_URL=https://raw.githubusercontent.com/google/fonts/1e1aa08e994ff7db50116e86ccc7b52a4e4ae5b8/ofl/playfairdisplay
+ARG PLAYFAIR_SHA256=c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6
+RUN python -c "import hashlib, os, urllib.request as u; \
+d = '/usr/share/fonts/truetype/playfair-display'; os.makedirs(d, exist_ok=True); \
+data = u.urlopen('${PLAYFAIR_URL}/PlayfairDisplay%5Bwght%5D.ttf').read(); \
+assert hashlib.sha256(data).hexdigest() == '${PLAYFAIR_SHA256}', 'playfair checksum'; \
+open(d + '/PlayfairDisplay.ttf', 'wb').write(data); \
+open(d + '/OFL.txt', 'wb').write(u.urlopen('${PLAYFAIR_URL}/OFL.txt').read())" \
+    && fc-cache -f
+
 COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
 
 WORKDIR /app

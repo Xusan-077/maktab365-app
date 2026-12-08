@@ -3513,12 +3513,12 @@ export interface components {
              * Heading Font
              * @enum {string|null}
              */
-            heading_font?: "Arial" | "Calibri" | "Calibri Light" | "Cambria" | "Courier New" | "Times New Roman" | "Liberation Sans" | "Liberation Serif" | "Liberation Mono" | "Carlito" | "Caladea" | "DejaVu Sans" | "DejaVu Serif" | "DejaVu Sans Mono" | "Open Sans" | "Roboto" | "Roboto Condensed" | "Lato" | "Montserrat" | "Inter" | null;
+            heading_font?: "Arial" | "Calibri" | "Calibri Light" | "Cambria" | "Courier New" | "Times New Roman" | "Liberation Sans" | "Liberation Serif" | "Liberation Mono" | "Carlito" | "Caladea" | "DejaVu Sans" | "DejaVu Serif" | "DejaVu Sans Mono" | "Open Sans" | "Roboto" | "Roboto Condensed" | "Lato" | "Montserrat" | "Inter" | "Playfair Display" | null;
             /**
              * Body Font
              * @enum {string|null}
              */
-            body_font?: "Arial" | "Calibri" | "Calibri Light" | "Cambria" | "Courier New" | "Times New Roman" | "Liberation Sans" | "Liberation Serif" | "Liberation Mono" | "Carlito" | "Caladea" | "DejaVu Sans" | "DejaVu Serif" | "DejaVu Sans Mono" | "Open Sans" | "Roboto" | "Roboto Condensed" | "Lato" | "Montserrat" | "Inter" | null;
+            body_font?: "Arial" | "Calibri" | "Calibri Light" | "Cambria" | "Courier New" | "Times New Roman" | "Liberation Sans" | "Liberation Serif" | "Liberation Mono" | "Carlito" | "Caladea" | "DejaVu Sans" | "DejaVu Serif" | "DejaVu Sans Mono" | "Open Sans" | "Roboto" | "Roboto Condensed" | "Lato" | "Montserrat" | "Inter" | "Playfair Display" | null;
             colors?: components["schemas"]["Colors"];
             /**
              * Border Width
@@ -3663,9 +3663,10 @@ export interface components {
          *     * `Lato` - Lato
          *     * `Montserrat` - Montserrat
          *     * `Inter` - Inter
+         *     * `Playfair Display` - Playfair Display
          * @enum {string}
          */
-        FontEnum: "Arial" | "Calibri" | "Calibri Light" | "Cambria" | "Courier New" | "Times New Roman" | "Liberation Sans" | "Liberation Serif" | "Liberation Mono" | "Carlito" | "Caladea" | "DejaVu Sans" | "DejaVu Serif" | "DejaVu Sans Mono" | "Open Sans" | "Roboto" | "Roboto Condensed" | "Lato" | "Montserrat" | "Inter";
+        FontEnum: "Arial" | "Calibri" | "Calibri Light" | "Cambria" | "Courier New" | "Times New Roman" | "Liberation Sans" | "Liberation Serif" | "Liberation Mono" | "Carlito" | "Caladea" | "DejaVu Sans" | "DejaVu Serif" | "DejaVu Sans Mono" | "Open Sans" | "Roboto" | "Roboto Condensed" | "Lato" | "Montserrat" | "Inter" | "Playfair Display";
         /**
          * FormulaLabSlide
          * @description Formula + slayderlar → jonli natija (masalan, xarita masshtabi: sm → km).
@@ -4700,6 +4701,7 @@ export interface components {
              *     * `Lato` - Lato
              *     * `Montserrat` - Montserrat
              *     * `Inter` - Inter
+             *     * `Playfair Display` - Playfair Display
              */
             heading_font?: (components["schemas"]["FontEnum"] | components["schemas"]["NullEnum"]) | null;
             /**
@@ -4725,6 +4727,7 @@ export interface components {
              *     * `Lato` - Lato
              *     * `Montserrat` - Montserrat
              *     * `Inter` - Inter
+             *     * `Playfair Display` - Playfair Display
              */
             body_font?: (components["schemas"]["FontEnum"] | components["schemas"]["NullEnum"]) | null;
             /** @description Titul va oddiy slayd ranglari (berilgan tur to'liq almashadi) */

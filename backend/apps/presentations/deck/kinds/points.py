@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from .. import typography as typo
 from ..canvas import Canvas
 from . import Heading, Strict, text
 from ._parts import list_row
@@ -35,6 +36,6 @@ def render(ctx: Canvas, slide: dict) -> None:
     if len(items) > 4 and ctx.width_in(body) > 7:
         half = (len(items) + 1) // 2
         halves = [{"items": items[:half]}, {"items": items[half:]}]
-        list_row(ctx, ctx.row(body, 2, gap=0.03), halves, max_pt=22)
+        list_row(ctx, ctx.row(body, 2, gap=0.03), halves, max_pt=typo.BODY_MAX)
     else:
-        list_row(ctx, [body], [{"items": items}], max_pt=24)
+        list_row(ctx, [body], [{"items": items}], max_pt=typo.BODY_MAX)

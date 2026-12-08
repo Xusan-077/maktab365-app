@@ -2,6 +2,7 @@
 
 from typing import Literal
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box
 from . import Heading, Strict, text
@@ -30,8 +31,8 @@ def render(ctx: Canvas, slide: dict) -> None:
     ctx.text(
         title_box,
         slide["title"],
-        max_pt=54,
-        min_pt=30,
+        max_pt=typo.COVER_TITLE,
+        min_pt=typo.SLIDE_TITLE_MIN,
         heading=True,
         align="center",
         anchor="bottom" if subtitle else "middle",
@@ -45,8 +46,8 @@ def render(ctx: Canvas, slide: dict) -> None:
         ctx.text(
             area.inner(0.04, 0.68, 0.92, 0.32),
             subtitle,
-            max_pt=26,
-            min_pt=16,
-            color=ctx.style.muted,
+            max_pt=typo.COVER_SUBTITLE,
+            min_pt=typo.FLOOR,
+            color=ctx.style.text,
             align="center",
         )

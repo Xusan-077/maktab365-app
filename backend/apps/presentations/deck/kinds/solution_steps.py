@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box
 from ..style import readable_on
@@ -46,8 +47,15 @@ def render(ctx: Canvas, slide: dict) -> None:
     problem_h = min(0.12, body.h * 0.2)
     problem = Box(body.x, body.y, body.w, problem_h)
     ctx.card(problem)
-    ctx.text(problem.shrink(0.025 / ctx.aspect, 0.015), slide["problem"], max_pt=22, min_pt=12,
-             bold=True, color=style.card_text, anchor="middle")  # fmt: skip
+    ctx.text(
+        problem.shrink(0.025 / ctx.aspect, 0.015),
+        slide["problem"],
+        max_pt=typo.BODY_MAX,
+        min_pt=typo.FLOOR,
+        bold=True,
+        color=style.card_text,
+        anchor="middle",
+    )
     answer = slide.get("answer")
     answer_h = min(0.09, body.h * 0.15) if answer else 0
     top = problem.bottom + 0.02
@@ -63,7 +71,7 @@ def render(ctx: Canvas, slide: dict) -> None:
     text_boxes = [Box(r.x + left, r.y + 0.004, (r.w - left) * text_share - 0.01, r.h - 0.008)
                   for r in rows]  # fmt: skip
     size = ctx.fit_pt([(b, s["text"]) for b, s in zip(text_boxes, steps, strict=True)],
-                      max_pt=20, min_pt=11)  # fmt: skip
+                      max_pt=typo.BODY_MAX, min_pt=typo.FLOOR)  # fmt: skip
     for index, (step, row, box) in enumerate(zip(steps, rows, text_boxes, strict=True), start=1):
         ctx.card(row)
         badge(ctx, Box(row.x + 0.015 / ctx.aspect, row.y + (row.h - mark) / 2, mark / ctx.aspect,
@@ -74,10 +82,23 @@ def render(ctx: Canvas, slide: dict) -> None:
             space = Box(
                 box.right + 0.01, row.y + 0.006, row.right - box.right - 0.02, row.h - 0.012
             )
-            ctx.formula(space, step["formula"], max_pt=22, min_pt=10, color=style.card_text,
-                        align="left")  # fmt: skip
+            ctx.formula(
+                space,
+                step["formula"],
+                max_pt=typo.BODY_MAX,
+                min_pt=typo.FLOOR,
+                color=style.card_text,
+                align="left",
+            )
     if answer:
         box = Box(body.x, body.bottom - answer_h, body.w, answer_h)
         ctx.card(box, style.accent)
-        ctx.text(box.shrink(0.025 / ctx.aspect, 0.01), "Javob: " + answer, max_pt=22, min_pt=12,
-                 heading=True, color=readable_on(style.accent), anchor="middle")  # fmt: skip
+        ctx.text(
+            box.shrink(0.025 / ctx.aspect, 0.01),
+            "Javob: " + answer,
+            max_pt=typo.BODY_MAX,
+            min_pt=typo.FLOOR,
+            heading=True,
+            color=readable_on(style.accent),
+            anchor="middle",
+        )

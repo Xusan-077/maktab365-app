@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box, centered_offset
 from . import Heading, Strict, text
@@ -68,7 +69,7 @@ def render(ctx: Canvas, slide: dict) -> str:
     size = ctx.fit_pt(
         [(inner(b), t) for b, t in zip(lefts, left_texts, strict=True)]
         + [(inner(b), t) for b, t in zip(rights, right_texts, strict=True)],
-        max_pt=20, min_pt=11,
+        max_pt=typo.BODY_MAX, min_pt=typo.FLOOR,
     )  # fmt: skip
     for column, labels, texts, color in (
         (lefts, [str(i + 1) for i in range(count)], left_texts, style.accent),

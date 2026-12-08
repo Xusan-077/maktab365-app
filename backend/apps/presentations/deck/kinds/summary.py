@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box
 from . import Heading, Strict, text
@@ -47,7 +48,9 @@ def render(ctx: Canvas, slide: dict) -> None:
     boxes = [Box(body.x, body.y + i * (height + gap), body.w, height) for i in range(len(items))]
     parts = [_parts(ctx, box) for box in boxes]
     size = ctx.fit_pt(
-        [(p[1], item) for p, item in zip(parts, items, strict=True)], max_pt=24, min_pt=12
+        [(p[1], item) for p, item in zip(parts, items, strict=True)],
+        max_pt=typo.BODY_MAX,
+        min_pt=typo.FLOOR,
     )
     for number, (item, box, (badge, text_box)) in enumerate(
         zip(items, boxes, parts, strict=True), start=1
@@ -55,7 +58,14 @@ def render(ctx: Canvas, slide: dict) -> None:
         ctx.card(box)
         ctx.circle(badge, style.accent)
         ctx.text(
-            badge, str(number), max_pt=18, min_pt=10, bold=True, color=style.on_accent,
-            align="center", anchor="middle",
-        )  # fmt: skip
+            badge,
+            str(number),
+            max_pt=typo.BODY_MAX,
+            min_pt=typo.FLOOR,
+            bold=True,
+            color=style.on_accent,
+            decor=True,
+            align="center",
+            anchor="middle",
+        )
         ctx.text(text_box, item, max_pt=size, min_pt=size, color=style.card_text, anchor="middle")

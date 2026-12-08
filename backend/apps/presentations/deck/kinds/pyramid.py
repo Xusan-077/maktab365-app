@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box
 from ..style import mix, readable_on
@@ -54,7 +55,7 @@ def render(ctx: Canvas, slide: dict) -> None:
         boxes.append(Box(left + (shape_w - width) / 2, top + index * (height + gap), width, height))
     inner = [box.shrink(0.012 / ctx.aspect, 0.008) for box in boxes]
     size = ctx.fit_pt([(b, lv["title"]) for b, lv in zip(inner, levels, strict=True)],
-                      max_pt=22, min_pt=11, bold=True)  # fmt: skip
+                      max_pt=typo.BODY_MAX, min_pt=typo.FLOOR, bold=True)  # fmt: skip
     for index, (level, box, label) in enumerate(zip(levels, boxes, inner, strict=True)):
         color = mix(style.accent, style.accent2, index / max(count - 1, 1))
         ctx.card(box, color, radius=0.04)
@@ -67,7 +68,7 @@ def render(ctx: Canvas, slide: dict) -> None:
         inner = [b.shrink(0.015 / ctx.aspect, 0.006) for b in note_boxes]
         texts = [level.get("text") or "" for level in levels]
         pairs = [(b, t) for b, t in zip(inner, texts, strict=True) if t]
-        note_pt = ctx.fit_pt(pairs, max_pt=20, min_pt=11)
+        note_pt = ctx.fit_pt(pairs, max_pt=typo.BODY_MAX, min_pt=typo.FLOOR)
         for box, label, value in zip(note_boxes, inner, texts, strict=True):
             if value:
                 ctx.card(box, radius=0.04)

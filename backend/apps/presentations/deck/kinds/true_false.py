@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StrictBool
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box, centered_offset
 from . import Heading, Strict, text
@@ -52,7 +53,7 @@ def render(ctx: Canvas, slide: dict) -> str:
     boxes = [Box(r.x + left, r.y + 0.004, r.w - left - chips_w - 0.02 / ctx.aspect, r.h - 0.008)
              for r in rows]  # fmt: skip
     size = ctx.fit_pt([(b, s["text"]) for b, s in zip(boxes, statements, strict=True)],
-                      max_pt=22, min_pt=12)  # fmt: skip
+                      max_pt=typo.BODY_MAX, min_pt=typo.FLOOR)  # fmt: skip
     for index, (statement, row, box) in enumerate(zip(statements, rows, boxes, strict=True), 1):
         ctx.card(row)
         y = row.y + (row.h - mark) / 2
@@ -65,7 +66,15 @@ def render(ctx: Canvas, slide: dict) -> str:
         ):
             chip = Box(row.right - 0.015 / ctx.aspect - chips_w + offset, y, chip_w, mark)
             ctx.ring(chip, style.accent, 2)
-            ctx.text(chip, label, max_pt=16, min_pt=9, bold=True, color=style.card_text,
-                     align="center", anchor="middle")  # fmt: skip
+            ctx.text(
+                chip,
+                label,
+                max_pt=typo.FLOOR,
+                min_pt=typo.FLOOR,
+                bold=True,
+                color=style.card_text,
+                align="center",
+                anchor="middle",
+            )
     answers = [f"{i}. {'T' if s['answer'] else 'N'}" for i, s in enumerate(statements, start=1)]
     return "Javoblar (T — to'g'ri, N — noto'g'ri): " + "; ".join(answers)

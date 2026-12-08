@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box, centered_offset
 from . import Heading, Strict, text
@@ -78,8 +79,12 @@ def render(ctx: Canvas, slide: dict) -> None:
 
     # Sarlavha: raqam yonida (bir qator) yoki raqam ostida (bir necha qator).
     inline_boxes = [_inline(ctx, cell)[1] for cell in cells]
-    title_pt = ctx.fit_pt(list(zip(inline_boxes, titles, strict=True)), max_pt=24, min_pt=13,
-                          bold=True)  # fmt: skip
+    title_pt = ctx.fit_pt(
+        list(zip(inline_boxes, titles, strict=True)),
+        max_pt=typo.BODY_MAX,
+        min_pt=typo.FLOOR,
+        bold=True,
+    )
     inline = title_pt >= INLINE_MIN_PT and all(
         ctx.height_of(box, title, title_pt, bold=True) <= BADGE
         for box, title in zip(inline_boxes, titles, strict=True)
@@ -93,7 +98,7 @@ def render(ctx: Canvas, slide: dict) -> None:
         boxes = [
             (text_box(cell, top), item["text"]) for cell, item in zip(cells, items, strict=True)
         ]
-        pt = ctx.fit_pt(boxes, max_pt=22, min_pt=12)
+        pt = ctx.fit_pt(boxes, max_pt=typo.BODY_MAX, min_pt=typo.FLOOR)
         return pt, all(ctx.height_of(box, text, pt) <= box.h + 1e-3 for box, text in boxes)
 
     if inline:
@@ -104,7 +109,7 @@ def render(ctx: Canvas, slide: dict) -> None:
         # Sarlavha va matn birga: matn eng kichik o'lchamda ham sig'masa, sarlavha kichrayadi.
         probes = [_stacked_title(ctx, cell, TITLE_MAX_H) for cell in cells]
         pairs = list(zip(probes, titles, strict=True))
-        title_pt = ctx.fit_pt(pairs, max_pt=22, min_pt=13, bold=True)
+        title_pt = ctx.fit_pt(pairs, max_pt=typo.BODY_MAX, min_pt=typo.FLOOR, bold=True)
         while True:
             title_h = max(ctx.height_of(b, t, title_pt, bold=True) for b, t in pairs)
             text_top = BADGE + 0.012 + title_h + 0.01
@@ -128,9 +133,16 @@ def render(ctx: Canvas, slide: dict) -> None:
         badge, inline_title = _inline(ctx, cell)
         ctx.circle(badge, style.accent)
         ctx.text(
-            badge, str(number), max_pt=18, min_pt=10, bold=True, color=style.on_accent,
-            align="center", anchor="middle",
-        )  # fmt: skip
+            badge,
+            str(number),
+            max_pt=typo.BODY_MAX,
+            min_pt=typo.FLOOR,
+            bold=True,
+            color=style.on_accent,
+            decor=True,
+            align="center",
+            anchor="middle",
+        )
         title_box = inline_title if inline else _stacked_title(ctx, cell, title_h)
         ctx.text(
             title_box, item["title"], max_pt=title_pt, min_pt=title_pt, heading=True,
@@ -141,5 +153,5 @@ def render(ctx: Canvas, slide: dict) -> None:
             item["text"],
             max_pt=text_pt,
             min_pt=text_pt,
-            color=style.card_muted,
+            color=style.card_text,
         )
