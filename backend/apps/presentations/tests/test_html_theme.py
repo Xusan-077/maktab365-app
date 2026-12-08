@@ -50,6 +50,7 @@ def test_build_gives_backgrounds_and_styles(design_bytes):
         assert part["safe_area"] == design["safe_area"][kind]
         assert part["surface"] == "FFFFFF"  # soxta PDF oq
     assert result.theme["version"] == html_theme.VERSION
+    assert result.theme["source"] == html_theme.background_source(design)
 
 
 def test_upload_exposes_theme(subject, design_bytes, converter, django_capture_on_commit_callbacks):
@@ -65,23 +66,95 @@ def test_upload_exposes_theme(subject, design_bytes, converter, django_capture_o
         assert set(theme[kind]["safe_area"]) == {"left", "top", "right", "bottom"}
 
 
-def test_design_change_replaces_backgrounds(
+def _themed(editor, design_bytes, capture) -> str:
+    with capture(execute=True):
+        return upload(editor, design_bytes).data["id"]
+
+
+def test_style_change_restyles_without_libreoffice(
     subject, design_bytes, converter, django_capture_on_commit_callbacks
 ):
     editor = client_as("editor")
-    with django_capture_on_commit_callbacks(execute=True):
-        template_id = upload(editor, design_bytes).data["id"]
-    old = PptxTemplate.objects.get(pk=template_id).html_theme["content"]["background"]
-    assert covers_storage().exists(old)
+    template_id = _themed(editor, design_bytes, django_capture_on_commit_callbacks)
+    old = PptxTemplate.objects.get(pk=template_id).html_theme
+    converter.clear()
 
     url = f"/api/v1/admin/presentations/templates/{template_id}/"
     with django_capture_on_commit_callbacks(execute=True):
         response = editor.patch(url, {"accent": "112233"}, format="json")
     assert response.status_code == 200, response.data
+    assert response.data["html_theme"]["content"]["style"]["accent"] == "112233"  # darhol
     theme = PptxTemplate.objects.get(pk=template_id).html_theme
-    assert theme["content"]["style"]["accent"] == "112233"
+    assert theme["content"]["background"] == old["content"]["background"]
+    assert covers_storage().exists(old["content"]["background"])
+    assert converter == [1]  # faqat kartadagi rasm; fonlar qayta chizilmadi
+
+
+def test_background_change_rebuilds(
+    subject, design_bytes, converter, django_capture_on_commit_callbacks
+):
+    editor = client_as("editor")
+    template_id = _themed(editor, design_bytes, django_capture_on_commit_callbacks)
+    old = PptxTemplate.objects.get(pk=template_id).html_theme["content"]["background"]
+
+    url = f"/api/v1/admin/presentations/templates/{template_id}/"
+    with django_capture_on_commit_callbacks(execute=True):
+        response = editor.patch(url, {"content_slide": 1}, format="json")
+    assert response.status_code == 200, response.data
+    theme = PptxTemplate.objects.get(pk=template_id).html_theme
     assert theme["content"]["background"] != old
+    assert theme["source"]["content_slide"] == 1
     assert not covers_storage().exists(old)
+
+
+def _preview(editor, template_id, body):
+    url = f"/api/v1/admin/presentations/templates/{template_id}/theme-preview/"
+    return editor.post(url, body, format="json")
+
+
+def test_theme_preview_is_not_saved(
+    subject, design_bytes, converter, django_capture_on_commit_callbacks
+):
+    editor = client_as("editor")
+    template_id = _themed(editor, design_bytes, django_capture_on_commit_callbacks)
+    before = PptxTemplate.objects.get(pk=template_id)
+    converter.clear()
+    area = {"left": 12, "top": 20, "right": 12, "bottom": 10}
+    body = {
+        "safe_area": {"title": area, "content": area},
+        "colors": {"content": {"heading": "AA0000"}},
+        "heading_font": "Montserrat",
+    }
+    response = _preview(editor, template_id, body)
+    assert response.status_code == 200, response.data
+    content = response.data["content"]
+    assert content["safe_area"] == area
+    assert content["style"]["heading"] == "AA0000"
+    assert content["style"]["heading_font"] == "Montserrat"
+    assert content["background_url"].endswith(".webp")
+    assert converter == []  # LibreOffice'siz
+    after = PptxTemplate.objects.get(pk=template_id)
+    assert (after.design, after.html_theme) == (before.design, before.html_theme)
+
+
+def test_theme_preview_errors(subject, design_bytes, converter):
+    editor = client_as("editor")
+    template_id = upload(editor, design_bytes).data["id"]  # tema hali yo'q
+    response = _preview(editor, template_id, {"accent": "112233"})
+    assert response.status_code == 409
+    assert response.data["code"] == "theme_pending"
+
+    narrow = {"left": 45, "top": 10, "right": 45, "bottom": 10}
+    response = _preview(editor, template_id, {"safe_area": {"title": narrow, "content": narrow}})
+    assert response.status_code == 400
+    assert (
+        client_as("student")
+        .post(
+            f"/api/v1/admin/presentations/templates/{template_id}/theme-preview/", {}, format="json"
+        )
+        .status_code
+        == 403
+    )
 
 
 def test_legacy_template_has_no_theme(subject, converter, django_capture_on_commit_callbacks):

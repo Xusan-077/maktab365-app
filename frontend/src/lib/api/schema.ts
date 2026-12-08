@@ -1524,6 +1524,23 @@ export interface paths {
         patch: operations["admin_presentation_templates_partial_update"];
         trace?: never;
     };
+    "/api/v1/admin/presentations/templates/{id}/theme-preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Shablon ko'rigi: sozlama o'zgarishi bilan HTML temasi, **saqlanmaydi** (LibreOffice'siz, fon rasmlari joriy). Kodlar: `design.*` (PATCH bilan bir xil), 409 `theme_pending` — fon rasmlari hali chiqarilmagan */
+        post: operations["admin_presentation_templates_theme_preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/presentations/import/": {
         parameters: {
             query?: never;
@@ -5081,6 +5098,74 @@ export interface components {
          * @enum {string}
          */
         PptxTemplateKindEnum: "legacy" | "design";
+        /** @description Ko'rik: sozlama o'zgarishi saqlanmasdan temaga qo'llanadi (fon slaydi tanlovisiz). */
+        PptxTemplateThemePreviewRequest: {
+            /** @description Chetlardan foizda */
+            safe_area?: components["schemas"]["SafeAreasRequest"];
+            /** @description `light` — och matn, `dark` — to'q */
+            text_tone?: components["schemas"]["TonesRequest"];
+            /** @description Ajratilgan rang `RRGGBB`; `null` — shablondan taxmin */
+            accent?: string | null;
+            /**
+             * @description `null` — shablondan
+             *
+             *     * `Arial` - Arial
+             *     * `Calibri` - Calibri
+             *     * `Calibri Light` - Calibri Light
+             *     * `Cambria` - Cambria
+             *     * `Courier New` - Courier New
+             *     * `Times New Roman` - Times New Roman
+             *     * `Liberation Sans` - Liberation Sans
+             *     * `Liberation Serif` - Liberation Serif
+             *     * `Liberation Mono` - Liberation Mono
+             *     * `Carlito` - Carlito
+             *     * `Caladea` - Caladea
+             *     * `DejaVu Sans` - DejaVu Sans
+             *     * `DejaVu Serif` - DejaVu Serif
+             *     * `DejaVu Sans Mono` - DejaVu Sans Mono
+             *     * `Open Sans` - Open Sans
+             *     * `Roboto` - Roboto
+             *     * `Roboto Condensed` - Roboto Condensed
+             *     * `Lato` - Lato
+             *     * `Montserrat` - Montserrat
+             *     * `Inter` - Inter
+             *     * `Playfair Display` - Playfair Display
+             */
+            heading_font?: (components["schemas"]["FontEnum"] | components["schemas"]["NullEnum"]) | null;
+            /**
+             * @description `null` — shablondan
+             *
+             *     * `Arial` - Arial
+             *     * `Calibri` - Calibri
+             *     * `Calibri Light` - Calibri Light
+             *     * `Cambria` - Cambria
+             *     * `Courier New` - Courier New
+             *     * `Times New Roman` - Times New Roman
+             *     * `Liberation Sans` - Liberation Sans
+             *     * `Liberation Serif` - Liberation Serif
+             *     * `Liberation Mono` - Liberation Mono
+             *     * `Carlito` - Carlito
+             *     * `Caladea` - Caladea
+             *     * `DejaVu Sans` - DejaVu Sans
+             *     * `DejaVu Serif` - DejaVu Serif
+             *     * `DejaVu Sans Mono` - DejaVu Sans Mono
+             *     * `Open Sans` - Open Sans
+             *     * `Roboto` - Roboto
+             *     * `Roboto Condensed` - Roboto Condensed
+             *     * `Lato` - Lato
+             *     * `Montserrat` - Montserrat
+             *     * `Inter` - Inter
+             *     * `Playfair Display` - Playfair Display
+             */
+            body_font?: (components["schemas"]["FontEnum"] | components["schemas"]["NullEnum"]) | null;
+            /** @description Titul va oddiy slayd ranglari (berilgan tur to'liq almashadi) */
+            colors?: components["schemas"]["ColorsRequest"];
+            /**
+             * Format: double
+             * @description Karta chegarasi (pt), 0 — chegarasiz
+             */
+            border_width?: number;
+        };
         PptxTemplateUploadRequest: {
             name: string;
             subject: string;
@@ -8980,6 +9065,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PptxTemplate"];
+                };
+            };
+        };
+    };
+    admin_presentation_templates_theme_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PptxTemplateThemePreviewRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PptxTemplateThemePreviewRequest"];
+                "multipart/form-data": components["schemas"]["PptxTemplateThemePreviewRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HtmlTheme"];
                 };
             };
         };

@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Check, Copy, Download, MonitorPlay, Upload } from "lucide-react";
+import { Check, Copy, Download, LayoutGrid, MonitorPlay, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
@@ -73,6 +73,14 @@ export function TemplatesView({ nav }: { nav?: ReactNode } = {}) {
           <Download className="size-4" aria-hidden="true" />
           {tp("sample")}
         </a>
+        <Link
+          href={ADMIN_ROUTES.templatePreview}
+          className="border-border bg-surface hover:bg-background inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border px-3 text-sm font-semibold"
+          data-testid="template-preview-link"
+        >
+          <LayoutGrid className="size-4" aria-hidden="true" />
+          {tp("templatePreview")}
+        </Link>
         <Link
           href={ADMIN_ROUTES.htmlRenderer}
           className="border-border bg-surface hover:bg-background inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border px-3 text-sm font-semibold"

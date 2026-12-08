@@ -3153,6 +3153,41 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/admin/presentations/templates/{id}/theme-preview/:
+    post:
+      operationId: admin_presentation_templates_theme_preview
+      summary: 'Shablon ko''rigi: sozlama o''zgarishi bilan HTML temasi, **saqlanmaydi**
+        (LibreOffice''siz, fon rasmlari joriy). Kodlar: `design.*` (PATCH bilan bir
+        xil), 409 `theme_pending` — fon rasmlari hali chiqarilmagan'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PptxTemplateThemePreviewRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PptxTemplateThemePreviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PptxTemplateThemePreviewRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HtmlTheme'
+          description: ''
   /api/v1/admin/presentations/import/:
     post:
       operationId: admin_presentations_import_preview
@@ -10944,6 +10979,93 @@ components:
       description: |-
         * `legacy` - Legacy
         * `design` - Design
+    PptxTemplateThemePreviewRequest:
+      type: object
+      description: 'Ko''rik: sozlama o''zgarishi saqlanmasdan temaga qo''llanadi (fon
+        slaydi tanlovisiz).'
+      properties:
+        safe_area:
+          allOf:
+          - $ref: '#/components/schemas/SafeAreasRequest'
+          description: Chetlardan foizda
+        text_tone:
+          allOf:
+          - $ref: '#/components/schemas/TonesRequest'
+          description: '`light` — och matn, `dark` — to''q'
+        accent:
+          type: string
+          nullable: true
+          minLength: 1
+          description: Ajratilgan rang `RRGGBB`; `null` — shablondan taxmin
+          pattern: ^#?[0-9A-Fa-f]{6}$
+        heading_font:
+          nullable: true
+          description: |-
+            `null` — shablondan
+
+            * `Arial` - Arial
+            * `Calibri` - Calibri
+            * `Calibri Light` - Calibri Light
+            * `Cambria` - Cambria
+            * `Courier New` - Courier New
+            * `Times New Roman` - Times New Roman
+            * `Liberation Sans` - Liberation Sans
+            * `Liberation Serif` - Liberation Serif
+            * `Liberation Mono` - Liberation Mono
+            * `Carlito` - Carlito
+            * `Caladea` - Caladea
+            * `DejaVu Sans` - DejaVu Sans
+            * `DejaVu Serif` - DejaVu Serif
+            * `DejaVu Sans Mono` - DejaVu Sans Mono
+            * `Open Sans` - Open Sans
+            * `Roboto` - Roboto
+            * `Roboto Condensed` - Roboto Condensed
+            * `Lato` - Lato
+            * `Montserrat` - Montserrat
+            * `Inter` - Inter
+            * `Playfair Display` - Playfair Display
+          oneOf:
+          - $ref: '#/components/schemas/FontEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        body_font:
+          nullable: true
+          description: |-
+            `null` — shablondan
+
+            * `Arial` - Arial
+            * `Calibri` - Calibri
+            * `Calibri Light` - Calibri Light
+            * `Cambria` - Cambria
+            * `Courier New` - Courier New
+            * `Times New Roman` - Times New Roman
+            * `Liberation Sans` - Liberation Sans
+            * `Liberation Serif` - Liberation Serif
+            * `Liberation Mono` - Liberation Mono
+            * `Carlito` - Carlito
+            * `Caladea` - Caladea
+            * `DejaVu Sans` - DejaVu Sans
+            * `DejaVu Serif` - DejaVu Serif
+            * `DejaVu Sans Mono` - DejaVu Sans Mono
+            * `Open Sans` - Open Sans
+            * `Roboto` - Roboto
+            * `Roboto Condensed` - Roboto Condensed
+            * `Lato` - Lato
+            * `Montserrat` - Montserrat
+            * `Inter` - Inter
+            * `Playfair Display` - Playfair Display
+          oneOf:
+          - $ref: '#/components/schemas/FontEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        colors:
+          allOf:
+          - $ref: '#/components/schemas/ColorsRequest'
+          description: Titul va oddiy slayd ranglari (berilgan tur to'liq almashadi)
+        border_width:
+          type: number
+          format: double
+          maximum: 6
+          minimum: 0
+          description: Karta chegarasi (pt), 0 — chegarasiz
     PptxTemplateUploadRequest:
       type: object
       properties:

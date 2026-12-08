@@ -51,6 +51,11 @@ urlpatterns = [
         name="admin-presentation-template",
     ),
     path(
+        "presentations/templates/<uuid:pk>/theme-preview/",
+        views.PptxTemplateThemePreviewView.as_view(),
+        name="admin-presentation-template-theme-preview",
+    ),
+    path(
         "presentations/import/",
         views.PresentationImportView.as_view(),
         name="admin-presentations-import",

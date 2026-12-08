@@ -16,6 +16,8 @@ import type {
   PptxTemplate,
   SlideTypes,
   TemplateDesignPatch,
+  TemplateHtmlTheme,
+  TemplateThemePreviewPatch,
 } from "./types";
 
 type Schemas = components["schemas"];
@@ -227,6 +229,21 @@ export class TemplateDecksAdminApi {
         body: patch,
       }),
     ) as PptxTemplate;
+  }
+
+  /** Shablon ko'rigi: o'zgarish bilan HTML temasi, saqlanmaydi (409 `theme_pending`). */
+  async previewTemplateTheme(
+    id: string,
+    patch: TemplateThemePreviewPatch,
+    signal?: AbortSignal,
+  ): Promise<TemplateHtmlTheme> {
+    return unwrap(
+      await this.client.POST("/api/v1/admin/presentations/templates/{id}/theme-preview/", {
+        params: { path: { id } },
+        body: patch,
+        signal,
+      }),
+    );
   }
 
   async removeTemplate(id: string): Promise<void> {

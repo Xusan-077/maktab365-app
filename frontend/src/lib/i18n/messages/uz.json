@@ -1028,7 +1028,8 @@
         "ocr_not_needed": "Bu kitobda matn qatlami bor — OCR kerak emas.",
         "ocr_in_progress": "OCR allaqachon navbatda yoki bajarilmoqda.",
         "processing_in_progress": "Sahifalar hozir tayyorlanmoqda. Tugashini kuting.",
-        "system_type": "Tizim turini o'chirib yoki yashirib bo'lmaydi."
+        "system_type": "Tizim turini o'chirib yoki yashirib bo'lmaydi.",
+        "theme_pending": "Shablon temasi hali tayyorlanmoqda — birozdan so'ng qayta urinib ko'ring."
       },
       "fields": {
         "invalid": "Noto'g'ri qiymat",
@@ -4276,7 +4277,8 @@
           "accent": "Rang",
           "settings": "Sozlamalar",
           "previewAlt": "«{name}» shablonining titul slaydi",
-          "htmlRenderer": "HTML renderer (sinov)"
+          "htmlRenderer": "HTML renderer (sinov)",
+          "templatePreview": "Shablon ko'rigi"
         },
         "design": {
           "title": "«{name}» sozlamalari",
@@ -4612,6 +4614,26 @@
         "cardText": "karta matni",
         "cardMuted": "karta izohi"
       }
+    },
+    "preview": {
+      "title": "Shablon ko'rigi",
+      "lead": "Shablonni tanlang: hamma slayd turlari shu shablonda. Hudud, rang va shriftni o'zgartirsangiz, barcha slaydda darhol ko'rinadi; «Saqlash» shablonga yozadi.",
+      "back": "Shablonlarga qaytish",
+      "template": "Shablon",
+      "templatePlaceholder": "Shablonni tanlang",
+      "themePending": "{name} (tema tayyorlanmoqda)",
+      "noTemplates": "Yangi tizim shabloni yo'q — avval PPTX shablon yuklang.",
+      "noTheme": "Bu shablon temasi hali tayyor emas (fon rasmlari chiqarilmoqda). Birozdan so'ng sahifani yangilang.",
+      "slides": "Slayd turlari",
+      "settings": "Shablon sozlamasi",
+      "problems": "{count} / {total} slaydda muammo bor",
+      "allGood": "Hamma slayd joyida: matn sig'adi, ranglar o'qiladi",
+      "unsaved": "saqlanmagan o'zgarish",
+      "updating": "yangilanmoqda…",
+      "reset": "Bekor qilish",
+      "problem": "Muammo",
+      "overflowItem": "Matn sig'madi: «{text}»",
+      "contrastItem": "{role} rangi kontrastga yetmaydi ({from}) — o'rniga {to} ishlatilmoqda"
     }
   }
 }

@@ -8,6 +8,7 @@ Natija faqat token mos bo'lsa yoziladi (orada yana saqlangan bo'lsa eski natija 
 eski fayllar tranzaksiyadan keyin o'chadi.
 """
 
+import functools
 import io
 import threading
 import uuid
@@ -106,9 +107,9 @@ def create_template(user, *, name: str, subject: str, upload) -> PptxTemplate:
     return template
 
 
-def update_design(template: PptxTemplate, data: dict) -> PptxTemplate:
-    """Admin sozlamasi (xavfsiz hudud, matn ohangi, fon slaydlari). Shablondagi taqdimotlar qayta
-    tayyorlanadi. Faqat `design` shablonda (aks holda 400 `not_design_template`)."""
+def merge_design(template: PptxTemplate, data: dict) -> dict:
+    """Admin o'zgarishi (berilgan maydonlar) + joriy sozlama → tekshirilgan yangi `design`.
+    Faqat `design` shablon (aks holda 400 `not_design_template`)."""
     if template.kind != TemplateKind.DESIGN:
         raise ValidationError({"design": ["not_design_template"]})
     merged = {**template.design, **data}
@@ -125,12 +126,66 @@ def update_design(template: PptxTemplate, data: dict) -> PptxTemplate:
         number = getattr(settings_, key)
         if settings_.mode == "slides" and number is not None and count and number > count:
             raise ValidationError({key: ["out_of_range"]})
-    template.design = settings_.model_dump()
-    template.save(update_fields=["design", "updated_at"])
-    queue_template_preview(template)
+    return settings_.model_dump()
+
+
+def update_design(template: PptxTemplate, data: dict) -> PptxTemplate:
+    """Admin sozlamasi (xavfsiz hudud, matn ohangi, ranglar, shriftlar, fon slaydlari).
+    Fon o'zgarmasa HTML temasi shu yerda qayta hisoblanadi (LibreOffice'siz, darhol); aks holda
+    fonda chiziladi. Shablondagi taqdimotlar qayta tayyorlanadi."""
+    from .deck.html_theme import same_backgrounds
+
+    before = template.design
+    template.design = merge_design(template, data)
+    fields = ["design", "updated_at"]
+    restyled = same_backgrounds(before, template.design) and _restyle(template, template.design)
+    if restyled:
+        template.html_theme = restyled
+        fields.append("html_theme")
+    template.save(update_fields=fields)
+    queue_template_preview(template, theme=not restyled)
     for deck in template.decks.all():
         queue_render(deck)
     return template
+
+
+class ThemeUnavailable(APIException):
+    status_code = 409
+    default_code = "theme_pending"
+    default_detail = "Shablon temasi hali tayyor emas."
+
+
+def preview_theme(template: PptxTemplate, data: dict) -> dict:
+    """Saqlamasdan: shu o'zgarish bilan HTML temasi (fon rasmlari — joriy). Fon slaydini
+    almashtirish bu yerda yo'q (u LibreOffice talab qiladi)."""
+    design = merge_design(template, data)
+    theme = _restyle(template, design)
+    if theme is None:
+        raise ThemeUnavailable()
+    return theme
+
+
+@functools.lru_cache(maxsize=6)
+def _read_cached(key: str) -> bytes:
+    """Shablon va fon fayllari o'zgarmaydi (kalit yangi faylga yangi) — ko'rik so'rovlari
+    har safar saqlashdan o'qimasin."""
+    return _read(key)
+
+
+def _restyle(template: PptxTemplate, design: dict) -> dict | None:
+    from .deck import html_theme
+
+    theme = template.html_theme or {}
+    if not all(isinstance(theme.get(kind), dict) and theme[kind].get("background")
+               for kind in ("title", "content")):  # fmt: skip
+        return None
+    try:
+        return html_theme.restyle(theme, _read_cached(template.file.name), design, _read_cached)
+    except LookupError:  # fonlar boshqa sozlamadan — to'liq qayta chiziladi
+        return None
+    except Exception:  # noqa: BLE001 — chaqiruvchi to'liq qayta chizishga o'tadi
+        logger.warning("template_restyle_failed", template=str(template.pk), exc_info=True)
+        return None
 
 
 def _guess_accent(template: PptxTemplate, design: dict) -> str | None:
@@ -165,20 +220,22 @@ def delete_template(template: PptxTemplate) -> None:
 LEGACY_PREVIEW_SLIDE = {"type": "title", "title": "Mavzu nomi", "subtitle": "Fan, sinf"}
 
 
-def queue_template_preview(template: PptxTemplate) -> None:
-    """Kartadagi rasm va HTML temasini (fonlar, uslub) yangilaydi (tranzaksiyadan keyin)."""
+def queue_template_preview(template: PptxTemplate, theme: bool = True) -> None:
+    """Kartadagi rasm va (`theme`) HTML temasini — fonlar, uslub — yangilaydi (tranzaksiyadan
+    keyin)."""
     from .tasks import render_template_preview
 
     template_id = template.pk
     if settings.PPTX_RENDER_ASYNC:
-        transaction.on_commit(lambda: render_template_preview.delay(str(template_id)))
+        transaction.on_commit(lambda: render_template_preview.delay(str(template_id), theme))
     else:
-        transaction.on_commit(lambda: _run_detached(refresh_template_assets, template_id))
+        transaction.on_commit(lambda: _run_detached(refresh_template_assets, template_id, theme))
 
 
-def refresh_template_assets(template_id) -> None:
+def refresh_template_assets(template_id, theme: bool = True) -> None:
     build_template_preview(template_id)
-    build_template_theme(template_id)
+    if theme:
+        build_template_theme(template_id)
 
 
 def _theme_keys(theme: dict) -> list[str]:

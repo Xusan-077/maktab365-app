@@ -759,6 +759,13 @@ class PptxTemplateDesignUpdateSerializer(serializers.Serializer):
         return _hex(value)
 
 
+class PptxTemplateThemePreviewSerializer(PptxTemplateDesignUpdateSerializer):
+    """Ko'rik: sozlama o'zgarishi saqlanmasdan temaga qo'llanadi (fon slaydi tanlovisiz)."""
+
+    title_slide = None
+    content_slide = None
+
+
 # --- O'quvchi jarayoni ---
 
 

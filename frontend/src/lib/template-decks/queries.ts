@@ -1,7 +1,7 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { ADMIN_ROOT_KEY } from "@/lib/admin/queries";
 import { getTemplateDecksAdminApi, type AdminDeckListParams } from "./admin-api";
-import type { DeckDashboardPeriod } from "./types";
+import type { DeckDashboardPeriod, TemplateThemePreviewPatch } from "./types";
 
 /** Admin taqdimotlar so'rovlari. Ochiq katalog va sahifa — `lib/presentations/catalog-api.ts`. */
 export const deckKeys = {
@@ -13,6 +13,8 @@ export const deckKeys = {
     [...ADMIN_ROOT_KEY, "template-decks", "dashboard", days] as const,
   slideTypes: [...ADMIN_ROOT_KEY, "template-decks", "slide-types"] as const,
   preview: (id: string) => [...ADMIN_ROOT_KEY, "template-decks", "preview", id] as const,
+  themePreview: (id: string, patch: TemplateThemePreviewPatch) =>
+    [...ADMIN_ROOT_KEY, "template-decks", "theme-preview", id, patch] as const,
 };
 
 /** PPTX taqdimot fonda tayyorlanayotgan bo'lsa ro'yxat har 3 s yangilanadi. */
@@ -58,6 +60,16 @@ export const deckQueries = {
       queryKey: deckKeys.preview(id),
       queryFn: () => getTemplateDecksAdminApi().getPreview(id),
       refetchInterval: (query) => (rendering(query.state.data?.render_status) ? 2000 : false),
+    }),
+  /** Shablon ko'rigi: forma o'zgarishi bilan tema (saqlanmaydi); oldingi natija ko'rinib turadi. */
+  themePreview: (id: string, patch: TemplateThemePreviewPatch) =>
+    queryOptions({
+      queryKey: deckKeys.themePreview(id, patch),
+      queryFn: ({ signal }) => getTemplateDecksAdminApi().previewTemplateTheme(id, patch, signal),
+      placeholderData: keepPreviousData,
+      staleTime: Infinity,
+      gcTime: 60_000,
+      retry: false,
     }),
   dashboard: (days: DeckDashboardPeriod) =>
     queryOptions({
