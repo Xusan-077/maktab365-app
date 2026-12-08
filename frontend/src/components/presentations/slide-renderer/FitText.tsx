@@ -12,7 +12,9 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import "katex/dist/katex.min.css";
 import { cn } from "@/lib/utils/cn";
+import { renderTex } from "../RichText";
 
 /** Eng kichik shrift (px, 1920 sahnada). Undan ham sig'masa — ogohlantirish. */
 export const FIT_MIN_PX = 24;
@@ -77,6 +79,10 @@ export interface FitTextProps {
   font?: string;
   /** Guruh nomi: guruhdagi hamma matn eng kichigi bilan bir xil o'lchamda (`FitGroup` ichida). */
   group?: string;
+  /** `text` — LaTeX: KaTeX bilan chiziladi (`\displaystyle`), shrift bilan birga kichrayadi. */
+  tex?: boolean;
+  /** Bo'shliq va qatorlar aynan saqlanadi, qator o'ralmaydi (dastur kodi). */
+  pre?: boolean;
   "data-testid"?: string;
 }
 
@@ -119,6 +125,8 @@ export function FitText({
   lineHeight = 1.2,
   font,
   group: groupName,
+  tex = false,
+  pre = false,
   "data-testid": testId,
 }: FitTextProps) {
   const id = useId();
@@ -211,14 +219,17 @@ export function FitText({
       <div
         ref={innerRef}
         className={cn(
-          "w-full shrink-0 whitespace-pre-line",
+          "w-full shrink-0",
+          pre ? "whitespace-pre" : "whitespace-pre-line",
           align === "center" && "text-center",
           align === "right" && "text-right",
           overflow && "break-words",
         )}
         style={{ fontSize: `${size}px`, lineHeight, ...style }}
+        // KaTeX chiqishi: `trust: false` bilan generatsiya qilingan belgilash.
+        dangerouslySetInnerHTML={tex ? { __html: renderTex(`\\displaystyle ${text}`) } : undefined}
       >
-        {text}
+        {tex ? undefined : text}
       </div>
     </div>
   );

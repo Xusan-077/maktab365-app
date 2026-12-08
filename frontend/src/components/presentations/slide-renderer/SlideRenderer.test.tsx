@@ -205,10 +205,56 @@ describe("SlideRenderer", () => {
       },
       ["Bug': Isiydi", "Bulut: Sovuydi", "Yomg'ir: Yog'adi"],
     ],
+    [
+      {
+        type: "pyramid",
+        title: "T",
+        levels: [{ title: "Qirol", text: "Hukmdor" }, { title: "Dehqon" }],
+      },
+      ["Qirol", "Hukmdor", "Dehqon"],
+    ],
+    [
+      { type: "subtitle_description", title: "T", subtitle: "XV asr", description: "Izoh" },
+      ["XV asr", "Izoh"],
+    ],
+    [{ type: "definition", term: "Merkantilizm", text: "Siyosat" }, ["Merkantilizm", "Siyosat"]],
+    [
+      { type: "quote", text: "Dengiz", author: "Genrix", source: "XV asr" },
+      ["Dengiz", "— Genrix", "XV asr"],
+    ],
+    [
+      {
+        type: "solution_steps",
+        title: "T",
+        problem: "Yeching",
+        steps: [{ text: "Qadam" }],
+        answer: "x = 3",
+      },
+      ["Yeching", "Qadam", "Javob: x = 3"],
+    ],
+    [
+      { type: "task", text: "Belgilang", items: ["Qizil"], hint: "Xarita" },
+      ["Mustaqil topshiriq", "Belgilang", "Qizil", "Maslahat: Xarita"],
+    ],
+    [
+      { type: "code", title: "T", language: "Python", code: "print(1)\n  x = 2", text: "Izoh" },
+      ["Python", "print(1)\n  x = 2", "Izoh"],
+    ],
   ])("%o — chiziladi", (slide, texts) => {
     const { container } = show(slide as AnySlide);
     for (const text of texts) expect(container.textContent).toContain(text);
     expect(container.textContent).not.toContain("hali yo'q");
+  });
+
+  it("formula KaTeX bilan chiziladi", () => {
+    const { container } = show({
+      type: "formula",
+      title: "T",
+      formula: "x^2",
+      symbols: [{ symbol: "x", meaning: "son" }],
+    } as AnySlide);
+    expect(container.querySelector("[data-testid='slide-formula'] .katex")).toBeTruthy();
+    expect(container.textContent).toContain("— son");
   });
 
   it("hali yo'q type — belgi, yiqilmaydi", () => {

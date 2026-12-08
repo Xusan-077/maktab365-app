@@ -126,6 +126,66 @@ export interface StepsSlide {
   steps: { title: string; text: string }[];
 }
 
+export interface PyramidSlide {
+  type: "pyramid";
+  title: string;
+  levels: { title: string; text?: string | null }[];
+}
+
+export interface SubtitleDescriptionSlide {
+  type: "subtitle_description";
+  title: string;
+  subtitle: string;
+  description: string;
+}
+
+export interface DefinitionSlide {
+  type: "definition";
+  term: string;
+  text: string;
+}
+
+export interface QuoteSlide {
+  type: "quote";
+  text: string;
+  author?: string | null;
+  source?: string | null;
+}
+
+/** `formula`, `symbols[].symbol` — LaTeX. */
+export interface FormulaSlide {
+  type: "formula";
+  title: string;
+  formula: string;
+  text?: string | null;
+  symbols: { symbol: string; meaning: string }[];
+}
+
+export interface SolutionStepsSlide {
+  type: "solution_steps";
+  title: string;
+  problem: string;
+  /** `formula` — LaTeX. */
+  steps: { text: string; formula?: string | null }[];
+  answer?: string | null;
+}
+
+export interface TaskSlide {
+  type: "task";
+  title?: string | null;
+  text: string;
+  items: string[];
+  hint?: string | null;
+}
+
+export interface CodeSlide {
+  type: "code";
+  title: string;
+  language?: string | null;
+  code: string;
+  text?: string | null;
+}
+
 export type SupportedSlide =
   | TitleSlide
   | PlanSlide
@@ -144,7 +204,15 @@ export type SupportedSlide =
   | BeforeAfterSlide
   | CauseEffectSlide
   | VerticalTimelineSlide
-  | StepsSlide;
+  | StepsSlide
+  | PyramidSlide
+  | SubtitleDescriptionSlide
+  | DefinitionSlide
+  | QuoteSlide
+  | FormulaSlide
+  | SolutionStepsSlide
+  | TaskSlide
+  | CodeSlide;
 export type SupportedType = SupportedSlide["type"];
 
 /** Ixtiyoriy slayd (JSON'dan): kamida `type`. */
@@ -175,6 +243,14 @@ export const SUPPORTED_TYPES: readonly SupportedType[] = [
   "vertical_timeline",
   "process_steps",
   "cycle",
+  "pyramid",
+  "subtitle_description",
+  "definition",
+  "quote",
+  "formula",
+  "solution_steps",
+  "task",
+  "code",
 ];
 
 export function isSupported(slide: AnySlide): boolean {
@@ -341,6 +417,69 @@ export function toSupported(slide: AnySlide): SupportedSlide | null {
           text: str(obj(step).text),
         })),
       };
+    case "pyramid":
+      return {
+        type: "pyramid",
+        title: str(slide.title),
+        levels: list(slide.levels).map((level) => ({
+          title: str(obj(level).title),
+          text: str(obj(level).text) || null,
+        })),
+      };
+    case "subtitle_description":
+      return {
+        type: "subtitle_description",
+        title: str(slide.title),
+        subtitle: str(slide.subtitle),
+        description: str(slide.description),
+      };
+    case "definition":
+      return { type: "definition", term: str(slide.term), text: str(slide.text) };
+    case "quote":
+      return {
+        type: "quote",
+        text: str(slide.text),
+        author: str(slide.author) || null,
+        source: str(slide.source) || null,
+      };
+    case "formula":
+      return {
+        type: "formula",
+        title: str(slide.title),
+        formula: str(slide.formula),
+        text: str(slide.text) || null,
+        symbols: list(slide.symbols).map((symbol) => ({
+          symbol: str(obj(symbol).symbol),
+          meaning: str(obj(symbol).meaning),
+        })),
+      };
+    case "solution_steps":
+      return {
+        type: "solution_steps",
+        title: str(slide.title),
+        problem: str(slide.problem),
+        steps: list(slide.steps).map((step) => ({
+          text: str(obj(step).text),
+          formula: str(obj(step).formula) || null,
+        })),
+        answer: str(slide.answer) || null,
+      };
+    case "task":
+      return {
+        type: "task",
+        title: str(slide.title) || null,
+        text: str(slide.text),
+        items: list(slide.items).map(str),
+        hint: str(slide.hint) || null,
+      };
+    case "code":
+      return {
+        type: "code",
+        title: str(slide.title),
+        language: str(slide.language) || null,
+        code: str(slide.code),
+        text: str(slide.text) || null,
+      };
     default:
       return null;
   }
@@ -359,6 +498,7 @@ export const DEFAULT_TITLES = {
   key_takeaway: "Asosiy fikr",
   vocabulary: "Yangi so'zlar",
   discussion: "Muhokama",
+  task: "Mustaqil topshiriq",
 } as const;
 
 /** Slayd ichidagi so'zlar (backend bilan bir xil). */
@@ -370,6 +510,8 @@ export const SLIDE_WORDS = {
   after: "Keyin",
   causes: "Sabablar",
   effects: "Oqibatlar",
+  answer: "Javob",
+  hint: "Maslahat",
 } as const;
 
 export type ParsedDeck =
