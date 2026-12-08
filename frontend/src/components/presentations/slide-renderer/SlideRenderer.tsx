@@ -13,11 +13,13 @@ import type { ResolvedTheme } from "@/lib/presentations/slide-renderer/theme";
 import { cn } from "@/lib/utils/cn";
 import { FitGroup, FitReportContext } from "./FitText";
 import { fontStack } from "./fonts";
-import { KindContext } from "./parts";
+import { ImageUrlContext, KindContext, type ImageUrlResolver } from "./parts";
 import { DidYouKnowView, DiscussionView, KeyTakeawayView } from "./slides/callouts";
 import { Cards4View, CardsView, FactsView, VocabularyView } from "./slides/cards";
 import { BeforeAfterView, CauseEffectView, ComparisonView, ProsConsView } from "./slides/compare";
+import { CategoryChartView, PieChartView } from "./slides/charts";
 import {
+  FillBlanksView,
   PlanView,
   PointsView,
   QuestionListView,
@@ -26,6 +28,13 @@ import {
   TitleView,
 } from "./slides/kinds";
 import { FormulaView, SolutionStepsView } from "./slides/math";
+import {
+  FullImageView,
+  ImageGalleryView,
+  ImageTextView,
+  LabeledDiagramView,
+  PersonProfileView,
+} from "./slides/media";
 import { CycleView, ProcessStepsView, PyramidView, VerticalTimelineView } from "./slides/sequence";
 import {
   CodeView,
@@ -42,6 +51,9 @@ export interface SlideRendererProps {
   className?: string;
   /** Eng kichik shriftda ham sig'magan matnlar (bo'sh — hammasi sig'di). */
   onOverflow?: (texts: string[]) => void;
+  /** Rasm yo'li (`image.asset_id`) → manzil. Berilmasa faqat JSON'dagi `image.url` ishlatiladi;
+   * rasm bo'lmasa — backend kabi tavsifli joy yoki matn kengayadi. */
+  imageUrl?: ImageUrlResolver;
 }
 
 function SlideBody({ slide }: { slide: SupportedSlide }) {
@@ -60,6 +72,7 @@ function SlideBody({ slide }: { slide: SupportedSlide }) {
     case "cards_3":
       return <CardsView slide={slide} />;
     case "facts":
+    case "statistics":
       return <FactsView slide={slide} />;
     case "did_you_know":
       return <DidYouKnowView slide={slide} />;
@@ -105,6 +118,23 @@ function SlideBody({ slide }: { slide: SupportedSlide }) {
     case "quiz":
     case "true_false":
       return <QuestionListView slide={slide} />;
+    case "fill_blanks":
+      return <FillBlanksView slide={slide} />;
+    case "bar_chart":
+    case "line_chart":
+      return <CategoryChartView slide={slide} />;
+    case "pie_chart":
+      return <PieChartView slide={slide} />;
+    case "image_text":
+      return <ImageTextView slide={slide} />;
+    case "full_image":
+      return <FullImageView slide={slide} />;
+    case "image_gallery":
+      return <ImageGalleryView slide={slide} />;
+    case "person_profile":
+      return <PersonProfileView slide={slide} />;
+    case "labeled_diagram":
+      return <LabeledDiagramView slide={slide} />;
     default: {
       const never: never = slide;
       return never;
@@ -166,7 +196,13 @@ function Stage({ children, label }: { children: ReactNode; label?: string }) {
  * o'quvchi pleerida ham shu komponent ishlatiladi. Fon — shablondan chiqarilgan rasm, matn xavfsiz
  * hududda, joylashuv flex/grid; matn `FitText` bilan sig'diriladi.
  */
-export function SlideRenderer({ slide, theme, className, onOverflow }: SlideRendererProps) {
+export function SlideRenderer({
+  slide,
+  theme,
+  className,
+  onOverflow,
+  imageUrl,
+}: SlideRendererProps) {
   const kind = theme[backgroundOf(slide)];
   const { safeArea, colors } = kind;
   const overflowing = useRef(new Map<string, string>());
@@ -191,34 +227,40 @@ export function SlideRenderer({ slide, theme, className, onOverflow }: SlideRend
     <div className={cn("bg-surface overflow-hidden", className)} data-slide-type={slide.type}>
       <Stage label={title}>
         <KindContext.Provider value={kind}>
-          <FitReportContext.Provider value={report}>
-            <FitGroup>
-              <div
-                className="relative size-full"
-                style={{
-                  backgroundColor: "#FFFFFF",
-                  backgroundImage: kind.background ? `url("${kind.background}")` : undefined,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                  color: colors.text,
-                  fontFamily: fontStack(kind.bodyFont),
-                }}
-              >
+          <ImageUrlContext.Provider value={imageUrl ?? null}>
+            <FitReportContext.Provider value={report}>
+              <FitGroup>
                 <div
-                  className="absolute flex flex-col"
+                  className="relative size-full"
                   style={{
-                    left: `${safeArea.left}%`,
-                    top: `${safeArea.top}%`,
-                    right: `${safeArea.right}%`,
-                    bottom: `${safeArea.bottom}%`,
+                    backgroundColor: "#FFFFFF",
+                    backgroundImage: kind.background ? `url("${kind.background}")` : undefined,
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                    color: colors.text,
+                    fontFamily: fontStack(kind.bodyFont),
                   }}
-                  data-testid="slide-area"
                 >
-                  {supported ? <SlideBody slide={supported} /> : <Unsupported type={slide.type} />}
+                  <div
+                    className="absolute flex flex-col"
+                    style={{
+                      left: `${safeArea.left}%`,
+                      top: `${safeArea.top}%`,
+                      right: `${safeArea.right}%`,
+                      bottom: `${safeArea.bottom}%`,
+                    }}
+                    data-testid="slide-area"
+                  >
+                    {supported ? (
+                      <SlideBody slide={supported} />
+                    ) : (
+                      <Unsupported type={slide.type} />
+                    )}
+                  </div>
                 </div>
-              </div>
-            </FitGroup>
-          </FitReportContext.Provider>
+              </FitGroup>
+            </FitReportContext.Provider>
+          </ImageUrlContext.Provider>
         </KindContext.Provider>
       </Stage>
     </div>

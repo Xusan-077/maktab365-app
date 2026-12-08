@@ -158,7 +158,7 @@ export function VocabularyView({ slide }: { slide: VocabularySlide }) {
   );
 }
 
-// --- facts: katta qiymat (accent) va nomi ---
+// --- facts, statistics: katta qiymat (accent) va nomi ---
 
 export function FactsView({ slide }: { slide: FactsSlide }) {
   const fonts = useFonts();
@@ -198,10 +198,22 @@ export function FactsView({ slide }: { slide: FactsSlide }) {
                 text={stat.label}
                 max={SIZE.body}
                 align="center"
-                className="flex-1"
+                className={stat.text?.trim() ? "shrink-0 basis-[18%]" : "flex-1"}
                 font={fonts.body}
                 group="stat-label"
+                style={{ fontWeight: stat.text?.trim() ? 700 : undefined }}
               />
+              {stat.text?.trim() && (
+                <FitText
+                  text={stat.text}
+                  max={SIZE.body * 0.85}
+                  align="center"
+                  className="flex-1"
+                  font={fonts.body}
+                  group="stat-text"
+                  style={{ color: colors.muted }}
+                />
+              )}
             </Card>
           ))}
         </div>

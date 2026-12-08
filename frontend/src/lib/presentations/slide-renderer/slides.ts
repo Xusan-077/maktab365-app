@@ -42,11 +42,11 @@ export interface CardsSlide {
   items: { title: string; text: string }[];
 }
 
-/** Raqamlar (eski `facts`): katta qiymat va nomi. */
+/** Raqamlar: katta qiymat, nomi va (`statistics` da) qisqa izoh. `facts` — eski nomi. */
 export interface FactsSlide {
-  type: "facts";
+  type: "facts" | "statistics";
   title: string;
-  stats: { value: string; label: string }[];
+  stats: { value: string; label: string; text?: string | null }[];
 }
 
 export interface DidYouKnowSlide {
@@ -194,6 +194,72 @@ export interface QuestionListSlide {
   items: string[];
 }
 
+/** Rasm joyi: `asset_id` — yuklangan rasm yo'li, `url` — tayyor manzil (berilsa). */
+export interface ImageRef {
+  description: string;
+  assetId: string | null;
+  url: string | null;
+}
+
+export interface FillBlanksSlide {
+  type: "fill_blanks";
+  title?: string | null;
+  /** `___` — bo'sh joy (javob slaydda ko'rsatilmaydi). */
+  sentences: string[];
+}
+
+export interface CategoryChartSlide {
+  type: "bar_chart" | "line_chart";
+  title: string;
+  unit?: string | null;
+  categories: string[];
+  series: { name: string; values: number[] }[];
+}
+
+export interface PieChartSlide {
+  type: "pie_chart";
+  title: string;
+  items: { label: string; value: number }[];
+}
+
+export interface ImageTextSlide {
+  type: "image_text";
+  title: string;
+  text: string;
+  image: ImageRef;
+  imageSide: "left" | "right";
+}
+
+export interface FullImageSlide {
+  type: "full_image";
+  image: ImageRef;
+  title?: string | null;
+  caption?: string | null;
+}
+
+export interface ImageGallerySlide {
+  type: "image_gallery";
+  title: string;
+  images: { image: ImageRef; caption?: string | null }[];
+}
+
+export interface PersonProfileSlide {
+  type: "person_profile";
+  name: string;
+  years?: string | null;
+  role?: string | null;
+  image: ImageRef | null;
+  facts: string[];
+}
+
+export interface LabeledDiagramSlide {
+  type: "labeled_diagram";
+  title: string;
+  image: ImageRef;
+  /** `x`, `y` — rasmga nisbatan foizda. */
+  labels: { x: number; y: number; text: string }[];
+}
+
 export type SupportedSlide =
   | TitleSlide
   | PlanSlide
@@ -221,7 +287,15 @@ export type SupportedSlide =
   | SolutionStepsSlide
   | TaskSlide
   | CodeSlide
-  | QuestionListSlide;
+  | QuestionListSlide
+  | FillBlanksSlide
+  | CategoryChartSlide
+  | PieChartSlide
+  | ImageTextSlide
+  | FullImageSlide
+  | ImageGallerySlide
+  | PersonProfileSlide
+  | LabeledDiagramSlide;
 export type SupportedType = SupportedSlide["type"];
 
 /** Ixtiyoriy slayd (JSON'dan): kamida `type`. */
@@ -262,6 +336,16 @@ export const SUPPORTED_TYPES: readonly SupportedType[] = [
   "code",
   "quiz",
   "true_false",
+  "fill_blanks",
+  "statistics",
+  "bar_chart",
+  "line_chart",
+  "pie_chart",
+  "image_text",
+  "full_image",
+  "image_gallery",
+  "person_profile",
+  "labeled_diagram",
 ];
 
 export function isSupported(slide: AnySlide): boolean {
@@ -271,6 +355,11 @@ export function isSupported(slide: AnySlide): boolean {
 const str = (value: unknown): string =>
   typeof value === "string" ? value : typeof value === "number" ? String(value) : "";
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+const num = (value: unknown): number => {
+  const parsed =
+    typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
+  return Number.isFinite(parsed) ? parsed : 0;
+};
 const obj = (value: unknown): Record<string, unknown> =>
   value && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -322,12 +411,14 @@ export function toSupported(slide: AnySlide): SupportedSlide | null {
         })),
       };
     case "facts":
+    case "statistics":
       return {
-        type: "facts",
+        type: slide.type,
         title: str(slide.title),
         stats: list(slide.stats).map((stat) => ({
           value: str(obj(stat).value),
           label: str(obj(stat).label),
+          text: str(obj(stat).text) || null,
         })),
       };
     case "did_you_know":
@@ -507,9 +598,91 @@ export function toSupported(slide: AnySlide): SupportedSlide | null {
           typeof item === "string" ? item : str(obj(item).text),
         ),
       };
+    case "fill_blanks":
+      return {
+        type: "fill_blanks",
+        title: str(slide.title) || null,
+        sentences: list(slide.sentences).map((item) =>
+          typeof item === "string" ? item : str(obj(item).text),
+        ),
+      };
+    case "bar_chart":
+    case "line_chart":
+      return {
+        type: slide.type,
+        title: str(slide.title),
+        unit: str(slide.unit) || null,
+        categories: list(slide.categories).map(str),
+        series: list(slide.series).map((item) => ({
+          name: str(obj(item).name),
+          values: list(obj(item).values).map(num),
+        })),
+      };
+    case "pie_chart":
+      return {
+        type: "pie_chart",
+        title: str(slide.title),
+        items: list(slide.items).map((item) => ({
+          label: str(obj(item).label),
+          value: Math.max(num(obj(item).value), 0),
+        })),
+      };
+    case "image_text":
+      return {
+        type: "image_text",
+        title: str(slide.title),
+        text: str(slide.text),
+        image: imageOf(slide.image),
+        imageSide: slide.image_side === "left" ? "left" : "right",
+      };
+    case "full_image":
+      return {
+        type: "full_image",
+        image: imageOf(slide.image),
+        title: str(slide.title) || null,
+        caption: str(slide.caption) || null,
+      };
+    case "image_gallery":
+      return {
+        type: "image_gallery",
+        title: str(slide.title),
+        images: list(slide.images).map((item) => ({
+          image: imageOf(obj(item).image),
+          caption: str(obj(item).caption) || null,
+        })),
+      };
+    case "person_profile":
+      return {
+        type: "person_profile",
+        name: str(slide.name),
+        years: str(slide.years) || null,
+        role: str(slide.role) || null,
+        image: slide.image ? imageOf(slide.image) : null,
+        facts: list(slide.facts).map(str),
+      };
+    case "labeled_diagram":
+      return {
+        type: "labeled_diagram",
+        title: str(slide.title),
+        image: imageOf(slide.image),
+        labels: list(slide.labels).map((item) => ({
+          x: Math.min(Math.max(num(obj(item).x), 0), 100),
+          y: Math.min(Math.max(num(obj(item).y), 0), 100),
+          text: str(obj(item).text),
+        })),
+      };
     default:
       return null;
   }
+}
+
+function imageOf(value: unknown): ImageRef {
+  const image = obj(value);
+  return {
+    description: str(image.description),
+    assetId: str(image.asset_id) || null,
+    url: str(image.url) || null,
+  };
 }
 
 /** Fon turi: faqat titul slayd titul fonida (backend registry `background`). */
@@ -528,6 +701,7 @@ export const DEFAULT_TITLES = {
   task: "Mustaqil topshiriq",
   quiz: "Savollar",
   true_false: "To'g'ri yoki noto'g'ri?",
+  fill_blanks: "Bo'sh joyni to'ldiring",
 } as const;
 
 /**
