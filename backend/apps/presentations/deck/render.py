@@ -4,6 +4,7 @@ import io
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
+import structlog
 from pptx import Presentation as PptxFile
 
 from ..pptx_render import RenderError
@@ -14,6 +15,7 @@ from .registry import REGISTRY
 from .style import Style, build_style, collect, read_theme
 
 AUTHOR = "darslik365.uz"
+logger = structlog.get_logger(__name__)
 
 
 def area_box(safe: dict | None) -> Box:
@@ -91,7 +93,12 @@ def render_design(
 
     overflows: list[Overflow] = []
     for index, data in enumerate([*slides, ENDING] if ending else slides):
-        kind = REGISTRY[data["type"]]
+        kind = REGISTRY.get(data["type"])
+        if kind is None:
+            # Olib tashlangan type (`matching`, `table`): bazadagi eski taqdimot qayta chizilganda
+            # shu slayd tushirib qoldiriladi, qolgani chiziladi.
+            logger.warning("deck_type_removed", type=data["type"], slide=index)
+            continue
         slide = backgrounds.new_slide(kind.background)
         canvas = Canvas(
             slide, width, height, styles[kind.background], areas[kind.background], images=images

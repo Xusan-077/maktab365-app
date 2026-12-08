@@ -24,7 +24,6 @@ const str = (value: unknown) =>
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 const obj = (value: unknown): Json =>
   value && typeof value === "object" && !Array.isArray(value) ? (value as Json) : {};
-const LETTERS = "ABCD";
 
 /** Slayd ichidagi standart yozuvlar — slayd mazmuni (har doim o'zbekcha, backend `deck/kinds/*.py`
  * bilan bir xil), UI matni emas. */
@@ -34,7 +33,6 @@ const SLIDE_TEXT = {
   fillBlanks: "Bo'sh joyni to'ldiring",
   trueFalse: "To'g'ri yoki noto'g'ri?",
   quiz: "Savollar",
-  matching: "Moslashtiring",
   didYouKnow: "Bilasizmi?",
   pros: "Afzalliklari",
   cons: "Kamchiliklari",
@@ -491,34 +489,6 @@ function Body({ s, unknown }: { s: Json; unknown: string }): ReactNode {
           </Grid>
         </>
       );
-    case "table":
-      return (
-        <>
-          <Title>{str(s.title)}</Title>
-          <table className="w-full overflow-hidden rounded-[0.4em] text-left text-[0.85em]">
-            <thead className="bg-primary-600 text-white">
-              <tr>
-                {list(s.columns).map((column, index) => (
-                  <th key={index} className="px-[0.5em] py-[0.3em]">
-                    {str(column)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {list(s.rows).map((row, index) => (
-                <tr key={index} className="even:bg-subtle odd:bg-surface">
-                  {list(row).map((cell, cellIndex) => (
-                    <td key={cellIndex} className="px-[0.5em] py-[0.25em]">
-                      {str(cell)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </>
-      );
     case "image_text": {
       const left = s.image_side === "left";
       return (
@@ -752,31 +722,6 @@ function Body({ s, unknown }: { s: Json; unknown: string }): ReactNode {
           </ol>
         </>
       );
-    case "matching": {
-      const pairs = list(s.pairs).map(obj);
-      return (
-        <>
-          <Title>{str(s.title) || SLIDE_TEXT.matching}</Title>
-          <div className="flex flex-col gap-[0.35em]">
-            {pairs.map((pair, index) => (
-              <div key={index} className="flex items-center gap-[0.5em]">
-                <Box className="flex flex-1 items-center gap-[0.4em] py-[0.35em]">
-                  <Badge>{index + 1}</Badge>
-                  {str(pair.left)}
-                </Box>
-                <span className="text-primary-600">⟷</span>
-                <Box className="flex flex-[1.6] items-center gap-[0.4em] py-[0.35em]">
-                  <Badge className="bg-primary-soft text-primary-soft-foreground">
-                    {LETTERS[index] ?? index + 1}
-                  </Badge>
-                  {str(pair.right)}
-                </Box>
-              </div>
-            ))}
-          </div>
-        </>
-      );
-    }
     case "did_you_know":
       return (
         <>
