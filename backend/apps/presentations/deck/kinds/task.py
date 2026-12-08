@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box
 from ..style import readable_on
@@ -42,13 +43,13 @@ def render(ctx: Canvas, slide: dict) -> None:
     text_h = (bottom - body.y) * (0.32 if items else 1.0)
     card = Box(body.x, body.y, body.w, text_h)
     ctx.card(card)
-    ctx.text(card.shrink(0.03 / ctx.aspect, 0.025), slide["text"], max_pt=26, min_pt=13,
+    ctx.text(card.shrink(0.03 / ctx.aspect, 0.025), slide["text"], max_pt=26, min_pt=typo.FLOOR,
              color=style.card_text, anchor="middle")  # fmt: skip
     if items:
         rest = Box(body.x, card.bottom + 0.02, body.w, bottom - card.bottom - 0.02)
-        numbered_rows(ctx, rest, items, max_pt=20, max_row=0.1)
+        numbered_rows(ctx, rest, items, max_pt=typo.BODY_MAX, max_row=0.1)
     if hint:
         box = Box(body.x, body.bottom - hint_h, body.w, hint_h)
         ctx.card(box, style.accent)
-        ctx.text(box.shrink(0.025 / ctx.aspect, 0.01), "Maslahat: " + hint, max_pt=20,
-                 min_pt=11, color=readable_on(style.accent), anchor="middle")  # fmt: skip
+        ctx.text(box.shrink(0.025 / ctx.aspect, 0.01), "Maslahat: " + hint, max_pt=typo.BODY_MAX,
+                 min_pt=typo.FLOOR, color=readable_on(style.accent), anchor="middle")  # fmt: skip

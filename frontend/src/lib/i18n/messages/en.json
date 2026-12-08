@@ -4332,8 +4332,8 @@
             "title": "Font and card border",
             "headingFont": "Heading font",
             "bodyFont": "Body font",
-            "auto": "Template font",
-            "hint": "Only fonts installed on the server — the PDF looks the same."
+            "auto": "Default",
+            "hint": "Default: headings in Playfair Display, text in Inter. Only fonts installed on the server, so the PDF looks the same."
           },
           "border": {
             "title": "Card border",

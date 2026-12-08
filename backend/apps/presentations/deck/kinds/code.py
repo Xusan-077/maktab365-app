@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, StringConstraints
 from pydantic_core import PydanticCustomError
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box
 from . import Heading, Strict, optional_text, text
@@ -78,7 +79,7 @@ def render(ctx: Canvas, slide: dict) -> None:
     label_h = 0.05 if slide.get("language") else 0
     if label_h:
         ctx.text(Box(panel.x + 0.02 / ctx.aspect, panel.y + 0.01, panel.w * 0.5, label_h),
-                 slide["language"], max_pt=12, min_pt=9, bold=True, color=LABEL,
+                 slide["language"], max_pt=typo.FLOOR, min_pt=typo.FLOOR, bold=True, color=LABEL,
                  font=FONT)  # fmt: skip
     inner = panel.shrink(0.03 / ctx.aspect, 0.03)
     inner = Box(inner.x, inner.y + label_h, inner.w, inner.h - label_h)
@@ -101,5 +102,11 @@ def render(ctx: Canvas, slide: dict) -> None:
     if note:
         box = Box(body.x, body.bottom - note_h, body.w, note_h)
         ctx.card(box)
-        ctx.text(box.shrink(0.02 / ctx.aspect, 0.008), note, max_pt=20, min_pt=11,
-                 color=style.card_text, anchor="middle")  # fmt: skip
+        ctx.text(
+            box.shrink(0.02 / ctx.aspect, 0.008),
+            note,
+            max_pt=typo.BODY_MAX,
+            min_pt=typo.FLOOR,
+            color=style.card_text,
+            anchor="middle",
+        )

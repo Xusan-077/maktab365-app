@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StrictInt
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box
 from . import Strict, text
@@ -48,7 +49,7 @@ def render(ctx: Canvas, slide: dict) -> str:
     parts = [_parts(ctx, box) for box in boxes]
     size = ctx.fit_pt(
         [(p[1], option) for p, option in zip(parts, slide["options"], strict=True)],
-        max_pt=24, min_pt=12,
+        max_pt=typo.BODY_MAX, min_pt=typo.FLOOR,
     )  # fmt: skip
     for letter, option, box, (badge, text_box) in zip(
         LETTERS, slide["options"], boxes, parts, strict=True
@@ -56,9 +57,16 @@ def render(ctx: Canvas, slide: dict) -> str:
         ctx.card(box)
         ctx.circle(badge, style.accent)
         ctx.text(
-            badge, letter, max_pt=20, min_pt=10, bold=True, color=style.on_accent,
-            align="center", anchor="middle",
-        )  # fmt: skip
+            badge,
+            letter,
+            max_pt=typo.BODY_MAX,
+            min_pt=typo.FLOOR,
+            bold=True,
+            color=style.on_accent,
+            decor=True,
+            align="center",
+            anchor="middle",
+        )
         ctx.text(text_box, option, max_pt=size, min_pt=size, color=style.card_text, anchor="middle")
     answer = slide["answer"]
     return f"{ANSWER_LABEL}: {LETTERS[answer]}) {slide['options'][answer]}"

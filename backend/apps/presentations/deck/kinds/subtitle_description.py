@@ -2,6 +2,7 @@
 
 from typing import Literal
 
+from .. import typography as typo
 from ..canvas import Canvas
 from . import Heading, Strict, text
 
@@ -33,9 +34,13 @@ def render(ctx: Canvas, slide: dict) -> None:
     ctx.text(
         body.inner(0, 0, 1, 0.2),
         slide["subtitle"],
-        max_pt=26,
-        min_pt=16,
+        max_pt=typo.CARD_TITLE,
+        min_pt=typo.FLOOR,
         bold=True,
         color=ctx.style.accent_text(),
     )
-    ctx.text(body.inner(0, 0.24, 1, 0.76), slide["description"], max_pt=24, min_pt=14)
+    # Uzun abzats: 32pt dan oshmaydi, birinchi gap ajratiladi.
+    ctx.text(
+        body.inner(0, 0.24, 1, 0.76), slide["description"], max_pt=typo.LEAD, min_pt=typo.FLOOR,
+        lead=True,
+    )  # fmt: skip

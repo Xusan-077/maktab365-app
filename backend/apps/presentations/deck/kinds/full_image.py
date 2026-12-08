@@ -2,6 +2,7 @@
 
 from typing import Literal
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box
 from . import Strict, text
@@ -38,10 +39,24 @@ def render(ctx: Canvas, slide: dict) -> None:
     ctx.card(band)
     inner = band.shrink(0.025 / ctx.aspect, 0.02)
     if slide.get("title") and slide.get("caption"):
-        ctx.text(Box(inner.x, inner.y, inner.w, inner.h * 0.45), slide["title"], max_pt=26,
-                 min_pt=14, heading=True, color=ctx.style.card_text, anchor="bottom")  # fmt: skip
+        ctx.text(
+            Box(inner.x, inner.y, inner.w, inner.h * 0.45),
+            slide["title"],
+            max_pt=26,
+            min_pt=typo.FLOOR,
+            heading=True,
+            color=ctx.style.card_text,
+            anchor="bottom",
+        )
         ctx.text(Box(inner.x, inner.y + inner.h * 0.5, inner.w, inner.h * 0.5), slide["caption"],
-                 max_pt=18, min_pt=11, color=ctx.style.card_muted)  # fmt: skip
+                 max_pt=typo.BODY_MAX, min_pt=typo.FLOOR, color=ctx.style.card_muted)  # fmt: skip
     else:
-        ctx.text(inner, lines[0], max_pt=24, min_pt=12, heading=bool(slide.get("title")),
-                 color=ctx.style.card_text, anchor="middle")  # fmt: skip
+        ctx.text(
+            inner,
+            lines[0],
+            max_pt=typo.BODY_MAX,
+            min_pt=typo.FLOOR,
+            heading=bool(slide.get("title")),
+            color=ctx.style.card_text,
+            anchor="middle",
+        )

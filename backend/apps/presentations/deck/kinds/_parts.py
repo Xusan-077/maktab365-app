@@ -6,9 +6,13 @@ import math
 import random
 from typing import Annotated
 
+from pptx.dml.color import RGBColor
+from pptx.enum.text import MSO_ANCHOR
+from pptx.util import Pt
 from pydantic import AfterValidator, Field, StringConstraints
 from pydantic_core import PydanticCustomError
 
+from .. import typography as typo
 from ..canvas import Canvas, Overflow
 from ..formula import formula_error
 from ..geometry import Box, centered_offset
@@ -55,14 +59,23 @@ def length_mismatch(message: str = "Uzunliklar mos emas"):
 GAP = 0.025
 PAD = 0.028
 BADGE = 0.07
+EDGE_ROOM = 0.008  # kartaning tepasidagi accent chiziq uchun joy
+
+
+def card_inner(ctx: Canvas, cell: Box) -> Box:
+    """Kartaning ichki qutisi: hamma tomonda bir xil `PAD`, tepada accent chiziq uchun joy."""
+    return Box(
+        cell.x + PAD / ctx.aspect, cell.y + PAD + EDGE_ROOM,
+        cell.w - 2 * PAD / ctx.aspect, cell.h - 2 * PAD - EDGE_ROOM,
+    )  # fmt: skip
 
 
 def badge(ctx: Canvas, box: Box, label: str, color: str | None = None) -> None:
     color = color or ctx.style.accent
     ctx.circle(box, color)
     ctx.text(
-        box, label, max_pt=18, min_pt=9, bold=True, color=readable_on(color), align="center",
-        anchor="middle",
+        box, label, max_pt=typo.BADGE_MAX, min_pt=typo.FLOOR, bold=True,
+        color=readable_on(color), align="center", anchor="middle", decor=True,
     )  # fmt: skip
 
 
@@ -73,7 +86,7 @@ def cards(
     cols: int,
     *,
     numbered: bool = True,
-    text_max: float = 22,
+    text_max: float = typo.BODY_MAX,
     gap: float = GAP,
     labels: list[str] | None = None,
 ) -> list[Box]:
@@ -86,7 +99,7 @@ def cards(
     titles = [item["title"] for item in items]
 
     def inner(cell: Box) -> Box:
-        return cell.shrink(PAD / ctx.aspect, PAD)
+        return card_inner(ctx, cell)
 
     # Tor kartada sarlavha raqam ostiga tushadi (yonida so'z bo'linib ketardi).
     stacked = numbered and ctx.width_in(inner(cells[0])) / ctx.scale < 1.9
@@ -105,7 +118,7 @@ def cards(
     head = BADGE if numbered and not stacked else 0.06
     title_pt = ctx.fit_pt(
         [(title_box(cell, max(head, 0.13)), t) for cell, t in zip(cells, titles, strict=True)],
-        max_pt=24, min_pt=13, bold=True,
+        max_pt=typo.CARD_TITLE, min_pt=typo.FLOOR, bold=True,
     )  # fmt: skip
     while True:
         title_h = max(
@@ -120,14 +133,14 @@ def cards(
             return box.below(box.y + top)
 
         pairs = [(text_box(cell), item["text"]) for cell, item in zip(cells, items, strict=True)]
-        text_pt = ctx.fit_pt(pairs, max_pt=text_max, min_pt=12)
+        text_pt = ctx.fit_pt(pairs, max_pt=text_max, min_pt=typo.FLOOR)
         fits = all(ctx.fits(b, t, text_pt) for b, t in pairs)
-        if (fits and text_pt <= title_pt) or title_pt <= 13:
+        if (fits and text_pt <= title_pt) or title_pt <= typo.FLOOR:
             break
         title_pt -= 0.5
 
     need = max(ctx.height_of(b, t, text_pt) for b, t in pairs)
-    card_h = min(cells[0].h, 2 * PAD + text_top + need + 0.01)
+    card_h = min(cells[0].h, cells[0].h - inner(cells[0]).h + text_top + need + 0.01)
     block = rows * card_h + (rows - 1) * gap
     top = body.y + centered_offset(body.h, block)
     cells = ctx.grid(Box(body.x, top, body.w, block), len(items), cols, gap=gap)
@@ -143,8 +156,9 @@ def cards(
             anchor="middle" if numbered and not stacked else "top",
         )  # fmt: skip
         ctx.text(
-            text_box(cell), item["text"], max_pt=text_pt, min_pt=text_pt, color=style.card_muted
-        )
+            text_box(cell), item["text"],
+            max_pt=text_pt, min_pt=text_pt, color=style.card_text,
+        )  # fmt: skip
     return cells
 
 
@@ -177,15 +191,16 @@ def table(
     columns: list[str],
     rows: list[list[str]],
     *,
-    max_pt: float = 24,
+    max_pt: float = typo.BODY_MAX,
     widths: list[float] | None = None,
 ):
-    """PowerPoint'ning o'z jadvali: sarlavha qatori accent rangda, qolgani karta rangida.
-    Shrift barcha kataklarga sig'adigan umumiy o'lchamda."""
+    """PowerPoint'ning o'z jadvali: sarlavha qatori accent rangda, qolgani karta rangida,
+    birinchi ustun qalin. Shrift barcha kataklarga sig'adigan umumiy o'lchamda (kamida
+    `typo.TABLE_MIN`), qatorlar hududni to'liq egallaydi."""
     style = ctx.style
     count = len(rows) + 1
     widths = widths or [1 / len(columns)] * len(columns)
-    pad = 0.012
+    pad = 0.015
     row_h = box.h / count
 
     def cell_boxes(row_height: float) -> list[tuple[Box, str]]:
@@ -196,7 +211,7 @@ def table(
                                 row_height - 2 * pad), value))  # fmt: skip
         return out
 
-    size = ctx.fit_pt(cell_boxes(row_h), max_pt=max_pt, min_pt=11)
+    size = ctx.fit_pt(cell_boxes(row_h), max_pt=max_pt, min_pt=typo.TABLE_MIN, bold=True)
 
     def needs(pt: float) -> list[float]:
         # Qator bo'yi — eng ko'p qatorli katakka yetarli (LibreOffice qatorni o'zi cho'zadi,
@@ -207,23 +222,29 @@ def table(
         return [
             max(
                 (ctx.height_of(Box(0, 0, box.w * share - 2 * pad / ctx.aspect + inset_w, 1),
-                               value, pt, bold=index == 0) - inset_h) * fitting_safety
-                for share, value in zip(widths, values, strict=True)
+                               value, pt, bold=index == 0 or column == 0) - inset_h)
+                * fitting_safety
+                for column, (share, value) in enumerate(zip(widths, values, strict=True))
             )
             + pad
             for index, values in enumerate([columns, *rows])
         ]  # fmt: skip
 
     need = needs(size)
-    while sum(need) > box.h and size > 11:
-        size = max(11, size - 0.5)
+    # 24pt da sig'masa (schema chegarasidagi matn) — kartadan chiqmasin, kichrayadi.
+    while sum(need) > box.h and size > typo.EMERGENCY:
+        size = max(typo.EMERGENCY, size - 0.5)
+        need = needs(size)
+    if sum(need) > box.h:  # oxirgi chora: kataklar ichki bo'shlig'i kichrayadi
+        pad = 0.008
         need = needs(size)
     if sum(need) > box.h:
         ctx.overflows.append(Overflow(" ".join(columns)[:60], size))
     head_size = size
     total = sum(need)
-    # Sig'masa — siqiladi; joy ko'p bo'lsa qatorlar 1.6 baravargacha cho'ziladi (jadval to'laroq).
-    heights = [h * min(1.6, box.h / total) for h in need]
+    # Qatorlar hududni to'liq egallaydi: qo'shimcha joy qatorlarga teng bo'linadi.
+    spare = max(0.0, box.h - total) / count
+    heights = [h + spare for h in need] if total <= box.h else [h * box.h / total for h in need]
     height = sum(heights)
     top = box.y + centered_offset(box.h, height, 0.2)
     shape = ctx.slide.shapes.add_table(
@@ -243,8 +264,7 @@ def table(
             cell.margin_left = cell.margin_right = inset
             cell.margin_top = cell.margin_bottom = inset // 2
             cell.fill.solid()
-            from pptx.dml.color import RGBColor
-            from pptx.util import Pt
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
 
             fill = style.accent if r == 0 else (style.card if r % 2 else _zebra(style))
             cell.fill.fore_color.rgb = RGBColor.from_string(fill)
@@ -254,8 +274,8 @@ def table(
             run = paragraph.add_run()
             run.text = value
             run.font.size = Pt(ctx.pt(head_size if r == 0 else size))
-            run.font.bold = r == 0
-            run.font.name = style.heading_font if r == 0 else style.body_font
+            run.font.bold = r == 0 or c == 0
+            run.font.name = style.body_font
             color = readable_on(style.accent) if r == 0 else style.card_text
             run.font.color.rgb = RGBColor.from_string(color)
     return shape
@@ -275,7 +295,7 @@ def list_card(
     title: str | None = None,
     color: str | None = None,
     bullet: str = "•",
-    max_pt: float = 20,
+    max_pt: float = typo.BODY_MAX,
     size: float | None = None,
     header_h: float | None = None,
 ) -> None:
@@ -288,18 +308,21 @@ def list_card(
         header = Box(box.x, box.y, box.w, header_h)
         ctx.card(header, color, radius=0.05)
         ctx.text(
-            header.shrink(0.015 / ctx.aspect, 0.01), title, max_pt=22, min_pt=13, heading=True,
+            header.shrink(0.015 / ctx.aspect, 0.01), title, max_pt=typo.CARD_TITLE,
+            min_pt=typo.FLOOR, heading=True,
             color=readable_on(color), align="center", anchor="middle",
         )  # fmt: skip
         body = box.below(header.bottom + 0.012)
-    ctx.card(body)
-    inner = list_inner(ctx, body)
+    ctx.card(body, edge=None if title else "auto")
+    inner = list_inner(ctx, body, edge=not title)
     pt = size if size is not None else max_pt
-    ctx.text(inner, items, max_pt=pt, min_pt=12 if size is None else pt,
+    ctx.text(inner, items, max_pt=pt, min_pt=typo.FLOOR if size is None else pt,
              color=style.card_text, bullet=bullet)  # fmt: skip
 
 
-def list_row(ctx: Canvas, boxes: list[Box], specs: list[dict], *, max_pt: float = 20) -> None:
+def list_row(
+    ctx: Canvas, boxes: list[Box], specs: list[dict], *, max_pt: float = typo.BODY_MAX
+) -> None:
     """Yonma-yon ro'yxatli kartalar (`specs`: items, title?, color?, bullet?): shrift umumiy,
     bo'yi eng uzun ro'yxatga yetarli (pastda bo'sh karta qolmaydi), blok vertikal markazda."""
     full = boxes[0].h
@@ -311,7 +334,8 @@ def list_row(ctx: Canvas, boxes: list[Box], specs: list[dict], *, max_pt: float 
     def fits(height: float) -> bool:
         for box, has_title, spec in zip(boxes, titled, specs, strict=True):
             top = box.y + (header_h + 0.012 if has_title else 0)
-            inner = list_inner(ctx, Box(box.x, top, box.w, box.y + height - top))
+            inner = list_inner(ctx, Box(box.x, top, box.w, box.y + height - top),
+                               edge=not has_title)  # fmt: skip
             if not ctx.fits(inner, spec["items"], size, bullet=True):
                 return False
         return True
@@ -327,14 +351,19 @@ def list_row(ctx: Canvas, boxes: list[Box], specs: list[dict], *, max_pt: float 
         )  # fmt: skip
 
 
-def list_inner(ctx: Canvas, box: Box) -> Box:
-    return box.shrink(0.025 / ctx.aspect, 0.028)
+def list_inner(ctx: Canvas, box: Box, *, edge: bool = False) -> Box:
+    """Ro'yxatli karta ichi; `edge` — sarlavhasiz karta (tepasida accent chiziq)."""
+    inner = box.shrink(PAD / ctx.aspect, PAD)
+    return inner.below(inner.y + EDGE_ROOM) if edge else inner
 
 
-def list_sizes(ctx: Canvas, boxes: list[tuple[Box, list[str]]], max_pt: float = 20) -> float:
+def list_sizes(
+    ctx: Canvas, boxes: list[tuple[Box, list[str]]], max_pt: float = typo.BODY_MAX
+) -> float:
     """Yonma-yon ro'yxatli kartalar uchun umumiy shrift (sarlavha tasmasi ayirilgan holda)."""
     return ctx.fit_pt(
-        [(list_inner(ctx, box), items) for box, items in boxes], max_pt=max_pt, min_pt=12,
+        [(list_inner(ctx, box, edge=True), items) for box, items in boxes], max_pt=max_pt,
+        min_pt=typo.FLOOR,
         bullet=True,
     )  # fmt: skip
 
@@ -347,38 +376,61 @@ def header_body(box: Box, with_title: bool) -> Box:
     return box.below(box.y + header_h + 0.012)
 
 
+def _numbered_layout(
+    ctx: Canvas, body: Box, count: int, slots: int, max_row: float
+) -> list[tuple[Box, Box, Box]]:
+    """`slots` qatorli to'r (bir xil bo'yli), birinchi `count` tasi: (qator, belgi, matn)."""
+    gap = 0.02 if slots > 5 else 0.022
+    height = min((body.h - gap * (slots - 1)) / slots, max_row)
+    block = slots * height + (slots - 1) * gap
+    top = body.y + centered_offset(body.h, block, 0.2)
+    out = []
+    for i in range(count):
+        box = Box(body.x, top + i * (height + gap), body.w, height)
+        pad_y = min(0.02, box.h * 0.12)
+        inner = box.shrink(PAD / ctx.aspect, pad_y)
+        mark = ctx.square(inner, min(inner.h, 0.065))
+        gap_x = 0.02 / ctx.aspect
+        txt = Box(mark.right + gap_x, box.y + 0.004, inner.right - mark.right - gap_x,
+                  box.h - 0.008)  # fmt: skip
+        out.append((box, mark, txt))
+    return out
+
+
+def numbered_size(
+    ctx: Canvas,
+    body: Box,
+    items: list[str],
+    *,
+    slots: int | None = None,
+    max_pt: float = typo.BODY_MAX,
+    max_row: float = 0.16,
+) -> float:
+    layout = _numbered_layout(ctx, body, len(items), slots or len(items), max_row)
+    return ctx.fit_pt([(txt, item) for (_, _, txt), item in zip(layout, items, strict=True)],
+                      max_pt=max_pt, min_pt=typo.FLOOR)  # fmt: skip
+
+
 def numbered_rows(
     ctx: Canvas,
     body: Box,
     items: list[str],
     *,
     labels: list[str] | None = None,
-    max_pt: float = 24,
+    max_pt: float = typo.BODY_MAX,
     max_row: float = 0.16,
     badge_color: str | None = None,
+    slots: int | None = None,
+    size: float | None = None,
 ) -> None:
-    """Har band alohida qatorda: chapda raqam (yoki `labels`), o'ngda matn."""
-    count = len(items)
-    gap = 0.02 if count > 5 else 0.022
-    height = min((body.h - gap * (count - 1)) / count, max_row)
-    block = count * height + (count - 1) * gap
-    top = body.y + centered_offset(body.h, block, 0.2)
-    boxes = [Box(body.x, top + i * (height + gap), body.w, height) for i in range(count)]
-
-    def parts(box: Box) -> tuple[Box, Box]:
-        pad_y = min(0.02, box.h * 0.12)
-        inner = box.shrink(0.025 / ctx.aspect, pad_y)
-        mark = ctx.square(inner, min(inner.h, 0.065))
-        gap_x = 0.02 / ctx.aspect
-        txt = Box(mark.right + gap_x, box.y + 0.004, inner.right - mark.right - gap_x,
-                  box.h - 0.008)  # fmt: skip
-        return mark, txt
-
-    split = [parts(box) for box in boxes]
-    size = ctx.fit_pt([(p[1], item) for p, item in zip(split, items, strict=True)],
-                      max_pt=max_pt, min_pt=12)  # fmt: skip
-    for index, (item, box, (mark, txt)) in enumerate(zip(items, boxes, split, strict=True)):
-        ctx.card(box)
+    """Har band alohida qatorda: chapda raqam (yoki `labels`), o'ngda matn. `slots` va `size` —
+    yonma-yon ustunlar uchun umumiy qator bo'yi va shrift."""
+    slots = slots or len(items)
+    layout = _numbered_layout(ctx, body, len(items), slots, max_row)
+    if size is None:
+        size = numbered_size(ctx, body, items, slots=slots, max_pt=max_pt, max_row=max_row)
+    for index, (item, (box, mark, txt)) in enumerate(zip(items, layout, strict=True)):
+        ctx.card(box, edge="left")
         badge(ctx, mark, labels[index] if labels else str(index + 1), badge_color)
         ctx.text(txt, item, max_pt=size, min_pt=size, color=ctx.style.card_text, anchor="middle")
 
@@ -404,10 +456,11 @@ def placeholder(ctx: Canvas, box: Box, image: dict) -> None:
     ctx.card(box, mix(ctx.style.card, ctx.style.accent, 0.1))
     inner = box.shrink(min(0.04, box.w * 0.08) / ctx.aspect, min(0.04, box.h * 0.1))
     label = image.get("description", "")
-    while len(label) > 12 and not ctx.fits(inner, label, 12):
+    while len(label) > 12 and not ctx.fits(inner, label, typo.FLOOR):
         label = label[: int(len(label) * 0.85)].rstrip() + "…"
         label = label.replace("……", "…")
-    ctx.text(inner, label, max_pt=20, min_pt=12, color=ctx.style.card_muted, align="center",
+    ctx.text(inner, label, max_pt=typo.BODY, min_pt=typo.FLOOR, color=ctx.style.card_muted,
+             align="center",
              anchor="middle")  # fmt: skip
 
 

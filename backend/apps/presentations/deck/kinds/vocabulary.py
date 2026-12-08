@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from .. import typography as typo
 from ..canvas import Canvas
 from . import Heading, Strict, text
 from ._parts import cards, columns_for
@@ -52,4 +53,4 @@ def render(ctx: Canvas, slide: dict) -> None:
         cols = 2
     else:
         cols = columns_for(ctx, body, len(words), wide=2.0)
-    cards(ctx, body, items, cols, numbered=False, text_max=20, gap=0.02)
+    cards(ctx, body, items, cols, numbered=False, text_max=typo.BODY_MAX, gap=0.02)

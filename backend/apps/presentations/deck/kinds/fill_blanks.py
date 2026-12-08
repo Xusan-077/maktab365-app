@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, Field
 from pydantic_core import PydanticCustomError
 
+from .. import typography as typo
 from ..canvas import Canvas
 from . import Heading, Strict, text
 from ._parts import numbered_rows
@@ -53,6 +54,8 @@ def _shown(value: str) -> str:
 def render(ctx: Canvas, slide: dict) -> str | None:
     body = ctx.heading(slide.get("title") or DEFAULT_TITLE)
     sentences = slide["sentences"]
-    numbered_rows(ctx, body, [_shown(s["text"]) for s in sentences], max_pt=22, max_row=0.13)
+    numbered_rows(
+        ctx, body, [_shown(s["text"]) for s in sentences], max_pt=typo.BODY_MAX, max_row=0.13
+    )
     answers = [f"{i}. {s['answer']}" for i, s in enumerate(sentences, start=1) if s.get("answer")]
     return "Javoblar: " + "; ".join(answers) if answers else None

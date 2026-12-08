@@ -4332,8 +4332,8 @@
             "title": "Shrift va karta chegarasi",
             "headingFont": "Sarlavha shrifti",
             "bodyFont": "Matn shrifti",
-            "auto": "Shablondagi shrift",
-            "hint": "Faqat serverda bor shriftlar — PDF'da ham aynan shunday chiqadi."
+            "auto": "Standart",
+            "hint": "Standart: sarlavha — Playfair Display, matn — Inter. Faqat serverda bor shriftlar — PDF'da ham aynan shunday chiqadi."
           },
           "border": {
             "title": "Karta chegarasi",

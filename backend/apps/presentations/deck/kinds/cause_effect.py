@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box
 from ..style import readable_on
@@ -51,9 +52,15 @@ def render(ctx: Canvas, slide: dict) -> None:
         event = Box(middle.x, middle.y + (middle.h - event_h) / 2, middle.w, event_h)
         ctx.card(event, style.accent)
         ctx.text(
-            event.shrink(0.015 / ctx.aspect, 0.02), slide["event"], max_pt=20, min_pt=12,
-            heading=True, color=readable_on(style.accent), align="center", anchor="middle",
-        )  # fmt: skip
+            event.shrink(0.015 / ctx.aspect, 0.02),
+            slide["event"],
+            max_pt=typo.BODY_MAX,
+            min_pt=typo.FLOOR,
+            heading=True,
+            color=readable_on(style.accent),
+            align="center",
+            anchor="middle",
+        )
         arrow_w = gap * 0.9
         for x in (left.right + gap * 0.05, event.right + gap * 0.05):
             ctx.arrow(Box(x, event.y + event.h / 2 - arrow_h / 4, arrow_w, arrow_h / 2),

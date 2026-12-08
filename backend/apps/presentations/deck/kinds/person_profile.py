@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box
 from . import Strict, text
@@ -52,9 +53,14 @@ def render(ctx: Canvas, slide: dict) -> None:
     meta = [part for part in (slide.get("years"), slide.get("role")) if part]
     if meta:
         meta_h = content.h * 0.15
-        ctx.text(Box(content.x, top, content.w, meta_h), meta, max_pt=20, min_pt=12,
-                 color=style.accent_text())  # fmt: skip
+        ctx.text(
+            Box(content.x, top, content.w, meta_h),
+            meta,
+            max_pt=typo.BODY_MAX,
+            min_pt=typo.FLOOR,
+            color=style.accent_text(),
+        )
         top += meta_h
     ctx.rect(Box(content.x, top + 0.01, min(0.09, content.w * 0.25), 0.008), style.accent)
     space = Box(content.x, top + 0.04, content.w, content.bottom - top - 0.04)
-    list_row(ctx, [space], [{"items": slide["facts"]}], max_pt=22)
+    list_row(ctx, [space], [{"items": slide["facts"]}], max_pt=typo.BODY_MAX)

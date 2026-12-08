@@ -7330,6 +7330,7 @@ components:
           - Lato
           - Montserrat
           - Inter
+          - Playfair Display
           type: string
           title: Heading Font
           nullable: true
@@ -7355,6 +7356,7 @@ components:
           - Lato
           - Montserrat
           - Inter
+          - Playfair Display
           type: string
           title: Body Font
           nullable: true
@@ -7682,6 +7684,7 @@ components:
       - Lato
       - Montserrat
       - Inter
+      - Playfair Display
       type: string
       description: |-
         * `Arial` - Arial
@@ -7704,6 +7707,7 @@ components:
         * `Lato` - Lato
         * `Montserrat` - Montserrat
         * `Inter` - Inter
+        * `Playfair Display` - Playfair Display
     FormulaLabSlide:
       additionalProperties: false
       description: 'Formula + slayderlar → jonli natija (masalan, xarita masshtabi:
@@ -10030,6 +10034,7 @@ components:
             * `Lato` - Lato
             * `Montserrat` - Montserrat
             * `Inter` - Inter
+            * `Playfair Display` - Playfair Display
           oneOf:
           - $ref: '#/components/schemas/FontEnum'
           - $ref: '#/components/schemas/NullEnum'
@@ -10058,6 +10063,7 @@ components:
             * `Lato` - Lato
             * `Montserrat` - Montserrat
             * `Inter` - Inter
+            * `Playfair Display` - Playfair Display
           oneOf:
           - $ref: '#/components/schemas/FontEnum'
           - $ref: '#/components/schemas/NullEnum'

@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box
 from . import Heading, Strict, text
@@ -55,7 +56,7 @@ def render(ctx: Canvas, slide: dict) -> None:
     captioned = [
         (b, p["caption"]) for b, p in zip(caption_boxes, pictures, strict=True) if p.get("caption")
     ]
-    size = ctx.fit_pt(captioned, max_pt=18, min_pt=11) if captioned else 0
+    size = ctx.fit_pt(captioned, max_pt=typo.BODY_MAX, min_pt=typo.FLOOR) if captioned else 0
     for picture, cell, caption in zip(pictures, cells, caption_boxes, strict=True):
         frame = Box(cell.x, cell.y, cell.w, cell.h - caption_h - (0.01 if caption_h else 0))
         if not image_slot(ctx, frame, picture["image"]):

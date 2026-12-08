@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, FiniteFloat
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box
 from . import Heading, Strict, text
@@ -66,4 +67,6 @@ def render(ctx: Canvas, slide: dict) -> None:
             y = placed.y + placed.h * label["y"] / 100
             box = Box(x - size / ctx.aspect / 2, y - size / 2, size / ctx.aspect, size)
             badge(ctx, box, str(index))
-    numbered_rows(ctx, legend, [label["text"] for label in labels], max_pt=20, max_row=0.12)
+    numbered_rows(
+        ctx, legend, [label["text"] for label in labels], max_pt=typo.BODY_MAX, max_row=0.12
+    )

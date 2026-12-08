@@ -2,6 +2,7 @@
 
 from typing import Literal
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box
 from ..style import readable_on
@@ -49,8 +50,10 @@ def render(ctx: Canvas, slide: dict) -> None:
     left = mark_box.right + 0.025 / ctx.aspect
     inner = Box(left, area.y + 0.035, area.right - left - 0.03 / ctx.aspect,
                 area.h - 0.07 - (0.08 if source else 0))  # fmt: skip
-    ctx.text(inner, slide["text"], max_pt=30, min_pt=14, color=style.card_text, anchor="middle")
+    ctx.text(
+        inner, slide["text"], max_pt=30, min_pt=typo.FLOOR, color=style.card_text, anchor="middle"
+    )
     if source:
         ctx.text(Box(inner.x, inner.bottom + 0.005, inner.w, 0.07), "Manba: " + source,
-                 max_pt=16, min_pt=10, color=style.card_muted, align="right",
+                 max_pt=typo.FLOOR, min_pt=typo.FLOOR, color=style.card_text, align="right",
                  anchor="middle")  # fmt: skip

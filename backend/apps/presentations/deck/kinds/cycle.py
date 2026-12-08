@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from .. import typography as typo
 from ..canvas import Canvas
 from ..geometry import Box
 from . import Heading, Strict, text
@@ -46,7 +47,7 @@ def render(ctx: Canvas, slide: dict) -> None:
     items = [f"{step['title']}: {step['text']}" for step in steps]
     wide = ctx.width_in(body) / max(ctx.height_in(body), 0.01) >= 1.5
     if not wide:
-        numbered_rows(ctx, body, items, max_pt=20)
+        numbered_rows(ctx, body, items, max_pt=typo.BODY_MAX)
         return
     size = min(body.h, body.w * 0.4 * ctx.aspect)  # halqa diametri (bo'y ulushida)
     diameter_w = size / ctx.aspect
@@ -58,7 +59,7 @@ def render(ctx: Canvas, slide: dict) -> None:
     ctx.ring(Box(cx - radius_x, cy - radius_y, 2 * radius_x, 2 * radius_y), style.accent, 3)
     if slide.get("center"):
         inner = Box(cx - radius_x * 0.6, cy - radius_y * 0.35, radius_x * 1.2, radius_y * 0.7)
-        ctx.text(inner, slide["center"], max_pt=22, min_pt=12, heading=True,
+        ctx.text(inner, slide["center"], max_pt=typo.BODY_MAX, min_pt=typo.FLOOR, heading=True,
                  color=style.accent_text(), align="center", anchor="middle")  # fmt: skip
     for index in range(len(steps)):
         angle = -math.pi / 2 + 2 * math.pi * index / len(steps)
@@ -68,4 +69,4 @@ def render(ctx: Canvas, slide: dict) -> None:
         badge(ctx, box, str(index + 1), style.accent if index % 2 == 0 else style.accent2)
     gap = 0.03 / ctx.aspect
     rows = Box(ring.right + gap, body.y, body.right - ring.right - gap, body.h)
-    numbered_rows(ctx, rows, items, max_pt=20)
+    numbered_rows(ctx, rows, items, max_pt=typo.BODY_MAX)

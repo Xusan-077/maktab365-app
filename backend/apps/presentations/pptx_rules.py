@@ -54,6 +54,7 @@ FONT_CHOICES = (
     "Times New Roman", "Liberation Sans", "Liberation Serif", "Liberation Mono",
     "Carlito", "Caladea", "DejaVu Sans", "DejaVu Serif", "DejaVu Sans Mono",
     "Open Sans", "Roboto", "Roboto Condensed", "Lato", "Montserrat", "Inter",
+    "Playfair Display",
 )  # fmt: skip
 SERVER_FONTS = frozenset(name.lower() for name in (*FONT_CHOICES, "Symbol", "Wingdings"))
 

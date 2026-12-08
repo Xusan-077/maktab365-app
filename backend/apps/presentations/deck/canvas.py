@@ -5,6 +5,7 @@ moslashtiriladi (`scale`): Canva'ning 11.25" slaydida ham matn ulushi bir xil ko
 """
 
 import io
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -16,15 +17,18 @@ from pptx.oxml.ns import qn
 from pptx.util import Emu, Pt
 
 from . import text as fitting
+from . import typography as typo
 from .formula import render_formula
 from .geometry import Box, column, grid, row
-from .style import Style, contrast
+from .style import Style, contrast, mix
 
-REFERENCE_HEIGHT_IN = 7.5
+REFERENCE_HEIGHT_IN = typo.REFERENCE_HEIGHT_IN
 ALIGN = {"left": PP_ALIGN.LEFT, "center": PP_ALIGN.CENTER, "right": PP_ALIGN.RIGHT}
 ANCHOR = {"top": MSO_ANCHOR.TOP, "middle": MSO_ANCHOR.MIDDLE, "bottom": MSO_ANCHOR.BOTTOM}
 INSET = 0.06  # matn ramkasi ichki chekkasi (dyuym, `scale` bilan)
 BULLET_EM = 1.1  # xatboshi belgisi uchun chap chekka (o'lchamga nisbatan)
+EDGE = 0.009  # kartadagi accent chiziq qalinligi (slayd bo'yidan ulush)
+SENTENCE_END = re.compile(r"(?<=[.!?…])\s+(?=\S)")
 
 
 def _paragraphs(content: str | list[str]) -> list[str]:
@@ -108,7 +112,17 @@ class Canvas:
         shape.line.fill.background()
         shape.shadow.inherit = False
 
-    def card(self, box: Box, color: str | None = None, alpha: int | None = None, radius=0.08):
+    def card(
+        self,
+        box: Box,
+        color: str | None = None,
+        alpha: int | None = None,
+        radius=0.08,
+        edge: str | None = "auto",
+    ):
+        """Karta. Oddiy (karta rangidagi) kartada accent chiziq: keng va past kartada chapda,
+        qolganida tepada (`edge` = "top" | "left" | None — chiziqsiz)."""
+        plain = color is None or color == self.style.card
         color = color or self.style.card
         if color == self.style.card and alpha is None:
             alpha = self.style.card_alpha
@@ -122,7 +136,21 @@ class Canvas:
         short = min(box.w * self.width, box.h * self.height)
         shape.adjustments[0] = min(0.5, radius * self.height * 0.25 / short)
         shape.name = "card"
+        if plain and edge:
+            self._edge(box, edge, radius)
         return shape
+
+    def _edge(self, box: Box, edge: str, radius: float) -> None:
+        if edge == "auto":
+            edge = "left" if box.w * self.aspect > 2.6 * box.h else "top"
+        corner = min(radius * 0.25, box.h * 0.25)  # yumaloq burchakdan chiqmasin
+        if edge == "left":
+            width = EDGE / self.aspect
+            strip = Box(box.x, box.y + corner, width, max(box.h - 2 * corner, EDGE))
+        else:
+            side = corner / self.aspect
+            strip = Box(box.x + side, box.y, max(box.w - 2 * side, EDGE), EDGE)
+        self.rect(strip, self.style.accent).name = "card-edge"
 
     def rect(self, box: Box, color: str):
         shape = self.slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, *self._emu(box))
@@ -216,7 +244,7 @@ class Canvas:
         size = self.pt(max_pt)
         image = render_formula(latex, color, round(size, 1))
         scale = min(1.0, box_w / image.width_pt, box_h / image.height_pt)
-        low = self.pt(min_pt)
+        low = self.pt(_bounds(min_pt, max_pt)[0])
         while scale < 1.0 and size > low:
             # Chetki bo'shliq o'lchamga mutanosib emas — sig'guncha bir necha qadam.
             size = max(low, size * min(scale, 0.97))
@@ -255,18 +283,27 @@ class Canvas:
         bullet: str | None = None,
         font: str | None = None,
         fixed: bool = False,
+        lead: bool = False,
+        decor: bool = False,
     ):
-        """Matn qutisi: shrift `max_pt` dan `min_pt` gacha kichrayib qutiga sig'adi.
+        """Matn qutisi: shrift `max_pt` dan `min_pt` gacha kichrayib qutiga sig'adi, lekin
+        hech qachon `typo.FLOOR` (22pt) dan kichik emas.
 
-        `content` ro'yxat bo'lsa — har biri alohida xatboshi; `bullet` — xatboshi belgisi."""
+        `content` ro'yxat bo'lsa — har biri alohida xatboshi; `bullet` — xatboshi belgisi;
+        `decor` — bezak belgisi (doiradagi raqam): sig'masligi xato sanalmaydi;
+        `lead` — birinchi gap qalin va ajratilgan rangda (uzun abzats boshi)."""
+        if not fixed:  # `fixed` — o'lchamni chaqiruvchi hisoblagan (kod)
+            min_pt, max_pt = _bounds(min_pt, max_pt)
         paragraphs = _paragraphs(content)
         inset = self._inset()
         indent_em = BULLET_EM if bullet else 0.0
         if fixed:  # o'lchamni chaqiruvchi o'zi hisoblagan (kod: qatorlar o'ralmaydi)
             result = fitting.Fit(self.pt(max_pt), True)
         else:
-            result = self._fit(box, paragraphs, max_pt, min_pt, bold or heading, bool(bullet))
-        if not result.fits:
+            result = self._fit(
+                box, paragraphs, max_pt, min_pt, bold or heading or lead, bool(bullet)
+            )
+        if not result.fits and not decor:
             self.overflows.append(Overflow(" ".join(paragraphs)[:60], result.size))
 
         shape = self.slide.shapes.add_textbox(*self._emu(box))
@@ -286,14 +323,30 @@ class Canvas:
                 paragraph.space_after = Pt(result.size * fitting.PARAGRAPH_GAP)
             if bullet:
                 self._bullet(paragraph, bullet, result.size * indent_em, color)
-            run = paragraph.add_run()
-            run.text = value
-            run.font.size = Pt(result.size)
-            run.font.bold = bold or heading
-            run.font.name = font
             fallback = self.style.heading_color if heading else self.style.text
-            run.font.color.rgb = RGBColor.from_string(color or fallback)
+            pieces = [(value, bold or heading, color or fallback)]
+            if lead and index == 0:
+                # Birinchi gap ajratiladi; gap chegarasi yo'q bo'lsa — butun abzats oddiy.
+                head, *rest = SENTENCE_END.split(value, maxsplit=1)
+                if rest:
+                    pieces = [
+                        (head + " ", True, self._lead_color(color)),
+                        (rest[0], heading, color or fallback),
+                    ]
+            for piece, is_bold, piece_color in pieces:
+                run = paragraph.add_run()
+                run.text = piece
+                run.font.size = Pt(result.size)
+                run.font.bold = is_bold
+                run.font.name = font
+                run.font.color.rgb = RGBColor.from_string(piece_color)
         return shape
+
+    def _lead_color(self, color: str | None) -> str:
+        """Ajratilgan birinchi gap: fonda — sarlavha rangi, kartada — o'qiladigan accent."""
+        if color in (self.style.card_text, self.style.card_muted):
+            return self._bullet_color(color)
+        return self.style.heading_color
 
     def _inset(self) -> int:
         return Emu(int(914400 * INSET * self.scale))
@@ -320,7 +373,8 @@ class Canvas:
         bullet: bool = False,
     ) -> float:
         """Bir guruh matnlar uchun umumiy o'lcham (7.5" slayd pt'ida): hammasiga sig'adigan
-        eng kattasi — yonma-yon kartalarda shrift bir xil bo'ladi."""
+        eng kattasi — yonma-yon kartalarda shrift bir xil bo'ladi. Chegaralar — `_bounds`."""
+        min_pt, max_pt = _bounds(min_pt, max_pt)
         size = max_pt
         for box, content in items:
             result = self._fit(box, _paragraphs(content), max_pt, min_pt, bold, bullet)
@@ -370,15 +424,35 @@ class Canvas:
             return style.accent_text()
         return style.accent if contrast(style.accent, style.card) >= 2.5 else style.card_text
 
+    def card_accent(self, min_contrast: float = 3.0) -> str:
+        """Kartada katta raqam/sana uchun accent: o'qilmasa matn rangiga qarab to'qlashadi."""
+        style = self.style
+        for share in (0, 0.3, 0.55):
+            color = mix(style.accent, style.card_text, share)
+            if contrast(color, style.card) >= min_contrast:
+                return color
+        return style.card_text
+
     # --- Tayyor bloklar ---
 
     def heading(self, title: str, *, align: str = "left", height: float = 0.17) -> Box:
         """Slayd sarlavhasi va accent chiziq; qaytaradi — sarlavhadan pastdagi hudud."""
         area = self.area
         box = Box(area.x, area.y, area.w, area.h * height)
-        self.text(box, title, max_pt=36, min_pt=22, heading=True, align=align, anchor="bottom")
+        self.text(
+            box, title, max_pt=typo.SLIDE_TITLE, min_pt=typo.FLOOR, heading=True,
+            align=align, anchor="bottom",
+        )  # fmt: skip
         bar_w = min(0.09, area.w * 0.25)
         bar_x = area.x if align == "left" else area.x + (area.w - bar_w) / 2
-        self.rect(Box(bar_x, box.bottom + 0.012, bar_w, 0.008), self.style.accent)
+        self.rect(Box(bar_x, box.bottom + 0.012, bar_w, EDGE), self.style.accent)
         top = box.bottom + 0.06
         return area.below(top)
+
+
+def _bounds(min_pt: float, max_pt: float) -> tuple[float, float]:
+    """Shrift chegaralari: kamida `typo.FLOOR`; `FLOOR` gacha ruxsat berilgan matn sig'masa
+    `typo.EMERGENCY` gacha kichrayadi (o'lcham eng kattadan tanlanadi — sig'sa 22pt qoladi)."""
+    max_pt = max(max_pt, typo.FLOOR)
+    low = typo.EMERGENCY if min_pt <= typo.FLOOR + 1e-6 else min_pt
+    return low, max(max_pt, min_pt)
