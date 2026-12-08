@@ -11,6 +11,7 @@ import { limitSummary } from "@/lib/template-decks/design";
 import { deckQueries } from "@/lib/template-decks/queries";
 import type { SlideTypeInfo } from "@/lib/template-decks/types";
 import { QueryError } from "../QueryError";
+import { SlideSample } from "./SlideSample";
 
 const pretty = (value: unknown) => JSON.stringify(value, null, 2);
 
@@ -77,6 +78,7 @@ function TypeCard({
       className="border-border bg-surface flex min-w-0 flex-col gap-2 rounded-xl border p-3"
       data-testid="slide-type"
     >
+      <SlideSample sample={item.sample} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="font-mono font-semibold">{item.type}</h4>
         <CopyButton id={item.type} text={pretty(item.sample)} copied={copied} onCopy={onCopy} />
@@ -98,16 +100,20 @@ function TypeCard({
           );
         })}
       </ul>
-      <pre className="bg-subtle max-h-48 overflow-auto rounded-lg p-2 text-xs leading-relaxed">
-        {pretty(item.sample)}
-      </pre>
+      <details className="text-xs">
+        <summary className="text-muted cursor-pointer font-semibold">{t("json")}</summary>
+        <pre className="bg-subtle mt-1 max-h-48 overflow-auto rounded-lg p-2 leading-relaxed">
+          {pretty(item.sample)}
+        </pre>
+      </details>
     </li>
   );
 }
 
 /**
- * «Namuna JSON»: yangi tizim type'lari (server registry'si) — har biri namuna JSON va maydon
- * chegaralari bilan, nusxalanadi; to'liq namuna taqdimotni formaga qo'yish mumkin.
+ * «Namuna JSON»: yangi tizim type'lari (server registry'si) — har biri namunaning slayd ko'rinishi
+ * (`SlideSample`, oddiy React/CSS), maydon chegaralari va ochiladigan JSON bilan; JSON nusxalanadi,
+ * to'liq namuna taqdimotni formaga qo'yish mumkin.
  */
 export function SlideTypesPanel({ onInsert }: { onInsert?: (text: string) => void }) {
   const t = useTranslations("templateDecks.admin.slideTypes");

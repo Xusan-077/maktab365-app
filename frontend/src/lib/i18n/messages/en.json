@@ -4502,6 +4502,8 @@
       },
       "slideTypes": {
         "title": "Sample JSON and limits",
+        "json": "JSON",
+        "noVisual": "No preview for this type yet — see the JSON.",
         "rules": "A presentation has {min}–{max} slides: the first is “{first}”, the last is “{last}”. Text over a limit is an error — slides are not split.",
         "copy": "Copy",
         "copied": "Copied",

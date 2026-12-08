@@ -4502,6 +4502,8 @@
       },
       "slideTypes": {
         "title": "Namuna JSON va limitlar",
+        "json": "JSON",
+        "noVisual": "Bu type uchun ko'rinish hali yo'q — JSON'ga qarang.",
         "rules": "Taqdimotda {min}–{max} slayd: birinchisi «{first}», oxirgisi «{last}». Limitdan oshgan matn xato beradi — slayd bo'linmaydi.",
         "copy": "Nusxalash",
         "copied": "Nusxalandi",
