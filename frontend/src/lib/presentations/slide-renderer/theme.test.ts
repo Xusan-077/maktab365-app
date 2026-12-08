@@ -1,0 +1,139 @@
+import { describe, expect, it } from "vitest";
+import {
+  CONTRAST_LARGE,
+  CONTRAST_TEXT,
+  contrastRatio,
+  cssAlpha,
+  DARK_TEXT,
+  LIGHT_TEXT,
+  mix,
+  readable,
+  withLightness,
+} from "./contrast";
+import { parseDeck } from "./slides";
+import { resolveTheme, type HtmlTheme, type HtmlThemeKind } from "./theme";
+
+const kind = (style: Partial<HtmlThemeKind["style"]> = {}, surface = "FFFFFF"): HtmlThemeKind => ({
+  background_url: "https://cdn/bg.webp",
+  surface,
+  safe_area: { left: 7, top: 9, right: 7, bottom: 9 },
+  style: {
+    heading_font: "Playfair Display",
+    body_font: "Inter",
+    text: "1F2937",
+    muted: "4B5563",
+    accent: "15540D",
+    accent2: "249217",
+    on_accent: "FFFFFF",
+    card: "FFFFFF",
+    card_alpha: null,
+    card_text: "111111",
+    card_muted: "333333",
+    tone: "dark",
+    heading: "",
+    border: null,
+    border_pt: 0,
+    ...style,
+  },
+});
+
+const theme = (title: HtmlThemeKind, content: HtmlThemeKind = title): HtmlTheme => ({
+  version: 1,
+  title,
+  content,
+});
+
+describe("contrast", () => {
+  it("WCAG nisbati", () => {
+    expect(contrastRatio("000000", "FFFFFF")).toBeCloseTo(21, 5);
+    expect(contrastRatio("FFFFFF", "FFFFFF")).toBe(1);
+  });
+
+  it("yetarli rang o'zgarmaydi, yetmasa to'q yoki oq tanlanadi", () => {
+    expect(readable("1F2937", "FFFFFF", CONTRAST_TEXT)).toBe("1F2937");
+    expect(readable("FFFFFF", "EDF3E6", CONTRAST_TEXT)).toBe(DARK_TEXT);
+    expect(readable("333333", "15540D", CONTRAST_TEXT)).toBe(LIGHT_TEXT);
+    // O'rta kulrang fonda ikkalasi ham 4.5 ga yetmasa — kontrastliroq qora yoki oq.
+    expect(contrastRatio(readable("777777", "777777", CONTRAST_TEXT), "777777")).toBeGreaterThan(4);
+  });
+
+  it("backend formulalari bilan bir xil", () => {
+    expect(mix("000000", "FFFFFF", 0.5)).toBe("808080");
+    expect(withLightness("15540D", 0.18, 0.42)).toBe("15540D"); // yorqinlik 0.19 — oraliqda
+    expect(withLightness("FFFFFF", 0.18, 0.42)).toBe("6B6B6B");
+    expect(cssAlpha("FFFFFF", 94)).toBe("rgb(255 255 255 / 94%)");
+    expect(cssAlpha("FFFFFF", null)).toBe("#FFFFFF");
+  });
+});
+
+describe("resolveTheme", () => {
+  it("o'qiladigan ranglar o'zgarmaydi", () => {
+    const result = resolveTheme(theme(kind()));
+    expect(result.fixes).toEqual([]);
+    expect(result.content.colors.text).toBe("#1F2937");
+    expect(result.content.colors.heading).toBe("#1F2937"); // bo'sh sarlavha rangi — `text`
+    expect(result.content.background).toBe("https://cdn/bg.webp");
+  });
+
+  it("och fonda oq matn to'qlashadi (Biologiya shablonidagi kabi)", () => {
+    const light = kind({ text: "FFFFFF", muted: "F0F1F3", tone: "light" }, "EDF3E6");
+    const result = resolveTheme(theme(light));
+    expect(result.title.colors.text).toBe(`#${DARK_TEXT}`);
+    expect(result.title.colors.heading).toBe(`#${DARK_TEXT}`);
+    expect(result.fixes.map((fix) => fix.role)).toContain("text");
+    expect(result.fixes.every((fix) => contrastRatio(fix.to, "EDF3E6") >= CONTRAST_LARGE)).toBe(
+      true,
+    );
+  });
+
+  it("yarim shaffof karta matni fon bilan aralashgan rangga qarab tekshiriladi", () => {
+    // Oq karta 50% to'q fonda — kulrang; oq matn yetmaydi.
+    const card = kind({ card: "FFFFFF", card_alpha: 50, card_text: "FFFFFF" }, "000000");
+    const result = resolveTheme(theme(card));
+    expect(result.content.colors.card).toBe("rgb(255 255 255 / 50%)");
+    expect(result.fixes.some((fix) => fix.role === "cardText")).toBe(true);
+  });
+
+  it("chegara faqat qalinlik berilganda", () => {
+    expect(resolveTheme(theme(kind({ border: "15540D", border_pt: 0 }))).content.borderPx).toBe(0);
+    const bordered = resolveTheme(theme(kind({ border: "15540D", border_pt: 1.5 }))).content;
+    expect(bordered.colors.border).toBe("#15540D");
+    expect(bordered.borderPx).toBeCloseTo(2, 5);
+  });
+});
+
+describe("parseDeck", () => {
+  it("taqdimot JSON'i yoki ro'yxat", () => {
+    expect(parseDeck('{"slides":[{"type":"title","title":"A"}]}')).toEqual({
+      ok: true,
+      slides: [{ type: "title", title: "A" }],
+    });
+    expect(parseDeck('[{"type":"summary","items":["a"]}]').ok).toBe(true);
+  });
+
+  it("xatolar", () => {
+    expect(parseDeck("{").ok).toBe(false);
+    expect(parseDeck('{"slides":[{"title":"type yo\'q"}]}')).toEqual({ ok: false, error: "shape" });
+    expect(parseDeck('"matn"')).toEqual({ ok: false, error: "shape" });
+  });
+});
+
+describe("toSupported", () => {
+  it("noto'g'ri maydonlar bo'sh bo'ladi, renderer yiqilmaydi", async () => {
+    const { toSupported } = await import("./slides");
+    expect(toSupported({ type: "cards_4", title: 5, items: [null, { title: "A" }] })).toEqual({
+      type: "cards_4",
+      title: "5",
+      items: [
+        { title: "", text: "" },
+        { title: "A", text: "" },
+      ],
+    });
+    expect(toSupported({ type: "summary", items: "yo'q" })).toEqual({
+      type: "summary",
+      title: null,
+      items: [],
+    });
+    expect(toSupported({ type: "quiz" })).toBeNull();
+  });
+});

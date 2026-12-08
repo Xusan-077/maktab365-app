@@ -4275,7 +4275,8 @@
           },
           "accent": "Ранг",
           "settings": "Созламалар",
-          "previewAlt": "«{name}» шаблонининг титул слайди"
+          "previewAlt": "«{name}» шаблонининг титул слайди",
+          "htmlRenderer": "HTML рендерер (синов)"
         },
         "design": {
           "title": "«{name}» созламалари",
@@ -4568,6 +4569,48 @@
         "warnings": "Сиғмаган матнлар ({count}) — қисқартиринг:",
         "warning": "{slide}-слайд: «{text}…»",
         "startFailed": "Кўринишни бошлаб бўлмади"
+      }
+    }
+  },
+  "slideRenderer": {
+    "unsupported": "«{type}» тури HTML рендерерда ҳали йўқ",
+    "lab": {
+      "title": "HTML рендерер (синов)",
+      "lead": "Слайд JSON'и шаблон темасида браузерда чизилади — PPTX ва LibreOffice'сиз. Ҳеч нарса сақланмайди.",
+      "back": "Шаблонларга қайтиш",
+      "template": "Шаблон",
+      "templatePlaceholder": "Шаблонни танланг",
+      "themePending": "{name} — тема тайёрланмоқда",
+      "noTemplates": "Янги тизимдаги (design) PPTX шаблон йўқ. Аввал «Шаблонлар» бўлимида шаблон юкланг.",
+      "noTheme": "Бу шаблоннинг HTML темаси (фон расмлари) ҳали тайёр эмас. Бироздан кейин саҳифани янгиланг.",
+      "slides": "Слайдлар",
+      "slideLabel": "{number}-слайд: {type}",
+      "overflowBadge": "Матн сиғмади",
+      "empty": "Слайд йўқ: JSON'га слайдлар қўшинг.",
+      "json": "Слайдлар JSON'и",
+      "jsonHint": "Тақдимот JSON'и («slides» майдони билан) ёки слайдлар рўйхати. Ўзгартиришингиз билан слайдлар янгиланади.",
+      "parseError": "JSON ўқилмади: {message}",
+      "shapeError": "Ҳар слайд «type» майдони бор объект бўлиши керак.",
+      "allGood": "Ҳаммаси сиғди, ранглар контрасти етарли.",
+      "warnings": "Огоҳлантиришлар",
+      "overflowTitle": "Матн энг кичик ўлчамда (24px) ҳам сиғмади",
+      "overflowItem": "{number}-слайд: «{text}»",
+      "unsupportedTitle": "Бу босқичда чизилмайдиган турлар",
+      "unsupportedItem": "{number}-слайд: {type}",
+      "contrastTitle": "Контраст учун автоматик алмаштирилган ранглар (WCAG)",
+      "contrastItem": "{kind}: {role} {from} → {to}",
+      "kinds": {
+        "title": "Титул слайд",
+        "content": "Оддий слайд"
+      },
+      "roles": {
+        "heading": "сарлавҳа",
+        "text": "матн",
+        "muted": "иккинчи даражали матн",
+        "accentText": "ажратилган матн",
+        "onAccent": "рақам (accent устида)",
+        "cardText": "карта матни",
+        "cardMuted": "карта изоҳи"
       }
     }
   }

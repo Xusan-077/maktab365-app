@@ -1,0 +1,158 @@
+"use client";
+
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import { STAGE_HEIGHT, STAGE_WIDTH } from "@/lib/presentations/stage";
+import {
+  backgroundOf,
+  toSupported,
+  type AnySlide,
+  type SupportedSlide,
+} from "@/lib/presentations/slide-renderer/slides";
+import type { ResolvedTheme } from "@/lib/presentations/slide-renderer/theme";
+import { cn } from "@/lib/utils/cn";
+import { FitGroup, FitReportContext } from "./FitText";
+import { fontStack } from "./fonts";
+import { KindContext } from "./parts";
+import { Cards4View, PlanView, SummaryView, TimelineView, TitleView } from "./slides/kinds";
+
+export interface SlideRendererProps {
+  slide: AnySlide;
+  /** `resolveTheme(template.html_theme)`. */
+  theme: ResolvedTheme;
+  className?: string;
+  /** Eng kichik shriftda ham sig'magan matnlar (bo'sh — hammasi sig'di). */
+  onOverflow?: (texts: string[]) => void;
+}
+
+function SlideBody({ slide }: { slide: SupportedSlide }) {
+  switch (slide.type) {
+    case "title":
+      return <TitleView slide={slide} />;
+    case "plan":
+      return <PlanView slide={slide} />;
+    case "cards_4":
+      return <Cards4View slide={slide} />;
+    case "timeline":
+      return <TimelineView slide={slide} />;
+    case "summary":
+      return <SummaryView slide={slide} />;
+    default: {
+      const never: never = slide;
+      return never;
+    }
+  }
+}
+
+function Unsupported({ type }: { type: string }) {
+  const t = useTranslations("slideRenderer");
+  return (
+    <div className="flex size-full items-center justify-center">
+      <p
+        className="rounded-[22px] border-4 border-dashed px-[48px] py-[32px] text-[40px] font-semibold"
+        style={{ borderColor: "currentColor" }}
+      >
+        {t("unsupported", { type })}
+      </p>
+    </div>
+  );
+}
+
+/** Konteyner eniga moslashuvchi 16:9 sahna: ichida 1920 × 1080, `transform: scale`. */
+function Stage({ children, label }: { children: ReactNode; label?: string }) {
+  const outer = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0);
+  useLayoutEffect(() => {
+    const element = outer.current;
+    if (!element) return;
+    const update = () => setScale(element.clientWidth / STAGE_WIDTH);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div
+      ref={outer}
+      className="relative aspect-video w-full overflow-hidden"
+      role="img"
+      aria-label={label}
+    >
+      <div
+        className="absolute top-0 left-0 origin-top-left"
+        style={{
+          width: STAGE_WIDTH,
+          height: STAGE_HEIGHT,
+          transform: `scale(${scale})`,
+          visibility: scale ? "visible" : "hidden",
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Slayd JSON'i (backend `deck/kinds` sxemasi) → HTML slayd shablon temasida. Admin'ga bog'lanmagan:
+ * o'quvchi pleerida ham shu komponent ishlatiladi. Fon — shablondan chiqarilgan rasm, matn xavfsiz
+ * hududda, joylashuv flex/grid; matn `FitText` bilan sig'diriladi.
+ */
+export function SlideRenderer({ slide, theme, className, onOverflow }: SlideRendererProps) {
+  const kind = theme[backgroundOf(slide)];
+  const { safeArea, colors } = kind;
+  const overflowing = useRef(new Map<string, string>());
+  const [overflow, setOverflow] = useState<string[]>([]);
+
+  const report = useCallback((id: string, text: string, value: boolean) => {
+    const map = overflowing.current;
+    if (value === map.has(id)) return;
+    if (value) map.set(id, text);
+    else map.delete(id);
+    setOverflow([...map.values()]);
+  }, []);
+
+  useEffect(() => {
+    onOverflow?.(overflow);
+  }, [overflow, onOverflow]);
+
+  const supported = toSupported(slide);
+  const title = typeof slide.title === "string" ? slide.title : undefined;
+
+  return (
+    <div className={cn("bg-surface overflow-hidden", className)} data-slide-type={slide.type}>
+      <Stage label={title}>
+        <KindContext.Provider value={kind}>
+          <FitReportContext.Provider value={report}>
+            <FitGroup>
+              <div
+                className="relative size-full"
+                style={{
+                  backgroundColor: "#FFFFFF",
+                  backgroundImage: kind.background ? `url("${kind.background}")` : undefined,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                  color: colors.text,
+                  fontFamily: fontStack(kind.bodyFont),
+                }}
+              >
+                <div
+                  className="absolute flex flex-col"
+                  style={{
+                    left: `${safeArea.left}%`,
+                    top: `${safeArea.top}%`,
+                    right: `${safeArea.right}%`,
+                    bottom: `${safeArea.bottom}%`,
+                  }}
+                  data-testid="slide-area"
+                >
+                  {supported ? <SlideBody slide={supported} /> : <Unsupported type={slide.type} />}
+                </div>
+              </div>
+            </FitGroup>
+          </FitReportContext.Provider>
+        </KindContext.Provider>
+      </Stage>
+    </div>
+  );
+}

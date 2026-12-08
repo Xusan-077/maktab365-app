@@ -72,6 +72,10 @@ class PptxTemplate(UUIDModel, TimeStampedModel):
     missing_fonts = models.JSONField(default=list, blank=True)
     # Kartadagi rasm: titul slayd namunasi (WebP, covers saqlashida); bo'sh — hali yo'q/chizilmadi.
     preview = models.CharField(max_length=255, blank=True, default="")
+    # HTML renderer temasi (`deck.html_theme`): titul va oddiy slayd uchun uslub, xavfsiz hudud,
+    # fon rangi va fon rasmi kaliti (`background`, covers saqlashida). Bo'sh — hali chizilmagan
+    # yoki `legacy` shablon.
+    html_theme = models.JSONField(default=dict, blank=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,

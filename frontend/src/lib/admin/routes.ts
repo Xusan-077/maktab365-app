@@ -21,6 +21,8 @@ export const ADMIN_ROUTES = {
   presentations: `${ROUTES.admin}/taqdimotlar`,
   /** «Taqdimotlar → Shablonlar» tabi: PPTX shablonlar, qo'llanma, AI prompt. */
   templates: `${ROUTES.admin}/taqdimotlar?bolim=shablonlar`,
+  /** HTML renderer sinovi (shablon temasi + JSON → slaydlar; hech narsa saqlanmaydi). */
+  htmlRenderer: `${ROUTES.admin}/html-taqdimot`,
 } as const;
 
 export const adminPdfBookPath = (id: string) => `${ADMIN_ROUTES.pdfBooks}/${id}`;

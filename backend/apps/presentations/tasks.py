@@ -13,7 +13,7 @@ def render_pptx_deck(deck_id: str, token: str) -> None:
 
 @shared_task(acks_late=True, ignore_result=True, time_limit=300, soft_time_limit=240)
 def render_template_preview(template_id: str) -> None:
-    pptx_services.build_template_preview(template_id)
+    pptx_services.refresh_template_assets(template_id)
 
 
 @shared_task(acks_late=True, ignore_result=True, time_limit=300, soft_time_limit=240)

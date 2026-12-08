@@ -8809,6 +8809,101 @@ components:
       - regions
       title: HotspotsSlide
       type: object
+    HtmlTheme:
+      type: object
+      properties:
+        version:
+          type: integer
+        title:
+          $ref: '#/components/schemas/HtmlThemeKind'
+        content:
+          $ref: '#/components/schemas/HtmlThemeKind'
+      required:
+      - content
+      - title
+      - version
+    HtmlThemeKind:
+      type: object
+      properties:
+        style:
+          $ref: '#/components/schemas/HtmlThemeStyle'
+        safe_area:
+          allOf:
+          - $ref: '#/components/schemas/SafeArea'
+          description: 'Matn hududi: chetlardan foizda'
+        surface:
+          type: string
+          description: Xavfsiz hudud ichidagi fonning o'rtacha rangi
+        background_url:
+          type: string
+          nullable: true
+          description: Matnsiz fon rasmi (1920 × 1080 WebP)
+      required:
+      - background_url
+      - safe_area
+      - style
+      - surface
+    HtmlThemeStyle:
+      type: object
+      description: PPTX renderer'dagi `deck.style.Style` (ranglar `RRGGBB`).
+      properties:
+        heading_font:
+          type: string
+        body_font:
+          type: string
+        text:
+          type: string
+          description: Fondagi asosiy matn
+        muted:
+          type: string
+          description: Fondagi ikkinchi darajali matn
+        accent:
+          type: string
+        accent2:
+          type: string
+        on_accent:
+          type: string
+          description: Accent ustidagi matn
+        card:
+          type: string
+          description: Karta foni
+        card_alpha:
+          type: integer
+          nullable: true
+          description: Karta shaffofligi (foiz, 100 — to'liq); null — to'liq
+        card_text:
+          type: string
+        card_muted:
+          type: string
+        tone:
+          $ref: '#/components/schemas/TextToneEnum'
+        heading:
+          type: string
+          description: Sarlavha rangi; bo'sh — `text`
+        border:
+          type: string
+          nullable: true
+          description: Karta chegarasi rangi
+        border_pt:
+          type: number
+          format: double
+          description: Karta chegarasi (pt); 0 — chegarasiz
+      required:
+      - accent
+      - accent2
+      - body_font
+      - border
+      - border_pt
+      - card
+      - card_alpha
+      - card_muted
+      - card_text
+      - heading
+      - heading_font
+      - muted
+      - on_accent
+      - text
+      - tone
     HtmlUploadRequest:
       type: object
       properties:
@@ -10771,6 +10866,13 @@ components:
           readOnly: true
           description: 'Kartadagi rasm: titul slayd namunasi (WebP); hali chizilmagan
             bo''lsa null'
+        html_theme:
+          allOf:
+          - $ref: '#/components/schemas/HtmlTheme'
+          nullable: true
+          readOnly: true
+          description: HTML renderer temasi (fonlar, uslub); chizilmagan yoki `legacy`
+            — null
         font_choices:
           type: array
           items:
@@ -10825,6 +10927,7 @@ components:
       - file_url
       - font_choices
       - fonts
+      - html_theme
       - id
       - kind
       - layouts
@@ -12818,6 +12921,26 @@ components:
         * `teacher` - Teacher
         * `editor` - Editor
         * `admin` - Admin
+    SafeArea:
+      type: object
+      properties:
+        left:
+          type: number
+          format: double
+        top:
+          type: number
+          format: double
+        right:
+          type: number
+          format: double
+        bottom:
+          type: number
+          format: double
+      required:
+      - bottom
+      - left
+      - right
+      - top
     SafeAreas:
       additionalProperties: false
       properties:
@@ -13769,6 +13892,9 @@ components:
       - light
       - dark
       type: string
+      description: |-
+        * `light` - light
+        * `dark` - dark
     TimelineEvent:
       additionalProperties: false
       properties:

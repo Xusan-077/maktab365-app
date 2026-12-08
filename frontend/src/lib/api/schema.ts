@@ -4119,6 +4119,49 @@ export interface components {
             /** Regions */
             regions: components["schemas"]["HotspotRegion"][];
         };
+        HtmlTheme: {
+            version: number;
+            title: components["schemas"]["HtmlThemeKind"];
+            content: components["schemas"]["HtmlThemeKind"];
+        };
+        HtmlThemeKind: {
+            style: components["schemas"]["HtmlThemeStyle"];
+            /** @description Matn hududi: chetlardan foizda */
+            safe_area: components["schemas"]["SafeArea"];
+            /** @description Xavfsiz hudud ichidagi fonning o'rtacha rangi */
+            surface: string;
+            /** @description Matnsiz fon rasmi (1920 × 1080 WebP) */
+            background_url: string | null;
+        };
+        /** @description PPTX renderer'dagi `deck.style.Style` (ranglar `RRGGBB`). */
+        HtmlThemeStyle: {
+            heading_font: string;
+            body_font: string;
+            /** @description Fondagi asosiy matn */
+            text: string;
+            /** @description Fondagi ikkinchi darajali matn */
+            muted: string;
+            accent: string;
+            accent2: string;
+            /** @description Accent ustidagi matn */
+            on_accent: string;
+            /** @description Karta foni */
+            card: string;
+            /** @description Karta shaffofligi (foiz, 100 — to'liq); null — to'liq */
+            card_alpha: number | null;
+            card_text: string;
+            card_muted: string;
+            tone: components["schemas"]["TextToneEnum"];
+            /** @description Sarlavha rangi; bo'sh — `text` */
+            heading: string;
+            /** @description Karta chegarasi rangi */
+            border: string | null;
+            /**
+             * Format: double
+             * @description Karta chegarasi (pt); 0 — chegarasiz
+             */
+            border_pt: number;
+        };
         HtmlUploadRequest: {
             /**
              * Format: binary
@@ -5007,6 +5050,8 @@ export interface components {
             readonly file_url: string | null;
             /** @description Kartadagi rasm: titul slayd namunasi (WebP); hali chizilmagan bo'lsa null */
             readonly preview_url: string | null;
+            /** @description HTML renderer temasi (fonlar, uslub); chizilmagan yoki `legacy` — null */
+            readonly html_theme: components["schemas"]["HtmlTheme"] | null;
             /** @description Sozlamada tanlash mumkin bo'lgan shriftlar (serverda bor) */
             readonly font_choices: string[];
             /** @description Maket → topilgan matn joylari */
@@ -5789,6 +5834,16 @@ export interface components {
          * @enum {string}
          */
         RoleEnum: "student" | "teacher" | "editor" | "admin";
+        SafeArea: {
+            /** Format: double */
+            left: number;
+            /** Format: double */
+            top: number;
+            /** Format: double */
+            right: number;
+            /** Format: double */
+            bottom: number;
+        };
         /** SafeAreas */
         SafeAreas: {
             title: components["schemas"]["Edges"];
@@ -6149,7 +6204,11 @@ export interface components {
          * @enum {string}
          */
         TelegramLoginStatusStatusEnum: "pending" | "confirmed" | "expired";
-        /** @enum {string} */
+        /**
+         * @description * `light` - light
+         *     * `dark` - dark
+         * @enum {string}
+         */
         TextToneEnum: "light" | "dark";
         /** TimelineEvent */
         TimelineEvent: {

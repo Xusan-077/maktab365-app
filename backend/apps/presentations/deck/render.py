@@ -11,7 +11,7 @@ from .background import KINDS, Backgrounds, default_safe_area
 from .canvas import Canvas, Overflow
 from .geometry import Box
 from .registry import REGISTRY
-from .style import build_style, collect, read_theme
+from .style import Style, build_style, collect, read_theme
 
 AUTHOR = "darslik365.uz"
 
@@ -22,6 +22,31 @@ def area_box(safe: dict | None) -> Box:
     left, top = safe["left"] / 100, safe["top"] / 100
     right, bottom = safe["right"] / 100, safe["bottom"] / 100
     return Box(left, top, max(1 - left - right, 0.1), max(1 - top - bottom, 0.1))
+
+
+def resolve_styles(prs, backgrounds: Backgrounds, design: dict) -> dict[str, Style]:
+    """Titul va oddiy slayd uslubi (ranglar, shriftlar): shablondan va admin sozlamasidan.
+    PPTX renderer va HTML tema (`html_theme`) bir xil natija oladi."""
+    area = prs.slide_width * prs.slide_height
+    styles = {}
+    for kind in KINDS:
+        source = backgrounds.sources[kind]
+        palette = collect([source.element], area)
+        tone = (design.get("text_tone") or {}).get(kind) or "dark"
+        overrides = {
+            "heading_font": design.get("heading_font"),
+            "body_font": design.get("body_font"),
+            "colors": (design.get("colors") or {}).get(kind) or {},
+            "border_width": design.get("border_width") or 0,
+        }
+        styles[kind] = build_style(
+            palette,
+            read_theme(source.master),
+            tone,
+            accent=design.get("accent"),
+            overrides=overrides,
+        )
+    return styles
 
 
 @dataclass
@@ -49,24 +74,7 @@ def render_design(
         raise RenderError(str(exc)) from exc
 
     width, height = prs.slide_width, prs.slide_height
-    styles = {}
-    for kind in KINDS:
-        source = backgrounds.sources[kind]
-        palette = collect([source.element], width * height)
-        tone = (design.get("text_tone") or {}).get(kind) or "dark"
-        overrides = {
-            "heading_font": design.get("heading_font"),
-            "body_font": design.get("body_font"),
-            "colors": (design.get("colors") or {}).get(kind) or {},
-            "border_width": design.get("border_width") or 0,
-        }
-        styles[kind] = build_style(
-            palette,
-            read_theme(source.master),
-            tone,
-            accent=design.get("accent"),
-            overrides=overrides,
-        )
+    styles = resolve_styles(prs, backgrounds, design)
     areas = {kind: area_box((design.get("safe_area") or {}).get(kind)) for kind in KINDS}
 
     overflows: list[Overflow] = []

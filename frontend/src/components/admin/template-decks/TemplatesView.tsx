@@ -2,13 +2,15 @@
 
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Check, Copy, Download, Upload } from "lucide-react";
+import { Check, Copy, Download, MonitorPlay, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/hooks/useToast";
 import { adminQueries } from "@/lib/admin/queries";
+import { ADMIN_ROUTES } from "@/lib/admin/routes";
+import { Link } from "@/lib/i18n/navigation";
 import { PPTX_SAMPLE_URL } from "@/lib/template-decks/admin-api";
 import { buildAiPrompt } from "@/lib/template-decks/ai-prompt";
 import { deckQueries } from "@/lib/template-decks/queries";
@@ -71,6 +73,14 @@ export function TemplatesView({ nav }: { nav?: ReactNode } = {}) {
           <Download className="size-4" aria-hidden="true" />
           {tp("sample")}
         </a>
+        <Link
+          href={ADMIN_ROUTES.htmlRenderer}
+          className="border-border bg-surface hover:bg-background inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border px-3 text-sm font-semibold"
+          data-testid="html-renderer-link"
+        >
+          <MonitorPlay className="size-4" aria-hidden="true" />
+          {tp("htmlRenderer")}
+        </Link>
       </div>
 
       <section
