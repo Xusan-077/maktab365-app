@@ -833,7 +833,8 @@
       "presentations": "Presentations",
       "deckAdd": "Add presentation",
       "templates": "Templates",
-      "decks": "Presentations"
+      "decks": "Presentations",
+      "vocabulary": "Word base"
     },
     "roles": {
       "student": "Student",
@@ -1096,7 +1097,9 @@
         "options_one_correct": "Exactly one correct answer is required",
         "text_too_long": "Text is too long",
         "ids_mismatch": "The list is out of date — reload the page",
-        "title_required": "Enter a title."
+        "title_required": "Enter a title.",
+        "duplicate": "This word already exists.",
+        "word_invalid": "Only letters, spaces, hyphens and apostrophes are allowed."
       },
       "gradeHasBooks": "This subject has {count} book(s) in grade {grade}: move them to another subject or delete them first."
     },
@@ -2117,6 +2120,97 @@
         "decks": "Presentations",
         "games": "Games",
         "messages": "Messages ({count})"
+      }
+    },
+    "vocabulary": {
+      "title": "Word base",
+      "description": "English and Russian words for the word game.",
+      "new": "Add word",
+      "newTitle": "New word",
+      "editTitle": "Edit word",
+      "save": "Save",
+      "uploading": "Uploading…",
+      "removeImage": "Remove image",
+      "fields": {
+        "language": "Language",
+        "word": "Word",
+        "translation": "Translation",
+        "level": "Level",
+        "partOfSpeech": "Part of speech",
+        "hint": "Hint",
+        "image": "Upload image",
+        "active": "Active"
+      },
+      "errors": {
+        "required": "This field is required.",
+        "tooLong": "The text is too long."
+      },
+      "toast": {
+        "created": "Word added",
+        "updated": "Word saved",
+        "bulk": "{count} words updated"
+      },
+      "stats": "Word counts by language and level",
+      "total": "Total",
+      "statsCell": "{language}, {level}: {count} words",
+      "search": "Search word or translation",
+      "allLanguages": "All languages",
+      "allLevels": "All levels",
+      "allStates": "Any status",
+      "active": "Active",
+      "inactive": "Inactive",
+      "importButton": "Import",
+      "export": "Export {kind}",
+      "selected": "{count} selected",
+      "bulkLevel": "Change level",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "delete": "Delete",
+      "clearSelection": "Clear selection",
+      "loading": "Loading…",
+      "empty": "No words yet. Add one or import a file.",
+      "emptyFiltered": "No words match the filter.",
+      "selectAll": "Select all on this page",
+      "select": "Select {word}",
+      "toggle": "{word}: active state",
+      "actions": "Actions",
+      "edit": "Edit {word}",
+      "deleteOne": "Delete {word}",
+      "deleteTitle": "Confirm deletion",
+      "deleteText": "The word “{word}” will be permanently deleted.",
+      "deleteMany": "{count} words will be permanently deleted.",
+      "import": {
+        "title": "Import words",
+        "description": "CSV or Excel: word, translation, level, part_of_speech, hint.",
+        "language": "Language of the words",
+        "choose": "Choose file",
+        "sample": "Sample file",
+        "checking": "Checking the file…",
+        "new": "New",
+        "duplicate": "Duplicates",
+        "invalid": "Invalid rows",
+        "duplicateWords": "Already in the base: {words}",
+        "line": "Line {line}:",
+        "rowErrors": {
+          "word_required": "word is empty",
+          "word_invalid": "only letters, spaces, hyphens and apostrophes are allowed",
+          "translation_required": "translation is empty",
+          "level_invalid": "invalid level (A1–C2)",
+          "too_long": "text is too long",
+          "language_mismatch": "word does not match the chosen language"
+        },
+        "fileErrors": {
+          "invalid_file": "Could not read the file. Upload CSV or XLSX.",
+          "file_too_large": "The file is larger than 2 MB.",
+          "missing_columns": "The word and translation columns are missing.",
+          "empty": "The file has no data.",
+          "too_many_rows": "More than 5000 rows."
+        },
+        "onDuplicate": "What to do with duplicates?",
+        "skip": "Skip them",
+        "update": "Update them",
+        "confirm": "Import ({count})",
+        "done": "{created} added, {updated} updated"
       }
     }
   },
@@ -4869,6 +4963,129 @@
     "view": {
       "title": "Presentation",
       "loading": "Loading"
+    }
+  },
+  "wordGame": {
+    "title": "Word game",
+    "lead": "Pick a language and press Play.",
+    "teamDefault": {
+      "blue": "Blues",
+      "red": "Reds",
+      "green": "Greens",
+      "purple": "Purples"
+    },
+    "languages": {
+      "en": "English",
+      "ru": "Russian"
+    },
+    "setup": {
+      "back": "Games",
+      "levels": "Level",
+      "wordsCount": "{count} words",
+      "errors": {
+        "levelRequired": "Pick at least one level.",
+        "start": "Could not start the game. Try again.",
+        "empty": "There are no words for this language and level.",
+        "teamName": "Team name is too long."
+      },
+      "count": "Number of words",
+      "teams": "Players",
+      "solo": "Solo",
+      "teamName": "Team {n} name",
+      "fewWords": "Only {count} words available — the game will use that many.",
+      "start": "Start game",
+      "types": {
+        "scramble": {
+          "name": "Build the word",
+          "description": "Tap the shuffled letters in the right order to build the word."
+        },
+        "missing": {
+          "name": "Missing letter",
+          "description": "Pick the letter that fills the gap in the word."
+        }
+      },
+      "close": "Close",
+      "pickType": "Choose a game type",
+      "settingsTitle": "Game settings",
+      "stepBack": "Back",
+      "step": "Step {step} of 2",
+      "timeRule": "{seconds} seconds per word."
+    },
+    "play": {
+      "removeLetter": "Return letter {letter}",
+      "emptySlot": "Empty slot",
+      "outcomes": {
+        "correct": "Correct!",
+        "wrong": "Wrong",
+        "timeout": "Time is up"
+      },
+      "points": "+{points} points",
+      "override": "Count as correct",
+      "next": "Next word",
+      "showResult": "Show results",
+      "check": "Check",
+      "toSetup": "Go to settings",
+      "notReady": "The game has not started yet.",
+      "progress": "Word {current} / {total}",
+      "score": "Score",
+      "start": "Play",
+      "instruction": {
+        "scramble": "Build the word from the letters",
+        "choose": "Choose the missing letter"
+      },
+      "turn": "Turn: {team}"
+    },
+    "result": {
+      "title": "Game over",
+      "draw": "It's a draw!",
+      "winner": "Winner: {team}!",
+      "summary": "{correct} of {total} correct",
+      "ranking": "Team ranking",
+      "teamCorrect": "{correct}/{total} correct",
+      "words": "Words",
+      "right": "Correct",
+      "wrong": "Wrong",
+      "replayError": "Could not start a new game. Try again.",
+      "playAgain": "Play again",
+      "settings": "Back to settings",
+      "nextSet": "Next set",
+      "toSets": "Back to sets"
+    },
+    "cards": {
+      "ru": "Word game with Russian words.",
+      "en": "Word game with English words."
+    },
+    "sets": {
+      "lead": "Choose a language and a level.",
+      "language": "Language",
+      "setsCount": "{count, plural, one {# set} other {# sets}}",
+      "loadError": "Could not load. Please try again.",
+      "retry": "Try again",
+      "back": "Back",
+      "progress": "{done} of {total} sets played",
+      "clear": "Clear marks",
+      "empty": "There are no words at this level yet",
+      "name": "Set {n}",
+      "names": "Sets {numbers}",
+      "select": "Select {name}",
+      "played": "Played",
+      "playSelected": "Play selected ({count} words)",
+      "mode": "Mode",
+      "modes": {
+        "scramble": "Scrambled letters",
+        "missing": "Missing letter",
+        "mixed": "Mixed"
+      },
+      "timer": "Timer",
+      "seconds": "{seconds} sec",
+      "noTimer": "Off",
+      "help": "Translation help",
+      "helpOn": "Show",
+      "helpOff": "Hide",
+      "preview": "View words",
+      "start": "Start",
+      "word": "Word",
+      "translation": "Translation"
     }
   }
 }

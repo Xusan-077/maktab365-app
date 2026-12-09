@@ -833,7 +833,8 @@
       "presentations": "Taqdimotlar",
       "deckAdd": "Taqdimot qo'shish",
       "templates": "Shablonlar",
-      "decks": "Taqdimotlar"
+      "decks": "Taqdimotlar",
+      "vocabulary": "So'zlar bazasi"
     },
     "roles": {
       "student": "O'quvchi",
@@ -1096,7 +1097,9 @@
         "options_one_correct": "Aniq bitta to‘g‘ri javob bo‘lishi kerak",
         "text_too_long": "Matn juda uzun",
         "ids_mismatch": "Ro‘yxat eskirgan — sahifani yangilang",
-        "title_required": "Nom kiriting."
+        "title_required": "Nom kiriting.",
+        "duplicate": "Bu so'z bazada bor.",
+        "word_invalid": "So'zda faqat harf, bo'sh joy, defis va apostrof bo'ladi."
       },
       "gradeHasBooks": "Bu fanning {grade}-sinfda {count} ta kitobi bor, avval kitoblarni boshqa fanga ko'chiring yoki o'chiring."
     },
@@ -2117,6 +2120,97 @@
         "decks": "Taqdimotlar",
         "games": "O'yinlar",
         "messages": "Xabarlar ({count})"
+      }
+    },
+    "vocabulary": {
+      "title": "So'zlar bazasi",
+      "description": "«So'z o'yini» uchun ingliz va rus so'zlari.",
+      "new": "So'z qo'shish",
+      "newTitle": "Yangi so'z",
+      "editTitle": "So'zni tahrirlash",
+      "save": "Saqlash",
+      "uploading": "Yuklanmoqda…",
+      "removeImage": "Rasmni olib tashlash",
+      "fields": {
+        "language": "Til",
+        "word": "So'z",
+        "translation": "Tarjima",
+        "level": "Daraja",
+        "partOfSpeech": "So'z turkumi",
+        "hint": "Izoh",
+        "image": "Rasm yuklash",
+        "active": "Faol"
+      },
+      "errors": {
+        "required": "Bu maydon to'ldirilishi shart.",
+        "tooLong": "Matn juda uzun."
+      },
+      "toast": {
+        "created": "So'z qo'shildi",
+        "updated": "So'z saqlandi",
+        "bulk": "{count} ta so'z yangilandi"
+      },
+      "stats": "Til va daraja bo'yicha so'zlar soni",
+      "total": "Jami",
+      "statsCell": "{language}, {level}: {count} ta so'z",
+      "search": "So'z yoki tarjima bo'yicha qidirish",
+      "allLanguages": "Barcha tillar",
+      "allLevels": "Barcha darajalar",
+      "allStates": "Barcha holatlar",
+      "active": "Faol",
+      "inactive": "Nofaol",
+      "importButton": "Import",
+      "export": "Eksport {kind}",
+      "selected": "{count} ta tanlandi",
+      "bulkLevel": "Darajani o'zgartirish",
+      "activate": "Faollashtirish",
+      "deactivate": "Nofaol qilish",
+      "delete": "O'chirish",
+      "clearSelection": "Tanlovni bekor qilish",
+      "loading": "Yuklanmoqda…",
+      "empty": "Hozircha so'z yo'q. Qo'lda qo'shing yoki fayldan import qiling.",
+      "emptyFiltered": "Filtrga mos so'z topilmadi.",
+      "selectAll": "Sahifadagi hammasini tanlash",
+      "select": "{word} so'zini tanlash",
+      "toggle": "{word}: faol holati",
+      "actions": "Amallar",
+      "edit": "{word}: tahrirlash",
+      "deleteOne": "{word}: o'chirish",
+      "deleteTitle": "O'chirishni tasdiqlang",
+      "deleteText": "«{word}» so'zi butunlay o'chiriladi.",
+      "deleteMany": "{count} ta so'z butunlay o'chiriladi.",
+      "import": {
+        "title": "So'zlarni import qilish",
+        "description": "CSV yoki Excel: word, translation, level, part_of_speech, hint.",
+        "language": "So'zlar tili",
+        "choose": "Fayl tanlash",
+        "sample": "Namuna fayl",
+        "checking": "Fayl tekshirilmoqda…",
+        "new": "Yangi",
+        "duplicate": "Dublikat",
+        "invalid": "Xato qator",
+        "duplicateWords": "Bazada bor: {words}",
+        "line": "{line}-qator:",
+        "rowErrors": {
+          "word_required": "so'z bo'sh",
+          "word_invalid": "so'zda faqat harf, bo'sh joy, defis va apostrof bo'ladi",
+          "translation_required": "tarjima bo'sh",
+          "level_invalid": "daraja noto'g'ri (A1–C2)",
+          "too_long": "matn juda uzun",
+          "language_mismatch": "so'z tanlangan tilga mos emas"
+        },
+        "fileErrors": {
+          "invalid_file": "Fayl o'qilmadi. CSV yoki XLSX yuklang.",
+          "file_too_large": "Fayl 2 MB dan katta.",
+          "missing_columns": "word va translation ustunlari topilmadi.",
+          "empty": "Faylda ma'lumot yo'q.",
+          "too_many_rows": "Qatorlar 5000 tadan ko'p."
+        },
+        "onDuplicate": "Dublikatlar bilan nima qilamiz?",
+        "skip": "O'tkazib yuborish",
+        "update": "Yangilash",
+        "confirm": "Import qilish ({count})",
+        "done": "{created} ta qo'shildi, {updated} ta yangilandi"
       }
     }
   },
@@ -4869,6 +4963,129 @@
     "view": {
       "title": "Taqdimot",
       "loading": "Yuklanmoqda"
+    }
+  },
+  "wordGame": {
+    "title": "So'z o'yini",
+    "lead": "Tilni tanlang va «O'ynash» tugmasini bosing.",
+    "teamDefault": {
+      "blue": "Ko'klar",
+      "red": "Qizillar",
+      "green": "Yashillar",
+      "purple": "Binafshalar"
+    },
+    "languages": {
+      "en": "Ingliz tili",
+      "ru": "Rus tili"
+    },
+    "setup": {
+      "back": "O'yinlar",
+      "levels": "Daraja",
+      "wordsCount": "{count} so'z",
+      "errors": {
+        "levelRequired": "Kamida bitta darajani tanlang.",
+        "start": "O'yinni boshlab bo'lmadi. Qayta urinib ko'ring.",
+        "empty": "Tanlangan til va darajada so'z yo'q.",
+        "teamName": "Jamoa nomi juda uzun."
+      },
+      "count": "So'zlar soni",
+      "teams": "O'yin turi",
+      "solo": "Yakka",
+      "teamName": "{n}-jamoa nomi",
+      "fewWords": "Bazada faqat {count} ta so'z bor — o'yin shuncha so'zdan iborat bo'ladi.",
+      "start": "O'yinni boshlash",
+      "types": {
+        "scramble": {
+          "name": "So'z yig'ish",
+          "description": "Aralashib ketgan harflarni to'g'ri tartibda bosib, so'zni yig'ing."
+        },
+        "missing": {
+          "name": "Tushib qolgan harf",
+          "description": "So'zdagi bo'sh katakka mos harfni tanlang."
+        }
+      },
+      "close": "Yopish",
+      "pickType": "O'yin turini tanlang",
+      "settingsTitle": "O'yin sozlamalari",
+      "stepBack": "Orqaga",
+      "step": "{step}/2-qadam",
+      "timeRule": "Har bir so'zga {seconds} soniya."
+    },
+    "play": {
+      "removeLetter": "{letter} harfini qaytarish",
+      "emptySlot": "Bo'sh katak",
+      "outcomes": {
+        "correct": "To'g'ri!",
+        "wrong": "Xato",
+        "timeout": "Vaqt tugadi"
+      },
+      "points": "+{points} ball",
+      "override": "To'g'ri deb hisoblash",
+      "next": "Keyingi so'z",
+      "showResult": "Natijani ko'rish",
+      "check": "Tekshirish",
+      "toSetup": "Sozlamalarga o'tish",
+      "notReady": "O'yin hali boshlanmagan.",
+      "progress": "{current} / {total} so'z",
+      "score": "Ball",
+      "start": "O'ynash",
+      "instruction": {
+        "scramble": "Harflardan so'z yig'ing",
+        "choose": "Tushib qolgan harfni tanlang"
+      },
+      "turn": "Navbat: {team}"
+    },
+    "result": {
+      "title": "O'yin tugadi",
+      "draw": "Durang!",
+      "winner": "G'olib: {team}!",
+      "summary": "{total} so'zdan {correct} tasi to'g'ri",
+      "ranking": "Jamoalar reytingi",
+      "teamCorrect": "{correct}/{total} to'g'ri",
+      "words": "So'zlar",
+      "right": "To'g'ri",
+      "wrong": "Xato",
+      "replayError": "Yangi o'yinni boshlab bo'lmadi. Qayta urinib ko'ring.",
+      "playAgain": "Qayta o'ynash",
+      "settings": "Sozlamalarga qaytish",
+      "nextSet": "Keyingi to'plam",
+      "toSets": "To'plamlarga qaytish"
+    },
+    "cards": {
+      "ru": "Rus tili so'zlari bo'yicha o'yin.",
+      "en": "Ingliz tili so'zlari bo'yicha o'yin."
+    },
+    "sets": {
+      "lead": "Tilni va darajani tanlang.",
+      "language": "Til",
+      "setsCount": "{count} ta to'plam",
+      "loadError": "Yuklab bo'lmadi. Qayta urinib ko'ring.",
+      "retry": "Qayta urinish",
+      "back": "Orqaga",
+      "progress": "{total} ta to'plamdan {done} tasi o'ynalgan",
+      "clear": "Belgilarni tozalash",
+      "empty": "Bu darajada hali so'z yo'q",
+      "name": "{n}-to'plam",
+      "names": "{numbers}-to'plamlar",
+      "select": "{name}ni tanlash",
+      "played": "O'ynalgan",
+      "playSelected": "Tanlanganlarni o'ynash ({count} so'z)",
+      "mode": "Rejim",
+      "modes": {
+        "scramble": "Aralash harflar",
+        "missing": "Tushib qolgan harf",
+        "mixed": "Aralash"
+      },
+      "timer": "Taymer",
+      "seconds": "{seconds} soniya",
+      "noTimer": "Yo'q",
+      "help": "Tarjima yordami",
+      "helpOn": "Ko'rsatilsin",
+      "helpOff": "Yashirilsin",
+      "preview": "So'zlarni ko'rish",
+      "start": "Boshlash",
+      "word": "So'z",
+      "translation": "Tarjima"
     }
   }
 }

@@ -29,13 +29,17 @@ const leaveFullscreen = () => {
  */
 export function GameShell({
   game,
+  theme,
   exitHref,
   header,
   className,
   onImageZoom,
   children,
 }: {
-  game: GameId;
+  /** Mavzu o'yinlari. «So'z o'yini» uchun o'rniga `theme` beriladi. */
+  game?: GameId;
+  /** `data-game` rang mavzusi. */
+  theme?: "words";
   exitHref?: string;
   header: ReactNode;
   className?: string;
@@ -56,7 +60,7 @@ export function GameShell({
   return (
     <ImageZoomProvider onChange={onImageZoom}>
       <div
-        data-game={GAME_KEYS[game]}
+        data-game={theme ?? (game && GAME_KEYS[game])}
         className={cn(
           "font-game bg-background text-foreground relative flex min-h-dvh flex-col overflow-x-clip font-semibold",
           className,

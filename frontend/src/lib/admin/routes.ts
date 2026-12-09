@@ -18,6 +18,8 @@ export const ADMIN_ROUTES = {
   users: `${ROUTES.admin}/foydalanuvchilar`,
   messages: `${ROUTES.admin}/xabarlar`,
   games: `${ROUTES.admin}/oyinlar`,
+  /** «So'z o'yini» so'zlar bazasi. */
+  vocabulary: `${ROUTES.admin}/soz-bazasi`,
   presentations: `${ROUTES.admin}/taqdimotlar`,
   /** «Taqdimotlar → Shablonlar» tabi: PPTX shablonlar, qo'llanma, AI prompt. */
   templates: `${ROUTES.admin}/taqdimotlar?bolim=shablonlar`,

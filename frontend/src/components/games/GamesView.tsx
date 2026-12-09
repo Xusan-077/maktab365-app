@@ -23,6 +23,7 @@ import { useRouter } from "@/lib/i18n/navigation";
 import { ROUTES } from "@/lib/utils/routes";
 import { cn } from "@/lib/utils/cn";
 import { ghostButton, primaryButton } from "./AnswerFeedback";
+import { WordLanguageCards } from "@/components/word-game/WordLanguageCards";
 import { GameStartModal } from "./GameStartModal";
 import { GameTopicGroups } from "./GameTopicGroups";
 
@@ -86,6 +87,7 @@ function CheckMark({ on }: { on: boolean }) {
  */
 export function GamesView({ basePath = ROUTES.games }: { basePath?: string }) {
   const t = useTranslations("games.page");
+  const tw = useTranslations("wordGame");
   const locale = useLocale() as Locale;
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -224,6 +226,11 @@ export function GamesView({ basePath = ROUTES.games }: { basePath?: string }) {
           </button>
         )}
       </header>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-2xl font-extrabold">{tw("title")}</h2>
+        <WordLanguageCards />
+      </section>
 
       <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside

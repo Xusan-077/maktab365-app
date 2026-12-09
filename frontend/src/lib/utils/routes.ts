@@ -34,6 +34,7 @@ export const ROUTES = {
   privacy: "/maxfiylik",
   offline: "/oflayn",
   games: "/games",
+  wordGame: "/games/soz-oyini",
   /** Ochiq taqdimotlar katalogi (darsliklar mavzulari bo'yicha). */
   presentations: "/taqdimotlar",
   /** Taqdimot sahifasi bazasi (`/taqdimot/<id>`); katalog — `presentations`, `/taqdimot` unga 308. */
@@ -129,6 +130,12 @@ export function safeCallbackPath(value: string | null | undefined): string | und
 /** Mavzu slug'i bo'limning UUID'sidan: backend nomsiz `3f2a9c1d0b4e` (12 hex) ni ham qabul qiladi. */
 export const gameTopicSlug = (chapterId: string) => chapterId.replaceAll("-", "").slice(0, 12);
 
+export const WORD_GAME_PLAY_PATH = `${ROUTES.games}/soz-oyini/oynash`;
+
+/** «So'z o'yini» to'plamlari: `/games/soz-oyini/en/a1`. */
+export const wordSetsPath = (language: string, level: string) =>
+  `${ROUTES.wordGame}/${language}/${level.toLowerCase()}`;
+
 /** O'yin mavzusi sahifasi (indekslanadi): `/games/<mavzu slug>`. */
 export const gameTopicPath = (topicSlug: string) => `${ROUTES.games}/${topicSlug}`;
 
@@ -165,3 +172,14 @@ export const libraryReaderPath = (slug: string, page?: number) =>
 export const bookPath = (idOrSlug: string) => `${ROUTES.books}/${idOrSlug}`;
 export const bookReaderPath = (idOrSlug: string, page?: number) =>
   libraryReaderPath(idOrSlug, page);
+
+/** So'z o'yinidan qaytish: to'plam o'yini — to'plamlar sahifasi, tasodifiy o'yin — `/games` dagi
+ * sozlama oynasi (`?til=` uni ochiq holda ko'rsatadi). */
+export const wordReturnPath = (settings: {
+  language: string;
+  levels: readonly string[];
+  sets?: readonly number[];
+}) =>
+  settings.sets
+    ? wordSetsPath(settings.language, settings.levels[0])
+    : `${ROUTES.games}?til=${settings.language}`;

@@ -125,7 +125,8 @@ export default auth(async (request) => {
     if (checked) return checked;
   }
   const gameTopic = GAME_TOPIC_PATH.exec(bare);
-  if (gameTopic) {
+  // «So'z o'yini» mavzu emas, o'z sahifasi bor.
+  if (gameTopic && gameTopic[1] !== "soz-oyini") {
     const checked = await gameTopicCheck(gameTopic[1], locale, origin);
     if (checked) return checked;
   }

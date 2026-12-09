@@ -20,6 +20,17 @@ npm run dev        # http://localhost:3000
 
 Yoki ildizdan: `make dev`. Boshqa buyruqlar: `make test`, `make lint`, `make schema`, `make types`, `make e2e`; `make migrate` — migratsiyalar. `make dev` Docker (postgres, redis, backend, worker) va frontend'ni ko'taradi; tekshiruv: http://localhost:3000/uz/dev/api-status backend "ok" ko'rsatadi, `make smoke` shuni avtomatik tekshiradi; `make e2e` — Playwright (auth oqimi).
 
+## So'z o'yini
+
+Ingliz va rus tili uchun so'z o'yini: `/games` da ikki til kartasi → «O'ynash» modalida tur va sozlamalar → `/games/soz-oyini/oynash` (so'zlar ekranning o'zida ketma-ket chiqadi). Admin: `/admin/soz-bazasi`.
+
+- To'plamlar: `/games/soz-oyini` (til va daraja) → `/games/soz-oyini/<en|ru>/<a1…c2>`. Har to'plam 30 ta faol so'z, qo'shilgan tartibda (`created_at`) avtomatik hisoblanadi — bazada saqlanmaydi; so'z o'chirilsa, nofaol qilinsa yoki darajasi o'zgarsa, keyingi to'plamlar siljiydi. 2 tagacha to'plam birlashtiriladi. Modalda rejim (aralash harflar / tushib qolgan harf / aralash), taymer (yo'q/15/30/60), jamoalar, tarjima yordami va so'zlar jadvali. O'ynalganlar belgisi brauzerda (`localStorage`). API: `vocabulary/sets/`, `vocabulary/sets/{n}/`, `vocabulary/round/?sets=`.
+- `/games` dagi tasodifiy o'yin. Turlar: so'z yig'ish (aralash harflar) va tushib qolgan harf (variantdan tanlash). Tarjima faqat javobdan keyin ko'rinadi. 10/20/30 so'z, har biriga 30 soniya, yakka yoki 2–4 jamoa.
+- Ball: to'g'ri javob 10, tez javobga +5. Natijalar serverga saqlanmaydi.
+- So'zlar: qo'lda yoki CSV/XLSX import (`word,translation,level,part_of_speech,hint`). Qo'shish, tahrirlash va import — muharrir; o'chirish — faqat admin.
+- Test so'zlari (har til va daraja uchun 10 tadan): `docker compose exec backend python manage.py seed_vocabulary`.
+- Yangi bog'liqlik (`openpyxl`) tufayli eski dev stack'da bir marta: `docker compose up -d --build -V backend worker`.
+
 ## Deploy
 
 - **To'liq qo'llanma: [`DEPLOY.md`](DEPLOY.md)** — oqim (main = prod, PR → preview), tartib (backend → frontend), env ro'yxati, qo'lda sozlamalar va zaxira.

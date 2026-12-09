@@ -108,6 +108,10 @@ Bitta Django monolit: Python 3.12 · Django 5.2 · DRF · drf-spectacular · sim
 - Enum nomlari: `draft|published` to'plami `PdfBookAdminStatusEnum` (kitob bilan umumiy) — yangi bir xil choices qo'shsangiz `ENUM_NAME_OVERRIDES` ni tekshiring, aks holda mavjud enum nomi o'zgaradi.
 - Testlar: `apps/presentations/tests/` (`test_rules.py` — bazasiz, `test_api.py`).
 
+## `apps/vocabulary`
+
+«So'z o'yini» so'zlar bazasi (`vocabulary_words`, `(language, word_key)` yagona). `words.py` — sof mantiq (normallashtirish ё=е, aralashtirish, harf olib tashlash; yagona javobli pozitsiya afzal, distraktorlar bazadagi so'z hosil qilmaydi), `game.py` — raund, `importing.py` — CSV/XLSX import/eksport. Ochiq: `vocabulary/summary/`, `vocabulary/round/`; admin: `admin/vocabulary/` (+ `bulk/`, `import/`, `export/`, `sample/`, `stats/`), o'chirish faqat admin. Seed: `seed_vocabulary`.
+
 ## Admin API
 
 - `/api/v1/admin/` (`admin_urls.py`; view'lar `admin_views.py`, serializer'lar `admin_serializers.py`, mantiq `admin_services.py`): ruxsat

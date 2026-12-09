@@ -1864,6 +1864,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/vocabulary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Audit bilan CRUD: editor/admin yaratadi va tahrirlaydi, o'chirish — faqat admin. */
+        get: operations["admin_vocabulary_list"];
+        put?: never;
+        /** @description Audit bilan CRUD: editor/admin yaratadi va tahrirlaydi, o'chirish — faqat admin. */
+        post: operations["admin_vocabulary_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vocabulary/bulk/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ommaviy amal; o'chirish — faqat admin */
+        post: operations["admin_vocabulary_bulk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vocabulary/import/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** CSV/Excel import; `dry_run` (default) — faqat hisobot */
+        post: operations["admin_vocabulary_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vocabulary/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Filtrlangan so'zlar CSV yoki Excel faylida */
+        get: operations["admin_vocabulary_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vocabulary/sample/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Namuna CSV */
+        get: operations["admin_vocabulary_sample"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vocabulary/stats/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** So'zlar soni: til va daraja bo'yicha (jami va faol) */
+        get: operations["admin_vocabulary_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vocabulary/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Audit bilan CRUD: editor/admin yaratadi va tahrirlaydi, o'chirish — faqat admin. */
+        get: operations["admin_vocabulary_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Audit bilan CRUD: editor/admin yaratadi va tahrirlaydi, o'chirish — faqat admin. */
+        delete: operations["admin_vocabulary_delete"];
+        options?: never;
+        head?: never;
+        /** @description Audit bilan CRUD: editor/admin yaratadi va tahrirlaydi, o'chirish — faqat admin. */
+        patch: operations["admin_vocabulary_update"];
+        trace?: never;
+    };
     "/api/v1/bot/books/": {
         parameters: {
             query?: never;
@@ -3076,10 +3198,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vocabulary/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Faol so'zlar soni: til va daraja bo'yicha (o'yin sozlamasi uchun) */
+        get: operations["vocabulary_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vocabulary/sets/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Til va darajadagi 30 talik to'plamlar */
+        get: operations["vocabulary_sets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vocabulary/sets/{number}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bitta to'plamning so'zlari */
+        get: operations["vocabulary_set"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vocabulary/round/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bitta o'yin uchun takrorlanmas topshiriqlar */
+        get: operations["vocabulary_round"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * @description * `set_level` - set_level
+         *     * `activate` - activate
+         *     * `deactivate` - deactivate
+         *     * `delete` - delete
+         * @enum {string}
+         */
+        ActionEnum: "set_level" | "activate" | "deactivate" | "delete";
         AdminDashboard: {
             pdf_books: components["schemas"]["BookCounts"];
             subjects_count: number;
@@ -3489,6 +3687,14 @@ export interface components {
              * @description Onlayn o'qish oynasi
              */
             read_url: string;
+        };
+        BulkActionRequest: {
+            ids: string[];
+            action: components["schemas"]["ActionEnum"];
+            level?: components["schemas"]["LevelEnum"];
+        };
+        BulkResult: {
+            affected: number;
         };
         /** BulletsSlide */
         BulletsSlide: {
@@ -4487,6 +4693,31 @@ export interface components {
             /** Caption */
             caption?: string | null;
         };
+        ImportRequestRequest: {
+            /** Format: binary */
+            file: string;
+            language: components["schemas"]["VocabularyLanguageEnum"];
+            /** @default skip */
+            on_duplicate: components["schemas"]["OnDuplicateEnum"];
+            /** @default true */
+            dry_run: boolean;
+        };
+        ImportResult: {
+            dry_run: boolean;
+            total: number;
+            new: number;
+            duplicate: number;
+            invalid: number;
+            created: number;
+            updated: number;
+            duplicate_words: string[];
+            row_errors: components["schemas"]["ImportRowError"][];
+        };
+        ImportRowError: {
+            line: number;
+            word: string;
+            errors: string[];
+        };
         /**
          * KindColors
          * @description Admin tanlagan ranglar (`RRGGBB`); `None` — shablondan avtomatik.
@@ -4523,6 +4754,30 @@ export interface components {
          * @enum {string}
          */
         LanguageEnum: "uz" | "ru" | "en";
+        LevelCount: {
+            language: components["schemas"]["VocabularyLanguageEnum"];
+            level: components["schemas"]["LevelEnum"];
+            total: number;
+            active: number;
+        };
+        /**
+         * @description * `A1` - A1
+         *     * `A2` - A2
+         *     * `B1` - B1
+         *     * `B2` - B2
+         *     * `C1` - C1
+         *     * `C2` - C2
+         * @enum {string}
+         */
+        LevelEnum: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+        LevelSummary: {
+            language: components["schemas"]["VocabularyLanguageEnum"];
+            level: components["schemas"]["LevelEnum"];
+            total: number;
+            active: number;
+            /** @description 30 talik to'plamlar soni. */
+            sets: number;
+        };
         LibraryDashboard: {
             total: number;
             published: number;
@@ -4631,6 +4886,12 @@ export interface components {
         Ok: {
             ok: boolean;
         };
+        /**
+         * @description * `skip` - skip
+         *     * `update` - update
+         * @enum {string}
+         */
+        OnDuplicateEnum: "skip" | "update";
         OnboardingRequest: {
             role: components["schemas"]["OnboardingRoleEnum"];
             display_name: string;
@@ -4914,6 +5175,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["UserAdmin"][];
         };
+        PaginatedWordAdminList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["WordAdmin"][];
+        };
         /**
          * Param
          * @description Slayder: `key` ifodada o'zgaruvchi nomi (`a`, `t0`), `label` — ekrandagi nomi.
@@ -5126,6 +5402,16 @@ export interface components {
         PatchedUserAdminUpdateRequest: {
             display_name?: string;
             role?: components["schemas"]["RoleEnum"];
+            is_active?: boolean;
+        };
+        PatchedWordAdminRequest: {
+            language?: components["schemas"]["VocabularyLanguageEnum"];
+            word?: string;
+            translation?: string;
+            level?: components["schemas"]["LevelEnum"];
+            part_of_speech?: string;
+            hint?: string;
+            image?: string;
             is_active?: boolean;
         };
         PdfBook: {
@@ -5948,6 +6234,31 @@ export interface components {
             shuffle_options: boolean;
             questions: components["schemas"]["PublicQuestion"][];
         };
+        Puzzle: {
+            /** Format: uuid */
+            id: string;
+            word: string;
+            translation: string;
+            level: components["schemas"]["LevelEnum"];
+            part_of_speech: string;
+            hint: string;
+            /** Format: uri */
+            readonly image_url: string | null;
+            mode: components["schemas"]["PuzzleModeEnum"];
+            /** @description So'zning har belgisi; `null` — to'ldiriladigan katak. */
+            pattern: (string | null)[];
+            /** @description Aralash harflar. */
+            tiles: string[];
+            /** @description Tushib qolgan harf variantlari (har biri hamma bo'sh kataklarni to'ldiradi). */
+            options: string[];
+            accepted: string[];
+        };
+        /**
+         * @description * `scramble` - scramble
+         *     * `missing` - missing
+         * @enum {string}
+         */
+        PuzzleModeEnum: "scramble" | "missing";
         Question: {
             /** Format: uuid */
             id?: string;
@@ -6204,6 +6515,9 @@ export interface components {
          * @enum {string}
          */
         RoleEnum: "student" | "teacher" | "editor" | "admin";
+        Round: {
+            items: components["schemas"]["Puzzle"][];
+        };
         SafeArea: {
             /** Format: double */
             left: number;
@@ -6236,6 +6550,13 @@ export interface components {
         SessionStartRequestRequest: {
             game_type: string;
             topic?: string | null;
+        };
+        SetWord: {
+            /** Format: uuid */
+            readonly id: string;
+            word: string;
+            translation: string;
+            part_of_speech?: string;
         };
         /** SignLabels */
         SignLabels: {
@@ -6840,11 +7161,58 @@ export interface components {
          * @enum {string}
          */
         VisibilityEnum: "private" | "public";
+        /**
+         * @description * `en` - English
+         *     * `ru` - Russian
+         * @enum {string}
+         */
+        VocabularyLanguageEnum: "en" | "ru";
         Week: {
             /** @description Shu hafta birinchi marta ochilgan kitoblar */
             opened: number;
             /** @description Shu hafta oxirigacha o'qilgan kitoblar */
             read: number;
+        };
+        WordAdmin: {
+            /** Format: uuid */
+            readonly id: string;
+            language: components["schemas"]["VocabularyLanguageEnum"];
+            word: string;
+            translation: string;
+            level: components["schemas"]["LevelEnum"];
+            part_of_speech?: string;
+            hint?: string;
+            image?: string;
+            /** Format: uri */
+            readonly image_url: string | null;
+            is_active?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        WordAdminRequest: {
+            language: components["schemas"]["VocabularyLanguageEnum"];
+            word: string;
+            translation: string;
+            level: components["schemas"]["LevelEnum"];
+            part_of_speech?: string;
+            hint?: string;
+            image?: string;
+            is_active?: boolean;
+        };
+        WordSet: {
+            number: number;
+            start: number;
+            end: number;
+            count: number;
+        };
+        WordSetDetail: {
+            number: number;
+            start: number;
+            end: number;
+            count: number;
+            words: components["schemas"]["SetWord"][];
         };
     };
     responses: never;
@@ -10060,6 +10428,267 @@ export interface operations {
             };
         };
     };
+    admin_vocabulary_list: {
+        parameters: {
+            query?: {
+                active?: boolean | null;
+                /**
+                 * @description * `en` - English
+                 *     * `ru` - Russian
+                 */
+                language?: "en" | "ru";
+                /**
+                 * @description * `A1` - A1
+                 *     * `A2` - A2
+                 *     * `B1` - B1
+                 *     * `B2` - B2
+                 *     * `C1` - C1
+                 *     * `C2` - C2
+                 */
+                level?: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedWordAdminList"];
+                };
+            };
+        };
+    };
+    admin_vocabulary_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WordAdminRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["WordAdminRequest"];
+                "multipart/form-data": components["schemas"]["WordAdminRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordAdmin"];
+                };
+            };
+        };
+    };
+    admin_vocabulary_bulk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BulkActionRequest"];
+                "multipart/form-data": components["schemas"]["BulkActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkResult"];
+                };
+            };
+        };
+    };
+    admin_vocabulary_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ImportRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResult"];
+                };
+            };
+        };
+    };
+    admin_vocabulary_export: {
+        parameters: {
+            query?: {
+                active?: boolean | null;
+                /**
+                 * @description * `csv` - csv
+                 *     * `xlsx` - xlsx
+                 */
+                kind?: "csv" | "xlsx";
+                /**
+                 * @description * `en` - English
+                 *     * `ru` - Russian
+                 */
+                language?: "en" | "ru";
+                /**
+                 * @description * `A1` - A1
+                 *     * `A2` - A2
+                 *     * `B1` - B1
+                 *     * `B2` - B2
+                 *     * `C1` - C1
+                 *     * `C2` - C2
+                 */
+                level?: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
+    admin_vocabulary_sample: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    admin_vocabulary_stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LevelCount"][];
+                };
+            };
+        };
+    };
+    admin_vocabulary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordAdmin"];
+                };
+            };
+        };
+    };
+    admin_vocabulary_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_vocabulary_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedWordAdminRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedWordAdminRequest"];
+                "multipart/form-data": components["schemas"]["PatchedWordAdminRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordAdmin"];
+                };
+            };
+        };
+    };
     bot_books_search: {
         parameters: {
             query?: {
@@ -12096,6 +12725,136 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PresentationProgress"];
+                };
+            };
+        };
+    };
+    vocabulary_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LevelSummary"][];
+                };
+            };
+        };
+    };
+    vocabulary_sets: {
+        parameters: {
+            query: {
+                /**
+                 * @description * `en` - English
+                 *     * `ru` - Russian
+                 */
+                language: "en" | "ru";
+                /**
+                 * @description * `A1` - A1
+                 *     * `A2` - A2
+                 *     * `B1` - B1
+                 *     * `B2` - B2
+                 *     * `C1` - C1
+                 *     * `C2` - C2
+                 */
+                level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordSet"][];
+                };
+            };
+        };
+    };
+    vocabulary_set: {
+        parameters: {
+            query: {
+                /**
+                 * @description * `en` - English
+                 *     * `ru` - Russian
+                 */
+                language: "en" | "ru";
+                /**
+                 * @description * `A1` - A1
+                 *     * `A2` - A2
+                 *     * `B1` - B1
+                 *     * `B2` - B2
+                 *     * `C1` - C1
+                 *     * `C2` - C2
+                 */
+                level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+            };
+            header?: never;
+            path: {
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordSetDetail"];
+                };
+            };
+        };
+    };
+    vocabulary_round: {
+        parameters: {
+            query: {
+                /**
+                 * @description * `10` - 10
+                 *     * `20` - 20
+                 *     * `30` - 30
+                 */
+                count?: 10 | 20 | 30;
+                /**
+                 * @description * `en` - English
+                 *     * `ru` - Russian
+                 */
+                language: "en" | "ru";
+                /** @description Vergul bilan: `A1,A2`. */
+                levels: string;
+                /**
+                 * @description * `scramble` - scramble
+                 *     * `missing` - missing
+                 *     * `mixed` - mixed
+                 */
+                mode?: "scramble" | "missing" | "mixed";
+                /** @description To'plam raqamlari (ko'pi bilan 2 ta): `2,3`. Daraja bitta bo'ladi. */
+                sets?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Round"];
                 };
             };
         };

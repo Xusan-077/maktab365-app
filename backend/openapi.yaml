@@ -3807,6 +3807,330 @@ paths:
               schema:
                 $ref: '#/components/schemas/PresentationAdmin'
           description: ''
+  /api/v1/admin/vocabulary/:
+    get:
+      operationId: admin_vocabulary_list
+      description: 'Audit bilan CRUD: editor/admin yaratadi va tahrirlaydi, o''chirish
+        — faqat admin.'
+      parameters:
+      - in: query
+        name: active
+        schema:
+          type: boolean
+          nullable: true
+      - in: query
+        name: language
+        schema:
+          enum:
+          - en
+          - ru
+          type: string
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `ru` - Russian
+      - in: query
+        name: level
+        schema:
+          enum:
+          - A1
+          - A2
+          - B1
+          - B2
+          - C1
+          - C2
+          type: string
+          minLength: 1
+        description: |-
+          * `A1` - A1
+          * `A2` - A2
+          * `B1` - B1
+          * `B2` - B2
+          * `C1` - C1
+          * `C2` - C2
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 100
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedWordAdminList'
+          description: ''
+    post:
+      operationId: admin_vocabulary_create
+      description: 'Audit bilan CRUD: editor/admin yaratadi va tahrirlaydi, o''chirish
+        — faqat admin.'
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WordAdminRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WordAdminRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WordAdminRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WordAdmin'
+          description: ''
+  /api/v1/admin/vocabulary/bulk/:
+    post:
+      operationId: admin_vocabulary_bulk
+      summary: Ommaviy amal; o'chirish — faqat admin
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkActionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BulkActionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BulkActionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkResult'
+          description: ''
+  /api/v1/admin/vocabulary/import/:
+    post:
+      operationId: admin_vocabulary_import
+      summary: CSV/Excel import; `dry_run` (default) — faqat hisobot
+      tags:
+      - admin
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImportRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportResult'
+          description: ''
+  /api/v1/admin/vocabulary/export/:
+    get:
+      operationId: admin_vocabulary_export
+      summary: Filtrlangan so'zlar CSV yoki Excel faylida
+      parameters:
+      - in: query
+        name: active
+        schema:
+          type: boolean
+          nullable: true
+      - in: query
+        name: kind
+        schema:
+          enum:
+          - csv
+          - xlsx
+          type: string
+          default: csv
+          minLength: 1
+        description: |-
+          * `csv` - csv
+          * `xlsx` - xlsx
+      - in: query
+        name: language
+        schema:
+          enum:
+          - en
+          - ru
+          type: string
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `ru` - Russian
+      - in: query
+        name: level
+        schema:
+          enum:
+          - A1
+          - A2
+          - B1
+          - B2
+          - C1
+          - C2
+          type: string
+          minLength: 1
+        description: |-
+          * `A1` - A1
+          * `A2` - A2
+          * `B1` - B1
+          * `B2` - B2
+          * `C1` - C1
+          * `C2` - C2
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 100
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/admin/vocabulary/sample/:
+    get:
+      operationId: admin_vocabulary_sample
+      summary: Namuna CSV
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/admin/vocabulary/stats/:
+    get:
+      operationId: admin_vocabulary_stats
+      summary: 'So''zlar soni: til va daraja bo''yicha (jami va faol)'
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LevelCount'
+          description: ''
+  /api/v1/admin/vocabulary/{id}/:
+    get:
+      operationId: admin_vocabulary_retrieve
+      description: 'Audit bilan CRUD: editor/admin yaratadi va tahrirlaydi, o''chirish
+        — faqat admin.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WordAdmin'
+          description: ''
+    patch:
+      operationId: admin_vocabulary_update
+      description: 'Audit bilan CRUD: editor/admin yaratadi va tahrirlaydi, o''chirish
+        — faqat admin.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedWordAdminRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedWordAdminRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedWordAdminRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WordAdmin'
+          description: ''
+    delete:
+      operationId: admin_vocabulary_delete
+      description: 'Audit bilan CRUD: editor/admin yaratadi va tahrirlaydi, o''chirish
+        — faqat admin.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/bot/books/:
     get:
       operationId: bot_books_search
@@ -6127,8 +6451,213 @@ paths:
               schema:
                 $ref: '#/components/schemas/PresentationProgress'
           description: ''
+  /api/v1/vocabulary/summary/:
+    get:
+      operationId: vocabulary_summary
+      summary: 'Faol so''zlar soni: til va daraja bo''yicha (o''yin sozlamasi uchun)'
+      tags:
+      - vocabulary
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LevelSummary'
+          description: ''
+  /api/v1/vocabulary/sets/:
+    get:
+      operationId: vocabulary_sets
+      summary: Til va darajadagi 30 talik to'plamlar
+      parameters:
+      - in: query
+        name: language
+        schema:
+          enum:
+          - en
+          - ru
+          type: string
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `ru` - Russian
+        required: true
+      - in: query
+        name: level
+        schema:
+          enum:
+          - A1
+          - A2
+          - B1
+          - B2
+          - C1
+          - C2
+          type: string
+          minLength: 1
+        description: |-
+          * `A1` - A1
+          * `A2` - A2
+          * `B1` - B1
+          * `B2` - B2
+          * `C1` - C1
+          * `C2` - C2
+        required: true
+      tags:
+      - vocabulary
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WordSet'
+          description: ''
+  /api/v1/vocabulary/sets/{number}/:
+    get:
+      operationId: vocabulary_set
+      summary: Bitta to'plamning so'zlari
+      parameters:
+      - in: query
+        name: language
+        schema:
+          enum:
+          - en
+          - ru
+          type: string
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `ru` - Russian
+        required: true
+      - in: query
+        name: level
+        schema:
+          enum:
+          - A1
+          - A2
+          - B1
+          - B2
+          - C1
+          - C2
+          type: string
+          minLength: 1
+        description: |-
+          * `A1` - A1
+          * `A2` - A2
+          * `B1` - B1
+          * `B2` - B2
+          * `C1` - C1
+          * `C2` - C2
+        required: true
+      - in: path
+        name: number
+        schema:
+          type: integer
+        required: true
+      tags:
+      - vocabulary
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WordSetDetail'
+          description: ''
+  /api/v1/vocabulary/round/:
+    get:
+      operationId: vocabulary_round
+      summary: Bitta o'yin uchun takrorlanmas topshiriqlar
+      parameters:
+      - in: query
+        name: count
+        schema:
+          enum:
+          - 10
+          - 20
+          - 30
+          type: integer
+          default: 10
+        description: |-
+          * `10` - 10
+          * `20` - 20
+          * `30` - 30
+      - in: query
+        name: language
+        schema:
+          enum:
+          - en
+          - ru
+          type: string
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `ru` - Russian
+        required: true
+      - in: query
+        name: levels
+        schema:
+          type: string
+          minLength: 1
+        description: 'Vergul bilan: `A1,A2`.'
+        required: true
+      - in: query
+        name: mode
+        schema:
+          enum:
+          - scramble
+          - missing
+          - mixed
+          type: string
+          default: scramble
+          minLength: 1
+        description: |-
+          * `scramble` - scramble
+          * `missing` - missing
+          * `mixed` - mixed
+      - in: query
+        name: sets
+        schema:
+          type: string
+          minLength: 1
+        description: 'To''plam raqamlari (ko''pi bilan 2 ta): `2,3`. Daraja bitta
+          bo''ladi.'
+      tags:
+      - vocabulary
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Round'
+          description: ''
 components:
   schemas:
+    ActionEnum:
+      enum:
+      - set_level
+      - activate
+      - deactivate
+      - delete
+      type: string
+      description: |-
+        * `set_level` - set_level
+        * `activate` - activate
+        * `deactivate` - deactivate
+        * `delete` - delete
     AdminDashboard:
       type: object
       properties:
@@ -7261,6 +7790,29 @@ components:
       - subject
       - title
       - url
+    BulkActionRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 1000
+        action:
+          $ref: '#/components/schemas/ActionEnum'
+        level:
+          $ref: '#/components/schemas/LevelEnum'
+      required:
+      - action
+      - ids
+    BulkResult:
+      type: object
+      properties:
+        affected:
+          type: integer
+      required:
+      - affected
     BulletsSlide:
       additionalProperties: false
       properties:
@@ -9619,6 +10171,74 @@ components:
       - alt
       title: ImageSlide
       type: object
+    ImportRequestRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+        language:
+          $ref: '#/components/schemas/VocabularyLanguageEnum'
+        on_duplicate:
+          allOf:
+          - $ref: '#/components/schemas/OnDuplicateEnum'
+          default: skip
+        dry_run:
+          type: boolean
+          default: true
+      required:
+      - file
+      - language
+    ImportResult:
+      type: object
+      properties:
+        dry_run:
+          type: boolean
+        total:
+          type: integer
+        new:
+          type: integer
+        duplicate:
+          type: integer
+        invalid:
+          type: integer
+        created:
+          type: integer
+        updated:
+          type: integer
+        duplicate_words:
+          type: array
+          items:
+            type: string
+        row_errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportRowError'
+      required:
+      - created
+      - dry_run
+      - duplicate
+      - duplicate_words
+      - invalid
+      - new
+      - row_errors
+      - total
+      - updated
+    ImportRowError:
+      type: object
+      properties:
+        line:
+          type: integer
+        word:
+          type: string
+        errors:
+          type: array
+          items:
+            type: string
+      required:
+      - errors
+      - line
+      - word
     KindColors:
       additionalProperties: false
       description: Admin tanlagan ranglar (`RRGGBB`); `None` — shablondan avtomatik.
@@ -9695,6 +10315,58 @@ components:
         * `uz` - Uzbek
         * `ru` - Russian
         * `en` - English
+    LevelCount:
+      type: object
+      properties:
+        language:
+          $ref: '#/components/schemas/VocabularyLanguageEnum'
+        level:
+          $ref: '#/components/schemas/LevelEnum'
+        total:
+          type: integer
+        active:
+          type: integer
+      required:
+      - active
+      - language
+      - level
+      - total
+    LevelEnum:
+      enum:
+      - A1
+      - A2
+      - B1
+      - B2
+      - C1
+      - C2
+      type: string
+      description: |-
+        * `A1` - A1
+        * `A2` - A2
+        * `B1` - B1
+        * `B2` - B2
+        * `C1` - C1
+        * `C2` - C2
+    LevelSummary:
+      type: object
+      properties:
+        language:
+          $ref: '#/components/schemas/VocabularyLanguageEnum'
+        level:
+          $ref: '#/components/schemas/LevelEnum'
+        total:
+          type: integer
+        active:
+          type: integer
+        sets:
+          type: integer
+          description: 30 talik to'plamlar soni.
+      required:
+      - active
+      - language
+      - level
+      - sets
+      - total
     LibraryDashboard:
       type: object
       properties:
@@ -9971,6 +10643,14 @@ components:
           type: boolean
       required:
       - ok
+    OnDuplicateEnum:
+      enum:
+      - skip
+      - update
+      type: string
+      description: |-
+        * `skip` - skip
+        * `update` - update
     OnboardingRequest:
       type: object
       properties:
@@ -10504,6 +11184,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/UserAdmin'
+    PaginatedWordAdminList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/WordAdmin'
     Param:
       additionalProperties: false
       description: 'Slayder: `key` ifodada o''zgaruvchi nomi (`a`, `t0`), `label`
@@ -10949,6 +11652,31 @@ components:
           maxLength: 60
         role:
           $ref: '#/components/schemas/RoleEnum'
+        is_active:
+          type: boolean
+    PatchedWordAdminRequest:
+      type: object
+      properties:
+        language:
+          $ref: '#/components/schemas/VocabularyLanguageEnum'
+        word:
+          type: string
+          minLength: 1
+          maxLength: 100
+        translation:
+          type: string
+          minLength: 1
+          maxLength: 200
+        level:
+          $ref: '#/components/schemas/LevelEnum'
+        part_of_speech:
+          type: string
+          maxLength: 40
+        hint:
+          type: string
+          maxLength: 500
+        image:
+          type: string
         is_active:
           type: boolean
     PdfBook:
@@ -13015,6 +13743,71 @@ components:
       - shuffle_questions
       - time_per_question
       - title
+    Puzzle:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        word:
+          type: string
+        translation:
+          type: string
+        level:
+          $ref: '#/components/schemas/LevelEnum'
+        part_of_speech:
+          type: string
+        hint:
+          type: string
+        image_url:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        mode:
+          $ref: '#/components/schemas/PuzzleModeEnum'
+        pattern:
+          type: array
+          items:
+            type: string
+            nullable: true
+          description: So'zning har belgisi; `null` — to'ldiriladigan katak.
+        tiles:
+          type: array
+          items:
+            type: string
+          description: Aralash harflar.
+        options:
+          type: array
+          items:
+            type: string
+          description: Tushib qolgan harf variantlari (har biri hamma bo'sh kataklarni
+            to'ldiradi).
+        accepted:
+          type: array
+          items:
+            type: string
+      required:
+      - accepted
+      - hint
+      - id
+      - image_url
+      - level
+      - mode
+      - options
+      - part_of_speech
+      - pattern
+      - tiles
+      - translation
+      - word
+    PuzzleModeEnum:
+      enum:
+      - scramble
+      - missing
+      type: string
+      description: |-
+        * `scramble` - scramble
+        * `missing` - missing
     Question:
       type: object
       properties:
@@ -13676,6 +14469,15 @@ components:
         * `teacher` - Teacher
         * `editor` - Editor
         * `admin` - Admin
+    Round:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Puzzle'
+      required:
+      - items
     SafeArea:
       type: object
       properties:
@@ -13761,6 +14563,26 @@ components:
           minLength: 1
       required:
       - game_type
+    SetWord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        word:
+          type: string
+          maxLength: 100
+        translation:
+          type: string
+          maxLength: 200
+        part_of_speech:
+          type: string
+          maxLength: 40
+      required:
+      - id
+      - translation
+      - word
     SignLabels:
       additionalProperties: false
       properties:
@@ -15295,6 +16117,14 @@ components:
       description: |-
         * `private` - Private
         * `public` - Public
+    VocabularyLanguageEnum:
+      enum:
+      - en
+      - ru
+      type: string
+      description: |-
+        * `en` - English
+        * `ru` - Russian
     Week:
       type: object
       properties:
@@ -15307,6 +16137,122 @@ components:
       required:
       - opened
       - read
+    WordAdmin:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        language:
+          $ref: '#/components/schemas/VocabularyLanguageEnum'
+        word:
+          type: string
+          maxLength: 100
+        translation:
+          type: string
+          maxLength: 200
+        level:
+          $ref: '#/components/schemas/LevelEnum'
+        part_of_speech:
+          type: string
+          maxLength: 40
+        hint:
+          type: string
+          maxLength: 500
+        image:
+          type: string
+        image_url:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - image_url
+      - language
+      - level
+      - translation
+      - updated_at
+      - word
+    WordAdminRequest:
+      type: object
+      properties:
+        language:
+          $ref: '#/components/schemas/VocabularyLanguageEnum'
+        word:
+          type: string
+          minLength: 1
+          maxLength: 100
+        translation:
+          type: string
+          minLength: 1
+          maxLength: 200
+        level:
+          $ref: '#/components/schemas/LevelEnum'
+        part_of_speech:
+          type: string
+          maxLength: 40
+        hint:
+          type: string
+          maxLength: 500
+        image:
+          type: string
+        is_active:
+          type: boolean
+      required:
+      - language
+      - level
+      - translation
+      - word
+    WordSet:
+      type: object
+      properties:
+        number:
+          type: integer
+        start:
+          type: integer
+        end:
+          type: integer
+        count:
+          type: integer
+      required:
+      - count
+      - end
+      - number
+      - start
+    WordSetDetail:
+      type: object
+      properties:
+        number:
+          type: integer
+        start:
+          type: integer
+        end:
+          type: integer
+        count:
+          type: integer
+        words:
+          type: array
+          items:
+            $ref: '#/components/schemas/SetWord'
+      required:
+      - count
+      - end
+      - number
+      - start
+      - words
   securitySchemes:
     jwtAuth:
       type: http

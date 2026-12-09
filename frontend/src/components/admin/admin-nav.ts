@@ -9,6 +9,7 @@ import {
   Library,
   ListChecks,
   Presentation,
+  SpellCheck,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -109,6 +110,13 @@ const ITEMS: AdminNavItem[] = [
           pathname === ADMIN_ROUTES.games && gamesAdminSection(params) === "topics",
       },
     ],
+  },
+  {
+    key: "vocabulary",
+    href: ADMIN_ROUTES.vocabulary,
+    icon: SpellCheck,
+    isActive: within(ADMIN_ROUTES.vocabulary),
+    allowed: () => true,
   },
   {
     key: "presentations",

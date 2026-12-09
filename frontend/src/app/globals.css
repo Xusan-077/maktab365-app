@@ -58,6 +58,10 @@
   --color-game-box-deep: #3b46b8;
   --color-game-wheel: #a21caf;
   --color-game-wheel-deep: #7e1587;
+  --color-game-words: #1d4ed8;
+  --color-game-words-deep: #1e3a8a;
+  --color-team-purple: #8b5cf6;
+  --color-team-purple-deep: #6d28d9;
   --color-game-rope: #047857;
   --color-game-rope-deep: #035e44;
   --color-team-blue: #2563eb;
@@ -252,6 +256,10 @@
   --game-brand-ink: #3730a3;
   --game-bonus-soft: #fef3c7;
   --game-bomb-soft: #fee2e2;
+  --game-words-soft: #eff6ff;
+  --game-words-ink: #1e3a8a;
+  --game-words-ring: #bfdbfe;
+  --game-team-purple-soft: #f5f3ff;
   --game-box-soft: #eef0ff;
   --game-box-ink: #3730a3;
   --game-box-ring: #c7d2fe;
@@ -422,6 +430,10 @@
   --game-brand-ink: #c7d2fe;
   --game-bonus-soft: #2d1f05;
   --game-bomb-soft: #3a0d0d;
+  --game-words-soft: #14213f;
+  --game-words-ink: #bfdbfe;
+  --game-words-ring: #1e3a8a;
+  --game-team-purple-soft: #231a45;
   --game-box-soft: #1e2250;
   --game-box-ink: #c7d2fe;
   --game-box-ring: #3a4290;
@@ -1420,6 +1432,13 @@ html[data-reader-open] body {
 
 /* --- Interaktiv o'yinlar --- */
 /* `data-game` / `data-team` elementga o'z rangini beradi: komponentlar `var(--game*)`, `var(--team*)` bilan. */
+[data-game="words"] {
+  --game: var(--color-game-words);
+  --game-deep: var(--color-game-words-deep);
+  --game-soft: var(--game-words-soft);
+  --game-ink: var(--game-words-ink);
+  --game-ring: var(--game-words-ring);
+}
 [data-game="box"] {
   --game: var(--color-game-box);
   --game-deep: var(--color-game-box-deep);
@@ -1506,6 +1525,11 @@ html[data-reader-open] body {
   --team-deep: var(--color-team-red-deep);
   --team-soft: var(--game-team-red-soft);
 }
+[data-team="purple"] {
+  --team: var(--color-team-purple);
+  --team-deep: var(--color-team-purple-deep);
+  --team-soft: var(--game-team-purple-soft);
+}
 [data-team="green"] {
   --team: var(--color-team-green);
   --team-deep: var(--color-team-green-deep);
@@ -1529,6 +1553,12 @@ html[data-reader-open] body {
    `--font-game` `@theme inline` da — utility qiymatni o'ziga oladi, shuning uchun klassning o'zi. */
 :root:lang(ru) .font-game,
 :root:lang(uz-Cyrl) .font-game {
+  font-family: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* So'z o'yini: interfeys tili lotin bo'lsa ham ruscha so'z harflari Onest'da — Jakarta'ning zaxira
+   shrifti (Arial) ingichka va notekis ko'rinadi. */
+.font-game [lang="ru"] {
   font-family: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
 }
 

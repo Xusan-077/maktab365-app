@@ -833,7 +833,8 @@
       "presentations": "Презентации",
       "deckAdd": "Добавить презентацию",
       "templates": "Шаблоны",
-      "decks": "Презентации"
+      "decks": "Презентации",
+      "vocabulary": "База слов"
     },
     "roles": {
       "student": "Student",
@@ -1096,7 +1097,9 @@
         "options_one_correct": "Должен быть ровно один правильный ответ",
         "text_too_long": "Слишком длинный текст",
         "ids_mismatch": "Список устарел — обновите страницу",
-        "title_required": "Введите название."
+        "title_required": "Введите название.",
+        "duplicate": "Такое слово уже есть.",
+        "word_invalid": "В слове допустимы только буквы, пробел, дефис и апостроф."
       },
       "gradeHasBooks": "У предмета есть книги в {grade} классе ({count}): сначала перенесите их в другой предмет или удалите."
     },
@@ -2117,6 +2120,97 @@
         "decks": "Презентации",
         "games": "Игры",
         "messages": "Сообщения ({count})"
+      }
+    },
+    "vocabulary": {
+      "title": "База слов",
+      "description": "Английские и русские слова для «Игры в слова».",
+      "new": "Добавить слово",
+      "newTitle": "Новое слово",
+      "editTitle": "Редактировать слово",
+      "save": "Сохранить",
+      "uploading": "Загрузка…",
+      "removeImage": "Убрать картинку",
+      "fields": {
+        "language": "Язык",
+        "word": "Слово",
+        "translation": "Перевод",
+        "level": "Уровень",
+        "partOfSpeech": "Часть речи",
+        "hint": "Подсказка",
+        "image": "Загрузить картинку",
+        "active": "Активно"
+      },
+      "errors": {
+        "required": "Обязательное поле.",
+        "tooLong": "Слишком длинный текст."
+      },
+      "toast": {
+        "created": "Слово добавлено",
+        "updated": "Слово сохранено",
+        "bulk": "Обновлено слов: {count}"
+      },
+      "stats": "Количество слов по языкам и уровням",
+      "total": "Всего",
+      "statsCell": "{language}, {level}: слов — {count}",
+      "search": "Поиск по слову или переводу",
+      "allLanguages": "Все языки",
+      "allLevels": "Все уровни",
+      "allStates": "Любой статус",
+      "active": "Активные",
+      "inactive": "Неактивные",
+      "importButton": "Импорт",
+      "export": "Экспорт {kind}",
+      "selected": "Выбрано: {count}",
+      "bulkLevel": "Изменить уровень",
+      "activate": "Включить",
+      "deactivate": "Отключить",
+      "delete": "Удалить",
+      "clearSelection": "Снять выделение",
+      "loading": "Загрузка…",
+      "empty": "Слов пока нет. Добавьте вручную или импортируйте из файла.",
+      "emptyFiltered": "По фильтру ничего не найдено.",
+      "selectAll": "Выбрать все на странице",
+      "select": "Выбрать слово {word}",
+      "toggle": "{word}: активность",
+      "actions": "Действия",
+      "edit": "{word}: редактировать",
+      "deleteOne": "{word}: удалить",
+      "deleteTitle": "Подтвердите удаление",
+      "deleteText": "Слово «{word}» будет удалено навсегда.",
+      "deleteMany": "Будет удалено слов: {count}.",
+      "import": {
+        "title": "Импорт слов",
+        "description": "CSV или Excel: word, translation, level, part_of_speech, hint.",
+        "language": "Язык слов",
+        "choose": "Выбрать файл",
+        "sample": "Пример файла",
+        "checking": "Проверяем файл…",
+        "new": "Новые",
+        "duplicate": "Дубликаты",
+        "invalid": "Строки с ошибкой",
+        "duplicateWords": "Уже в базе: {words}",
+        "line": "Строка {line}:",
+        "rowErrors": {
+          "word_required": "пустое слово",
+          "word_invalid": "в слове допустимы только буквы, пробел, дефис и апостроф",
+          "translation_required": "пустой перевод",
+          "level_invalid": "неверный уровень (A1–C2)",
+          "too_long": "слишком длинный текст",
+          "language_mismatch": "слово не соответствует выбранному языку"
+        },
+        "fileErrors": {
+          "invalid_file": "Не удалось прочитать файл. Загрузите CSV или XLSX.",
+          "file_too_large": "Файл больше 2 МБ.",
+          "missing_columns": "Не найдены столбцы word и translation.",
+          "empty": "В файле нет данных.",
+          "too_many_rows": "Больше 5000 строк."
+        },
+        "onDuplicate": "Что делать с дубликатами?",
+        "skip": "Пропустить",
+        "update": "Обновить",
+        "confirm": "Импортировать ({count})",
+        "done": "Добавлено: {created}, обновлено: {updated}"
       }
     }
   },
@@ -4869,6 +4963,129 @@
     "view": {
       "title": "Презентация",
       "loading": "Загрузка"
+    }
+  },
+  "wordGame": {
+    "title": "Игра в слова",
+    "lead": "Выберите язык и нажмите «Играть».",
+    "teamDefault": {
+      "blue": "Синие",
+      "red": "Красные",
+      "green": "Зелёные",
+      "purple": "Фиолетовые"
+    },
+    "languages": {
+      "en": "Английский",
+      "ru": "Русский"
+    },
+    "setup": {
+      "back": "Игры",
+      "levels": "Уровень",
+      "wordsCount": "{count} слов",
+      "errors": {
+        "levelRequired": "Выберите хотя бы один уровень.",
+        "start": "Не удалось начать игру. Попробуйте ещё раз.",
+        "empty": "Для выбранных языка и уровня нет слов.",
+        "teamName": "Название команды слишком длинное."
+      },
+      "count": "Количество слов",
+      "teams": "Тип игры",
+      "solo": "Один",
+      "teamName": "Название команды {n}",
+      "fewWords": "В базе всего {count} слов — в игре будет столько же.",
+      "start": "Начать игру",
+      "types": {
+        "scramble": {
+          "name": "Собери слово",
+          "description": "Нажимайте перемешанные буквы в правильном порядке, чтобы собрать слово."
+        },
+        "missing": {
+          "name": "Пропущенная буква",
+          "description": "Выберите букву для пустой клетки слова."
+        }
+      },
+      "close": "Закрыть",
+      "pickType": "Выберите тип игры",
+      "settingsTitle": "Настройки игры",
+      "stepBack": "Назад",
+      "step": "Шаг {step} из 2",
+      "timeRule": "На каждое слово {seconds} секунд."
+    },
+    "play": {
+      "removeLetter": "Вернуть букву {letter}",
+      "emptySlot": "Пустая клетка",
+      "outcomes": {
+        "correct": "Верно!",
+        "wrong": "Неверно",
+        "timeout": "Время вышло"
+      },
+      "points": "+{points} очков",
+      "override": "Засчитать как верный",
+      "next": "Следующее слово",
+      "showResult": "Показать результат",
+      "check": "Проверить",
+      "toSetup": "К настройкам",
+      "notReady": "Игра ещё не начата.",
+      "progress": "Слово {current} / {total}",
+      "score": "Очки",
+      "start": "Играть",
+      "instruction": {
+        "scramble": "Соберите слово из букв",
+        "choose": "Выберите пропущенную букву"
+      },
+      "turn": "Ход: {team}"
+    },
+    "result": {
+      "title": "Игра окончена",
+      "draw": "Ничья!",
+      "winner": "Победитель: {team}!",
+      "summary": "Верно {correct} из {total}",
+      "ranking": "Рейтинг команд",
+      "teamCorrect": "верно {correct}/{total}",
+      "words": "Слова",
+      "right": "Верно",
+      "wrong": "Неверно",
+      "replayError": "Не удалось начать новую игру. Попробуйте ещё раз.",
+      "playAgain": "Играть ещё раз",
+      "settings": "Вернуться к настройкам",
+      "nextSet": "Следующий набор",
+      "toSets": "К наборам"
+    },
+    "cards": {
+      "ru": "Игра на слова русского языка.",
+      "en": "Игра на слова английского языка."
+    },
+    "sets": {
+      "lead": "Выберите язык и уровень.",
+      "language": "Язык",
+      "setsCount": "{count, plural, one {# набор} few {# набора} other {# наборов}}",
+      "loadError": "Не удалось загрузить. Попробуйте ещё раз.",
+      "retry": "Повторить",
+      "back": "Назад",
+      "progress": "Сыграно наборов: {done} из {total}",
+      "clear": "Очистить отметки",
+      "empty": "На этом уровне пока нет слов",
+      "name": "Набор {n}",
+      "names": "Наборы {numbers}",
+      "select": "Выбрать: {name}",
+      "played": "Сыгран",
+      "playSelected": "Играть выбранные ({count, plural, one {# слово} few {# слова} other {# слов}})",
+      "mode": "Режим",
+      "modes": {
+        "scramble": "Перемешанные буквы",
+        "missing": "Пропущенная буква",
+        "mixed": "Вперемешку"
+      },
+      "timer": "Таймер",
+      "seconds": "{seconds} сек",
+      "noTimer": "Нет",
+      "help": "Подсказка перевода",
+      "helpOn": "Показывать",
+      "helpOff": "Скрыть",
+      "preview": "Посмотреть слова",
+      "start": "Начать",
+      "word": "Слово",
+      "translation": "Перевод"
     }
   }
 }

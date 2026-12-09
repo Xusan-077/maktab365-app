@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "apps.teacher_presentations",
     "apps.books",
     "apps.presentations",
+    "apps.vocabulary",
 ]
 
 MIDDLEWARE = [
@@ -348,6 +349,8 @@ SPECTACULAR_SETTINGS = {
         "PresentationSourceEnum": "apps.presentations.models.Source.choices",
         "DeckRenderStatusEnum": "apps.presentations.models.RenderStatus.choices",
         "PdfBookAdminStatusEnum": "apps.content.models.PdfBookStatus.choices",
+        "LanguageEnum": "apps.content.models.BookLanguage.choices",
+        "VocabularyLanguageEnum": "apps.vocabulary.models.Language.choices",
     },
 }
 
