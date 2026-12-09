@@ -4375,6 +4375,18 @@ export interface components {
             version: number;
             title: components["schemas"]["HtmlThemeKind"];
             content: components["schemas"]["HtmlThemeKind"];
+            /** @description Titul va oddiy slayddan boshqa shablon fonlari (Canva: 3-, 4-, 5-slayd…); har slayd turiga `slide_backgrounds` orqali tanlanadi */
+            extra_backgrounds: components["schemas"]["HtmlThemeExtra"][];
+        };
+        HtmlThemeExtra: {
+            /** @description Fon nomi: `slide_<shablondagi slayd raqami>` */
+            id: string;
+            /** @description Shablondagi slayd raqami (1 dan) */
+            number: number;
+            /** @description Xavfsiz hudud ichidagi fonning o'rtacha rangi */
+            surface: string;
+            /** @description Matnsiz fon rasmi */
+            background_url: string | null;
         };
         HtmlThemeKind: {
             style: components["schemas"]["HtmlThemeStyle"];
@@ -5309,6 +5321,10 @@ export interface components {
             readonly html_theme: components["schemas"]["HtmlTheme"] | null;
             /** @description HTML slayd elementlari maketi: `{tur: {element: {x,y,w,h,visible,style}}}` (foizda); bo'sh — standart maket */
             readonly slide_layouts: unknown;
+            /** @description Tur bo'yicha fon: `{tur: {mode: template|image|color|gradient, …, overlay}}`; turi yo'q — shablonning o'z foni. O'z rasmda `url` qo'shiladi */
+            readonly slide_backgrounds: {
+                [key: string]: unknown;
+            };
             readonly is_base_layout: boolean;
             /** @description Maket kelib chiqishi: `pending` — avtomatik to'ldirilmoqda, `auto` — avtomatik to'ldirilgan (tekshirib ko'ring), `manual` — admin saqlagan, bo'sh — standart */
             readonly layout_fill: string;
@@ -6237,11 +6253,15 @@ export interface components {
         SlideLayouts: {
             /** @description `{tur: {element: {x,y,w,h,visible,style}}}`, x/y/w/h — slayd o'lchamiga nisbatan foizda; `style` — fontFamily, fontSize (% eniga), color (#RRGGBB), fontWeight, fontStyle, textAlign, lineHeight, autoFit. `{}` — standartga qaytarish */
             slide_layouts: unknown;
+            /** @description Tur fonlari: `{tur: {mode: template|image|color|gradient, ref | path+fit+surface | color | from+to+angle, overlay: {color, opacity}}}`. Berilmasa — o'zgarmaydi; `{}` — hamma tur o'z foniga qaytadi */
+            slide_backgrounds?: unknown;
         };
         /** @description HTML slayd elementlari maketi (`deck.layouts`). */
         SlideLayoutsRequest: {
             /** @description `{tur: {element: {x,y,w,h,visible,style}}}`, x/y/w/h — slayd o'lchamiga nisbatan foizda; `style` — fontFamily, fontSize (% eniga), color (#RRGGBB), fontWeight, fontStyle, textAlign, lineHeight, autoFit. `{}` — standartga qaytarish */
             slide_layouts: unknown;
+            /** @description Tur fonlari: `{tur: {mode: template|image|color|gradient, ref | path+fit+surface | color | from+to+angle, overlay: {color, opacity}}}`. Berilmasa — o'zgarmaydi; `{}` — hamma tur o'z foniga qaytadi */
+            slide_backgrounds?: unknown;
         };
         SlideType: {
             type: string;

@@ -58,6 +58,7 @@ from .serializers import (
     SlideTypesSerializer,
     TemplateAutofillSerializer,
     TemplateBaseSerializer,
+    backgrounds_data,
     html_theme_data,
 )
 from .services import SAMPLE_SUBJECTS
@@ -634,6 +635,13 @@ class PptxTemplateThemePreviewView(APIView):
         return Response(html_theme_data(theme))
 
 
+def _layouts_payload(template: PptxTemplate) -> dict:
+    return {
+        "slide_layouts": template.slide_layouts or {},
+        "slide_backgrounds": backgrounds_data(template.slide_backgrounds),
+    }
+
+
 class PptxTemplateLayoutsView(APIView):
     permission_classes = [IsEditor]
 
@@ -647,7 +655,7 @@ class PptxTemplateLayoutsView(APIView):
         template = PptxTemplate.objects.filter(pk=pk).first()
         if template is None:
             raise NotFound()
-        return Response({"slide_layouts": template.slide_layouts or {}})
+        return Response(_layouts_payload(template))
 
     @extend_schema(
         operation_id="admin_presentation_templates_layouts_put",
@@ -665,15 +673,27 @@ class PptxTemplateLayoutsView(APIView):
             if template is None:
                 raise NotFound()
             before = template.slide_layouts or {}
+            before_backgrounds = template.slide_backgrounds or {}
             template.slide_layouts = body.validated_data["slide_layouts"]
-            template.layout_fill = LayoutFill.MANUAL if template.slide_layouts else LayoutFill.NONE
-            template.save(update_fields=["slide_layouts", "layout_fill", "updated_at"])
+            fields = ["slide_layouts", "layout_fill", "updated_at"]
+            if "slide_backgrounds" in body.validated_data:
+                template.slide_backgrounds = body.validated_data["slide_backgrounds"]
+                fields.append("slide_backgrounds")
+            template.layout_fill = (
+                LayoutFill.MANUAL
+                if template.slide_layouts or template.slide_backgrounds
+                else LayoutFill.NONE
+            )
+            template.save(update_fields=fields)
             audit.record(
                 request.user, "update", "deck_template", template.pk, label=template.name[:60],
-                before={"slide_layouts": sorted(before)},
-                after={"slide_layouts": sorted(template.slide_layouts)}, request=request,
+                before={"slide_layouts": sorted(before),
+                        "slide_backgrounds": sorted(before_backgrounds)},
+                after={"slide_layouts": sorted(template.slide_layouts),
+                       "slide_backgrounds": sorted(template.slide_backgrounds)},
+                request=request,
             )  # fmt: skip
-        return Response({"slide_layouts": template.slide_layouts})
+        return Response(_layouts_payload(template))
 
 
 class PptxTemplateBaseView(APIView):

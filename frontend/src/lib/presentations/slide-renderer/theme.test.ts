@@ -10,8 +10,8 @@ import {
   readable,
   withLightness,
 } from "./contrast";
-import { ENDING_SLIDE, parseDeck, toSupported, withEnding } from "./slides";
-import { resolveTheme, type HtmlTheme, type HtmlThemeKind } from "./theme";
+import { ENDING_SLIDE, endingSlide, parseDeck, toSupported, withEnding } from "./slides";
+import { adaptKind, resolveTheme, type HtmlTheme, type HtmlThemeKind } from "./theme";
 
 const kind = (style: Partial<HtmlThemeKind["style"]> = {}, surface = "FFFFFF"): HtmlThemeKind => ({
   background_url: "https://cdn/bg.webp",
@@ -41,6 +41,7 @@ const theme = (title: HtmlThemeKind, content: HtmlThemeKind = title): HtmlTheme 
   version: 1,
   title,
   content,
+  extra_backgrounds: [],
 });
 
 describe("contrast", () => {
@@ -148,8 +149,36 @@ describe("withEnding", () => {
     const slides = [{ type: "title", title: "Mavzu" }];
     const deck = withEnding(slides);
     expect(deck).toHaveLength(2);
-    expect(deck[1]).toBe(ENDING_SLIDE);
+    expect(deck[1]).toEqual(ENDING_SLIDE);
     expect(slides).toHaveLength(1);
     expect(toSupported(ENDING_SLIDE)).toMatchObject({ type: "title", title: ENDING_SLIDE.title });
+  });
+
+  it("izohda sinf va dars mavzusi; JSON o'zi ending bilan tugasa ikkinchisi qo'shilmaydi", () => {
+    const deck = withEnding([{ type: "title", title: "A" }], 8, " Kashfiyotlar ");
+    expect(deck[1]).toMatchObject({ type: "ending", description: "8-sinf · Kashfiyotlar" });
+    expect(toSupported(deck[1]!)).toMatchObject({
+      type: "title",
+      subtitle: "8-sinf · Kashfiyotlar",
+    });
+    expect(withEnding(deck, 8, "X")).toBe(deck);
+    expect(endingSlide(null, "").description).toBeNull();
+  });
+});
+
+describe("adaptKind", () => {
+  it("to'q fonda to'q matn rangi oqqa almashadi, shrift va accent o'zgarmaydi", () => {
+    const base = resolveTheme(theme(kind()));
+    const dark = adaptKind(base.content, "#101820");
+    expect(dark.surface).toBe("#101820");
+    expect(contrastRatio(dark.colors.text, "#101820")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(dark.colors.heading, "#101820")).toBeGreaterThanOrEqual(3);
+    expect(dark.colors.accent).toBe(base.content.colors.accent);
+    expect(dark.bodyFont).toBe(base.content.bodyFont);
+  });
+
+  it("o'qiladigan rang o'zgarmaydi", () => {
+    const base = resolveTheme(theme(kind()));
+    expect(adaptKind(base.content, base.content.surface).colors).toEqual(base.content.colors);
   });
 });

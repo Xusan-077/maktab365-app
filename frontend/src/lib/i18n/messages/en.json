@@ -4562,7 +4562,9 @@
         "overwrite": "Warning: {count} customised types in the current template will be overwritten ({types}). Nothing is sent to the server until you press Save, and Ctrl+Z undoes it.",
         "note": "Unselected types and types not customised in the source stay unchanged.",
         "cancel": "Cancel",
-        "confirm": "Copy ({count})"
+        "confirm": "Copy ({count})",
+        "imageWarning": "Note: {types} use your own uploaded image as the background. The file is not copied — both templates point to the same image file.",
+        "bgNote": "The type's background setting is copied too."
       },
       "refill": {
         "open": "Refill",
@@ -4583,7 +4585,61 @@
       "contrast": {
         "warning": "Text/background contrast is low (below WCAG 4.5) in {count} elements:",
         "element": "Low contrast",
-        "field": "The text colour is hard to read on this background (contrast below 4.5). Pick another colour."
+        "field": "The text colour is hard to read on this background (contrast below 4.5). Pick another colour.",
+        "fix": "Match text color to background"
+      },
+      "bg": {
+        "title": "Background",
+        "custom": "Custom background",
+        "standard": "Template background",
+        "source": "Background source",
+        "modes": {
+          "template": "Template background",
+          "image": "Upload image",
+          "color": "Color",
+          "gradient": "Gradient"
+        },
+        "templateTitle": "Title slide background",
+        "templateContent": "Regular slide background",
+        "templatePick": "Pick one of the template backgrounds",
+        "upload": "Upload image",
+        "replace": "Replace image",
+        "uploading": "Uploading…",
+        "uploadHint": "JPG, PNG or WebP, up to {size} MB. The image is fitted to 1920×1080 and compressed to WebP.",
+        "noImage": "No image uploaded yet",
+        "errors": {
+          "unsupported": "Only JPG, PNG or WebP images can be uploaded.",
+          "tooLarge": "The image is larger than {size} MB.",
+          "decode": "The image could not be read.",
+          "compress": "The image could not be compressed.",
+          "failed": "Upload failed. Please try again."
+        },
+        "fit": "Fit",
+        "fitCover": "Cover",
+        "fitContain": "Contain",
+        "color": "Color",
+        "colorHex": "Background color (HEX)",
+        "gradientFrom": "Start color",
+        "gradientTo": "End color",
+        "direction": "Direction",
+        "directions": {
+          "0": "Up",
+          "45": "Up right",
+          "90": "Right",
+          "135": "Down right",
+          "180": "Down",
+          "225": "Down left",
+          "270": "Left",
+          "315": "Up left"
+        },
+        "overlay": "Darken",
+        "overlayHint": "A colored layer on top of the background makes text easier to read.",
+        "overlayOpacity": "Opacity",
+        "overlayColor": "Layer color",
+        "overlayColorHex": "Layer color (HEX)",
+        "reset": "Reset to default",
+        "resetLabel": "Reset background to default",
+        "templateSlide": "Slide {number} background"
       }
     },
     "lab": {

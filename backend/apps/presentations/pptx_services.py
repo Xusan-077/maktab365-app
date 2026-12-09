@@ -323,10 +323,29 @@ def autofill_layouts(template_id, source_id: str | None = None, *, force: bool =
             if source is None:
                 raise BaseTemplateMissing()
         backgrounds = deck_layouts.surfaces(row.html_theme, row.design)
-        row.slide_layouts = deck_layouts.autofill(source.slide_layouts, backgrounds)
+        # Fonlar: shablon foni, rang va gradient ko'chadi (o'z rasm — yo'q; shu shablonda yo'q
+        # fon slaydi — turning odatiy foniga); matn ranglari har turning yangi fonidagi
+        # yorqinlikka moslanadi.
+        refs = deck_layouts.theme_refs(row.html_theme)
+        row.slide_backgrounds = deck_layouts.copy_backgrounds(source.slide_backgrounds, refs)
+        theme_surfaces = deck_layouts.theme_surfaces(row.html_theme, backgrounds)
+        overrides = {
+            slide_type: surface
+            for slide_type, bg in row.slide_backgrounds.items()
+            if (surface := deck_layouts.background_surface(bg, theme_surfaces))
+        }
+        row.slide_layouts = deck_layouts.autofill(source.slide_layouts, backgrounds, overrides)
         row.layout_source = source
         row.layout_fill = LayoutFill.AUTO
-        row.save(update_fields=["slide_layouts", "layout_source", "layout_fill", "updated_at"])
+        row.save(
+            update_fields=[
+                "slide_layouts",
+                "slide_backgrounds",
+                "layout_source",
+                "layout_fill",
+                "updated_at",
+            ]
+        )
         wanted = deck_layouts.tones(backgrounds)
         if (row.design.get("text_tone") or {}) != wanted:
             update_design(row, {"text_tone": wanted})
@@ -350,11 +369,9 @@ def set_base_layout(template: PptxTemplate, value: bool) -> PptxTemplate:
 
 
 def _theme_keys(theme: dict) -> list[str]:
-    return [
-        part.get("background", "")
-        for part in (theme or {}).values()
-        if isinstance(part, dict) and part.get("background")
-    ]
+    parts = [part for part in (theme or {}).values() if isinstance(part, dict)]
+    parts += [extra for extra in (theme or {}).get("extras") or [] if isinstance(extra, dict)]
+    return [part["background"] for part in parts if part.get("background")]
 
 
 def build_template_theme(template_id) -> bool:
@@ -373,12 +390,18 @@ def build_template_theme(template_id) -> bool:
         return False
     theme = dict(result.theme)
     new_keys = []
+    extras = {extra["id"]: dict(extra) for extra in theme.get("extras") or []}
     for kind, data in result.images.items():
         key = covers_storage().save(
             f"deck-templates/{template_id}/bg-{kind}-{uuid.uuid4().hex}.webp", ContentFile(data)
         )
         new_keys.append(key)
-        theme[kind] = {**theme[kind], "background": key}
+        if kind in extras:
+            extras[kind]["background"] = key
+        else:
+            theme[kind] = {**theme[kind], "background": key}
+    if extras:
+        theme["extras"] = list(extras.values())
     with transaction.atomic():
         row = PptxTemplate.objects.select_for_update().filter(pk=template_id).first()
         if row is None or row.design != design:  # o'chirilgan yoki orada sozlama o'zgargan
@@ -390,8 +413,14 @@ def build_template_theme(template_id) -> bool:
     return True
 
 
+def _template_first_page(data: bytes) -> bytes:
+    """Shablon faylining o'zidagi 1-slayd (1-bet) → WebP. Slaydi yo'q shablonda xato beradi."""
+    return _cover(pptx_convert.to_pdf(data))
+
+
 def build_template_preview(template_id) -> bool:
-    """`.pptx` (1 slayd) → PDF → WebP. Xato bo'lsa (masalan, LibreOffice yo'q) rasm o'zgarmaydi,
+    """Kartadagi rasm — shablon faylining 1-slaydi (1-bet). Slaydi yo'q bo'lsa (faqat maketlar)
+    — namuna titul slayd chiziladi. Xato bo'lsa (masalan, LibreOffice yo'q) rasm o'zgarmaydi,
     karta belgicha bilan qoladi. Qaytaradi: rasm yangilandimi."""
     from .deck.registry import REGISTRY
 
@@ -400,12 +429,15 @@ def build_template_preview(template_id) -> bool:
         return False
     try:
         data = _read(template.file.name)
-        if template.kind == TemplateKind.DESIGN:
-            slide = REGISTRY["title"].sample
-            pptx = render_design(data, [slide], template.design, slide.get("title", "")).data
-        else:
-            pptx = render_deck(data, [LEGACY_PREVIEW_SLIDE])
-        image = _cover(pptx_convert.to_pdf(pptx))
+        try:
+            image = _template_first_page(data)
+        except Exception:  # noqa: BLE001 — slaydsiz shablon: namuna slayd
+            if template.kind == TemplateKind.DESIGN:
+                slide = REGISTRY["title"].sample
+                pptx = render_design(data, [slide], template.design, slide.get("title", "")).data
+            else:
+                pptx = render_deck(data, [LEGACY_PREVIEW_SLIDE])
+            image = _cover(pptx_convert.to_pdf(pptx))
     except Exception:  # noqa: BLE001 — rasm ixtiyoriy, shablon ishlayveradi
         logger.warning("template_preview_failed", template=str(template_id), exc_info=True)
         return False
@@ -485,13 +517,20 @@ def _claim(deck_id, token: str) -> Presentation | None:
 
 
 def build_pptx(
-    template: PptxTemplate, slides: list[dict], topic: str, warnings: list | None = None
+    template: PptxTemplate,
+    slides: list[dict],
+    topic: str,
+    warnings: list | None = None,
+    grade: int | None = None,
 ) -> bytes:
     """Shablon turiga qarab: `design` — kod chizadi (`deck/`), `legacy` — maket joylari.
-    `warnings` berilsa, sig'magan matnlar unga yoziladi (`{slide, text}`)."""
+    `warnings` berilsa, sig'magan matnlar unga yoziladi (`{slide, text}`). `grade` — yakuniy
+    slayd izohi uchun sinf (taqdimot sinfi; ko'rikda yo'q)."""
     data = _read(template.file.name)
     if template.kind == TemplateKind.DESIGN:
-        result = render_design(data, slides, template.design, topic, images=_image, ending=True)
+        result = render_design(
+            data, slides, template.design, topic, images=_image, ending=True, grade=grade
+        )
         if result.overflows:
             logger.warning("deck_text_overflow", count=len(result.overflows))
         if warnings is not None:
@@ -510,7 +549,7 @@ def render(deck_id, token: str) -> None:
     pdf_size = pages = 0
     error = ""
     try:
-        pptx = build_pptx(deck.pptx_template, deck.slides, deck.topic)
+        pptx = build_pptx(deck.pptx_template, deck.slides, deck.topic, grade=deck.grade)
         pptx_key = _store(deck.pk, "pptx", pptx)
         new_keys.append(pptx_key)
         pdf = pptx_convert.to_pdf(pptx)

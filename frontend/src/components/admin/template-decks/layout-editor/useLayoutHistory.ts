@@ -1,26 +1,24 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import type { SlideLayouts } from "@/lib/presentations/slide-renderer/layout";
-
 const COALESCE_MS = 700;
 const LIMIT = 100;
 
-interface History {
-  past: SlideLayouts[];
-  present: SlideLayouts;
-  future: SlideLayouts[];
+interface History<T> {
+  past: T[];
+  present: T;
+  future: T[];
 }
 
 /**
- * Maket qoralamasi + qaytarish/qaytadan. Bir xil `key` bilan ketma-ket o'zgarishlar (sudrash,
+ * Maket va tur fonlari qoralamasi (bitta holat) + qaytarish/qaytadan. Bir xil `key` bilan ketma-ket o'zgarishlar (sudrash,
  * strelka, slayder) bitta qadamga birlashadi — Ctrl+Z butun harakatni qaytaradi.
  */
-export function useLayoutHistory(initial: SlideLayouts) {
-  const [state, setState] = useState<History>({ past: [], present: initial, future: [] });
+export function useLayoutHistory<T>(initial: T) {
+  const [state, setState] = useState<History<T>>({ past: [], present: initial, future: [] });
   const last = useRef<{ key: string; at: number } | null>(null);
 
-  const set = useCallback((update: (prev: SlideLayouts) => SlideLayouts, key?: string) => {
+  const set = useCallback((update: (prev: T) => T, key?: string) => {
     // Birlashish qarori updater'dan tashqarida (StrictMode updater'ni ikki marta chaqiradi).
     const now = Date.now();
     const merge = !!key && last.current?.key === key && now - last.current.at < COALESCE_MS;
@@ -59,7 +57,7 @@ export function useLayoutHistory(initial: SlideLayouts) {
   }, []);
 
   /** Tarixsiz almashtirish (saqlangandan keyin). */
-  const replace = useCallback((next: SlideLayouts) => {
+  const replace = useCallback((next: T) => {
     last.current = null;
     setState({ past: [], present: next, future: [] });
   }, []);

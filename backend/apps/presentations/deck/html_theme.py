@@ -14,11 +14,12 @@ import pypdfium2 as pdfium
 from pptx import Presentation as PptxFile
 
 from ..pptx_render import RenderError
-from .background import KINDS, Backgrounds, default_safe_area
+from .background import CONTENT, KINDS, Backgrounds, default_safe_area
 from .render import resolve_styles
 from .style import mean_color
 
 WIDTH, HEIGHT = 1920, 1080
+MAX_EXTRAS = 10  # titul va oddiy slayddan tashqari shablon fonlari (`slides` rejimi)
 WEBP_QUALITY = 84
 # Shu sozlamalar fon rasmini o'zgartiradi (LibreOffice kerak); qolganlari — faqat uslub.
 BACKGROUND_KEYS = ("mode", "title_slide", "content_slide")
@@ -33,8 +34,9 @@ class ThemeImages:
     theme: dict
 
 
-def background_pptx(template: bytes, design: dict) -> tuple[bytes, dict]:
-    """Ikki matnsiz slayd (titul, oddiy) va hisoblangan uslublar."""
+def background_pptx(template: bytes, design: dict) -> tuple[bytes, dict, list[tuple[str, int]]]:
+    """Matnsiz slaydlar: titul, oddiy va (`slides` rejimida) shablonning boshqa fonlari; hisoblangan
+    uslublar va qo'shimcha fonlar `[(id, slayd raqami)]`."""
     try:
         prs = PptxFile(io.BytesIO(template))
     except Exception as exc:  # noqa: BLE001
@@ -46,10 +48,17 @@ def background_pptx(template: bytes, design: dict) -> tuple[bytes, dict]:
     styles = resolve_styles(prs, backgrounds, design)
     for kind in KINDS:
         backgrounds.new_slide(kind)
+    extras = backgrounds.extras(MAX_EXTRAS)
+    for _id, _number, source in extras:
+        backgrounds.add_slide(source)
     backgrounds.finish()
     out = io.BytesIO()
     prs.save(out)
-    return out.getvalue(), {kind: asdict(style) for kind, style in styles.items()}
+    return (
+        out.getvalue(),
+        {kind: asdict(style) for kind, style in styles.items()},
+        [(extra_id, number) for extra_id, number, _source in extras],
+    )
 
 
 def _pages(pdf: bytes) -> list:
@@ -78,7 +87,7 @@ def _surface(image, safe: dict) -> str:
 
 def build(template: bytes, design: dict, to_pdf) -> ThemeImages:
     """`to_pdf` — `.pptx` → PDF (`pptx_convert.to_pdf`; testlarda soxta)."""
-    pptx, styles = background_pptx(template, design)
+    pptx, styles, extra_ids = background_pptx(template, design)
     pages = _pages(to_pdf(pptx))
     if len(pages) < len(KINDS):
         raise RenderError("render_failed")
@@ -94,7 +103,17 @@ def build(template: bytes, design: dict, to_pdf) -> ThemeImages:
             "safe_area": safe,
             "surface": _surface(image, safe),
         }
-    return ThemeImages(images, {"version": VERSION, "source": background_source(design), **kinds})
+    extras = []
+    safe = (design.get("safe_area") or {}).get(CONTENT) or default_safe_area()
+    for (extra_id, number), image in zip(extra_ids, pages[len(KINDS) :], strict=False):
+        out = io.BytesIO()
+        image.save(out, "WEBP", quality=WEBP_QUALITY)
+        images[extra_id] = out.getvalue()
+        extras.append({"id": extra_id, "number": number, "surface": _surface(image, safe)})
+    theme = {"version": VERSION, "source": background_source(design), **kinds}
+    if extras:
+        theme["extras"] = extras
+    return ThemeImages(images, theme)
 
 
 def background_source(design: dict) -> dict:
@@ -142,4 +161,13 @@ def restyle(theme: dict, template: bytes, design: dict, image: Callable[[str], b
             "surface": _surface(picture, safe),
             "background": part["background"],
         }
+    extras = []
+    content_safe = (design.get("safe_area") or {}).get(CONTENT) or default_safe_area()
+    for extra in theme.get("extras") or []:
+        picture = Image.open(io.BytesIO(image(extra["background"]))).convert("RGB")
+        if picture.size != (WIDTH, HEIGHT):
+            picture = picture.resize((WIDTH, HEIGHT))
+        extras.append({**extra, "surface": _surface(picture, content_safe)})
+    if extras:
+        result["extras"] = extras
     return result

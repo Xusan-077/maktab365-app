@@ -54,7 +54,9 @@ def _slide_of(slides, pptx, kind: str):
 
 def test_samples_never_go_below_22pt(template):
     """Namuna (oddiy uzunlikdagi) matnlar hech qayerda 22pt (20 × 11.25" da) dan kichik emas."""
-    middle = [item.sample for name, item in REGISTRY.items() if name not in ("title", "summary")]
+    middle = [
+        item.sample for name, item in REGISTRY.items() if name not in ("title", "summary", "ending")
+    ]
     for start in range(0, len(middle), 14):
         slides, pptx, scale = _render(template, *middle[start : start + 14])
         floor = typo.FLOOR * scale - 0.05

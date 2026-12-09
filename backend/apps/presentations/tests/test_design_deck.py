@@ -18,7 +18,7 @@ from apps.presentations.deck.registry import (
     limits,
     sample_deck,
 )
-from apps.presentations.deck.render import ENDING, render_design
+from apps.presentations.deck.render import ending_slide, render_design
 from apps.presentations.deck.stress import extreme_deck
 from apps.presentations.deck.validate import validate_design
 from apps.presentations.models import DeckPreview, PptxTemplate, RenderStatus
@@ -154,13 +154,15 @@ def test_ending_slide_only_for_full_deck(light_template):
     design = design_of(light_template)
     raw = sample_deck()
     slides, _errors = validate_design(raw)
-    full = render_design(light_template, slides, design, raw["topic"], ending=True)
+    full = render_design(light_template, slides, design, raw["topic"], ending=True, grade=8)
     prs = PptxFile(io.BytesIO(full.data))
     assert len(prs.slides) == len(slides) + 1
     last = " ".join(
         shape.text_frame.text for shape in prs.slides[-1].shapes if shape.has_text_frame
     )
-    assert ENDING["title"] in last and ENDING["subtitle"] in last
+    expected = ending_slide(8, raw["topic"])
+    assert expected["title"] in last and "8-sinf" in last and raw["topic"] in last
+    assert expected["description"] in last
     assert full.overflows == []
 
 

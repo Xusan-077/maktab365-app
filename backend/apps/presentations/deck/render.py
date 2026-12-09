@@ -11,6 +11,7 @@ from ..pptx_render import RenderError
 from .background import KINDS, Backgrounds, default_safe_area
 from .canvas import Canvas, Overflow
 from .geometry import Box
+from .kinds.ending import THANKS
 from .registry import REGISTRY
 from .style import Style, build_style, collect, read_theme
 
@@ -57,13 +58,18 @@ class RenderResult:
     overflows: list[Overflow] = field(default_factory=list)
 
 
-# Har taqdimot oxirida (JSON'ga yozilmaydi): titul fonida, o'rtada. Frontend `ENDING_SLIDE`
-# bilan bir xil (`lib/presentations/slide-renderer/slides.ts`).
-ENDING = {
-    "type": "title",
-    "title": "E'tiboringiz uchun rahmat!",
-    "subtitle": "Taqdimot yakunlandi. Savollaringiz bo'lsa, bemalol so'rang.",
-}
+def ending_slide(grade: int | None = None, topic: str = "") -> dict:
+    """Taqdimot oxiridagi yakuniy slayd (`ending` type'i): «E'tiboringiz uchun rahmat!», izohda
+    sinf va dars mavzusi («8-sinf · Mavzu»). Frontend `endingSlide` bilan bir xil
+    (`lib/presentations/slide-renderer/slides.ts`)."""
+    parts = [f"{grade}-sinf"] if grade else []
+    if topic.strip():
+        parts.append(topic.strip())
+    slide = {"type": "ending", "title": THANKS}
+    description = " · ".join(parts)
+    if description:
+        slide["description"] = description if len(description) <= 120 else description[:119] + "…"
+    return slide
 
 
 def render_design(
@@ -74,10 +80,11 @@ def render_design(
     images: Callable[[str], bytes | None] | None = None,
     *,
     ending: bool = False,
+    grade: int | None = None,
 ) -> RenderResult:
     """`images` — rasm kaliti (`asset_id`) → baytlar; berilmasa rasmlar chizilmaydi (matn joyni
-    egallaydi). `ending` — oxiriga yakuniy slayd (`ENDING`; to'liq taqdimot uchun, namunalarda
-    emas)."""
+    egallaydi). `ending` — oxiriga yakuniy slayd (`ending_slide(grade, topic)`; to'liq taqdimot
+    uchun, namunalarda emas); JSON o'zi `ending` bilan tugasa, ikkinchisi qo'shilmaydi."""
     try:
         prs = PptxFile(io.BytesIO(template))
     except Exception as exc:  # noqa: BLE001
@@ -92,7 +99,8 @@ def render_design(
     areas = {kind: area_box((design.get("safe_area") or {}).get(kind)) for kind in KINDS}
 
     overflows: list[Overflow] = []
-    for index, data in enumerate([*slides, ENDING] if ending else slides):
+    closing = ending and not (slides and slides[-1].get("type") == "ending")
+    for index, data in enumerate([*slides, ending_slide(grade, topic)] if closing else slides):
         kind = REGISTRY.get(data["type"])
         if kind is None:
             # Olib tashlangan type (`matching`, `table`): bazadagi eski taqdimot qayta chizilganda

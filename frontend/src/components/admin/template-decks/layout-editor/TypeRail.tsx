@@ -8,6 +8,10 @@ import {
   type ElementLayout,
   type SlideLayouts,
 } from "@/lib/presentations/slide-renderer/layout";
+import type {
+  SlideBackgrounds,
+  TypeBackground,
+} from "@/lib/presentations/slide-renderer/background";
 import type { AnySlide } from "@/lib/presentations/slide-renderer/slides";
 import type { ResolvedTheme } from "@/lib/presentations/slide-renderer/theme";
 import { cn } from "@/lib/utils/cn";
@@ -18,15 +22,21 @@ const Thumb = memo(function Thumb({
   theme,
   type,
   layout,
+  background,
 }: {
   slide: AnySlide;
   theme: ResolvedTheme;
   type: string;
   layout: Record<string, ElementLayout> | undefined;
+  background: TypeBackground | undefined;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(false);
   const layouts = useMemo<SlideLayouts>(() => (layout ? { [type]: layout } : {}), [type, layout]);
+  const backgrounds = useMemo<SlideBackgrounds>(
+    () => (background ? { [type]: background } : {}),
+    [type, background],
+  );
   useEffect(() => {
     const element = ref.current;
     if (!element || seen) return;
@@ -41,7 +51,13 @@ const Thumb = memo(function Thumb({
     <div ref={ref} className="bg-subtle aspect-video w-full overflow-hidden">
       {seen && (
         <div className="pointer-events-none" aria-hidden="true">
-          <SlideRenderer slide={slide} theme={theme} layouts={layouts} placeholders />
+          <SlideRenderer
+            slide={slide}
+            theme={theme}
+            layouts={layouts}
+            backgrounds={backgrounds}
+            placeholders
+          />
         </div>
       )}
     </div>
@@ -56,6 +72,7 @@ export function TypeRail({
   slides,
   theme,
   layouts,
+  backgrounds,
 }: {
   current: string;
   onSelect: (type: string) => void;
@@ -63,6 +80,7 @@ export function TypeRail({
   slides: Record<string, AnySlide>;
   theme: ResolvedTheme;
   layouts: SlideLayouts;
+  backgrounds: SlideBackgrounds;
 }) {
   const t = useTranslations("slideRenderer.layout");
   return (
@@ -87,7 +105,13 @@ export function TypeRail({
                         : "border-border hover:border-primary-300 hover:bg-subtle",
                     )}
                   >
-                    <Thumb slide={slides[type]} theme={theme} type={type} layout={layouts[type]} />
+                    <Thumb
+                      slide={slides[type]}
+                      theme={theme}
+                      type={type}
+                      layout={layouts[type]}
+                      background={backgrounds[type]}
+                    />
                     <span className="flex items-center justify-between gap-2 px-2 py-1.5">
                       <span className="truncate font-mono text-xs font-semibold">{type}</span>
                       {customized.has(type) && (

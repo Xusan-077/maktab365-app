@@ -43,9 +43,20 @@ export interface ResolvedKind {
   colors: SlideColors;
 }
 
+/** Shablonning qo'shimcha foni (titul va oddiy slayddan boshqa; masalan, Canva'ning 3–5-slaydi). */
+export interface ResolvedExtra {
+  /** `slide_<shablondagi slayd raqami>`: `slide_backgrounds` dagi `ref`. */
+  id: string;
+  number: number;
+  background: string | null;
+  /** Fonning o'rtacha rangi `#RRGGBB`. */
+  surface: string;
+}
+
 export interface ResolvedTheme {
   title: ResolvedKind;
   content: ResolvedKind;
+  extras: ResolvedExtra[];
   fixes: ColorFix[];
 }
 
@@ -92,6 +103,34 @@ export function resolveTheme(theme: HtmlTheme): ResolvedTheme {
   return {
     title: resolveKind("title", theme.title, fixes),
     content: resolveKind("content", theme.content, fixes),
+    extras: (theme.extra_backgrounds ?? []).map((extra) => ({
+      id: extra.id,
+      number: extra.number,
+      background: extra.background_url,
+      surface: css(extra.surface),
+    })),
     fixes,
+  };
+}
+
+/**
+ * Slaydning o'z foni (`slide_backgrounds`) bo'lsa: fon rangiga qarab matn ranglari qayta
+ * tekshiriladi (matn 4.5, sarlavha/sana 3) — yetmasa to'q yoki oq rangga almashadi. Shrift va
+ * accent o'zgarmaydi.
+ */
+export function adaptKind(kind: ResolvedKind, surface: string): ResolvedKind {
+  const fit = (color: string, min: number) => css(readable(color, surface, min));
+  const { colors } = kind;
+  return {
+    ...kind,
+    surface: css(surface),
+    colors: {
+      ...colors,
+      heading: fit(colors.heading, CONTRAST_LARGE),
+      text: fit(colors.text, CONTRAST_TEXT),
+      muted: fit(colors.muted, CONTRAST_TEXT),
+      accentText: fit(colors.accentText, CONTRAST_LARGE),
+      accent2Text: fit(colors.accent2Text, CONTRAST_LARGE),
+    },
   };
 }

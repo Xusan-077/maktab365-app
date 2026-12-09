@@ -7,12 +7,26 @@ import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Select } from "@/components/ui/Select";
 import {
+  backgroundTypes,
+  hasSavedBackground,
+  imageBackgroundTypes,
+  type SlideBackgrounds,
+} from "@/lib/presentations/slide-renderer/background";
+import {
   customizedTypes,
   hasSavedLayout,
   type SlideLayouts,
 } from "@/lib/presentations/slide-renderer/layout";
 import type { PptxTemplate } from "@/lib/template-decks/types";
 import { Checkbox } from "../../Checkbox";
+
+/** Maketi yoki foni sozlangan turlar (maket tartibida, so'ng faqat fon sozlanganlar). */
+function customizedTypesOf(source: PptxTemplate | undefined): string[] {
+  if (!source) return [];
+  const layouts = customizedTypes(source.slide_layouts);
+  const extra = backgroundTypes(source.slide_backgrounds).filter((type) => !layouts.includes(type));
+  return [...layouts, ...extra];
+}
 
 /**
  * «Boshqa shablondan nusxalash»: manba shablon va uning sozlangan turlari tanlanadi; joriy
@@ -24,6 +38,7 @@ export function CopyLayoutDialog({
   onOpenChange,
   sources,
   draft,
+  draftBackgrounds,
   onApply,
 }: {
   open: boolean;
@@ -31,16 +46,24 @@ export function CopyLayoutDialog({
   /** Joriy shablondan boshqa dizayn shablonlari. */
   sources: PptxTemplate[];
   draft: SlideLayouts;
-  onApply: (source: SlideLayouts, types: string[]) => void;
+  draftBackgrounds?: SlideBackgrounds;
+  onApply: (
+    source: { layouts: SlideLayouts; backgrounds: SlideBackgrounds },
+    types: string[],
+  ) => void;
 }) {
   const t = useTranslations("slideRenderer.layout.copy");
   const [sourceId, setSourceId] = useState("");
   const [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set());
 
   const source = sources.find((item) => item.id === sourceId);
-  const available = useMemo(() => customizedTypes(source?.slide_layouts), [source]);
+  const available = useMemo(() => customizedTypesOf(source), [source]);
   const chosen = available.filter((type) => !skipped.has(type));
-  const overwritten = chosen.filter((type) => hasSavedLayout(type, draft));
+  const overwritten = chosen.filter(
+    (type) => hasSavedLayout(type, draft) || hasSavedBackground(type, draftBackgrounds),
+  );
+  // O'z rasm fon bo'lsa: rasm nusxalanmaydi, havola ko'chadi (ikkala shablon bitta faylga qaraydi).
+  const withImages = imageBackgroundTypes(source?.slide_backgrounds, chosen);
 
   const close = () => {
     setSourceId("");
@@ -69,7 +92,7 @@ export function CopyLayoutDialog({
           placeholder={t("sourcePlaceholder")}
           options={sources.map((item) => ({
             value: item.id,
-            label: `${item.name} — ${t("count", { count: customizedTypes(item.slide_layouts).length })}`,
+            label: `${item.name} — ${t("count", { count: customizedTypesOf(item).length })}`,
           }))}
           value={sourceId}
           onChange={(value) => {
@@ -108,7 +131,8 @@ export function CopyLayoutDialog({
                       data-testid={`copy-type-${type}`}
                     />
                     <span className="truncate font-mono text-xs font-semibold">{type}</span>
-                    {hasSavedLayout(type, draft) && (
+                    {(hasSavedLayout(type, draft) ||
+                      hasSavedBackground(type, draftBackgrounds)) && (
                       <span className="text-danger ml-auto text-xs">{t("exists")}</span>
                     )}
                   </label>
@@ -127,7 +151,19 @@ export function CopyLayoutDialog({
             {t("overwrite", { count: overwritten.length, types: overwritten.join(", ") })}
           </p>
         )}
-        <p className="text-muted text-xs">{t("note")}</p>
+        {withImages.length > 0 && (
+          <p
+            role="alert"
+            className="bg-accent-soft text-accent-soft-foreground flex gap-2 rounded-lg p-3 text-sm"
+            data-testid="copy-image-warning"
+          >
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            {t("imageWarning", { types: withImages.join(", ") })}
+          </p>
+        )}
+        <p className="text-muted text-xs">
+          {t("note")} {t("bgNote")}
+        </p>
         <div className="flex flex-wrap justify-end gap-2">
           <Button type="button" variant="ghost" onClick={close}>
             {t("cancel")}
@@ -137,7 +173,10 @@ export function CopyLayoutDialog({
             disabled={!source || chosen.length === 0}
             onClick={() => {
               if (!source) return;
-              onApply(source.slide_layouts, chosen);
+              onApply(
+                { layouts: source.slide_layouts, backgrounds: source.slide_backgrounds ?? {} },
+                chosen,
+              );
               close();
             }}
             data-testid="copy-confirm"

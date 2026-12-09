@@ -679,7 +679,7 @@ export function snapAxis(
 }
 
 /** Maket tarkibi bo'yicha farq (saqlanmagan o'zgarishni aniqlash uchun). */
-export const sameLayouts = (a: SlideLayouts, b: SlideLayouts): boolean =>
+export const sameLayouts = (a: unknown, b: unknown): boolean =>
   JSON.stringify(sortKeys(a)) === JSON.stringify(sortKeys(b));
 
 function sortKeys(value: unknown): unknown {

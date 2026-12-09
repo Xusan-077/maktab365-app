@@ -5,7 +5,7 @@ Type'lar ko'p — bir nechta taqdimotga bo'linadi (`extreme_decks`).
 """
 
 from .kinds.code import MAX_LINE, MAX_LINES
-from .registry import FIRST, LAST, MAX_SLIDES, MIN_SLIDES, REGISTRY
+from .registry import ENDING, FIRST, LAST, MAX_SLIDES, MIN_SLIDES, REGISTRY
 
 WORDS = (
     "Buyuk geografik kashfiyotlar davrida yevropalik dengizchilar yangi savdo yo'llarini "
@@ -87,7 +87,7 @@ def extreme_slide(name: str) -> dict:
 
 def extreme_decks() -> list[dict]:
     """Barcha type'lar eng og'ir holatda, har biri 10–16 slaydli taqdimotlarda."""
-    middle = [name for name in REGISTRY if name not in (FIRST, LAST)]
+    middle = [name for name in REGISTRY if name not in (FIRST, LAST, ENDING)]
     size = MAX_SLIDES - 2
     decks = []
     for start in range(0, len(middle), size):
@@ -96,6 +96,7 @@ def extreme_decks() -> list[dict]:
         while len(slides) < MIN_SLIDES:
             slides.insert(-1, extreme_slide(middle[len(slides) % len(middle)]))
         decks.append({"topic": f"Stress {len(decks) + 1}", "slides": slides})
+    decks[-1]["slides"].append(extreme_slide(ENDING))  # yakuniy slayd — oxirgi taqdimot oxirida
     return decks
 
 

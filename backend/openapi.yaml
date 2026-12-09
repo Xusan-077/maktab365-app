@@ -9388,10 +9388,38 @@ components:
           $ref: '#/components/schemas/HtmlThemeKind'
         content:
           $ref: '#/components/schemas/HtmlThemeKind'
+        extra_backgrounds:
+          type: array
+          items:
+            $ref: '#/components/schemas/HtmlThemeExtra'
+          description: 'Titul va oddiy slayddan boshqa shablon fonlari (Canva: 3-,
+            4-, 5-slayd…); har slayd turiga `slide_backgrounds` orqali tanlanadi'
       required:
       - content
+      - extra_backgrounds
       - title
       - version
+    HtmlThemeExtra:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 'Fon nomi: `slide_<shablondagi slayd raqami>`'
+        number:
+          type: integer
+          description: Shablondagi slayd raqami (1 dan)
+        surface:
+          type: string
+          description: Xavfsiz hudud ichidagi fonning o'rtacha rangi
+        background_url:
+          type: string
+          nullable: true
+          description: Matnsiz fon rasmi
+      required:
+      - background_url
+      - id
+      - number
+      - surface
     HtmlThemeKind:
       type: object
       properties:
@@ -11454,6 +11482,12 @@ components:
           readOnly: true
           description: 'HTML slayd elementlari maketi: `{tur: {element: {x,y,w,h,visible,style}}}`
             (foizda); bo''sh — standart maket'
+        slide_backgrounds:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+          description: 'Tur bo''yicha fon: `{tur: {mode: template|image|color|gradient,
+            …, overlay}}`; turi yo''q — shablonning o''z foni. O''z rasmda `url` qo''shiladi'
         is_base_layout:
           type: boolean
           readOnly: true
@@ -11534,6 +11568,7 @@ components:
       - name
       - preview_url
       - size
+      - slide_backgrounds
       - slide_layouts
       - subject
     PptxTemplateKindEnum:
@@ -13773,6 +13808,10 @@ components:
             o''lchamiga nisbatan foizda; `style` — fontFamily, fontSize (% eniga),
             color (#RRGGBB), fontWeight, fontStyle, textAlign, lineHeight, autoFit.
             `{}` — standartga qaytarish'
+        slide_backgrounds:
+          description: 'Tur fonlari: `{tur: {mode: template|image|color|gradient,
+            ref | path+fit+surface | color | from+to+angle, overlay: {color, opacity}}}`.
+            Berilmasa — o''zgarmaydi; `{}` — hamma tur o''z foniga qaytadi'
       required:
       - slide_layouts
     SlideLayoutsRequest:
@@ -13784,6 +13823,10 @@ components:
             o''lchamiga nisbatan foizda; `style` — fontFamily, fontSize (% eniga),
             color (#RRGGBB), fontWeight, fontStyle, textAlign, lineHeight, autoFit.
             `{}` — standartga qaytarish'
+        slide_backgrounds:
+          description: 'Tur fonlari: `{tur: {mode: template|image|color|gradient,
+            ref | path+fit+surface | color | from+to+angle, overlay: {color, opacity}}}`.
+            Berilmasa — o''zgarmaydi; `{}` — hamma tur o''z foniga qaytadi'
       required:
       - slide_layouts
     SlideType:

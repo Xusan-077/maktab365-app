@@ -9,7 +9,11 @@ import {
   type AnySlide,
   type SupportedSlide,
 } from "@/lib/presentations/slide-renderer/slides";
-import type { ResolvedTheme } from "@/lib/presentations/slide-renderer/theme";
+import { adaptKind, type ResolvedTheme } from "@/lib/presentations/slide-renderer/theme";
+import {
+  resolveBackground,
+  type SlideBackgrounds,
+} from "@/lib/presentations/slide-renderer/background";
 import { hasSavedLayout, type SlideLayouts } from "@/lib/presentations/slide-renderer/layout";
 import { cn } from "@/lib/utils/cn";
 import { FitGroup, FitReportContext } from "./FitText";
@@ -59,6 +63,9 @@ export interface SlideRendererProps {
   /** Shablonning elementlar maketi (`template.slide_layouts`): shu tur uchun saqlangani bo'lsa
    * slayd absolute elementlar bilan chiziladi, bo'lmasa — standart maket. */
   layouts?: SlideLayouts | null;
+  /** Shablonning tur fonlari (`template.slide_backgrounds`): shu tur uchun saqlangani bo'lsa
+   * odatiy fon o'rniga shu chiziladi (matn ranglari unga moslanadi), bo'lmasa — shablon foni. */
+  backgrounds?: SlideBackgrounds | null;
   /** Mavzu matni bo'sh elementlarda namuna matn (maket muharriri). */
   placeholders?: boolean;
   /** Sahna ustidagi qatlam (muharrir): 1920 × 1080 sahna ichida, `scale` — sahna masshtabi. */
@@ -221,10 +228,14 @@ export function SlideRenderer({
   onOverflow,
   imageUrl,
   layouts,
+  backgrounds,
   placeholders,
   overlay,
 }: SlideRendererProps) {
-  const kind = theme[backgroundOf(slide)];
+  const defaultKind = theme[backgroundOf(slide)];
+  // O'z foni bo'lsa: shu fon va uning ustidagi qoraytirish; matn ranglari fon yorqinligiga moslanadi.
+  const custom = resolveBackground(backgrounds?.[slide.type], theme, defaultKind.surface);
+  const kind = custom ? adaptKind(defaultKind, custom.surface) : defaultKind;
   const { safeArea, colors } = kind;
   const overflowing = useRef(new Map<string, string>());
   const [overflow, setOverflow] = useState<string[]>([]);
@@ -255,14 +266,29 @@ export function SlideRenderer({
                 <div
                   className="relative size-full"
                   style={{
-                    backgroundColor: "#FFFFFF",
-                    backgroundImage: kind.background ? `url("${kind.background}")` : undefined,
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
+                    // O'z foni bor — shablon rasmi umuman ishlatilmaydi (rang/gradient uning ustida
+                    // qolib ketmasin).
+                    ...(custom?.style ?? {
+                      backgroundColor: "#FFFFFF",
+                      backgroundImage: kind.background ? `url("${kind.background}")` : undefined,
+                      backgroundSize: "cover",
+                      backgroundPosition: "center",
+                    }),
                     color: colors.text,
                     fontFamily: fontStack(kind.bodyFont),
                   }}
+                  data-background={custom ? "custom" : "template"}
                 >
+                  {custom?.overlay && (
+                    <div
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        backgroundColor: custom.overlay.color,
+                        opacity: custom.overlay.opacity,
+                      }}
+                      data-testid="slide-overlay"
+                    />
+                  )}
                   {laidOut ? (
                     <LayoutBody slide={slide} layouts={layouts} placeholders={placeholders} />
                   ) : (

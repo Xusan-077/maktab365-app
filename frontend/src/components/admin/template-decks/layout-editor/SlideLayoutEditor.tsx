@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   Copy,
+  Paintbrush,
   Sparkles,
   Grid3x3,
   MousePointerClick,
@@ -40,9 +41,19 @@ import {
   type ElementStyle,
   type SlideLayouts,
 } from "@/lib/presentations/slide-renderer/layout";
-import { contrastIssues } from "@/lib/presentations/slide-renderer/layout-contrast";
+import {
+  backgroundTypes,
+  mergeBackgrounds,
+  resolveBackground,
+  themeRefs,
+  toPayload as backgroundsPayload,
+  type SlideBackgrounds,
+  type TypeBackground,
+} from "@/lib/presentations/slide-renderer/background";
+import { contrastIssues, fixContrast } from "@/lib/presentations/slide-renderer/layout-contrast";
 import { backgroundOf, type AnySlide } from "@/lib/presentations/slide-renderer/slides";
-import { resolveTheme } from "@/lib/presentations/slide-renderer/theme";
+import { adaptKind, resolveTheme } from "@/lib/presentations/slide-renderer/theme";
+import { getAdminApi } from "@/lib/admin/api";
 import { getTemplateDecksAdminApi } from "@/lib/template-decks/admin-api";
 import { deckKeys, deckQueries } from "@/lib/template-decks/queries";
 import type { PptxTemplate } from "@/lib/template-decks/types";
@@ -52,6 +63,7 @@ import { QueryError } from "../../QueryError";
 import { useAdminErrorText } from "../../useAdminErrorText";
 import { CopyLayoutDialog } from "./CopyLayoutDialog";
 import { RefillLayoutDialog } from "./RefillLayoutDialog";
+import { BackgroundSettings } from "./BackgroundSettings";
 import { ElementList } from "./ElementList";
 import { ElementSettings } from "./ElementSettings";
 import { LayoutCanvas } from "./LayoutCanvas";
@@ -153,6 +165,23 @@ export function SlideLayoutEditor() {
   );
 }
 
+/** Muharrir qoralamasi: elementlar maketi va tur fonlari. */
+interface LayoutDoc {
+  layouts: SlideLayouts;
+  backgrounds: SlideBackgrounds;
+}
+
+const docOf = (template: PptxTemplate): LayoutDoc => ({
+  layouts: template.slide_layouts ?? {},
+  backgrounds: template.slide_backgrounds ?? {},
+});
+
+/** Taqqoslash va yuborish uchun: API qo'shadigan `url` hisobga olinmaydi. */
+const payloadOf = (doc: LayoutDoc): LayoutDoc => ({
+  layouts: doc.layouts,
+  backgrounds: backgroundsPayload(doc.backgrounds),
+});
+
 function ToolButton({
   icon: Icon,
   label,
@@ -203,9 +232,24 @@ function LayoutWorkspace({
   const queryClient = useQueryClient();
   const errorText = useAdminErrorText();
 
-  const [saved, setSaved] = useState<SlideLayouts>(template.slide_layouts ?? {});
-  const history = useLayoutHistory(template.slide_layouts ?? {});
-  const { draft } = history;
+  const [saved, setSaved] = useState<LayoutDoc>(() => docOf(template));
+  const history = useLayoutHistory<LayoutDoc>(saved);
+  const draft = history.draft.layouts;
+  const draftBackgrounds = history.draft.backgrounds;
+  // Maket va fon bitta tarixda (Ctrl+Z ikkalasini qaytaradi), alohida o'zgartiriladi.
+  const setLayouts = (change: (prev: SlideLayouts) => SlideLayouts, coalesce?: string) =>
+    history.set((doc) => {
+      const layouts = change(doc.layouts);
+      return layouts === doc.layouts ? doc : { ...doc, layouts };
+    }, coalesce);
+  const setBackgrounds = (
+    change: (prev: SlideBackgrounds) => SlideBackgrounds,
+    coalesce?: string,
+  ) =>
+    history.set((doc) => {
+      const backgrounds = change(doc.backgrounds);
+      return backgrounds === doc.backgrounds ? doc : { ...doc, backgrounds };
+    }, coalesce);
   const [type, setType] = useState(LAYOUT_TYPES[0]);
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -214,7 +258,7 @@ function LayoutWorkspace({
   const [copyOpen, setCopyOpen] = useState(false);
   const [refillOpen, setRefillOpen] = useState(false);
 
-  const dirty = !sameLayouts(draft, saved);
+  const dirty = !sameLayouts(payloadOf(history.draft), payloadOf(saved));
   const guard = useUnsavedChangesGuard(dirty);
 
   const theme = useMemo(
@@ -236,8 +280,12 @@ function LayoutWorkspace({
   const canvasLayouts = useMemo(() => ({ ...draft, [type]: current }), [draft, type, current]);
   const customized = !!draft[type];
   const customizedTypes = useMemo(
-    () => new Set(Object.keys(draft).filter((key) => Object.keys(draft[key]).length > 0)),
-    [draft],
+    () =>
+      new Set([
+        ...Object.keys(draft).filter((key) => Object.keys(draft[key]).length > 0),
+        ...backgroundTypes(draftBackgrounds),
+      ]),
+    [draft, draftBackgrounds],
   );
   const selectedDef = defs.find((def) => def.key === selected);
 
@@ -248,19 +296,24 @@ function LayoutWorkspace({
     change: (layout: ElementLayout) => ElementLayout,
     coalesce?: string,
   ) =>
-    history.set((prev) => {
+    setLayouts((prev) => {
       const resolved = resolveSlideLayout(type, prev);
       return { ...prev, [type]: { ...resolved, [key]: change(resolved[key]) } };
     }, coalesce);
 
   const save = useMutation({
-    mutationFn: (layouts: SlideLayouts) =>
-      getTemplateDecksAdminApi().saveTemplateLayouts(template.id, layouts),
+    mutationFn: (doc: LayoutDoc) =>
+      getTemplateDecksAdminApi().saveTemplateLayouts(template.id, doc.layouts, doc.backgrounds),
     onSuccess: async (next) => {
-      setSaved(next);
-      history.replace(next);
+      const doc = { layouts: next.layouts, backgrounds: next.backgrounds };
+      setSaved(doc);
+      history.replace(doc);
       queryClient.setQueryData<PptxTemplate[]>(deckKeys.pptxTemplates, (list) =>
-        list?.map((item) => (item.id === template.id ? { ...item, slide_layouts: next } : item)),
+        list?.map((item) =>
+          item.id === template.id
+            ? { ...item, slide_layouts: next.layouts, slide_backgrounds: next.backgrounds }
+            : item,
+        ),
       );
       toast({ variant: "success", title: t("saved") });
       await queryClient.invalidateQueries({ queryKey: deckKeys.pptxTemplates });
@@ -270,9 +323,9 @@ function LayoutWorkspace({
   const refill = useMutation({
     mutationFn: (source: string) => getTemplateDecksAdminApi().autofillLayouts(template.id, source),
     onSuccess: async (next) => {
-      const layouts = next.slide_layouts ?? {};
-      setSaved(layouts);
-      history.replace(layouts);
+      const doc = docOf(next);
+      setSaved(doc);
+      history.replace(doc);
       setRefillOpen(false);
       queryClient.setQueryData<PptxTemplate[]>(deckKeys.pptxTemplates, (list) =>
         list?.map((item) => (item.id === next.id ? next : item)),
@@ -284,20 +337,30 @@ function LayoutWorkspace({
   const refillSources = sources.filter(
     (item) => listCustomizedTypes(item.slide_layouts).length > 0,
   );
+  const upload = (file: File) => getAdminApi().upload(file, "image");
   const refillDefault =
     refillSources.find((item) => item.id === template.layout_source_id)?.id ??
     refillSources.find((item) => item.is_base_layout)?.id ??
     "";
 
   const resetType = () =>
-    history.set((prev) => {
+    setLayouts((prev) => {
       const { [type]: _removed, ...rest } = prev;
       void _removed;
       return rest;
     });
+  const changeBackground = (next: TypeBackground | undefined, coalesce?: string) =>
+    setBackgrounds((prev) => {
+      if (!next) {
+        const { [type]: _removed, ...rest } = prev;
+        void _removed;
+        return type in prev ? rest : prev;
+      }
+      return { ...prev, [type]: next };
+    }, coalesce);
 
   // Ctrl+Z / Ctrl+Shift+Z (Ctrl+Y) / Ctrl+S; matn maydonida brauzerning o'z qaytarishi qoladi.
-  const doSave = () => dirty && !save.isPending && save.mutate(draft);
+  const doSave = () => dirty && !save.isPending && save.mutate(history.draft);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey)) return;
@@ -322,8 +385,11 @@ function LayoutWorkspace({
   });
 
   if (!theme) return null;
-  const kind = theme[backgroundOf(slide)];
-  const issues = contrastIssues(draft, theme);
+  const baseKind = theme[backgroundOf(slide)];
+  // O'z foni bo'lsa matn ranglari (elementlar standarti, ranglar tanlovi) shu fonga moslanadi.
+  const customBackground = resolveBackground(draftBackgrounds[type], theme, baseKind.surface);
+  const kind = customBackground ? adaptKind(baseKind, customBackground.surface) : baseKind;
+  const issues = contrastIssues(draft, theme, draftBackgrounds);
   const typeIssues = new Set(issues.filter((issue) => issue.type === type).map((i) => i.key));
 
   return (
@@ -449,6 +515,16 @@ function LayoutWorkspace({
               .map((issue) => `${issue.type}.${issue.key} (${issue.ratio.toFixed(1)})`)
               .join(", ")}
           </span>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            className="ml-auto shrink-0"
+            onClick={() => setLayouts((prev) => fixContrast(prev, theme, draftBackgrounds))}
+            data-testid="layout-contrast-fix"
+          >
+            {t("contrast.fix")}
+          </Button>
         </p>
       )}
       {save.isError && (
@@ -473,6 +549,7 @@ function LayoutWorkspace({
             slides={slides}
             theme={theme}
             layouts={draft}
+            backgrounds={draftBackgrounds}
           />
         </aside>
 
@@ -486,6 +563,7 @@ function LayoutWorkspace({
             theme={theme}
             type={type}
             layouts={canvasLayouts}
+            backgrounds={draftBackgrounds}
             selected={selected}
             onSelect={setSelected}
             onBox={(key, box, coalesce) =>
@@ -493,7 +571,7 @@ function LayoutWorkspace({
             }
             showGrid={showGrid}
             showSafe={showSafe}
-            safeArea={kind.safeArea}
+            safeArea={baseKind.safeArea}
             hovered={hovered}
             onHover={setHovered}
           />
@@ -525,6 +603,21 @@ function LayoutWorkspace({
           aria-label={t("settings")}
           className="border-border order-2 flex flex-col gap-4 overflow-y-auto border-t p-4 lg:order-3 lg:border-t-0 lg:border-l"
         >
+          <details className="border-border group border-b pb-4" open data-testid="bg-section">
+            <summary className="mb-3 flex cursor-pointer list-none items-center gap-2 text-sm font-bold">
+              <Paintbrush className="text-muted size-4" aria-hidden="true" />
+              {t("bg.title")}
+            </summary>
+            <BackgroundSettings
+              key={type}
+              type={type}
+              value={draftBackgrounds[type]}
+              theme={theme}
+              onChange={changeBackground}
+              onReset={() => changeBackground(undefined)}
+              upload={upload}
+            />
+          </details>
           <section aria-label={t("layers")} className="flex flex-col gap-1.5">
             <h3 className="text-sm font-bold">{t("layers")}</h3>
             <ElementList
@@ -579,7 +672,18 @@ function LayoutWorkspace({
         onOpenChange={setCopyOpen}
         sources={sources}
         draft={draft}
-        onApply={(source, types) => history.set((prev) => mergeLayouts(prev, source, types))}
+        draftBackgrounds={draftBackgrounds}
+        onApply={(source, types) =>
+          history.set((doc) => ({
+            layouts: mergeLayouts(doc.layouts, source.layouts, types),
+            backgrounds: mergeBackgrounds(
+              doc.backgrounds,
+              source.backgrounds,
+              types,
+              themeRefs(theme),
+            ),
+          }))
+        }
       />
       <RefillLayoutDialog
         open={refillOpen}
@@ -589,7 +693,9 @@ function LayoutWorkspace({
         }}
         sources={refillSources}
         defaultSource={refillDefault}
-        hasLayout={Object.keys(saved).length > 0}
+        hasLayout={
+          Object.keys(saved.layouts).length > 0 || backgroundTypes(saved.backgrounds).length > 0
+        }
         dirty={dirty}
         pending={refill.isPending}
         error={refill.isError ? errorText(refill.error) || t("refill.failed") : undefined}

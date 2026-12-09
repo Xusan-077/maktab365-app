@@ -12,7 +12,7 @@ from pydantic import Field, TypeAdapter, ValidationError
 from ..deck_rules import _add, _pydantic_errors
 from ..deck_schemas import DECK_SLIDE_TYPES
 from ..sanitize import strip_html_deep
-from .registry import FIRST, LAST, MAX_SLIDES, MIN_SLIDES, REGISTRY
+from .registry import ENDING, FIRST, LAST, MAX_SLIDES, MIN_SLIDES, REGISTRY
 
 DESIGN_SLIDE = Annotated[
     Union[tuple(item.schema for item in REGISTRY.values())],  # noqa: UP007 — dinamik union
@@ -67,8 +67,13 @@ def validate_design(raw: Any) -> tuple[list[dict], dict[str, list[str]]]:
     if count:
         if _type_of(slides_raw[0]) not in (None, FIRST):
             _add(errors, "slides.0.type", "first_must_be_title")
-        if _type_of(slides_raw[-1]) not in (None, LAST):
-            _add(errors, f"slides.{count - 1}.type", "last_must_be_summary")
+        for index, item in enumerate(slides_raw[:-1]):
+            if _type_of(item) == ENDING:
+                _add(errors, f"slides.{index}.type", "ending_only_last")
+        # Yakuniy slayd oxirida bo'lsa, xulosa undan oldingi slayd.
+        last = count - 2 if count > 1 and _type_of(slides_raw[-1]) == ENDING else count - 1
+        if _type_of(slides_raw[last]) not in (None, LAST):
+            _add(errors, f"slides.{last}.type", "last_must_be_summary")
     return slides, errors
 
 

@@ -1,6 +1,10 @@
 import { createHttpClient, unwrap, type HttpClient } from "@/lib/api/http-client";
 import { BFF_PREFIX } from "@/lib/auth/config";
 import type { components } from "@/lib/api/schema";
+import {
+  toPayload as backgroundsPayload,
+  type SlideBackgrounds,
+} from "@/lib/presentations/slide-renderer/background";
 import type { SlideLayouts } from "@/lib/presentations/slide-renderer/layout";
 import type {
   DeckAdmin,
@@ -249,15 +253,28 @@ export class TemplateDecksAdminApi {
     ) as PptxTemplate;
   }
 
-  /** HTML slayd elementlari maketini to'liq almashtirish (`{}` — standartga qaytarish). */
-  async saveTemplateLayouts(id: string, layouts: SlideLayouts): Promise<SlideLayouts> {
+  /**
+   * HTML slayd maketi va tur fonlarini bitta so'rovda to'liq almashtirish (`{}` — standartga
+   * qaytarish). `backgrounds` berilmasa fonlar o'zgarmaydi.
+   */
+  async saveTemplateLayouts(
+    id: string,
+    layouts: SlideLayouts,
+    backgrounds?: SlideBackgrounds,
+  ): Promise<{ layouts: SlideLayouts; backgrounds: SlideBackgrounds }> {
     const result = unwrap(
       await this.client.PUT("/api/v1/admin/presentations/templates/{id}/layouts/", {
         params: { path: { id } },
-        body: { slide_layouts: layouts },
+        body: {
+          slide_layouts: layouts,
+          ...(backgrounds ? { slide_backgrounds: backgroundsPayload(backgrounds) } : {}),
+        },
       }),
-    );
-    return (result.slide_layouts ?? {}) as SlideLayouts;
+    ) as { slide_layouts?: unknown; slide_backgrounds?: unknown };
+    return {
+      layouts: (result.slide_layouts ?? {}) as SlideLayouts,
+      backgrounds: (result.slide_backgrounds ?? {}) as SlideBackgrounds,
+    };
   }
 
   /** Shablon ko'rigi: o'zgarish bilan HTML temasi, saqlanmaydi (409 `theme_pending`). */

@@ -582,10 +582,22 @@ class HtmlThemeKindSerializer(serializers.Serializer):
     )
 
 
+class HtmlThemeExtraSerializer(serializers.Serializer):
+    id = serializers.CharField(help_text="Fon nomi: `slide_<shablondagi slayd raqami>`")
+    number = serializers.IntegerField(help_text="Shablondagi slayd raqami (1 dan)")
+    surface = serializers.CharField(help_text="Xavfsiz hudud ichidagi fonning o'rtacha rangi")
+    background_url = serializers.CharField(allow_null=True, help_text="Matnsiz fon rasmi")
+
+
 class HtmlThemeSerializer(serializers.Serializer):
     version = serializers.IntegerField()
     title = HtmlThemeKindSerializer()
     content = HtmlThemeKindSerializer()
+    extra_backgrounds = HtmlThemeExtraSerializer(
+        many=True,
+        help_text="Titul va oddiy slayddan boshqa shablon fonlari (Canva: 3-, 4-, 5-slayd…); "
+        "har slayd turiga `slide_backgrounds` orqali tanlanadi",
+    )
 
 
 def html_theme_data(theme: dict) -> dict | None:
@@ -601,7 +613,28 @@ def html_theme_data(theme: dict) -> dict | None:
             "surface": part["surface"],
             "background_url": file_url(part.get("background", "")),
         }
+    data["extra_backgrounds"] = [
+        {
+            "id": extra["id"],
+            "number": extra["number"],
+            "surface": extra["surface"],
+            "background_url": file_url(extra.get("background", "")),
+        }
+        for extra in theme.get("extras") or []
+        if isinstance(extra, dict) and extra.get("background")
+    ]
     return data
+
+
+def backgrounds_data(backgrounds: dict | None) -> dict:
+    """Saqlangan tur fonlari → API: o'z rasm uchun `url` qo'shiladi (saqlashda faqat `path`)."""
+    out: dict = {}
+    for slide_type, bg in (backgrounds or {}).items():
+        item = dict(bg)
+        if item.get("mode") == "image":
+            item["url"] = file_url(item.get("path", ""))
+        out[slide_type] = item
+    return out
 
 
 class PptxTemplateSerializer(serializers.ModelSerializer):
@@ -647,6 +680,10 @@ class PptxTemplateSerializer(serializers.ModelSerializer):
         help_text="HTML slayd elementlari maketi: `{tur: {element: {x,y,w,h,visible,style}}}` "
         "(foizda); bo'sh — standart maket",
     )
+    slide_backgrounds = serializers.SerializerMethodField(
+        help_text="Tur bo'yicha fon: `{tur: {mode: template|image|color|gradient, …, overlay}}`; "
+        "turi yo'q — shablonning o'z foni. O'z rasmda `url` qo'shiladi"
+    )
 
     class Meta:
         model = PptxTemplate
@@ -659,6 +696,7 @@ class PptxTemplateSerializer(serializers.ModelSerializer):
             "preview_url",
             "html_theme",
             "slide_layouts",
+            "slide_backgrounds",
             "is_base_layout",
             "layout_fill",
             "layout_source_id",
@@ -689,6 +727,10 @@ class PptxTemplateSerializer(serializers.ModelSerializer):
     @extend_schema_field(HtmlThemeSerializer(allow_null=True))
     def get_html_theme(self, obj: PptxTemplate) -> dict | None:
         return html_theme_data(obj.html_theme)
+
+    @extend_schema_field(serializers.DictField())
+    def get_slide_backgrounds(self, obj: PptxTemplate) -> dict:
+        return backgrounds_data(obj.slide_backgrounds)
 
 
 class PptxTemplateUploadSerializer(serializers.Serializer):
@@ -810,6 +852,12 @@ class SlideLayoutsSerializer(serializers.Serializer):
         "nisbatan foizda; `style` — fontFamily, fontSize (% eniga), color (#RRGGBB), fontWeight, "
         "fontStyle, textAlign, lineHeight, autoFit. `{}` — standartga qaytarish"
     )
+    slide_backgrounds = serializers.JSONField(
+        required=False,
+        help_text="Tur fonlari: `{tur: {mode: template|image|color|gradient, ref | path+fit+"
+        "surface | color | from+to+angle, overlay: {color, opacity}}}`. Berilmasa — "
+        "o'zgarmaydi; `{}` — hamma tur o'z foniga qaytadi",
+    )
 
     def validate_slide_layouts(self, value):
         from .deck import layouts
@@ -818,6 +866,16 @@ class SlideLayoutsSerializer(serializers.Serializer):
             return layouts.clean(value)
         except layouts.LayoutError as exc:
             raise serializers.ValidationError({exc.path or "slide_layouts": [exc.code]}) from exc
+
+    def validate_slide_backgrounds(self, value):
+        from .deck import layouts
+
+        try:
+            return layouts.clean_backgrounds(value)
+        except layouts.LayoutError as exc:
+            raise serializers.ValidationError(
+                {exc.path or "slide_backgrounds": [exc.code]}
+            ) from exc
 
 
 # --- O'quvchi jarayoni ---

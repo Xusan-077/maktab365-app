@@ -11,6 +11,13 @@ export interface TitleSlide {
   subtitle?: string | null;
 }
 
+/** Yakuniy slayd: «E'tiboringiz uchun rahmat!» va izoh (sinf, dars mavzusi). Titul bilan bir xil chiziladi. */
+export interface EndingSlide {
+  type: "ending";
+  title?: string | null;
+  description?: string | null;
+}
+
 export interface PlanSlide {
   type: "plan";
   title?: string | null;
@@ -304,8 +311,10 @@ export interface AnySlide {
   [key: string]: unknown;
 }
 
-export const SUPPORTED_TYPES: readonly SupportedType[] = [
+/** `ending` renderer'da titul sifatida chiziladi (`toSupported`). */
+export const SUPPORTED_TYPES: readonly (SupportedType | "ending")[] = [
   "title",
+  "ending",
   "plan",
   "cards_4",
   "timeline",
@@ -374,6 +383,12 @@ export function toSupported(slide: AnySlide): SupportedSlide | null {
   switch (slide.type) {
     case "title":
       return { type: "title", title: str(slide.title), subtitle: str(slide.subtitle) || null };
+    case "ending":
+      return {
+        type: "title",
+        title: str(slide.title) || ENDING_TITLE,
+        subtitle: str(slide.description) || null,
+      };
     case "plan":
     case "summary":
       return {
@@ -687,7 +702,7 @@ function imageOf(value: unknown): ImageRef {
 
 /** Fon turi: faqat titul slayd titul fonida (backend registry `background`). */
 export const backgroundOf = (slide: AnySlide): SlideBackground =>
-  slide.type === "title" ? "title" : "content";
+  slide.type === "title" || slide.type === "ending" ? "title" : "content";
 
 /** Slayd ichidagi standart sarlavhalar — slayd mazmuni (har doim o'zbekcha, backend
  * `DEFAULT_TITLE` bilan bir xil), UI matni emas. */
@@ -708,14 +723,28 @@ export const DEFAULT_TITLES = {
  * Har taqdimot oxiridagi yakuniy slayd (JSON'ga yozilmaydi, titul fonida, o'rtada). Backend
  * `deck/render.py` `ENDING` bilan bir xil — PPTX oxirida ham shu.
  */
-export const ENDING_SLIDE: TitleSlide & AnySlide = {
-  type: "title",
-  title: "E'tiboringiz uchun rahmat!",
-  subtitle: "Taqdimot yakunlandi. Savollaringiz bo'lsa, bemalol so'rang.",
-};
+export const ENDING_TITLE = "E'tiboringiz uchun rahmat!";
 
-/** Taqdimot slaydlari + oxirida yakuniy slayd. */
-export const withEnding = (slides: AnySlide[]): AnySlide[] => [...slides, ENDING_SLIDE];
+/** Backend `ending_slide(grade, topic)` bilan bir xil: izohda «8-sinf · Mavzu». */
+export function endingSlide(grade?: number | null, topic?: string | null): EndingSlide & AnySlide {
+  const parts = [grade ? `${grade}-sinf` : "", topic?.trim() ?? ""].filter(Boolean);
+  const text = parts.join(" · ");
+  return {
+    type: "ending",
+    title: ENDING_TITLE,
+    description: text ? (text.length <= 120 ? text : `${text.slice(0, 119)}…`) : null,
+  };
+}
+
+export const ENDING_SLIDE = endingSlide();
+
+/** Taqdimot slaydlari + oxirida yakuniy slayd (JSON o'zi `ending` bilan tugasa — qo'shilmaydi). */
+export const withEnding = (
+  slides: AnySlide[],
+  grade?: number | null,
+  topic?: string | null,
+): AnySlide[] =>
+  slides.at(-1)?.type === "ending" ? slides : [...slides, endingSlide(grade, topic)];
 
 /** Slayd ichidagi so'zlar (backend bilan bir xil). */
 export const SLIDE_WORDS = {

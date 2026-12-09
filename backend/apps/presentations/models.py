@@ -90,6 +90,9 @@ class PptxTemplate(UUIDModel, TimeStampedModel):
     # HTML slayd elementlari joylashuvi va matn uslubi: `{slide_type: {element: {x,y,w,h,visible,
     # style}}}` (foizda; `deck.layouts` tekshiradi). Bo'sh — renderer'ning standart maketi.
     slide_layouts = models.JSONField(default=dict, blank=True)
+    # Slayd turi bo'yicha fon: `{slide_type: {mode: template|image|color|gradient, …, overlay}}`
+    # (`deck.layouts.clean_backgrounds` tekshiradi). Turi yo'q — shablonning o'z foni.
+    slide_backgrounds = models.JSONField(default=dict, blank=True)
     # Asosiy (base) maket: yangi shablon maketi shundan avtomatik to'ldiriladi. Bittadan ko'p emas.
     is_base_layout = models.BooleanField(default=False)
     layout_fill = models.CharField(

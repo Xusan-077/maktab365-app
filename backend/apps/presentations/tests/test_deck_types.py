@@ -55,6 +55,10 @@ def deck_of(*middle: dict) -> dict:
 
 
 def errors_of(slide: dict) -> dict[str, list[str]]:
+    if slide["type"] == "ending":  # yakuniy slayd faqat oxirida turadi
+        deck = deck_of()
+        deck["slides"].append(slide)
+        return validate_design(deck)[1]
     _slides, errors = validate_design(deck_of(slide))
     return errors
 
@@ -180,7 +184,9 @@ def _render(templates, tone: str, deck: dict, images=None):
 
 @pytest.mark.parametrize("tone", ["light", "dark", "narrow"])
 def test_all_samples_render_without_overflow(templates, tone):
-    middle = [item.sample for name, item in REGISTRY.items() if name not in ("title", "summary")]
+    middle = [
+        item.sample for name, item in REGISTRY.items() if name not in ("title", "summary", "ending")
+    ]
     for start in range(0, len(middle), 14):
         slides, result = _render(templates, tone, deck_of(*middle[start : start + 14]))
         assert result.overflows == [], [(slides[o.slide]["type"], o.text) for o in result.overflows]
@@ -298,3 +304,20 @@ def test_extreme_slide_covers_every_type():
         assert extreme_slide(name)["type"] == name
     covered = {s["type"] for deck in extreme_decks() for s in deck["slides"]}
     assert covered == set(REGISTRY)
+
+
+def test_ending_slide_only_last_and_after_summary():
+    ending = REGISTRY["ending"].sample
+    deck = deck_of()
+    deck["slides"].append(ending)
+    assert validate_design(deck)[1] == {}
+    middle = deck_of(ending)
+    assert "ending_only_last" in validate_design(middle)[1]["slides.1.type"]
+
+
+def test_ending_description_has_grade_and_topic():
+    from apps.presentations.deck.render import ending_slide
+
+    assert ending_slide(8, "Kashfiyotlar")["description"] == "8-sinf · Kashfiyotlar"
+    assert "description" not in ending_slide(None, "")
+    assert len(ending_slide(8, "x" * 300)["description"]) <= 120

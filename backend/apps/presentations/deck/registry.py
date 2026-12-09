@@ -22,6 +22,7 @@ from .kinds import (
     definition,
     did_you_know,
     discussion,
+    ending,
     facts,
     fill_blanks,
     formula,
@@ -54,7 +55,8 @@ from .kinds import (
 
 MIN_SLIDES = 10
 MAX_SLIDES = 16
-FIRST, LAST = "title", "summary"
+FIRST, LAST, ENDING = "title", "summary", "ending"
+# `ENDING` — ixtiyoriy yakuniy slayd: faqat eng oxirida, undan oldin `LAST` (summary) turadi.
 
 
 @dataclass(frozen=True)
@@ -78,6 +80,7 @@ MODULES = (
     (timeline, 1),
     (quiz, 1),
     (summary, 1),
+    (ending, 1),
     (cards_2x2, 2),
     (cards_3, 2),
     (quote, 2),

@@ -404,8 +404,8 @@ def test_inline_render_is_ready_in_response(template_bytes, converter, settings)
     assert response.data["pdf_url"] and response.data["pptx_url"]
 
     retry = editor.post(f"/api/v1/admin/presentations/{response.data['id']}/render/")
-    # 1 — yuklashda kartadagi rasm (titul slayd), so'ng taqdimot ikki marta.
-    assert retry.data["render_status"] == "ready" and converter == [1, 13, 13]
+    # 0, 1 — kartadagi rasm (slayd yo'q — namuna titul), so'ng taqdimot ikki marta.
+    assert retry.data["render_status"] == "ready" and converter == [0, 1, 13, 13]
 
 
 @pytest.mark.django_db(transaction=True)
@@ -517,7 +517,7 @@ def test_each_conversion_has_own_profile_and_timeout(db, fake_soffice, monkeypat
 
 
 @pytest.mark.parametrize("kind", ["legacy", "design"])
-def test_template_preview_is_drawn_from_title_slide(
+def test_template_preview_is_drawn_from_first_slide_or_sample(
     subject, template_bytes, converter, django_capture_on_commit_callbacks, kind
 ):
     from apps.presentations.pptx_sample import build_design_template
@@ -527,8 +527,9 @@ def test_template_preview_is_drawn_from_title_slide(
     with django_capture_on_commit_callbacks(execute=True):
         response = upload(editor, data)
     assert response.status_code == 201, response.data
-    # Kartadagi rasm — faqat titul slayd; `design` shablonda HTML temasi fonlari (titul, oddiy) ham.
-    assert converter == ([1] if kind == "legacy" else [1, 2])
+    # Kartadagi rasm: avval shablonning o'z 1-slaydi (bu shablonlarda slayd yo'q — 0), so'ng
+    # namuna titul slayd; `design` shablonda HTML temasi fonlari (titul, oddiy) ham.
+    assert converter == ([0, 1] if kind == "legacy" else [0, 1, 2])
     template = PptxTemplate.objects.get()
     assert template.kind == kind and template.preview.endswith(".webp")
     listed = editor.get("/api/v1/admin/presentations/templates/").data[0]
@@ -559,3 +560,17 @@ def test_template_preview_failure_keeps_template(
     assert response.status_code == 201
     assert response.data["preview_url"] is None
     assert PptxTemplate.objects.get().preview == ""
+
+
+def test_template_preview_uses_first_page_of_template_file(
+    subject, template_bytes, converter, monkeypatch, django_capture_on_commit_callbacks
+):
+    """Shablon faylida slayd bo'lsa, karta rasmi shu 1-slayddan (namuna chizilmaydi)."""
+    from apps.presentations.tests.test_design_deck import canva_like
+
+    with django_capture_on_commit_callbacks(execute=True):
+        response = upload(client_as("editor"), canva_like())
+    assert response.status_code == 201, response.data
+    template = PptxTemplate.objects.get()
+    assert template.preview.endswith(".webp")
+    assert converter[0] == 3  # shablonning o'zi (3 slayd) — namuna emas

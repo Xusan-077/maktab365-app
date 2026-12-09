@@ -3,6 +3,7 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Rnd } from "react-rnd";
 import { useTranslations } from "next-intl";
+import type { SlideBackgrounds } from "@/lib/presentations/slide-renderer/background";
 import { SlideRenderer } from "@/components/presentations/slide-renderer/SlideRenderer";
 import {
   clampBox,
@@ -35,6 +36,7 @@ export function LayoutCanvas({
   theme,
   type,
   layouts,
+  backgrounds,
   selected,
   onSelect,
   onBox,
@@ -49,6 +51,7 @@ export function LayoutCanvas({
   type: string;
   /** To'liq (standart bilan birlashgan) maket: `{[type]: {...}}`. */
   layouts: SlideLayouts;
+  backgrounds?: SlideBackgrounds;
   selected: string | null;
   onSelect: (key: string | null) => void;
   onBox: (key: string, box: Box, coalesce?: string) => void;
@@ -263,6 +266,7 @@ export function LayoutCanvas({
         slide={slide}
         theme={theme}
         layouts={layouts}
+        backgrounds={backgrounds}
         placeholders
         overlay={overlay}
         className="rounded-md shadow-xl ring-1 ring-black/10"

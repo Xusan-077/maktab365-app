@@ -141,12 +141,30 @@ class Backgrounds:
         self.prs = prs
         self.sources = sources(prs, design)
         self.template_slides = list(prs.slides)
+        self.slides_mode = design.get("mode") == "slides"
         if design.get("mode") != "slides":
             for source in {id(s.layout): s for s in self.sources.values()}.values():
                 _strip_layout(source.layout)
 
+    def extras(self, limit: int) -> list[tuple[str, int, Source]]:
+        """`slides` rejimida titul va oddiy slayddan boshqa shablon slaydlari: `(id, raqam, manba)`,
+        `id` = `slide_<raqam>` (raqam 1 dan). Maketli shablonda — yo'q."""
+        if not self.slides_mode:
+            return []
+        used = {self.sources[kind].slide.slide_id for kind in KINDS}
+        found = []
+        for number, slide in enumerate(self.template_slides, 1):
+            if slide.slide_id in used:
+                continue
+            found.append((f"slide_{number}", number, Source(f"slide_{number}", slide=slide)))
+            if len(found) >= limit:
+                break
+        return found
+
     def new_slide(self, kind: str):
-        source = self.sources[kind]
+        return self.add_slide(self.sources[kind])
+
+    def add_slide(self, source: Source):
         layout = source.layout if source.layout is not None else source.slide.slide_layout
         slide = self.prs.slides.add_slide(layout)
         for placeholder in list(slide.placeholders):

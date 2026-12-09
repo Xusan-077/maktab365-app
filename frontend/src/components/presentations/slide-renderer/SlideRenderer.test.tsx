@@ -3,6 +3,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import uz from "@/lib/i18n/messages/uz.json";
+import type { SlideBackgrounds } from "@/lib/presentations/slide-renderer/background";
 import type { AnySlide } from "@/lib/presentations/slide-renderer/slides";
 import { resolveTheme, type HtmlThemeKind } from "@/lib/presentations/slide-renderer/theme";
 
@@ -43,7 +44,14 @@ const kind: HtmlThemeKind = {
     border_pt: 0,
   },
 };
-const theme = resolveTheme({ version: 1, title: kind, content: kind });
+const theme = resolveTheme({
+  version: 1,
+  title: kind,
+  content: kind,
+  extra_backgrounds: [
+    { id: "slide_4", number: 4, surface: "202020", background_url: "https://cdn.test/s4.webp" },
+  ],
+});
 
 function show(slide: AnySlide, imageUrl?: (assetId: string) => string | null) {
   return render(
@@ -499,5 +507,97 @@ describe("largestFit", () => {
     expect(largestFit((px) => px <= 100, 24, 72)).toBe(72);
     expect(largestFit((px) => px <= 40, 24, 72)).toBe(40);
     expect(largestFit(() => false, 24, 72)).toBeNull();
+  });
+});
+
+describe("SlideRenderer — tur foni", () => {
+  const slide: AnySlide = { type: "definition", term: "Atom", text: "Zarra" };
+
+  function showBackground(backgrounds: SlideBackgrounds | null) {
+    return render(
+      <NextIntlClientProvider locale="uz" messages={uz}>
+        <SlideRenderer slide={slide} theme={theme} backgrounds={backgrounds} />
+      </NextIntlClientProvider>,
+    );
+  }
+  const root = (container: HTMLElement) =>
+    container.querySelector<HTMLElement>("[data-background]")!;
+
+  it("fon sozlamasi yo'q — avvalgidek shablon foni", () => {
+    const { container } = showBackground(null);
+    expect(root(container).dataset.background).toBe("template");
+    expect(root(container).style.backgroundImage).toContain("https://cdn.test/bg.webp");
+    expect(container.querySelector('[data-testid="slide-overlay"]')).toBeNull();
+    // boshqa tur fonlari bu turga tegmaydi
+    const other = showBackground({ plan: { mode: "color", color: "#000000" } });
+    expect(root(other.container).dataset.background).toBe("template");
+  });
+
+  it("rang fon shablon rasmini almashtiradi", () => {
+    const { container } = showBackground({ definition: { mode: "color", color: "#101820" } });
+    expect(root(container).dataset.background).toBe("custom");
+    expect(root(container).style.backgroundColor).toBe("rgb(16, 24, 32)");
+    expect(root(container).style.backgroundImage).toBe("");
+  });
+
+  it("gradient va rasm CSS beradi", () => {
+    const gradient = showBackground({
+      definition: { mode: "gradient", from: "#000000", to: "#FFFFFF", angle: 90 },
+    });
+    expect(root(gradient.container).style.backgroundImage).toContain("linear-gradient(90deg");
+    cleanup();
+    const image = showBackground({
+      definition: {
+        mode: "image",
+        path: "images/a.webp",
+        url: "https://cdn.test/a.webp",
+        fit: "contain",
+        surface: "#222222",
+      },
+    });
+    expect(root(image.container).style.backgroundImage).toContain("https://cdn.test/a.webp");
+    expect(root(image.container).style.backgroundSize).toBe("contain");
+  });
+
+  it("qoraytirish qatlami fon ustida, rangi va zichligi bilan", () => {
+    const { container } = showBackground({
+      definition: {
+        mode: "color",
+        color: "#FFFFFF",
+        overlay: { color: "#000000", opacity: 0.4 },
+      },
+    });
+    const overlay = container.querySelector<HTMLElement>('[data-testid="slide-overlay"]')!;
+    expect(overlay.style.opacity).toBe("0.4");
+    expect(overlay.style.backgroundColor).toBe("rgb(0, 0, 0)");
+  });
+
+  it("to'q fonda matn rangi o'qiladigan rangga almashadi (kontrast ≥ 4.5)", () => {
+    const light = showBackground(null);
+    const lightColor = root(light.container).style.color;
+    cleanup();
+    const dark = showBackground({ definition: { mode: "color", color: "#101820" } });
+    const darkColor = root(dark.container).style.color;
+    expect(darkColor).not.toBe(lightColor);
+    expect(darkColor).toBe("rgb(255, 255, 255)");
+  });
+
+  it("shablonning qo'shimcha foni (slide_4) tanlansa, shu rasm va shu fonning yorqinligi", () => {
+    const { container } = showBackground({ definition: { mode: "template", ref: "slide_4" } });
+    expect(root(container).dataset.background).toBe("custom");
+    expect(root(container).style.backgroundImage).toContain("https://cdn.test/s4.webp");
+    expect(root(container).style.color).toBe("rgb(255, 255, 255)"); // to'q fon — oq matn
+  });
+
+  it("shablonda yo'q fon (slide_9) — shablonning odatiy foni qoladi", () => {
+    const { container } = showBackground({ definition: { mode: "template", ref: "slide_9" } });
+    expect(root(container).dataset.background).toBe("template");
+  });
+
+  it("manzili yo'q rasm — shablon foni qoladi", () => {
+    const { container } = showBackground({
+      definition: { mode: "image", path: "images/a.webp", fit: "cover", surface: "#222222" },
+    });
+    expect(root(container).dataset.background).toBe("template");
   });
 });

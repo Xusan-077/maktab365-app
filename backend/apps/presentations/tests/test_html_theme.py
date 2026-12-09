@@ -87,7 +87,8 @@ def test_style_change_restyles_without_libreoffice(
     theme = PptxTemplate.objects.get(pk=template_id).html_theme
     assert theme["content"]["background"] == old["content"]["background"]
     assert covers_storage().exists(old["content"]["background"])
-    assert converter == [1]  # faqat kartadagi rasm; fonlar qayta chizilmadi
+    # faqat kartadagi rasm (1-slayd yo'q, so'ng namuna titul); fonlar qayta chizilmadi
+    assert converter == [0, 1]
 
 
 def test_background_change_rebuilds(
@@ -184,3 +185,60 @@ def test_command_fills_missing(subject, design_bytes, converter):
     assert PptxTemplate.objects.get(pk=template_id).html_theme == {}
     call_command("template_themes", "--missing-only")
     assert PptxTemplate.objects.get(pk=template_id).html_theme["title"]["background"]
+
+
+def test_slides_mode_extracts_every_other_template_slide():
+    """Canva kabi shablon (3 slayd): 1 — titul, 2 — oddiy; qolgani qo'shimcha fon sifatida."""
+    from pptx import Presentation as PptxFile
+
+    from apps.presentations.pptx_rules import inspect_template
+
+    from .test_design_deck import canva_like
+
+    data = canva_like()
+    design = inspect_template(data).design
+    assert design["mode"] == "slides"
+    pages = []
+
+    def to_pdf(pptx: bytes) -> bytes:
+        pages.append(len(PptxFile(io.BytesIO(pptx)).slides))
+        return fake_pdf(pages[-1])
+
+    result = html_theme.build(data, design, to_pdf)
+    extras = result.theme.get("extras") or []
+    assert [e["id"] for e in extras] == [
+        f"slide_{n}"
+        for n in range(1, 4)
+        if n not in (design["title_slide"], design["content_slide"])
+    ]
+    assert pages == [2 + len(extras)]
+    assert set(result.images) == {"title", "content", *(e["id"] for e in extras)}
+    for extra in extras:
+        assert extra["number"] == int(extra["id"].split("_")[1])
+        assert len(extra["surface"]) == 6
+
+
+def test_restyle_keeps_extra_backgrounds():
+    from PIL import Image as PilImage
+
+    from apps.presentations.deck.background import default_safe_area
+
+    buf = io.BytesIO()
+    PilImage.new("RGB", (1920, 1080), "#808080").save(buf, "WEBP")
+    theme = {
+        "version": 1,
+        "source": html_theme.background_source({"mode": "layouts"}),
+        "title": {"background": "t"}, "content": {"background": "c"},
+        "extras": [{"id": "slide_3", "number": 3, "surface": "000000", "background": "x"}],
+    }  # fmt: skip
+    design = {
+        "mode": "layouts",
+        "safe_area": {"title": default_safe_area(), "content": default_safe_area()},
+    }
+    from unittest import mock
+
+    with mock.patch.object(html_theme, "styles", return_value={"title": {}, "content": {}}):
+        out = html_theme.restyle(theme, b"", design, lambda key: buf.getvalue())
+    assert out["extras"][0]["id"] == "slide_3"
+    assert out["extras"][0]["background"] == "x"
+    assert out["extras"][0]["surface"] == "808080"

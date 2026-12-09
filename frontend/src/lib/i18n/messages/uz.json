@@ -4562,7 +4562,9 @@
         "overwrite": "Diqqat: joriy shablonda sozlangan {count} ta tur ustiga yoziladi ({types}). «Saqlash» bosilguncha serverga yozilmaydi, Ctrl+Z bilan qaytarish mumkin.",
         "note": "Tanlanmagan va manbada sozlanmagan turlar o'zgarmaydi.",
         "cancel": "Bekor qilish",
-        "confirm": "Nusxalash ({count})"
+        "confirm": "Nusxalash ({count})",
+        "imageWarning": "Diqqat: {types} turlarida o'z rasmingiz fon qilingan. Rasm nusxalanmaydi — ikkala shablon bir xil rasm fayliga havola qiladi.",
+        "bgNote": "Turning fon sozlamasi ham ko'chadi."
       },
       "refill": {
         "open": "Qaytadan to'ldirish",
@@ -4583,7 +4585,61 @@
       "contrast": {
         "warning": "{count} ta elementda matn va fon kontrasti past (WCAG 4.5 dan kam):",
         "element": "Kontrast past",
-        "field": "Matn rangi fonda yomon o'qiladi (kontrast 4.5 dan past). Boshqa rang tanlang."
+        "field": "Matn rangi fonda yomon o'qiladi (kontrast 4.5 dan past). Boshqa rang tanlang.",
+        "fix": "Matn rangini fonga moslash"
+      },
+      "bg": {
+        "title": "Fon",
+        "custom": "Maxsus fon",
+        "standard": "Shablon foni",
+        "source": "Fon manbasi",
+        "modes": {
+          "template": "Shablon foni",
+          "image": "Rasm yuklash",
+          "color": "Rang",
+          "gradient": "Gradient"
+        },
+        "templateTitle": "Titul slayd foni",
+        "templateContent": "Oddiy slayd foni",
+        "templatePick": "Shablondagi fonlardan birini tanlang",
+        "upload": "Rasm yuklash",
+        "replace": "Rasmni almashtirish",
+        "uploading": "Yuklanmoqda…",
+        "uploadHint": "JPG, PNG yoki WebP, {size} MB gacha. Rasm 1920×1080 ga moslashtirilib, WebP ga siqiladi.",
+        "noImage": "Rasm hali yuklanmagan",
+        "errors": {
+          "unsupported": "Faqat JPG, PNG yoki WebP rasm yuklash mumkin.",
+          "tooLarge": "Rasm {size} MB dan katta.",
+          "decode": "Rasmni o'qib bo'lmadi.",
+          "compress": "Rasmni siqib bo'lmadi.",
+          "failed": "Rasm yuklanmadi. Qayta urinib ko'ring."
+        },
+        "fit": "Moslashtirish",
+        "fitCover": "To'ldirish",
+        "fitContain": "Sig'dirish",
+        "color": "Rang",
+        "colorHex": "Fon rangi (HEX)",
+        "gradientFrom": "Boshlanish rangi",
+        "gradientTo": "Tugash rangi",
+        "direction": "Yo'nalish",
+        "directions": {
+          "0": "Yuqoriga",
+          "45": "Yuqori o'ngga",
+          "90": "O'ngga",
+          "135": "Pastki o'ngga",
+          "180": "Pastga",
+          "225": "Pastki chapga",
+          "270": "Chapga",
+          "315": "Yuqori chapga"
+        },
+        "overlay": "Qoraytirish",
+        "overlayHint": "Fon ustiga rangli qatlam qo'yiladi: matn yaxshiroq o'qiladi.",
+        "overlayOpacity": "Zichlik",
+        "overlayColor": "Qatlam rangi",
+        "overlayColorHex": "Qatlam rangi (HEX)",
+        "reset": "Standartga qaytarish",
+        "resetLabel": "Fonni standartga qaytarish",
+        "templateSlide": "{number}-slayd foni"
       }
     },
     "lab": {
