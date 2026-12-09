@@ -39,6 +39,8 @@ export interface SupportFormProps {
   /** Muvaffaqiyat holatidagi tugma (masalan, dialogni yopish); berilmasa "Yana xabar yuborish". */
   onDone?: () => void;
   doneLabel?: string;
+  /** Tur oldindan tanlangan (`defaultKind`) bo'lsa, tanlash qatori yashiriladi. */
+  hideKindPicker?: boolean;
 }
 
 /** "Yordam va aloqa" formasi: marketing sahifasi, panel va mavzudagi "Xato topdingizmi?" dialogi. */
@@ -51,6 +53,7 @@ export function SupportForm({
   page,
   onDone,
   doneLabel,
+  hideKindPicker = false,
 }: SupportFormProps) {
   const t = useTranslations("support");
   const { signedIn } = useAuth();
@@ -138,7 +141,7 @@ export function SupportForm({
       onSubmit={handleSubmit((values) => send.mutate(values))}
       className="flex flex-col gap-5"
     >
-      <fieldset className="flex flex-col gap-2">
+      <fieldset className={cn("flex flex-col gap-2", hideKindPicker && "sr-only")}>
         <legend className="mb-1 text-sm font-medium">{t("kindLabel")}</legend>
         <div className="flex flex-wrap gap-2">
           {SUPPORT_KINDS.map((kind) => (

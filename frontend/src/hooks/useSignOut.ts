@@ -16,11 +16,17 @@ export function useSignOut() {
 
   return useCallback(
     async ({ redirect = true }: { redirect?: boolean } = {}) => {
-      broadcastSessionEvent("signed-out");
+      // Avval havodagi so'rovlar to'xtatiladi: ular (BFF `auth()`) cookie'ni qayta yozib, chiqishni
+      // bekor qilib qo'yardi. Keshni `clear()` qilish ham darhol qayta so'rov yuborardi — shuning
+      // uchun u cookie o'chgandan keyin.
+      await queryClient.cancelQueries();
       setApiSession(null);
+      await signOut({ redirect: false });
+      broadcastSessionEvent("signed-out");
       queryClient.clear();
-      if (redirect) await signOut({ redirectTo: `/${locale}` });
-      else await signOut({ redirect: false });
+      // To'liq yuklash: xotiradagi holat (sessiya, kesh, store'lar) hammasi yangidan boshlanadi.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- ataylab to'liq yuklash
+      if (redirect) window.location.assign(`${window.location.origin}/${locale}`);
     },
     [queryClient, locale],
   );

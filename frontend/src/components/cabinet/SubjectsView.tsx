@@ -14,11 +14,13 @@ import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { Link } from "@/lib/i18n/navigation";
 import { pdfQueries } from "@/lib/pdf-books/queries";
+import { usePathBase } from "@/hooks/useAppBase";
 import { catalogPath } from "@/lib/utils/routes";
 import { EmptyText } from "./Panel";
 
 /** Fanlarim: o'qiy boshlangan fanlar va ulardagi o'qilgan kitoblar ulushi. */
 export function SubjectsView() {
+  const base = usePathBase();
   const t = useTranslations("library.subjects");
   const locale = useLocale() as Locale;
   const { signedIn } = useAuth();
@@ -35,7 +37,7 @@ export function SubjectsView() {
         <EmptyState
           icon={GraduationCap}
           action={
-            <Link href={catalogPath()} className={buttonVariants({ variant: "secondary" })}>
+            <Link href={catalogPath(base)} className={buttonVariants({ variant: "secondary" })}>
               {t("browse")}
             </Link>
           }
@@ -53,7 +55,7 @@ export function SubjectsView() {
               >
                 <div className="flex flex-col gap-1">
                   <Link
-                    href={`${catalogPath()}?subject=${subject.slug}`}
+                    href={`${catalogPath(base)}?fan=${subject.slug}`}
                     className="text-lg font-semibold hover:underline"
                   >
                     {title}

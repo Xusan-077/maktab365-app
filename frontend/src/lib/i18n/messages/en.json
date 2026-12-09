@@ -480,7 +480,8 @@
       "confirmTitle": "Delete your account?",
       "confirmText": "Your profile and personal data will be deleted and you won't be able to sign in to this account again. You can download your data first.",
       "cancel": "Cancel",
-      "confirmDelete": "Yes, delete"
+      "confirmDelete": "Yes, delete",
+      "exportConfirm": "Download"
     },
     "security": {
       "title": "Security",
@@ -510,7 +511,8 @@
         "addEmailCode": "Link an email code",
         "linked": "Sign-in method linked",
         "removed": "Sign-in method removed",
-        "loadFailed": "Couldn't load sign-in methods. Refresh the page."
+        "loadFailed": "Couldn't load sign-in methods. Refresh the page.",
+        "count": "{count}"
       },
       "setPassword": {
         "title": "Set a password",
@@ -519,8 +521,20 @@
         "passwordConfirm": "Repeat the password",
         "submit": "Set password",
         "done": "Password set"
-      }
-    }
+      },
+      "passwordSet": "Set",
+      "passwordNotSet": "Not set",
+      "logoutAllTitle": "Sign out on all devices?"
+    },
+    "profileHint": "Name, role, subjects and grades",
+    "role": {
+      "student": "Student",
+      "teacher": "Teacher"
+    },
+    "cancel": "Cancel",
+    "signOutTitle": "Sign out?",
+    "signOutText": "This device's session will be closed. You'll need a sign-in method to come back.",
+    "confirmSignOut": "Yes, sign out"
   },
   "cabinet": {
     "title": "Dashboard",
@@ -544,7 +558,10 @@
       "saved": "Saved",
       "home": "Home",
       "textbooks": "Textbooks",
-      "quizzes": "My quizzes"
+      "games": "Games",
+      "presentations": "Presentations",
+      "mine": "Mine",
+      "site": "From the website"
     }
   },
   "panel": {
@@ -579,7 +596,19 @@
         "bookmarks": "Press “Save” on a textbook and it appears under “Saved”.",
         "progress": "Your last opened page is remembered: “Continue” on the home page takes you there."
       },
-      "formTitle": "Send a message"
+      "formTitle": "Write to us",
+      "kindHints": {
+        "question": "A question about the platform or textbooks",
+        "suggestion": "How we can do better",
+        "bug": "A page is broken or looks wrong",
+        "content_error": "A mistake in text, a picture or an answer"
+      },
+      "tipTitles": {
+        "search": "Quick search",
+        "bookmarks": "Saving",
+        "progress": "Pick up where you left off"
+      },
+      "done": "Done"
     }
   },
   "aboutPage": {
@@ -2828,7 +2857,12 @@
     "emptyText": "Try changing the filters or clear them all.",
     "errorText": "Couldn't load textbooks. Please try again later.",
     "retry": "Try again",
-    "subjectChip": "Subject: {name}"
+    "subjectChip": "Subject: {name}",
+    "clearSearch": "Clear search",
+    "resetShort": "Clear",
+    "subject": "Subject",
+    "allSubjects": "All subjects",
+    "allGroups": "All"
   },
   "topic": {
     "title": "Topic",
@@ -3205,201 +3239,6 @@
       "showLess": "Show less",
       "topicsPartial": "{count}+ topics",
       "chapter": "Chapter"
-    }
-  },
-  "quizzes": {
-    "list": {
-      "title": "My quizzes",
-      "description": "Light quizzes you create yourself: trivia, IQ, logic and more.",
-      "new": "New quiz",
-      "searchLabel": "Search quizzes",
-      "searchPlaceholder": "Search by quiz title",
-      "categoryFilter": "By category",
-      "allCategories": "All",
-      "loading": "Loading quizzes",
-      "noResults": "Nothing found. Try changing the search or category.",
-      "emptyTitle": "You have no quizzes yet",
-      "emptyHint": "Create your first quiz and play it yourself."
-    },
-    "card": {
-      "meta": "{count, plural, one {# question} other {# questions}}",
-      "public": "Public",
-      "private": "Private",
-      "noAttempts": "Not played yet",
-      "best": "Best result: {percent}%",
-      "play": "Play",
-      "edit": "Edit",
-      "duplicate": "Duplicate",
-      "deleteLabel": "Delete quiz “{title}”",
-      "results": "Results",
-      "copyLink": "Copy link",
-      "linkCopied": "Link copied",
-      "linkCopyFailed": "Could not copy the link",
-      "copyTitle": "{title} (copy)",
-      "duplicated": "Quiz duplicated",
-      "duplicateFailed": "Could not duplicate the quiz"
-    },
-    "delete": {
-      "title": "Delete this quiz?",
-      "description": "“{title}” and all its results will be deleted permanently. This cannot be undone.",
-      "cancel": "Cancel",
-      "confirm": "Delete",
-      "done": "Quiz deleted",
-      "failed": "Could not delete the quiz"
-    },
-    "form": {
-      "newTitle": "New quiz",
-      "editTitle": "Edit quiz",
-      "lead": "Enter the title, settings and questions. Each question has 2–6 options and one correct answer.",
-      "loading": "Loading quiz",
-      "saved": "Changes saved",
-      "created": "Quiz created",
-      "saveFailed": "Could not save the quiz",
-      "fixErrors": "Fix the fields marked in red.",
-      "cancel": "Cancel",
-      "saveChanges": "Save",
-      "create": "Create quiz",
-      "basics": {
-        "title": "Basics",
-        "name": "Title",
-        "namePlaceholder": "For example, Trivia: Round 1",
-        "description": "Description (optional)",
-        "descriptionPlaceholder": "A short note about the quiz",
-        "cover": "Cover image (optional)"
-      },
-      "category": {
-        "label": "Category",
-        "none": "No category",
-        "add": "New category",
-        "added": "Category added",
-        "nameLabel": "Category name",
-        "namePlaceholder": "For example, Movies",
-        "save": "Add",
-        "cancel": "Cancel",
-        "errors": {
-          "required": "Enter a category name",
-          "exists": "This category already exists",
-          "failed": "Could not add the category"
-        }
-      },
-      "image": {
-        "add": "Choose image",
-        "replace": "Replace",
-        "remove": "Remove",
-        "hint": "JPG, PNG or WebP, up to 5 MB.",
-        "errors": {
-          "type": "Only JPG, PNG or WebP images can be uploaded",
-          "size": "The image must not exceed 5 MB",
-          "upload": "Could not upload the image. Please try again."
-        }
-      },
-      "settings": {
-        "title": "Settings",
-        "timer": "Time per question",
-        "timerOff": "No timer",
-        "seconds": "{seconds} s",
-        "shuffleQuestions": "Shuffle questions",
-        "shuffleQuestionsHint": "The question order changes every time you play",
-        "shuffleOptions": "Shuffle options",
-        "shuffleOptionsHint": "Options change places in every question",
-        "visibility": "Who can see it",
-        "private": "Private",
-        "public": "Open by link",
-        "privateHint": "Only you can see and play it.",
-        "publicHint": "Anyone with the link can play (no sign-in needed); results are not saved."
-      },
-      "questions": {
-        "title": "Questions ({count})",
-        "add": "Add question"
-      },
-      "question": {
-        "heading": "Question {number}",
-        "moveUp": "Move question up",
-        "moveDown": "Move question down",
-        "remove": "Delete question",
-        "text": "Question text",
-        "textPlaceholder": "Write the question",
-        "image": "Question image (optional)"
-      },
-      "options": {
-        "legend": "Answer options",
-        "markCorrect": "Option {number} is the correct answer",
-        "label": "Option {number}",
-        "placeholder": "Option {number} text",
-        "remove": "Remove option {number}",
-        "hint": "Pick the correct answer with the mark on the left.",
-        "add": "Add option"
-      },
-      "errors": {
-        "titleRequired": "Enter a title",
-        "titleTooLong": "The title is too long",
-        "descriptionTooLong": "The description is too long",
-        "questionsMin": "Add at least one question",
-        "questionsMax": "No more than {max} questions",
-        "questionRequired": "Enter the question text",
-        "questionTooLong": "The question text is too long",
-        "optionRequired": "Enter the option text",
-        "optionTooLong": "The option text is too long",
-        "optionsMin": "At least {min} options are required",
-        "optionsMax": "No more than {max} options",
-        "correctRequired": "Mark exactly one correct answer",
-        "quizzes_limit": "You have reached the quiz limit. Delete the ones you no longer need."
-      }
-    },
-    "play": {
-      "title": "Play quiz",
-      "loadingTitle": "Quiz",
-      "loading": "Loading quiz",
-      "options": "Answer options",
-      "correctMark": "(correct answer)",
-      "wrongMark": "(your wrong answer)",
-      "correct": "Correct! Well done!",
-      "wrong": "Wrong. The correct answer is shown in green.",
-      "timeUp": "Time is up. The correct answer is shown in green.",
-      "progress": "Question {current} of {total}",
-      "progressLabel": "Quiz progress",
-      "timeLeft": "{seconds} s left",
-      "next": "Next question",
-      "finish": "See result",
-      "checkFailed": "Could not check the answer. Check your connection and tap again.",
-      "history": "Results history",
-      "backToList": "Back to my quizzes",
-      "saving": "Saving result…",
-      "saved": "Result saved",
-      "saveFailed": "Could not save the result.",
-      "retrySave": "Try again"
-    },
-    "result": {
-      "yourScore": "Your score",
-      "time": "Time spent: {time}",
-      "message": {
-        "great": "Excellent result!",
-        "good": "Good, try once more!",
-        "retry": "Not this time — play again."
-      },
-      "replay": "Play again",
-      "mistakes": "Mistakes ({count})",
-      "correctList": "Correct answers ({count})",
-      "yourAnswer": "Your answer",
-      "noAnswer": "no answer",
-      "correctAnswer": "Correct answer"
-    },
-    "results": {
-      "title": "Results history",
-      "loading": "Loading results",
-      "empty": "This quiz has not been played yet. Start your first attempt.",
-      "play": "Play",
-      "best": "Best result: {score} of {total} ({percent}%)",
-      "bestBadge": "Best",
-      "time": "{time}"
-    },
-    "public": {
-      "title": "Quiz",
-      "loading": "Loading quiz",
-      "meta": "{count, plural, one {# question} other {# questions}}",
-      "timer": "{seconds} s per question",
-      "start": "Start",
-      "notSaved": "This is an open quiz: your result is not saved."
     }
   },
   "books": {
@@ -4632,6 +4471,168 @@
       "problem": "Problem",
       "overflowItem": "Text doesn't fit: “{text}”",
       "contrastItem": "{role} colour lacks contrast ({from}) — {to} is used instead"
+    }
+  },
+  "teacherGames": {
+    "list": {
+      "title": "Games",
+      "description": "Interactive games you created: Mystery box, Lucky wheel and Tug of war. Only you can see them.",
+      "new": "Add new game",
+      "loading": "Loading games",
+      "emptyTitle": "You have no games yet",
+      "emptyHint": "Create your first game and play it in class."
+    },
+    "card": {
+      "meta": "{count} questions",
+      "created": "Created: {date}",
+      "play": "Play",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteLabel": "Delete game “{title}”"
+    },
+    "delete": {
+      "title": "Delete this game?",
+      "description": "“{title}” and all its questions will be permanently deleted. This cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "done": "Game deleted",
+      "failed": "Could not delete the game"
+    },
+    "form": {
+      "newTitle": "New game",
+      "editTitle": "Edit game",
+      "lead": "Enter a name and questions: you can then play it as Mystery box, Lucky wheel or Tug of war — the questions stay the same. Each question has 4 options and one correct answer.",
+      "loading": "Loading game",
+      "saved": "Changes saved",
+      "created": "Game created",
+      "saveFailed": "Could not save the game",
+      "fixErrors": "Fix the fields marked in red.",
+      "cancel": "Cancel",
+      "saveChanges": "Save",
+      "create": "Create game",
+      "basics": {
+        "name": "Game title",
+        "namePlaceholder": "For example, Grade 7: History battle"
+      },
+      "questions": {
+        "title": "Questions ({count})",
+        "add": "Add question",
+        "hint": "At least {min} questions are required."
+      },
+      "question": {
+        "heading": "Question {number}",
+        "moveUp": "Move question up",
+        "moveDown": "Move question down",
+        "remove": "Remove question",
+        "text": "Question text",
+        "textPlaceholder": "Write the question",
+        "image": "Question image (optional)",
+        "difficulty": "Difficulty (affects points)",
+        "difficulties": {
+          "easy": "Easy",
+          "medium": "Medium",
+          "hard": "Hard"
+        }
+      },
+      "options": {
+        "legend": "Answer options",
+        "markCorrect": "Option {letter} is correct",
+        "label": "Option {letter}",
+        "placeholder": "Option {letter} text",
+        "hint": "Mark the correct answer with the button on the left."
+      },
+      "errors": {
+        "titleRequired": "Enter a game title",
+        "titleTooLong": "Title is too long",
+        "questionRequired": "Enter the question text",
+        "questionTooLong": "Question text is too long",
+        "optionRequired": "Enter the option text",
+        "optionTooLong": "Option text is too long",
+        "optionsCount": "Exactly {count} options are required",
+        "correctRequired": "Mark exactly one correct answer",
+        "questionsMin": "At least {min} questions are required",
+        "questionsMax": "No more than {max} questions",
+        "games_limit": "You have reached the game limit"
+      },
+      "image": {
+        "add": "Choose image",
+        "replace": "Replace",
+        "remove": "Remove",
+        "hint": "JPG, PNG or WebP, up to 5 MB.",
+        "errors": {
+          "type": "Only JPG, PNG or WebP images can be uploaded",
+          "size": "The image must not exceed 5 MB",
+          "upload": "Could not upload the image. Please try again."
+        }
+      },
+      "draft": {
+        "restored": "Draft restored: your unsaved changes are back.",
+        "discard": "Start over"
+      }
+    },
+    "play": {
+      "title": "Play game",
+      "lead": "Choose teams and the number of questions — the game starts in full screen.",
+      "loading": "Loading game",
+      "questions": "{count} questions",
+      "fullscreenHint": "Full-screen mode turns on automatically for projectors.",
+      "back": "Back to my games",
+      "start": "Play",
+      "formatsHint": "3 game formats available"
+    }
+  },
+  "teacherPresentations": {
+    "list": {
+      "title": "Presentations",
+      "description": "Upload your own PDF presentations and show them full screen in class.",
+      "upload": "Upload presentation",
+      "loading": "Loading",
+      "emptyTitle": "No presentations yet",
+      "emptyHint": "Upload a PDF — only you can see it."
+    },
+    "card": {
+      "meta": "{pages} pages · {size} MB",
+      "open": "Open",
+      "download": "Download",
+      "delete": "Delete",
+      "deleteLabel": "Delete presentation “{title}”"
+    },
+    "upload": {
+      "title": "Upload presentation",
+      "name": "Title",
+      "namePlaceholder": "e.g. History grade 7: Amir Temur",
+      "file": "PDF file",
+      "choose": "Choose file",
+      "replace": "Another file",
+      "hint": "PDF only, up to 50 MB.",
+      "progress": "Uploading",
+      "cancel": "Cancel",
+      "submit": "Upload",
+      "uploading": "Uploading…",
+      "done": "Presentation uploaded",
+      "errors": {
+        "titleRequired": "Enter a title",
+        "fileRequired": "Choose a PDF file",
+        "notPdf": "Only PDF files can be uploaded",
+        "tooLarge": "File is too large (up to 50 MB)",
+        "encrypted": "Password-protected PDFs are not accepted",
+        "invalid": "The PDF is damaged or unreadable",
+        "limit": "Presentation limit reached",
+        "network": "No connection to the server",
+        "failed": "Upload failed. Please try again"
+      }
+    },
+    "delete": {
+      "title": "Delete presentation",
+      "description": "“{title}” will be deleted permanently.",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "done": "Presentation deleted",
+      "failed": "Could not delete"
+    },
+    "view": {
+      "title": "Presentation",
+      "loading": "Loading"
     }
   }
 }

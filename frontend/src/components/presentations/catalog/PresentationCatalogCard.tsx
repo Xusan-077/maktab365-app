@@ -22,7 +22,7 @@ import {
 } from "@/lib/presentations/catalog";
 import { plainText } from "@/lib/presentations/rich-text";
 import type { SlideType } from "@/lib/presentations/types";
-import { deckPath, presentationPath } from "@/lib/utils/routes";
+import { deckPath, presentationPath, ROUTES } from "@/lib/utils/routes";
 import type { LocalizedText } from "@/types/i18n";
 import "@/components/presentations/deck.css";
 
@@ -47,19 +47,29 @@ export interface PresentationCatalogCardProps {
   item: PresentationCard;
   /** Bosh sahifada qisqaroq (tavsifsiz). */
   compact?: boolean;
+  /** `ustoz` — erkin mavzu taqdimoti panel ichidagi sahifada ochiladi. */
+  base?: "ustoz";
 }
 
 /**
  * Katalog kartasi: tepada fan temasidagi «mini slayd» (slayd har doim yorug' qog'oz, `deck.css`),
  * ostida darslik (erkin mavzuda — fan), qisqa tavsif va sonlar. Butun karta — pleerga havola.
  */
-export function PresentationCatalogCard({ item, compact = false }: PresentationCatalogCardProps) {
+export function PresentationCatalogCard({
+  item,
+  compact = false,
+  base,
+}: PresentationCatalogCardProps) {
   const t = useTranslations("presentationsCatalog");
   const locale = useLocale() as Locale;
   const subject = localized(item.subject_title ?? item.book?.subject?.title, locale);
   // Darslik mavzusi — darslik ichidagi pleerga; erkin mavzu — `/taqdimot/<id>` sahifasiga.
   const href =
-    item.book && item.chapter_id ? presentationPath(item.book, item.chapter_id) : deckPath(item.id);
+    item.book && item.chapter_id
+      ? presentationPath(item.book, item.chapter_id)
+      : base === "ustoz"
+        ? `${ROUTES.teacherPresentationCatalog}/${item.id}`
+        : deckPath(item.id);
   const bookTitle = item.book ? localized(item.book.title, locale) : subject;
   const types = featuredSlideTypes(item.slide_types);
   const summary = compact ? "" : cardSummary(item.summary);

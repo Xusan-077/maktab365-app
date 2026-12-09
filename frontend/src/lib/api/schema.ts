@@ -2481,6 +2481,189 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teacher-games/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ustozning o'z o'yinlari (admin o'yinlari va begonalarniki chiqmaydi) */
+        get: operations["teacher_games_list"];
+        put?: never;
+        post: operations["teacher_games_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher-games/uploads/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Savol rasmi: ustoz yuklaydi, natijadagi `path` o'yin yozilganda beriladi. */
+        post: operations["teacher_games_uploads_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher-games/check/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Javobni tekshirish (faqat o'z o'yini savoli) */
+        post: operations["teacher_games_check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher-games/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["teacher_games_retrieve"];
+        put: operations["teacher_games_update"];
+        post?: never;
+        delete: operations["teacher_games_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher-games/{id}/play/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tasodifiy savollar (variantlar aralashgan); `is_correct` o'rniga `answer_token` */
+        get: operations["teacher_games_play"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher-presentations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["teacher_presentations_list"];
+        put?: never;
+        /** Taqdimot yozuvini yaratish (PDF keyin `upload/` bilan yuklanadi) */
+        post: operations["teacher_presentations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher-presentations/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["teacher_presentations_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["teacher_presentations_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["teacher_presentations_update"];
+        trace?: never;
+    };
+    "/api/v1/teacher-presentations/{id}/upload-init/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** PDF yuklashni boshlash: `direct` — R2/S3 multipart, `proxy` — lokal (dev) */
+        post: operations["teacher_presentations_upload_init"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher-presentations/{id}/upload-complete/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["teacher_presentations_upload_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher-presentations/{id}/upload-abort/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["teacher_presentations_upload_abort"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher-presentations/{id}/upload/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lokal (dev) rejim: PDF'ni backend orqali yuklash (R2/S3 da 409) */
+        post: operations["teacher_presentations_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/books/": {
         parameters: {
             query?: never;
@@ -4854,6 +5037,9 @@ export interface components {
             status?: components["schemas"]["SupportStatusEnum"];
             staff_note?: string;
         };
+        PatchedTeacherPresentationRequest: {
+            title?: string;
+        };
         PatchedUserAdminUpdateRequest: {
             display_name?: string;
             role?: components["schemas"]["RoleEnum"];
@@ -6229,10 +6415,123 @@ export interface components {
             open_goals: number;
             grades: components["schemas"]["TeacherGrade"][];
         };
+        /** @description To'liq o'yin (faqat egasi): savollar variantlari `is_correct` bilan, nested yoziladi. */
+        TeacherGame: {
+            /** Format: uuid */
+            readonly id: string;
+            title: string;
+            questions: components["schemas"]["TeacherGameQuestion"][];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        TeacherGameCheckRequestRequest: {
+            answer_token: string;
+            /** Format: uuid */
+            option_id: string;
+        };
+        TeacherGameCheckResult: {
+            correct: boolean;
+            /** Format: uuid */
+            correct_option_id: string;
+        };
+        TeacherGameList: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly title: string;
+            readonly question_count: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        TeacherGameOption: {
+            /** Format: uuid */
+            id?: string;
+            text: string;
+            is_correct?: boolean;
+        };
+        TeacherGameOptionRequest: {
+            /** Format: uuid */
+            id?: string;
+            text: string;
+            is_correct?: boolean;
+        };
+        TeacherGamePlay: {
+            game: components["schemas"]["TeacherGameList"];
+            questions: components["schemas"]["TeacherGamePlayQuestion"][];
+        };
+        TeacherGamePlayOption: {
+            /** Format: uuid */
+            id: string;
+            readonly text: {
+                uz?: string;
+            };
+        };
+        TeacherGamePlayQuestion: {
+            /** Format: uuid */
+            id: string;
+            readonly text: {
+                uz?: string;
+            };
+            readonly image: string | null;
+            difficulty: components["schemas"]["DifficultyEnum"];
+            options: components["schemas"]["TeacherGamePlayOption"][];
+            readonly answer_token: string;
+        };
+        TeacherGameQuestion: {
+            /** Format: uuid */
+            id?: string;
+            text: string;
+            image?: string | null;
+            /** Format: uri */
+            readonly image_url: string | null;
+            /** @default medium */
+            difficulty: components["schemas"]["DifficultyEnum"];
+            options: components["schemas"]["TeacherGameOption"][];
+        };
+        TeacherGameQuestionRequest: {
+            /** Format: uuid */
+            id?: string;
+            text: string;
+            image?: string | null;
+            /** @default medium */
+            difficulty: components["schemas"]["DifficultyEnum"];
+            options: components["schemas"]["TeacherGameOptionRequest"][];
+        };
+        /** @description To'liq o'yin (faqat egasi): savollar variantlari `is_correct` bilan, nested yoziladi. */
+        TeacherGameRequest: {
+            title: string;
+            questions: components["schemas"]["TeacherGameQuestionRequest"][];
+        };
+        TeacherGameUploadRequestRequest: {
+            /** Format: binary */
+            file: string;
+        };
+        TeacherGameUploadResult: {
+            path: string;
+            url: string;
+        };
         TeacherGrade: {
             grade: number;
             books_total: number;
             books_opened: number;
+        };
+        TeacherPresentation: {
+            /** Format: uuid */
+            readonly id: string;
+            title: string;
+            readonly pdf_url: string | null;
+            readonly pdf_size: number;
+            readonly page_count: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        TeacherPresentationRequest: {
+            title: string;
         };
         TeamResult: {
             name: string;
@@ -10654,6 +10953,400 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Attempt"];
+                };
+            };
+        };
+    };
+    teacher_games_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherGameList"][];
+                };
+            };
+        };
+    };
+    teacher_games_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeacherGameRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TeacherGameRequest"];
+                "multipart/form-data": components["schemas"]["TeacherGameRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherGame"];
+                };
+            };
+        };
+    };
+    teacher_games_uploads_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["TeacherGameUploadRequestRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherGameUploadResult"];
+                };
+            };
+        };
+    };
+    teacher_games_check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeacherGameCheckRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TeacherGameCheckRequestRequest"];
+                "multipart/form-data": components["schemas"]["TeacherGameCheckRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherGameCheckResult"];
+                };
+            };
+        };
+    };
+    teacher_games_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherGame"];
+                };
+            };
+        };
+    };
+    teacher_games_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeacherGameRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TeacherGameRequest"];
+                "multipart/form-data": components["schemas"]["TeacherGameRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherGame"];
+                };
+            };
+        };
+    };
+    teacher_games_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    teacher_games_play: {
+        parameters: {
+            query?: {
+                /** @description Savollar soni (4–40, standart 16) */
+                count?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherGamePlay"];
+                };
+            };
+        };
+    };
+    teacher_presentations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherPresentation"][];
+                };
+            };
+        };
+    };
+    teacher_presentations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeacherPresentationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TeacherPresentationRequest"];
+                "multipart/form-data": components["schemas"]["TeacherPresentationRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherPresentation"];
+                };
+            };
+        };
+    };
+    teacher_presentations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherPresentation"];
+                };
+            };
+        };
+    };
+    teacher_presentations_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    teacher_presentations_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTeacherPresentationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTeacherPresentationRequest"];
+                "multipart/form-data": components["schemas"]["PatchedTeacherPresentationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherPresentation"];
+                };
+            };
+        };
+    };
+    teacher_presentations_upload_init: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PdfUploadInitRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PdfUploadInitRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PdfUploadPlan"];
+                };
+            };
+        };
+    };
+    teacher_presentations_upload_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PdfUploadCompleteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PdfUploadCompleteRequest"];
+                "multipart/form-data": components["schemas"]["PdfUploadCompleteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherPresentation"];
+                };
+            };
+        };
+    };
+    teacher_presentations_upload_abort: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    teacher_presentations_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PdfUploadFileRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherPresentation"];
                 };
             };
         };

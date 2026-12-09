@@ -31,6 +31,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { Dialog } from "@/components/ui/Dialog";
 import { OverflowMenu, type OverflowMenuItem } from "@/components/ui/OverflowMenu";
 import { TopicPanel, type TopicTab } from "@/components/topic/TopicPanel";
+import { useMe } from "@/hooks/useMe";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useReaderProtection } from "@/hooks/useReaderProtection";
 import { ReaderWatermark } from "@/components/reader/ReaderWatermark";
@@ -162,6 +163,7 @@ export function PdfReader({
   const { toast } = useToast();
   const isLibrary = library !== undefined;
   const textbook = useQuery({ ...pdfQueries.book(bookId), enabled: !isLibrary });
+  const { data: me } = useMe();
   const libraryData = useMemo(() => (library ? libraryAsPdfBook(library) : undefined), [library]);
   const book = (
     isLibrary
@@ -584,7 +586,13 @@ export function PdfReader({
   const percent = page !== null && total > 0 ? Math.max(1, Math.round((page / total) * 100)) : 0;
   const backLink =
     backHref ??
-    (library ? bookPath(library.slug) : book.data ? pdfBookPath(book.data) : ROUTES.textbooks);
+    (library
+      ? bookPath(library.slug)
+      : book.data
+        ? pdfBookPath(book.data, me?.role === "teacher" ? "ustoz" : undefined)
+        : me?.role === "teacher"
+          ? ROUTES.teacherTextbooks
+          : ROUTES.textbooks);
   // Matnli kitobda (backend `has_text_layer` — `false` emas) betlar ustida tanlanadigan matn qatlami.
   const textLayer = book.data?.has_text_layer !== false;
   const renderPage = (

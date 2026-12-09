@@ -15,6 +15,7 @@ const api = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/i18n/navigation", () => ({
+  usePathname: () => "/ustoz",
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
     <a href={href} {...rest}>
       {children}

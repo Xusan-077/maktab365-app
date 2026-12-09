@@ -37,7 +37,6 @@ const MOVED: { source: string; destination: string }[] = [
   { source: `/${LOCALE}/kabinet/darsliklar/:path*`, destination: "/:locale/darsliklar" },
   // `/kabinet/fanlar` va `/kabinet/natijalar` — yana haqiqiy sahifalar (Fanlarim, Natijalar); eski ichki yo'llar (`/fanlar/<slug>`) yo'naltiriladi
   { source: `/${LOCALE}/kabinet/fanlar/:path+`, destination: "/:locale/darsliklar" },
-  { source: `/${LOCALE}/ustoz/darsliklar/:path*`, destination: "/:locale/darsliklar" },
   { source: `/${LOCALE}/ustoz/fanlar/:path*`, destination: "/:locale/darsliklar" },
   { source: `/${LOCALE}/ustoz/mavzular`, destination: "/:locale/ustoz" },
   // Alohida ro'yxatdan o'tish yo'q: email kodi bilan kirganda akkaunt o'zi yaratiladi

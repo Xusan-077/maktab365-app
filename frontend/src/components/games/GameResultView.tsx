@@ -10,7 +10,8 @@ import { GAME_KEYS, TEAM_COLORS } from "@/lib/games/config";
 import { rankTeams, winners, type RankedTeam } from "@/lib/games/scoring";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
-import { gamePlayPath, ROUTES } from "@/lib/utils/routes";
+import { gameExitHref } from "@/lib/games/teacher";
+import { gamePlayPath } from "@/lib/utils/routes";
 import { useGameHydrated, useGameStore } from "@/stores/game.store";
 import { ghostButton, primaryButton } from "./AnswerFeedback";
 import { Confetti } from "./Confetti";
@@ -130,7 +131,7 @@ export function GameResultView({ topicSlug }: { topicSlug: string }) {
   }, [ready, celebration, play]);
 
   if (!hydrated || playing) return <div className="min-h-dvh" aria-busy />;
-  if (!ready || !game || !topic) return <GameNotReady />;
+  if (!ready || !game || !topic) return <GameNotReady topicSlug={topicSlug} />;
 
   const ranked = rankTeams(scores);
   const won = winners(scores);
@@ -294,7 +295,7 @@ export function GameResultView({ topicSlug }: { topicSlug: string }) {
             <RotateCcw className="size-5" strokeWidth={2.6} aria-hidden />
             {t("result.playAgain")}
           </button>
-          <Link href={ROUTES.games} className={ghostButton}>
+          <Link href={gameExitHref(topic.slug)} className={ghostButton}>
             {t("result.otherGame")}
           </Link>
         </div>

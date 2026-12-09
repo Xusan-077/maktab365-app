@@ -12,7 +12,13 @@ import {
 import { ROUTES } from "@/lib/utils/routes";
 
 /** "Saralash": sinf bo'yicha yoki yangi qo'shilgan (URL `?tartib=yangi`). */
-export function CatalogSort({ filters }: { filters: CatalogFilters }) {
+export function CatalogSort({
+  filters,
+  basePath = ROUTES.textbooks,
+}: {
+  filters: CatalogFilters;
+  basePath?: string;
+}) {
   const t = useTranslations("catalogPage");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -30,7 +36,7 @@ export function CatalogSort({ filters }: { filters: CatalogFilters }) {
         ]}
         onChange={(value) =>
           startTransition(() =>
-            router.push(catalogHref(ROUTES.textbooks, filters, { sort: value as Sort }), {
+            router.push(catalogHref(basePath, filters, { sort: value as Sort }), {
               scroll: false,
             }),
           )

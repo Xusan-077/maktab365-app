@@ -24,11 +24,11 @@ import { SavedBooks } from "./SavedBooks";
 
 const PANEL_LIST_LIMIT = 4;
 
-function StartCard() {
+function StartCard({ base }: { base: PanelBase }) {
   const t = useTranslations("library.continue");
   const { data: me } = useMe();
   const grade = me?.role === "student" ? me.grade : undefined;
-  const href = grade === undefined ? catalogPath() : `${catalogPath()}?sinf=${grade}`;
+  const href = grade === undefined ? catalogPath(base) : `${catalogPath(base)}?sinf=${grade}`;
   return (
     <section className="border-border bg-surface flex flex-col items-start gap-3 rounded-xl border p-6">
       <h2 className="text-2xl font-semibold tracking-tight">{t("emptyTitle")}</h2>
@@ -99,7 +99,7 @@ function SubjectsPanel({ data, base }: { data: Dashboard; base: PanelBase }) {
           <li key={subject.slug} className="flex flex-col gap-1.5">
             <div className="flex items-baseline justify-between gap-3">
               <Link
-                href={`${catalogPath()}?subject=${subject.slug}`}
+                href={`${catalogPath(base)}?fan=${subject.slug}`}
                 className="font-medium hover:underline"
               >
                 {getLocalized(subject.title, locale)}
@@ -120,7 +120,7 @@ function SubjectsPanel({ data, base }: { data: Dashboard; base: PanelBase }) {
   );
 }
 
-function GradesPanel({ data }: { data: TeacherDashboard }) {
+function GradesPanel({ data, base }: { data: TeacherDashboard; base: PanelBase }) {
   const t = useTranslations("library.grades");
   if (data.grades.length === 0) {
     return (
@@ -136,7 +136,7 @@ function GradesPanel({ data }: { data: TeacherDashboard }) {
           <li key={row.grade} className="flex flex-col gap-1.5">
             <div className="flex items-baseline justify-between gap-3">
               <Link
-                href={`${catalogPath()}?sinf=${row.grade}`}
+                href={`${catalogPath(base)}?sinf=${row.grade}`}
                 className="font-medium hover:underline"
               >
                 {t("grade", { grade: row.grade })}
@@ -186,13 +186,13 @@ export function LibraryHome({ base }: { base: PanelBase }) {
         <EmptyText>{tl("loadFailed")}</EmptyText>
       ) : (
         <>
-          {latest ? <ContinueCard item={latest} /> : <StartCard />}
+          {latest ? <ContinueCard item={latest} /> : <StartCard base={base} />}
           {latest && <Stats data={data} />}
 
           <div className={cn("grid gap-4", "lg:grid-cols-2")}>
             <ReviewPanel data={data} />
             {teacher && "grades" in data ? (
-              <GradesPanel data={data as TeacherDashboard} />
+              <GradesPanel base={base} data={data as TeacherDashboard} />
             ) : (
               <SubjectsPanel data={data} base={base} />
             )}

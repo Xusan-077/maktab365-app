@@ -44,8 +44,40 @@ export function AppSidebar({ panel }: { panel: PanelBase }) {
       </div>
 
       <nav aria-label={t("panel.nav.main")} className="flex flex-1 flex-col gap-1 overflow-y-auto">
-        {items.map(({ labelKey, href, icon: Icon, isActive }) => {
+        {items.map(({ labelKey, href, icon: Icon, isActive, children }) => {
           const active = isActive(pathname);
+          if (children) {
+            return (
+              <div
+                key={href}
+                className="flex flex-col gap-0.5"
+                role="group"
+                aria-label={t(labelKey)}
+              >
+                <p className="text-foreground flex min-h-11 items-center gap-3 px-3 text-sm font-semibold">
+                  <Icon className="size-5 shrink-0" aria-hidden />
+                  {t(labelKey)}
+                </p>
+                {children.map((child) => {
+                  const childActive = child.isActive(pathname);
+                  return (
+                    <Link
+                      key={child.href}
+                      href={child.href}
+                      aria-current={childActive ? "page" : undefined}
+                      className={cn(
+                        linkClasses,
+                        "ml-5 min-h-10 border-l pl-6",
+                        childActive ? activeClasses : idleClasses,
+                      )}
+                    >
+                      {t(child.labelKey)}
+                    </Link>
+                  );
+                })}
+              </div>
+            );
+          }
           return (
             <Link
               key={href}

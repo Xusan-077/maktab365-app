@@ -19,6 +19,7 @@ import {
   type PresentationCatalogFilters,
 } from "@/lib/presentations/catalog";
 import { presentationCatalogQueries } from "@/lib/presentations/catalog-api";
+import { ROUTES } from "@/lib/utils/routes";
 import { cn } from "@/lib/utils/cn";
 import type { LocalizedText } from "@/types/i18n";
 import {
@@ -68,7 +69,11 @@ function CountBadge({ count, selected }: { count: number; selected: boolean }) {
  * `/taqdimotlar`: darsliklardagi mavzular taqdimotlari. Qidiruv (300 ms), sinf va fan chiplari
  * (faqat taqdimoti borlari, soni bilan) — hammasi URL'da (`?q=&sinf=&fan=`).
  */
-export function PresentationsCatalogView() {
+export function PresentationsCatalogView({
+  basePath = ROUTES.presentations,
+}: {
+  basePath?: string;
+}) {
   const t = useTranslations("presentationsCatalog");
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -82,7 +87,7 @@ export function PresentationsCatalogView() {
 
   const navigate = (next: PresentationCatalogFilters) => {
     clearTimeout(timer.current);
-    startTransition(() => router.replace(catalogHref(next), { scroll: false }));
+    startTransition(() => router.replace(catalogHref(next, basePath), { scroll: false }));
   };
   const onQueryChange = (value: string) => {
     setQuery(value);
@@ -294,7 +299,10 @@ export function PresentationsCatalogView() {
             >
               {items.map((item) => (
                 <li key={item.id}>
-                  <PresentationCatalogCard item={item} />
+                  <PresentationCatalogCard
+                    item={item}
+                    base={basePath === ROUTES.presentations ? undefined : "ustoz"}
+                  />
                 </li>
               ))}
             </ul>

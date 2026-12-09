@@ -34,7 +34,6 @@ describe("noindex sahifalar", () => {
     "(app)/kabinet/page.tsx",
     "(app)/ustoz/page.tsx",
     "(app)/sozlamalar/page.tsx",
-    "(play)/test/[id]/page.tsx",
     "(play)/games/[topicSlug]/[game]/page.tsx",
   ];
 

@@ -30,14 +30,19 @@ interface Chip {
 export async function CatalogResults({
   filters,
   filterButton,
+  basePath = ROUTES.textbooks,
+  sortInBar = false,
 }: {
   filters: Filters;
   filterButton: ReactNode;
+  basePath?: string;
+  /** `true` — saralash filtr qatorida (tepada), natijalar qatorida ko'rsatilmaydi. */
+  sortInBar?: boolean;
 }) {
   const t = await getTranslations("catalogPage");
   const ts = await getTranslations("site");
   const locale = (await getLocale()) as Locale;
-  const href = (patch: Partial<Filters>) => catalogHref(ROUTES.textbooks, filters, patch);
+  const href = (patch: Partial<Filters>) => catalogHref(basePath, filters, patch);
 
   // Backend javob bermasa sahifa chiziladi, natijalar o'rnida xato holati.
   const [result, subjects] = await Promise.all([
@@ -112,7 +117,7 @@ export async function CatalogResults({
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {filterButton}
-          <CatalogSort filters={filters} />
+          {!sortInBar && <CatalogSort filters={filters} basePath={basePath} />}
         </div>
       </div>
 
@@ -121,7 +126,7 @@ export async function CatalogResults({
           <h2 className="text-xl font-extrabold">{t("emptyTitle")}</h2>
           <p className="text-muted">{t("emptyText")}</p>
           <Link
-            href={catalogHref(ROUTES.textbooks, EMPTY_FILTERS)}
+            href={catalogHref(basePath, EMPTY_FILTERS)}
             className="text-link min-h-11 py-2.5 font-semibold hover:underline"
           >
             {t("reset")}
@@ -131,7 +136,12 @@ export async function CatalogResults({
         <ul className={GRID}>
           {result.results.map((book, index) => (
             <li key={book.id}>
-              <BookCard book={book} priority={index < 4} sizes={SIZES} />
+              <BookCard
+                book={book}
+                base={basePath === ROUTES.teacherTextbooks ? "ustoz" : undefined}
+                priority={index < 4}
+                sizes={SIZES}
+              />
             </li>
           ))}
         </ul>

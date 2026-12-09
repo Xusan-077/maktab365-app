@@ -45,9 +45,9 @@ test.describe("yordam va aloqa", () => {
 
     await page.goto("/uz/kabinet/yordam");
     // Kirgan foydalanuvchidan email so'ralmaydi.
+    await page.getByTestId("help-kind-content_error").click();
     const form = page.getByTestId("support-form");
     await expect(form.getByLabel("Email")).toHaveCount(0);
-    await form.getByText("Darslikdagi xato", { exact: true }).click();
     await form
       .getByLabel("Xabaringiz")
       .fill("Formulada ikkinchi misol natijasi noto'g'ri chiqqan.");
@@ -59,11 +59,12 @@ test.describe("yordam va aloqa", () => {
     await expect(mine).toContainText("Yangi");
 
     // Ikkinchi xabar ham yuboriladi va ro'yxat yangilanadi.
-    await page.getByRole("button", { name: "Yana xabar yuborish" }).click();
-    await form.getByText("Savol", { exact: true }).click();
+    await page.getByRole("button", { name: "Tayyor" }).click();
+    await page.getByTestId("help-kind-question").click();
     await form.getByLabel("Xabaringiz").fill("Darslikni qaysi formatda yuklab olsa bo'ladi?");
     await form.getByRole("button", { name: "Yuborish" }).click();
     await expect(page.getByTestId("support-sent")).toBeVisible();
+    await page.getByRole("button", { name: "Tayyor" }).click();
     await expect(page.getByTestId("my-support").getByRole("listitem")).toHaveCount(2);
   });
 });

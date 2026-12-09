@@ -14,7 +14,8 @@ import { Link, usePathname, useRouter } from "@/lib/i18n/navigation";
 import { pdfQueries, SEARCH_MIN_LENGTH } from "@/lib/pdf-books/queries";
 import { matchGrades, matchSubjects } from "@/lib/search/palette";
 import { cn } from "@/lib/utils/cn";
-import { gradePath, pdfBookPath, readerPath, ROUTES } from "@/lib/utils/routes";
+import { usePathBase } from "@/hooks/useAppBase";
+import { gradePath, pdfBookPath, readerPath, textbooksOf } from "@/lib/utils/routes";
 
 const SEARCH_DEBOUNCE_MS = 200;
 const MAX_RESULTS = 8;
@@ -35,6 +36,7 @@ export function PanelSearch({
   /** `field` — kirish maydoni ko'rinishidagi tugma (panel); `icon` — ikonka tugma, keng ekranda "Ctrl K" belgisi bilan (sayt sarlavhasi). */
   variant?: "field" | "icon";
 }) {
+  const base = usePathBase();
   const t = useTranslations("panel.search");
   const tErrors = useTranslations("errors");
   const locale = useLocale() as Locale;
@@ -85,7 +87,7 @@ export function PanelSearch({
   const hits = (books.data?.results ?? []).slice(0, MAX_RESULTS);
   const failed = enabled && books.isError;
   const pending = enabled && !failed && books.isPending;
-  const firstHref = hits[0] ? pdfBookPath(hits[0]) : undefined;
+  const firstHref = hits[0] ? pdfBookPath(hits[0], base) : undefined;
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -149,7 +151,7 @@ export function PanelSearch({
               <ul>
                 {grades.map((grade) => (
                   <li key={grade}>
-                    <Link href={gradePath(grade)} className={itemClasses}>
+                    <Link href={gradePath(grade, base)} className={itemClasses}>
                       <span className="font-medium">{t("gradeItem", { grade })}</span>
                     </Link>
                   </li>
@@ -184,7 +186,7 @@ export function PanelSearch({
               <ul>
                 {subjectHits.map((subject) => (
                   <li key={subject.slug}>
-                    <Link href={`${ROUTES.textbooks}?fan=${subject.slug}`} className={itemClasses}>
+                    <Link href={`${textbooksOf(base)}?fan=${subject.slug}`} className={itemClasses}>
                       <span className="font-medium">{getLocalized(subject.title, locale)}</span>
                     </Link>
                   </li>
@@ -199,7 +201,7 @@ export function PanelSearch({
               <ul>
                 {hits.map((book) => (
                   <li key={book.id}>
-                    <Link href={pdfBookPath(book)} className={itemClasses}>
+                    <Link href={pdfBookPath(book, base)} className={itemClasses}>
                       <span className="font-medium">{getLocalized(book.title, locale)}</span>
                       <span className="text-muted text-sm">
                         {t("meta", {

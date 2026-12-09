@@ -37,6 +37,8 @@ INSTALLED_APPS = [
     "apps.analytics",
     "apps.games",
     "apps.quizzes",
+    "apps.teacher_games",
+    "apps.teacher_presentations",
     "apps.books",
     "apps.presentations",
 ]

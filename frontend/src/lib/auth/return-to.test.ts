@@ -24,6 +24,15 @@ describe("return-to", () => {
     expect(takeReturnTo(1000 + RETURN_TO_TTL_MS + 1, store)).toBeNull();
   });
 
+  it("bosh sahifa saqlanmaydi: kirgach foydalanuvchi o'z paneliga tushadi", () => {
+    const store = memory();
+    for (const home of ["/", "/uz", "/uz/", "/uz?kirish=1", "/uz-Cyrl"]) {
+      expect(saveReturnTo(home, 1, store)).toBe(false);
+    }
+    expect(saveReturnTo("/uz/darsliklar", 1, store)).toBe(true);
+    expect(takeReturnTo(2, store)).toBe("/uz/darsliklar");
+  });
+
   it("tashqi yoki yaroqsiz yo'l saqlanmaydi", () => {
     const store = memory();
     expect(saveReturnTo("//evil.example", 1, store)).toBe(false);

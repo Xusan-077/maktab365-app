@@ -22,13 +22,19 @@ const defaultStore = (): Store | null => {
 /** Kirish/onboarding sahifasidan qaytish ma'nosiz: shundan chiqib ketilgan. */
 const AUTH_PATH = /^\/(?:[^/]+\/)?(?:kirish|royxatdan-otish|kod|onboarding)(?:\/|\?|$)/;
 
+/**
+ * Bosh sahifa (`/`, `/uz`): «Kirish» odatda shu yerdan bosiladi — kirgach foydalanuvchi o'z paneliga
+ * (`/kabinet` | `/ustoz`) tushishi kerak, ochiq saytning bosh sahifasiga qaytarilmasin.
+ */
+const HOME_PATH = /^\/(?:[A-Za-z-]+)?\/?(?:\?.*)?$/;
+
 export function saveReturnTo(
   path: string,
   now = Date.now(),
   store: Store | null = defaultStore(),
 ): boolean {
   const safe = safeCallbackPath(path);
-  if (!safe || AUTH_PATH.test(safe) || !store) return false;
+  if (!safe || AUTH_PATH.test(safe) || HOME_PATH.test(safe) || !store) return false;
   try {
     store.setItem(RETURN_TO_KEY, JSON.stringify({ path: safe, at: now }));
     return true;

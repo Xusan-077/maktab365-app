@@ -480,7 +480,8 @@
       "confirmTitle": "Akkauntni o'chirasizmi?",
       "confirmText": "Profilingiz va shaxsiy ma'lumotlaringiz o'chiriladi, akkauntga qayta kirib bo'lmaydi. Avval ma'lumotlaringizni yuklab olishingiz mumkin.",
       "cancel": "Bekor qilish",
-      "confirmDelete": "Ha, o'chirish"
+      "confirmDelete": "Ha, o'chirish",
+      "exportConfirm": "Yuklab olish"
     },
     "security": {
       "title": "Xavfsizlik",
@@ -510,7 +511,8 @@
         "addEmailCode": "Email kodini ulash",
         "linked": "Kirish usuli ulandi",
         "removed": "Kirish usuli o'chirildi",
-        "loadFailed": "Kirish usullarini yuklab bo'lmadi. Sahifani yangilang."
+        "loadFailed": "Kirish usullarini yuklab bo'lmadi. Sahifani yangilang.",
+        "count": "{count} ta"
       },
       "setPassword": {
         "title": "Parol o'rnatish",
@@ -519,8 +521,20 @@
         "passwordConfirm": "Parolni takrorlang",
         "submit": "Parolni o'rnatish",
         "done": "Parol o'rnatildi"
-      }
-    }
+      },
+      "passwordSet": "O'rnatilgan",
+      "passwordNotSet": "O'rnatilmagan",
+      "logoutAllTitle": "Barcha qurilmalardan chiqasizmi?"
+    },
+    "profileHint": "Ism, rol, fanlar va sinflar",
+    "role": {
+      "student": "O'quvchi",
+      "teacher": "O'qituvchi"
+    },
+    "cancel": "Bekor qilish",
+    "signOutTitle": "Akkauntdan chiqasizmi?",
+    "signOutText": "Bu qurilmadagi sessiya yopiladi. Qayta kirish uchun kirish usulingiz kerak bo'ladi.",
+    "confirmSignOut": "Ha, chiqish"
   },
   "cabinet": {
     "title": "Kabinet",
@@ -544,7 +558,10 @@
       "saved": "Saqlanganlar",
       "home": "Bosh sahifa",
       "textbooks": "Darsliklar",
-      "quizzes": "Mening testlarim"
+      "games": "O'yinlar",
+      "presentations": "Taqdimotlar",
+      "mine": "Shaxsiy",
+      "site": "Websaytdagi"
     }
   },
   "panel": {
@@ -579,7 +596,19 @@
         "bookmarks": "Darslikda «Saqlash» tugmasini bosing — u «Saqlanganlar» bo'limida turadi.",
         "progress": "Oxirgi ochilgan sahifa eslab qolinadi: bosh sahifadagi «Davom ettirish» shu betga olib boradi."
       },
-      "formTitle": "Xabar yuborish"
+      "formTitle": "Bizga yozing",
+      "kindHints": {
+        "question": "Platforma yoki darsliklar haqida savol",
+        "suggestion": "Qanday yaxshilashimiz mumkin",
+        "bug": "Sahifa ishlamayapti yoki noto'g'ri ko'rinadi",
+        "content_error": "Matn, rasm yoki javobdagi xato"
+      },
+      "tipTitles": {
+        "search": "Tezkor qidiruv",
+        "bookmarks": "Saqlash",
+        "progress": "Davom ettirish"
+      },
+      "done": "Tayyor"
     }
   },
   "aboutPage": {
@@ -2828,7 +2857,12 @@
     "emptyText": "Filtrlarni o'zgartirib ko'ring yoki barchasini tozalang.",
     "errorText": "Darsliklarni yuklab bo'lmadi. Keyinroq qayta urinib ko'ring.",
     "retry": "Qayta urinish",
-    "subjectChip": "Fan: {name}"
+    "subjectChip": "Fan: {name}",
+    "clearSearch": "Qidiruvni tozalash",
+    "resetShort": "Tozalash",
+    "subject": "Fan",
+    "allSubjects": "Barcha fanlar",
+    "allGroups": "Barchasi"
   },
   "topic": {
     "title": "Mavzu",
@@ -3205,201 +3239,6 @@
       "showLess": "Yig'ish",
       "topicsPartial": "{count}+ ta mavzu",
       "chapter": "Bob"
-    }
-  },
-  "quizzes": {
-    "list": {
-      "title": "Mening testlarim",
-      "description": "O'zingiz yaratgan yengil testlar — zakovat, IQ, mantiq va boshqalar.",
-      "new": "Yangi test",
-      "searchLabel": "Testlarni qidirish",
-      "searchPlaceholder": "Test nomi bo'yicha qidirish",
-      "categoryFilter": "Kategoriya bo'yicha",
-      "allCategories": "Barchasi",
-      "loading": "Testlar yuklanmoqda",
-      "noResults": "Hech narsa topilmadi. Qidiruv yoki kategoriyani o'zgartirib ko'ring.",
-      "emptyTitle": "Hali testlaringiz yo'q",
-      "emptyHint": "Birinchi testingizni yarating va o'zingiz o'ynab ko'ring."
-    },
-    "card": {
-      "meta": "{count} ta savol",
-      "public": "Ochiq",
-      "private": "Shaxsiy",
-      "noAttempts": "Hali o'ynalmagan",
-      "best": "Eng yaxshi natija: {percent}%",
-      "play": "O'ynash",
-      "edit": "Tahrirlash",
-      "duplicate": "Nusxalash",
-      "deleteLabel": "«{title}» testini o'chirish",
-      "results": "Natijalar",
-      "copyLink": "Havolani nusxalash",
-      "linkCopied": "Havola nusxalandi",
-      "linkCopyFailed": "Havolani nusxalab bo'lmadi",
-      "copyTitle": "{title} (nusxa)",
-      "duplicated": "Test nusxalandi",
-      "duplicateFailed": "Testni nusxalab bo'lmadi"
-    },
-    "delete": {
-      "title": "Testni o'chirasizmi?",
-      "description": "«{title}» va uning barcha natijalari butunlay o'chadi. Buni qaytarib bo'lmaydi.",
-      "cancel": "Bekor qilish",
-      "confirm": "O'chirish",
-      "done": "Test o'chirildi",
-      "failed": "Testni o'chirib bo'lmadi"
-    },
-    "form": {
-      "newTitle": "Yangi test",
-      "editTitle": "Testni tahrirlash",
-      "lead": "Sarlavha, sozlamalar va savollarni kiriting. Har savolda 2–6 variant va bitta to'g'ri javob bo'ladi.",
-      "loading": "Test yuklanmoqda",
-      "saved": "O'zgarishlar saqlandi",
-      "created": "Test yaratildi",
-      "saveFailed": "Testni saqlab bo'lmadi",
-      "fixErrors": "Qizil bilan belgilangan maydonlarni to'g'rilang.",
-      "cancel": "Bekor qilish",
-      "saveChanges": "Saqlash",
-      "create": "Testni yaratish",
-      "basics": {
-        "title": "Asosiy ma'lumotlar",
-        "name": "Sarlavha",
-        "namePlaceholder": "Masalan, Zakovat: 1-tur",
-        "description": "Tavsif (ixtiyoriy)",
-        "descriptionPlaceholder": "Test haqida qisqacha",
-        "cover": "Muqova rasmi (ixtiyoriy)"
-      },
-      "category": {
-        "label": "Kategoriya",
-        "none": "Kategoriyasiz",
-        "add": "Yangi kategoriya",
-        "added": "Kategoriya qo'shildi",
-        "nameLabel": "Kategoriya nomi",
-        "namePlaceholder": "Masalan, Kino",
-        "save": "Qo'shish",
-        "cancel": "Bekor qilish",
-        "errors": {
-          "required": "Kategoriya nomini kiriting",
-          "exists": "Bunday kategoriya allaqachon bor",
-          "failed": "Kategoriyani qo'shib bo'lmadi"
-        }
-      },
-      "image": {
-        "add": "Rasm tanlash",
-        "replace": "Almashtirish",
-        "remove": "Olib tashlash",
-        "hint": "JPG, PNG yoki WebP, 5 MB gacha.",
-        "errors": {
-          "type": "Faqat JPG, PNG yoki WebP rasm yuklash mumkin",
-          "size": "Rasm 5 MB dan oshmasligi kerak",
-          "upload": "Rasmni yuklab bo'lmadi. Qayta urinib ko'ring."
-        }
-      },
-      "settings": {
-        "title": "Sozlamalar",
-        "timer": "Har savolga vaqt",
-        "timerOff": "Taymersiz",
-        "seconds": "{seconds} soniya",
-        "shuffleQuestions": "Savollarni aralashtirish",
-        "shuffleQuestionsHint": "Har o'ynashda savollar tartibi o'zgaradi",
-        "shuffleOptions": "Variantlarni aralashtirish",
-        "shuffleOptionsHint": "Har savolda variantlar joyi o'zgaradi",
-        "visibility": "Kim ko'ra oladi",
-        "private": "Shaxsiy",
-        "public": "Havola orqali ochiq",
-        "privateHint": "Faqat siz ko'rasiz va o'ynaysiz.",
-        "publicHint": "Havolasi bor har kim o'ynay oladi (kirish shart emas); natijalari saqlanmaydi."
-      },
-      "questions": {
-        "title": "Savollar ({count})",
-        "add": "Savol qo'shish"
-      },
-      "question": {
-        "heading": "{number}-savol",
-        "moveUp": "Savolni yuqoriga ko'chirish",
-        "moveDown": "Savolni pastga ko'chirish",
-        "remove": "Savolni o'chirish",
-        "text": "Savol matni",
-        "textPlaceholder": "Savolni yozing",
-        "image": "Savol rasmi (ixtiyoriy)"
-      },
-      "options": {
-        "legend": "Javob variantlari",
-        "markCorrect": "{number}-variant to'g'ri javob",
-        "label": "{number}-variant",
-        "placeholder": "{number}-variant matni",
-        "remove": "{number}-variantni olib tashlash",
-        "hint": "To'g'ri javobni chap tomondagi belgi bilan tanlang.",
-        "add": "Variant qo'shish"
-      },
-      "errors": {
-        "titleRequired": "Sarlavhani kiriting",
-        "titleTooLong": "Sarlavha juda uzun",
-        "descriptionTooLong": "Tavsif juda uzun",
-        "questionsMin": "Kamida 1 ta savol qo'shing",
-        "questionsMax": "Savollar soni {max} tadan oshmasligi kerak",
-        "questionRequired": "Savol matnini kiriting",
-        "questionTooLong": "Savol matni juda uzun",
-        "optionRequired": "Variant matnini kiriting",
-        "optionTooLong": "Variant matni juda uzun",
-        "optionsMin": "Kamida {min} ta variant bo'lishi kerak",
-        "optionsMax": "Variantlar {max} tadan oshmasligi kerak",
-        "correctRequired": "Aynan bitta to'g'ri javobni belgilang",
-        "quizzes_limit": "Testlar soni chegarasiga yetdingiz. Keraksizlarini o'chiring."
-      }
-    },
-    "play": {
-      "title": "Testni o'ynash",
-      "loadingTitle": "Test",
-      "loading": "Test yuklanmoqda",
-      "options": "Javob variantlari",
-      "correctMark": "(to'g'ri javob)",
-      "wrongMark": "(sizning noto'g'ri javobingiz)",
-      "correct": "To'g'ri! Barakalla!",
-      "wrong": "Noto'g'ri. To'g'ri javob yashil bilan ko'rsatildi.",
-      "timeUp": "Vaqt tugadi. To'g'ri javob yashil bilan ko'rsatildi.",
-      "progress": "{current}-savol / {total}",
-      "progressLabel": "Test bo'yicha jarayon",
-      "timeLeft": "{seconds} soniya qoldi",
-      "next": "Keyingi savol",
-      "finish": "Natijani ko'rish",
-      "checkFailed": "Javobni tekshirib bo'lmadi. Aloqani tekshirib, qayta bosing.",
-      "history": "Natijalar tarixi",
-      "backToList": "Testlarimga qaytish",
-      "saving": "Natija saqlanmoqda…",
-      "saved": "Natija saqlandi",
-      "saveFailed": "Natijani saqlab bo'lmadi.",
-      "retrySave": "Qayta urinish"
-    },
-    "result": {
-      "yourScore": "Sizning natijangiz",
-      "time": "Sarflangan vaqt: {time}",
-      "message": {
-        "great": "Ajoyib natija!",
-        "good": "Yaxshi, yana urinib ko'ring!",
-        "retry": "Bu safar bo'lmadi — qayta o'ynab ko'ring."
-      },
-      "replay": "Qayta o'ynash",
-      "mistakes": "Xatolar ({count})",
-      "correctList": "To'g'ri javoblar ({count})",
-      "yourAnswer": "Sizning javobingiz",
-      "noAnswer": "javob berilmadi",
-      "correctAnswer": "To'g'ri javob"
-    },
-    "results": {
-      "title": "Natijalar tarixi",
-      "loading": "Natijalar yuklanmoqda",
-      "empty": "Bu test hali o'ynalmagan. Birinchi urinishingizni boshlang.",
-      "play": "O'ynash",
-      "best": "Eng yaxshi natija: {score} / {total} ({percent}%)",
-      "bestBadge": "Eng yaxshi",
-      "time": "{time}"
-    },
-    "public": {
-      "title": "Test",
-      "loading": "Test yuklanmoqda",
-      "meta": "{count} ta savol",
-      "timer": "har savolga {seconds} soniya",
-      "start": "Boshlash",
-      "notSaved": "Bu ochiq test: natijangiz saqlanmaydi."
     }
   },
   "books": {
@@ -4632,6 +4471,168 @@
       "problem": "Muammo",
       "overflowItem": "Matn sig'madi: «{text}»",
       "contrastItem": "{role} rangi kontrastga yetmaydi ({from}) — o'rniga {to} ishlatilmoqda"
+    }
+  },
+  "teacherGames": {
+    "list": {
+      "title": "O'yinlar",
+      "description": "O'zingiz yaratgan interaktiv o'yinlar: Sirli quti, Omad charhi va Arqon tortish. Ular faqat sizga ko'rinadi.",
+      "new": "Yangi o'yin qo'shish",
+      "loading": "O'yinlar yuklanmoqda",
+      "emptyTitle": "Hali o'yinlaringiz yo'q",
+      "emptyHint": "Birinchi o'yinni yarating va sinfda o'ynang."
+    },
+    "card": {
+      "meta": "{count} ta savol",
+      "created": "Yaratilgan: {date}",
+      "play": "O'ynash",
+      "edit": "Tahrirlash",
+      "delete": "O'chirish",
+      "deleteLabel": "«{title}» o'yinini o'chirish"
+    },
+    "delete": {
+      "title": "O'yinni o'chirasizmi?",
+      "description": "«{title}» va uning barcha savollari butunlay o'chadi. Buni qaytarib bo'lmaydi.",
+      "cancel": "Bekor qilish",
+      "confirm": "O'chirish",
+      "done": "O'yin o'chirildi",
+      "failed": "O'yinni o'chirib bo'lmadi"
+    },
+    "form": {
+      "newTitle": "Yangi o'yin",
+      "editTitle": "O'yinni tahrirlash",
+      "lead": "Nom va savollarni kiriting: o'yinni keyin Sirli quti, Omad charhi yoki Arqon tortishda o'ynaysiz — savollar bir xil. Har savolda 4 ta вариант va bitta to'g'ri javob bo'ladi.",
+      "loading": "O'yin yuklanmoqda",
+      "saved": "O'zgarishlar saqlandi",
+      "created": "O'yin yaratildi",
+      "saveFailed": "O'yinni saqlab bo'lmadi",
+      "fixErrors": "Qizil bilan belgilangan maydonlarni to'g'rilang.",
+      "cancel": "Bekor qilish",
+      "saveChanges": "Saqlash",
+      "create": "O'yinni yaratish",
+      "basics": {
+        "name": "O'yin nomi",
+        "namePlaceholder": "Masalan, 7-sinf: Tarix bellashuvi"
+      },
+      "questions": {
+        "title": "Savollar ({count})",
+        "add": "Savol qo'shish",
+        "hint": "Kamida {min} ta savol kerak."
+      },
+      "question": {
+        "heading": "{number}-savol",
+        "moveUp": "Savolni yuqoriga ko'chirish",
+        "moveDown": "Savolni pastga ko'chirish",
+        "remove": "Savolni o'chirish",
+        "text": "Savol matni",
+        "textPlaceholder": "Savolni yozing",
+        "image": "Savol rasmi (ixtiyoriy)",
+        "difficulty": "Qiyinlik (ball shunga bog'liq)",
+        "difficulties": {
+          "easy": "Oson",
+          "medium": "O'rta",
+          "hard": "Qiyin"
+        }
+      },
+      "options": {
+        "legend": "Javob variantlari",
+        "markCorrect": "{letter} variant to'g'ri javob",
+        "label": "{letter} variant",
+        "placeholder": "{letter} variant matni",
+        "hint": "To'g'ri javobni yonidagi tugma bilan belgilang."
+      },
+      "errors": {
+        "titleRequired": "O'yin nomini kiriting",
+        "titleTooLong": "Nom juda uzun",
+        "questionRequired": "Savol matnini kiriting",
+        "questionTooLong": "Savol matni juda uzun",
+        "optionRequired": "Variant matnini kiriting",
+        "optionTooLong": "Variant matni juda uzun",
+        "optionsCount": "Aniq {count} ta variant bo'lishi kerak",
+        "correctRequired": "Bitta to'g'ri javobni belgilang",
+        "questionsMin": "Kamida {min} ta savol kerak",
+        "questionsMax": "Savollar {max} tadan oshmasin",
+        "games_limit": "O'yinlar soni chegarasiga yetdingiz"
+      },
+      "image": {
+        "add": "Rasm tanlash",
+        "replace": "Almashtirish",
+        "remove": "Olib tashlash",
+        "hint": "JPG, PNG yoki WebP, 5 MB gacha.",
+        "errors": {
+          "type": "Faqat JPG, PNG yoki WebP rasm yuklash mumkin",
+          "size": "Rasm 5 MB dan oshmasligi kerak",
+          "upload": "Rasmni yuklab bo'lmadi. Qayta urinib ko'ring."
+        }
+      },
+      "draft": {
+        "restored": "Qoralama tiklandi: saqlanmagan o'zgarishlaringiz qaytarildi.",
+        "discard": "Boshidan boshlash"
+      }
+    },
+    "play": {
+      "title": "O'yinni o'ynash",
+      "lead": "Jamoalar va savollar sonini tanlang — o'yin to'liq ekranda boshlanadi.",
+      "loading": "O'yin yuklanmoqda",
+      "questions": "{count} ta savol",
+      "fullscreenHint": "Proyektorda o'ynash uchun to'liq ekran rejimi avtomatik yoqiladi.",
+      "back": "O'yinlarimga",
+      "start": "O'ynash",
+      "formatsHint": "3 xil formatda o'ynash mumkin"
+    }
+  },
+  "teacherPresentations": {
+    "list": {
+      "title": "Taqdimotlar",
+      "description": "O'z PDF taqdimotlaringizni yuklang va darsda to'liq ekranda ko'rsating.",
+      "upload": "Taqdimot yuklash",
+      "loading": "Yuklanmoqda",
+      "emptyTitle": "Hali taqdimot yo'q",
+      "emptyHint": "PDF faylni yuklang — u faqat sizga ko'rinadi."
+    },
+    "card": {
+      "meta": "{pages} bet · {size} MB",
+      "open": "Ochish",
+      "download": "Yuklab olish",
+      "delete": "O'chirish",
+      "deleteLabel": "«{title}» taqdimotini o'chirish"
+    },
+    "upload": {
+      "title": "Taqdimot yuklash",
+      "name": "Nomi",
+      "namePlaceholder": "Masalan, Tarix 7-sinf: Amir Temur",
+      "file": "PDF fayl",
+      "choose": "Fayl tanlash",
+      "replace": "Boshqa fayl",
+      "hint": "Faqat PDF, 50 MB gacha.",
+      "progress": "Yuklash",
+      "cancel": "Bekor qilish",
+      "submit": "Yuklash",
+      "uploading": "Yuklanmoqda…",
+      "done": "Taqdimot yuklandi",
+      "errors": {
+        "titleRequired": "Nomini kiriting",
+        "fileRequired": "PDF faylni tanlang",
+        "notPdf": "Faqat PDF fayl yuklash mumkin",
+        "tooLarge": "Fayl juda katta (50 MB gacha)",
+        "encrypted": "Parol bilan himoyalangan PDF qabul qilinmaydi",
+        "invalid": "PDF buzilgan yoki o'qib bo'lmaydi",
+        "limit": "Taqdimotlar soni chegaraga yetdi",
+        "network": "Server bilan aloqa yo'q",
+        "failed": "Yuklab bo'lmadi. Qayta urinib ko'ring"
+      }
+    },
+    "delete": {
+      "title": "Taqdimotni o'chirish",
+      "description": "«{title}» butunlay o'chiriladi. Bu amalni qaytarib bo'lmaydi.",
+      "cancel": "Bekor qilish",
+      "confirm": "O'chirish",
+      "done": "Taqdimot o'chirildi",
+      "failed": "O'chirib bo'lmadi"
+    },
+    "view": {
+      "title": "Taqdimot",
+      "loading": "Yuklanmoqda"
     }
   }
 }

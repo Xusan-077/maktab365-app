@@ -20,6 +20,7 @@ import { subjectTone } from "@/lib/games/subject-tone";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { useRouter } from "@/lib/i18n/navigation";
+import { ROUTES } from "@/lib/utils/routes";
 import { cn } from "@/lib/utils/cn";
 import { ghostButton, primaryButton } from "./AnswerFeedback";
 import { GameStartModal } from "./GameStartModal";
@@ -83,7 +84,7 @@ function CheckMark({ on }: { on: boolean }) {
  * mavzu kartalari. Hammasi URL'da (`?q=&grade=&subject=`). Kartani bosish — modal, o'yinni
  * foydalanuvchi o'sha yerda tanlaydi.
  */
-export function GamesView() {
+export function GamesView({ basePath = ROUTES.games }: { basePath?: string }) {
   const t = useTranslations("games.page");
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -120,7 +121,7 @@ export function GamesView() {
   const navigate = (next: GameFilters) => {
     clearTimeout(timer.current);
     setPushedQ(next.q);
-    startTransition(() => router.replace(gamesHref(next), { scroll: false }));
+    startTransition(() => router.replace(gamesHref(next, basePath), { scroll: false }));
   };
 
   // Yozilgan matn 300ms to'xtagach URL'ga; URL'dagisi bilan bir xil bo'lsa hech narsa qilinmaydi.

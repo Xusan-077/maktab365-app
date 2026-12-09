@@ -12,7 +12,7 @@ import {
 import { CatalogFilters } from "./CatalogFilters";
 
 /** <1024px: "Filtrlar (N)" tugmasi va pastdan chiqadigan sheet (o'zgarishlar "Ko'rsatish" bilan qo'llanadi). */
-export function CatalogFilterSheet({ filters }: { filters: Filters }) {
+export function CatalogFilterSheet({ filters, basePath }: { filters: Filters; basePath?: string }) {
   const t = useTranslations("catalogPage");
   const [open, setOpen] = useState(false);
   const count = activeFilterCount(filters);
@@ -32,6 +32,7 @@ export function CatalogFilterSheet({ filters }: { filters: Filters }) {
           key={catalogFiltersKey(filters)}
           filters={filters}
           deferred
+          basePath={basePath}
           onApplied={() => setOpen(false)}
         />
       </Dialog>

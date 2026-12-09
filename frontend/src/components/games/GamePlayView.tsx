@@ -5,8 +5,9 @@ import { Gamepad2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { GAME_KEYS, type GameId } from "@/lib/games/config";
+import { gameExitHref } from "@/lib/games/teacher";
 import { Link, useRouter } from "@/lib/i18n/navigation";
-import { gameResultPath, ROUTES } from "@/lib/utils/routes";
+import { gameResultPath } from "@/lib/utils/routes";
 import { useGameHydrated, useGameStore } from "@/stores/game.store";
 import { BoxGame } from "./BoxGame";
 import { GameCountdown } from "./GameCountdown";
@@ -45,7 +46,7 @@ export function GamePlayView({ topicSlug, game }: { topicSlug: string; game: Gam
   }, [finished, game, router, topicSlug]);
 
   if (!hydrated) return <div className="min-h-dvh" aria-busy />;
-  if (!ready || !topic) return <GameNotReady />;
+  if (!ready || !topic) return <GameNotReady topicSlug={topicSlug} />;
 
   const title = t(`list.${GAME_KEYS[game]}.name`);
   // Yangi o'yin (masalan, "Qayta o'ynash") — sahna holati (va 3-2-1 sanog'i) noldan.
@@ -89,7 +90,7 @@ function GameStage({
   return <RopeGame />;
 }
 
-export function GameNotReady() {
+export function GameNotReady({ topicSlug }: { topicSlug?: string }) {
   const t = useTranslations("games.play");
   return (
     <div className="font-game flex min-h-dvh items-center justify-center p-4">
@@ -98,7 +99,7 @@ export function GameNotReady() {
         className="w-full max-w-md rounded-[1.5rem]"
         action={
           <Link
-            href={ROUTES.games}
+            href={gameExitHref(topicSlug)}
             className="game-press bg-game-indigo inline-flex h-12 items-center rounded-[14px] px-6 font-bold text-white"
           >
             {t("toGames")}

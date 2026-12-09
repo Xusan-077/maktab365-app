@@ -37,13 +37,16 @@ export function parseCatalogFilters(params: Params): PresentationCatalogFilters 
 }
 
 /** Filtrlar → `/taqdimotlar?q=…&sinf=…&fan=…` (bo'shlari tashlanadi; tartib barqaror). */
-export function catalogHref(filters: PresentationCatalogFilters): string {
+export function catalogHref(
+  filters: PresentationCatalogFilters,
+  path: string = ROUTES.presentations,
+): string {
   const params = new URLSearchParams();
   if (filters.q) params.set("q", filters.q);
   if (filters.grade) params.set("sinf", String(filters.grade));
   if (filters.subject) params.set("fan", filters.subject);
   const query = params.toString();
-  return query ? `${ROUTES.presentations}?${query}` : ROUTES.presentations;
+  return query ? `${path}?${query}` : path;
 }
 
 export const hasCatalogFilters = (filters: PresentationCatalogFilters) =>

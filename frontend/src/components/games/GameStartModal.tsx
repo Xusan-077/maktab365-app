@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useSound } from "@/hooks/useSound";
 import { getGamesApi, type GameTopic } from "@/lib/games/api";
 import { GAME_IDS, GAME_KEYS, questionsNeeded, type GameId } from "@/lib/games/config";
+import { fetchGameQuestions, parseTeacherTopicSlug } from "@/lib/games/teacher";
 import { useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { gamePlayPath } from "@/lib/utils/routes";
@@ -111,6 +112,8 @@ function ModalBody({
   const { status } = useAuth();
   const startGame = useGameStore((state) => state.start);
 
+  // Ustoz o'yini (`ustoz~<tur>~<id>`): turi yaratilganda tanlangan, shuning uchun 1-qadam yo'q.
+  const teacherRef = parseTeacherTopicSlug(topic.slug);
   const [step, setStep] = useState<1 | 2>(1);
   const [back, setBack] = useState(false);
   const [game, setGame] = useState<GameId>(initialGame ?? GAME_IDS[0]);
@@ -135,10 +138,11 @@ function ModalBody({
     setError(false);
     try {
       const api = getGamesApi();
-      const { questions } = await api.questions(topic.slug, questionsNeeded(questionCount, game));
-      // Sessiya faqat statistika uchun: yozilmasa ham o'yin boshlanadi.
+      const questions = await fetchGameQuestions(topic, questionsNeeded(questionCount, game));
+      // Sessiya faqat statistika uchun: yozilmasa ham o'yin boshlanadi (ustoz o'yinida — yo'q:
+      // u admin statistikasiga aralashmaydi).
       const sessionId =
-        status === "authenticated"
+        status === "authenticated" && !teacherRef
           ? await api.startSession(game, topic.slug).then(
               (session) => session.session_id,
               () => null,
@@ -173,7 +177,7 @@ function ModalBody({
           >
             <ArrowLeft className="size-5" strokeWidth={2.6} aria-hidden />
           </button>
-          <span className="flex gap-1.5" aria-hidden>
+          <span className={"flex gap-1.5"} aria-hidden>
             {[1, 2].map((dot) => (
               <span
                 key={dot}
@@ -184,7 +188,7 @@ function ModalBody({
               />
             ))}
           </span>
-          <p className="text-muted text-sm" data-testid="game-modal-step">
+          <p className={"text-muted text-sm"} data-testid="game-modal-step">
             {t("step", { step, total: TOTAL_STEPS })}
           </p>
         </div>

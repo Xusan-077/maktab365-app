@@ -78,20 +78,24 @@ test.describe("email kodi bilan kirish", () => {
     await expect(page).toHaveURL(/\/uz\/kabinet$/);
 
     await page.goto("/uz/sozlamalar");
+    await page.getByTestId("settings-methods").click();
     const methods = page.getByTestId("linked-identities");
     await expect(methods.getByText("Email kodi")).toBeVisible();
     // Yagona usul: o'chirish tugmasi o'chiq.
     await expect(methods.getByRole("button", { name: "O'chirish" })).toBeDisabled();
     // Parolsiz akkaunt → parol o'rnatish formasi (almashtirish emas).
     const newPassword = randomPassword();
+    await page.keyboard.press("Escape");
+    await page.getByTestId("settings-password").click();
     const setPassword = page.getByTestId("set-password");
     await expect(setPassword).toBeVisible();
     await setPassword.getByLabel("Yangi parol").fill(newPassword);
     await setPassword.getByLabel("Parolni takrorlang").fill(newPassword);
     await setPassword.getByRole("button", { name: "Parolni o'rnatish" }).click();
 
+    await page.keyboard.press("Escape");
+    await page.getByTestId("settings-methods").click();
     await expect(methods.getByText("Email va parol")).toBeVisible();
-    await expect(setPassword).toHaveCount(0);
     // Endi ikkita usul bor — o'chirish yoqildi.
     await expect(methods.getByRole("button", { name: "O'chirish" }).first()).toBeEnabled();
   });

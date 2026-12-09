@@ -5,17 +5,17 @@ import { useLocale, useTranslations } from "next-intl";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { useAppBase } from "@/hooks/useAppBase";
 import { getPathname, Link } from "@/lib/i18n/navigation";
-import { baseHome, catalogPath } from "@/lib/utils/routes";
+import { baseHome, catalogPath, type AppBase } from "@/lib/utils/routes";
 import { Logo } from "./Logo";
 import { MAIN_CONTENT_ID } from "./SkipLink";
 
-function NotFoundSearch() {
+function NotFoundSearch({ base }: { base: AppBase }) {
   const t = useTranslations("errors");
   const locale = useLocale();
   return (
     <form
       role="search"
-      action={getPathname({ href: catalogPath(), locale })}
+      action={getPathname({ href: catalogPath(base), locale })}
       method="get"
       className="relative w-full max-w-md"
     >
@@ -71,7 +71,7 @@ export function ErrorState({
           {notFound ? t("notFoundText") : forbidden ? t("forbiddenText") : t("text")}
         </p>
       </div>
-      {notFound && <NotFoundSearch />}
+      {notFound && <NotFoundSearch base={base} />}
       <div className="flex flex-wrap justify-center gap-3">
         {onRetry && <Button onClick={onRetry}>{t("retry")}</Button>}
         <Link
@@ -81,7 +81,7 @@ export function ErrorState({
           {panel ? t("backToPanel") : t("home")}
         </Link>
         {notFound && (
-          <Link href={catalogPath()} className={buttonVariants({ variant: "secondary" })}>
+          <Link href={catalogPath(base)} className={buttonVariants({ variant: "secondary" })}>
             {t("toTextbooks")}
           </Link>
         )}

@@ -14,7 +14,6 @@ export const PRIVATE_PATHS = [
   "/parolni-tiklash",
   "/parolni-unutdim",
   "/oflayn",
-  "/test/",
 ] as const;
 
 /** O'qish oynalari: `/darsliklar/N/<slug>/oqish`, `/kutubxona/<slug>/oqish`, taqdimot, o'yin natijasi. */

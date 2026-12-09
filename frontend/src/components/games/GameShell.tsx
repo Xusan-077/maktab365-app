@@ -6,9 +6,10 @@ import { useTranslations } from "next-intl";
 import { useFullscreen } from "@/hooks/useFullscreen";
 import { useSound } from "@/hooks/useSound";
 import { GAME_KEYS, type GameId } from "@/lib/games/config";
+import { gameExitHref } from "@/lib/games/teacher";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
-import { ROUTES } from "@/lib/utils/routes";
+import { useGameStore } from "@/stores/game.store";
 import { ImageZoomProvider } from "./ImageZoomContext";
 
 /** Uchala o'yinda bir xil tugma: oq doira, pastki chiziq. */
@@ -28,7 +29,7 @@ const leaveFullscreen = () => {
  */
 export function GameShell({
   game,
-  exitHref = ROUTES.games,
+  exitHref,
   header,
   className,
   onImageZoom,
@@ -49,6 +50,8 @@ export function GameShell({
     page.current = document.documentElement;
   }, []);
   const fullscreen = useFullscreen(page);
+  const topicSlug = useGameStore((state) => state.topic?.slug);
+  const exit = exitHref ?? gameExitHref(topicSlug);
 
   return (
     <ImageZoomProvider onChange={onImageZoom}>
@@ -96,7 +99,7 @@ export function GameShell({
             </button>
           )}
           <Link
-            href={exitHref}
+            href={exit}
             onClick={leaveFullscreen}
             aria-label={t("exit")}
             className={control}

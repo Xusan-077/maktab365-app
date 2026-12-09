@@ -3,7 +3,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { Link } from "@/lib/i18n/navigation";
 import type { PdfBook } from "@/lib/pdf-books/api";
-import { pdfBookPath } from "@/lib/utils/routes";
+import { pdfBookPath, type AppBase } from "@/lib/utils/routes";
 import { BookCover } from "./BookCover";
 import { BookCoverProgress, BookMetaProgress } from "./BookProgress";
 
@@ -11,10 +11,12 @@ export interface BookCardProps {
   book: PdfBook;
   priority?: boolean;
   sizes?: string;
+  /** Havola qaysi bazaga (ochiq sayt yoki ustoz paneli) ketadi. */
+  base?: AppBase;
 }
 
 /** Katalog kartasi: muqova + nom + "9-sinf · O'zbekcha"; o'qishni boshlagan kitobda progress chizig'i va "45-bet". Butun karta — bitta havola. */
-export function BookCard({ book, priority, sizes }: BookCardProps) {
+export function BookCard({ book, priority, sizes, base }: BookCardProps) {
   const t = useTranslations("site");
   const locale = useLocale() as Locale;
   const title = getLocalized(book.title, locale);
@@ -23,7 +25,7 @@ export function BookCard({ book, priority, sizes }: BookCardProps) {
 
   return (
     <Link
-      href={pdfBookPath(book)}
+      href={pdfBookPath(book, base)}
       className="group flex flex-col gap-3 rounded-xl"
       data-testid="pdf-book-card"
     >

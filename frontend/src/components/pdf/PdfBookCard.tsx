@@ -10,6 +10,7 @@ import { Link } from "@/lib/i18n/navigation";
 import type { RecentBook } from "@/lib/pdf/recent";
 import { formatBytes } from "@/lib/utils/bytes";
 import { cn } from "@/lib/utils/cn";
+import { usePathBase } from "@/hooks/useAppBase";
 import { pdfBookPath } from "@/lib/utils/routes";
 import { BookCover } from "./BookCover";
 
@@ -41,6 +42,7 @@ export function PdfBookCard({
   priority = false,
 }: PdfBookCardProps) {
   const t = useTranslations("pdfBooks.card");
+  const base = usePathBase();
   const locale = useLocale() as Locale;
   const title = getLocalized(book.title, locale);
   const subjectTitle = getLocalized(book.subject_title, locale);
@@ -54,7 +56,7 @@ export function PdfBookCard({
 
   return (
     <Link
-      href={pdfBookPath(book)}
+      href={pdfBookPath(book, base)}
       data-testid="pdf-book-card"
       className={cn(
         "group flex h-full gap-3.5 rounded-xl focus-visible:outline-offset-4",

@@ -54,10 +54,13 @@ export async function registerByCode(page: Page, email: string, name = "E2E O'qu
 export async function register(page: Page, email: string, password: string, name?: string) {
   await registerByCode(page, email, name);
   await page.goto("/uz/sozlamalar");
+  await page.getByTestId("settings-password").click();
   const setPassword = page.getByTestId("set-password");
   await setPassword.getByLabel("Yangi parol").fill(password);
   await setPassword.getByLabel("Parolni takrorlang").fill(password);
   await setPassword.getByRole("button", { name: "Parolni o'rnatish" }).click();
+  await page.keyboard.press("Escape");
+  await page.getByTestId("settings-methods").click();
   await expect(page.getByTestId("linked-identities").getByText("Email va parol")).toBeVisible();
   await page.goto("/uz/kabinet");
   await expect(page).toHaveURL(/\/uz\/kabinet$/);

@@ -16,8 +16,15 @@ export const ROUTES = {
   teacher: "/ustoz",
   teacherSaved: "/ustoz/saqlanganlar",
   teacherHelp: "/ustoz/yordam",
-  teacherQuizzes: "/ustoz/testlar",
-  teacherQuizNew: "/ustoz/testlar/yangi",
+  /** Panel ichidagi darsliklar katalogi (asosiy sayt katalogiga chiqarmaydi). */
+  teacherTextbooks: "/ustoz/darsliklar",
+  /** Ustozning shaxsiy taqdimotlari (PDF yuklash, ko'rish). */
+  teacherPresentations: "/ustoz/taqdimotlar",
+  teacherPresentationCatalog: "/ustoz/taqdimotlar/katalog",
+  teacherGameCatalog: "/ustoz/games",
+  /** Ustozning shaxsiy interaktiv o'yinlari (admin o'yinlaridan alohida). */
+  teacherGames: "/ustoz/oyinlarim",
+  teacherGameNew: "/ustoz/oyinlarim/yangi",
   settings: "/sozlamalar",
   admin: "/admin",
   search: "/qidiruv",
@@ -68,10 +75,15 @@ export const roleBase = (role: "student" | "teacher"): PanelBase =>
 /** Bazaning bosh sahifasi: marketing → `/`, panel → kabinet yoki ustoz bosh sahifasi. */
 export const baseHome = (base: AppBase) => (base === "marketing" ? ROUTES.home : BASE_PREFIX[base]);
 
+/** Darsliklar katalogi bazasi: ustoz paneli o'zining `/ustoz/darsliklar` sahifasiga ega. */
+export const textbooksOf = (base: AppBase) =>
+  base === "ustoz" ? ROUTES.teacherTextbooks : ROUTES.textbooks;
+
 /** Darsliklar katalogi (sinf → fan → kitoblar): hamma uchun ochiq, panel ichida ham shu sahifa. */
-export const catalogPath = () => ROUTES.textbooks;
+export const catalogPath = (base: AppBase = "marketing") => textbooksOf(base);
 /** Sinf bo'yicha katalog: `/darsliklar?sinf=9` (alohida sinf sahifasi yo'q). */
-export const gradePath = (grade: number) => `${ROUTES.textbooks}?sinf=${grade}`;
+export const gradePath = (grade: number, base: AppBase = "marketing") =>
+  `${textbooksOf(base)}?sinf=${grade}`;
 
 /** Kitobning yo'l qismlari (API `PdfBook` ning ichki to'plami). */
 export interface BookRef {
@@ -80,7 +92,8 @@ export interface BookRef {
 }
 
 /** Kitob sahifasi: `/darsliklar/9/9-sinf-algebra`. */
-export const pdfBookPath = (book: BookRef) => `${ROUTES.textbooks}/${book.grade}/${book.slug}`;
+export const pdfBookPath = (book: BookRef, base: AppBase = "marketing") =>
+  `${textbooksOf(base)}/${book.grade}/${book.slug}`;
 
 /** O'qish oynasi: `/darsliklar/9/9-sinf-algebra/oqish?page=N`. */
 export const readerPath = (book: BookRef, page?: number) =>
@@ -127,15 +140,20 @@ export const gamePlayPath = (topicSlug: string, game: string) =>
 export const gameResultPath = (topicSlug: string) => `${ROUTES.games}/${topicSlug}/natija`;
 
 /** Ustozning shaxsiy testlari: `/ustoz/testlar/<id>/oynash` va h.k. */
-export const quizPaths = {
-  list: () => ROUTES.teacherQuizzes,
-  create: () => ROUTES.teacherQuizNew,
-  edit: (id: string) => `${ROUTES.teacherQuizzes}/${id}/tahrirlash`,
-  play: (id: string) => `${ROUTES.teacherQuizzes}/${id}/oynash`,
-  results: (id: string) => `${ROUTES.teacherQuizzes}/${id}/natijalar`,
-  /** Havola orqali ochiladigan ommaviy test (login shart emas). */
-  publicQuiz: (id: string) => `/test/${id}`,
+/** Ustoz taqdimotlari: ro'yxat va ko'rish (`/ustoz/taqdimotlar[/<id>]`). */
+export const teacherDeckPaths = {
+  list: () => ROUTES.teacherPresentations,
+  view: (id: string) => `${ROUTES.teacherPresentations}/${id}`,
 };
+
+/** Ustoz o'yinlari: ro'yxat, yaratish, tahrirlash va o'ynash (`/ustoz/oyinlarim/…`). */
+export const teacherGamePaths = {
+  list: () => ROUTES.teacherGames,
+  create: () => ROUTES.teacherGameNew,
+  edit: (id: string) => `${ROUTES.teacherGames}/${id}/tahrirlash`,
+  play: (id: string) => `${ROUTES.teacherGames}/${id}/oynash`,
+};
+
 /** Kutubxona kitobi: `/kutubxona/<slug>`. */
 export const libraryBookPath = (slug: string) => `${ROUTES.books}/${slug}`;
 

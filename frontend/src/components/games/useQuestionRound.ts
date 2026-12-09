@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getGamesApi, type GameQuestion } from "@/lib/games/api";
+import type { GameQuestion } from "@/lib/games/api";
+import { checkGameAnswer } from "@/lib/games/teacher";
 import type { AnswerState } from "./AnswerOption";
 import { useImageZoomOpen } from "./ImageZoomContext";
 
@@ -64,7 +65,7 @@ export function useQuestionRound({
       setChecking(option.id);
       setError(false);
       try {
-        const result = await getGamesApi().check(question.answer_token, option.id);
+        const result = await checkGameAnswer(question.answer_token, option.id);
         if (settled.current) return;
         settled.current = true;
         resolved.current(result.correct, Date.now() - shownAt.current);

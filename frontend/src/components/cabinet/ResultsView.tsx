@@ -13,6 +13,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Link } from "@/lib/i18n/navigation";
 import type { PdfLibraryItem } from "@/lib/pdf-books/api";
 import { pdfQueries } from "@/lib/pdf-books/queries";
+import { usePathBase } from "@/hooks/useAppBase";
 import { catalogPath } from "@/lib/utils/routes";
 import { EmptyText, Panel } from "./Panel";
 
@@ -37,6 +38,7 @@ function BookGrid({ items, testId }: { items: PdfLibraryItem[]; testId: string }
 
 /** Natijalar: yaxshi o'zlashtirilgan (oxirigacha o'qilgan), jarayondagi va takrorlash kerak kitoblar. */
 export function ResultsView() {
+  const base = usePathBase();
   const t = useTranslations("library.results");
   const { signedIn } = useAuth();
   const { data, isPending, isError } = useQuery({ ...pdfQueries.results(), enabled: signedIn });
@@ -52,7 +54,7 @@ export function ResultsView() {
         <EmptyState
           icon={BookCheck}
           action={
-            <Link href={catalogPath()} className={buttonVariants({ variant: "secondary" })}>
+            <Link href={catalogPath(base)} className={buttonVariants({ variant: "secondary" })}>
               {t("browse")}
             </Link>
           }

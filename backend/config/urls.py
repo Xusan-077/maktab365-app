@@ -19,6 +19,8 @@ urlpatterns = [
     path("api/v1/", include("apps.analytics.urls")),
     path("api/v1/", include("apps.games.urls")),
     path("api/v1/", include("apps.quizzes.urls")),
+    path("api/v1/", include("apps.teacher_games.urls")),
+    path("api/v1/", include("apps.teacher_presentations.urls")),
     path("api/v1/", include("apps.books.urls")),
     path("api/v1/", include("apps.presentations.urls")),
 ]

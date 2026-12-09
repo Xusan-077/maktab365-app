@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useTransition } from "react";
-import { Search } from "lucide-react";
+import { RotateCcw, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/i18n/navigation";
 import {
+  activeFilterCount,
   catalogHref,
   CATALOG_LANGUAGES,
+  EMPTY_FILTERS,
   type CatalogFilters as Filters,
   type CatalogLanguage,
 } from "@/lib/pdf/catalog-filters";
@@ -23,12 +25,16 @@ export interface CatalogFiltersProps {
   /** Filtr qo'llangandan keyin (sheet'ni yopish uchun). */
   onApplied?: () => void;
   className?: string;
+  /** Katalog sahifasi yo'li (panelda `/ustoz/darsliklar`); standart — ochiq katalog. */
+  basePath?: string;
 }
 
 const SEARCH_DEBOUNCE_MS = 400;
 
-const legend = "mb-3 text-[0.9375rem] font-bold";
-const optionRow = "flex min-h-11 cursor-pointer items-center gap-2.5 text-[0.9375rem]";
+const section = "border-border flex flex-col gap-2 border-t pt-4";
+const legend = "text-muted mb-1 text-xs font-bold tracking-wide uppercase";
+const optionRow =
+  "has-[:checked]:bg-primary-soft has-[:checked]:text-primary-soft-foreground hover:bg-subtle -mx-2 flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2 text-[0.9375rem] transition-colors has-[:checked]:font-semibold";
 const inputAccent = "accent-brand size-[1.125rem]";
 
 /** Filtr paneli: qidiruv, sinf, yo'nalish (ko'p tanlov), til. Natija URL'ga yoziladi, server qayta chizadi. */
@@ -37,6 +43,7 @@ export function CatalogFilters({
   deferred = false,
   onApplied,
   className,
+  basePath = ROUTES.textbooks,
 }: CatalogFiltersProps) {
   const t = useTranslations("catalogPage");
   const ts = useTranslations("site");
@@ -52,7 +59,7 @@ export function CatalogFilters({
 
   const push = (next: Filters) => {
     startTransition(() => {
-      router.push(catalogHref(ROUTES.textbooks, next), { scroll: false });
+      router.push(catalogHref(basePath, next), { scroll: false });
     });
     onApplied?.();
   };
@@ -74,10 +81,42 @@ export function CatalogFilters({
         : [...draft.groups, group],
     });
 
+  const active = activeFilterCount(draft);
+  const reset = () => {
+    clearTimeout(timer.current);
+    setQuery("");
+    setDraft(EMPTY_FILTERS);
+    if (!deferred) push(EMPTY_FILTERS);
+  };
+
   return (
     <div
-      className={cn("flex flex-col gap-7", pending && "opacity-70 transition-opacity", className)}
+      className={cn("flex flex-col gap-5", pending && "opacity-70 transition-opacity", className)}
+      aria-busy={pending || undefined}
     >
+      <div className="flex min-h-8 items-center justify-between gap-3">
+        <p className="flex items-center gap-2 text-base font-bold">
+          {t("filters")}
+          {active > 0 && (
+            <span
+              className="bg-brand inline-flex size-5 items-center justify-center rounded-full text-xs font-bold text-white"
+              aria-label={t("filtersWithCount", { count: active })}
+            >
+              {active}
+            </span>
+          )}
+        </p>
+        {active > 0 && (
+          <button
+            type="button"
+            onClick={reset}
+            className="text-link hover:bg-subtle -mr-2 inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold"
+          >
+            <RotateCcw className="size-3.5" aria-hidden />
+            {t("resetShort")}
+          </button>
+        )}
+      </div>
       <form
         role="search"
         onSubmit={(event) => {
@@ -104,12 +143,26 @@ export function CatalogFilters({
           }}
           onBlur={() => deferred && submitQuery(query, false)}
           placeholder={t("searchPlaceholder")}
-          className="text-foreground placeholder:text-placeholder min-w-0 flex-1 bg-transparent text-[0.9375rem] outline-none"
+          className="text-foreground placeholder:text-placeholder min-w-0 flex-1 bg-transparent text-[0.9375rem] outline-none [&::-webkit-search-cancel-button]:hidden"
         />
+        {query && (
+          <button
+            type="button"
+            aria-label={t("clearSearch")}
+            onClick={() => {
+              clearTimeout(timer.current);
+              setQuery("");
+              if (!deferred) submitQuery("");
+            }}
+            className="text-muted hover:text-foreground hover:bg-subtle flex size-7 items-center justify-center rounded-full"
+          >
+            <X className="size-4" aria-hidden />
+          </button>
+        )}
       </form>
 
-      <fieldset className="flex flex-col">
-        <legend className={legend}>{t("grade")}</legend>
+      <fieldset className={section}>
+        <legend className={cn(legend, "float-left w-full")}>{t("grade")}</legend>
         <div className="grid grid-cols-6 gap-1.5">
           <GradeButton
             label={t("allGrades")}
@@ -129,8 +182,8 @@ export function CatalogFilters({
         </div>
       </fieldset>
 
-      <fieldset className="flex flex-col">
-        <legend className={legend}>{t("group")}</legend>
+      <fieldset className={section}>
+        <legend className={cn(legend, "float-left w-full")}>{t("group")}</legend>
         {SUBJECT_GROUPS.map((group) => (
           <label key={group} className={optionRow}>
             <input
@@ -144,23 +197,25 @@ export function CatalogFilters({
         ))}
       </fieldset>
 
-      <fieldset className="flex flex-col">
-        <legend className={legend}>{t("language")}</legend>
-        <LanguageOption
-          name={languageName}
-          label={t("allLanguages")}
-          checked={!draft.language}
-          onSelect={() => update({ language: undefined })}
-        />
-        {CATALOG_LANGUAGES.map((language) => (
+      <fieldset className={section}>
+        <legend className={cn(legend, "float-left w-full")}>{t("language")}</legend>
+        <div className="flex flex-wrap gap-1.5">
           <LanguageOption
-            key={language}
             name={languageName}
-            label={ts(`language.${language}`)}
-            checked={draft.language === language}
-            onSelect={() => update({ language: language as CatalogLanguage })}
+            label={t("allLanguages")}
+            checked={!draft.language}
+            onSelect={() => update({ language: undefined })}
           />
-        ))}
+          {CATALOG_LANGUAGES.map((language) => (
+            <LanguageOption
+              key={language}
+              name={languageName}
+              label={ts(`language.${language}`)}
+              checked={draft.language === language}
+              onSelect={() => update({ language: language as CatalogLanguage })}
+            />
+          ))}
+        </div>
       </fieldset>
 
       {deferred && (
@@ -200,10 +255,10 @@ function GradeButton({
       aria-label={ariaLabel}
       onClick={onClick}
       className={cn(
-        "h-11 rounded-[0.625rem] border text-[0.9375rem] font-semibold transition-colors",
+        "h-9 rounded-[0.625rem] border text-[0.9375rem] font-semibold transition-colors",
         pressed
-          ? "border-navy bg-navy text-background"
-          : "border-input-border bg-surface text-foreground hover:bg-surface-2",
+          ? "border-brand bg-brand text-white shadow-sm"
+          : "border-input-border bg-surface text-foreground hover:border-brand hover:bg-primary-soft",
         className,
       )}
     >
@@ -224,14 +279,15 @@ function LanguageOption({
   onSelect: () => void;
 }) {
   return (
-    <label className={optionRow}>
-      <input
-        type="radio"
-        name={name}
-        checked={checked}
-        onChange={onSelect}
-        className={inputAccent}
-      />
+    <label
+      className={cn(
+        "focus-within:outline-ring flex h-9 cursor-pointer items-center rounded-full border px-4 text-[0.9375rem] font-semibold transition-colors focus-within:outline-2 focus-within:outline-offset-2",
+        checked
+          ? "border-brand bg-brand text-white shadow-sm"
+          : "border-input-border bg-surface hover:border-brand hover:bg-primary-soft",
+      )}
+    >
+      <input type="radio" name={name} checked={checked} onChange={onSelect} className="sr-only" />
       {label}
     </label>
   );

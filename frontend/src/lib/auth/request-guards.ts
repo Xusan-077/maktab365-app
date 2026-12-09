@@ -67,7 +67,11 @@ export const MAX_PDF_BODY_BYTES = Number.POSITIVE_INFINITY;
 const PDF_UPLOAD_PATH =
   /^\/api\/v1\/admin\/(?:pdf-books\/[0-9a-f-]{36}\/(?:chapters\/[0-9a-f-]{36}\/slides\/)?|books\/[0-9a-f-]{36}\/|presentations\/[0-9a-f-]{36}\/pdf\/)upload\/$/;
 
-export const isPdfUploadPath = (path: string) => PDF_UPLOAD_PATH.test(path);
+/** Ustoz taqdimoti (lokal dev `proxy` rejimi): `…/teacher-presentations/<id>/upload/`. */
+const TEACHER_PDF_UPLOAD_PATH = /^\/api\/v1\/teacher-presentations\/[0-9a-f-]{36}\/upload\/$/;
+
+export const isPdfUploadPath = (path: string) =>
+  PDF_UPLOAD_PATH.test(path) || TEACHER_PDF_UPLOAD_PATH.test(path);
 
 const PDF_FILE_PATH =
   /^\/api\/v1\/pdf-books\/[0-9a-f-]{36}\/(?:chapters\/[0-9a-f-]{36}\/slides\/)?file\/$/;

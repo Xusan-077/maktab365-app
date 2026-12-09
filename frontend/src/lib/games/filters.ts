@@ -27,11 +27,11 @@ export function parseGameFilters(params: Params): GameFilters {
 }
 
 /** Filtrlar → `/games?q=…&grade=…&subject=…` (bo'shlari tashlanadi; tartib barqaror). */
-export function gamesHref(filters: GameFilters): string {
+export function gamesHref(filters: GameFilters, path: string = ROUTES.games): string {
   const params = new URLSearchParams();
   if (filters.q) params.set("q", filters.q);
   if (filters.grade) params.set("grade", String(filters.grade));
   if (filters.subject) params.set("subject", filters.subject);
   const query = params.toString();
-  return query ? `${ROUTES.games}?${query}` : ROUTES.games;
+  return query ? `${path}?${query}` : path;
 }

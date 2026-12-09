@@ -9,8 +9,9 @@ import type { PdfBookDetail } from "@/lib/pdf-books/api";
 import { catalogHref, EMPTY_FILTERS } from "@/lib/pdf/catalog-filters";
 import { SUBJECT_GROUPS, type SubjectGroup } from "@/lib/pdf/grade-groups";
 import { formatBytes } from "@/lib/utils/bytes";
+import { cn } from "@/lib/utils/cn";
 import { formatDate } from "@/lib/utils/format-date";
-import { ROUTES } from "@/lib/utils/routes";
+import { textbooksOf, type AppBase } from "@/lib/utils/routes";
 import { BookHeroProgress } from "./BookHeroProgress";
 
 const isGroup = (value: string): value is SubjectGroup =>
@@ -33,10 +34,12 @@ export function BookHero({
   book,
   breadcrumbs,
   actions,
+  base,
 }: {
   book: PdfBookDetail;
   breadcrumbs: BreadcrumbItem[];
   actions: ReactNode;
+  base?: AppBase;
 }) {
   const t = useTranslations("pdfBooks.page");
   const ts = useTranslations("site");
@@ -46,11 +49,17 @@ export function BookHero({
   const group = isGroup(book.subject_group) ? book.subject_group : null;
   const language = (book.language ?? "uz") as "uz" | "ru" | "en";
   const languageLabel = ts.has(`language.${language}`) ? ts(`language.${language}`) : null;
+  const panel = base !== undefined && base !== "marketing";
   const added = book.published_at ? formatDate(book.published_at, locale, "date") : null;
 
   return (
-    <section className="bg-hero-bg border-border border-b">
-      <div className="max-w-site mx-auto flex flex-col gap-7 px-4 pt-8 pb-12 sm:px-8 sm:pb-14">
+    <section className={cn("bg-hero-bg border-border", panel ? "rounded-xl border" : "border-b")}>
+      <div
+        className={cn(
+          "flex flex-col gap-7",
+          panel ? "p-5 sm:p-8" : "max-w-site mx-auto px-4 pt-8 pb-12 sm:px-8 sm:pb-14",
+        )}
+      >
         <Breadcrumbs items={breadcrumbs} />
         <div className="flex flex-wrap items-start gap-8 sm:gap-14">
           <BookCover
@@ -68,7 +77,9 @@ export function BookHero({
             <div className="flex flex-wrap gap-2">
               {group && (
                 <Link
-                  href={catalogHref(ROUTES.textbooks, EMPTY_FILTERS, { groups: [group] })}
+                  href={catalogHref(textbooksOf(base ?? "marketing"), EMPTY_FILTERS, {
+                    groups: [group],
+                  })}
                   className="bg-brand-soft text-brand-text rounded-pill flex h-8 items-center px-3 text-sm font-semibold hover:underline"
                 >
                   {ts(`groupName.${group}`)}

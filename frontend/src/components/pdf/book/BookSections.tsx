@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { Link } from "@/lib/i18n/navigation";
 import type { PdfBook, PdfBookDetail } from "@/lib/pdf-books/api";
-import { gradePath, pdfBookPath } from "@/lib/utils/routes";
+import { gradePath, pdfBookPath, type AppBase } from "@/lib/utils/routes";
 import { sectionHeading } from "./book-styles";
 
 export { sectionHeading };
@@ -14,10 +14,12 @@ export function OtherGrades({
   current,
   subjectBooks,
   subjectTitle,
+  base,
 }: {
   current: PdfBookDetail;
   subjectBooks: PdfBook[];
   subjectTitle: string;
+  base?: AppBase;
 }) {
   const t = useTranslations("pdfBooks.page");
   const ts = useTranslations("site");
@@ -37,7 +39,7 @@ export function OtherGrades({
         {[...byGrade.values()].map((book) => (
           <li key={book.id}>
             <Link
-              href={pdfBookPath(book)}
+              href={pdfBookPath(book, base)}
               aria-label={`${getLocalized(book.title, locale)}, ${ts("gradeLabel", { grade: book.grade })}`}
               className="border-border hover:bg-surface-2 flex min-h-11 items-baseline gap-1.5 rounded-[0.875rem] border p-3.5 transition-colors"
             >
@@ -65,10 +67,12 @@ export function SameGradeList({
   current,
   gradeBooks,
   limit = 4,
+  base,
 }: {
   current: PdfBookDetail;
   gradeBooks: PdfBook[];
   limit?: number;
+  base?: AppBase;
 }) {
   const t = useTranslations("pdfBooks.page");
   const locale = useLocale() as Locale;
@@ -87,7 +91,7 @@ export function SameGradeList({
         {books.map((book) => (
           <li key={book.id}>
             <Link
-              href={pdfBookPath(book)}
+              href={pdfBookPath(book, base)}
               className="hover:bg-surface-2 -mx-2 flex min-h-11 flex-col justify-center rounded-lg px-2 py-1.5"
             >
               <span className="font-semibold">{getLocalized(book.title, locale)}</span>
@@ -97,7 +101,7 @@ export function SameGradeList({
         ))}
       </ul>
       <Link
-        href={gradePath(current.grade)}
+        href={gradePath(current.grade, base)}
         className="text-link text-sm font-semibold hover:underline"
       >
         {t("all")} →
@@ -110,9 +114,11 @@ export function SameGradeList({
 export function SimilarBooks({
   current,
   gradeBooks,
+  base,
 }: {
   current: PdfBookDetail;
   gradeBooks: PdfBook[];
+  base?: AppBase;
 }) {
   const t = useTranslations("pdfBooks.page");
   const others = sameGradeBooks(current, gradeBooks).slice(0, 6);
@@ -123,14 +129,17 @@ export function SimilarBooks({
         <h2 id="book-similar" className={sectionHeading}>
           {t("sameGrade", { grade: current.grade })}
         </h2>
-        <Link href={gradePath(current.grade)} className="text-link font-semibold hover:underline">
+        <Link
+          href={gradePath(current.grade, base)}
+          className="text-link font-semibold hover:underline"
+        >
           {t("all")} →
         </Link>
       </div>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-5 gap-y-6">
         {others.map((book) => (
           <li key={book.id}>
-            <BookCard book={book} sizes="(min-width: 1024px) 190px, 45vw" />
+            <BookCard book={book} base={base} sizes="(min-width: 1024px) 190px, 45vw" />
           </li>
         ))}
       </ul>

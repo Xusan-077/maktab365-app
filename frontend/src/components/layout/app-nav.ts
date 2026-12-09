@@ -2,10 +2,11 @@ import {
   Bookmark,
   BookOpen,
   ChartColumn,
-  ClipboardList,
   FileText,
   GraduationCap,
+  Gamepad2,
   House,
+  Presentation,
   type LucideIcon,
 } from "lucide-react";
 import { ROUTES, type PanelBase } from "@/lib/utils/routes";
@@ -16,6 +17,14 @@ export interface AppNavItem {
   href: string;
   icon: LucideIcon;
   /** Pathname (til prefiksisiz) shu bo'limga tegishlimi. */
+  isActive: (pathname: string) => boolean;
+  /** Ichki bandlar (sidebar'da sarlavha ostida): «Shaxsiy» va «Websaytdagi». */
+  children?: AppNavChild[];
+}
+
+export interface AppNavChild {
+  labelKey: string;
+  href: string;
   isActive: (pathname: string) => boolean;
 }
 
@@ -60,7 +69,7 @@ const STUDENT_NAV: AppNavItem[] = [
   },
 ];
 
-/** O'qituvchi: Bosh sahifa · Darsliklar · Mening testlarim · Saqlanganlar. */
+/** O'qituvchi: Bosh sahifa · Darsliklar · Taqdimotlar · O'yinlarim · Saqlanganlar. */
 const TEACHER_NAV: AppNavItem[] = [
   {
     labelKey: "teacher.nav.home",
@@ -68,12 +77,50 @@ const TEACHER_NAV: AppNavItem[] = [
     icon: BookOpen,
     isActive: exact(ROUTES.teacher),
   },
-  textbooks("teacher.nav.textbooks"),
   {
-    labelKey: "teacher.nav.quizzes",
-    href: ROUTES.teacherQuizzes,
-    icon: ClipboardList,
-    isActive: within(ROUTES.teacherQuizzes),
+    labelKey: "teacher.nav.textbooks",
+    href: ROUTES.teacherTextbooks,
+    icon: FileText,
+    isActive: within(ROUTES.teacherTextbooks),
+  },
+  {
+    labelKey: "teacher.nav.presentations",
+    href: ROUTES.teacherPresentations,
+    icon: Presentation,
+    isActive: within(ROUTES.teacherPresentations),
+    children: [
+      {
+        labelKey: "teacher.nav.mine",
+        href: ROUTES.teacherPresentations,
+        isActive: (pathname) =>
+          within(ROUTES.teacherPresentations)(pathname) &&
+          !within(ROUTES.teacherPresentationCatalog)(pathname),
+      },
+      {
+        labelKey: "teacher.nav.site",
+        href: ROUTES.teacherPresentationCatalog,
+        isActive: within(ROUTES.teacherPresentationCatalog),
+      },
+    ],
+  },
+  {
+    labelKey: "teacher.nav.games",
+    href: ROUTES.teacherGames,
+    icon: Gamepad2,
+    isActive: (pathname) =>
+      within(ROUTES.teacherGames)(pathname) || within(ROUTES.teacherGameCatalog)(pathname),
+    children: [
+      {
+        labelKey: "teacher.nav.mine",
+        href: ROUTES.teacherGames,
+        isActive: within(ROUTES.teacherGames),
+      },
+      {
+        labelKey: "teacher.nav.site",
+        href: ROUTES.teacherGameCatalog,
+        isActive: within(ROUTES.teacherGameCatalog),
+      },
+    ],
   },
   {
     labelKey: "teacher.nav.saved",

@@ -17,7 +17,16 @@ const back =
   "text-link inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold hover:underline";
 
 /** Ochiq taqdimot sahifasi `/taqdimot/<id>`: PDF va PPTX shablonli (tayyor PDF) — pdf.js ko'rgichi. */
-export function DeckPageView({ id }: { id: string }) {
+export function DeckPageView({
+  id,
+  backHref = ROUTES.presentations,
+  overlay = false,
+}: {
+  id: string;
+  backHref?: string;
+  /** Panel ichida: butun ekran qoplamasi (ustoz paneli). */
+  overlay?: boolean;
+}) {
   const t = useTranslations("templateDecks");
   const query = useQuery(presentationCatalogQueries.detail(id));
   const deck = query.data;
@@ -38,7 +47,7 @@ export function DeckPageView({ id }: { id: string }) {
           icon={Presentation}
           action={
             missing ? (
-              <Link href={ROUTES.presentations} className={back}>
+              <Link href={backHref} className={back}>
                 {t("page.toCatalog")}
               </Link>
             ) : (
@@ -57,12 +66,12 @@ export function DeckPageView({ id }: { id: string }) {
   // PDF manba va PPTX shablonli taqdimot (serverda tayyorlangan PDF) — pdf.js ko'rgichi.
   if (deck.source === "pdf" || deck.pptx_template) {
     return deck.pdf_url ? (
-      <div className="h-dvh bg-neutral-950">
+      <div className={overlay ? "fixed inset-0 z-50 bg-neutral-950" : "h-dvh bg-neutral-950"}>
         <PdfDeckViewer
           src={deck.pdf_url}
           pageCount={deck.slide_count}
           title={deck.title || deck.topic}
-          backHref={ROUTES.presentations}
+          backHref={backHref}
           actions={
             deck.pptx_url ? (
               <a

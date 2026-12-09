@@ -4939,6 +4939,413 @@ paths:
               schema:
                 $ref: '#/components/schemas/Attempt'
           description: ''
+  /api/v1/teacher-games/:
+    get:
+      operationId: teacher_games_list
+      summary: Ustozning o'z o'yinlari (admin o'yinlari va begonalarniki chiqmaydi)
+      tags:
+      - teacher-games
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TeacherGameList'
+          description: ''
+    post:
+      operationId: teacher_games_create
+      tags:
+      - teacher-games
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeacherGameRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TeacherGameRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TeacherGameRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherGame'
+          description: ''
+  /api/v1/teacher-games/uploads/:
+    post:
+      operationId: teacher_games_uploads_create
+      description: 'Savol rasmi: ustoz yuklaydi, natijadagi `path` o''yin yozilganda
+        beriladi.'
+      tags:
+      - teacher-games
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TeacherGameUploadRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherGameUploadResult'
+          description: ''
+  /api/v1/teacher-games/check/:
+    post:
+      operationId: teacher_games_check
+      summary: Javobni tekshirish (faqat o'z o'yini savoli)
+      tags:
+      - teacher-games
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeacherGameCheckRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TeacherGameCheckRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TeacherGameCheckRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherGameCheckResult'
+          description: ''
+  /api/v1/teacher-games/{id}/:
+    get:
+      operationId: teacher_games_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher-games
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherGame'
+          description: ''
+    put:
+      operationId: teacher_games_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher-games
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeacherGameRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TeacherGameRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TeacherGameRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherGame'
+          description: ''
+    delete:
+      operationId: teacher_games_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher-games
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/teacher-games/{id}/play/:
+    get:
+      operationId: teacher_games_play
+      summary: Tasodifiy savollar (variantlar aralashgan); `is_correct` o'rniga `answer_token`
+      parameters:
+      - in: query
+        name: count
+        schema:
+          type: integer
+        description: Savollar soni (4–40, standart 16)
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher-games
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherGamePlay'
+          description: ''
+  /api/v1/teacher-presentations/:
+    get:
+      operationId: teacher_presentations_list
+      tags:
+      - teacher-presentations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TeacherPresentation'
+          description: ''
+    post:
+      operationId: teacher_presentations_create
+      summary: Taqdimot yozuvini yaratish (PDF keyin `upload/` bilan yuklanadi)
+      tags:
+      - teacher-presentations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeacherPresentationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TeacherPresentationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TeacherPresentationRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherPresentation'
+          description: ''
+  /api/v1/teacher-presentations/{id}/:
+    get:
+      operationId: teacher_presentations_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher-presentations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherPresentation'
+          description: ''
+    patch:
+      operationId: teacher_presentations_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher-presentations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTeacherPresentationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTeacherPresentationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTeacherPresentationRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherPresentation'
+          description: ''
+    delete:
+      operationId: teacher_presentations_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher-presentations
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/teacher-presentations/{id}/upload-init/:
+    post:
+      operationId: teacher_presentations_upload_init
+      summary: 'PDF yuklashni boshlash: `direct` — R2/S3 multipart, `proxy` — lokal
+        (dev)'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher-presentations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PdfUploadInitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PdfUploadInitRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PdfUploadPlan'
+          description: ''
+  /api/v1/teacher-presentations/{id}/upload-complete/:
+    post:
+      operationId: teacher_presentations_upload_complete
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher-presentations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PdfUploadCompleteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PdfUploadCompleteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PdfUploadCompleteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherPresentation'
+          description: ''
+  /api/v1/teacher-presentations/{id}/upload-abort/:
+    post:
+      operationId: teacher_presentations_upload_abort
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher-presentations
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/teacher-presentations/{id}/upload/:
+    post:
+      operationId: teacher_presentations_upload
+      summary: 'Lokal (dev) rejim: PDF''ni backend orqali yuklash (R2/S3 da 409)'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher-presentations
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PdfUploadFileRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherPresentation'
+          description: ''
   /api/v1/books/:
     get:
       operationId: books_list
@@ -10343,6 +10750,13 @@ components:
         staff_note:
           type: string
           maxLength: 2000
+    PatchedTeacherPresentationRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
     PatchedUserAdminUpdateRequest:
       type: object
       properties:
@@ -13841,6 +14255,260 @@ components:
       - saved_count
       - subjects
       - week
+    TeacherGame:
+      type: object
+      description: 'To''liq o''yin (faqat egasi): savollar variantlari `is_correct`
+        bilan, nested yoziladi.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 120
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeacherGameQuestion'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - questions
+      - title
+      - updated_at
+    TeacherGameCheckRequestRequest:
+      type: object
+      properties:
+        answer_token:
+          type: string
+          minLength: 1
+          maxLength: 600
+        option_id:
+          type: string
+          format: uuid
+      required:
+      - answer_token
+      - option_id
+    TeacherGameCheckResult:
+      type: object
+      properties:
+        correct:
+          type: boolean
+        correct_option_id:
+          type: string
+          format: uuid
+      required:
+      - correct
+      - correct_option_id
+    TeacherGameList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        question_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - question_count
+      - title
+      - updated_at
+    TeacherGameOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+          maxLength: 200
+        is_correct:
+          type: boolean
+      required:
+      - text
+    TeacherGameOptionRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+          minLength: 1
+          maxLength: 200
+        is_correct:
+          type: boolean
+      required:
+      - text
+    TeacherGamePlay:
+      type: object
+      properties:
+        game:
+          $ref: '#/components/schemas/TeacherGameList'
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeacherGamePlayQuestion'
+      required:
+      - game
+      - questions
+    TeacherGamePlayOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: object
+          properties:
+            uz:
+              type: string
+          readOnly: true
+      required:
+      - id
+      - text
+    TeacherGamePlayQuestion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: object
+          properties:
+            uz:
+              type: string
+          readOnly: true
+        image:
+          type: string
+          nullable: true
+          readOnly: true
+        difficulty:
+          $ref: '#/components/schemas/DifficultyEnum'
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeacherGamePlayOption'
+        answer_token:
+          type: string
+          readOnly: true
+      required:
+      - answer_token
+      - difficulty
+      - id
+      - image
+      - options
+      - text
+    TeacherGameQuestion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+          maxLength: 500
+        image:
+          type: string
+          nullable: true
+        image_url:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        difficulty:
+          allOf:
+          - $ref: '#/components/schemas/DifficultyEnum'
+          default: medium
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeacherGameOption'
+      required:
+      - image_url
+      - options
+      - text
+    TeacherGameQuestionRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+        image:
+          type: string
+          nullable: true
+        difficulty:
+          allOf:
+          - $ref: '#/components/schemas/DifficultyEnum'
+          default: medium
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeacherGameOptionRequest'
+      required:
+      - options
+      - text
+    TeacherGameRequest:
+      type: object
+      description: 'To''liq o''yin (faqat egasi): savollar variantlari `is_correct`
+        bilan, nested yoziladi.'
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeacherGameQuestionRequest'
+      required:
+      - questions
+      - title
+    TeacherGameUploadRequestRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+      required:
+      - file
+    TeacherGameUploadResult:
+      type: object
+      properties:
+        path:
+          type: string
+        url:
+          type: string
+      required:
+      - path
+      - url
     TeacherGrade:
       type: object
       properties:
@@ -13854,6 +14522,51 @@ components:
       - books_opened
       - books_total
       - grade
+    TeacherPresentation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        pdf_url:
+          type: string
+          nullable: true
+          readOnly: true
+        pdf_size:
+          type: integer
+          readOnly: true
+        page_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - page_count
+      - pdf_size
+      - pdf_url
+      - title
+      - updated_at
+    TeacherPresentationRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - title
     TeamResult:
       type: object
       properties:
