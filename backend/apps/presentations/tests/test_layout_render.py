@@ -59,7 +59,7 @@ def test_default_layout_used_without_saved_layout(template):
     prs = PptxFile(io.BytesIO(render_design(template, slides, design, layouts={}).data))
     for slide, data in zip(prs.slides, slides, strict=False):
         if has_layout(data["type"], {}):
-            assert all(shape.name.startswith("el-") for shape in slide.shapes)
+            assert all(shape.name.startswith(("el-", "timeline-")) for shape in slide.shapes)
 
 
 @pytest.mark.parametrize("slide_type", sorted(DEFS))
@@ -70,4 +70,37 @@ def test_each_type_renders_with_layout(template, slide_type):
                                                       "visible": True}}}  # fmt: skip
     prs = PptxFile(io.BytesIO(render_design(template, [sample], design, layouts=layouts).data))
     shapes = list(prs.slides[0].shapes)
-    assert shapes and all(s.name.startswith("el-") for s in shapes)
+    assert shapes and all(s.name.startswith(("el-", "timeline-")) for s in shapes)
+
+
+def test_comparison_2_reads_left_and_right_sides():
+    from apps.presentations.deck.layout_render import DEFS, parts
+
+    slide = {"type": "comparison_2", "title": "T",
+             "left": {"title": "A", "items": ["a1", "a2"]},
+             "right": {"title": "B", "items": ["b1"]}}  # fmt: skip
+    cols = [d for d in DEFS["comparison_2"] if d.key.startswith("col_")]
+    assert parts(cols[0], slide) == ("A", ["• a1", "• a2"])
+    assert parts(cols[1], slide) == ("B", ["• b1"])
+
+
+def test_every_sample_fills_its_first_layout_elements():
+    from apps.presentations.deck.layout_render import parts
+
+    for slide_type, defs in DEFS.items():
+        sample = REGISTRY[slide_type].sample
+        head, lines = parts(defs[0], sample)
+        assert head.strip() or lines, f"{slide_type}: birinchi element bo'sh"
+        filled = [d for d in defs if any(parts(d, sample))]
+        assert len(filled) >= 2 or slide_type == "ending", slide_type
+
+
+def test_timeline_layout_draws_connector_line_and_dots():
+    from apps.presentations.deck.layout_render import connectors
+
+    boxes = [(6, 24, 28, 31), (36, 24, 28, 31), (66, 24, 28, 31), (6, 57, 28, 31)]
+    lines, dots = connectors("timeline", boxes)
+    assert len(lines) == 2 and len(dots) == 4
+    lines, dots = connectors("vertical_timeline", [(6, 24, 88, 10), (6, 36, 88, 10)])
+    assert len(lines) == 1 and len(dots) == 2
+    assert connectors("timeline", []) == ([], [])

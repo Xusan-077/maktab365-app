@@ -233,6 +233,15 @@ export class TemplateDecksAdminApi {
     ) as PptxTemplate;
   }
 
+  /** Shablondagi hamma taqdimotni shablonning joriy maketi/dizayni bo'yicha qayta tayyorlash. */
+  async rerenderTemplateDecks(id: string): Promise<{ queued: number }> {
+    return unwrap(
+      await this.client.POST("/api/v1/admin/presentations/templates/{id}/rerender-decks/", {
+        params: { path: { id } },
+      }),
+    ) as { queued: number };
+  }
+
   /** Maketni qaytadan avtomatik to'ldirish (joriy maket ustiga yoziladi). */
   async autofillLayouts(id: string, source?: string): Promise<PptxTemplate> {
     return unwrap(

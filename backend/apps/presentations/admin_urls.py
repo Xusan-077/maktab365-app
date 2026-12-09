@@ -66,6 +66,11 @@ urlpatterns = [
         name="admin-presentation-template-autofill",
     ),
     path(
+        "presentations/templates/<uuid:pk>/rerender-decks/",
+        views.PptxTemplateRerenderDecksView.as_view(),
+        name="admin-presentation-template-rerender-decks",
+    ),
+    path(
         "presentations/templates/<uuid:pk>/theme-preview/",
         views.PptxTemplateThemePreviewView.as_view(),
         name="admin-presentation-template-theme-preview",

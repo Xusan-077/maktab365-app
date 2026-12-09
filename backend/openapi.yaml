@@ -3281,6 +3281,29 @@ paths:
               schema:
                 $ref: '#/components/schemas/PptxTemplate'
           description: ''
+  /api/v1/admin/presentations/templates/{id}/rerender-decks/:
+    post:
+      operationId: admin_presentation_templates_rerender_decks
+      summary: Shablondagi hamma taqdimotni shablonning joriy holati (dizayn, maket,
+        fon) bo'yicha qayta tayyorlash. `queued` — navbatga qo'yilganlar soni
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateRerender'
+          description: ''
   /api/v1/admin/presentations/templates/{id}/theme-preview/:
     post:
       operationId: admin_presentation_templates_theme_preview
@@ -14964,6 +14987,14 @@ components:
           description: Asosiy maket qilish (boshqasidan olinadi) yoki olib tashlash
       required:
       - is_base_layout
+    TemplateRerender:
+      type: object
+      properties:
+        queued:
+          type: integer
+          readOnly: true
+      required:
+      - queued
     TextToneEnum:
       enum:
       - light

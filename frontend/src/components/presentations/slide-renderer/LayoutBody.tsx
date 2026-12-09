@@ -2,6 +2,9 @@
 
 import {
   ELEMENT_DEFS,
+  DOT_WIDTH,
+  TIMELINE_TYPES,
+  connectors,
   elementParts,
   fontPx,
   resolveSlideLayout,
@@ -31,9 +34,52 @@ export function LayoutBody({
   const kind = useKind();
   const defs = ELEMENT_DEFS[slide.type] ?? [];
   const resolved = resolveSlideLayout(slide.type, layouts);
+  const marks = TIMELINE_TYPES.includes(slide.type)
+    ? connectors(
+        slide.type,
+        defs
+          .filter((def) => def.key.startsWith("event_") && resolved[def.key].visible)
+          .filter((def) => {
+            const { head, text } = elementParts(def, slide, placeholders);
+            return head.trim() || text.trim();
+          })
+          .map((def) => resolved[def.key]),
+      )
+    : null;
 
   return (
     <div className="absolute inset-0" data-testid="slide-layout">
+      {marks && (
+        <svg
+          className="pointer-events-none absolute inset-0 size-full"
+          viewBox="0 0 100 56.25"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          data-testid="timeline-connectors"
+        >
+          {marks.lines.map((line, index) => (
+            <line
+              key={index}
+              x1={line.x1}
+              y1={(line.y1 * 56.25) / 100}
+              x2={line.x2}
+              y2={(line.y2 * 56.25) / 100}
+              stroke={kind.colors.accent}
+              strokeWidth={0.16}
+              strokeLinecap="round"
+            />
+          ))}
+          {marks.dots.map((dot, index) => (
+            <circle
+              key={index}
+              cx={dot.x}
+              cy={(dot.y * 56.25) / 100}
+              r={DOT_WIDTH / 2}
+              fill={kind.colors.accent}
+            />
+          ))}
+        </svg>
+      )}
       {defs.map((def) => {
         const layout = resolved[def.key];
         if (!layout.visible) return null;

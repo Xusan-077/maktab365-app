@@ -5,7 +5,7 @@
  * — `ELEMENT_DEFS` dagi standart. Server shaklni `deck/layouts.py` da tekshiradi.
  */
 
-import { DEFAULT_TITLES, toSupported, type AnySlide } from "./slides";
+import { DEFAULT_TITLES, ENDING_TITLE, toSupported, type AnySlide } from "./slides";
 import type { SlideColors } from "./theme";
 
 /** Sahna eni (px): `fontSize` slayd eniga nisbatan foizda saqlanadi. */
@@ -332,6 +332,29 @@ const EXTRA_DEFS: Record<string, ElementDef[]> = {
       ),
     ),
   ],
+  person_profile: [
+    {
+      ...titleDef(),
+      placeholder: "Shaxs ismi",
+      value: text("name"),
+    },
+    {
+      key: "subtitle",
+      labelKey: "subtitle",
+      role: "accentText",
+      font: "heading",
+      box: { x: 6, y: 24, w: 88, h: 10 },
+      style: { fontSize: 2.6, fontWeight: 600, textAlign: "left", lineHeight: 1.2 },
+      placeholder: "1635–1703 · Ingliz olimi",
+      value: (slide) =>
+        [text("years")(slide), text("role")(slide)].filter((part) => part !== "").join(" · "),
+    },
+    {
+      ...itemsDef("bullet", ["Birinchi fakt", "Ikkinchi fakt"]),
+      box: { x: 6, y: 38, w: 88, h: 54 },
+      value: lines("facts"),
+    },
+  ],
   facts: [titleDef(), ...statsFor(4)],
   statistics: [titleDef(), ...statsFor(4)],
   quiz: numbered(DEFAULT_TITLES.quiz),
@@ -368,6 +391,28 @@ export const ELEMENT_DEFS: Record<string, ElementDef[]> = {
       style: { fontSize: 2.2, fontWeight: 400, textAlign: "center", lineHeight: 1.25 },
       placeholder: "Qisqa izoh yoki mavzu",
       value: text("subtitle"),
+    },
+  ],
+  ending: [
+    {
+      key: "title",
+      labelKey: "title",
+      role: "heading",
+      font: "heading",
+      box: { x: 8, y: 26, w: 84, h: 28 },
+      style: { fontSize: 5, fontWeight: 700, textAlign: "center", lineHeight: 1.08 },
+      placeholder: ENDING_TITLE,
+      value: text("title", ENDING_TITLE),
+    },
+    {
+      key: "description",
+      labelKey: "description",
+      role: "text",
+      font: "body",
+      box: { x: 12, y: 58, w: 76, h: 20 },
+      style: { fontSize: 2.2, fontWeight: 400, textAlign: "center", lineHeight: 1.25 },
+      placeholder: "8-sinf · Mavzu nomi",
+      value: text("description"),
     },
   ],
   plan: [titleDef(DEFAULT_TITLES.plan), itemsDef("number", ["Birinchi band", "Ikkinchi band"])],
@@ -528,7 +573,16 @@ export const LAYOUT_TYPES = Object.keys(ELEMENT_DEFS);
 export const LAYOUT_GROUPS: { key: string; types: string[] }[] = [
   {
     key: "text",
-    types: ["title", "subtitle_description", "definition", "quote", "key_takeaway", "did_you_know"],
+    types: [
+      "title",
+      "subtitle_description",
+      "definition",
+      "quote",
+      "key_takeaway",
+      "did_you_know",
+      "person_profile",
+      "ending",
+    ],
   },
   { key: "lists", types: ["plan", "summary", "points", "discussion"] },
   { key: "cards", types: ["cards_3", "cards_4", "cards_2x2"] },
@@ -692,4 +746,47 @@ function sortKeys(value: unknown): unknown {
     );
   }
   return value;
+}
+
+/** Vaqt chizig'i turlari: matn elementlari yoniga chiziq va nuqtalar chiziladi (karta emas). */
+export const TIMELINE_TYPES: readonly string[] = ["timeline", "vertical_timeline"];
+/** Nuqta eni, slayd eniga nisbatan foiz. */
+export const DOT_WIDTH = 1.3;
+
+export interface Connectors {
+  lines: { x1: number; y1: number; x2: number; y2: number }[];
+  dots: { x: number; y: number }[];
+}
+
+type PlacedBox = Pick<ElementLayout, "x" | "y" | "w" | "h">;
+
+/** Ko'rinadigan voqea qutilari → chiziq va nuqtalar (foizda). Backend `connectors` bilan bir xil. */
+export function connectors(type: string, boxes: PlacedBox[]): Connectors {
+  if (boxes.length === 0) return { lines: [], dots: [] };
+  if (type === "vertical_timeline") {
+    const x = Math.min(...boxes.map((box) => box.x)) - 1.6;
+    const first = boxes[0].y + 1.8;
+    const last = boxes[boxes.length - 1].y + 1.8;
+    return {
+      lines: boxes.length > 1 ? [{ x1: x, y1: first, x2: x, y2: last }] : [],
+      dots: boxes.map((box) => ({ x, y: box.y + 1.8 })),
+    };
+  }
+  const rows = new Map<number, PlacedBox[]>();
+  for (const box of boxes) {
+    const key = Math.round(box.y * 10) / 10;
+    rows.set(key, [...(rows.get(key) ?? []), box]);
+  }
+  const out: Connectors = { lines: [], dots: [] };
+  for (const row of rows.values()) {
+    const y = row[0].y - 1.2;
+    out.lines.push({
+      x1: Math.min(...row.map((box) => box.x)),
+      y1: y,
+      x2: Math.max(...row.map((box) => box.x + box.w)),
+      y2: y,
+    });
+    for (const box of row) out.dots.push({ x: box.x + 0.7, y });
+  }
+  return out;
 }

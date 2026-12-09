@@ -348,3 +348,21 @@ def test_copy_backgrounds_replaces_missing_extra_ref():
     out = layouts.copy_backgrounds(source, {"title", "content", "slide_3"})
     assert out["plan"]["ref"] == "content"  # shu shablonda 5-slayd yo'q
     assert out["title"]["ref"] == "slide_3"
+
+
+def test_saving_layouts_and_manual_rerender_queue_template_decks(template, monkeypatch):
+    from apps.presentations import pptx_services
+    from apps.presentations.models import Presentation
+
+    deck = Presentation.objects.create(title="D", slug="d-1", pptx_template=template)
+    queued = []
+    monkeypatch.setattr(pptx_services, "queue_render", lambda item: queued.append(item.pk))
+    editor = client_as("admin")
+
+    editor.put(_url(template), {"slide_layouts": {"title": {"title": ELEMENT}}}, format="json")
+    assert queued == [deck.pk]
+
+    url = f"/api/v1/admin/presentations/templates/{template.pk}/rerender-decks/"
+    response = editor.post(url)
+    assert response.status_code == 200 and response.data == {"queued": 1}
+    assert queued == [deck.pk, deck.pk]

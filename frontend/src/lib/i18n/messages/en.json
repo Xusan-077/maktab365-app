@@ -4139,6 +4139,10 @@
           "templateLayout": "Slide layout",
           "layoutStatus": "Layout: {count} of {total} types customised",
           "layoutNone": "Layout not customised (default)",
+          "rerender": {
+            "action": "Re-apply to presentations",
+            "done": "{count} presentations are being rebuilt from the template"
+          },
           "autofill": {
             "pending": "Layout is being filled in automatically…",
             "done": "Layout filled in automatically — please review it",

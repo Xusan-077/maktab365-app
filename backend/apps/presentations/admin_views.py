@@ -12,6 +12,7 @@ from django.db.models import Count, Q
 from django.http import HttpResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import serializers
 from rest_framework.exceptions import APIException, NotFound, ValidationError
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
@@ -696,6 +697,7 @@ class PptxTemplateLayoutsView(APIView):
                 else LayoutFill.NONE
             )
             template.save(update_fields=fields)
+            pptx_services.rerender_decks(template)
             audit.record(
                 request.user, "update", "deck_template", template.pk, label=template.name[:60],
                 before={"slide_layouts": sorted(before),
@@ -760,12 +762,41 @@ class PptxTemplateAutofillView(APIView):
         source = body.validated_data.get("source")
         pptx_services.autofill_layouts(pk, str(source) if source else None, force=True)
         template = PptxTemplate.objects.get(pk=pk)
+        pptx_services.rerender_decks(template)
         audit.record(
             request.user, "update", "deck_template", template.pk, label=template.name[:60],
             after={"slide_layouts": sorted(template.slide_layouts), "autofill": True},
             request=request,
         )  # fmt: skip
         return Response(PptxTemplateSerializer(_templates().get(pk=pk)).data)
+
+
+class TemplateRerenderSerializer(serializers.Serializer):
+    queued = serializers.IntegerField(read_only=True)
+
+
+class PptxTemplateRerenderDecksView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_presentation_templates_rerender_decks",
+        tags=TAG,
+        request=None,
+        responses=TemplateRerenderSerializer,
+        summary="Shablondagi hamma taqdimotni shablonning joriy holati (dizayn, maket, fon) "
+        "bo'yicha qayta tayyorlash. `queued` — navbatga qo'yilganlar soni",
+    )
+    def post(self, request, pk):
+        with transaction.atomic():
+            template = PptxTemplate.objects.select_for_update().filter(pk=pk).first()
+            if template is None:
+                raise NotFound()
+            queued = pptx_services.rerender_decks(template)
+            audit.record(
+                request.user, "update", "deck_template", template.pk, label=template.name[:60],
+                after={"rerender_decks": queued}, request=request,
+            )  # fmt: skip
+        return Response({"queued": queued})
 
 
 class PptxTemplateSampleView(APIView):

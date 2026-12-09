@@ -4139,6 +4139,10 @@
           "templateLayout": "Slayd maketi",
           "layoutStatus": "Maket: {count} / {total} tur sozlangan",
           "layoutNone": "Maket sozlanmagan (standart)",
+          "rerender": {
+            "action": "Taqdimotlarni yangilash",
+            "done": "{count} ta taqdimot shablon bo'yicha qayta tayyorlanmoqda"
+          },
           "autofill": {
             "pending": "Maket avtomatik to'ldirilmoqda…",
             "done": "Maket avtomatik to'ldirildi, tekshirib ko'ring",

@@ -1576,6 +1576,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/presentations/templates/{id}/rerender-decks/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Shablondagi hamma taqdimotni shablonning joriy holati (dizayn, maket, fon) bo'yicha qayta tayyorlash. `queued` — navbatga qo'yilganlar soni */
+        post: operations["admin_presentation_templates_rerender_decks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/presentations/templates/{id}/theme-preview/": {
         parameters: {
             query?: never;
@@ -6695,6 +6712,9 @@ export interface components {
             /** @description Asosiy maket qilish (boshqasidan olinadi) yoki olib tashlash */
             is_base_layout: boolean;
         };
+        TemplateRerender: {
+            readonly queued: number;
+        };
         /**
          * @description * `light` - light
          *     * `dark` - dark
@@ -9573,6 +9593,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PptxTemplate"];
+                };
+            };
+        };
+    };
+    admin_presentation_templates_rerender_decks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateRerender"];
                 };
             };
         };

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+  RefreshCw,
   AlertTriangle,
   Download,
   FileSliders,
@@ -136,6 +137,18 @@ export function PptxTemplateCard({
       toast({
         variant: "success",
         title: next.is_base_layout ? t("base.set") : t("base.unset"),
+        description: template.name,
+      });
+      await queryClient.invalidateQueries({ queryKey: deckKeys.pptxTemplates });
+    },
+    onError: (error) => toast({ variant: "error", title: errorText(error) }),
+  });
+  const rerender = useMutation({
+    mutationFn: () => getTemplateDecksAdminApi().rerenderTemplateDecks(template.id),
+    onSuccess: async ({ queued }) => {
+      toast({
+        variant: "success",
+        title: t("rerender.done", { count: queued }),
         description: template.name,
       });
       await queryClient.invalidateQueries({ queryKey: deckKeys.pptxTemplates });
@@ -276,6 +289,20 @@ export function PptxTemplateCard({
           >
             <Star className="size-4" aria-hidden="true" />
             {template.is_base_layout ? t("base.unsetAction") : t("base.setAction")}
+          </Button>
+        )}
+        {design && inUse && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="gap-1.5"
+            loading={rerender.isPending}
+            onClick={() => rerender.mutate()}
+            data-testid="pptx-rerender"
+          >
+            <RefreshCw className="size-4" aria-hidden="true" />
+            {t("rerender.action")}
           </Button>
         )}
         {template.file_url && (

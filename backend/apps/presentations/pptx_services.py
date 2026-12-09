@@ -197,9 +197,19 @@ def update_design(template: PptxTemplate, data: dict) -> PptxTemplate:
         fields.append("html_theme")
     template.save(update_fields=fields)
     queue_template_preview(template, theme=not restyled)
+    rerender_decks(template)
+    return template
+
+
+def rerender_decks(template: PptxTemplate) -> int:
+    """Shablondagi hamma taqdimotni shablonning joriy holati (dizayn, slayd maketi, fonlar) bo'yicha
+    qayta tayyorlashga qo'yadi: shablon yangilangach eski taqdimotlar ham to'g'rilanadi.
+    Qaytaradi: navbatga qo'yilgan taqdimotlar soni."""
+    count = 0
     for deck in template.decks.all():
         queue_render(deck)
-    return template
+        count += 1
+    return count
 
 
 class ThemeUnavailable(APIException):

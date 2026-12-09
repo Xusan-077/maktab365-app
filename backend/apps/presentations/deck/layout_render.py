@@ -15,6 +15,7 @@ from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
 from pptx.util import Emu, Pt
 
 from . import text as fitting
+from .kinds.ending import THANKS as ENDING_TITLE
 from .style import Style
 
 ALIGN = {"left": PP_ALIGN.LEFT, "center": PP_ALIGN.CENTER, "right": PP_ALIGN.RIGHT}
@@ -160,10 +161,19 @@ def _steps(count: int, boxes: list[Box]) -> list[Def]:
     return [_card(f"step_{i + 1}", boxes[i], read(i), size=2) for i in range(count)]
 
 
+def _column(slide: dict, i: int) -> dict:
+    """`comparison_3` — `columns[i]`; `comparison_2` JSON'da `left` / `right`."""
+    column = _item(slide, "columns", i)
+    if column or i > 1:
+        return column
+    side = slide.get("left" if i == 0 else "right")
+    return side if isinstance(side, dict) else {}
+
+
 def _columns(count: int) -> list[Def]:
     def read(i):
         def value(slide):
-            column = _item(slide, "columns", i)
+            column = _column(slide, i)
             return _s(column.get("title")), _strings(column.get("items"))
 
         return value
@@ -232,6 +242,30 @@ DEFS: dict[str, list[Def]] = {
             "center",
             1.25,
             _text("subtitle"),
+        ),
+    ],  # fmt: skip
+    "ending": [
+        _block(
+            "title",
+            "heading",
+            "heading",
+            (8, 26, 84, 28),
+            5,
+            700,
+            "center",
+            1.08,
+            _text("title", ENDING_TITLE),
+        ),
+        _block(
+            "description",
+            "text",
+            "body",
+            (12, 58, 76, 20),
+            2.2,
+            400,
+            "center",
+            1.25,
+            _text("description"),
         ),
     ],  # fmt: skip
     "plan": [_title(DEFAULT_TITLES["plan"]), _items("number")],
@@ -345,6 +379,34 @@ DEFS: dict[str, list[Def]] = {
         _pros_cons("cons", "cons_title", HALF[1]),
     ],
     "before_after": [_title(), _before_after("before", HALF[0]), _before_after("after", HALF[1])],
+    "person_profile": [
+        Def("title", "heading", "heading", (6, 6, 88, 14), 3.75, 700, "left", 1.15, _text("name")),
+        Def(
+            "subtitle",
+            "accentText",
+            "heading",
+            (6, 24, 88, 10),
+            2.6,
+            600,
+            "left",
+            1.2,
+            lambda slide: " · ".join(
+                part for part in (_s(slide.get("years")), _s(slide.get("role"))) if part
+            ),
+        ),
+        Def(
+            "items",
+            "text",
+            "body",
+            (6, 38, 88, 54),
+            2.3,
+            400,
+            "left",
+            1.35,
+            _lines("facts"),
+            list_kind="bullet",
+        ),
+    ],  # fmt: skip
     "facts": [_title(), *_stats(4)],
     "statistics": [_title(), *_stats(4)],
     "quiz": _numbered(DEFAULT_TITLES["quiz"], "questions", "question"),
@@ -434,11 +496,66 @@ def notes_of(slide_type: str, slide_data: dict) -> str | None:
     return "Javoblar: " + "; ".join(answers) if answers else None
 
 
+# Vaqt chizig'i turlari: matn elementlari yoniga chiziq va nuqtalar (frontend `connectors`
+# bilan bir xil). Kartalar/ramkalar chizilmaydi.
+TIMELINES = ("timeline", "vertical_timeline")
+LINE_PT = 3
+DOT_W = 1.3  # slayd eniga nisbatan foiz
+
+
+def connectors(slide_type: str, boxes: list[Box]) -> tuple[list[tuple], list[tuple]]:
+    """Ko'rinadigan voqea qutilari → (chiziqlar `(x1, y1, x2, y2)`, nuqtalar `(x, y)`), foizda."""
+    if not boxes:
+        return [], []
+    if slide_type == "vertical_timeline":
+        x = min(b[0] for b in boxes) - 1.6
+        lines = [(x, boxes[0][1] + 1.8, x, boxes[-1][1] + 1.8)] if len(boxes) > 1 else []
+        return lines, [(x, b[1] + 1.8) for b in boxes]
+    rows: dict[float, list[Box]] = {}
+    for box in boxes:
+        rows.setdefault(round(box[1], 1), []).append(box)
+    lines, dots = [], []
+    for row in rows.values():
+        y = row[0][1] - 1.2
+        lines.append((min(b[0] for b in row), y, max(b[0] + b[2] for b in row), y))
+        dots += [(b[0] + 0.7, y) for b in row]
+    return lines, dots
+
+
+def _draw_connectors(slide, slide_type: str, boxes: list[Box], style: Style,
+                     width: int, height: int) -> None:  # fmt: skip
+    from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
+
+    lines, dots = connectors(slide_type, boxes)
+    color = RGBColor.from_string(style.accent.lstrip("#").upper())
+    for x1, y1, x2, y2 in lines:
+        line = slide.shapes.add_connector(
+            MSO_CONNECTOR.STRAIGHT,
+            int(width * x1 / 100), int(height * y1 / 100),
+            int(width * x2 / 100), int(height * y2 / 100),
+        )  # fmt: skip
+        line.line.color.rgb = color
+        line.line.width = Pt(LINE_PT * Emu(width).pt / 960)
+        line.name = "timeline-line"
+    size = int(width * DOT_W / 100)
+    for x, y in dots:
+        dot = slide.shapes.add_shape(
+            MSO_SHAPE.OVAL, int(width * x / 100) - size // 2, int(height * y / 100) - size // 2,
+            size, size,
+        )  # fmt: skip
+        dot.fill.solid()
+        dot.fill.fore_color.rgb = color
+        dot.line.fill.background()
+        dot.shadow.inherit = False
+        dot.name = "timeline-dot"
+
+
 def draw(slide, slide_data: dict, slide_type: str, layouts: dict | None, style: Style,
          width: int, height: int) -> None:  # fmt: skip
     """Slaydga faqat matn elementlarini maketga ko'ra chizadi."""
     width_pt = Emu(width).pt
     saved_layout = (layouts or {}).get(slide_type) or {}
+    marked: list[Box] = []
     for definition in DEFS[slide_type]:
         placed = resolve(definition, saved_layout.get(definition.key))
         if not placed.visible:
@@ -447,6 +564,10 @@ def draw(slide, slide_data: dict, slide_type: str, layouts: dict | None, style: 
         if not head.strip() and not lines:
             continue
         _text_box(slide, definition, placed, head, lines, style, width, height, width_pt)
+        if slide_type in TIMELINES and definition.key.startswith("event_"):
+            marked.append(placed.box)
+    if marked:
+        _draw_connectors(slide, slide_type, marked, style, width, height)
 
 
 def _role_color(role: str, style: Style) -> str:
