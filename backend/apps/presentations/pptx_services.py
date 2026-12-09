@@ -529,7 +529,14 @@ def build_pptx(
     data = _read(template.file.name)
     if template.kind == TemplateKind.DESIGN:
         result = render_design(
-            data, slides, template.design, topic, images=_image, ending=True, grade=grade
+            data,
+            slides,
+            template.design,
+            topic,
+            images=_image,
+            ending=True,
+            grade=grade,
+            layouts=template.slide_layouts or {},
         )
         if result.overflows:
             logger.warning("deck_text_overflow", count=len(result.overflows))

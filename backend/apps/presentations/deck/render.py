@@ -8,6 +8,7 @@ import structlog
 from pptx import Presentation as PptxFile
 
 from ..pptx_render import RenderError
+from . import layout_render
 from .background import KINDS, Backgrounds, default_safe_area
 from .canvas import Canvas, Overflow
 from .geometry import Box
@@ -81,10 +82,13 @@ def render_design(
     *,
     ending: bool = False,
     grade: int | None = None,
+    layouts: dict | None = None,
 ) -> RenderResult:
     """`images` — rasm kaliti (`asset_id`) → baytlar; berilmasa rasmlar chizilmaydi (matn joyni
     egallaydi). `ending` — oxiriga yakuniy slayd (`ending_slide(grade, topic)`; to'liq taqdimot
-    uchun, namunalarda emas); JSON o'zi `ending` bilan tugasa, ikkinchisi qo'shilmaydi."""
+    uchun, namunalarda emas); JSON o'zi `ending` bilan tugasa, ikkinchisi qo'shilmaydi.
+    `layouts` — shablonning `slide_layouts`: shu tur uchun maket saqlangan bo'lsa slayd faqat
+    matndan iborat bo'lib, maketdagi joylarda chiziladi (`layout_render`)."""
     try:
         prs = PptxFile(io.BytesIO(template))
     except Exception as exc:  # noqa: BLE001
@@ -108,6 +112,13 @@ def render_design(
             logger.warning("deck_type_removed", type=data["type"], slide=index)
             continue
         slide = backgrounds.new_slide(kind.background)
+        if layout_render.has_layout(data["type"], layouts):
+            layout_render.draw(
+                slide, data, data["type"], layouts, styles[kind.background], width, height
+            )
+            if notes := layout_render.notes_of(data["type"], data):
+                slide.notes_slide.notes_text_frame.text = notes
+            continue
         canvas = Canvas(
             slide, width, height, styles[kind.background], areas[kind.background], images=images
         )
