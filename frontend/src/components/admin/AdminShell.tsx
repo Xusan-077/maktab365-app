@@ -4,6 +4,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, LogOut, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useSignOut } from "@/hooks/useSignOut";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { Logo } from "@/components/layout/Logo";
@@ -53,6 +54,7 @@ function AdminSidebar() {
   const t = useTranslations("admin");
   const pathname = usePathname();
   const { role, email } = useAdminIdentity();
+  const params = useSearchParams();
   const newMessages = useNewMessages();
   const signOut = useSignOut();
 
@@ -66,20 +68,50 @@ function AdminSidebar() {
         <span className="text-muted text-xs font-medium tracking-wide uppercase">{t("brand")}</span>
       </div>
 
-      <nav aria-label={t("nav.main")} className="flex flex-1 flex-col gap-1 overflow-y-auto">
-        {adminNavFor(role).map(({ key, href, icon: Icon, isActive }) => {
+      <nav
+        aria-label={t("nav.main")}
+        className="flex flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto"
+      >
+        {adminNavFor(role).map(({ key, href, icon: Icon, isActive, children }) => {
           const active = isActive(pathname);
           return (
-            <Link
-              key={key}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={cn(linkClasses, active ? activeClasses : idleClasses)}
-            >
-              <Icon className="size-5 shrink-0" aria-hidden />
-              {t(`nav.${key}`)}
-              {key === "messages" && <NewBadge count={newMessages} />}
-            </Link>
+            <div key={key} className="flex flex-col gap-1">
+              <Link
+                href={href}
+                aria-current={active && !children ? "page" : undefined}
+                className={cn(linkClasses, active ? activeClasses : idleClasses)}
+              >
+                <Icon className="size-5 shrink-0" aria-hidden />
+                {t(`nav.${key}`)}
+                {key === "messages" && <NewBadge count={newMessages} />}
+              </Link>
+              {active && children && (
+                <ul
+                  aria-label={t(`nav.${key}`)}
+                  className="border-border ml-5 flex flex-col gap-0.5 border-l pl-2"
+                >
+                  {children.map((child) => {
+                    const current = child.isActive(pathname, params);
+                    return (
+                      <li key={child.key}>
+                        <Link
+                          href={child.href}
+                          aria-current={current ? "page" : undefined}
+                          data-testid={`admin-nav-${child.key}`}
+                          className={cn(
+                            "flex min-h-10 items-center gap-2.5 rounded-lg px-3 text-sm font-medium transition-colors",
+                            current ? "bg-primary-soft text-primary-soft-foreground" : idleClasses,
+                          )}
+                        >
+                          <child.icon className="size-4 shrink-0" aria-hidden />
+                          <span className="truncate">{t(`nav.sections.${child.key}`)}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
           );
         })}
       </nav>

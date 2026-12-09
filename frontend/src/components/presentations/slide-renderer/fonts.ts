@@ -5,11 +5,15 @@ import {
   Cousine,
   Inter,
   Lato,
+  Lora,
   Montserrat,
   Noto_Sans,
   Noto_Serif,
+  Nunito,
   Open_Sans,
   Playfair_Display,
+  Poppins,
+  Raleway,
   Roboto,
   Roboto_Condensed,
   Tinos,
@@ -99,6 +103,28 @@ const notoSerif = Noto_Serif({
   preload: false,
 });
 
+const poppins = Poppins({
+  subsets: ["latin", "latin-ext"],
+  weight: ["300", "400", "500", "600", "700", "800", "900"],
+  display: "swap",
+  preload: false,
+});
+const nunito = Nunito({
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  display: "swap",
+  preload: false,
+});
+const raleway = Raleway({
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  display: "swap",
+  preload: false,
+});
+const lora = Lora({
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  display: "swap",
+  preload: false,
+});
+
 const FAMILIES: Record<string, string> = {
   inter: inter.style.fontFamily,
   "playfair display": playfair.style.fontFamily,
@@ -106,6 +132,10 @@ const FAMILIES: Record<string, string> = {
   roboto: roboto.style.fontFamily,
   "roboto condensed": robotoCondensed.style.fontFamily,
   lato: lato.style.fontFamily,
+  poppins: poppins.style.fontFamily,
+  nunito: nunito.style.fontFamily,
+  raleway: raleway.style.fontFamily,
+  lora: lora.style.fontFamily,
   montserrat: montserrat.style.fontFamily,
   arial: arimo.style.fontFamily,
   "liberation sans": arimo.style.fontFamily,
@@ -132,3 +162,21 @@ export function fontStack(name: string): string {
   const generic = SERIF.test(name) && !/sans/i.test(name) ? "serif" : "sans-serif";
   return `"${name.replace(/"/g, "")}", ${generic}`;
 }
+
+/** Maket muharriridagi shriftlar ro'yxati (Google Fonts, `next/font`; o'zbek lotin harflari —
+ * latin-ext: o', g', sh, ch). */
+export const LAYOUT_FONTS = [
+  "Inter",
+  "Montserrat",
+  "Poppins",
+  "Roboto",
+  "Playfair Display",
+  "Nunito",
+  "Open Sans",
+  "Lato",
+  "Raleway",
+  "Lora",
+  "Roboto Condensed",
+  "Noto Sans",
+  "Noto Serif",
+] as const;

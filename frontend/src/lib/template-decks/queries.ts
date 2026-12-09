@@ -40,10 +40,12 @@ export const deckQueries = {
       queryFn: () => getTemplateDecksAdminApi().listTemplates(),
       staleTime: 30_000,
       // Kartadagi rasm serverda fonda chiziladi: rasmsiz shablon bo'lsa bir muddat so'rab turiladi
-      // (chizilmasa — masalan, LibreOffice yo'q — cheksiz so'ramaslik uchun chegara bor).
+      // (chizilmasa — masalan, LibreOffice yo'q — cheksiz so'ramaslik uchun chegara bor). Xuddi
+      // shunday maket asosiy shablondan to'ldirilishi kutilayotgan (`pending`) shablon.
       refetchInterval: (query) =>
-        query.state.data?.some((template) => !template.preview_url) &&
-        query.state.dataUpdateCount < TEMPLATE_PREVIEW_POLLS
+        query.state.data?.some(
+          (template) => !template.preview_url || template.layout_fill === "pending",
+        ) && query.state.dataUpdateCount < TEMPLATE_PREVIEW_POLLS
           ? RENDER_POLL_MS
           : false,
     }),

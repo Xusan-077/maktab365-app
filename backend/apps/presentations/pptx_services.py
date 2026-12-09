@@ -29,7 +29,14 @@ from apps.content.storage import covers_storage
 from . import pptx_convert
 from .deck.render import render_design
 from .deck.settings import DesignSettings
-from .models import DeckPreview, PptxTemplate, Presentation, RenderStatus, TemplateKind
+from .models import (
+    DeckPreview,
+    LayoutFill,
+    PptxTemplate,
+    Presentation,
+    RenderStatus,
+    TemplateKind,
+)
 from .pptx_render import RenderError, render_deck
 from .pptx_rules import inspect_template
 from .services import _drop_files
@@ -82,13 +89,55 @@ def _image(key: str) -> bytes | None:
 # --- Shablonlar ---
 
 
-def create_template(user, *, name: str, subject: str, upload) -> PptxTemplate:
+NO_LAYOUT_SOURCE = "none"
+
+
+class LayoutSourceError(APIException):
+    status_code = 400
+    default_code = "invalid_source"
+    default_detail = "Maket manbasi yaroqsiz."
+
+
+class BaseTemplateMissing(APIException):
+    status_code = 409
+    default_code = "base_missing"
+    default_detail = "Asosiy maketli shablon belgilanmagan."
+
+
+def _layout_source(source_id: str | None, exclude=None) -> PptxTemplate | None:
+    """`None` — asosiy shablon (bo'lmasa yo'q); `none` — to'ldirmaslik; aks holda tanlangan
+    shablon (dizayn turida, maketi sozlangan bo'lishi shart)."""
+    if source_id == NO_LAYOUT_SOURCE:
+        return None
+    if source_id is None:
+        query = PptxTemplate.objects.filter(is_base_layout=True)
+    else:
+        try:
+            query = PptxTemplate.objects.filter(pk=uuid.UUID(str(source_id)))
+        except ValueError as exc:
+            raise LayoutSourceError() from exc
+    source = query.exclude(pk=exclude).first() if exclude else query.first()
+    if source is None and source_id is not None:
+        raise LayoutSourceError()
+    if source is not None and (source.kind != TemplateKind.DESIGN or not source.slide_layouts):
+        if source_id is not None:
+            raise LayoutSourceError()
+        return None
+    return source
+
+
+def create_template(
+    user, *, name: str, subject: str, upload, layout_from: str | None = None
+) -> PptxTemplate:
+    """`layout_from`: bo'sh — asosiy shablon maketi (bo'lsa), `none` — standart maket, aks holda
+    shablon id'si. Maket fon tayyor bo'lgach to'ldiriladi (`autofill_layouts`)."""
     if not Subject.objects.filter(slug=subject).exists():
         raise ValidationError({"subject": ["not_found"]})
     data = upload.read()
     report = inspect_template(data)
     if report.errors:
         raise ValidationError({"file": report.errors})
+    source = _layout_source(layout_from or None)
     template = PptxTemplate(
         id=uuid.uuid4(),
         name=name.strip(),
@@ -100,6 +149,10 @@ def create_template(user, *, name: str, subject: str, upload) -> PptxTemplate:
         fonts=report.fonts,
         missing_fonts=report.missing_fonts,
         created_by=user,
+        layout_source=source if report.kind == TemplateKind.DESIGN else None,
+        layout_fill=(
+            LayoutFill.PENDING if source and report.kind == TemplateKind.DESIGN else LayoutFill.NONE
+        ),
     )
     template.file.save("template.pptx", ContentFile(data), save=False)
     template.save()
@@ -236,6 +289,64 @@ def refresh_template_assets(template_id, theme: bool = True) -> None:
     build_template_preview(template_id)
     if theme:
         build_template_theme(template_id)
+    # Fon tayyor (yoki tayyorlab bo'lmadi — `design.text_tone` bilan): kutilayotgan maket to'ladi.
+    autofill_layouts(template_id)
+
+
+def autofill_layouts(template_id, source_id: str | None = None, *, force: bool = False) -> bool:
+    """Asosiy (yoki tanlangan) shablon maketini nusxalab, matn ranglarini shu shablon fonining
+    yorqinligiga moslaydi va `design.text_tone` ni fon bilan tenglaydi. Qaytaradi: to'ldirildimi.
+
+    `force=False` (yuklashdan keyin): faqat `pending` va maket hali bo'sh bo'lsa (orada admin o'zi
+    saqlagan bo'lsa tegilmaydi). `force=True` («Qaytadan to'ldirish»): mavjud maket ustiga yoziladi;
+    manba berilmasa — asosiy shablon (`BaseTemplateMissing`), o'zi manba bo'la olmaydi."""
+    from .deck import layouts as deck_layouts
+
+    with transaction.atomic():
+        row = PptxTemplate.objects.select_for_update().filter(pk=template_id).first()
+        if row is None or row.kind != TemplateKind.DESIGN:
+            return False
+        if not force:
+            if row.layout_fill != LayoutFill.PENDING:
+                return False
+            if row.slide_layouts:
+                row.layout_fill = LayoutFill.MANUAL
+                row.save(update_fields=["layout_fill"])
+                return False
+            source = row.layout_source
+            if source is None or source.kind != TemplateKind.DESIGN or not source.slide_layouts:
+                row.layout_fill = LayoutFill.NONE
+                row.save(update_fields=["layout_fill"])
+                return False
+        else:
+            source = _layout_source(source_id, exclude=row.pk)
+            if source is None:
+                raise BaseTemplateMissing()
+        backgrounds = deck_layouts.surfaces(row.html_theme, row.design)
+        row.slide_layouts = deck_layouts.autofill(source.slide_layouts, backgrounds)
+        row.layout_source = source
+        row.layout_fill = LayoutFill.AUTO
+        row.save(update_fields=["slide_layouts", "layout_source", "layout_fill", "updated_at"])
+        wanted = deck_layouts.tones(backgrounds)
+        if (row.design.get("text_tone") or {}) != wanted:
+            update_design(row, {"text_tone": wanted})
+    return True
+
+
+def set_base_layout(template: PptxTemplate, value: bool) -> PptxTemplate:
+    """Shablonni asosiy maket sifatida belgilaydi (boshqasidan olinadi) yoki belgini olib tashlaydi.
+    Asosiy faqat sozlangan maketli `design` shablon bo'la oladi."""
+    if value:
+        if template.kind != TemplateKind.DESIGN:
+            raise ValidationError({"is_base_layout": ["not_design_template"]})
+        if not template.slide_layouts:
+            raise ValidationError({"is_base_layout": ["layouts_empty"]})
+        PptxTemplate.objects.filter(is_base_layout=True).exclude(pk=template.pk).update(
+            is_base_layout=False
+        )
+    template.is_base_layout = value
+    template.save(update_fields=["is_base_layout", "updated_at"])
+    return template
 
 
 def _theme_keys(theme: dict) -> list[str]:

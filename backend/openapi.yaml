@@ -3153,6 +3153,134 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/admin/presentations/templates/{id}/layouts/:
+    get:
+      operationId: admin_presentation_templates_layouts_get
+      summary: Shablonning HTML slayd elementlari maketi (bo'sh — standart)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlideLayouts'
+          description: ''
+    put:
+      operationId: admin_presentation_templates_layouts_put
+      summary: 'Maketni to''liq almashtirish; `{}` — standartga qaytarish. 400 `details.<tur>.<element>.<maydon>`:
+        `out_of_range`, `out_of_bounds`, `invalid_color`…'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SlideLayoutsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SlideLayoutsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SlideLayoutsRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlideLayouts'
+          description: ''
+  /api/v1/admin/presentations/templates/{id}/base/:
+    put:
+      operationId: admin_presentation_templates_base_set
+      summary: 'Shablonni asosiy slayd maketi qilish (boshqasidan olinadi) yoki olib
+        tashlash. Yangi shablonlar maketi shundan avtomatik to''ldiriladi. Kodlar:
+        `is_base_layout.not_design_template`, `is_base_layout.layouts_empty`'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateBaseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TemplateBaseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TemplateBaseRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PptxTemplate'
+          description: ''
+  /api/v1/admin/presentations/templates/{id}/autofill-layouts/:
+    post:
+      operationId: admin_presentation_templates_autofill_layouts
+      summary: 'Maketni qaytadan avtomatik to''ldirish: manba (asosiy) maketi nusxalanadi,
+        matn ranglari shu shablon foniga moslanadi, `design.text_tone` fon bilan tenglanadi.
+        Joriy maket ustiga yoziladi (tasdiqni frontend so''raydi). Kodlar: 409 `base_missing`,
+        400 `invalid_source`, 409 `theme_pending` — fon hali tayyor emas'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateAutofillRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TemplateAutofillRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TemplateAutofillRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PptxTemplate'
+          description: ''
   /api/v1/admin/presentations/templates/{id}/theme-preview/:
     post:
       operationId: admin_presentation_templates_theme_preview
@@ -11322,6 +11450,25 @@ components:
           readOnly: true
           description: HTML renderer temasi (fonlar, uslub); chizilmagan yoki `legacy`
             — null
+        slide_layouts:
+          readOnly: true
+          description: 'HTML slayd elementlari maketi: `{tur: {element: {x,y,w,h,visible,style}}}`
+            (foizda); bo''sh — standart maket'
+        is_base_layout:
+          type: boolean
+          readOnly: true
+        layout_fill:
+          type: string
+          readOnly: true
+          description: 'Maket kelib chiqishi: `pending` — avtomatik to''ldirilmoqda,
+            `auto` — avtomatik to''ldirilgan (tekshirib ko''ring), `manual` — admin
+            saqlagan, bo''sh — standart'
+        layout_source_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+          description: Avtomatik to'ldirish manbasi shablon
         font_choices:
           type: array
           items:
@@ -11378,12 +11525,16 @@ components:
       - fonts
       - html_theme
       - id
+      - is_base_layout
       - kind
+      - layout_fill
+      - layout_source_id
       - layouts
       - missing_fonts
       - name
       - preview_url
       - size
+      - slide_layouts
       - subject
     PptxTemplateKindEnum:
       enum:
@@ -11498,6 +11649,11 @@ components:
           description: '`.pptx`: `content` maketi (va ixtiyoriy `title`) yoki slaydlar
             (Canva: 1 — titul, 2 — oddiy slayd foni). Eski: 8 ta maket (title, plan,
             definition, points, facts, table, quiz, summary)'
+        layout_from:
+          type: string
+          description: 'Slayd maketi manbasi: bo''sh — asosiy (base) shablon, `none`
+            — standart maket, aks holda shablon id''si. Maket fon tayyor bo''lgach
+            ranglari moslab to''ldiriladi'
       required:
       - file
       - name
@@ -13608,6 +13764,28 @@ components:
         * `list` - list
         * `number` - number
         * `boolean` - boolean
+    SlideLayouts:
+      type: object
+      description: HTML slayd elementlari maketi (`deck.layouts`).
+      properties:
+        slide_layouts:
+          description: '`{tur: {element: {x,y,w,h,visible,style}}}`, x/y/w/h — slayd
+            o''lchamiga nisbatan foizda; `style` — fontFamily, fontSize (% eniga),
+            color (#RRGGBB), fontWeight, fontStyle, textAlign, lineHeight, autoFit.
+            `{}` — standartga qaytarish'
+      required:
+      - slide_layouts
+    SlideLayoutsRequest:
+      type: object
+      description: HTML slayd elementlari maketi (`deck.layouts`).
+      properties:
+        slide_layouts:
+          description: '`{tur: {element: {x,y,w,h,visible,style}}}`, x/y/w/h — slayd
+            o''lchamiga nisbatan foizda; `style` — fontFamily, fontSize (% eniga),
+            color (#RRGGBB), fontWeight, fontStyle, textAlign, lineHeight, autoFit.
+            `{}` — standartga qaytarish'
+      required:
+      - slide_layouts
     SlideType:
       type: object
       properties:
@@ -14722,6 +14900,22 @@ components:
         * `pending` - pending
         * `confirmed` - confirmed
         * `expired` - expired
+    TemplateAutofillRequest:
+      type: object
+      properties:
+        source:
+          type: string
+          format: uuid
+          description: Manba shablon; berilmasa — asosiy (base) shablon. Joriy maket
+            ustiga yoziladi
+    TemplateBaseRequest:
+      type: object
+      properties:
+        is_base_layout:
+          type: boolean
+          description: Asosiy maket qilish (boshqasidan olinadi) yoki olib tashlash
+      required:
+      - is_base_layout
     TextToneEnum:
       enum:
       - light

@@ -47,6 +47,17 @@ class TemplateKind(models.TextChoices):
     DESIGN = "design", "Design"
 
 
+class LayoutFill(models.TextChoices):
+    """Shablon slayd maketining kelib chiqishi: `pending` — asosiy shablondan avtomatik
+    to'ldirilishi kutilmoqda (fon tayyor bo'lgach), `auto` — to'ldirilgan (tekshirilmagan bo'lishi
+    mumkin), `manual` — admin muharrirda saqlagan; bo'sh — standart maket."""
+
+    NONE = "", "None"
+    PENDING = "pending", "Pending"
+    AUTO = "auto", "Auto"
+    MANUAL = "manual", "Manual"
+
+
 def template_upload_to(instance: "PptxTemplate", _filename: str) -> str:
     return f"deck-templates/{instance.pk}/{uuid.uuid4().hex}.pptx"
 
@@ -76,6 +87,18 @@ class PptxTemplate(UUIDModel, TimeStampedModel):
     # fon rangi va fon rasmi kaliti (`background`, covers saqlashida). Bo'sh — hali chizilmagan
     # yoki `legacy` shablon.
     html_theme = models.JSONField(default=dict, blank=True)
+    # HTML slayd elementlari joylashuvi va matn uslubi: `{slide_type: {element: {x,y,w,h,visible,
+    # style}}}` (foizda; `deck.layouts` tekshiradi). Bo'sh — renderer'ning standart maketi.
+    slide_layouts = models.JSONField(default=dict, blank=True)
+    # Asosiy (base) maket: yangi shablon maketi shundan avtomatik to'ldiriladi. Bittadan ko'p emas.
+    is_base_layout = models.BooleanField(default=False)
+    layout_fill = models.CharField(
+        max_length=10, choices=LayoutFill.choices, default=LayoutFill.NONE, blank=True
+    )
+    # Avtomatik to'ldirish manbasi (asosiy shablon yoki yuklashda tanlangani).
+    layout_source = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,
@@ -86,6 +109,13 @@ class PptxTemplate(UUIDModel, TimeStampedModel):
 
     class Meta:
         ordering = ["name", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["is_base_layout"],
+                condition=models.Q(is_base_layout=True),
+                name="presentations_one_base_template",
+            ),
+        ]
 
     def __str__(self) -> str:
         return self.name

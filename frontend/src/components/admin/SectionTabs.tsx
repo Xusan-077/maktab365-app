@@ -12,7 +12,7 @@ export interface SectionTab<Id extends string> {
   query: string;
 }
 
-/** Admin sahifasi bo'limlari tablari (O'yinlar, Taqdimotlar, Kitoblar — bir xil ko'rinish). */
+/** Bo'limlar tablari — faqat mobilda; kattada ular sidebar'da (`admin-nav` `children`). */
 export function SectionTabs<Id extends string>({
   label,
   tabs,
@@ -26,7 +26,7 @@ export function SectionTabs<Id extends string>({
 }) {
   const pathname = usePathname();
   return (
-    <nav aria-label={label} className="border-border flex gap-1 overflow-x-auto border-b">
+    <nav aria-label={label} className="border-border flex gap-1 overflow-x-auto border-b lg:hidden">
       {tabs.map(({ id, icon: Icon, label: text, query }) => (
         <Link
           key={id}

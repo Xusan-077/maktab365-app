@@ -1524,6 +1524,58 @@ export interface paths {
         patch: operations["admin_presentation_templates_partial_update"];
         trace?: never;
     };
+    "/api/v1/admin/presentations/templates/{id}/layouts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shablonning HTML slayd elementlari maketi (bo'sh — standart) */
+        get: operations["admin_presentation_templates_layouts_get"];
+        /** Maketni to'liq almashtirish; `{}` — standartga qaytarish. 400 `details.<tur>.<element>.<maydon>`: `out_of_range`, `out_of_bounds`, `invalid_color`… */
+        put: operations["admin_presentation_templates_layouts_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/templates/{id}/base/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Shablonni asosiy slayd maketi qilish (boshqasidan olinadi) yoki olib tashlash. Yangi shablonlar maketi shundan avtomatik to'ldiriladi. Kodlar: `is_base_layout.not_design_template`, `is_base_layout.layouts_empty` */
+        put: operations["admin_presentation_templates_base_set"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presentations/templates/{id}/autofill-layouts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Maketni qaytadan avtomatik to'ldirish: manba (asosiy) maketi nusxalanadi, matn ranglari shu shablon foniga moslanadi, `design.text_tone` fon bilan tenglanadi. Joriy maket ustiga yoziladi (tasdiqni frontend so'raydi). Kodlar: 409 `base_missing`, 400 `invalid_source`, 409 `theme_pending` — fon hali tayyor emas */
+        post: operations["admin_presentation_templates_autofill_layouts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/presentations/templates/{id}/theme-preview/": {
         parameters: {
             query?: never;
@@ -5255,6 +5307,16 @@ export interface components {
             readonly preview_url: string | null;
             /** @description HTML renderer temasi (fonlar, uslub); chizilmagan yoki `legacy` — null */
             readonly html_theme: components["schemas"]["HtmlTheme"] | null;
+            /** @description HTML slayd elementlari maketi: `{tur: {element: {x,y,w,h,visible,style}}}` (foizda); bo'sh — standart maket */
+            readonly slide_layouts: unknown;
+            readonly is_base_layout: boolean;
+            /** @description Maket kelib chiqishi: `pending` — avtomatik to'ldirilmoqda, `auto` — avtomatik to'ldirilgan (tekshirib ko'ring), `manual` — admin saqlagan, bo'sh — standart */
+            readonly layout_fill: string;
+            /**
+             * Format: uuid
+             * @description Avtomatik to'ldirish manbasi shablon
+             */
+            readonly layout_source_id: string | null;
             /** @description Sozlamada tanlash mumkin bo'lgan shriftlar (serverda bor) */
             readonly font_choices: string[];
             /** @description Maket → topilgan matn joylari */
@@ -5360,6 +5422,8 @@ export interface components {
              * @description `.pptx`: `content` maketi (va ixtiyoriy `title`) yoki slaydlar (Canva: 1 — titul, 2 — oddiy slayd foni). Eski: 8 ta maket (title, plan, definition, points, facts, table, quiz, summary)
              */
             file: string;
+            /** @description Slayd maketi manbasi: bo'sh — asosiy (base) shablon, `none` — standart maket, aks holda shablon id'si. Maket fon tayyor bo'lgach ranglari moslab to'ldiriladi */
+            layout_from?: string;
         };
         /** @description Ochiq taqdimot (o'quvchi ham ko'radi): `GET presentations/{id}/` va mavzu pleeri. */
         Presentation: {
@@ -6169,6 +6233,16 @@ export interface components {
          * @enum {string}
          */
         SlideFieldLimitKindEnum: "text" | "list" | "number" | "boolean";
+        /** @description HTML slayd elementlari maketi (`deck.layouts`). */
+        SlideLayouts: {
+            /** @description `{tur: {element: {x,y,w,h,visible,style}}}`, x/y/w/h — slayd o'lchamiga nisbatan foizda; `style` — fontFamily, fontSize (% eniga), color (#RRGGBB), fontWeight, fontStyle, textAlign, lineHeight, autoFit. `{}` — standartga qaytarish */
+            slide_layouts: unknown;
+        };
+        /** @description HTML slayd elementlari maketi (`deck.layouts`). */
+        SlideLayoutsRequest: {
+            /** @description `{tur: {element: {x,y,w,h,visible,style}}}`, x/y/w/h — slayd o'lchamiga nisbatan foizda; `style` — fontFamily, fontSize (% eniga), color (#RRGGBB), fontWeight, fontStyle, textAlign, lineHeight, autoFit. `{}` — standartga qaytarish */
+            slide_layouts: unknown;
+        };
         SlideType: {
             type: string;
             stage: number;
@@ -6588,6 +6662,17 @@ export interface components {
          * @enum {string}
          */
         TelegramLoginStatusStatusEnum: "pending" | "confirmed" | "expired";
+        TemplateAutofillRequest: {
+            /**
+             * Format: uuid
+             * @description Manba shablon; berilmasa — asosiy (base) shablon. Joriy maket ustiga yoziladi
+             */
+            source?: string;
+        };
+        TemplateBaseRequest: {
+            /** @description Asosiy maket qilish (boshqasidan olinadi) yoki olib tashlash */
+            is_base_layout: boolean;
+        };
         /**
          * @description * `light` - light
          *     * `dark` - dark
@@ -9355,6 +9440,108 @@ export interface operations {
                 "application/json": components["schemas"]["PatchedPptxTemplateDesignUpdateRequest"];
                 "application/x-www-form-urlencoded": components["schemas"]["PatchedPptxTemplateDesignUpdateRequest"];
                 "multipart/form-data": components["schemas"]["PatchedPptxTemplateDesignUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PptxTemplate"];
+                };
+            };
+        };
+    };
+    admin_presentation_templates_layouts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlideLayouts"];
+                };
+            };
+        };
+    };
+    admin_presentation_templates_layouts_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SlideLayoutsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SlideLayoutsRequest"];
+                "multipart/form-data": components["schemas"]["SlideLayoutsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlideLayouts"];
+                };
+            };
+        };
+    };
+    admin_presentation_templates_base_set: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateBaseRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TemplateBaseRequest"];
+                "multipart/form-data": components["schemas"]["TemplateBaseRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PptxTemplate"];
+                };
+            };
+        };
+    };
+    admin_presentation_templates_autofill_layouts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TemplateAutofillRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TemplateAutofillRequest"];
+                "multipart/form-data": components["schemas"]["TemplateAutofillRequest"];
             };
         };
         responses: {

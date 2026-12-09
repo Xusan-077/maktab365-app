@@ -628,11 +628,24 @@ class PptxTemplateSerializer(serializers.ModelSerializer):
     preview_url = serializers.SerializerMethodField(
         help_text="Kartadagi rasm: titul slayd namunasi (WebP); hali chizilmagan bo'lsa null"
     )
+    layout_fill = serializers.CharField(
+        read_only=True,
+        help_text="Maket kelib chiqishi: `pending` — avtomatik to'ldirilmoqda, `auto` — "
+        "avtomatik to'ldirilgan (tekshirib ko'ring), `manual` — admin saqlagan, bo'sh — standart",
+    )
+    layout_source_id = serializers.UUIDField(
+        read_only=True, allow_null=True, help_text="Avtomatik to'ldirish manbasi shablon"
+    )
     font_choices = serializers.SerializerMethodField(
         help_text="Sozlamada tanlash mumkin bo'lgan shriftlar (serverda bor)"
     )
     html_theme = serializers.SerializerMethodField(
         help_text="HTML renderer temasi (fonlar, uslub); chizilmagan yoki `legacy` — null"
+    )
+    slide_layouts = serializers.JSONField(
+        read_only=True,
+        help_text="HTML slayd elementlari maketi: `{tur: {element: {x,y,w,h,visible,style}}}` "
+        "(foizda); bo'sh — standart maket",
     )
 
     class Meta:
@@ -645,6 +658,10 @@ class PptxTemplateSerializer(serializers.ModelSerializer):
             "file_url",
             "preview_url",
             "html_theme",
+            "slide_layouts",
+            "is_base_layout",
+            "layout_fill",
+            "layout_source_id",
             "font_choices",
             "layouts",
             "kind",
@@ -680,6 +697,25 @@ class PptxTemplateUploadSerializer(serializers.Serializer):
     file = serializers.FileField(
         help_text="`.pptx`: `content` maketi (va ixtiyoriy `title`) yoki slaydlar (Canva: 1 — "
         f"titul, 2 — oddiy slayd foni). Eski: 8 ta maket ({', '.join(LAYOUT_RULES)})"
+    )
+    layout_from = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        help_text="Slayd maketi manbasi: bo'sh — asosiy (base) shablon, `none` — standart maket, "
+        "aks holda shablon id'si. Maket fon tayyor bo'lgach ranglari moslab to'ldiriladi",
+    )
+
+
+class TemplateBaseSerializer(serializers.Serializer):
+    is_base_layout = serializers.BooleanField(
+        help_text="Asosiy maket qilish (boshqasidan olinadi) yoki olib tashlash"
+    )
+
+
+class TemplateAutofillSerializer(serializers.Serializer):
+    source = serializers.UUIDField(
+        required=False,
+        help_text="Manba shablon; berilmasa — asosiy (base) shablon. Joriy maket ustiga yoziladi",
     )
 
 
@@ -764,6 +800,24 @@ class PptxTemplateThemePreviewSerializer(PptxTemplateDesignUpdateSerializer):
 
     title_slide = None
     content_slide = None
+
+
+class SlideLayoutsSerializer(serializers.Serializer):
+    """HTML slayd elementlari maketi (`deck.layouts`)."""
+
+    slide_layouts = serializers.JSONField(
+        help_text="`{tur: {element: {x,y,w,h,visible,style}}}`, x/y/w/h — slayd o'lchamiga "
+        "nisbatan foizda; `style` — fontFamily, fontSize (% eniga), color (#RRGGBB), fontWeight, "
+        "fontStyle, textAlign, lineHeight, autoFit. `{}` — standartga qaytarish"
+    )
+
+    def validate_slide_layouts(self, value):
+        from .deck import layouts
+
+        try:
+            return layouts.clean(value)
+        except layouts.LayoutError as exc:
+            raise serializers.ValidationError({exc.path or "slide_layouts": [exc.code]}) from exc
 
 
 # --- O'quvchi jarayoni ---

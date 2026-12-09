@@ -34,6 +34,8 @@ export interface SlideColors {
 
 export interface ResolvedKind {
   background: string | null;
+  /** Matn hududi ichidagi fonning o'rtacha rangi (`#RRGGBB`): kontrast shunga qarab tekshiriladi. */
+  surface: string;
   /** Matn hududi: chetlardan foizda. */
   safeArea: { left: number; top: number; right: number; bottom: number };
   headingFont: string;
@@ -63,6 +65,7 @@ function resolveKind(kind: SlideBackground, part: HtmlThemeKind, fixes: ColorFix
 
   return {
     background: part.background_url,
+    surface: css(surface),
     safeArea: part.safe_area,
     headingFont: style.heading_font,
     bodyFont: style.body_font,

@@ -1,6 +1,7 @@
 import { createHttpClient, unwrap, type HttpClient } from "@/lib/api/http-client";
 import { BFF_PREFIX } from "@/lib/auth/config";
 import type { components } from "@/lib/api/schema";
+import type { SlideLayouts } from "@/lib/presentations/slide-renderer/layout";
 import type {
   DeckAdmin,
   DeckAdminPage,
@@ -198,15 +199,11 @@ export class TemplateDecksAdminApi {
   }
 
   /** PPTX shablon yuklash; tekshiruv xatolari `ApiError.details.file` da (`layout_missing:…`). */
-  async uploadTemplate(input: {
-    name: string;
-    subject: string;
-    file: File;
-  }): Promise<PptxTemplate> {
+  async uploadTemplate(input: TemplateUploadInput): Promise<PptxTemplate> {
     return (await this.postTemplate(input)) as PptxTemplate;
   }
 
-  private async postTemplate(input: { name: string; subject: string; file: File }) {
+  private async postTemplate(input: TemplateUploadInput) {
     return unwrap(
       await this.client.POST("/api/v1/admin/presentations/templates/", {
         body: { name: input.name, subject: input.subject, file: "" },
@@ -215,10 +212,31 @@ export class TemplateDecksAdminApi {
           form.set("name", input.name);
           form.set("subject", input.subject);
           form.set("file", input.file);
+          if (input.layoutFrom) form.set("layout_from", input.layoutFrom);
           return form;
         },
       }),
     );
+  }
+
+  /** Shablonni asosiy slayd maketi qilish (boshqasidan olinadi) yoki belgini olib tashlash. */
+  async setBaseLayout(id: string, isBase: boolean): Promise<PptxTemplate> {
+    return unwrap(
+      await this.client.PUT("/api/v1/admin/presentations/templates/{id}/base/", {
+        params: { path: { id } },
+        body: { is_base_layout: isBase },
+      }),
+    ) as PptxTemplate;
+  }
+
+  /** Maketni qaytadan avtomatik to'ldirish (joriy maket ustiga yoziladi). */
+  async autofillLayouts(id: string, source?: string): Promise<PptxTemplate> {
+    return unwrap(
+      await this.client.POST("/api/v1/admin/presentations/templates/{id}/autofill-layouts/", {
+        params: { path: { id } },
+        body: source ? { source } : {},
+      }),
+    ) as PptxTemplate;
   }
 
   /** Yangi tizim shabloni sozlamasi (xavfsiz hudud, matn ohangi, fon slaydlari, rang). */
@@ -229,6 +247,17 @@ export class TemplateDecksAdminApi {
         body: patch,
       }),
     ) as PptxTemplate;
+  }
+
+  /** HTML slayd elementlari maketini to'liq almashtirish (`{}` — standartga qaytarish). */
+  async saveTemplateLayouts(id: string, layouts: SlideLayouts): Promise<SlideLayouts> {
+    const result = unwrap(
+      await this.client.PUT("/api/v1/admin/presentations/templates/{id}/layouts/", {
+        params: { path: { id } },
+        body: { slide_layouts: layouts },
+      }),
+    );
+    return (result.slide_layouts ?? {}) as SlideLayouts;
   }
 
   /** Shablon ko'rigi: o'zgarish bilan HTML temasi, saqlanmaydi (409 `theme_pending`). */
@@ -271,6 +300,14 @@ export class TemplateDecksAdminApi {
 }
 
 /** Namuna PPTX shablon (BFF orqali, cookie bilan): oddiy havola sifatida yuklab olinadi. */
+export interface TemplateUploadInput {
+  name: string;
+  subject: string;
+  file: File;
+  /** Maket manbasi: bo'sh — asosiy shablon, `none` — standart maket, aks holda shablon id'si. */
+  layoutFrom?: string;
+}
+
 export const PPTX_SAMPLE_URL = `${BFF_PREFIX}/api/v1/admin/presentations/templates/sample`;
 
 let instance: TemplateDecksAdminApi | undefined;

@@ -53,6 +53,97 @@ function show(slide: AnySlide, imageUrl?: (assetId: string) => string | null) {
   );
 }
 
+describe("SlideRenderer — elementlar maketi", () => {
+  const slide: AnySlide = {
+    type: "definition",
+    term: "Atom",
+    text: "Materiyaning bo'linmas zarrasi",
+  };
+  const layouts = {
+    definition: {
+      term: {
+        x: 10,
+        y: 20,
+        w: 50,
+        h: 15,
+        visible: true,
+        style: { color: "#AA0000", fontSize: 4, fontWeight: 800, textAlign: "right" as const },
+      },
+      text: { x: 5, y: 50, w: 90, h: 30, visible: false },
+    },
+  };
+
+  function showLayout(value: typeof layouts | null, placeholders = false) {
+    return render(
+      <NextIntlClientProvider locale="uz" messages={uz}>
+        <SlideRenderer slide={slide} theme={theme} layouts={value} placeholders={placeholders} />
+      </NextIntlClientProvider>,
+    );
+  }
+
+  it("maket yo'q — oddiy (xavfsiz hududli) maket", () => {
+    const { container } = showLayout(null);
+    expect(container.querySelector('[data-testid="slide-area"]')).toBeTruthy();
+    expect(container.querySelector('[data-testid="slide-layout"]')).toBeNull();
+  });
+
+  it("maket bor — elementlar absolute, foizda, uslub bilan; yashirini chizilmaydi", () => {
+    const { container } = showLayout(layouts);
+    expect(container.querySelector('[data-testid="slide-area"]')).toBeNull();
+    const term = container.querySelector<HTMLElement>('[data-element="term"]')!;
+    expect(term.style.left).toBe("10%");
+    expect(term.style.top).toBe("20%");
+    expect(term.style.width).toBe("50%");
+    expect(term.style.height).toBe("15%");
+    const text = screen.getByTestId("el-term");
+    expect(text.textContent).toBe("Atom");
+    const inner = text.firstElementChild as HTMLElement;
+    expect(inner.style.color).toBe("rgb(170, 0, 0)");
+    expect(inner.style.fontWeight).toBe("800");
+    expect(inner.classList.contains("text-right")).toBe(true);
+    expect(container.querySelector('[data-element="text"]')).toBeNull(); // visible: false
+  });
+
+  it("karta elementi: qalin sarlavha va matn bitta elementda", () => {
+    const cards: AnySlide = {
+      type: "cards_3",
+      title: "Uch",
+      items: [{ title: "Bir", text: "Birinchi karta" }],
+    };
+    const { container } = render(
+      <NextIntlClientProvider locale="uz" messages={uz}>
+        <SlideRenderer
+          slide={cards}
+          theme={theme}
+          layouts={{ cards_3: { card_1: { x: 5, y: 30, w: 28, h: 40, visible: true } } }}
+        />
+      </NextIntlClientProvider>,
+    );
+    const card = container.querySelector('[data-element="card_1"]')!;
+    expect(card.querySelector("span.font-bold")?.textContent).toBe("Bir");
+    expect(card.textContent).toContain("Birinchi karta");
+    expect(container.querySelector('[data-element="card_2"]')).toBeNull(); // bo'sh karta chizilmaydi
+  });
+
+  it("mavzu matni bo'sh bo'lsa — namuna matn faqat placeholders bilan", () => {
+    const empty: AnySlide = { type: "definition", term: "", text: "" };
+    const open = { definition: { term: layouts.definition.term } };
+    const render1 = (placeholders: boolean) =>
+      render(
+        <NextIntlClientProvider locale="uz" messages={uz}>
+          <SlideRenderer slide={empty} theme={theme} layouts={open} placeholders={placeholders} />
+        </NextIntlClientProvider>,
+      );
+    const without = render1(false);
+    expect(without.container.querySelector('[data-element="term"]')).toBeNull();
+    cleanup();
+    const withText = render1(true);
+    expect(withText.container.querySelector('[data-element="term"]')?.textContent).toContain(
+      "Atama",
+    );
+  });
+});
+
 describe("SlideRenderer", () => {
   it("titul: sarlavha, izoh va fon rasmi, xavfsiz hudud foizda", () => {
     const { container } = show({ type: "title", title: "Hujayra", subtitle: "Biologiya, 7-sinf" });

@@ -51,6 +51,21 @@ urlpatterns = [
         name="admin-presentation-template",
     ),
     path(
+        "presentations/templates/<uuid:pk>/layouts/",
+        views.PptxTemplateLayoutsView.as_view(),
+        name="admin-presentation-template-layouts",
+    ),
+    path(
+        "presentations/templates/<uuid:pk>/base/",
+        views.PptxTemplateBaseView.as_view(),
+        name="admin-presentation-template-base",
+    ),
+    path(
+        "presentations/templates/<uuid:pk>/autofill-layouts/",
+        views.PptxTemplateAutofillView.as_view(),
+        name="admin-presentation-template-autofill",
+    ),
+    path(
         "presentations/templates/<uuid:pk>/theme-preview/",
         views.PptxTemplateThemePreviewView.as_view(),
         name="admin-presentation-template-theme-preview",

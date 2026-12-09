@@ -417,3 +417,36 @@ def test_preview_purges_old(subject, light_template, monkeypatch):
         format="json",
     )
     assert not DeckPreview.objects.filter(pk=old.pk).exists()
+
+
+def test_upload_autofills_layout_from_base(
+    subject, light_template, converter, django_capture_on_commit_callbacks
+):
+    from apps.presentations.deck import layouts as deck_layouts
+    from apps.presentations.models import LayoutFill
+
+    element = {"x": 10, "y": 5, "w": 80, "h": 20, "visible": True, "style": {"color": "#FFFFFF"}}
+    base = PptxTemplate.objects.create(
+        name="Base", subject_slug="geografiya", kind="design", is_base_layout=True,
+        slide_layouts={"plan": {"title": element}},
+    )  # fmt: skip
+    editor = client_as("editor")
+    with django_capture_on_commit_callbacks(execute=True):
+        created = upload(editor, light_template)
+    assert created.status_code == 201, created.data
+    template = PptxTemplate.objects.get(pk=created.data["id"])
+    assert template.layout_source_id == base.pk
+    if template.layout_fill == LayoutFill.PENDING:  # fon tayyorlanmagan bo'lsa ham to'ladi
+        pytest.fail("maket to'ldirilmadi")
+    assert template.layout_fill == LayoutFill.AUTO
+    colored = template.slide_layouts["plan"]["title"]["style"]["color"]
+    surface = deck_layouts.surfaces(template.html_theme, template.design)["content"]
+    from apps.presentations.deck.style import contrast
+
+    assert contrast(colored.lstrip("#"), surface) >= deck_layouts.MIN_CONTRAST
+    assert template.design["text_tone"]["content"] == deck_layouts.tone_of(surface)
+
+    # `none` — standart maket
+    with django_capture_on_commit_callbacks(execute=True):
+        plain = upload(editor, light_template, layout_from="none")
+    assert PptxTemplate.objects.get(pk=plain.data["id"]).layout_fill == ""

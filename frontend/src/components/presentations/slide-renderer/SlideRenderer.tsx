@@ -10,9 +10,11 @@ import {
   type SupportedSlide,
 } from "@/lib/presentations/slide-renderer/slides";
 import type { ResolvedTheme } from "@/lib/presentations/slide-renderer/theme";
+import { hasSavedLayout, type SlideLayouts } from "@/lib/presentations/slide-renderer/layout";
 import { cn } from "@/lib/utils/cn";
 import { FitGroup, FitReportContext } from "./FitText";
 import { fontStack } from "./fonts";
+import { LayoutBody } from "./LayoutBody";
 import { ImageUrlContext, KindContext, type ImageUrlResolver } from "./parts";
 import { DidYouKnowView, DiscussionView, KeyTakeawayView } from "./slides/callouts";
 import { Cards4View, CardsView, FactsView, VocabularyView } from "./slides/cards";
@@ -54,6 +56,13 @@ export interface SlideRendererProps {
   /** Rasm yo'li (`image.asset_id`) → manzil. Berilmasa faqat JSON'dagi `image.url` ishlatiladi;
    * rasm bo'lmasa — backend kabi tavsifli joy yoki matn kengayadi. */
   imageUrl?: ImageUrlResolver;
+  /** Shablonning elementlar maketi (`template.slide_layouts`): shu tur uchun saqlangani bo'lsa
+   * slayd absolute elementlar bilan chiziladi, bo'lmasa — standart maket. */
+  layouts?: SlideLayouts | null;
+  /** Mavzu matni bo'sh elementlarda namuna matn (maket muharriri). */
+  placeholders?: boolean;
+  /** Sahna ustidagi qatlam (muharrir): 1920 × 1080 sahna ichida, `scale` — sahna masshtabi. */
+  overlay?: (scale: number) => ReactNode;
 }
 
 function SlideBody({ slide }: { slide: SupportedSlide }) {
@@ -157,7 +166,15 @@ function Unsupported({ type }: { type: string }) {
 }
 
 /** Konteyner eniga moslashuvchi 16:9 sahna: ichida 1920 × 1080, `transform: scale`. */
-function Stage({ children, label }: { children: ReactNode; label?: string }) {
+function Stage({
+  children,
+  label,
+  overlay,
+}: {
+  children: ReactNode;
+  label?: string;
+  overlay?: (scale: number) => ReactNode;
+}) {
   const outer = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
   useLayoutEffect(() => {
@@ -186,6 +203,7 @@ function Stage({ children, label }: { children: ReactNode; label?: string }) {
         }}
       >
         {children}
+        {overlay && scale > 0 ? overlay(scale) : null}
       </div>
     </div>
   );
@@ -202,6 +220,9 @@ export function SlideRenderer({
   className,
   onOverflow,
   imageUrl,
+  layouts,
+  placeholders,
+  overlay,
 }: SlideRendererProps) {
   const kind = theme[backgroundOf(slide)];
   const { safeArea, colors } = kind;
@@ -221,11 +242,12 @@ export function SlideRenderer({
   }, [overflow, onOverflow]);
 
   const supported = toSupported(slide);
+  const laidOut = hasSavedLayout(slide.type, layouts);
   const title = typeof slide.title === "string" ? slide.title : undefined;
 
   return (
     <div className={cn("bg-surface overflow-hidden", className)} data-slide-type={slide.type}>
-      <Stage label={title}>
+      <Stage label={title} overlay={overlay}>
         <KindContext.Provider value={kind}>
           <ImageUrlContext.Provider value={imageUrl ?? null}>
             <FitReportContext.Provider value={report}>
@@ -241,22 +263,26 @@ export function SlideRenderer({
                     fontFamily: fontStack(kind.bodyFont),
                   }}
                 >
-                  <div
-                    className="absolute flex flex-col"
-                    style={{
-                      left: `${safeArea.left}%`,
-                      top: `${safeArea.top}%`,
-                      right: `${safeArea.right}%`,
-                      bottom: `${safeArea.bottom}%`,
-                    }}
-                    data-testid="slide-area"
-                  >
-                    {supported ? (
-                      <SlideBody slide={supported} />
-                    ) : (
-                      <Unsupported type={slide.type} />
-                    )}
-                  </div>
+                  {laidOut ? (
+                    <LayoutBody slide={slide} layouts={layouts} placeholders={placeholders} />
+                  ) : (
+                    <div
+                      className="absolute flex flex-col"
+                      style={{
+                        left: `${safeArea.left}%`,
+                        top: `${safeArea.top}%`,
+                        right: `${safeArea.right}%`,
+                        bottom: `${safeArea.bottom}%`,
+                      }}
+                      data-testid="slide-area"
+                    >
+                      {supported ? (
+                        <SlideBody slide={supported} />
+                      ) : (
+                        <Unsupported type={slide.type} />
+                      )}
+                    </div>
+                  )}
                 </div>
               </FitGroup>
             </FitReportContext.Provider>

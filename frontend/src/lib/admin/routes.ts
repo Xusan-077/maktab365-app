@@ -21,9 +21,8 @@ export const ADMIN_ROUTES = {
   presentations: `${ROUTES.admin}/taqdimotlar`,
   /** «Taqdimotlar → Shablonlar» tabi: PPTX shablonlar, qo'llanma, AI prompt. */
   templates: `${ROUTES.admin}/taqdimotlar?bolim=shablonlar`,
-  /** HTML renderer sinovi (shablon temasi + JSON → slaydlar; hech narsa saqlanmaydi). */
-  htmlRenderer: `${ROUTES.admin}/html-taqdimot`,
-  templatePreview: `${ROUTES.admin}/shablon-korigi`,
+  /** Slayd elementlari maketi muharriri (joylashuv va matn uslubi); `?shablon=<id>`. */
+  templateLayout: `${ROUTES.admin}/shablon-maketi`,
 } as const;
 
 export const adminPdfBookPath = (id: string) => `${ADMIN_ROUTES.pdfBooks}/${id}`;

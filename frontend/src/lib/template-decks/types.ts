@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api/schema";
+import type { SlideLayouts } from "@/lib/presentations/slide-renderer/layout";
 
 type Schemas = components["schemas"];
 
@@ -10,8 +11,10 @@ export type DeckPatch = Schemas["PatchedPresentationUpdateRequest"];
 export type DeckValidateResult = Schemas["DeckValidateResponse"];
 export type DeckSource = Schemas["PresentationSourceEnum"];
 /** `design` — faqat yangi tizim shablonida (eski 8 maketli shablonda `null`). */
-export type PptxTemplate = Omit<Schemas["PptxTemplate"], "design"> & {
+export type PptxTemplate = Omit<Schemas["PptxTemplate"], "design" | "slide_layouts"> & {
   readonly design: TemplateDesign | null;
+  /** HTML slayd elementlari maketi (bo'sh — standart). */
+  readonly slide_layouts: SlideLayouts;
 };
 export type TemplateKind = Schemas["PptxTemplateKindEnum"];
 /** Yangi tizim shabloni sozlamasi: fon manbasi, xavfsiz hudud, matn ohangi, ajratilgan rang. */

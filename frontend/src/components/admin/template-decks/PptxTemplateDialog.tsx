@@ -18,7 +18,8 @@ import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { getTemplateDecksAdminApi } from "@/lib/template-decks/admin-api";
 import { templateErrorMessage } from "@/lib/template-decks/pptx";
-import { deckKeys } from "@/lib/template-decks/queries";
+import { customizedTypes } from "@/lib/presentations/slide-renderer/layout";
+import { deckKeys, deckQueries } from "@/lib/template-decks/queries";
 import type { LocalizedText } from "@/types/i18n";
 import { useAdminErrorText } from "../useAdminErrorText";
 
@@ -50,6 +51,13 @@ export function PptxTemplateDialog({
   const queryClient = useQueryClient();
   const errorText = useAdminErrorText();
   const subjects = useQuery(adminQueries.subjects());
+  const templates = useQuery(deckQueries.pptxTemplates());
+  // "" — asosiy shablon (bo'lsa); `none` — standart maket; aks holda tanlangan shablon.
+  const [layoutFrom, setLayoutFrom] = useState("");
+  const sources = (templates.data ?? []).filter(
+    (item) => customizedTypes(item.slide_layouts).length > 0,
+  );
+  const base = sources.find((item) => item.is_base_layout);
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [fileProblem, setFileProblem] = useState<string | null>(null);
@@ -67,9 +75,20 @@ export function PptxTemplateDialog({
 
   const upload = useMutation({
     mutationFn: (values: Values) =>
-      getTemplateDecksAdminApi().uploadTemplate({ ...values, file: file as File }),
+      getTemplateDecksAdminApi().uploadTemplate({
+        ...values,
+        file: file as File,
+        layoutFrom: layoutFrom || undefined,
+      }),
     onSuccess: async (template) => {
-      toast({ variant: "success", title: t("dialog.uploaded"), description: template.name });
+      toast({
+        variant: "success",
+        title: t("dialog.uploaded"),
+        description:
+          template.layout_fill === "pending"
+            ? `${template.name} — ${t("autofill.pending")}`
+            : template.name,
+      });
       await queryClient.invalidateQueries({ queryKey: deckKeys.pptxTemplates });
       close();
     },
@@ -79,6 +98,7 @@ export function PptxTemplateDialog({
     reset();
     setFile(null);
     setFileProblem(null);
+    setLayoutFrom("");
     upload.reset();
     onOpenChange(false);
   }
@@ -138,6 +158,34 @@ export function PptxTemplateDialog({
             />
           )}
         />
+        {sources.length > 0 && (
+          <Select
+            label={t("dialog.layoutFrom")}
+            placeholder={t("dialog.layoutFromNone")}
+            options={[
+              {
+                value: "",
+                label: base
+                  ? t("dialog.layoutFromBase", { name: base.name })
+                  : t("dialog.layoutFromNone"),
+              },
+              ...(base ? [{ value: "none", label: t("dialog.layoutFromNone") }] : []),
+              ...sources
+                .filter((item) => !item.is_base_layout)
+                .map((item) => ({
+                  value: item.id,
+                  label: `${item.name} — ${t("dialog.layoutFromCount", { count: customizedTypes(item.slide_layouts).length })}`,
+                })),
+            ]}
+            value={layoutFrom}
+            onChange={setLayoutFrom}
+            searchable={false}
+            data-testid="pptx-layout-from"
+          />
+        )}
+        {sources.length > 0 && (
+          <p className="text-muted -mt-2 text-xs">{t("dialog.layoutFromHint")}</p>
+        )}
         <div className="flex flex-col gap-2">
           <span className="text-sm font-semibold">{t("dialog.file")}</span>
           <input

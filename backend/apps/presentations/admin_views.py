@@ -12,7 +12,7 @@ from django.db.models import Count, Q
 from django.http import HttpResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework.exceptions import APIException, NotFound
+from rest_framework.exceptions import APIException, NotFound, ValidationError
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -30,7 +30,7 @@ from apps.core.throttling import PdfUploadThrottle
 
 from . import authoring, dashboard, pptx_services, services, storage
 from .deck.registry import describe, sample_deck
-from .models import DeckPreview, PptxTemplate, Presentation
+from .models import DeckPreview, LayoutFill, PptxTemplate, Presentation, TemplateKind
 from .pptx_rules import PPTX_MIME
 from .pptx_sample import build_design_template
 from .serializers import (
@@ -54,7 +54,10 @@ from .serializers import (
     PresentationDownloadSerializer,
     PresentationListQuerySerializer,
     PresentationUpdateSerializer,
+    SlideLayoutsSerializer,
     SlideTypesSerializer,
+    TemplateAutofillSerializer,
+    TemplateBaseSerializer,
     html_theme_data,
 )
 from .services import SAMPLE_SUBJECTS
@@ -545,7 +548,11 @@ class PptxTemplateListView(APIView):
         data = body.validated_data
         with transaction.atomic():
             template = pptx_services.create_template(
-                request.user, name=data["name"], subject=data["subject"], upload=data["file"]
+                request.user,
+                name=data["name"],
+                subject=data["subject"],
+                upload=data["file"],
+                layout_from=data.get("layout_from") or None,
             )
             audit.record(
                 request.user,
@@ -625,6 +632,109 @@ class PptxTemplateThemePreviewView(APIView):
             raise NotFound()
         theme = pptx_services.preview_theme(template, body.validated_data)
         return Response(html_theme_data(theme))
+
+
+class PptxTemplateLayoutsView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_presentation_templates_layouts_get",
+        tags=TAG,
+        responses=SlideLayoutsSerializer,
+        summary="Shablonning HTML slayd elementlari maketi (bo'sh — standart)",
+    )
+    def get(self, request, pk):
+        template = PptxTemplate.objects.filter(pk=pk).first()
+        if template is None:
+            raise NotFound()
+        return Response({"slide_layouts": template.slide_layouts or {}})
+
+    @extend_schema(
+        operation_id="admin_presentation_templates_layouts_put",
+        tags=TAG,
+        request=SlideLayoutsSerializer,
+        responses=SlideLayoutsSerializer,
+        summary="Maketni to'liq almashtirish; `{}` — standartga qaytarish. 400 "
+        "`details.<tur>.<element>.<maydon>`: `out_of_range`, `out_of_bounds`, `invalid_color`…",
+    )
+    def put(self, request, pk):
+        body = SlideLayoutsSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        with transaction.atomic():
+            template = PptxTemplate.objects.select_for_update().filter(pk=pk).first()
+            if template is None:
+                raise NotFound()
+            before = template.slide_layouts or {}
+            template.slide_layouts = body.validated_data["slide_layouts"]
+            template.layout_fill = LayoutFill.MANUAL if template.slide_layouts else LayoutFill.NONE
+            template.save(update_fields=["slide_layouts", "layout_fill", "updated_at"])
+            audit.record(
+                request.user, "update", "deck_template", template.pk, label=template.name[:60],
+                before={"slide_layouts": sorted(before)},
+                after={"slide_layouts": sorted(template.slide_layouts)}, request=request,
+            )  # fmt: skip
+        return Response({"slide_layouts": template.slide_layouts})
+
+
+class PptxTemplateBaseView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_presentation_templates_base_set",
+        tags=TAG,
+        request=TemplateBaseSerializer,
+        responses=PptxTemplateSerializer,
+        summary="Shablonni asosiy slayd maketi qilish (boshqasidan olinadi) yoki olib tashlash. "
+        "Yangi shablonlar maketi shundan avtomatik to'ldiriladi. Kodlar: "
+        "`is_base_layout.not_design_template`, `is_base_layout.layouts_empty`",
+    )
+    def put(self, request, pk):
+        body = TemplateBaseSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        with transaction.atomic():
+            template = PptxTemplate.objects.select_for_update().filter(pk=pk).first()
+            if template is None:
+                raise NotFound()
+            pptx_services.set_base_layout(template, body.validated_data["is_base_layout"])
+            audit.record(
+                request.user, "update", "deck_template", template.pk, label=template.name[:60],
+                after={"is_base_layout": template.is_base_layout}, request=request,
+            )  # fmt: skip
+        return Response(PptxTemplateSerializer(_templates().get(pk=pk)).data)
+
+
+class PptxTemplateAutofillView(APIView):
+    permission_classes = [IsEditor]
+
+    @extend_schema(
+        operation_id="admin_presentation_templates_autofill_layouts",
+        tags=TAG,
+        request=TemplateAutofillSerializer,
+        responses=PptxTemplateSerializer,
+        summary="Maketni qaytadan avtomatik to'ldirish: manba (asosiy) maketi nusxalanadi, matn "
+        "ranglari shu shablon foniga moslanadi, `design.text_tone` fon bilan tenglanadi. Joriy "
+        "maket ustiga yoziladi (tasdiqni frontend so'raydi). Kodlar: 409 `base_missing`, "
+        "400 `invalid_source`, 409 `theme_pending` — fon hali tayyor emas",
+    )
+    def post(self, request, pk):
+        body = TemplateAutofillSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        template = PptxTemplate.objects.filter(pk=pk).first()
+        if template is None:
+            raise NotFound()
+        if template.kind != TemplateKind.DESIGN:
+            raise ValidationError({"design": ["not_design_template"]})
+        if not template.html_theme:
+            raise pptx_services.ThemeUnavailable()
+        source = body.validated_data.get("source")
+        pptx_services.autofill_layouts(pk, str(source) if source else None, force=True)
+        template = PptxTemplate.objects.get(pk=pk)
+        audit.record(
+            request.user, "update", "deck_template", template.pk, label=template.name[:60],
+            after={"slide_layouts": sorted(template.slide_layouts), "autofill": True},
+            request=request,
+        )  # fmt: skip
+        return Response(PptxTemplateSerializer(_templates().get(pk=pk)).data)
 
 
 class PptxTemplateSampleView(APIView):

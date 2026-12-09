@@ -66,6 +66,9 @@ function groupMin(sizes: Sizes | undefined, group: string | undefined): number |
 
 export interface FitTextProps {
   text: string;
+  /** Matn ustidagi qalin sarlavha (karta/ustun elementi): `headScale` — matn o'lchamiga nisbatan. */
+  head?: string;
+  headScale?: number;
   /** Boshlang'ich (eng katta) o'lcham, px. */
   max: number;
   min?: number;
@@ -115,7 +118,9 @@ export function largestFit(test: (px: number) => boolean, min: number, max: numb
  * dagi matnlar eng kichigiga teng.
  */
 export function FitText({
-  text,
+  text: body,
+  head,
+  headScale = 1.2,
   max,
   min = FIT_MIN_PX,
   anchor = "top",
@@ -130,6 +135,10 @@ export function FitText({
   "data-testid": testId,
 }: FitTextProps) {
   const id = useId();
+  const text = head
+    ? `${head}
+${body}`.trim()
+    : body;
   const boxRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const groups = useContext(FitGroupContext);
@@ -229,7 +238,19 @@ export function FitText({
         // KaTeX chiqishi: `trust: false` bilan generatsiya qilingan belgilash.
         dangerouslySetInnerHTML={tex ? { __html: renderTex(`\\displaystyle ${text}`) } : undefined}
       >
-        {tex ? undefined : text}
+        {tex ? undefined : (
+          <>
+            {head ? (
+              <span
+                className="block font-bold"
+                style={{ fontSize: `${headScale}em`, lineHeight: 1.15, marginBottom: "0.25em" }}
+              >
+                {head}
+              </span>
+            ) : null}
+            {body}
+          </>
+        )}
       </div>
     </div>
   );

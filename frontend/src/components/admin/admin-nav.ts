@@ -1,16 +1,35 @@
 import {
+  BarChart3,
+  BookMarked,
   BookOpen,
   Gamepad2,
   Inbox,
   LayoutDashboard,
+  LayoutTemplate,
   Library,
+  ListChecks,
   Presentation,
   Users,
   type LucideIcon,
 } from "lucide-react";
+import { booksAdminSection, booksSectionQuery } from "@/lib/admin/books-section";
+import { deckAdminSection, deckSectionQuery } from "@/lib/admin/deck-list";
+import { gamesAdminSection, TOPICS_SECTION } from "@/lib/admin/game-topics";
 import { canSeeUsers } from "@/lib/admin/permissions";
 import { ADMIN_ROUTES } from "@/lib/admin/routes";
 import type { StaffRole } from "@/lib/auth/tokens";
+
+type Params = { get(name: string): string | null };
+
+/** Sahifa ichki bo'limi (ilgari sahifa tabi): sidebar'da asosiy band ostida chiqadi. */
+export interface AdminNavChild {
+  /** `admin.nav.sections.*` kaliti. */
+  key: string;
+  icon: LucideIcon;
+  /** Havola (til prefiksisiz, query bilan). */
+  href: string;
+  isActive: (pathname: string, params: Params) => boolean;
+}
 
 export interface AdminNavItem {
   /** `admin.nav.*` kaliti. */
@@ -20,6 +39,8 @@ export interface AdminNavItem {
   /** Pathname (til prefiksisiz) shu bo'limga tegishlimi. */
   isActive: (pathname: string) => boolean;
   allowed: (role: StaffRole) => boolean;
+  /** Bo'limlar (tablar o'rniga); asosiy band faol bo'lganda ko'rinadi. */
+  children?: AdminNavChild[];
 }
 
 const within = (href: string) => (pathname: string) =>
@@ -41,6 +62,30 @@ const ITEMS: AdminNavItem[] = [
     isActive: (pathname) =>
       within(ADMIN_ROUTES.pdfBooks)(pathname) || within(ADMIN_ROUTES.library)(pathname),
     allowed: () => true,
+    children: [
+      {
+        key: "textbooks",
+        icon: BookOpen,
+        href: ADMIN_ROUTES.pdfBooks,
+        isActive: (pathname, params) =>
+          pathname === ADMIN_ROUTES.pdfBooks && booksAdminSection(params) === "textbooks",
+      },
+      {
+        key: "library",
+        icon: BookMarked,
+        href: `${ADMIN_ROUTES.pdfBooks}${booksSectionQuery("library")}`,
+        isActive: (pathname, params) =>
+          within(ADMIN_ROUTES.library)(pathname) ||
+          (pathname === ADMIN_ROUTES.pdfBooks && booksAdminSection(params) === "library"),
+      },
+      {
+        key: "booksAnalytics",
+        icon: BarChart3,
+        href: `${ADMIN_ROUTES.pdfBooks}${booksSectionQuery("analytics")}`,
+        isActive: (pathname, params) =>
+          pathname === ADMIN_ROUTES.pdfBooks && booksAdminSection(params) === "analytics",
+      },
+    ],
   },
   {
     key: "games",
@@ -48,13 +93,54 @@ const ITEMS: AdminNavItem[] = [
     icon: Gamepad2,
     isActive: within(ADMIN_ROUTES.games),
     allowed: () => true,
+    children: [
+      {
+        key: "gamesDashboard",
+        icon: BarChart3,
+        href: ADMIN_ROUTES.games,
+        isActive: (pathname, params) =>
+          pathname === ADMIN_ROUTES.games && gamesAdminSection(params) === "dashboard",
+      },
+      {
+        key: "gameTopics",
+        icon: ListChecks,
+        href: `${ADMIN_ROUTES.games}?${TOPICS_SECTION}`,
+        isActive: (pathname, params) =>
+          pathname === ADMIN_ROUTES.games && gamesAdminSection(params) === "topics",
+      },
+    ],
   },
   {
     key: "presentations",
     href: ADMIN_ROUTES.presentations,
     icon: Presentation,
-    isActive: within(ADMIN_ROUTES.presentations),
+    isActive: (pathname) =>
+      within(ADMIN_ROUTES.presentations)(pathname) || within(ADMIN_ROUTES.templateLayout)(pathname),
     allowed: () => true,
+    children: [
+      {
+        key: "decks",
+        icon: Presentation,
+        href: ADMIN_ROUTES.presentations,
+        isActive: (pathname, params) =>
+          pathname === ADMIN_ROUTES.presentations && deckAdminSection(params) === "list",
+      },
+      {
+        key: "templates",
+        icon: LayoutTemplate,
+        href: `${ADMIN_ROUTES.presentations}${deckSectionQuery("templates")}`,
+        isActive: (pathname, params) =>
+          within(ADMIN_ROUTES.templateLayout)(pathname) ||
+          (pathname === ADMIN_ROUTES.presentations && deckAdminSection(params) === "templates"),
+      },
+      {
+        key: "decksAnalytics",
+        icon: BarChart3,
+        href: `${ADMIN_ROUTES.presentations}${deckSectionQuery("analytics")}`,
+        isActive: (pathname, params) =>
+          pathname === ADMIN_ROUTES.presentations && deckAdminSection(params) === "analytics",
+      },
+    ],
   },
   {
     key: "messages",

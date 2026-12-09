@@ -2,23 +2,26 @@
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Download, FileSliders, Settings2, Trash2 } from "lucide-react";
+import { AlertTriangle, Download, FileSliders, Move, Sparkles, Star, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/hooks/useToast";
 import { canDelete } from "@/lib/admin/permissions";
+import { ADMIN_ROUTES } from "@/lib/admin/routes";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
+import { Link } from "@/lib/i18n/navigation";
 import { getTemplateDecksAdminApi } from "@/lib/template-decks/admin-api";
+import { customizedTypes, LAYOUT_TYPES } from "@/lib/presentations/slide-renderer/layout";
 import { PPTX_LAYOUTS } from "@/lib/template-decks/pptx";
 import { deckKeys } from "@/lib/template-decks/queries";
 import type { PptxTemplate } from "@/lib/template-decks/types";
+import { cn } from "@/lib/utils/cn";
 import type { LocalizedText } from "@/types/i18n";
 import { useAdminIdentity } from "../AdminRoleProvider";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { useAdminErrorText } from "../useAdminErrorText";
-import { PptxTemplateDesignDialog } from "./PptxTemplateDesignDialog";
 
 const LAYOUT_COUNT = Object.keys(PPTX_LAYOUTS).length;
 
@@ -38,7 +41,6 @@ export function PptxTemplateCard({
   const queryClient = useQueryClient();
   const errorText = useAdminErrorText();
   const [confirm, setConfirm] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const design = template.kind === "design" ? template.design : null;
 
   const remove = useMutation({
@@ -50,8 +52,25 @@ export function PptxTemplateCard({
     },
   });
 
+  const setBase = useMutation({
+    mutationFn: () =>
+      getTemplateDecksAdminApi().setBaseLayout(template.id, !template.is_base_layout),
+    onSuccess: async (next) => {
+      toast({
+        variant: "success",
+        title: next.is_base_layout ? t("base.set") : t("base.unset"),
+        description: template.name,
+      });
+      await queryClient.invalidateQueries({ queryKey: deckKeys.pptxTemplates });
+    },
+    onError: (error) => toast({ variant: "error", title: errorText(error) }),
+  });
+  const autofilled = template.layout_fill === "auto";
+  const filling = template.layout_fill === "pending";
+
   const subject = subjectTitle ? getLocalized(subjectTitle, locale) : template.subject;
   const inUse = template.deck_count > 0;
+  const customized = customizedTypes(template.slide_layouts).length;
 
   return (
     <article
@@ -78,6 +97,16 @@ export function PptxTemplateCard({
         >
           {design ? t("kindDesign") : t("kindLegacy")}
         </Badge>
+        {template.is_base_layout && (
+          <Badge
+            variant="accent"
+            className="absolute top-2 left-2 gap-1 shadow-sm"
+            data-testid="pptx-base"
+          >
+            <Star className="size-3" aria-hidden="true" />
+            {t("base.badge")}
+          </Badge>
+        )}
       </div>
       <header className="flex min-w-0 flex-col gap-0.5">
         <h2 className="font-bold [overflow-wrap:anywhere]">{template.name}</h2>
@@ -115,6 +144,27 @@ export function PptxTemplateCard({
           )}
         </dl>
       )}
+      {template.html_theme && (
+        <p className="text-muted flex items-center gap-2 text-xs" data-testid="pptx-layout-status">
+          <span
+            aria-hidden="true"
+            className={cn("size-2 rounded-full", customized > 0 ? "bg-primary-600" : "bg-border")}
+          />
+          {customized > 0
+            ? t("layoutStatus", { count: customized, total: LAYOUT_TYPES.length })
+            : t("layoutNone")}
+        </p>
+      )}
+      {(autofilled || filling) && (
+        <p
+          role="status"
+          className="bg-primary-50 text-primary-700 flex gap-2 rounded-lg p-2 text-xs"
+          data-testid="pptx-autofill"
+        >
+          <Sparkles className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          {filling ? t("autofill.pending") : t("autofill.done")}
+        </p>
+      )}
       {template.missing_fonts.length > 0 && (
         <p className="bg-accent-soft text-accent-soft-foreground flex gap-2 rounded-lg p-2 text-xs">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -122,17 +172,33 @@ export function PptxTemplateCard({
         </p>
       )}
       <div className="mt-auto flex flex-wrap gap-1.5">
-        {design && (
+        {template.html_theme && (
+          <Link
+            href={`${ADMIN_ROUTES.templateLayout}?shablon=${template.id}`}
+            className={cn(
+              "inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-semibold",
+              autofilled
+                ? "border-primary-600 bg-primary-600 text-white"
+                : "border-border bg-surface hover:bg-subtle",
+            )}
+            data-testid="pptx-layout"
+          >
+            <Move className="size-4" aria-hidden="true" />
+            {t("templateLayout")}
+          </Link>
+        )}
+        {design && (template.is_base_layout || customized > 0) && (
           <Button
             type="button"
-            variant="secondary"
+            variant="ghost"
             size="sm"
             className="gap-1.5"
-            onClick={() => setSettingsOpen(true)}
-            data-testid="pptx-settings"
+            loading={setBase.isPending}
+            onClick={() => setBase.mutate()}
+            data-testid="pptx-set-base"
           >
-            <Settings2 className="size-4" aria-hidden="true" />
-            {t("settings")}
+            <Star className="size-4" aria-hidden="true" />
+            {template.is_base_layout ? t("base.unsetAction") : t("base.setAction")}
           </Button>
         )}
         {template.file_url && (
@@ -171,15 +237,6 @@ export function PptxTemplateCard({
         error={remove.isError ? errorText(remove.error) : undefined}
         onConfirm={() => (inUse ? setConfirm(false) : remove.mutate())}
       />
-      {design && (
-        <PptxTemplateDesignDialog
-          key={JSON.stringify(design)}
-          template={template}
-          design={design}
-          open={settingsOpen}
-          onOpenChange={setSettingsOpen}
-        />
-      )}
     </article>
   );
 }

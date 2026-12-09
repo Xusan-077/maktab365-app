@@ -17,7 +17,7 @@ function SectionNav({ current }: { current: GamesAdminSection }) {
     { id: "topics" as const, href: `${pathname}?${TOPICS_SECTION}`, icon: ListChecks },
   ];
   return (
-    <nav aria-label={t("label")} className="border-border flex gap-1 border-b">
+    <nav aria-label={t("label")} className="border-border flex gap-1 border-b lg:hidden">
       {items.map(({ id, href, icon: Icon }) => (
         <Link
           key={id}
