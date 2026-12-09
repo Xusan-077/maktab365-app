@@ -586,12 +586,23 @@ class PptxTemplateDetailView(APIView):
             template = PptxTemplate.objects.select_for_update().filter(pk=pk).first()
             if template is None:
                 raise NotFound()
+            data = dict(body.validated_data)
+            new_name = data.pop("name", None)
+            old_name = template.name
             before = dict(template.design)
-            pptx_services.update_design(template, body.validated_data)
-            audit.record(
-                request.user, "update", "deck_template", template.pk, label=template.name[:60],
-                before={"design": before}, after={"design": template.design}, request=request,
-            )  # fmt: skip
+            if new_name is not None and new_name.strip() != old_name:
+                template.name = new_name.strip()
+                template.save(update_fields=["name", "updated_at"])
+                audit.record(
+                    request.user, "update", "deck_template", template.pk, label=template.name[:60],
+                    before={"name": old_name}, after={"name": template.name}, request=request,
+                )  # fmt: skip
+            if data:
+                pptx_services.update_design(template, data)
+                audit.record(
+                    request.user, "update", "deck_template", template.pk, label=template.name[:60],
+                    before={"design": before}, after={"design": template.design}, request=request,
+                )  # fmt: skip
         return Response(PptxTemplateSerializer(_templates().get(pk=pk)).data)
 
     @extend_schema(

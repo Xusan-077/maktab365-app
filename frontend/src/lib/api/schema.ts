@@ -4977,6 +4977,8 @@ export interface components {
         };
         /** @description `design` shablon sozlamasini o'zgartirish (berilgan maydonlar almashadi). */
         PatchedPptxTemplateDesignUpdateRequest: {
+            /** @description Shablon nomi (barcha turdagi shablonlarda) */
+            name?: string;
             /** @description Chetlardan foizda */
             safe_area?: components["schemas"]["SafeAreasRequest"];
             /** @description `light` — och matn, `dark` — to'q */

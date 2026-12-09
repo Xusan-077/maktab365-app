@@ -228,7 +228,7 @@ function AdminMobileNav() {
   return (
     <nav
       aria-label={t("mobile")}
-      className="border-border bg-surface fixed inset-x-0 bottom-0 z-40 flex gap-1 border-t px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden print:hidden"
+      className="border-border bg-surface fixed inset-x-0 bottom-0 z-40 flex gap-1 overflow-x-auto border-t px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden print:hidden"
     >
       {adminNavFor(role).map(({ key, href, icon: Icon, isActive }) => {
         const active = isActive(pathname);
@@ -238,7 +238,7 @@ function AdminMobileNav() {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 text-[0.6875rem] font-medium transition-colors",
+              "flex min-h-14 min-w-[4.5rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 text-[0.6875rem] font-medium transition-colors",
               active ? "text-link" : "text-muted hover:text-foreground",
             )}
           >
@@ -246,7 +246,9 @@ function AdminMobileNav() {
               <Icon className="size-5" aria-hidden />
               {key === "messages" && <NewBadge count={newMessages} compact />}
             </span>
-            <span className="max-w-full truncate">{t(key)}</span>
+            <span className="max-w-full truncate" title={t(key)}>
+              {t(key)}
+            </span>
           </Link>
         );
       })}

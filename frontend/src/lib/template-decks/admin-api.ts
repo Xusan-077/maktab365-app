@@ -243,6 +243,16 @@ export class TemplateDecksAdminApi {
     ) as PptxTemplate;
   }
 
+  /** Shablon nomini o'zgartirish (har qanday turdagi shablonda). */
+  async renameTemplate(id: string, name: string): Promise<PptxTemplate> {
+    return unwrap(
+      await this.client.PATCH("/api/v1/admin/presentations/templates/{id}/", {
+        params: { path: { id } },
+        body: { name },
+      }),
+    ) as PptxTemplate;
+  }
+
   /** Yangi tizim shabloni sozlamasi (xavfsiz hudud, matn ohangi, fon slaydlari, rang). */
   async updateTemplateDesign(id: string, patch: TemplateDesignPatch): Promise<PptxTemplate> {
     return unwrap(

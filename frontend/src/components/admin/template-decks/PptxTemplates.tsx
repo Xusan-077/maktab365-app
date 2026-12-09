@@ -2,10 +2,21 @@
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Download, FileSliders, Move, Sparkles, Star, Trash2 } from "lucide-react";
+import {
+  AlertTriangle,
+  Download,
+  FileSliders,
+  Move,
+  Pencil,
+  Sparkles,
+  Star,
+  Trash2,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Dialog } from "@/components/ui/Dialog";
+import { Input } from "@/components/ui/Input";
 import { useToast } from "@/hooks/useToast";
 import { canDelete } from "@/lib/admin/permissions";
 import { ADMIN_ROUTES } from "@/lib/admin/routes";
@@ -25,6 +36,71 @@ import { useAdminErrorText } from "../useAdminErrorText";
 
 const LAYOUT_COUNT = Object.keys(PPTX_LAYOUTS).length;
 
+/** Shablon nomini o'zgartirish dialogi (har qanday turdagi shablon uchun). */
+function RenameDialog({
+  template,
+  open,
+  onOpenChange,
+}: {
+  template: PptxTemplate;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const t = useTranslations("templateDecks.admin.templates.pptx");
+  const tc = useTranslations("admin.common");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const errorText = useAdminErrorText();
+  const [name, setName] = useState(template.name);
+  const trimmed = name.trim();
+
+  const rename = useMutation({
+    mutationFn: () => getTemplateDecksAdminApi().renameTemplate(template.id, trimmed),
+    onSuccess: async () => {
+      onOpenChange(false);
+      toast({ variant: "success", title: t("renamed") });
+      await queryClient.invalidateQueries({ queryKey: deckKeys.pptxTemplates });
+    },
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange} title={t("renameTitle")}>
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (trimmed && trimmed !== template.name) rename.mutate();
+        }}
+      >
+        <Input
+          label={t("renameLabel")}
+          value={name}
+          maxLength={120}
+          autoFocus
+          onChange={(event) => {
+            setName(event.target.value);
+            rename.reset();
+          }}
+          error={!trimmed ? t("renameEmpty") : rename.isError ? errorText(rename.error) : undefined}
+          data-testid="pptx-rename-input"
+        />
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
+            {tc("cancel")}
+          </Button>
+          <Button
+            type="submit"
+            loading={rename.isPending}
+            disabled={!trimmed || trimmed === template.name}
+          >
+            {tc("save")}
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
 /** Yuklangan PPTX shablon kartasi (kod shablonlari bilan bitta to'rda). */
 export function PptxTemplateCard({
   template,
@@ -41,6 +117,7 @@ export function PptxTemplateCard({
   const queryClient = useQueryClient();
   const errorText = useAdminErrorText();
   const [confirm, setConfirm] = useState(false);
+  const [renaming, setRenaming] = useState(false);
   const design = template.kind === "design" ? template.design : null;
 
   const remove = useMutation({
@@ -211,6 +288,17 @@ export function PptxTemplateCard({
             {t("download")}
           </a>
         )}
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="gap-1.5"
+          onClick={() => setRenaming(true)}
+          data-testid="pptx-rename"
+        >
+          <Pencil className="size-4" aria-hidden="true" />
+          {t("rename")}
+        </Button>
         {canDelete(role) && (
           <Button
             type="button"
@@ -224,6 +312,7 @@ export function PptxTemplateCard({
           </Button>
         )}
       </div>
+      {renaming && <RenameDialog template={template} open={renaming} onOpenChange={setRenaming} />}
       <ConfirmDialog
         open={confirm}
         onOpenChange={(open) => {

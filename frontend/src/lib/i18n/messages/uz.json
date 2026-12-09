@@ -4062,6 +4062,11 @@
           "deleteTitle": "Shablonni o'chirasizmi?",
           "deleteText": "«{name}» shabloni o'chadi.",
           "deleted": "Shablon o'chirildi",
+          "rename": "Nomini o'zgartirish",
+          "renameTitle": "Shablon nomini o'zgartirish",
+          "renameLabel": "Shablon nomi",
+          "renameEmpty": "Nom bo'sh bo'lmasligi kerak",
+          "renamed": "Shablon nomi o'zgartirildi",
           "inUse": "Bu shablonda taqdimotlar bor — avval ularni boshqa shablonga o'tkazing.",
           "dialog": {
             "title": "PPTX shablon yuklash",

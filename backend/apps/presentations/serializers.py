@@ -809,6 +809,9 @@ class ColorsSerializer(serializers.Serializer):
 class PptxTemplateDesignUpdateSerializer(serializers.Serializer):
     """`design` shablon sozlamasini o'zgartirish (berilgan maydonlar almashadi)."""
 
+    name = serializers.CharField(
+        max_length=120, required=False, help_text="Shablon nomi (barcha turdagi shablonlarda)"
+    )
     safe_area = SafeAreasSerializer(required=False, help_text="Chetlardan foizda")
     text_tone = TonesSerializer(required=False, help_text="`light` — och matn, `dark` — to'q")
     title_slide = serializers.IntegerField(min_value=1, required=False, allow_null=True)
@@ -840,6 +843,7 @@ class PptxTemplateDesignUpdateSerializer(serializers.Serializer):
 class PptxTemplateThemePreviewSerializer(PptxTemplateDesignUpdateSerializer):
     """Ko'rik: sozlama o'zgarishi saqlanmasdan temaga qo'llanadi (fon slaydi tanlovisiz)."""
 
+    name = None
     title_slide = None
     content_slide = None
 

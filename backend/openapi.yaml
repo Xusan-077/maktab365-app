@@ -10680,6 +10680,11 @@ components:
       description: '`design` shablon sozlamasini o''zgartirish (berilgan maydonlar
         almashadi).'
       properties:
+        name:
+          type: string
+          minLength: 1
+          description: Shablon nomi (barcha turdagi shablonlarda)
+          maxLength: 120
         safe_area:
           allOf:
           - $ref: '#/components/schemas/SafeAreasRequest'

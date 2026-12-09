@@ -4062,6 +4062,11 @@
           "deleteTitle": "Delete the template?",
           "deleteText": "The “{name}” template will be deleted.",
           "deleted": "Template deleted",
+          "rename": "Rename",
+          "renameTitle": "Rename template",
+          "renameLabel": "Template name",
+          "renameEmpty": "Name cannot be empty",
+          "renamed": "Template renamed",
           "inUse": "Presentations use this template — move them to another template first.",
           "dialog": {
             "title": "Upload PPTX template",
