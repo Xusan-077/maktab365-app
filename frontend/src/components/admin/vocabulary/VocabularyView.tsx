@@ -39,11 +39,9 @@ import { useDebouncedSearch } from "../useDebouncedSearch";
 import { useSelection } from "../useSelection";
 import { ImportDialog } from "./ImportDialog";
 import { WordDialog } from "./WordDialog";
+import { ADMIN_ICON_BUTTON } from "../icon-button";
 
 const ALL = "all";
-const iconButton =
-  "text-muted hover:bg-subtle hover:text-foreground inline-flex size-11 items-center justify-center rounded-lg transition-colors sm:size-10";
-
 type Dialog =
   | { kind: "word"; word: AdminWord | null }
   | { kind: "import" }
@@ -427,25 +425,27 @@ export function VocabularyView() {
                     </td>
                     <td className="px-4 py-1">
                       <div className="flex justify-end gap-0.5">
-                        <button
-                          type="button"
-                          className={iconButton}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className={ADMIN_ICON_BUTTON}
                           aria-label={t("edit", { word: word.word })}
                           onClick={() => setDialog({ kind: "word", word })}
                         >
                           <Pencil className="size-5" aria-hidden />
-                        </button>
+                        </Button>
                         {canDelete(role) && (
-                          <button
-                            type="button"
-                            className={cn(iconButton, "hover:text-danger")}
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className={cn(ADMIN_ICON_BUTTON, "hover:text-danger")}
                             aria-label={t("deleteOne", { word: word.word })}
                             onClick={() =>
                               setDialog({ kind: "delete", ids: [word.id], name: word.word })
                             }
                           >
                             <Trash2 className="size-5" aria-hidden />
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </td>

@@ -34,11 +34,9 @@ import { QueryError } from "./QueryError";
 import { CreateUserDialog, RoleDialog } from "./UserDialogs";
 import { useAdminErrorText } from "./useAdminErrorText";
 import { useDebouncedSearch } from "./useDebouncedSearch";
+import { ADMIN_ICON_BUTTON } from "./icon-button";
 
 const ALL = "all";
-const iconButton =
-  "text-muted hover:bg-subtle hover:text-foreground inline-flex size-11 items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent sm:size-10";
-
 type Dialog =
   | { kind: "create" }
   | { kind: "role"; user: AdminUser }
@@ -151,19 +149,21 @@ function UserRow({
       </td>
       <td className="px-4 py-2">
         <div className="flex justify-end gap-0.5">
-          <button
-            type="button"
-            className={iconButton}
+          <Button
+            variant="ghost"
+            size="icon"
+            className={ADMIN_ICON_BUTTON}
             disabled={Boolean(lockedReason)}
             title={lockedReason ?? t("actions.role")}
             aria-label={t("actions.roleFor", { name: label })}
             onClick={() => onDialog({ kind: "role", user })}
           >
             <ShieldCheck className="size-5" aria-hidden />
-          </button>
-          <button
-            type="button"
-            className={iconButton}
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className={ADMIN_ICON_BUTTON}
             disabled={Boolean(lockedReason)}
             title={lockedReason ?? t(user.is_active ? "actions.block" : "actions.unblock")}
             aria-label={t(user.is_active ? "actions.blockFor" : "actions.unblockFor", {
@@ -176,17 +176,18 @@ function UserRow({
             ) : (
               <CircleCheck className="size-5" aria-hidden />
             )}
-          </button>
-          <button
-            type="button"
-            className={cn(iconButton, "hover:text-danger")}
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn(ADMIN_ICON_BUTTON, "hover:text-danger")}
             disabled={Boolean(lockedReason)}
             title={lockedReason ?? t("actions.delete")}
             aria-label={t("actions.deleteFor", { name: label })}
             onClick={() => onDialog({ kind: "delete", user })}
           >
             <Trash2 className="size-5" aria-hidden />
-          </button>
+          </Button>
         </div>
       </td>
     </m.tr>
