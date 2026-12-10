@@ -50,6 +50,7 @@ import { cn } from "@/lib/utils/cn";
 import { formatDate } from "@/lib/utils/format-date";
 import { BarList, ColumnChart } from "./DashboardCharts";
 import { Kpi, Panel, SimpleTable } from "./DashboardParts";
+import { Button } from "@/components/ui/Button";
 
 const PERIODS: readonly GameDashboardPeriod[] = [7, 30, 90];
 
@@ -413,8 +414,9 @@ function TopicsTable({
                 {bookId && (
                   <td className="px-2 py-1 text-right">
                     {topic.page !== null && topic.end_page !== null && (
-                      <button
-                        type="button"
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
                         onClick={() =>
                           setPages({
                             bookId,
@@ -426,10 +428,10 @@ function TopicsTable({
                         aria-label={t("openPages", { topic: topic.title })}
                         title={t("openPagesShort")}
                         data-testid="coverage-open-pages"
-                        className="text-muted hover:bg-subtle hover:text-foreground inline-flex size-9 items-center justify-center rounded-lg transition-colors"
+                        className="text-muted hover:text-foreground motion-safe:active:scale-100"
                       >
                         <FileText aria-hidden className="size-4" />
-                      </button>
+                      </Button>
                     )}
                   </td>
                 )}
