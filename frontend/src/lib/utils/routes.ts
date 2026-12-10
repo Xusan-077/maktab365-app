@@ -173,13 +173,12 @@ export const bookPath = (idOrSlug: string) => `${ROUTES.books}/${idOrSlug}`;
 export const bookReaderPath = (idOrSlug: string, page?: number) =>
   libraryReaderPath(idOrSlug, page);
 
-/** So'z o'yinidan qaytish: to'plam o'yini — to'plamlar sahifasi, tasodifiy o'yin — `/games` dagi
- * sozlama oynasi (`?til=` uni ochiq holda ko'rsatadi). */
+/** So'z o'yinidan qaytish: `/games` dagi oyna; to'plam o'yinida — to'plamlar qadami. */
 export const wordReturnPath = (settings: {
   language: string;
   levels: readonly string[];
+  mode: string;
   sets?: readonly number[];
 }) =>
-  settings.sets
-    ? wordSetsPath(settings.language, settings.levels[0])
-    : `${ROUTES.games}?til=${settings.language}`;
+  `${ROUTES.games}?til=${settings.language}` +
+  (settings.sets ? `&daraja=${settings.levels[0].toLowerCase()}&tur=${settings.mode}` : "");

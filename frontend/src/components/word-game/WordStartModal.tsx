@@ -1,37 +1,38 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { yupResolver } from "@hookform/resolvers/yup";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Loader2, Play, X } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { GameDialog } from "@/components/games/GameDialog";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useSound } from "@/hooks/useSound";
-import { useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
-import { WORD_GAME_PLAY_PATH } from "@/lib/utils/routes";
-import { wordGameSetupSchema, type WordGameSetupValues } from "@/lib/validation/word-game";
-import { getWordGameApi, wordGameQueries } from "@/lib/word-game/api";
+import { wordGameQueries, type WordSet } from "@/lib/word-game/api";
 import {
-  WORD_COUNTS,
   WORD_LEVELS,
-  WORD_MODES,
-  WORD_TEAM_COLORS,
-  WORD_TIMER,
+  WORD_ROUND_MODES,
   type WordLanguage,
   type WordLevel,
-  type WordMode,
+  type WordRoundMode,
 } from "@/lib/word-game/logic";
-import { useWordGameStore } from "@/stores/word-game.store";
-import { enterFullscreen, leaveFullscreen } from "./fullscreen";
-import { Choice, iconButton, Panel, TeamsPanel } from "./setup-controls";
+import { iconButton } from "./setup-controls";
+import { WordSetModal } from "./WordSetModal";
+import { WordSetPicker } from "./WordSetPicker";
 
 /** Tur tanlashdagi namuna: aralash harflar va bitta bo'sh katak. */
-const EXAMPLES: Record<WordLanguage, Record<WordMode, (string | null)[]>> = {
+const EXAMPLES: Record<WordLanguage, Record<WordRoundMode, (string | null)[]>> = {
   // Kirillchaga o'xshamaydigan lotin harflari (FISH).
-  en: { scramble: ["S", "F", "H", "I"], missing: ["F", null, "S", "H"] },
-  ru: { scramble: ["Н", "И", "К", "Г", "А"], missing: ["К", null, "И", "Г", "А"] },
+  en: {
+    scramble: ["S", "F", "H", "I"],
+    missing: ["F", null, "S", "H"],
+    mixed: ["H", null, "F", "S"],
+  },
+  ru: {
+    scramble: ["Н", "И", "К", "Г", "А"],
+    missing: ["К", null, "И", "Г", "А"],
+    mixed: ["Г", "К", null, "А", "И"],
+  },
 };
 
 function TypeStep({
@@ -39,13 +40,13 @@ function TypeStep({
   onPick,
 }: {
   language: WordLanguage;
-  onPick: (mode: WordMode) => void;
+  onPick: (mode: WordRoundMode) => void;
 }) {
   const t = useTranslations("wordGame.setup");
   const { play } = useSound();
   return (
-    <div className="grid min-h-0 gap-4 overflow-y-auto p-4 sm:grid-cols-2 sm:p-6">
-      {WORD_MODES.map((mode) => (
+    <div className="grid min-h-0 gap-4 overflow-y-auto p-4 sm:grid-cols-3 sm:p-6">
+      {WORD_ROUND_MODES.map((mode) => (
         <button
           key={mode}
           type="button"
@@ -83,19 +84,77 @@ function TypeStep({
   );
 }
 
-/** O'yinga kirish oynasi: 1) o'yin turi, 2) daraja, so'zlar soni, taymer, jamoalar. */
+function LevelStep({
+  language,
+  onPick,
+}: {
+  language: WordLanguage;
+  onPick: (level: WordLevel) => void;
+}) {
+  const t = useTranslations("wordGame");
+  const { play } = useSound();
+  const summary = useQuery(wordGameQueries.summary());
+
+  if (summary.isError) {
+    return (
+      <p role="alert" className="text-game-err-dark p-6 text-center text-lg font-bold">
+        {t("sets.loadError")}
+      </p>
+    );
+  }
+  return (
+    <div className="grid min-h-0 grid-cols-2 gap-3 overflow-y-auto p-4 sm:grid-cols-3 sm:p-6">
+      {WORD_LEVELS.map((level) => {
+        const row = summary.data?.find(
+          (item) => item.language === language && item.level === level,
+        );
+        if (summary.isPending) return <Skeleton key={level} className="h-32 rounded-[22px]" />;
+        return (
+          <button
+            key={level}
+            type="button"
+            disabled={!row?.total}
+            data-testid={`word-level-${level}`}
+            onClick={() => {
+              play("tap");
+              onPick(level);
+            }}
+            className="bg-surface border-border focus-visible:ring-game-indigo/50 flex flex-col items-center gap-1 rounded-[22px] border-2 p-4 focus-visible:ring-4 focus-visible:outline-none enabled:hover:border-[var(--game)] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <span className="text-4xl font-extrabold text-[var(--game)]">{level}</span>
+            <span className="text-base font-extrabold">
+              {t("setup.wordsCount", { count: row?.total ?? 0 })}
+            </span>
+            <span className="text-muted text-sm">
+              {t("sets.setsCount", { count: row?.sets ?? 0 })}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** O'yinga kirish oynasi: 1) o'yin turi, 2) daraja, 3) to'plam(lar), 4) sozlamalar. */
 export function WordStartModal({
   language,
+  initialMode,
+  initialLevel,
   onClose,
 }: {
   language: WordLanguage;
+  /** O'yindan qaytilganda: to'plamlar qadamidan ochiladi. */
+  initialMode?: WordRoundMode;
+  initialLevel?: WordLevel;
   onClose: () => void;
 }) {
   const t = useTranslations("wordGame.setup");
   const tg = useTranslations("wordGame");
   const { play } = useSound();
   const titleId = useId();
-  const [mode, setMode] = useState<WordMode | null>(null);
+  const [mode, setMode] = useState<WordRoundMode | null>(initialMode ?? null);
+  const [level, setLevel] = useState<WordLevel | null>(initialLevel ?? null);
+  const [sets, setSets] = useState<WordSet[] | null>(null);
 
   useEffect(() => play("open"), [play]);
   useEffect(() => {
@@ -106,17 +165,34 @@ export function WordStartModal({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  if (mode && level && sets) {
+    return (
+      <WordSetModal
+        language={language}
+        level={level}
+        sets={sets}
+        mode={mode}
+        onBack={() => setSets(null)}
+        onClose={onClose}
+      />
+    );
+  }
+
+  const step = !mode ? 1 : !level ? 2 : 3;
   return (
     <GameDialog
       labelledBy={titleId}
       testId="word-settings-modal"
-      className="flex max-h-[calc(100dvh-32px)] max-w-[720px] flex-col rounded-[24px] font-semibold"
+      className={cn(
+        "flex max-h-[calc(100dvh-32px)] flex-col rounded-[24px] font-semibold",
+        step === 3 ? "max-w-[900px]" : "max-w-[720px]",
+      )}
     >
       <header className="border-border flex flex-none items-center gap-3 border-b px-4 py-3 sm:px-6">
-        {mode && (
+        {step > 1 && (
           <button
             type="button"
-            onClick={() => setMode(null)}
+            onClick={() => (step === 3 ? setLevel(null) : setMode(null))}
             aria-label={t("stepBack")}
             data-testid="word-step-back"
             className={iconButton}
@@ -126,176 +202,32 @@ export function WordStartModal({
         )}
         <div className="min-w-0 flex-1">
           <p className="text-muted text-sm font-bold">
-            {t("step", { step: mode ? 2 : 1 })} · {tg(`languages.${language}`)}
+            {t("step", { step })} · {tg(`languages.${language}`)}
             {mode && ` · ${t(`types.${mode}.name`)}`}
+            {mode && level && ` · ${level}`}
           </p>
           <h2 id={titleId} className="text-2xl font-extrabold sm:text-3xl">
-            {t(mode ? "settingsTitle" : "pickType")}
+            {t(step === 1 ? "pickType" : step === 2 ? "pickLevel" : "pickSet")}
           </h2>
         </div>
         <button type="button" onClick={onClose} aria-label={t("close")} className={iconButton}>
           <X className="size-5" strokeWidth={2.6} aria-hidden />
         </button>
       </header>
-      {mode ? (
-        <SettingsForm language={language} mode={mode} />
-      ) : (
+      {!mode ? (
         <TypeStep language={language} onPick={setMode} />
+      ) : !level ? (
+        <LevelStep language={language} onPick={setLevel} />
+      ) : (
+        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4 sm:px-6">
+          <WordSetPicker
+            language={language}
+            level={level}
+            onPlay={setSets}
+            className="lg:grid-cols-3"
+          />
+        </div>
       )}
     </GameDialog>
-  );
-}
-
-function SettingsForm({ language, mode }: { language: WordLanguage; mode: WordMode }) {
-  const t = useTranslations("wordGame.setup");
-  const tg = useTranslations("wordGame");
-  const router = useRouter();
-  const saved = useWordGameStore((state) => state.settings);
-  const start = useWordGameStore((state) => state.start);
-  const summary = useQuery(wordGameQueries.summary());
-  const [failure, setFailure] = useState<"start" | "empty" | null>(null);
-  const defaults = WORD_TEAM_COLORS.map((color) => tg(`teamDefault.${color}`));
-
-  const { register, handleSubmit, setValue, control, formState } = useForm<WordGameSetupValues>({
-    resolver: yupResolver(wordGameSetupSchema) as unknown as Resolver<WordGameSetupValues>,
-    defaultValues: {
-      language,
-      levels: saved?.levels ?? ["A1"],
-      count: saved?.count ?? 10,
-      teamCount: saved?.teamNames.length ?? 2,
-      teamNames: defaults.map((name, index) => saved?.teamNames[index] ?? name),
-    },
-  });
-  const values = useWatch({ control }) as WordGameSetupValues;
-  const set = <K extends keyof WordGameSetupValues>(key: K, value: WordGameSetupValues[K]) => {
-    setFailure(null);
-    setValue(key, value as never, { shouldDirty: true, shouldValidate: formState.isSubmitted });
-  };
-
-  const countOf = (level: WordLevel) =>
-    summary.data?.find((row) => row.language === language && row.level === level)?.total ?? 0;
-  const available = values.levels.reduce((sum, level) => sum + countOf(level as WordLevel), 0);
-  const toggleLevel = (level: WordLevel) =>
-    set(
-      "levels",
-      values.levels.includes(level)
-        ? values.levels.filter((item) => item !== level)
-        : WORD_LEVELS.filter((item) => item === level || values.levels.includes(item)),
-    );
-
-  const submit = handleSubmit(async (form) => {
-    setFailure(null);
-    // Brauzer ruxsati uchun birinchi `await` dan oldin.
-    enterFullscreen();
-    try {
-      const levels = form.levels as WordLevel[];
-      const count = form.count as 10 | 20 | 30;
-      const items = await getWordGameApi().round({
-        language,
-        levels,
-        mode,
-        count,
-      });
-      if (!items.length) {
-        leaveFullscreen();
-        return setFailure("empty");
-      }
-      start(
-        {
-          language,
-          levels,
-          mode,
-          count,
-          teamNames: Array.from(
-            { length: form.teamCount },
-            (_, index) => form.teamNames[index]?.trim() || defaults[index],
-          ),
-        },
-        items,
-      );
-      router.push(WORD_GAME_PLAY_PATH);
-    } catch {
-      leaveFullscreen();
-      setFailure("start");
-    }
-  });
-
-  return (
-    <form onSubmit={submit} noValidate className="flex min-h-0 flex-col" data-testid="word-setup">
-      <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4 sm:px-6">
-        <Panel legend={t("levels")}>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-            {WORD_LEVELS.map((level) => (
-              <Choice
-                key={level}
-                testId={`word-level-${level}`}
-                selected={values.levels.includes(level)}
-                disabled={Boolean(summary.data) && countOf(level) === 0}
-                onClick={() => toggleLevel(level)}
-              >
-                {level}
-                {summary.data && (
-                  <span className="text-xs font-bold opacity-70">
-                    {t("wordsCount", { count: countOf(level) })}
-                  </span>
-                )}
-              </Choice>
-            ))}
-          </div>
-          {formState.errors.levels && (
-            <p role="alert" className="text-game-err-dark text-sm">
-              {t("errors.levelRequired")}
-            </p>
-          )}
-        </Panel>
-
-        <Panel legend={t("count")}>
-          <div className="grid grid-cols-3 gap-2">
-            {WORD_COUNTS.map((count) => (
-              <Choice
-                key={count}
-                testId={`word-count-${count}`}
-                selected={values.count === count}
-                onClick={() => set("count", count)}
-              >
-                {count}
-              </Choice>
-            ))}
-          </div>
-        </Panel>
-
-        <TeamsPanel
-          count={values.teamCount}
-          onCount={(count) => set("teamCount", count)}
-          defaults={defaults}
-          nameField={(index) => register(`teamNames.${index}`)}
-        />
-      </div>
-
-      <div className="border-border flex flex-none flex-col items-center gap-2 border-t p-3 sm:px-6">
-        {summary.data && available < values.count && available > 0 && (
-          <p className="text-muted text-center text-sm">{t("fewWords", { count: available })}</p>
-        )}
-        {failure && (
-          <p role="alert" className="text-game-err-dark text-center font-bold">
-            {t(`errors.${failure}`)}
-          </p>
-        )}
-        <p className="text-muted text-center text-sm">{t("timeRule", { seconds: WORD_TIMER })}</p>
-        <button
-          type="submit"
-          disabled={formState.isSubmitting}
-          data-testid="word-start"
-          className="game-press focus-visible:ring-game-indigo/50 inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-[16px] bg-[var(--game)] px-8 text-xl font-extrabold text-white [--press-deep:var(--game-deep)] focus-visible:ring-4 focus-visible:outline-none disabled:opacity-70"
-        >
-          {formState.isSubmitting ? (
-            <Loader2 className="size-6 animate-spin" aria-hidden />
-          ) : (
-            <Play className="size-6" fill="currentColor" strokeWidth={0} aria-hidden />
-          )}
-          {t("start")}
-        </button>
-      </div>
-    </form>
   );
 }

@@ -4983,16 +4983,13 @@
       "levels": "Level",
       "wordsCount": "{count} words",
       "errors": {
-        "levelRequired": "Pick at least one level.",
         "start": "Could not start the game. Try again.",
         "empty": "There are no words for this language and level.",
         "teamName": "Team name is too long."
       },
-      "count": "Number of words",
       "teams": "Players",
       "solo": "Solo",
       "teamName": "Team {n} name",
-      "fewWords": "Only {count} words available — the game will use that many.",
       "start": "Start game",
       "types": {
         "scramble": {
@@ -5002,14 +4999,19 @@
         "missing": {
           "name": "Missing letter",
           "description": "Pick the letter that fills the gap in the word."
+        },
+        "mixed": {
+          "name": "Mixed",
+          "description": "Each word gets a random game type."
         }
       },
       "close": "Close",
       "pickType": "Choose a game type",
       "settingsTitle": "Game settings",
       "stepBack": "Back",
-      "step": "Step {step} of 2",
-      "timeRule": "{seconds} seconds per word."
+      "step": "Step {step} of 4",
+      "pickLevel": "Pick a level",
+      "pickSet": "Pick a set"
     },
     "play": {
       "removeLetter": "Return letter {letter}",

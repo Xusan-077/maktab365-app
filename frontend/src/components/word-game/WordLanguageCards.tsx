@@ -5,23 +5,42 @@ import { Play } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useSound } from "@/hooks/useSound";
-import { WORD_LANGUAGES, type WordLanguage } from "@/lib/word-game/logic";
+import {
+  WORD_LANGUAGES,
+  WORD_LEVELS,
+  WORD_ROUND_MODES,
+  type WordLanguage,
+  type WordLevel,
+  type WordRoundMode,
+} from "@/lib/word-game/logic";
 import { useWordGameHydrated } from "@/stores/word-game.store";
 import { WordStartModal } from "./WordStartModal";
 
 const CARDS: readonly WordLanguage[] = ["ru", "en"];
 
-/** Ikki til kartasi; «O'ynash» o'yin turi va sozlamalar oynasini ochadi. `?til=en|ru` — shu tilning
- * oynasi ochiq holda («Sozlamalarga qaytish»). */
+interface Opened {
+  language: WordLanguage;
+  mode?: WordRoundMode;
+  level?: WordLevel;
+}
+
+/** Ikki til kartasi; «O'ynash» tur → daraja → to'plam oynasini ochadi. `?til=en|ru` — shu tilning
+ * oynasi ochiq holda; `&daraja=a1&tur=…` — to'plamlar qadamida (o'yindan qaytish). */
 export function WordLanguageCards() {
   const t = useTranslations("wordGame");
   const { play } = useSound();
   // Saqlangan sozlama tiklangach modal shu qiymatlar bilan ochiladi.
   const hydrated = useWordGameHydrated();
-  const query = useSearchParams().get("til");
-  const [language, setLanguage] = useState<WordLanguage | null>(
-    () => WORD_LANGUAGES.find((item) => item === query) ?? null,
-  );
+  const params = useSearchParams();
+  const [opened, setOpened] = useState<Opened | null>(() => {
+    const language = WORD_LANGUAGES.find((item) => item === params.get("til"));
+    if (!language) return null;
+    return {
+      language,
+      mode: WORD_ROUND_MODES.find((item) => item === params.get("tur")),
+      level: WORD_LEVELS.find((item) => item.toLowerCase() === params.get("daraja")),
+    };
+  });
 
   return (
     <div data-game="words" className="grid gap-4 sm:grid-cols-2">
@@ -47,7 +66,7 @@ export function WordLanguageCards() {
             data-testid={`word-play-${item}`}
             onClick={() => {
               play("tap");
-              setLanguage(item);
+              setOpened({ language: item });
             }}
             className="game-press focus-visible:ring-game-indigo/50 inline-flex h-12 items-center gap-2 rounded-[14px] bg-[var(--game)] px-6 text-base font-extrabold text-white [--press-deep:var(--game-deep)] focus-visible:ring-4 focus-visible:outline-none"
           >
@@ -56,8 +75,13 @@ export function WordLanguageCards() {
           </button>
         </article>
       ))}
-      {hydrated && language && (
-        <WordStartModal language={language} onClose={() => setLanguage(null)} />
+      {hydrated && opened && (
+        <WordStartModal
+          language={opened.language}
+          initialMode={opened.mode}
+          initialLevel={opened.level}
+          onClose={() => setOpened(null)}
+        />
       )}
     </div>
   );

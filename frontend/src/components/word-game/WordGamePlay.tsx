@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { GameShell } from "@/components/games/GameShell";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Link } from "@/lib/i18n/navigation";
-import { ROUTES, wordSetsPath } from "@/lib/utils/routes";
+import { ROUTES, wordReturnPath } from "@/lib/utils/routes";
 import { useWordGameHydrated, useWordGameStore } from "@/stores/word-game.store";
 import { markSetsPlayed } from "@/stores/word-sets.store";
 import { WordBanner } from "./WordBanner";
@@ -55,11 +55,7 @@ export function WordGamePlay() {
   const turn = index % teams.length;
 
   return (
-    <GameShell
-      theme="words"
-      exitHref={settings.sets ? wordSetsPath(settings.language, settings.levels[0]) : ROUTES.games}
-      header={<WordBanner />}
-    >
+    <GameShell theme="words" exitHref={wordReturnPath(settings)} header={<WordBanner />}>
       <main className="flex flex-1 flex-col items-center px-3 py-5 sm:px-6">
         {finished ? (
           <WordGameResult />

@@ -16,7 +16,6 @@ export type WordRoundMode = (typeof WORD_ROUND_MODES)[number];
 export const WORD_TIMER_OPTIONS = [0, 15, 30, 60] as const;
 /** Bitta o'yinda birlashtirish mumkin bo'lgan to'plamlar. */
 export const WORD_MAX_SETS = 2;
-export const WORD_COUNTS = [10, 20, 30] as const;
 /** Har bir so'zga soniya. */
 export const WORD_TIMER = 30;
 /** 1 — yakka, 2–4 — jamoalar navbat bilan. */

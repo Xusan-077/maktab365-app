@@ -4983,16 +4983,13 @@
       "levels": "Daraja",
       "wordsCount": "{count} so'z",
       "errors": {
-        "levelRequired": "Kamida bitta darajani tanlang.",
         "start": "O'yinni boshlab bo'lmadi. Qayta urinib ko'ring.",
         "empty": "Tanlangan til va darajada so'z yo'q.",
         "teamName": "Jamoa nomi juda uzun."
       },
-      "count": "So'zlar soni",
       "teams": "O'yin turi",
       "solo": "Yakka",
       "teamName": "{n}-jamoa nomi",
-      "fewWords": "Bazada faqat {count} ta so'z bor — o'yin shuncha so'zdan iborat bo'ladi.",
       "start": "O'yinni boshlash",
       "types": {
         "scramble": {
@@ -5002,14 +4999,19 @@
         "missing": {
           "name": "Tushib qolgan harf",
           "description": "So'zdagi bo'sh katakka mos harfni tanlang."
+        },
+        "mixed": {
+          "name": "Aralash",
+          "description": "Har so'z uchun tur tasodifiy tanlanadi."
         }
       },
       "close": "Yopish",
       "pickType": "O'yin turini tanlang",
       "settingsTitle": "O'yin sozlamalari",
       "stepBack": "Orqaga",
-      "step": "{step}/2-qadam",
-      "timeRule": "Har bir so'zga {seconds} soniya."
+      "step": "{step}/4-qadam",
+      "pickLevel": "Darajani tanlang",
+      "pickSet": "To'plamni tanlang"
     },
     "play": {
       "removeLetter": "{letter} harfini qaytarish",

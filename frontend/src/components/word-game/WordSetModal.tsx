@@ -39,11 +39,17 @@ export function WordSetModal({
   language,
   level,
   sets,
+  mode: fixedMode,
+  onBack,
   onClose,
 }: {
   language: WordLanguage;
   level: WordLevel;
   sets: WordSet[];
+  /** Oldingi qadamda tanlangan tur: berilsa «Rejim» so'ralmaydi. */
+  mode?: WordRoundMode;
+  /** Oldingi qadamga qaytish (berilmasa tugma yo'q). */
+  onBack?: () => void;
   onClose: () => void;
 }) {
   const t = useTranslations("wordGame.sets");
@@ -59,7 +65,7 @@ export function WordSetModal({
 
   const { register, handleSubmit, setValue, control, formState } = useForm<Values>({
     defaultValues: {
-      mode: saved?.mode ?? "scramble",
+      mode: fixedMode ?? saved?.mode ?? "scramble",
       timer: saved?.timer ?? WORD_TIMER,
       teamCount: saved?.teamNames.length ?? 2,
       teamNames: defaults.map((name, index) => saved?.teamNames[index] ?? name),
@@ -125,10 +131,11 @@ export function WordSetModal({
       )}
     >
       <header className="border-border flex flex-none items-center gap-3 border-b px-4 py-3 sm:px-6">
-        {preview && (
+        {(preview || onBack) && (
           <button
             type="button"
-            onClick={() => setPreview(false)}
+            onClick={() => (preview ? setPreview(false) : onBack?.())}
+            data-testid="word-step-back"
             aria-label={tg("setup.stepBack")}
             className={iconButton}
           >
@@ -153,20 +160,22 @@ export function WordSetModal({
       ) : (
         <form onSubmit={submit} noValidate className="flex min-h-0 flex-col">
           <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4 sm:px-6">
-            <Panel legend={t("mode")}>
-              <div className="grid grid-cols-3 gap-2">
-                {WORD_ROUND_MODES.map((mode) => (
-                  <Choice
-                    key={mode}
-                    testId={`word-mode-${mode}`}
-                    selected={values.mode === mode}
-                    onClick={() => setValue("mode", mode)}
-                  >
-                    {t(`modes.${mode}`)}
-                  </Choice>
-                ))}
-              </div>
-            </Panel>
+            {!fixedMode && (
+              <Panel legend={t("mode")}>
+                <div className="grid grid-cols-3 gap-2">
+                  {WORD_ROUND_MODES.map((mode) => (
+                    <Choice
+                      key={mode}
+                      testId={`word-mode-${mode}`}
+                      selected={values.mode === mode}
+                      onClick={() => setValue("mode", mode)}
+                    >
+                      {t(`modes.${mode}`)}
+                    </Choice>
+                  ))}
+                </div>
+              </Panel>
+            )}
             <Panel legend={t("timer")}>
               <div className="grid grid-cols-4 gap-2">
                 {WORD_TIMER_OPTIONS.map((seconds) => (
