@@ -33,7 +33,7 @@ export async function BookGames({
         </h2>
         <p className="text-muted max-w-prose">{t("lead")}</p>
       </div>
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {visible.map((topic) => (
           <li key={topic.id}>
             <Link
@@ -42,7 +42,7 @@ export async function BookGames({
             >
               <Gamepad2 className="text-primary-600 size-5 flex-none" aria-hidden />
               <span className="flex min-w-0 flex-col">
-                <span className="truncate font-semibold">{topic.title}</span>
+                <span className="line-clamp-2 font-semibold break-words">{topic.title}</span>
                 <span className="text-muted text-sm">
                   {t("questions", { count: topic.question_count })}
                 </span>

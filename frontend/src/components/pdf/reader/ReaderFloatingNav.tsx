@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, ClipboardCheck, PencilLine } from "lucide-re
 import { useTranslations } from "next-intl";
 import { currentTocItem, sectionLabel, tocMarkers, type TocItem } from "@/lib/pdf/toc";
 import { cn } from "@/lib/utils/cn";
+import { PageNumberInput } from "./PageNumberInput";
 import { READER_ICON_BUTTON, READER_PILL_BUTTON } from "./reader-styles";
 
 export interface ReaderFloatingNavProps {
@@ -15,6 +16,8 @@ export interface ReaderFloatingNavProps {
   prevPage: number | null;
   nextPage: number | null;
   onGo: (page: number) => void;
+  /** Telefon: slayder alohida qatorda, ostida bet raqami maydoni (sarlavhaga sig'maydi). */
+  pageInput?: boolean;
   /** Joriy bo'limning birinchi mashqi (bo'lsa) — «Mashqlar» tugmasi shu betga o'tadi. */
   exercisePage?: number | null;
   /** «Test» — mavzu panelining Test yorlig'i; berilmasa tugma yo'q. */
@@ -43,6 +46,7 @@ export function ReaderFloatingNav({
   prevPage,
   nextPage,
   onGo,
+  pageInput = false,
   exercisePage,
   onTest,
 }: ReaderFloatingNavProps) {
@@ -67,7 +71,12 @@ export function ReaderFloatingNav({
       data-testid="reader-floating-nav"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] print:hidden"
     >
-      <div className="border-ds-line bg-ds-surface/95 text-ds-ink rounded-ds-lg pointer-events-auto flex w-full max-w-3xl items-center gap-1 border p-1.5 shadow-lg backdrop-blur sm:gap-2">
+      <div
+        className={cn(
+          "border-ds-line bg-ds-surface/95 text-ds-ink rounded-ds-lg pointer-events-auto flex w-full max-w-3xl items-center gap-1 border p-1.5 shadow-lg backdrop-blur sm:gap-2",
+          pageInput && "flex-wrap gap-y-0",
+        )}
+      >
         <button
           type="button"
           aria-label={tr("prev")}
@@ -79,7 +88,12 @@ export function ReaderFloatingNav({
           <ChevronLeft className="size-5" aria-hidden />
         </button>
 
-        <div className="relative flex h-11 min-w-0 flex-1 items-center px-2">
+        <div
+          className={cn(
+            "relative flex h-11 min-w-0 flex-1 items-center px-2",
+            pageInput && "order-first basis-full",
+          )}
+        >
           <div aria-hidden className="bg-ds-line absolute inset-x-2 h-1 rounded-full">
             <div className="bg-ds-accent h-1 rounded-full" style={{ width: `${at * 100}%` }} />
             {markers.map((marker) => (
@@ -136,6 +150,10 @@ export function ReaderFloatingNav({
         >
           {t("count", { page: shown, total })}
         </span>
+
+        {pageInput && (
+          <PageNumberInput page={page} total={total} onGo={onGo} className="min-w-0 flex-1" />
+        )}
 
         {exercisePage != null && (
           <button

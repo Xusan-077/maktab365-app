@@ -84,6 +84,8 @@ export interface BookViewProps {
   twoPage: boolean;
   /** O'ngdan ochilgan panel (Mavzu) egallagan joy, px: kitob qolgan joyga qayta moslanadi. */
   reserveRight?: number;
+  /** Pastki navigatsiya egallaydigan balandlik (px). */
+  reserveBottom?: number;
   onGo: (page: number) => void;
   /** `PdfPageCanvas` (`fit="contain"`, `variant="book"`) — belgilar va qidiruv qatlamlari bilan. */
   renderPage: (pageNumber: number, options: BookRenderOptions) => ReactNode;
@@ -174,6 +176,7 @@ export function BookView({
   total,
   twoPage,
   reserveRight = 0,
+  reserveBottom = NAV_RESERVE,
   onGo,
   renderPage,
   areaRef,
@@ -680,7 +683,7 @@ export function BookView({
         "book-desk absolute inset-x-0 top-0 touch-none overflow-hidden overscroll-none select-none",
         view.panMode && "cursor-grab",
       )}
-      style={{ bottom: NAV_RESERVE, right: reserveRight, transition: "right 300ms ease" }}
+      style={{ bottom: reserveBottom, right: reserveRight, transition: "right 300ms ease" }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}

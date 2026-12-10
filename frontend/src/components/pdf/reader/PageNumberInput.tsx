@@ -27,7 +27,7 @@ export function PageNumberInput({ page, total, onGo, disabled, className }: Page
   };
 
   return (
-    <div
+    <label
       className={cn(
         "bg-ds-canvas text-ds-ink rounded-ds-sm flex h-11 items-center justify-center gap-1.5 px-2 text-[0.9375rem] tabular-nums",
         className,
@@ -43,7 +43,8 @@ export function PageNumberInput({ page, total, onGo, disabled, className }: Page
         value={draft ?? String(page)}
         disabled={disabled}
         style={{ width: `${String(total).length + 2}ch` }}
-        className="border-ds-line bg-ds-surface text-ds-ink h-8 rounded-lg border px-1 text-center font-bold"
+        // 16px dan kichik maydonga iOS fokusda sahifani kattalashtiradi.
+        className="border-ds-line bg-ds-surface text-ds-ink h-8 rounded-lg border px-1 text-center font-bold max-sm:h-9 max-sm:text-base"
         onFocus={(event) => event.currentTarget.select()}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commit}
@@ -64,6 +65,6 @@ export function PageNumberInput({ page, total, onGo, disabled, className }: Page
       <span className="sr-only" role="status" aria-live="polite">
         {t("position", { page, total })}
       </span>
-    </div>
+    </label>
   );
 }
