@@ -75,7 +75,7 @@ function PublishActions({ book, dirty }: { book: AdminPdfBook; dirty: boolean })
         {targets.map((to) => (
           <Button
             key={to}
-            variant={to === "published" ? "primary" : "ghost"}
+            variant={to === "published" ? "primary" : "secondary"}
             loading={move.isPending && move.variables === to}
             disabled={move.isPending || dirty || (to === "published" && !book.has_file)}
             onClick={() => move.mutate(to)}

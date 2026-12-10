@@ -105,9 +105,10 @@ describe("UsersView", () => {
     setup();
     const list = await rows();
     expect(list).toHaveLength(4);
-    expect(within(list[0]).getByText(t.envBadge)).toBeTruthy();
-    expect(within(list[1]).getByText(t.selfBadge)).toBeTruthy();
-    expect(within(list[3]).getByText(t.status.blocked)).toBeTruthy();
+    // Belgi ikki joyda: rol ustuni va telefonda ism ostida (CSS bittasini yashiradi).
+    expect(within(list[0]).getAllByText(t.envBadge)).toHaveLength(2);
+    expect(within(list[1]).getAllByText(t.selfBadge)).toHaveLength(2);
+    expect(within(list[3]).getAllByText(t.status.blocked)).toHaveLength(2);
     expect(within(list[2]).getByText("ali@example.com")).toBeTruthy();
   });
 

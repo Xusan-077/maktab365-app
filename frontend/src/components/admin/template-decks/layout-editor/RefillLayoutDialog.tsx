@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
-import { Dialog } from "@/components/ui/Dialog";
+import { Dialog, DialogFooter } from "@/components/ui/Dialog";
 import { Select } from "@/components/ui/Select";
 import { customizedTypes } from "@/lib/presentations/slide-renderer/layout";
 import type { PptxTemplate } from "@/lib/template-decks/types";
@@ -80,7 +80,7 @@ export function RefillLayoutDialog({
             {error}
           </p>
         )}
-        <div className="flex flex-wrap justify-end gap-2">
+        <DialogFooter>
           <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
             {t("cancel")}
           </Button>
@@ -94,7 +94,7 @@ export function RefillLayoutDialog({
           >
             {t("confirm")}
           </Button>
-        </div>
+        </DialogFooter>
       </div>
     </Dialog>
   );

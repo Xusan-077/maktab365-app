@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Download, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
-import { Dialog } from "@/components/ui/Dialog";
+import { Dialog, DialogFooter } from "@/components/ui/Dialog";
 import { Select } from "@/components/ui/Select";
 import { useToast } from "@/hooks/useToast";
 import { ADMIN_ROOT_KEY } from "@/lib/admin/queries";
@@ -187,7 +187,7 @@ export function ImportDialog({
           ))}
         </fieldset>
       )}
-      <div className="flex justify-end gap-2">
+      <DialogFooter>
         <Button variant="secondary" onClick={onClose}>
           {tc("cancel")}
         </Button>
@@ -199,7 +199,7 @@ export function ImportDialog({
         >
           {t("confirm", { count })}
         </Button>
-      </div>
+      </DialogFooter>
     </Dialog>
   );
 }

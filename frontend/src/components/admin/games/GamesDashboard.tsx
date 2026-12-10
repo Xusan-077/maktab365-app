@@ -47,6 +47,7 @@ import { getLocalized } from "@/lib/i18n/localized";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { TopicPagesDialog, type TopicPagesTarget } from "./TopicPagesDialog";
 import { cn } from "@/lib/utils/cn";
+import { TABLE_HEAD, TableFrame } from "@/components/admin/TableFrame";
 import { formatDate } from "@/lib/utils/format-date";
 import { BarList, ColumnChart } from "./DashboardCharts";
 import { Kpi, Panel, SimpleTable } from "./DashboardParts";
@@ -330,10 +331,10 @@ function TopicsTable({
   const t = useTranslations("admin.games.dashboard.coverage");
   const [pages, setPages] = useState<TopicPagesTarget | null>(null);
   return (
-    <div className="border-border overflow-x-auto rounded-lg border">
+    <TableFrame>
       <TopicPagesDialog target={pages} onClose={() => setPages(null)} />
       <table className="w-full min-w-[640px] text-left text-sm">
-        <thead className="bg-subtle text-muted">
+        <thead className={TABLE_HEAD}>
           <tr>
             <th className="px-3 py-2 font-medium">{t("topic")}</th>
             <th className="px-3 py-2 text-right font-medium">{t("questions")}</th>
@@ -440,7 +441,7 @@ function TopicsTable({
           })}
         </tbody>
       </table>
-    </div>
+    </TableFrame>
   );
 }
 
@@ -672,7 +673,7 @@ export function GamesDashboard({ nav, returnTo }: { nav?: ReactNode; returnTo: s
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t("title")} description={t("description")} />
+      <PageHeader title={t("dashboard.title")} description={t("description")} />
       {nav}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div role="group" aria-label={t("dashboard.period")} className="flex gap-2">

@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogFooter } from "@/components/ui/Dialog";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
@@ -522,7 +523,7 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
           </div>
         )}
 
-        <div className="bg-surface border-border sticky -bottom-5 -mx-5 -mb-5 flex flex-wrap items-center gap-2 border-t px-5 py-3">
+        <DialogFooter>
           {jsonActive && (
             <Button
               type="button"
@@ -555,7 +556,7 @@ export function DeckForm({ source, editing, onSaved, onCancel, onDirtyChange }: 
           <Button type="submit" loading={busy} disabled={jsonActive && analysis.status !== "ok"}>
             {editing ? ta("saveChanges") : ta("save")}
           </Button>
-        </div>
+        </DialogFooter>
       </form>
     </div>
   );

@@ -25,6 +25,7 @@ import { QueryError } from "./QueryError";
 import { SubjectDialog } from "./SubjectDialog";
 import { ViewToggle, useViewMode } from "./ViewToggle";
 import { useAdminErrorText } from "./useAdminErrorText";
+import { TABLE_HEAD, TableFrame } from "@/components/admin/TableFrame";
 
 type Editing = { kind: "create" } | { kind: "edit"; subject: AdminSubject } | null;
 
@@ -162,10 +163,10 @@ export function SubjectsView() {
               })}
             </ul>
           ) : (
-            <div className="border-border bg-surface overflow-x-auto rounded-xl border">
+            <TableFrame>
               <table className="w-full text-sm sm:min-w-[32rem]" data-testid="subjects-table">
                 <caption className="sr-only">{t("title")}</caption>
-                <thead className="bg-subtle text-muted">
+                <thead className={TABLE_HEAD}>
                   <tr>
                     {(["name", "slug", "grades", "books"] as const).map((column) => (
                       <th
@@ -236,7 +237,7 @@ export function SubjectsView() {
                   })}
                 </tbody>
               </table>
-            </div>
+            </TableFrame>
           )}
         </div>
       )}

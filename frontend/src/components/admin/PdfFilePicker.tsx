@@ -51,7 +51,8 @@ export function PdfFilePicker({
         <span className="bg-subtle text-muted flex size-10 items-center justify-center rounded">
           <FileText className="size-5" aria-hidden />
         </span>
-        <div className="min-w-0 flex-1">
+        {/* Tor ustunda matn siqilmaydi — tugma keyingi qatorga tushadi. */}
+        <div className="min-w-0 flex-[1_1_10rem]">
           {file ? (
             <p className="truncate text-sm" data-testid="pdf-selected">
               {file.name} · {formatBytes(file.size)}

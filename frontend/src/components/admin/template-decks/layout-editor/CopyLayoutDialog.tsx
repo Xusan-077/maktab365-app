@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
-import { Dialog } from "@/components/ui/Dialog";
+import { Dialog, DialogFooter } from "@/components/ui/Dialog";
 import { Select } from "@/components/ui/Select";
 import {
   backgroundTypes,
@@ -164,7 +164,7 @@ export function CopyLayoutDialog({
         <p className="text-muted text-xs">
           {t("note")} {t("bgNote")}
         </p>
-        <div className="flex flex-wrap justify-end gap-2">
+        <DialogFooter>
           <Button type="button" variant="ghost" onClick={close}>
             {t("cancel")}
           </Button>
@@ -183,7 +183,7 @@ export function CopyLayoutDialog({
           >
             {t("confirm", { count: chosen.length })}
           </Button>
-        </div>
+        </DialogFooter>
       </div>
     </Dialog>
   );

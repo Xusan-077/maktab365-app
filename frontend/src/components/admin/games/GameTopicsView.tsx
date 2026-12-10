@@ -1,5 +1,7 @@
 "use client";
 
+import { GRADES } from "@/types/catalog";
+import { FilterBar, FilterSearch } from "@/components/admin/FilterBar";
 import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpen, ChevronRight, Gamepad2, Plus, Search, Sparkles, X } from "lucide-react";
@@ -29,7 +31,6 @@ import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { Link, usePathname, useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
-import { GradeChips } from "./GradeChips";
 import { NewGameTopicDialog } from "./NewGameTopicDialog";
 import { ReadinessMeter } from "./ReadinessMeter";
 
@@ -120,6 +121,7 @@ function Filters({
   update: (patch: Partial<GameTopicListParams>) => void;
 }) {
   const t = useTranslations("admin.games");
+  const tg = useTranslations("admin.books");
   const locale = useLocale() as Locale;
   const subjects = useQuery(adminQueries.subjects());
   const subjectOptions = [
@@ -137,52 +139,43 @@ function Filters({
     update({ search: value || undefined }),
   );
   return (
-    <div role="search" className="flex flex-col gap-3">
-      <GradeChips
-        label={t("filters.gradesLabel")}
-        allLabel={t("filters.allGrades")}
-        value={params.grade ?? null}
-        onChange={(grade) => update({ grade: grade ?? undefined })}
+    <FilterBar
+      active={[params.grade, params.subject, params.status, params.kind].filter(Boolean).length}
+      search={<FilterSearch value={search} onChange={setSearch} label={t("searchLabel")} />}
+    >
+      <Select
+        aria-label={t("filters.gradesLabel")}
+        value={params.grade ? String(params.grade) : ALL}
+        searchable={false}
+        options={[
+          { value: ALL, label: t("filters.allGrades") },
+          ...GRADES.map((grade) => ({ value: String(grade), label: tg("gradeLabel", { grade }) })),
+        ]}
+        onChange={(value) => update({ grade: value === ALL ? undefined : Number(value) })}
       />
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search
-            className="text-muted pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-            aria-hidden
-          />
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            aria-label={t("searchLabel")}
-            placeholder={t("searchLabel")}
-            className="border-input-border bg-surface placeholder:text-muted h-11 w-full rounded-lg border pr-3 pl-10 text-base shadow-xs sm:h-10 sm:text-sm"
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-3 sm:w-[24rem]">
-          <Select
-            aria-label={t("filters.subject")}
-            value={params.subject ?? ALL}
-            options={subjectOptions}
-            onChange={(value) => update({ subject: value === ALL ? undefined : value })}
-          />
-          <Select
-            aria-label={t("filters.status")}
-            value={params.status ?? ALL}
-            options={[
-              { value: ALL, label: t("filters.allStatuses") },
-              ...TOPIC_STATUSES.map((value) => ({
-                value,
-                label: t(`filters.statuses.${value}`),
-              })),
-            ]}
-            onChange={(value) =>
-              update({
-                status: value === ALL ? undefined : (value as (typeof TOPIC_STATUSES)[number]),
-              })
-            }
-          />
-        </div>
+      <Select
+        aria-label={t("filters.subject")}
+        value={params.subject ?? ALL}
+        options={subjectOptions}
+        onChange={(value) => update({ subject: value === ALL ? undefined : value })}
+      />
+      <Select
+        aria-label={t("filters.status")}
+        value={params.status ?? ALL}
+        options={[
+          { value: ALL, label: t("filters.allStatuses") },
+          ...TOPIC_STATUSES.map((value) => ({
+            value,
+            label: t(`filters.statuses.${value}`),
+          })),
+        ]}
+        onChange={(value) =>
+          update({
+            status: value === ALL ? undefined : (value as (typeof TOPIC_STATUSES)[number]),
+          })
+        }
+      />
+      <div className="lg:col-span-2">
         <SegmentedControl<KindFilter>
           legend={t("filters.kind")}
           hideLegend
@@ -195,7 +188,7 @@ function Filters({
           onChange={(kind) => update({ kind: kind === "all" ? undefined : kind })}
         />
       </div>
-    </div>
+    </FilterBar>
   );
 }
 
@@ -229,7 +222,7 @@ export function GameTopicsView({ nav }: { nav?: ReactNode }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t("title")} description={t("description")} action={addButton} />
+      <PageHeader title={t("topicsTitle")} description={t("description")} action={addButton} />
       {nav}
       <Filters params={params} update={update} />
       {filtered && (

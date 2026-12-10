@@ -129,7 +129,7 @@ test.describe("Env orqali kirish (ADMIN_EMAIL/ADMIN_PASSWORD)", () => {
   test("login formasi bilan kiradi va to'g'ridan-to'g'ri /admin ga tushadi", async ({ page }) => {
     await signIn(page, envEmail!, envPassword!);
     await expect(page).toHaveURL(/\/uz\/admin$/);
-    await expect(page.getByRole("heading", { name: "Boshqaruv paneli", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Bosh sahifa", level: 1 })).toBeVisible();
   });
 
   test("noto'g'ri parol umumiy xato beradi", async ({ page }) => {

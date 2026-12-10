@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { ReactNode } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, beforeAll } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
@@ -45,7 +45,12 @@ beforeEach(() => {
   admin.gameTopics.mockResolvedValue({ count: 1, results: [gameTopic()] });
   stubDialog();
 });
+beforeAll(() => {
+  Element.prototype.scrollIntoView = function scrollIntoView() {};
+});
 afterEach(cleanup);
+
+const gradeSelect = () => screen.getByRole("combobox", { name: t.filters.gradesLabel });
 
 describe("GameTopicsView", () => {
   it("URL filtrlari bilan so'raydi va tanlangan sinfni belgilaydi", async () => {
@@ -54,7 +59,7 @@ describe("GameTopicsView", () => {
     expect(admin.gameTopics).toHaveBeenCalledWith(
       expect.objectContaining({ grade: 5, kind: "free" }),
     );
-    expect(screen.getByRole("button", { name: "5" }).getAttribute("aria-pressed")).toBe("true");
+    expect(gradeSelect().textContent).toContain("5-sinf");
   });
 
   it("fan va holat filtrlari URL'dan so'rovga ketadi", async () => {
@@ -71,7 +76,8 @@ describe("GameTopicsView", () => {
     search.value = "sinf=5&sahifa=3";
     setup();
     await screen.findByText("Poytaxtlar");
-    fireEvent.click(screen.getByRole("button", { name: "7" }));
+    fireEvent.click(gradeSelect());
+    fireEvent.click(screen.getByRole("option", { name: "7-sinf" }));
     expect(router.replace).toHaveBeenCalledWith("/admin/oyinlar?sinf=7");
   });
 

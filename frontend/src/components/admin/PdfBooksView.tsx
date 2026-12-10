@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, EyeOff, FileText, Files, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { Eye, EyeOff, FileText, Files, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -24,6 +24,7 @@ import { getLocalized } from "@/lib/i18n/localized";
 import { Link, usePathname, useRouter } from "@/lib/i18n/navigation";
 import { formatBytes } from "@/lib/utils/bytes";
 import { cn } from "@/lib/utils/cn";
+import { FilterBar, FilterSearch } from "@/components/admin/FilterBar";
 import { formatDate } from "@/lib/utils/format-date";
 import { GRADES } from "@/types/catalog";
 import { useAdminIdentity } from "./AdminRoleProvider";
@@ -36,6 +37,7 @@ import { useAdminErrorText } from "./useAdminErrorText";
 import { useDebouncedSearch } from "./useDebouncedSearch";
 import { useSelection } from "./useSelection";
 import { ViewToggle, useViewMode } from "./ViewToggle";
+import { TABLE_HEAD, TableFrame } from "@/components/admin/TableFrame";
 
 type BatchKind = "publish" | "hide" | "delete";
 
@@ -43,6 +45,8 @@ const ALL = "all";
 const LANGUAGES = ["uz", "ru", "en"] as const;
 /** Tor ekranda yashiriladigan ustunlar (jadval gorizontal siljimasin). */
 const HIDDEN_ON_SMALL: readonly string[] = ["pages", "size", "updated"];
+/** Telefonda bular nom ostida ko'rsatiladi. */
+const HIDDEN_ON_PHONE: readonly string[] = ["grade", "subject", "status"];
 
 function Filters({
   params,
@@ -80,21 +84,10 @@ function Filters({
   ];
 
   return (
-    <div role="search" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-      <div className="relative">
-        <Search
-          className="text-muted pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-          aria-hidden
-        />
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          aria-label={t("filters.search")}
-          placeholder={t("filters.search")}
-          className="border-border bg-surface text-foreground placeholder:text-muted hover:border-primary-300 h-10 w-full rounded-lg border pr-3 pl-9 text-sm shadow-xs transition-colors"
-        />
-      </div>
+    <FilterBar
+      active={[params.grade, params.subject, params.status, params.language].filter(Boolean).length}
+      search={<FilterSearch value={search} onChange={setSearch} label={t("filters.search")} />}
+    >
       <Select
         aria-label={tg("filters.grade")}
         value={params.grade ? String(params.grade) : ALL}
@@ -124,7 +117,7 @@ function Filters({
         searchable={false}
         onChange={(value) => update({ language: LANGUAGES.find((code) => code === value) })}
       />
-    </div>
+    </FilterBar>
   );
 }
 
@@ -398,15 +391,10 @@ export function PdfBooksView({ nav }: { nav?: ReactNode } = {}) {
               })}
             </ul>
           ) : (
-            <div
-              className={cn(
-                "border-border bg-surface overflow-x-auto rounded-xl border",
-                isPlaceholderData && "opacity-60",
-              )}
-            >
-              <table className="w-full min-w-[36rem] text-sm" data-testid="pdf-books-table">
+            <TableFrame className={cn(isPlaceholderData && "opacity-60")}>
+              <table className="w-full text-sm sm:min-w-[36rem]" data-testid="pdf-books-table">
                 <caption className="sr-only">{t("title")}</caption>
-                <thead className="bg-subtle text-muted">
+                <thead className={TABLE_HEAD}>
                   <tr>
                     <th scope="col" className="w-10 py-2.5 pr-0 pl-4">
                       <span className="sr-only">{t("select.all")}</span>
@@ -420,6 +408,7 @@ export function PdfBooksView({ nav }: { nav?: ReactNode } = {}) {
                         className={cn(
                           "px-4 py-2.5 text-left font-medium",
                           HIDDEN_ON_SMALL.includes(column) && "hidden md:table-cell",
+                          HIDDEN_ON_PHONE.includes(column) && "max-sm:hidden",
                         )}
                       >
                         {t(`columns.${column}`)}
@@ -455,18 +444,27 @@ export function PdfBooksView({ nav }: { nav?: ReactNode } = {}) {
                             src={book.cover_url}
                             className="w-9"
                           />
-                          <Link
-                            href={adminPdfBookPath(book.id)}
-                            className="text-link font-medium underline-offset-4 hover:underline"
-                          >
-                            {getLocalized(book.title, locale)}
-                          </Link>
+                          <div className="flex min-w-0 flex-col gap-1">
+                            <Link
+                              href={adminPdfBookPath(book.id)}
+                              className="text-link font-medium underline-offset-4 hover:underline"
+                            >
+                              {getLocalized(book.title, locale)}
+                            </Link>
+                            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:hidden">
+                              <span className="text-muted text-xs">
+                                {tg("gradeLabel", { grade: book.grade })} ·{" "}
+                                {subjectTitles.get(book.subject) ?? book.subject}
+                              </span>
+                              <BookStatusBadge published={book.status === "published"} />
+                            </span>
+                          </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap">
+                      <td className="px-4 py-3 whitespace-nowrap max-sm:hidden">
                         {tg("gradeLabel", { grade: book.grade })}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 max-sm:hidden">
                         {subjectTitles.get(book.subject) ?? book.subject}
                       </td>
                       <td className="hidden px-4 py-3 tabular-nums md:table-cell">
@@ -475,7 +473,7 @@ export function PdfBooksView({ nav }: { nav?: ReactNode } = {}) {
                       <td className="hidden px-4 py-3 whitespace-nowrap tabular-nums md:table-cell">
                         {book.has_file ? formatBytes(book.size_bytes) : "—"}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 max-sm:hidden">
                         <BookStatusBadge published={book.status === "published"} />
                       </td>
                       <td className="text-muted hidden px-4 py-3 whitespace-nowrap md:table-cell">
@@ -483,12 +481,12 @@ export function PdfBooksView({ nav }: { nav?: ReactNode } = {}) {
                           {formatDate(book.updated_at, locale, "date")}
                         </time>
                       </td>
-                      <td className="px-4 py-3">{rowActions(book)}</td>
+                      <td className="py-3 pr-2 pl-0 sm:px-4">{rowActions(book)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TableFrame>
           )}
           <Pagination
             page={params.page ?? 1}

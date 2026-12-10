@@ -268,6 +268,8 @@ export function LibraryDetailsForm({
           label={tf("titleLabel")}
           maxLength={255}
           autoComplete="off"
+          aria-required
+          hint={tf("requiredHint")}
           error={message(errors.title)}
           {...register("title")}
         />
@@ -285,6 +287,7 @@ export function LibraryDetailsForm({
             render={({ field }) => (
               <Select
                 label={tf("typeLabel")}
+                hint={tf("typeHint")}
                 searchable={false}
                 options={typeOptions}
                 value={field.value}

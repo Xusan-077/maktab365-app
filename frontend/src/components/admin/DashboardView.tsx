@@ -10,9 +10,7 @@ import {
   Download,
   Files,
   Gamepad2,
-  Inbox,
   Layers,
-  Library,
   Minus,
   Plus,
   Presentation,
@@ -421,35 +419,22 @@ function SubjectsPanel({ data }: { data: AdminOverview }) {
   );
 }
 
-function QuickActions({ newMessages }: { newMessages: number }) {
+/** Faqat haqiqiy amallar — bo'limlarga o'tish sidebar'da. */
+function QuickActions() {
   const t = useTranslations("admin.dashboard");
-  const to = useTranslations(NS);
-  const actions = [
-    { href: ADMIN_ROUTES.newPdfBook, label: t("addBook"), Icon: Plus, primary: true },
-    { href: ADMIN_ROUTES.bulkPdfBooks, label: t("bulkUpload"), Icon: Files },
-    { href: ADMIN_ROUTES.presentations, label: to("actions.decks"), Icon: Presentation },
-    { href: ADMIN_ROUTES.games, label: to("actions.games"), Icon: Gamepad2 },
-    { href: ADMIN_ROUTES.subjects, label: t("addSubject"), Icon: Library },
-    {
-      href: ADMIN_ROUTES.messages,
-      label: to("actions.messages", { count: newMessages }),
-      Icon: Inbox,
-    },
-  ] as const;
   return (
     <div className="flex flex-wrap gap-2">
-      {actions.map(({ href, label, Icon, ...rest }) => (
-        <Link
-          key={href}
-          href={href}
-          className={cn(
-            buttonVariants({ variant: "primary" in rest ? "primary" : "secondary", size: "sm" }),
-          )}
-        >
-          <Icon className="size-4" aria-hidden />
-          {label}
-        </Link>
-      ))}
+      <Link href={ADMIN_ROUTES.newPdfBook} className={buttonVariants({ size: "sm" })}>
+        <Plus className="size-4" aria-hidden />
+        {t("addBook")}
+      </Link>
+      <Link
+        href={ADMIN_ROUTES.bulkPdfBooks}
+        className={buttonVariants({ variant: "secondary", size: "sm" })}
+      >
+        <Files className="size-4" aria-hidden />
+        {t("bulkUpload")}
+      </Link>
     </div>
   );
 }
@@ -562,7 +547,7 @@ export function DashboardView() {
             </Chip>
           ))}
         </div>
-        <QuickActions newMessages={overview.data?.totals.new_messages ?? 0} />
+        <QuickActions />
       </div>
 
       {overview.error ? (

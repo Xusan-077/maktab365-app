@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, CircleCheck, Search, ShieldCheck, Trash2, UserPlus, Users } from "lucide-react";
+import { Ban, CircleCheck, ShieldCheck, Trash2, UserPlus, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -26,6 +26,7 @@ import {
 import type { Locale } from "@/lib/i18n/config";
 import { usePathname, useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
+import { FilterBar, FilterSearch } from "@/components/admin/FilterBar";
 import { formatDate } from "@/lib/utils/format-date";
 import { useAdminIdentity } from "./AdminRoleProvider";
 import { ConfirmDialog } from "./ConfirmDialog";
@@ -35,6 +36,7 @@ import { CreateUserDialog, RoleDialog } from "./UserDialogs";
 import { useAdminErrorText } from "./useAdminErrorText";
 import { useDebouncedSearch } from "./useDebouncedSearch";
 import { ADMIN_ICON_BUTTON } from "./icon-button";
+import { TABLE_HEAD, TableFrame } from "@/components/admin/TableFrame";
 
 const ALL = "all";
 type Dialog =
@@ -66,21 +68,10 @@ function Filters({
   ];
 
   return (
-    <div role="search" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      <div className="relative">
-        <Search
-          className="text-muted pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-          aria-hidden
-        />
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          aria-label={t("search")}
-          placeholder={t("search")}
-          className="border-border bg-surface text-foreground placeholder:text-muted hover:border-primary-300 h-10 w-full rounded-lg border pr-3 pl-9 text-sm shadow-xs transition-colors"
-        />
-      </div>
+    <FilterBar
+      active={[params.role, params.status].filter(Boolean).length}
+      search={<FilterSearch value={search} onChange={setSearch} label={t("search")} />}
+    >
       <Select
         aria-label={t("filters.role")}
         value={params.role ?? ALL}
@@ -95,7 +86,7 @@ function Filters({
         searchable={false}
         onChange={(value) => update({ status: USER_STATUSES.find((status) => status === value) })}
       />
-    </div>
+    </FilterBar>
   );
 }
 
@@ -130,24 +121,33 @@ function UserRow({
         <div className="flex min-w-0 flex-col">
           <span className="truncate font-medium">{user.display_name || "—"}</span>
           <span className="text-muted truncate text-xs">{user.email ?? t("noEmail")}</span>
+          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:hidden">
+            <span>{tr(user.role)}</span>
+            {envProtected && <Badge variant="accent">{t("envBadge")}</Badge>}
+            {isSelf && !envProtected && <Badge variant="neutral">{t("selfBadge")}</Badge>}
+            <Badge variant={user.is_active ? "success" : "danger"}>
+              {t(user.is_active ? "status.active" : "status.blocked")}
+            </Badge>
+            <span className="text-muted">{formatDate(user.date_joined, locale, "date")}</span>
+          </span>
         </div>
       </td>
-      <td className="px-4 py-3">
+      <td className="px-4 py-3 max-sm:hidden">
         <div className="flex flex-wrap items-center gap-1.5">
           <span>{tr(user.role)}</span>
           {envProtected && <Badge variant="accent">{t("envBadge")}</Badge>}
           {isSelf && !envProtected && <Badge variant="neutral">{t("selfBadge")}</Badge>}
         </div>
       </td>
-      <td className="text-muted px-4 py-3 whitespace-nowrap">
+      <td className="text-muted px-4 py-3 whitespace-nowrap max-sm:hidden">
         {formatDate(user.date_joined, locale, "date")}
       </td>
-      <td className="px-4 py-3">
+      <td className="px-4 py-3 max-sm:hidden">
         <Badge variant={user.is_active ? "success" : "danger"}>
           {t(user.is_active ? "status.active" : "status.blocked")}
         </Badge>
       </td>
-      <td className="px-4 py-2">
+      <td className="py-2 pr-2 pl-0 sm:px-4">
         <div className="flex justify-end gap-0.5">
           <Button
             variant="ghost"
@@ -273,13 +273,20 @@ export function UsersView() {
         </EmptyState>
       ) : (
         <div className="flex flex-col gap-4">
-          <div className="border-border bg-surface overflow-x-auto rounded-xl border">
-            <table className="w-full min-w-[44rem] text-sm">
+          <TableFrame>
+            <table className="w-full text-sm sm:min-w-[44rem]">
               <caption className="sr-only">{t("title")}</caption>
-              <thead className="bg-subtle text-muted">
+              <thead className={TABLE_HEAD}>
                 <tr>
                   {(["user", "role", "joined", "status"] as const).map((column) => (
-                    <th key={column} scope="col" className="px-4 py-2.5 text-left font-medium">
+                    <th
+                      key={column}
+                      scope="col"
+                      className={cn(
+                        "px-4 py-2.5 text-left font-medium",
+                        column !== "user" && "max-sm:hidden",
+                      )}
+                    >
                       {t(`columns.${column}`)}
                     </th>
                   ))}
@@ -302,7 +309,7 @@ export function UsersView() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableFrame>
           <Pagination
             page={params.page ?? 1}
             pageSize={PAGE_SIZE}

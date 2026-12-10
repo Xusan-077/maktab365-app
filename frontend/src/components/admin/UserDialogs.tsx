@@ -7,7 +7,7 @@ import { Check, Copy } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Controller, useForm, type Resolver } from "react-hook-form";
 import { Button } from "@/components/ui/Button";
-import { Dialog } from "@/components/ui/Dialog";
+import { Dialog, DialogFooter } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Select } from "@/components/ui/Select";
@@ -125,14 +125,14 @@ function CreateUserForm({
           {errorText(create.error)}
         </p>
       )}
-      <div className="flex justify-end gap-2">
+      <DialogFooter>
         <Button variant="secondary" onClick={onDone}>
           {tc("cancel")}
         </Button>
         <Button type="submit" loading={create.isPending}>
           {tc("create")}
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }
@@ -178,9 +178,9 @@ function TemporaryPassword({ user, onDone }: { user: AdminUserCreated; onDone: (
           <p className="text-muted text-sm">{t("temporaryPasswordNote")}</p>
         </>
       )}
-      <div className="flex justify-end">
+      <DialogFooter>
         <Button onClick={onDone}>{tc("done")}</Button>
-      </div>
+      </DialogFooter>
     </div>
   );
 }
@@ -261,7 +261,7 @@ function RoleForm({ user, onClose }: { user: AdminUser; onClose: () => void }) {
           {errorText(save.error)}
         </p>
       )}
-      <div className="flex justify-end gap-2">
+      <DialogFooter>
         <Button variant="secondary" onClick={onClose}>
           {tc("cancel")}
         </Button>
@@ -272,7 +272,7 @@ function RoleForm({ user, onClose }: { user: AdminUser; onClose: () => void }) {
         >
           {t("confirm", { role: tr(role) })}
         </Button>
-      </div>
+      </DialogFooter>
     </div>
   );
 }

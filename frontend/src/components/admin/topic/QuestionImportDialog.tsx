@@ -6,7 +6,7 @@ import { CheckCircle2, FileUp, XCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Dialog } from "@/components/ui/Dialog";
+import { Dialog, DialogFooter } from "@/components/ui/Dialog";
 import { Textarea } from "@/components/ui/Textarea";
 import { useToast } from "@/hooks/useToast";
 import { ApiError } from "@/lib/api/types";
@@ -187,7 +187,7 @@ function ImportBody({ topicId, onDone }: { topicId: string; onDone: () => void }
         </p>
       )}
 
-      <div className="flex justify-end gap-2">
+      <DialogFooter>
         <Button variant="secondary" onClick={onDone}>
           {tc("cancel")}
         </Button>
@@ -199,7 +199,7 @@ function ImportBody({ topicId, onDone }: { topicId: string; onDone: () => void }
         >
           {t("submit", { n: validRows.length })}
         </Button>
-      </div>
+      </DialogFooter>
     </div>
   );
 }

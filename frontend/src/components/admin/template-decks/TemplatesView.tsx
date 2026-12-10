@@ -92,7 +92,7 @@ export function TemplatesView({ nav }: { nav?: ReactNode } = {}) {
       {pptx.isError && <QueryError error={pptx.error} onRetry={() => void pptx.refetch()} />}
       {pptx.data?.length === 0 && <p className="text-muted text-sm">{tp("empty")}</p>}
 
-      <PptxGuide />
+      {pptx.data && <PptxGuide defaultOpen={pptx.data.length === 0} />}
 
       <section aria-labelledby="prompt-title" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -122,14 +122,19 @@ export function TemplatesView({ nav }: { nav?: ReactNode } = {}) {
           <QueryError error={slideTypes.error} onRetry={() => void slideTypes.refetch()} />
         )}
         {prompt && (
-          <pre
-            tabIndex={0}
-            aria-label={t("prompt.label")}
-            data-testid="ai-prompt"
-            className="bg-subtle text-foreground max-h-96 overflow-auto rounded-lg p-3 text-xs leading-relaxed whitespace-pre-wrap"
-          >
-            {prompt}
-          </pre>
+          <details>
+            <summary className="text-link flex min-h-11 cursor-pointer items-center text-sm font-medium">
+              {t("prompt.label")}
+            </summary>
+            <pre
+              tabIndex={0}
+              aria-label={t("prompt.label")}
+              data-testid="ai-prompt"
+              className="bg-subtle text-foreground max-h-96 overflow-auto rounded-lg p-3 text-xs leading-relaxed whitespace-pre-wrap"
+            >
+              {prompt}
+            </pre>
+          </details>
         )}
       </section>
 

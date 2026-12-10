@@ -15,6 +15,8 @@ export interface ConfirmDialogProps {
   pending?: boolean;
   /** Oxirgi urinishdagi xato matni. */
   error?: string;
+  /** Amalni bajarib bo'lmaydi: faqat sabab va bitta tugma (`confirmLabel`), «Bekor qilish»siz. */
+  acknowledge?: boolean;
 }
 
 /** O'chirish kabi qaytarib bo'lmaydigan amallarni tasdiqlash. */
@@ -27,6 +29,7 @@ export function ConfirmDialog({
   onConfirm,
   pending,
   error,
+  acknowledge,
 }: ConfirmDialogProps) {
   const t = useTranslations("admin.common");
   return (
@@ -37,10 +40,12 @@ export function ConfirmDialog({
         </p>
       )}
       <div className="flex justify-end gap-2">
-        <Button variant="secondary" onClick={() => onOpenChange(false)}>
-          {t("cancel")}
-        </Button>
-        <Button variant="danger" loading={pending} onClick={onConfirm}>
+        {!acknowledge && (
+          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+            {t("cancel")}
+          </Button>
+        )}
+        <Button variant={acknowledge ? "primary" : "danger"} loading={pending} onClick={onConfirm}>
           {confirmLabel}
         </Button>
       </div>

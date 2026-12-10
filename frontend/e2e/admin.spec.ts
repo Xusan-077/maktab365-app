@@ -62,7 +62,7 @@ test("editor: qobiq, fan qo'shadi va nomini o'zgartiradi (o'chira olmaydi)", asy
 
   // --- Qobiq: admin sidebar, marketing/panel elementlari yo'q, foydalanuvchilar bo'limi yo'q.
   await page.goto("/uz/admin");
-  await expect(page.getByRole("heading", { name: "Boshqaruv paneli", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Bosh sahifa", level: 1 })).toBeVisible();
   await expect(page.locator("[data-layout=admin]").first()).toBeVisible();
   await expect(page.locator("[data-layout=marketing]")).toHaveCount(0);
   await expect(page.locator("[data-app-sidebar]")).toHaveCount(0);
@@ -124,14 +124,12 @@ test("O'yinlar: erkin mavzu yaratiladi, savollar import qilinadi, «Orqaga» fil
     .getByRole("link", { name: "O'yinlar" })
     .click();
   await expect(page).toHaveURL(/\/uz\/admin\/oyinlar$/);
-  await page
-    .getByRole("group", { name: "Sinf bo'yicha" })
-    .getByRole("button", { name: "6", exact: true })
-    .click();
+  await page.getByRole("combobox", { name: "Sinf bo'yicha" }).click();
+  await page.getByRole("option", { name: "6-sinf" }).click();
   await expect(page).toHaveURL(/\/uz\/admin\/oyinlar\?sinf=6$/);
 
   // --- Yangi mavzu → Erkin → nom va sinf.
-  await page.getByRole("button", { name: "Yangi mavzu" }).first().click();
+  await page.getByRole("button", { name: "Mavzu qo'shish" }).first().click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: /Erkin mavzu/ }).click();
   await dialog.getByLabel("Mavzu nomi").fill(title);

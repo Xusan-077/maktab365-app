@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   RefreshCw,
   AlertTriangle,
+  ChevronDown,
   Download,
   FileSliders,
   Move,
@@ -15,7 +16,8 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonVariants } from "@/components/ui/Button";
+import { OverflowMenu, type OverflowMenuItem } from "@/components/ui/OverflowMenu";
 import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/hooks/useToast";
@@ -34,6 +36,7 @@ import type { LocalizedText } from "@/types/i18n";
 import { useAdminIdentity } from "../AdminRoleProvider";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { useAdminErrorText } from "../useAdminErrorText";
+import { TABLE_HEAD, TableFrame } from "@/components/admin/TableFrame";
 
 const LAYOUT_COUNT = Object.keys(PPTX_LAYOUTS).length;
 
@@ -162,6 +165,61 @@ export function PptxTemplateCard({
   const inUse = template.deck_count > 0;
   const customized = customizedTypes(template.slide_layouts).length;
 
+  const menu: OverflowMenuItem[] = [
+    ...(design && (template.is_base_layout || customized > 0)
+      ? [
+          {
+            id: "base",
+            label: template.is_base_layout ? t("base.unsetAction") : t("base.setAction"),
+            icon: <Star className="size-4" />,
+            onSelect: () => setBase.mutate(),
+            testId: "pptx-set-base",
+          },
+        ]
+      : []),
+    ...(design && inUse
+      ? [
+          {
+            id: "rerender",
+            label: t("rerender.action"),
+            icon: <RefreshCw className="size-4" />,
+            onSelect: () => rerender.mutate(),
+            testId: "pptx-rerender",
+          },
+        ]
+      : []),
+    ...(template.file_url
+      ? [
+          {
+            id: "download",
+            label: t("download"),
+            icon: <Download className="size-4" />,
+            href: template.file_url,
+            testId: "pptx-download",
+          },
+        ]
+      : []),
+    {
+      id: "rename",
+      label: t("rename"),
+      icon: <Pencil className="size-4" />,
+      onSelect: () => setRenaming(true),
+      testId: "pptx-rename",
+    },
+    ...(canDelete(role)
+      ? [
+          {
+            id: "delete",
+            label: t("delete"),
+            icon: <Trash2 className="size-4" />,
+            onSelect: () => setConfirm(true),
+            danger: true,
+            testId: "pptx-delete",
+          },
+        ]
+      : []),
+  ];
+
   return (
     <article
       className="border-border bg-surface flex min-w-0 flex-col gap-3 rounded-xl border p-3"
@@ -261,83 +319,30 @@ export function PptxTemplateCard({
           {t("fontsWarn", { fonts: template.missing_fonts.join(", ") })}
         </p>
       )}
-      <div className="mt-auto flex flex-wrap gap-1.5">
-        {template.html_theme && (
+      <div className="mt-auto flex items-center justify-between gap-2">
+        {template.html_theme ? (
           <Link
             href={`${ADMIN_ROUTES.templateLayout}?shablon=${template.id}`}
-            className={cn(
-              "inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-semibold",
-              autofilled
-                ? "border-primary-600 bg-primary-600 text-white"
-                : "border-border bg-surface hover:bg-subtle",
-            )}
+            className={buttonVariants({
+              variant: autofilled ? "primary" : "secondary",
+              size: "sm",
+              className: "gap-1.5",
+            })}
             data-testid="pptx-layout"
           >
             <Move className="size-4" aria-hidden="true" />
             {t("templateLayout")}
           </Link>
+        ) : (
+          <span />
         )}
-        {design && (template.is_base_layout || customized > 0) && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="gap-1.5"
-            loading={setBase.isPending}
-            onClick={() => setBase.mutate()}
-            data-testid="pptx-set-base"
-          >
-            <Star className="size-4" aria-hidden="true" />
-            {template.is_base_layout ? t("base.unsetAction") : t("base.setAction")}
-          </Button>
-        )}
-        {design && inUse && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="gap-1.5"
-            loading={rerender.isPending}
-            onClick={() => rerender.mutate()}
-            data-testid="pptx-rerender"
-          >
-            <RefreshCw className="size-4" aria-hidden="true" />
-            {t("rerender.action")}
-          </Button>
-        )}
-        {template.file_url && (
-          <a
-            href={template.file_url}
-            download
-            className="border-border hover:bg-subtle inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-semibold"
-          >
-            <Download className="size-4" aria-hidden="true" />
-            {t("download")}
-          </a>
-        )}
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="gap-1.5"
-          onClick={() => setRenaming(true)}
-          data-testid="pptx-rename"
-        >
-          <Pencil className="size-4" aria-hidden="true" />
-          {t("rename")}
-        </Button>
-        {canDelete(role) && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="text-danger gap-1.5"
-            onClick={() => setConfirm(true)}
-          >
-            <Trash2 className="size-4" aria-hidden="true" />
-            {t("delete")}
-          </Button>
-        )}
+        <OverflowMenu
+          items={menu}
+          label={t("more", { name: template.name })}
+          busy={setBase.isPending || rerender.isPending}
+          placement="top"
+          testId="pptx-more"
+        />
       </div>
       {renaming && <RenameDialog template={template} open={renaming} onOpenChange={setRenaming} />}
       <ConfirmDialog
@@ -346,9 +351,10 @@ export function PptxTemplateCard({
           setConfirm(open);
           if (!open) remove.reset();
         }}
-        title={t("deleteTitle")}
+        title={inUse ? t("cannotDeleteTitle") : t("deleteTitle")}
         description={inUse ? t("inUse") : t("deleteText", { name: template.name })}
-        confirmLabel={t("delete")}
+        confirmLabel={inUse ? t("understood") : t("delete")}
+        acknowledge={inUse}
         pending={remove.isPending}
         error={remove.isError ? errorText(remove.error) : undefined}
         onConfirm={() => (inUse ? setConfirm(false) : remove.mutate())}
@@ -357,73 +363,80 @@ export function PptxTemplateCard({
   );
 }
 
-/** «PPTX shablonni qanday tayyorlash»: oddiy tilda qadamlar, maketlar jadvali va maslahatlar. */
-export function PptxGuide() {
+/**
+ * «PPTX shablonni qanday tayyorlash»: oddiy tilda qadamlar, maketlar jadvali va maslahatlar.
+ * Yig'ilgan; hali shablon yo'q bo'lsa (`defaultOpen`) ochiq turadi.
+ */
+export function PptxGuide({ defaultOpen = false }: { defaultOpen?: boolean }) {
   const t = useTranslations("templateDecks.admin.templates.pptx.how");
   const steps = ["step1", "step2", "step3", "step4", "step5"] as const;
   const tips = ["tip1", "tip2", "tip3", "tip4"] as const;
   return (
-    <section aria-labelledby="pptx-how-title" className="flex flex-col gap-4">
-      <div>
-        <h2 id="pptx-how-title" className="text-lg font-bold">
-          {t("title")}
-        </h2>
+    <details open={defaultOpen} className="group border-border bg-surface rounded-xl border">
+      <summary className="hover:bg-subtle flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 [&::-webkit-details-marker]:hidden">
+        <h2 className="text-lg font-bold">{t("title")}</h2>
+        <ChevronDown
+          className="text-muted size-5 shrink-0 transition-transform group-open:rotate-180"
+          aria-hidden="true"
+        />
+      </summary>
+      <div className="flex flex-col gap-4 px-4 pb-4">
         <p className="text-muted text-sm">{t("lead")}</p>
-      </div>
-      <ol className="flex flex-col gap-3">
-        {steps.map((step, index) => (
-          <li
-            key={step}
-            className="border-border bg-surface flex min-w-0 gap-3 rounded-xl border p-4"
-          >
-            <span className="bg-primary-600 grid size-7 shrink-0 place-items-center rounded-full text-sm font-bold text-white">
-              {index + 1}
-            </span>
-            <div className="flex min-w-0 flex-col gap-1">
-              <h3 className="font-semibold">{t(step)}</h3>
-              <p className="text-muted text-sm [overflow-wrap:anywhere]">{t(`${step}Text`)}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <details className="flex flex-col gap-2">
-        <summary className="cursor-pointer font-semibold">{t("tableTitle")}</summary>
-        <p className="text-muted mt-2 text-sm">{t("legacyLead")}</p>
-        <div className="border-border mt-2 overflow-x-auto rounded-xl border" tabIndex={0}>
-          <table className="w-full text-left text-sm" data-testid="pptx-rules">
-            <thead className="bg-subtle">
-              <tr>
-                <th className="px-3 py-2 font-semibold">{t("colLayout")}</th>
-                <th className="px-3 py-2 font-semibold">{t("colRequired")}</th>
-                <th className="px-3 py-2 font-semibold">{t("colOptional")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {Object.entries(PPTX_LAYOUTS).map(([layout, rule]) => (
-                <tr key={layout} className="border-border border-t align-top">
-                  <td className="px-3 py-2 font-mono font-semibold">{layout}</td>
-                  <td className="px-3 py-2 font-mono text-xs leading-relaxed">
-                    {rule.required.join(", ")}
-                  </td>
-                  <td className="text-muted px-3 py-2 font-mono text-xs">
-                    {rule.optional.join(", ") || "—"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
-
-      <div className="flex flex-col gap-2">
-        <h3 className="font-semibold">{t("tipsTitle")}</h3>
-        <ul className="text-muted flex list-disc flex-col gap-1 pl-5 text-sm">
-          {tips.map((tip) => (
-            <li key={tip}>{t(tip)}</li>
+        <ol className="flex flex-col gap-3">
+          {steps.map((step, index) => (
+            <li
+              key={step}
+              className="border-border bg-surface flex min-w-0 gap-3 rounded-xl border p-4"
+            >
+              <span className="bg-primary-600 grid size-7 shrink-0 place-items-center rounded-full text-sm font-bold text-white">
+                {index + 1}
+              </span>
+              <div className="flex min-w-0 flex-col gap-1">
+                <h3 className="font-semibold">{t(step)}</h3>
+                <p className="text-muted text-sm [overflow-wrap:anywhere]">{t(`${step}Text`)}</p>
+              </div>
+            </li>
           ))}
-        </ul>
+        </ol>
+
+        <details className="flex flex-col gap-2">
+          <summary className="cursor-pointer font-semibold">{t("tableTitle")}</summary>
+          <p className="text-muted mt-2 text-sm">{t("legacyLead")}</p>
+          <TableFrame className="mt-2" tabIndex={0}>
+            <table className="w-full text-left text-sm" data-testid="pptx-rules">
+              <thead className={TABLE_HEAD}>
+                <tr>
+                  <th className="px-3 py-2 font-semibold">{t("colLayout")}</th>
+                  <th className="px-3 py-2 font-semibold">{t("colRequired")}</th>
+                  <th className="px-3 py-2 font-semibold">{t("colOptional")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(PPTX_LAYOUTS).map(([layout, rule]) => (
+                  <tr key={layout} className="border-border border-t align-top">
+                    <td className="px-3 py-2 font-mono font-semibold">{layout}</td>
+                    <td className="px-3 py-2 font-mono text-xs leading-relaxed">
+                      {rule.required.join(", ")}
+                    </td>
+                    <td className="text-muted px-3 py-2 font-mono text-xs">
+                      {rule.optional.join(", ") || "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableFrame>
+        </details>
+
+        <div className="flex flex-col gap-2">
+          <h3 className="font-semibold">{t("tipsTitle")}</h3>
+          <ul className="text-muted flex list-disc flex-col gap-1 pl-5 text-sm">
+            {tips.map((tip) => (
+              <li key={tip}>{t(tip)}</li>
+            ))}
+          </ul>
+        </div>
       </div>
-    </section>
+    </details>
   );
 }

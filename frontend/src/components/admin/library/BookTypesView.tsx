@@ -9,15 +9,14 @@ import { LocalizedFields, toLocalized } from "@/components/admin/LocalizedFields
 import { QueryError } from "@/components/admin/QueryError";
 import { useAdminErrorText } from "@/components/admin/useAdminErrorText";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Button, buttonVariants } from "@/components/ui/Button";
-import { Dialog } from "@/components/ui/Dialog";
+import { Button } from "@/components/ui/Button";
+import { Dialog, DialogFooter } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
 import { ADMIN_ROUTES } from "@/lib/admin/routes";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
-import { Link } from "@/lib/i18n/navigation";
 import { getAdminLibraryApi, type AdminBookTypeRow } from "@/lib/library/admin-api";
 import { libraryKeys, libraryQueries } from "@/lib/library/admin-queries";
 import type { LocalizedText } from "@/types/i18n";
@@ -94,14 +93,14 @@ function TypeForm({ type, onDone }: { type?: AdminBookTypeRow; onDone: () => voi
           {errorText(save.error)}
         </p>
       )}
-      <div className="flex justify-end gap-2">
+      <DialogFooter>
         <Button variant="secondary" onClick={onDone}>
           {tc("cancel")}
         </Button>
         <Button type="submit" loading={save.isPending}>
           {type ? tc("save") : tc("create")}
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }
@@ -130,16 +129,12 @@ export function BookTypesView() {
       <PageHeader
         title={t("title")}
         description={t("description")}
+        back={{ href: ADMIN_ROUTES.libraryList, label: t("back") }}
         action={
-          <div className="flex flex-wrap gap-2">
-            <Link href={ADMIN_ROUTES.libraryList} className={buttonVariants({ variant: "ghost" })}>
-              {t("back")}
-            </Link>
-            <Button onClick={() => setEditing("new")}>
-              <Plus className="size-4" aria-hidden />
-              {t("add")}
-            </Button>
-          </div>
+          <Button onClick={() => setEditing("new")}>
+            <Plus className="size-4" aria-hidden />
+            {t("add")}
+          </Button>
         }
       />
 

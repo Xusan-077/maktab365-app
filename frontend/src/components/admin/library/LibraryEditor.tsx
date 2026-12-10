@@ -3,19 +3,19 @@
 import { DownloadButtons } from "@/components/admin/DownloadButtons";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAdminIdentity } from "@/components/admin/AdminRoleProvider";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { QueryError } from "@/components/admin/QueryError";
 import { useAdminErrorText } from "@/components/admin/useAdminErrorText";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { BackLink, PageHeader } from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/hooks/useToast";
 import { canDelete } from "@/lib/admin/permissions";
 import { ADMIN_ROUTES, adminLibraryBookPath } from "@/lib/admin/routes";
-import { Link, useRouter } from "@/lib/i18n/navigation";
+import { useRouter } from "@/lib/i18n/navigation";
 import { getAdminApi } from "@/lib/admin/api";
 import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import {
@@ -37,17 +37,9 @@ import { LibraryStatusBadge } from "./LibraryStatus";
 const LAYOUT = "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]";
 const CARD = "border-border bg-surface flex flex-col gap-3 rounded-xl border p-4";
 
-function BackLink() {
+function LibraryBackLink() {
   const t = useTranslations("admin.library.form");
-  return (
-    <Link
-      href={ADMIN_ROUTES.libraryList}
-      className="text-link inline-flex min-h-11 items-center gap-1.5 text-sm font-medium hover:underline"
-    >
-      <ArrowLeft className="size-4" aria-hidden />
-      {t("back")}
-    </Link>
-  );
+  return <BackLink href={ADMIN_ROUTES.libraryList} label={t("back")} />;
 }
 
 /** Yangi kitob: avval ma'lumotlar, saqlangach tahrirlash sahifasida PDF yuklanadi. */
@@ -66,8 +58,10 @@ export function LibraryCreateView() {
 
   return (
     <div className="flex flex-col gap-6">
-      <BackLink />
-      <PageHeader title={t("newTitle")} />
+      <PageHeader
+        title={t("newTitle")}
+        back={{ href: ADMIN_ROUTES.libraryList, label: t("back") }}
+      />
       <div className="max-w-3xl">
         <LibraryDetailsForm
           initial={EMPTY_LIBRARY_BOOK}
@@ -189,7 +183,7 @@ export function LibraryEditView({ id }: { id: string }) {
   if (query.isError) {
     return (
       <div className="flex flex-col gap-4">
-        <BackLink />
+        <LibraryBackLink />
         <QueryError error={query.error} onRetry={() => void query.refetch()} />
       </div>
     );

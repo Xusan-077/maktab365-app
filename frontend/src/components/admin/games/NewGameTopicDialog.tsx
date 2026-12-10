@@ -7,7 +7,7 @@ import { ArrowLeft, BookOpen, Loader2, Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Controller, useForm, useWatch, type Resolver } from "react-hook-form";
 import { Button } from "@/components/ui/Button";
-import { Dialog } from "@/components/ui/Dialog";
+import { Dialog, DialogFooter } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { getAdminApi } from "@/lib/admin/api";
@@ -134,12 +134,12 @@ function FreeTopicForm({
           )}
         />
       </div>
-      <div className="flex justify-end">
+      <DialogFooter>
         <Button type="submit" disabled={pending}>
           {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
           {pending ? t("creating") : t("submit")}
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }

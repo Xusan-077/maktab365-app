@@ -121,13 +121,11 @@ export function BulkUploadView() {
 
   return (
     <>
-      <PageHeader title={t("title")} description={t("description")} />
-      <Link
-        href={ADMIN_ROUTES.pdfBooks}
-        className="text-link -mt-4 text-sm font-medium underline-offset-4 hover:underline"
-      >
-        {t("back")}
-      </Link>
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        back={{ href: ADMIN_ROUTES.pdfBooks, label: t("back") }}
+      />
 
       <div
         onDragOver={(event) => {

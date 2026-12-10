@@ -124,6 +124,9 @@ function Slider({
   suffix?: string;
   hint?: string;
 }) {
+  // Qo'lda yozilgan qiymat ham slayder chegarasida qoladi: aks holda sahna uni qabul qilib,
+  // saqlashda server (`deck/layouts.py` chegaralari) rad etardi.
+  const set = (next: number) => onChange(Math.min(Math.max(next, min), max));
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-end justify-between gap-3">
@@ -132,9 +135,9 @@ function Slider({
           <Num
             label=""
             value={value}
-            onChange={onChange}
+            onChange={set}
             min={min}
-            max={20}
+            max={max}
             step={step}
             suffix={suffix ?? ""}
             testId={testId}
@@ -148,7 +151,7 @@ function Slider({
         max={max}
         step={step}
         value={Math.min(Math.max(value, min), max)}
-        onChange={(event) => onChange(Number(event.target.value))}
+        onChange={(event) => set(Number(event.target.value))}
         className="accent-primary-600 h-6 w-full cursor-pointer"
       />
       {hint && <span className="text-muted text-xs">{hint}</span>}

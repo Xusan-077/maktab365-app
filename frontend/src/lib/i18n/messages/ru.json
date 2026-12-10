@@ -641,7 +641,7 @@
     "contactLead": "Вопрос, предложение или ошибка — пишите здесь. Ответ придёт на вашу почту."
   },
   "authForm": {
-    "email": "Email",
+    "email": "Эл. почта",
     "emailPlaceholder": "vy@primer.uz",
     "password": "Пароль",
     "passwordConfirm": "Повторите пароль",
@@ -766,7 +766,7 @@
       "bug": "Ошибка на сайте",
       "content_error": "Ошибка в учебнике"
     },
-    "emailLabel": "Email",
+    "emailLabel": "Эл. почта",
     "emailHint": "Ответ придёт на этот адрес.",
     "messageLabel": "Ваше сообщение",
     "messageHint": "От {min} до {max} символов.",
@@ -804,24 +804,24 @@
     }
   },
   "admin": {
-    "brand": "Admin panel",
+    "brand": "Панель управления",
     "nav": {
       "sections": {
         "textbooks": "Школьные учебники",
         "library": "Библиотека",
         "booksAnalytics": "Аналитика",
-        "gamesDashboard": "Дашборд",
+        "gamesDashboard": "Аналитика",
         "gameTopics": "Темы",
-        "decks": "Презентации",
+        "decks": "Все презентации",
         "templates": "Шаблоны",
         "decksAnalytics": "Аналитика"
       },
-      "main": "Admin menu",
-      "mobile": "Admin bottom menu",
-      "dashboard": "Dashboard",
+      "main": "Меню администратора",
+      "mobile": "Нижнее меню администратора",
+      "dashboard": "Главная",
       "books": "Книги",
-      "users": "Users",
-      "signOut": "Sign out",
+      "users": "Пользователи",
+      "signOut": "Выйти",
       "subjects": "Предметы",
       "stats": "Статистика",
       "messages": "Сообщения",
@@ -834,29 +834,30 @@
       "deckAdd": "Добавить презентацию",
       "templates": "Шаблоны",
       "decks": "Презентации",
-      "vocabulary": "База слов"
+      "vocabulary": "База слов",
+      "more": "Ещё"
     },
     "roles": {
-      "student": "Student",
-      "teacher": "Teacher",
-      "editor": "Editor",
-      "admin": "Administrator"
+      "student": "Ученик",
+      "teacher": "Учитель",
+      "editor": "Редактор",
+      "admin": "Администратор"
     },
     "topbar": {
-      "searchLabel": "Search books",
-      "searchPlaceholder": "Search books"
+      "searchLabel": "Поиск книг",
+      "searchPlaceholder": "Поиск по учебникам"
     },
     "common": {
-      "loading": "Loading…",
-      "retry": "Try again",
-      "save": "Save",
-      "cancel": "Cancel",
-      "delete": "Delete",
-      "create": "Create",
-      "pagination": "Pagination",
-      "pageOf": "Page {page} of {pages}",
-      "prev": "Previous",
-      "next": "Next",
+      "loading": "Загрузка…",
+      "retry": "Повторить",
+      "save": "Сохранить",
+      "cancel": "Отмена",
+      "delete": "Удалить",
+      "create": "Создать",
+      "pagination": "Постраничная навигация",
+      "pageOf": "Страница {page} из {pages}",
+      "prev": "Назад",
+      "next": "Вперёд",
       "done": "Готово",
       "edit": "Редактировать",
       "view": {
@@ -868,28 +869,27 @@
       "showLess": "Свернуть"
     },
     "bookStatus": {
-      "draft": "Hidden",
-      "published": "Visible"
+      "draft": "Скрыто",
+      "published": "Открыто"
     },
     "dashboard": {
-      "title": "Admin dashboard",
+      "title": "Главная",
       "description": "Книги, предметы и последние изменения.",
-      "allBooks": "All books",
-      "loading": "Loading numbers",
-      "books": "Books",
-      "messages": "Messages",
-      "total": "Total",
-      "newMessages": "New messages",
-      "recentMessages": "Latest new messages",
-      "noMessages": "No new messages.",
-      "recentActivity": "Latest changes",
-      "noActivity": "No changes yet.",
+      "allBooks": "Все книги",
+      "loading": "Загружаем показатели",
+      "books": "Книги",
+      "messages": "Сообщения",
+      "total": "Всего",
+      "newMessages": "Новые сообщения",
+      "recentMessages": "Последние новые сообщения",
+      "noMessages": "Новых сообщений нет.",
+      "recentActivity": "Последние изменения",
+      "noActivity": "Изменений пока нет.",
       "subjects": "Предметы",
       "refresh": "Обновить",
       "quickTitle": "Быстрые действия",
-      "addBook": "Добавить PDF-книгу",
+      "addBook": "Добавить учебник",
       "bulkUpload": "Массовая загрузка",
-      "addSubject": "Управление предметами",
       "stats": "Статистика",
       "published": "Опубликовано",
       "publishedHint": "Доступно ученикам",
@@ -904,45 +904,63 @@
     },
     "audit": {
       "actions": {
-        "create": "created",
-        "update": "edited",
-        "delete": "deleted",
-        "transition": "changed the status of",
-        "reorder": "reordered",
-        "upload": "uploaded",
+        "create": "создал:",
+        "update": "изменил:",
+        "delete": "удалил:",
+        "transition": "изменил статус:",
+        "reorder": "изменил порядок:",
+        "upload": "загрузил:",
         "block": "заблокировал:",
         "unblock": "разблокировал:",
         "role_change": "изменил роль:",
-        "ocr_request": "запросил OCR:"
+        "ocr_request": "запросил OCR:",
+        "publish": "опубликовал:",
+        "unpublish": "скрыл:",
+        "import": "импортировал:",
+        "duplicate": "скопировал:",
+        "pdf_upload": "загрузил PDF:",
+        "html_upload": "загрузил HTML:",
+        "cover_upload": "загрузил обложку:",
+        "cover_remove": "удалил обложку:",
+        "download_pdf": "скачал PDF:",
+        "slides_upload": "загрузил слайды:",
+        "slides_delete": "удалил слайды:"
       },
       "targets": {
-        "book": "book",
-        "chapter": "chapter",
-        "topic": "topic",
-        "subject": "subject",
-        "file": "file",
+        "book": "книга",
+        "chapter": "глава",
+        "topic": "тема",
+        "subject": "предмет",
+        "file": "файл",
         "user": "пользователь",
-        "pdf_book": "PDF-книга",
-        "support_message": "сообщение"
+        "pdf_book": "учебник",
+        "support_message": "сообщение",
+        "book_type": "тип книги",
+        "deck_template": "шаблон",
+        "game_topic": "тема игры",
+        "pdf_book_slides": "слайды учебника",
+        "presentation": "презентация",
+        "question": "вопрос",
+        "vocabulary_word": "слово"
       }
     },
     "books": {
-      "gradeLabel": "Grade {grade}",
+      "gradeLabel": "{grade} класс",
       "filters": {
-        "grade": "Grade",
-        "subject": "Subject",
-        "status": "Status",
-        "allGrades": "All grades",
-        "allSubjects": "All subjects",
-        "allStatuses": "All statuses",
+        "grade": "Класс",
+        "subject": "Предмет",
+        "status": "Статус",
+        "allGrades": "Все классы",
+        "allSubjects": "Все предметы",
+        "allStatuses": "Все статусы",
         "language": "Язык",
         "allLanguages": "Все языки"
       }
     },
     "localized": {
-      "uz": "Uzbek (required)",
-      "ru": "Russian",
-      "en": "English"
+      "uz": "Узбекский (обязательно)",
+      "ru": "Русский",
+      "en": "Английский"
     },
     "users": {
       "title": "Пользователи",
@@ -1005,7 +1023,7 @@
       },
       "create": {
         "title": "Новый пользователь",
-        "email": "Email",
+        "email": "Эл. почта",
         "name": "Имя (необязательно)",
         "password": "Пароль (необязательно)",
         "passwordHint": "Если оставить пустым, будет создан временный пароль и показан один раз.",
@@ -1025,30 +1043,30 @@
       }
     },
     "validation": {
-      "required": "Required field",
-      "slugInvalid": "Lowercase Latin letters, digits and hyphens only (e.g. vietas-theorem)",
-      "yearInvalid": "Enter a year between 1990 and 2100",
-      "blocksInvalid": "Blocks must be a valid JSON array",
+      "required": "Обязательное поле",
+      "slugInvalid": "Только строчные латинские буквы, цифры и дефис (например, vietas-theorem)",
+      "yearInvalid": "Введите год от 1990 до 2100",
+      "blocksInvalid": "Блоки должны быть корректным JSON-массивом",
       "emailInvalid": "Неверный email",
       "passwordTooShort": "Пароль — не менее 8 символов",
       "passwordTooLong": "Пароль слишком длинный",
       "nameTooLong": "Имя слишком длинное (до 60 символов)"
     },
     "errors": {
-      "generic": "The action failed. Please try again.",
+      "generic": "Не удалось выполнить действие. Попробуйте ещё раз.",
       "codes": {
-        "transition_forbidden": "Your role cannot make this status change.",
-        "invalid_transition": "This status change is not possible. Refresh the page.",
-        "has_dependents": "Cannot delete: other records depend on it.",
-        "file_too_large": "The file is too large.",
-        "unsupported_type": "Unsupported file type (images: JPG, PNG, WebP; documents: PDF).",
-        "invalid_kind": "Invalid file category.",
-        "network_error": "Cannot reach the server.",
-        "timeout": "The server did not respond. Please try again.",
-        "not_authenticated": "Please sign in again.",
-        "permission_denied": "You are not allowed to do this.",
-        "not_found": "Not found. Refresh the page.",
-        "throttled": "Too many requests. Try again shortly.",
+        "transition_forbidden": "Ваша роль не позволяет изменить статус.",
+        "invalid_transition": "Такое изменение статуса невозможно. Обновите страницу.",
+        "has_dependents": "Нельзя удалить: от этой записи зависят другие.",
+        "file_too_large": "Файл слишком большой.",
+        "unsupported_type": "Неподдерживаемый тип файла (изображения: JPG, PNG, WebP; документы: PDF).",
+        "invalid_kind": "Неверная категория файла.",
+        "network_error": "Не удаётся связаться с сервером.",
+        "timeout": "Сервер не ответил. Попробуйте ещё раз.",
+        "not_authenticated": "Войдите снова.",
+        "permission_denied": "У вас нет прав на это действие.",
+        "not_found": "Не найдено. Обновите страницу.",
+        "throttled": "Слишком много запросов. Повторите чуть позже.",
         "file_empty": "Файл пустой.",
         "invalid_pdf": "PDF повреждён или не читается.",
         "pdf_encrypted": "PDF с паролем не принимаются.",
@@ -1072,12 +1090,12 @@
         "theme_pending": "Тема шаблона ещё готовится — попробуйте чуть позже."
       },
       "fields": {
-        "invalid": "Invalid value",
-        "required": "Required field",
-        "slug_taken": "This slug is already taken",
-        "slug_immutable": "The slug cannot be changed",
-        "book_immutable": "The book cannot be changed",
-        "invalid_file": "File not found, upload it again",
+        "invalid": "Недопустимое значение",
+        "required": "Обязательное поле",
+        "slug_taken": "Такой slug уже занят",
+        "slug_immutable": "Slug изменить нельзя",
+        "book_immutable": "Книгу изменить нельзя",
+        "invalid_file": "Файл не найден, загрузите его снова",
         "email_taken": "Этот email уже занят",
         "password_too_short": "Пароль слишком короткий (не менее 8 символов)",
         "password_too_common": "Слишком простой пароль",
@@ -1097,7 +1115,7 @@
         "options_one_correct": "Должен быть ровно один правильный ответ",
         "text_too_long": "Слишком длинный текст",
         "ids_mismatch": "Список устарел — обновите страницу",
-        "title_required": "Введите название.",
+        "title_required": "Обязательное поле",
         "duplicate": "Такое слово уже есть.",
         "word_invalid": "В слове допустимы только буквы, пробел, дефис и апостроф."
       },
@@ -1167,9 +1185,9 @@
       "emptyFiltered": "В этом классе нет предметов."
     },
     "pdfBooks": {
-      "title": "Книги (PDF)",
+      "title": "Школьные учебники",
       "description": "Загружайте, публикуйте и управляйте PDF-учебниками. Ученики читают их постранично.",
-      "new": "Добавить PDF-книгу",
+      "new": "Добавить учебник",
       "loading": "Загрузка PDF-книг",
       "empty": "PDF-книг пока нет. Добавьте первую.",
       "emptyFiltered": "По этим фильтрам PDF-книг не найдено.",
@@ -1209,7 +1227,7 @@
       }
     },
     "pdfWizard": {
-      "createTitle": "Новая PDF-книга",
+      "createTitle": "Новый учебник",
       "createDescription": "Выберите класс и предмет, затем введите название и загрузите PDF.",
       "steps": {
         "label": "Шаги",
@@ -1240,8 +1258,8 @@
       "subjectReset": "В {grade} классе этот предмет не изучается: выбор сброшен. Выберите другой предмет."
     },
     "pdfEdit": {
-      "editTitle": "Редактирование PDF-книги",
-      "backToList": "← Список PDF-книг",
+      "editTitle": "Редактирование учебника",
+      "backToList": "К учебникам",
       "formLabel": "Данные PDF-книги",
       "info": {
         "pages": "Страниц",
@@ -1368,7 +1386,7 @@
     "bulk": {
       "title": "Массовая загрузка",
       "description": "Перетащите несколько PDF: класс, предмет и название определяются по имени файла. Проверьте и создайте все как черновики.",
-      "back": "← Список PDF-книг",
+      "back": "К учебникам",
       "drop": "Перетащите PDF-файлы сюда или выберите",
       "choose": "Выбрать файлы",
       "review": "Проверка: файлов {count}",
@@ -1418,7 +1436,7 @@
         "status": "Статус",
         "kind": "Тип",
         "bookLabel": "Учебник",
-        "allStatuses": "Все статусы (без спама)",
+        "allStatuses": "Все, кроме спама",
         "allKinds": "Все типы",
         "allBooks": "Все учебники",
         "book": "{title}, {grade} класс · {count}"
@@ -1440,7 +1458,7 @@
     },
     "topic": {
       "metaTitle": "Материалы темы",
-      "backToBook": "← Вернуться к книге",
+      "backToBook": "Вернуться к учебнику",
       "notFoundTitle": "Тема не найдена",
       "notFound": "Этого раздела нет в оглавлении книги. Проверьте, что оглавление сохранено.",
       "tabsLabel": "Разделы темы",
@@ -1476,7 +1494,7 @@
       "games": {
         "count": "{count, plural, =0 {Вопросов пока нет} one {# вопрос} few {# вопроса} other {# вопросов}}",
         "playable": "Играется во всех трёх играх",
-        "needs": "Чтобы тема появилась в играх, нужно ещё {count} активных вопросов",
+        "needs": "Чтобы тема появилась в играх, нужно ещё {count, plural, one {# активный вопрос} few {# активных вопроса} many {# активных вопросов} other {# активных вопроса}}",
         "edit": "Редактировать на странице игр",
         "hint": "Вопросы, картинки и импорт — там; «Назад» вернёт к этой теме.",
         "failed": "Не удалось открыть страницу. Попробуйте ещё раз."
@@ -1609,7 +1627,7 @@
         "saveAndContinue": "Сохранить и загрузить PDF",
         "saved": "Сохранено",
         "created": "Книга создана. Теперь загрузите PDF.",
-        "titleRequired": "Введите название",
+        "titleRequired": "Обязательное поле",
         "titleTooLong": "Не более 255 символов",
         "authorTooLong": "Не более 255 символов",
         "descriptionTooLong": "Не более 4000 символов",
@@ -1622,7 +1640,9 @@
           "fiction": "Художественный текст",
           "math": "Математика (решения)",
           "test": "Сборник тестов (ключ)"
-        }
+        },
+        "requiredHint": "Обязательное поле",
+        "typeHint": "Если не выбрано, книга попадёт в тип «Другое»"
       },
       "file": {
         "title": "PDF-файл",
@@ -1676,15 +1696,15 @@
       },
       "manageTypes": "Управление типами",
       "types": {
-        "metaTitle": "Типы библиотеки",
-        "title": "Типы библиотеки",
+        "metaTitle": "Типы книг",
+        "title": "Типы книг",
         "description": "Группы книг в каталоге. Пустой тип можно удалить; системный тип не удаляется.",
         "back": "Назад в библиотеку",
         "add": "Добавить тип",
         "createTitle": "Новый тип",
         "editTitle": "Редактирование типа",
         "name": "Название",
-        "nameRequired": "Введите название на узбекском",
+        "nameRequired": "Обязательное поле",
         "order": "Порядок",
         "orderHint": "Меньшее число показывается раньше.",
         "active": "Показывать на сайте",
@@ -1727,7 +1747,7 @@
       "metaTitle": "Игры",
       "title": "Игры",
       "description": "Вопросы для игр «Тайная коробка», «Колесо удачи» и «Перетягивание каната». Добавляйте их к теме учебника или к отдельной теме.",
-      "add": "Новая тема",
+      "add": "Добавить тему",
       "searchLabel": "Название темы или учебника",
       "filters": {
         "gradesLabel": "По классам",
@@ -1832,7 +1852,7 @@
       },
       "tabs": {
         "label": "Разделы игр",
-        "dashboard": "Дашборд",
+        "dashboard": "Аналитика",
         "topics": "Темы"
       },
       "dashboard": {
@@ -1923,8 +1943,10 @@
             "retry": "Повторить"
           }
         },
-        "table": "Табличный вид"
-      }
+        "table": "Табличный вид",
+        "title": "Аналитика игр"
+      },
+      "topicsTitle": "Темы игр"
     },
     "booksTabs": {
       "label": "Разделы книг",
@@ -1947,7 +1969,7 @@
         "pages": "Страницы",
         "pagesHint": "В учебниках на сайте",
         "opens": "Открытия",
-        "opensHint": "{pages} просмотров страниц · {never} ни разу не открыты",
+        "opensHint": "{pages, plural, one {# просмотр страницы} few {# просмотра страниц} many {# просмотров страниц} other {# просмотра страниц}} · {never} ни разу не открыты",
         "downloads": "Скачивания",
         "downloadsHint": "Всего {total}",
         "readers": "Читатели",
@@ -1960,7 +1982,7 @@
         "title": "Открытия по дням",
         "subtitle": "Сколько раз учебники открывали в читалке",
         "label": "Открытия по дням за {days} дн.",
-        "tooltip": "{day}: {opens} открытий, {downloads} скачиваний",
+        "tooltip": "{day}: {opens, plural, one {# открытие} few {# открытия} many {# открытий} other {# открытия}}, {downloads, plural, one {# скачивание} few {# скачивания} many {# скачиваний} other {# скачивания}}",
         "count": "Открытия",
         "empty": "За этот период открытий нет."
       },
@@ -2058,15 +2080,15 @@
       },
       "kpi": {
         "users": "Пользователи",
-        "usersHint": "{students} учеников · {teachers} учителей",
+        "usersHint": "{students, plural, one {# ученик} few {# ученика} many {# учеников} other {# ученика}} · {teachers, plural, one {# учитель} few {# учителя} many {# учителей} other {# учителя}}",
         "active": "Активные ученики",
         "activeHint": "Читали, смотрели или играли за период",
         "bookOpens": "Открытия учебников",
-        "bookOpensHint": "{pages} просмотров страниц",
+        "bookOpensHint": "{pages, plural, one {# просмотр страницы} few {# просмотра страниц} many {# просмотров страниц} other {# просмотра страниц}}",
         "deckOpens": "Открытия презентаций",
         "deckOpensHint": "Страница презентации и плеер",
         "games": "Игры",
-        "gamesHint": "{questions} активных вопросов",
+        "gamesHint": "{questions, plural, one {# активный вопрос} few {# активных вопроса} many {# активных вопросов} other {# активных вопроса}}",
         "downloads": "Скачивания",
         "downloadsHint": "PDF учебников"
       },
@@ -2086,7 +2108,7 @@
         "teachers": "Учителя",
         "staff": "Сотрудники",
         "percent": "{percent}%",
-        "signups": "{count} новых пользователей за {days} дн.",
+        "signups": "{count, plural, one {# новый пользователь} few {# новых пользователя} many {# новых пользователей} other {# новых пользователя}} за {days} дн.",
         "empty": "Пользователей пока нет."
       },
       "content": {
@@ -2114,12 +2136,7 @@
         "title": "Активность по предметам",
         "subtitle": "Открытия учебников, презентаций и игры за период",
         "empty": "За этот период активности нет.",
-        "barLabel": "{subject}: {books} учебн., {decks} презент., {games} игр"
-      },
-      "actions": {
-        "decks": "Презентации",
-        "games": "Игры",
-        "messages": "Сообщения ({count})"
+        "barLabel": "{subject}: {books} учебн., {decks} презент., {games, plural, one {# игра} few {# игры} many {# игр} other {# игры}}"
       }
     },
     "vocabulary": {
@@ -2142,7 +2159,7 @@
         "active": "Активно"
       },
       "errors": {
-        "required": "Обязательное поле.",
+        "required": "Обязательное поле",
         "tooLong": "Слишком длинный текст."
       },
       "toast": {
@@ -2211,7 +2228,24 @@
         "update": "Обновить",
         "confirm": "Импортировать ({count})",
         "done": "Добавлено: {created}, обновлено: {updated}"
+      },
+      "pos": {
+        "noun": "существительное",
+        "verb": "глагол",
+        "adjective": "прилагательное",
+        "adverb": "наречие",
+        "preposition": "предлог",
+        "numeral": "числительное",
+        "pronoun": "местоимение",
+        "interjection": "междометие",
+        "conjunction": "союз",
+        "determiner": "определитель"
       }
+    },
+    "filters": {
+      "label": "Фильтры",
+      "withCount": "Фильтры ({count})",
+      "show": "Показать результаты"
     }
   },
   "pdfBooks": {
@@ -4205,8 +4239,8 @@
             "step3Text": "Если макетов нет, фоном станут слайды: слайд 1 — титул, для обычных слайдов выбирается слайд без картинок с самым большим свободным местом. Текст удаляется, картинки и украшения остаются.",
             "step4": "Загрузите",
             "step4Text": "Загрузите .pptx кнопкой «Загрузить PPTX-шаблон». Сайт сам определит область текста, цвет текста и акцентный цвет.",
-            "step5": "Проверьте настройки",
-            "step5Text": "В «Настройках» карточки шаблона измените безопасную область (в процентах от краёв), цвет текста (светлый/тёмный) и акцентный цвет для титульного и обычных слайдов.",
+            "step5": "Проверьте макет слайда",
+            "step5Text": "Откройте «Макет слайда» на карточке шаблона: для каждого типа слайда проверьте расположение и оформление текста, а также фон и при необходимости измените.",
             "tableTitle": "Старые шаблоны (8 макетов)",
             "colLayout": "Макет",
             "colRequired": "Обязательные поля",
@@ -4248,7 +4282,10 @@
             "unset": "Отметка основного макета снята",
             "setAction": "Сделать основным",
             "unsetAction": "Снять отметку основного"
-          }
+          },
+          "more": "{name}: другие действия",
+          "understood": "Понятно",
+          "cannotDeleteTitle": "Шаблон нельзя удалить"
         },
         "design": {
           "title": "Настройки «{name}»",
@@ -4351,7 +4388,7 @@
       },
       "tabs": {
         "label": "Разделы презентаций",
-        "list": "Презентации",
+        "list": "Все презентации",
         "templates": "Шаблоны",
         "analytics": "Аналитика"
       },
@@ -4388,7 +4425,8 @@
         "downloadPptxLabel": "Скачать PPTX",
         "downloadFailed": "Не удалось скачать файл",
         "free": "Свободная тема",
-        "book": "{book}"
+        "book": "{book}",
+        "more": "{name}: другие действия"
       },
       "preview": {
         "meta": "{subject} · {grade} класс",
@@ -4502,7 +4540,8 @@
           "empty": "Учебников с оглавлением пока нет.",
           "draftBook": "Учебник скрыт",
           "books": "учебников: {count}"
-        }
+        },
+        "title": "Аналитика презентаций"
       },
       "slideTypes": {
         "title": "Образец JSON и ограничения",
