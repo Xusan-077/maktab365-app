@@ -18,6 +18,7 @@ import { Link, usePathname, useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { useAdminIdentity } from "./AdminRoleProvider";
 import { adminNavFor } from "./admin-nav";
+import { Button } from "@/components/ui/Button";
 
 const linkClasses =
   "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors";
@@ -204,16 +205,17 @@ function AdminTopbar() {
         <LanguageSwitcher className="hidden sm:inline-flex" />
         <ThemeToggle />
         {/* Sidebar mobilda yashirin — chiqish tugmasi shu yerda ham bo'lishi kerak. */}
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon"
           data-testid="admin-signout-mobile"
           aria-label={t("signOut")}
           title={t("signOut")}
           onClick={() => void signOut()}
-          className="text-foreground hover:bg-subtle inline-flex size-10 items-center justify-center rounded-lg lg:hidden"
+          className="motion-safe:active:scale-100 lg:hidden"
         >
           <LogOut className="size-5" aria-hidden />
-        </button>
+        </Button>
       </div>
     </header>
   );

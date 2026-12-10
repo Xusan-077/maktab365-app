@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ElementDef, ElementLayout } from "@/lib/presentations/slide-renderer/layout";
 import { cn } from "@/lib/utils/cn";
 import { elementLabel } from "./labels";
+import { Button } from "@/components/ui/Button";
 
 /** Elementlar (qatlamlar): tanlash, yashirish/ko'rsatish; ustiga olib borilsa sahnada yoritiladi. */
 export function ElementList({
@@ -62,19 +63,20 @@ export function ElementList({
                 />
               )}
             </button>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => onToggleVisible(def.key)}
               aria-label={`${layout.visible ? t("hide") : t("show")}: ${label}`}
               data-testid={`layer-visible-${def.key}`}
-              className="text-muted hover:text-foreground inline-flex size-10 shrink-0 items-center justify-center"
+              className="text-muted hover:text-foreground shrink-0 hover:bg-transparent motion-safe:active:scale-100"
             >
               {layout.visible ? (
                 <Eye className="size-4" aria-hidden="true" />
               ) : (
                 <EyeOff className="size-4" aria-hidden="true" />
               )}
-            </button>
+            </Button>
           </li>
         );
       })}
