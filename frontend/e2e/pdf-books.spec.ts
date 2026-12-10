@@ -51,7 +51,7 @@ test.describe.serial("PDF darsliklar", () => {
     // --- Sinf → fan → nom va PDF (ketma-ket qadamlar).
     await page.goto("/uz/admin/kitoblar");
     await expect(page.getByRole("navigation", { name: "Admin menyusi" })).toContainText("Kitoblar");
-    await page.getByRole("link", { name: "PDF kitob qo'shish" }).first().click();
+    await page.getByRole("link", { name: "Darslik qo'shish" }).first().click();
     await expect(page).toHaveURL(/\/uz\/admin\/kitoblar\/yangi$/);
 
     const next = page.getByRole("button", { name: "Davom etish" });

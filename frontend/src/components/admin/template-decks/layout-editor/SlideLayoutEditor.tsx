@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowLeft,
   CheckCircle2,
   AlertTriangle,
   Copy,
@@ -28,7 +27,6 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/hooks/useToast";
 import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { ADMIN_ROUTES } from "@/lib/admin/routes";
-import { Link } from "@/lib/i18n/navigation";
 import {
   clampBox,
   customizedTypes as listCustomizedTypes,
@@ -66,6 +64,7 @@ import { RefillLayoutDialog } from "./RefillLayoutDialog";
 import { BackgroundSettings } from "./BackgroundSettings";
 import { ElementList } from "./ElementList";
 import { ElementSettings } from "./ElementSettings";
+import { elementLabel } from "./labels";
 import { LayoutCanvas } from "./LayoutCanvas";
 import { TypeRail } from "./TypeRail";
 import { useLayoutHistory } from "./useLayoutHistory";
@@ -98,15 +97,7 @@ export function SlideLayoutEditor() {
     <PageHeader
       title={t("title")}
       description={t("lead")}
-      action={
-        <Link
-          href={ADMIN_ROUTES.templates}
-          className="text-link inline-flex items-center gap-1.5 text-sm font-semibold"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          {t("back")}
-        </Link>
-      }
+      back={{ href: ADMIN_ROUTES.templates, label: t("back") }}
     />
   );
 
@@ -512,7 +503,11 @@ function LayoutWorkspace({
           <span>
             {t("contrast.warning", { count: issues.length })}{" "}
             {issues
-              .map((issue) => `${issue.type}.${issue.key} (${issue.ratio.toFixed(1)})`)
+              .map((issue) => {
+                const def = ELEMENT_DEFS[issue.type]?.find((item) => item.key === issue.key);
+                const name = def ? elementLabel(t, def) : issue.key;
+                return `${issue.type} · ${name} (${issue.ratio.toFixed(1)})`;
+              })
               .join(", ")}
           </span>
           <Button

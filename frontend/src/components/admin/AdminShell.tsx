@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink, LogOut, Search } from "lucide-react";
+import { ExternalLink, LogOut, MoreHorizontal, Search, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useSignOut } from "@/hooks/useSignOut";
@@ -18,6 +18,7 @@ import { Link, usePathname, useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { useAdminIdentity } from "./AdminRoleProvider";
 import { adminNavFor } from "./admin-nav";
+import { Dialog } from "@/components/ui/Dialog";
 
 const linkClasses =
   "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors";
@@ -53,10 +54,9 @@ function NewBadge({ count, compact = false }: { count: number; compact?: boolean
 function AdminSidebar() {
   const t = useTranslations("admin");
   const pathname = usePathname();
-  const { role, email } = useAdminIdentity();
+  const { role } = useAdminIdentity();
   const params = useSearchParams();
   const newMessages = useNewMessages();
-  const signOut = useSignOut();
 
   return (
     <aside
@@ -116,36 +116,7 @@ function AdminSidebar() {
         })}
       </nav>
 
-      {/* Admin saytni oddiy foydalanuvchidek ko'radi: yangi oynada ochiq sayt. */}
-      <Link
-        href={ROUTES.home}
-        target="_blank"
-        rel="noopener noreferrer"
-        data-testid="admin-open-site"
-        className={cn(linkClasses, idleClasses)}
-      >
-        <ExternalLink className="size-5 shrink-0" aria-hidden />
-        {t("nav.openSite")}
-        <span aria-hidden>↗</span>
-      </Link>
-
-      <div className="border-border flex flex-col gap-1 border-t pt-3">
-        <div className="mt-2 flex items-center gap-3 px-2">
-          <Avatar name={email ?? ""} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">{email}</p>
-            <p className="text-muted truncate text-xs">{t(`roles.${role}`)}</p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => void signOut()}
-          className={cn(linkClasses, idleClasses, "w-full text-left")}
-        >
-          <LogOut className="size-5 shrink-0" aria-hidden />
-          {t("nav.signOut")}
-        </button>
-      </div>
+      <AccountSection />
     </aside>
   );
 }
@@ -182,8 +153,6 @@ function AdminSearch() {
 }
 
 function AdminTopbar() {
-  const t = useTranslations("admin.nav");
-  const signOut = useSignOut();
   return (
     <header
       data-admin-topbar
@@ -192,67 +161,211 @@ function AdminTopbar() {
       <Logo variant="mark" height={22} href={ADMIN_ROUTES.home} className="lg:hidden" />
       <AdminSearch />
       <div className="ml-auto flex items-center gap-2">
-        <Link
-          href={ROUTES.home}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={t("openSite")}
-          className="text-foreground hover:bg-subtle inline-flex size-10 items-center justify-center rounded-lg lg:hidden"
-        >
-          <ExternalLink className="size-5" aria-hidden />
-        </Link>
-        <LanguageSwitcher className="hidden sm:inline-flex" />
+        <LanguageSwitcher className="hidden lg:inline-flex" />
         <ThemeToggle />
-        {/* Sidebar mobilda yashirin — chiqish tugmasi shu yerda ham bo'lishi kerak. */}
-        <button
-          type="button"
-          data-testid="admin-signout-mobile"
-          aria-label={t("signOut")}
-          title={t("signOut")}
-          onClick={() => void signOut()}
-          className="text-foreground hover:bg-subtle inline-flex size-10 items-center justify-center rounded-lg lg:hidden"
-        >
-          <LogOut className="size-5" aria-hidden />
-        </button>
       </div>
     </header>
   );
 }
 
+const tabClasses = (active: boolean) =>
+  cn(
+    "flex min-h-14 min-w-0 flex-auto flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 text-[0.6875rem] font-medium transition-colors",
+    active ? "text-link" : "text-muted hover:text-foreground",
+  );
+
+/** Pastki sheet'dagi havola: sidebar bandi bilan bir xil ko'rinish. */
+function SheetLink({
+  href,
+  icon: Icon,
+  label,
+  active,
+  badge,
+  onNavigate,
+}: {
+  href: string;
+  icon: LucideIcon;
+  label: string;
+  active: boolean;
+  badge?: ReactNode;
+  onNavigate: () => void;
+}) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      onClick={onNavigate}
+      className={cn(linkClasses, active ? activeClasses : idleClasses)}
+    >
+      <Icon className="size-5 shrink-0" aria-hidden />
+      {label}
+      {badge}
+    </Link>
+  );
+}
+
+/** Sidebar pasti va mobil «Yana» sheet'i: ochiq sayt, profil, chiqish (mobilda til ham). */
+function AccountSection({ withLanguage = false }: { withLanguage?: boolean }) {
+  const t = useTranslations("admin");
+  const { role, email } = useAdminIdentity();
+  const signOut = useSignOut();
+  return (
+    <div className="border-border flex flex-col gap-1 border-t pt-3">
+      {withLanguage && <LanguageSwitcher className="mb-2 px-1" />}
+      <Link
+        href={ROUTES.home}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-testid="admin-open-site"
+        className={cn(linkClasses, idleClasses)}
+      >
+        <ExternalLink className="size-5 shrink-0" aria-hidden />
+        {t("nav.openSite")}
+        <span aria-hidden>↗</span>
+      </Link>
+      <div className="mt-2 flex items-center gap-3 px-3">
+        <Avatar name={email ?? ""} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold">{email}</p>
+          <p className="text-muted truncate text-xs">{t(`roles.${role}`)}</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        data-testid="admin-signout"
+        onClick={() => void signOut()}
+        className={cn(linkClasses, idleClasses, "w-full text-left")}
+      >
+        <LogOut className="size-5 shrink-0" aria-hidden />
+        {t("nav.signOut")}
+      </button>
+    </div>
+  );
+}
+
+/**
+ * Mobil pastki menyu: 4 ta asosiy band va «Yana». Bo'limli band (Kitoblar, O'yinlar, Taqdimotlar)
+ * bosilganda bo'limlarni tanlash sheet'i ochiladi; «Yana» — qolgan bandlar va profil.
+ */
 function AdminMobileNav() {
   const t = useTranslations("admin.nav");
   const pathname = usePathname();
+  const params = useSearchParams();
   const { role } = useAdminIdentity();
   const newMessages = useNewMessages();
+  const [sheet, setSheet] = useState<string | null>(null);
+  const close = () => setSheet(null);
+
+  const items = adminNavFor(role);
+  const primary = items.filter((item) => item.primary);
+  const more = items.filter((item) => !item.primary);
+  const moreActive = more.some((item) => item.isActive(pathname));
 
   return (
-    <nav
-      aria-label={t("mobile")}
-      className="border-border bg-surface fixed inset-x-0 bottom-0 z-40 flex gap-1 overflow-x-auto border-t px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden print:hidden"
-    >
-      {adminNavFor(role).map(({ key, href, icon: Icon, isActive }) => {
-        const active = isActive(pathname);
-        return (
-          <Link
-            key={key}
-            href={href}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "flex min-h-14 min-w-[4.5rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 text-[0.6875rem] font-medium transition-colors",
-              active ? "text-link" : "text-muted hover:text-foreground",
-            )}
-          >
-            <span className="relative">
+    <>
+      <nav
+        aria-label={t("mobile")}
+        className="border-border bg-surface fixed inset-x-0 bottom-0 z-40 flex gap-1 border-t px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden print:hidden"
+      >
+        {primary.map(({ key, href, icon: Icon, isActive, children }) => {
+          const active = isActive(pathname);
+          const content = (
+            <>
               <Icon className="size-5" aria-hidden />
-              {key === "messages" && <NewBadge count={newMessages} compact />}
-            </span>
-            <span className="max-w-full truncate" title={t(key)}>
-              {t(key)}
-            </span>
-          </Link>
-        );
-      })}
-    </nav>
+              <span className="max-w-full truncate">{t(key)}</span>
+            </>
+          );
+          return children ? (
+            <button
+              key={key}
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={sheet === key}
+              data-testid={`admin-mobile-${key}`}
+              onClick={() => setSheet(key)}
+              className={tabClasses(active)}
+            >
+              {content}
+            </button>
+          ) : (
+            <Link
+              key={key}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={tabClasses(active)}
+            >
+              {content}
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={sheet === "more"}
+          data-testid="admin-mobile-more"
+          onClick={() => setSheet("more")}
+          className={tabClasses(moreActive)}
+        >
+          <span className="relative">
+            <MoreHorizontal className="size-5" aria-hidden />
+            <NewBadge count={newMessages} compact />
+          </span>
+          {t("more")}
+        </button>
+      </nav>
+
+      {primary.map(
+        ({ key, children }) =>
+          children && (
+            <Dialog
+              key={key}
+              open={sheet === key}
+              onOpenChange={(open) => !open && close()}
+              title={t(key)}
+              placement="bottom"
+            >
+              <ul className="flex flex-col gap-1 pb-[env(safe-area-inset-bottom)]">
+                {children.map((child) => (
+                  <li key={child.key}>
+                    <SheetLink
+                      href={child.href}
+                      icon={child.icon}
+                      label={t(`sections.${child.key}`)}
+                      active={child.isActive(pathname, params)}
+                      onNavigate={close}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </Dialog>
+          ),
+      )}
+
+      <Dialog
+        open={sheet === "more"}
+        onOpenChange={(open) => !open && close()}
+        title={t("more")}
+        placement="bottom"
+      >
+        <div className="flex flex-col gap-3 pb-[env(safe-area-inset-bottom)]">
+          <ul className="flex flex-col gap-1">
+            {more.map(({ key, href, icon, isActive }) => (
+              <li key={key}>
+                <SheetLink
+                  href={href}
+                  icon={icon}
+                  label={t(key)}
+                  active={isActive(pathname)}
+                  badge={key === "messages" && <NewBadge count={newMessages} />}
+                  onNavigate={close}
+                />
+              </li>
+            ))}
+          </ul>
+          <AccountSection withLanguage />
+        </div>
+      </Dialog>
+    </>
   );
 }
 

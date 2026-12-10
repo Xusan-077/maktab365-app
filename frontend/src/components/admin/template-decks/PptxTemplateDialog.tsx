@@ -8,7 +8,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Controller, useForm, type Resolver } from "react-hook-form";
 import * as yup from "yup";
 import { Button } from "@/components/ui/Button";
-import { Dialog } from "@/components/ui/Dialog";
+import { Dialog, DialogFooter } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { useToast } from "@/hooks/useToast";
@@ -243,14 +243,14 @@ export function PptxTemplateDialog({
           </p>
         )}
 
-        <div className="flex flex-wrap justify-end gap-2">
+        <DialogFooter>
           <Button type="button" variant="ghost" onClick={close}>
             {t("dialog.cancel")}
           </Button>
           <Button type="submit" loading={upload.isPending}>
             {t("dialog.submit")}
           </Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   );

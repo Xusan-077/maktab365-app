@@ -100,20 +100,12 @@ export function TopicMaterialsView({ bookId, topicId }: { bookId: string; topicI
   if (isPending) return <Skeleton className="h-96" />;
 
   const topic = findTopic(book.chapters ?? [], topicId);
-  const backLink = (
-    <Link
-      href={adminPdfBookPath(bookId)}
-      className="text-link -mt-4 text-sm font-medium underline-offset-4 hover:underline"
-    >
-      {t("backToBook")}
-    </Link>
-  );
+  const back = { href: adminPdfBookPath(bookId), label: t("backToBook") };
 
   if (!topic) {
     return (
       <>
-        <PageHeader title={t("notFoundTitle")} />
-        {backLink}
+        <PageHeader title={t("notFoundTitle")} back={back} />
         <EmptyState icon={NotebookPen}>{t("notFound")}</EmptyState>
       </>
     );
@@ -123,8 +115,7 @@ export function TopicMaterialsView({ bookId, topicId }: { bookId: string; topicI
 
   return (
     <>
-      <PageHeader title={topic.title} description={getLocalized(book.title, locale)} />
-      {backLink}
+      <PageHeader title={topic.title} description={getLocalized(book.title, locale)} back={back} />
       <Tabs
         label={t("tabsLabel")}
         keepMounted

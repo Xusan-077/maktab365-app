@@ -26,7 +26,10 @@ export function SectionTabs<Id extends string>({
 }) {
   const pathname = usePathname();
   return (
-    <nav aria-label={label} className="border-border flex gap-1 overflow-x-auto border-b lg:hidden">
+    <nav
+      aria-label={label}
+      className="border-border flex [scrollbar-width:none] gap-1 overflow-x-auto overflow-y-hidden border-b lg:hidden"
+    >
       {tabs.map(({ id, icon: Icon, label: text, query }) => (
         <Link
           key={id}
@@ -34,7 +37,7 @@ export function SectionTabs<Id extends string>({
           aria-current={current === id ? "page" : undefined}
           data-testid={`${testIdPrefix}-${id}`}
           className={cn(
-            "-mb-px inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-4 text-sm font-medium transition-colors",
+            "-mb-px inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-sm font-medium transition-colors",
             current === id
               ? "border-primary-600 text-foreground"
               : "text-muted hover:text-foreground border-transparent",

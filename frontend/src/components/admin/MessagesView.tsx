@@ -35,6 +35,7 @@ import { readerPath } from "@/lib/utils/routes";
 import { Pagination } from "./Pagination";
 import { QueryError } from "./QueryError";
 import { useAdminErrorText } from "./useAdminErrorText";
+import { FilterBar } from "@/components/admin/FilterBar";
 
 const ALL = "all";
 const NOTE_MAX = 2000;
@@ -79,7 +80,7 @@ function Filters({
   ];
 
   return (
-    <div className="grid gap-3 sm:grid-cols-3" data-testid="messages-filters">
+    <FilterBar active={[params.status, params.kind, params.pdfBook].filter(Boolean).length}>
       <Select
         aria-label={t("filters.status")}
         value={params.status ?? ALL}
@@ -100,7 +101,7 @@ function Filters({
         options={bookOptions}
         onChange={(value) => onChange({ pdfBook: value === ALL ? undefined : value })}
       />
-    </div>
+    </FilterBar>
   );
 }
 

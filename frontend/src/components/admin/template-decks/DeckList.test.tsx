@@ -10,6 +10,7 @@ import { AdminRoleProvider } from "../AdminRoleProvider";
 
 const list = vi.fn();
 const download = vi.fn();
+const remove = vi.fn();
 
 const pptxDeck = {
   id: "d1",
@@ -31,7 +32,7 @@ const pptxDeck = {
 
 vi.mock("@/lib/template-decks/admin-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  getTemplateDecksAdminApi: () => ({ list, download }),
+  getTemplateDecksAdminApi: () => ({ list, download, remove }),
 }));
 vi.mock("@/lib/admin/api", () => ({ getAdminApi: () => ({ subjects: async () => [] }) }));
 vi.mock("@/hooks/useToast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
@@ -51,11 +52,28 @@ beforeAll(() => {
     removeEventListener: () => {},
   })) as unknown as typeof window.matchMedia;
   Element.prototype.scrollIntoView = function scrollIntoView() {};
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function close() {
+    this.open = false;
+  };
 });
 afterEach(() => {
   cleanup();
   list.mockReset();
+  remove.mockReset();
 });
+
+/** Qatorning «⋯» menyusini ochib, bandlar nomini qaytaradi. */
+function openMenu(rows: HTMLElement): string[] {
+  fireEvent.click(within(rows).getByTestId("deck-more"));
+  return within(rows)
+    .getAllByRole("menuitem")
+    .map((item) => item.textContent ?? "");
+}
+const pick = (rows: HTMLElement, name: string) =>
+  fireEvent.click(within(rows).getByRole("menuitem", { name }));
 
 function setup(onEdit = vi.fn(), params: DeckListParams = {}, deck: DeckAdmin = pptxDeck) {
   list.mockResolvedValue({ count: 1, results: [deck] });
@@ -87,12 +105,19 @@ describe("DeckList — shablon va PDF taqdimotlar", () => {
     expect(within(rows).getAllByText("PPTX").length).toBeGreaterThan(0);
     fireEvent.click(within(rows).getByRole("button", { name: t.edit }));
     expect(onEdit).toHaveBeenCalledWith(pptxDeck);
-    fireEvent.click(within(rows).getByTestId("deck-view"));
+    // Qolgan barcha amallar «⋯» menyusida.
+    expect(openMenu(rows)).toEqual([
+      tr.view,
+      tr.downloadPdfLabel,
+      tr.downloadPptxLabel,
+      t.unpublish,
+      t.delete,
+    ]);
+    pick(rows, tr.view);
     expect(onPreview).toHaveBeenCalledWith(pptxDeck);
-    // Ikkala fayl ham yuklab olinadi: PDF (tayyorlangan) va PPTX.
-    expect(within(rows).getByRole("button", { name: tr.downloadPdfLabel })).toBeTruthy();
     download.mockResolvedValue({ url: "https://cdn.test/a.pptx", filename: "a.pptx" });
-    fireEvent.click(within(rows).getByRole("button", { name: tr.downloadPptxLabel }));
+    openMenu(rows);
+    pick(rows, tr.downloadPptxLabel);
     await waitFor(() => expect(download).toHaveBeenCalledWith("d1", "pptx"));
     expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1 }));
   });
@@ -107,11 +132,24 @@ describe("DeckList — shablon va PDF taqdimotlar", () => {
     } as DeckAdmin;
     const { onEdit } = setup(vi.fn(), {}, pdfDeck);
     const rows = await screen.findByTestId("deck-list");
-    expect(within(rows).getByTestId("deck-view")).toBeTruthy();
-    expect(within(rows).getByRole("button", { name: tr.downloadPdfLabel })).toBeTruthy();
-    expect(within(rows).queryByRole("button", { name: tr.downloadPptxLabel })).toBeNull();
+    const items = openMenu(rows);
+    expect(items).toContain(tr.view);
+    expect(items).toContain(tr.downloadPdfLabel);
+    expect(items).not.toContain(tr.downloadPptxLabel);
     fireEvent.click(within(rows).getByRole("button", { name: t.edit }));
     expect(onEdit).toHaveBeenCalled();
+  });
+
+  it("o'chirish menyudan ham tasdiqlash so'raydi", async () => {
+    setup();
+    const rows = await screen.findByTestId("deck-list");
+    openMenu(rows);
+    pick(rows, t.delete);
+    expect(remove).not.toHaveBeenCalled();
+    const confirm = screen.getByText(t.deleteTitle).closest("dialog")!;
+    remove.mockResolvedValue(undefined);
+    fireEvent.click(within(confirm).getByRole("button", { name: t.delete }));
+    await waitFor(() => expect(remove).toHaveBeenCalledWith("d1"));
   });
 
   it("filtrlar API so'roviga va URL'ga o'tadi, «tozalash» hammasini olib tashlaydi", async () => {

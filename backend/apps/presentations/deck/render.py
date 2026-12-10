@@ -87,8 +87,10 @@ def render_design(
     """`images` — rasm kaliti (`asset_id`) → baytlar; berilmasa rasmlar chizilmaydi (matn joyni
     egallaydi). `ending` — oxiriga yakuniy slayd (`ending_slide(grade, topic)`; to'liq taqdimot
     uchun, namunalarda emas); JSON o'zi `ending` bilan tugasa, ikkinchisi qo'shilmaydi.
-    `layouts` — shablonning `slide_layouts`: shu tur uchun maket saqlangan bo'lsa slayd faqat
-    matndan iborat bo'lib, maketdagi joylarda chiziladi (`layout_render`)."""
+    `layouts` — shablonning `slide_layouts`. Berilsa (bo'sh `{}` ham) maketli tur
+    (`layout_render.DEFS`) faqat matndan iborat bo'lib maket joylarida chiziladi — shu tur uchun
+    saqlanmagan bo'lsa standart joylarda (frontend `SlideRenderer` ham shunday); `None` — kartali
+    chizish."""
     try:
         prs = PptxFile(io.BytesIO(template))
     except Exception as exc:  # noqa: BLE001

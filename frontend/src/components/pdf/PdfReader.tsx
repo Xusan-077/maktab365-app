@@ -114,6 +114,8 @@ const isPressable = (target: EventTarget | null) =>
  * vertikal «butun bet» masshtabi shundan hisoblanadi.
  */
 const CHROME_REM = 10;
+/** Telefonda pastki panel ikki qatorli (slayder; bet raqami va tugmalar). */
+const NAV_TWO_ROWS_PX = 112;
 const REM_PX = 16;
 /** Desktopda o'ngdan ochiladigan Mavzu paneli eni (px): kitob qolgan joyga moslanadi. */
 const TOPIC_PANEL_PX = 480;
@@ -189,6 +191,11 @@ export function PdfReader({
   const document = isLibrary ? libraryDocument : textbookDocument;
   const [renderFailed, setRenderFailed] = useState(false);
   const desktop = useMediaQuery("(min-width: 1024px)");
+  // Tor ekran: sarlavhaga hamma tugma sig'maydi — chizish va «Mavzu» «⋯» ga, zoom — pinch va «Aa».
+  const narrow = useMediaQuery("(max-width: 767px)");
+  const phone = useMediaQuery("(max-width: 639px)");
+  const compactHeader = narrow && !desktop;
+  const navPageInput = phone && !desktop;
   const twoPageWide = useMediaQuery(`(min-width: ${BOOK_SPREAD_MIN_WIDTH}px)`);
   const [tocOpen, setTocOpen] = useState(false);
   const [topicOpen, setTopicOpen] = useState(false);
@@ -696,6 +703,12 @@ export function PdfReader({
     toast({ variant: "success", title: ts("highlighted") });
   };
 
+  const toggleDraw = () => {
+    setDrawing(false);
+    draw.toggle();
+  };
+  const showTopic = Boolean(currentItem) && !isLibrary;
+
   const allMoreItems: OverflowMenuItem[] = [
     ...(searchable && !desktop
       ? [
@@ -705,6 +718,29 @@ export function PdfReader({
             icon: <Search className="size-4" />,
             onSelect: () => setFindOpen(true),
             testId: "pdf-find-open",
+          },
+        ]
+      : []),
+    ...(compactHeader && showTopic
+      ? [
+          {
+            id: "topic",
+            label: t("topic"),
+            icon: <BookOpenText className="size-4" />,
+            onSelect: () => openTopic("slides"),
+            testId: "pdf-topic-open",
+          },
+        ]
+      : []),
+    ...(compactHeader && document.doc
+      ? [
+          {
+            id: "draw",
+            label: td("toggle"),
+            icon: <PenLine className="size-4" />,
+            pressed: draw.on,
+            onSelect: toggleDraw,
+            testId: "draw-toggle",
           },
         ]
       : []),
@@ -831,30 +867,27 @@ export function PdfReader({
 
           <div className="hidden flex-1 lg:block" />
 
-          {page !== null && total > 0 ? (
+          {navPageInput ? null : page !== null && total > 0 ? (
             <PageNumberInput page={page} total={total} onGo={goTo} className="max-sm:hidden" />
           ) : (
             <Skeleton className="h-11 w-28 max-sm:hidden" />
           )}
 
-          {document.doc && (
+          {document.doc && !compactHeader && (
             <button
               type="button"
               aria-label={td("toggle")}
               title={td("toggle")}
               aria-pressed={draw.on}
               data-testid="draw-toggle"
-              onClick={() => {
-                setDrawing(false);
-                draw.toggle();
-              }}
+              onClick={toggleDraw}
               className={READER_ICON_BUTTON}
             >
               <PenLine className="size-5" aria-hidden />
             </button>
           )}
 
-          {prefsReady && (
+          {prefsReady && !compactHeader && (
             <BookZoomControls
               zoom={zoom}
               onZoom={setZoomLevel}
@@ -893,7 +926,7 @@ export function PdfReader({
                 onWarm={prefs.setWarm}
               />
             )}
-            {currentItem && !isLibrary && (
+            {showTopic && !compactHeader && (
               <button
                 type="button"
                 aria-haspopup="dialog"
@@ -954,6 +987,7 @@ export function PdfReader({
               total={total}
               twoPage={spread}
               reserveRight={topicOpen && desktop ? TOPIC_PANEL_PX : 0}
+              reserveBottom={navPageInput ? NAV_TWO_ROWS_PX : undefined}
               onGo={goTo}
               renderPage={renderPage}
               areaRef={setBookArea}
@@ -970,7 +1004,7 @@ export function PdfReader({
           )}
         </div>
       ) : (
-        <div className="min-w-0 flex-1 px-2.5 pt-4 pb-28 lg:px-6">
+        <div className="min-w-0 flex-1 px-2.5 pt-4 pb-28 max-sm:pb-36 lg:px-6">
           {findTerm && (
             <div
               className="mb-3 flex items-center justify-center gap-2 text-sm"
@@ -1062,6 +1096,7 @@ export function PdfReader({
           prevPage={prevPage}
           nextPage={nextPage}
           onGo={goTo}
+          pageInput={navPageInput}
           exercisePage={exercisePage}
           onTest={currentItem && !isLibrary ? () => openTopic("test") : undefined}
         />

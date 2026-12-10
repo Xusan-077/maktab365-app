@@ -7,6 +7,7 @@ bir xil: kalitlar, standart joy/uslub va har elementga qaysi maydondan matn yig'
 o'zgartirsangiz ikkinchisini ham o'zgartiring.
 """
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -15,7 +16,10 @@ from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
 from pptx.util import Emu, Pt
 
 from . import text as fitting
+from .kinds.before_after import AFTER, BEFORE
 from .kinds.ending import THANKS as ENDING_TITLE
+from .kinds.fill_blanks import SHOWN as BLANK_SHOWN
+from .kinds.pros_cons import CONS, PROS
 from .style import Style
 
 ALIGN = {"left": PP_ALIGN.LEFT, "center": PP_ALIGN.CENTER, "right": PP_ALIGN.RIGHT}
@@ -203,16 +207,26 @@ def _side(key: str, box: Box, read: Callable[[dict], Value]) -> Def:
     return _card(key, box, read)
 
 
-def _pros_cons(slide_key: str, title_key: str, box: Box) -> Def:
-    return _side(slide_key, box, lambda s: (_s(s.get(title_key)), _strings(s.get(slide_key))))
+def _pros_cons(slide_key: str, title_key: str, box: Box, fallback: str) -> Def:
+    """Sarlavha berilmasa — kind renderer'i va frontend `toSupported` dagi standart nom."""
+    return _side(
+        slide_key,
+        box,
+        lambda s: (_s(s.get(title_key)) or fallback, _strings(s.get(slide_key))),
+    )
 
 
-def _before_after(side: str, box: Box) -> Def:
+def _before_after(side: str, box: Box, fallback: str) -> Def:
     def value(slide):
         part = slide.get(side) if isinstance(slide.get(side), dict) else {}
-        return _s(part.get("title")), _strings(part.get("items"))
+        return _s(part.get("title")) or fallback, _strings(part.get("items"))
 
     return _side(side, box, value)
+
+
+def _blanks(slide: dict) -> list[str]:
+    """`fill_blanks` gaplari: 3 va undan ko'p `_` — bitta keng bo'sh joy (kind renderer'i kabi)."""
+    return [re.sub(r"_{3,}", BLANK_SHOWN, s) for s in _strings(slide.get("sentences"))]
 
 
 def _numbered(fallback: str, key: str, legacy: str | None = None) -> list[Def]:
@@ -375,10 +389,14 @@ DEFS: dict[str, list[Def]] = {
     "comparison_3": [_title(), *_columns(3)],
     "pros_cons": [
         _title(),
-        _pros_cons("pros", "pros_title", HALF[0]),
-        _pros_cons("cons", "cons_title", HALF[1]),
+        _pros_cons("pros", "pros_title", HALF[0], PROS),
+        _pros_cons("cons", "cons_title", HALF[1], CONS),
     ],
-    "before_after": [_title(), _before_after("before", HALF[0]), _before_after("after", HALF[1])],
+    "before_after": [
+        _title(),
+        _before_after("before", HALF[0], BEFORE),
+        _before_after("after", HALF[1], AFTER),
+    ],
     "person_profile": [
         Def("title", "heading", "heading", (6, 6, 88, 14), 3.75, 700, "left", 1.15, _text("name")),
         Def(
@@ -413,10 +431,7 @@ DEFS: dict[str, list[Def]] = {
     "true_false": _numbered(DEFAULT_TITLES["true_false"], "statements"),
     "fill_blanks": [
         _title(DEFAULT_TITLES["fill_blanks"]),
-        _items(
-            "number",
-            lambda slide: [s.replace("___", "________") for s in _strings(slide.get("sentences"))],
-        ),
+        _items("number", _blanks),
     ],
 }
 
@@ -499,7 +514,7 @@ def notes_of(slide_type: str, slide_data: dict) -> str | None:
 # Vaqt chizig'i turlari: matn elementlari yoniga chiziq va nuqtalar (frontend `connectors`
 # bilan bir xil). Kartalar/ramkalar chizilmaydi.
 TIMELINES = ("timeline", "vertical_timeline")
-LINE_PT = 3
+LINE_W = 0.16  # chiziq qalinligi, slayd eniga nisbatan foiz (frontend `strokeWidth`, ~3 px)
 DOT_W = 1.3  # slayd eniga nisbatan foiz
 
 
@@ -535,7 +550,7 @@ def _draw_connectors(slide, slide_type: str, boxes: list[Box], style: Style,
             int(width * x2 / 100), int(height * y2 / 100),
         )  # fmt: skip
         line.line.color.rgb = color
-        line.line.width = Pt(LINE_PT * Emu(width).pt / 960)
+        line.line.width = int(width * LINE_W / 100)
         line.name = "timeline-line"
     size = int(width * DOT_W / 100)
     for x, y in dots:

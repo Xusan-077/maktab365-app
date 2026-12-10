@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Pencil, Plus, Search, SpellCheck, Trash2, Upload } from "lucide-react";
+import { Download, Pencil, Plus, SpellCheck, Trash2, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -15,6 +15,8 @@ import { canDelete } from "@/lib/admin/permissions";
 import { ADMIN_ROOT_KEY } from "@/lib/admin/queries";
 import { usePathname, useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
+import { FilterBar, FilterSearch } from "@/components/admin/FilterBar";
+import { TABLE_HEAD, TableFrame } from "@/components/admin/TableFrame";
 import {
   getVocabularyAdminApi,
   VOCABULARY_PAGE_SIZE,
@@ -39,11 +41,9 @@ import { useDebouncedSearch } from "../useDebouncedSearch";
 import { useSelection } from "../useSelection";
 import { ImportDialog } from "./ImportDialog";
 import { WordDialog } from "./WordDialog";
+import { ADMIN_ICON_BUTTON } from "../icon-button";
 
 const ALL = "all";
-const iconButton =
-  "text-muted hover:bg-subtle hover:text-foreground inline-flex size-11 items-center justify-center rounded-lg transition-colors sm:size-10";
-
 type Dialog =
   | { kind: "word"; word: AdminWord | null }
   | { kind: "import" }
@@ -63,10 +63,10 @@ function Stats({
   const t = useTranslations("admin.vocabulary");
   const tw = useTranslations("wordGame");
   return (
-    <div className="border-border bg-surface relative overflow-x-auto rounded-xl border">
+    <TableFrame>
       <table className="w-full min-w-[32rem] text-sm" data-testid="vocabulary-stats">
         <caption className="sr-only">{t("stats")}</caption>
-        <thead className="text-muted">
+        <thead className={TABLE_HEAD}>
           <tr>
             <th scope="col" className="px-4 py-2 text-left font-medium">
               {t("fields.language")}
@@ -128,7 +128,7 @@ function Stats({
           })}
         </tbody>
       </table>
-    </div>
+    </TableFrame>
   );
 }
 
@@ -143,21 +143,10 @@ function Filters({
   const tw = useTranslations("wordGame");
   const [search, setSearch] = useDebouncedSearch(params.q, (q) => update({ q }));
   return (
-    <div role="search" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <div className="relative">
-        <Search
-          className="text-muted pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-          aria-hidden
-        />
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          aria-label={t("search")}
-          placeholder={t("search")}
-          className="border-border bg-surface text-foreground placeholder:text-muted hover:border-primary-300 h-10 w-full rounded-lg border pr-3 pl-9 text-sm shadow-xs transition-colors"
-        />
-      </div>
+    <FilterBar
+      active={[params.language, params.level, params.active !== undefined].filter(Boolean).length}
+      search={<FilterSearch value={search} onChange={setSearch} label={t("search")} />}
+    >
       <Select
         aria-label={t("fields.language")}
         value={params.language ?? ALL}
@@ -189,7 +178,7 @@ function Filters({
         ]}
         onChange={(value) => update({ active: value === ALL ? undefined : value === "true" })}
       />
-    </div>
+    </FilterBar>
   );
 }
 
@@ -353,12 +342,12 @@ export function VocabularyView() {
         </EmptyState>
       ) : (
         <>
-          <div className="border-border bg-surface relative overflow-x-auto rounded-xl border">
-            <table className="w-full min-w-[46rem] text-sm">
+          <TableFrame>
+            <table className="w-full text-sm sm:min-w-[46rem]">
               <caption className="sr-only">{t("title")}</caption>
-              <thead className="bg-subtle text-muted text-left">
+              <thead className={TABLE_HEAD}>
                 <tr>
-                  <th scope="col" className="w-10 px-4 py-3">
+                  <th scope="col" className="w-10 px-2 py-3 sm:px-4">
                     <Checkbox
                       aria-label={t("selectAll")}
                       checked={allSelected}
@@ -373,11 +362,18 @@ export function VocabularyView() {
                   {(
                     ["word", "translation", "language", "level", "partOfSpeech", "active"] as const
                   ).map((column) => (
-                    <th key={column} scope="col" className="px-4 py-3 font-medium">
+                    <th
+                      key={column}
+                      scope="col"
+                      className={cn(
+                        "px-2 py-3 font-medium sm:px-4",
+                        column !== "word" && column !== "active" && "max-sm:hidden",
+                      )}
+                    >
                       {t(`fields.${column}`)}
                     </th>
                   ))}
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-2 py-3 sm:px-4">
                     <span className="sr-only">{t("actions")}</span>
                   </th>
                 </tr>
@@ -389,21 +385,33 @@ export function VocabularyView() {
                     data-testid="word-row"
                     className={cn(!word.is_active && "bg-subtle/50")}
                   >
-                    <td className="px-4 py-2">
+                    <td className="px-2 py-2 sm:px-4">
                       <Checkbox
                         aria-label={t("select", { word: word.word })}
                         checked={selected.has(word.id)}
                         onChange={() => toggle(word.id)}
                       />
                     </td>
-                    <td className="px-4 py-2 font-medium" lang={word.language}>
-                      {word.word}
+                    <td className="px-2 py-2 [overflow-wrap:anywhere] sm:px-4">
+                      <span className="font-medium" lang={word.language}>
+                        {word.word}
+                      </span>
+                      <span className="block sm:hidden">{word.translation}</span>
+                      <span className="text-muted block text-xs sm:hidden">
+                        {tw(`languages.${word.language}`)} · {word.level}
+                      </span>
                     </td>
-                    <td className="px-4 py-2">{word.translation}</td>
-                    <td className="px-4 py-2">{tw(`languages.${word.language}`)}</td>
-                    <td className="px-4 py-2">{word.level}</td>
-                    <td className="text-muted px-4 py-2">{word.part_of_speech || "—"}</td>
-                    <td className="px-4 py-2">
+                    <td className="px-4 py-2 max-sm:hidden">{word.translation}</td>
+                    <td className="px-4 py-2 max-sm:hidden">{tw(`languages.${word.language}`)}</td>
+                    <td className="px-4 py-2 max-sm:hidden">{word.level}</td>
+                    <td className="text-muted px-4 py-2 max-sm:hidden">
+                      {!word.part_of_speech
+                        ? "—"
+                        : t.has(`pos.${word.part_of_speech}`)
+                          ? t(`pos.${word.part_of_speech}`)
+                          : word.part_of_speech}
+                    </td>
+                    <td className="px-2 py-2 sm:px-4">
                       <button
                         type="button"
                         role="switch"
@@ -425,27 +433,29 @@ export function VocabularyView() {
                         />
                       </button>
                     </td>
-                    <td className="px-4 py-1">
+                    <td className="py-1 pr-1 pl-0 sm:px-4">
                       <div className="flex justify-end gap-0.5">
-                        <button
-                          type="button"
-                          className={iconButton}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className={ADMIN_ICON_BUTTON}
                           aria-label={t("edit", { word: word.word })}
                           onClick={() => setDialog({ kind: "word", word })}
                         >
                           <Pencil className="size-5" aria-hidden />
-                        </button>
+                        </Button>
                         {canDelete(role) && (
-                          <button
-                            type="button"
-                            className={cn(iconButton, "hover:text-danger")}
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className={cn(ADMIN_ICON_BUTTON, "hover:text-danger")}
                             aria-label={t("deleteOne", { word: word.word })}
                             onClick={() =>
                               setDialog({ kind: "delete", ids: [word.id], name: word.word })
                             }
                           >
                             <Trash2 className="size-5" aria-hidden />
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </td>
@@ -453,7 +463,7 @@ export function VocabularyView() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableFrame>
           <Pagination
             page={params.page ?? 1}
             pageSize={VOCABULARY_PAGE_SIZE}

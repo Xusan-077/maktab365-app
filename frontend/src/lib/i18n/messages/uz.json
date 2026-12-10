@@ -810,9 +810,9 @@
         "textbooks": "Maktab darsliklari",
         "library": "Kutubxona",
         "booksAnalytics": "Analitika",
-        "gamesDashboard": "Dashboard",
+        "gamesDashboard": "Analitika",
         "gameTopics": "Mavzular",
-        "decks": "Taqdimotlar",
+        "decks": "Barcha taqdimotlar",
         "templates": "Shablonlar",
         "decksAnalytics": "Analitika"
       },
@@ -834,7 +834,8 @@
       "deckAdd": "Taqdimot qo'shish",
       "templates": "Shablonlar",
       "decks": "Taqdimotlar",
-      "vocabulary": "So'zlar bazasi"
+      "vocabulary": "So'zlar bazasi",
+      "more": "Yana"
     },
     "roles": {
       "student": "O'quvchi",
@@ -844,7 +845,7 @@
     },
     "topbar": {
       "searchLabel": "Kitoblarni qidirish",
-      "searchPlaceholder": "Kitob qidirish"
+      "searchPlaceholder": "Darsliklardan qidirish"
     },
     "common": {
       "loading": "Yuklanmoqda…",
@@ -872,7 +873,7 @@
       "published": "Ochiq"
     },
     "dashboard": {
-      "title": "Boshqaruv paneli",
+      "title": "Bosh sahifa",
       "description": "Kitoblar, fanlar va oxirgi o'zgarishlar.",
       "allBooks": "Barcha kitoblar",
       "loading": "Raqamlar yuklanmoqda",
@@ -887,9 +888,8 @@
       "subjects": "Fanlar",
       "refresh": "Yangilash",
       "quickTitle": "Tezkor amallar",
-      "addBook": "PDF kitob qo'shish",
+      "addBook": "Darslik qo'shish",
       "bulkUpload": "Ommaviy yuklash",
-      "addSubject": "Fanlarni boshqarish",
       "stats": "Statistika",
       "published": "Nashr qilingan",
       "publishedHint": "O'quvchilarga ochiq",
@@ -913,7 +913,18 @@
         "block": "blokladi:",
         "unblock": "blokdan chiqardi:",
         "role_change": "rolini o'zgartirdi:",
-        "ocr_request": "OCR so'radi:"
+        "ocr_request": "OCR so'radi:",
+        "publish": "nashr qildi:",
+        "unpublish": "yashirdi:",
+        "import": "import qildi:",
+        "duplicate": "nusxaladi:",
+        "pdf_upload": "PDF yukladi:",
+        "html_upload": "HTML yukladi:",
+        "cover_upload": "muqova yukladi:",
+        "cover_remove": "muqovani olib tashladi:",
+        "download_pdf": "PDF yuklab oldi:",
+        "slides_upload": "slaydlar yukladi:",
+        "slides_delete": "slaydlarni o'chirdi:"
       },
       "targets": {
         "book": "kitob",
@@ -922,8 +933,15 @@
         "subject": "fan",
         "file": "fayl",
         "user": "foydalanuvchi",
-        "pdf_book": "PDF kitob",
-        "support_message": "xabar"
+        "pdf_book": "darslik",
+        "support_message": "xabar",
+        "book_type": "kitob turi",
+        "deck_template": "shablon",
+        "game_topic": "o'yin mavzusi",
+        "pdf_book_slides": "darslik slaydlari",
+        "presentation": "taqdimot",
+        "question": "savol",
+        "vocabulary_word": "so'z"
       }
     },
     "books": {
@@ -1097,7 +1115,7 @@
         "options_one_correct": "Aniq bitta to‘g‘ri javob bo‘lishi kerak",
         "text_too_long": "Matn juda uzun",
         "ids_mismatch": "Ro‘yxat eskirgan — sahifani yangilang",
-        "title_required": "Nom kiriting.",
+        "title_required": "Majburiy maydon",
         "duplicate": "Bu so'z bazada bor.",
         "word_invalid": "So'zda faqat harf, bo'sh joy, defis va apostrof bo'ladi."
       },
@@ -1167,9 +1185,9 @@
       "emptyFiltered": "Bu sinfda fan yo'q."
     },
     "pdfBooks": {
-      "title": "Kitoblar (PDF)",
+      "title": "Maktab darsliklari",
       "description": "PDF darsliklarni yuklang, nashr qiling va boshqaring. O'quvchilar ularni sahifa-sahifa o'qiydi.",
-      "new": "PDF kitob qo'shish",
+      "new": "Darslik qo'shish",
       "loading": "PDF kitoblar yuklanmoqda",
       "empty": "Hali PDF kitob yo'q. Birinchisini qo'shing.",
       "emptyFiltered": "Bu filtrlar bo'yicha PDF kitob topilmadi.",
@@ -1209,7 +1227,7 @@
       }
     },
     "pdfWizard": {
-      "createTitle": "Yangi PDF kitob",
+      "createTitle": "Yangi darslik",
       "createDescription": "Sinf va fanni tanlang, so'ng kitob nomini kiriting va PDF faylni yuklang.",
       "steps": {
         "label": "Qadamlar",
@@ -1240,8 +1258,8 @@
       "subjectReset": "{grade}-sinfda bu fan o'tilmaydi: fan tanlovi tozalandi. Yangi fanni tanlang."
     },
     "pdfEdit": {
-      "editTitle": "PDF kitobni tahrirlash",
-      "backToList": "← PDF kitoblar ro'yxati",
+      "editTitle": "Darslikni tahrirlash",
+      "backToList": "Darsliklarga qaytish",
       "formLabel": "PDF kitob ma'lumotlari",
       "info": {
         "pages": "Betlar soni",
@@ -1368,7 +1386,7 @@
     "bulk": {
       "title": "Ommaviy yuklash",
       "description": "Bir nechta PDF ni tashlang: sinf, fan va nom fayl nomidan taxmin qilinadi. Tekshirib, hammasini qoralama sifatida yarating.",
-      "back": "← PDF kitoblar ro'yxati",
+      "back": "Darsliklarga qaytish",
       "drop": "PDF fayllarni shu yerga tashlang yoki tanlang",
       "choose": "Fayllarni tanlash",
       "review": "Tekshirish: {count} ta fayl",
@@ -1418,7 +1436,7 @@
         "status": "Holat",
         "kind": "Tur",
         "bookLabel": "Kitob",
-        "allStatuses": "Barcha holatlar (spam'siz)",
+        "allStatuses": "Spamdan tashqari hammasi",
         "allKinds": "Barcha turlar",
         "allBooks": "Barcha kitoblar",
         "book": "{title}, {grade}-sinf · {count}"
@@ -1440,7 +1458,7 @@
     },
     "topic": {
       "metaTitle": "Mavzu materiallari",
-      "backToBook": "← Kitobga qaytish",
+      "backToBook": "Darslikka qaytish",
       "notFoundTitle": "Mavzu topilmadi",
       "notFound": "Bu bo‘lim kitob mundarijasida yo‘q. Mundarija saqlanganini tekshiring.",
       "tabsLabel": "Mavzu bo‘limlari",
@@ -1609,7 +1627,7 @@
         "saveAndContinue": "Saqlash va PDF yuklash",
         "saved": "Saqlandi",
         "created": "Kitob yaratildi. Endi PDF yuklang.",
-        "titleRequired": "Nom kiriting",
+        "titleRequired": "Majburiy maydon",
         "titleTooLong": "Nom 255 belgidan oshmasin",
         "authorTooLong": "Muallif 255 belgidan oshmasin",
         "descriptionTooLong": "Tavsif 4000 belgidan oshmasin",
@@ -1622,7 +1640,9 @@
           "fiction": "Badiiy matn",
           "math": "Matematika (yechimlar)",
           "test": "Test to'plami (kalit)"
-        }
+        },
+        "requiredHint": "Majburiy maydon",
+        "typeHint": "Tanlanmasa, «Boshqa» turiga qo'shiladi"
       },
       "file": {
         "title": "PDF fayl",
@@ -1676,15 +1696,15 @@
       },
       "manageTypes": "Turlarni boshqarish",
       "types": {
-        "metaTitle": "Kutubxona turlari",
-        "title": "Kutubxona turlari",
+        "metaTitle": "Kitob turlari",
+        "title": "Kitob turlari",
         "description": "Kitoblar katalogdagi guruhlari. Bo'sh turni o'chirish mumkin; tizim turi o'chirilmaydi.",
         "back": "Kutubxonaga qaytish",
         "add": "Tur qo'shish",
         "createTitle": "Yangi tur",
         "editTitle": "Turni tahrirlash",
         "name": "Nomi",
-        "nameRequired": "O'zbekcha nom kiriting",
+        "nameRequired": "Majburiy maydon",
         "order": "Tartib raqami",
         "orderHint": "Kichik raqam oldinda ko'rinadi.",
         "active": "Saytda ko'rinsin",
@@ -1727,7 +1747,7 @@
       "metaTitle": "O'yinlar",
       "title": "O'yinlar",
       "description": "Sirli quti, Omad charxi va Arqon tortish uchun test savollari. Darslik mavzusiga yoki alohida mavzuga qo'shing.",
-      "add": "Yangi mavzu",
+      "add": "Mavzu qo'shish",
       "searchLabel": "Mavzu yoki darslik nomi",
       "filters": {
         "gradesLabel": "Sinf bo'yicha",
@@ -1832,7 +1852,7 @@
       },
       "tabs": {
         "label": "O'yinlar bo'limlari",
-        "dashboard": "Dashboard",
+        "dashboard": "Analitika",
         "topics": "Mavzular"
       },
       "dashboard": {
@@ -1923,8 +1943,10 @@
             "retry": "Qayta urinish"
           }
         },
-        "table": "Jadval ko'rinishi"
-      }
+        "table": "Jadval ko'rinishi",
+        "title": "O'yinlar analitikasi"
+      },
+      "topicsTitle": "O'yin mavzulari"
     },
     "booksTabs": {
       "label": "Kitoblar bo'limlari",
@@ -2115,11 +2137,6 @@
         "subtitle": "Davrdagi darslik, taqdimot ochilishlari va o'yinlar",
         "empty": "Bu davrda hali faollik yo'q.",
         "barLabel": "{subject}: {books} darslik, {decks} taqdimot, {games} o'yin"
-      },
-      "actions": {
-        "decks": "Taqdimotlar",
-        "games": "O'yinlar",
-        "messages": "Xabarlar ({count})"
       }
     },
     "vocabulary": {
@@ -2142,7 +2159,7 @@
         "active": "Faol"
       },
       "errors": {
-        "required": "Bu maydon to'ldirilishi shart.",
+        "required": "Majburiy maydon",
         "tooLong": "Matn juda uzun."
       },
       "toast": {
@@ -2211,7 +2228,24 @@
         "update": "Yangilash",
         "confirm": "Import qilish ({count})",
         "done": "{created} ta qo'shildi, {updated} ta yangilandi"
+      },
+      "pos": {
+        "noun": "ot",
+        "verb": "fe'l",
+        "adjective": "sifat",
+        "adverb": "ravish",
+        "preposition": "ko'makchi",
+        "numeral": "son",
+        "pronoun": "olmosh",
+        "interjection": "undov",
+        "conjunction": "bog'lovchi",
+        "determiner": "aniqlovchi"
       }
+    },
+    "filters": {
+      "label": "Filtrlar",
+      "withCount": "Filtrlar ({count})",
+      "show": "Natijalarni ko'rsatish"
     }
   },
   "pdfBooks": {
@@ -4205,8 +4239,8 @@
             "step3Text": "Maket bo'lmasa, slaydlar fon bo'ladi: 1-slayd — titul, oddiy slaydlar uchun rasmsiz va bo'sh joyi eng keng slayd tanlanadi. Matnlar olib tashlanadi, rasm va bezaklar qoladi.",
             "step4": "Yuklang",
             "step4Text": ".pptx faylni «PPTX shablon yuklash» bilan yuklang. Sayt matn hududi, matn rangi va ajratilgan rangni o'zi taxmin qiladi.",
-            "step5": "Sozlamalarni tekshiring",
-            "step5Text": "Shablon kartasidagi «Sozlamalar»da titul va oddiy slayd uchun xavfsiz hududni (chetlardan foizda), matn rangini (och/to'q) va ajratilgan rangni o'zgartiring.",
+            "step5": "Slayd maketini tekshiring",
+            "step5Text": "Shablon kartasidagi «Slayd maketi»da har slayd turi uchun matnlarning joyi va ko'rinishini hamda fonni tekshirib, kerak bo'lsa o'zgartiring.",
             "tableTitle": "Eski shablonlar (8 maket)",
             "colLayout": "Maket",
             "colRequired": "Majburiy joylar",
@@ -4248,7 +4282,10 @@
             "unset": "Asosiy maket belgisi olib tashlandi",
             "setAction": "Asosiy qilish",
             "unsetAction": "Asosiylikni olib tashlash"
-          }
+          },
+          "more": "{name}: boshqa amallar",
+          "understood": "Tushunarli",
+          "cannotDeleteTitle": "Shablonni o'chirib bo'lmaydi"
         },
         "design": {
           "title": "«{name}» sozlamalari",
@@ -4351,7 +4388,7 @@
       },
       "tabs": {
         "label": "Taqdimotlar bo'limlari",
-        "list": "Taqdimotlar",
+        "list": "Barcha taqdimotlar",
         "templates": "Shablonlar",
         "analytics": "Analitika"
       },
@@ -4388,7 +4425,8 @@
         "downloadPptxLabel": "PPTX yuklab olish",
         "downloadFailed": "Faylni yuklab bo'lmadi",
         "free": "Erkin mavzu",
-        "book": "{book}"
+        "book": "{book}",
+        "more": "{name}: boshqa amallar"
       },
       "preview": {
         "meta": "{subject} · {grade}-sinf",
@@ -4502,7 +4540,8 @@
           "empty": "Mundarijasi bor darslik hali yo'q.",
           "draftBook": "Darslik yashirin",
           "books": "{count} ta darslik"
-        }
+        },
+        "title": "Taqdimotlar analitikasi"
       },
       "slideTypes": {
         "title": "Namuna JSON va limitlar",

@@ -40,6 +40,8 @@ export interface AdminNavItem {
   /** Pathname (til prefiksisiz) shu bo'limga tegishlimi. */
   isActive: (pathname: string) => boolean;
   allowed: (role: StaffRole) => boolean;
+  /** Mobil pastki menyuda doim ko'rinadi; qolganlari «Yana» ichida. */
+  primary?: boolean;
   /** Bo'limlar (tablar o'rniga); asosiy band faol bo'lganda ko'rinadi. */
   children?: AdminNavChild[];
 }
@@ -50,6 +52,7 @@ const within = (href: string) => (pathname: string) =>
 const ITEMS: AdminNavItem[] = [
   {
     key: "dashboard",
+    primary: true,
     href: ADMIN_ROUTES.home,
     icon: LayoutDashboard,
     isActive: (pathname) => pathname === ADMIN_ROUTES.home,
@@ -58,6 +61,7 @@ const ITEMS: AdminNavItem[] = [
   {
     // Maktab darsliklari, Kutubxona va kitoblar analitikasi — bitta sahifaning tablari.
     key: "books",
+    primary: true,
     href: ADMIN_ROUTES.pdfBooks,
     icon: BookOpen,
     isActive: (pathname) =>
@@ -90,6 +94,7 @@ const ITEMS: AdminNavItem[] = [
   },
   {
     key: "games",
+    primary: true,
     href: ADMIN_ROUTES.games,
     icon: Gamepad2,
     isActive: within(ADMIN_ROUTES.games),
@@ -120,6 +125,7 @@ const ITEMS: AdminNavItem[] = [
   },
   {
     key: "presentations",
+    primary: true,
     href: ADMIN_ROUTES.presentations,
     icon: Presentation,
     isActive: (pathname) =>

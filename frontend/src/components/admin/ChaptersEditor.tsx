@@ -31,9 +31,8 @@ import {
 } from "@/lib/admin/chapters";
 import { cn } from "@/lib/utils/cn";
 import { ChapterSlides, type SlidesContext } from "./ChapterSlides";
+import { ADMIN_ICON_BUTTON } from "./icon-button";
 
-const iconButton =
-  "text-muted hover:bg-subtle hover:text-foreground inline-flex size-11 shrink-0 items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent sm:size-10";
 const LIVE_PROBLEMS = new Set<RowProblem>(["pageOrder", "pageExceeds"]);
 const inputClasses =
   "border-border bg-surface text-foreground placeholder:text-muted hover:border-primary-300 aria-[invalid=true]:border-danger h-11 min-w-0 rounded-lg border px-3 text-sm shadow-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:h-10";
@@ -302,27 +301,30 @@ export function ChaptersEditor({
                   }
                   actions={
                     <>
-                      <button
-                        type="button"
-                        className={iconButton}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className={ADMIN_ICON_BUTTON}
                         disabled={disabled || index === 0}
                         aria-label={t("moveUp", { n: index + 1 })}
                         onClick={() => set(moveItem(value, index, -1))}
                       >
                         <ChevronUp className="size-5" aria-hidden />
-                      </button>
-                      <button
-                        type="button"
-                        className={iconButton}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className={ADMIN_ICON_BUTTON}
                         disabled={disabled || index === value.length - 1}
                         aria-label={t("moveDown", { n: index + 1 })}
                         onClick={() => set(moveItem(value, index, 1))}
                       >
                         <ChevronDown className="size-5" aria-hidden />
-                      </button>
-                      <button
-                        type="button"
-                        className={iconButton}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className={ADMIN_ICON_BUTTON}
                         disabled={disabled || index === 0}
                         aria-label={t("indent", { n: index + 1 })}
                         title={t("indentHint")}
@@ -330,26 +332,28 @@ export function ChaptersEditor({
                         onClick={() => set(indentRow(value, index))}
                       >
                         <IndentIncrease className="size-5" aria-hidden />
-                      </button>
-                      <button
-                        type="button"
-                        className={iconButton}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className={ADMIN_ICON_BUTTON}
                         disabled={disabled}
                         aria-label={t("addChildFor", { n: index + 1 })}
                         title={t("addChild")}
                         onClick={() => addChild(index)}
                       >
                         <ListPlus className="size-5" aria-hidden />
-                      </button>
-                      <button
-                        type="button"
-                        className={cn(iconButton, "hover:text-danger")}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className={cn(ADMIN_ICON_BUTTON, "hover:text-danger")}
                         disabled={disabled}
                         aria-label={t("remove", { n: index + 1 })}
                         onClick={() => set(value.filter((_, i) => i !== index))}
                       >
                         <Trash2 className="size-5" aria-hidden />
-                      </button>
+                      </Button>
                     </>
                   }
                 />
@@ -375,27 +379,30 @@ export function ChaptersEditor({
                     }
                     actions={
                       <>
-                        <button
-                          type="button"
-                          className={iconButton}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className={ADMIN_ICON_BUTTON}
                           disabled={disabled || childIndex === 0}
                           aria-label={t("moveUp", { n: `${index + 1}.${childIndex + 1}` })}
                           onClick={() => moveChild(index, childIndex, -1)}
                         >
                           <ChevronUp className="size-5" aria-hidden />
-                        </button>
-                        <button
-                          type="button"
-                          className={iconButton}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className={ADMIN_ICON_BUTTON}
                           disabled={disabled || childIndex === draft.children.length - 1}
                           aria-label={t("moveDown", { n: `${index + 1}.${childIndex + 1}` })}
                           onClick={() => moveChild(index, childIndex, 1)}
                         >
                           <ChevronDown className="size-5" aria-hidden />
-                        </button>
-                        <button
-                          type="button"
-                          className={iconButton}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className={ADMIN_ICON_BUTTON}
                           disabled={disabled}
                           aria-label={t("outdent", { n: `${index + 1}.${childIndex + 1}` })}
                           title={t("outdentHint")}
@@ -403,16 +410,17 @@ export function ChaptersEditor({
                           onClick={() => set(outdentRow(value, index, childIndex))}
                         >
                           <IndentDecrease className="size-5" aria-hidden />
-                        </button>
-                        <button
-                          type="button"
-                          className={cn(iconButton, "hover:text-danger")}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className={cn(ADMIN_ICON_BUTTON, "hover:text-danger")}
                           disabled={disabled}
                           aria-label={t("remove", { n: `${index + 1}.${childIndex + 1}` })}
                           onClick={() => removeChild(index, childIndex)}
                         >
                           <Trash2 className="size-5" aria-hidden />
-                        </button>
+                        </Button>
                       </>
                     }
                   />

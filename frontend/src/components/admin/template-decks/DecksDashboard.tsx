@@ -454,7 +454,7 @@ export function DecksDashboard({ nav }: { nav?: ReactNode }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t("decks.title")} description={t("decks.lead")} />
+      <PageHeader title={t("dashboard.title")} description={t("decks.lead")} />
       {nav}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div role="group" aria-label={t("dashboard.period")} className="flex gap-2">

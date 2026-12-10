@@ -3,21 +3,22 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Download,
   Eye,
   EyeOff,
   Globe,
   Pencil,
   Presentation,
   RotateCw,
-  Search,
   Trash2,
   X,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { GradeChips } from "@/components/admin/games/GradeChips";
+import { FilterBar, FilterSearch } from "@/components/admin/FilterBar";
 import { useDebouncedSearch } from "@/components/admin/useDebouncedSearch";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { OverflowMenu, type OverflowMenuItem } from "@/components/ui/OverflowMenu";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -39,13 +40,14 @@ import { ADMIN_DECKS_PAGE_SIZE, getTemplateDecksAdminApi } from "@/lib/template-
 import { deckKeys, deckQueries } from "@/lib/template-decks/queries";
 import type { DeckAdmin, DeckStatus } from "@/lib/template-decks/types";
 import { formatDate } from "@/lib/utils/format-date";
+import { GRADES } from "@/types/catalog";
 import type { LocalizedText } from "@/types/i18n";
 import { useAdminIdentity } from "../AdminRoleProvider";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { Pagination } from "../Pagination";
 import { QueryError } from "../QueryError";
 import { useAdminErrorText } from "../useAdminErrorText";
-import { DeckDownloadButtons } from "./DeckDownloadButtons";
+import { deckFiles, useDeckDownload } from "./DeckDownloadButtons";
 import { deckBadge, deckFileMissing, isEditableDeck, isRendering } from "./deck-meta";
 
 const ALL = "all";
@@ -80,65 +82,56 @@ function Filters({
   ];
 
   return (
-    <div role="search" aria-label={t("label")} className="flex flex-col gap-3">
-      <GradeChips
-        label={t("grade")}
-        allLabel={t("gradeAll")}
-        value={params.grade ?? null}
-        onChange={(grade) => update({ grade: grade ?? undefined })}
-      />
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div className="relative flex-1">
-          <Search
-            className="text-muted pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-            aria-hidden
-          />
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            aria-label={tl("search")}
-            placeholder={tl("search")}
-            className="border-input-border bg-surface placeholder:text-muted h-11 w-full rounded-lg border pr-3 pl-10 text-base shadow-xs sm:h-10 sm:text-sm"
-            data-testid="deck-search"
-          />
-        </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:w-[36rem]">
-          <Select
-            aria-label={t("kind")}
-            value={params.kind ?? ALL}
-            searchable={false}
-            options={[
-              { value: ALL, label: t("kindAll") },
-              ...DECK_KINDS.map((kind) => ({ value: kind, label: t(`kinds.${kind}`) })),
-            ]}
-            onChange={(value) =>
-              update({ kind: value === ALL ? undefined : (value as DeckKindFilter) })
-            }
-          />
-          <Select
-            aria-label={t("status")}
-            value={params.status ?? ALL}
-            searchable={false}
-            options={[
-              { value: ALL, label: t("statusAll") },
-              ...DECK_STATUSES.map((status) => ({
-                value: status,
-                label: t(`statuses.${status}`),
-              })),
-            ]}
-            onChange={(value) =>
-              update({ status: value === ALL ? undefined : (value as DeckStatus) })
-            }
-          />
-          <Select
-            aria-label={t("subject")}
-            value={params.subject ?? ALL}
-            options={subjectOptions}
-            onChange={(value) => update({ subject: value === ALL ? undefined : value })}
-          />
-        </div>
-      </div>
+    <div className="flex flex-col gap-3">
+      <FilterBar
+        label={t("label")}
+        active={[params.grade, params.kind, params.status, params.subject].filter(Boolean).length}
+        search={<FilterSearch value={search} onChange={setSearch} label={tl("search")} />}
+      >
+        <Select
+          aria-label={t("grade")}
+          value={params.grade ? String(params.grade) : ALL}
+          searchable={false}
+          options={[
+            { value: ALL, label: t("gradeAll") },
+            ...GRADES.map((grade) => ({ value: String(grade), label: t("gradeValue", { grade }) })),
+          ]}
+          onChange={(value) => update({ grade: value === ALL ? undefined : Number(value) })}
+        />
+        <Select
+          aria-label={t("kind")}
+          value={params.kind ?? ALL}
+          searchable={false}
+          options={[
+            { value: ALL, label: t("kindAll") },
+            ...DECK_KINDS.map((kind) => ({ value: kind, label: t(`kinds.${kind}`) })),
+          ]}
+          onChange={(value) =>
+            update({ kind: value === ALL ? undefined : (value as DeckKindFilter) })
+          }
+        />
+        <Select
+          aria-label={t("status")}
+          value={params.status ?? ALL}
+          searchable={false}
+          options={[
+            { value: ALL, label: t("statusAll") },
+            ...DECK_STATUSES.map((status) => ({
+              value: status,
+              label: t(`statuses.${status}`),
+            })),
+          ]}
+          onChange={(value) =>
+            update({ status: value === ALL ? undefined : (value as DeckStatus) })
+          }
+        />
+        <Select
+          aria-label={t("subject")}
+          value={params.subject ?? ALL}
+          options={subjectOptions}
+          onChange={(value) => update({ subject: value === ALL ? undefined : value })}
+        />
+      </FilterBar>
       <div className="text-muted flex min-h-8 flex-wrap items-center gap-3 text-sm">
         {total !== null && <span data-testid="deck-found">{t("found", { count: total })}</span>}
         {hasDeckFilters(params) && (
@@ -179,6 +172,114 @@ function DeckThumb({ deck }: { deck: DeckAdmin }) {
         <Presentation className="size-6" />
       )}
     </span>
+  );
+}
+
+/**
+ * Qator amallari: bitta ko'rinadigan (Tahrirlash; tahrirlab bo'lmasa Ko'rish), render xatosida
+ * «Qayta tayyorlash», qolgani «⋯» menyusida.
+ */
+function DeckActions({
+  deck,
+  canHide,
+  canRemove,
+  retrying,
+  toggling,
+  onRetry,
+  onEdit,
+  onPreview,
+  onToggle,
+  onDelete,
+}: {
+  deck: DeckAdmin;
+  canHide: boolean;
+  canRemove: boolean;
+  retrying: boolean;
+  toggling: boolean;
+  onRetry: () => void;
+  onEdit: () => void;
+  onPreview: () => void;
+  onToggle: () => void;
+  onDelete: () => void;
+}) {
+  const t = useTranslations("templateDecks.admin.add.list");
+  const tr = useTranslations("templateDecks.admin.row");
+  const download = useDeckDownload(deck);
+  const editable = isEditableDeck(deck);
+  const published = deck.status === "published";
+  const view = {
+    id: "view",
+    label: tr("view"),
+    icon: <Eye className="size-4" />,
+    onSelect: onPreview,
+  };
+
+  const items: OverflowMenuItem[] = [
+    ...(editable ? [{ ...view, testId: "deck-view" }] : []),
+    ...deckFiles(deck).map((kind) => ({
+      id: kind,
+      label: kind === "pdf" ? tr("downloadPdfLabel") : tr("downloadPptxLabel"),
+      icon: <Download className="size-4" />,
+      onSelect: () => download.mutate(kind),
+      testId: `deck-download-${kind}`,
+    })),
+    ...(canHide
+      ? [
+          {
+            id: "visibility",
+            label: published ? t("unpublish") : t("publish"),
+            icon: published ? <EyeOff className="size-4" /> : <Globe className="size-4" />,
+            onSelect: onToggle,
+            testId: "deck-visibility",
+          },
+        ]
+      : []),
+    ...(canRemove
+      ? [
+          {
+            id: "delete",
+            label: t("delete"),
+            icon: <Trash2 className="size-4" />,
+            onSelect: onDelete,
+            danger: true,
+            testId: "deck-delete",
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-1">
+      {deck.render_status === "failed" && (
+        <Button variant="ghost" size="sm" className="gap-1.5" loading={retrying} onClick={onRetry}>
+          <RotateCw className="size-4" aria-hidden="true" />
+          {t("retryRender")}
+        </Button>
+      )}
+      {editable ? (
+        <Button variant="secondary" size="sm" className="gap-1.5" onClick={onEdit}>
+          <Pencil className="size-4" aria-hidden="true" />
+          {t("edit")}
+        </Button>
+      ) : (
+        <Button
+          variant="secondary"
+          size="sm"
+          className="gap-1.5"
+          onClick={onPreview}
+          data-testid="deck-view"
+        >
+          <Eye className="size-4" aria-hidden="true" />
+          {tr("view")}
+        </Button>
+      )}
+      <OverflowMenu
+        items={items}
+        label={tr("more", { name: deck.topic || deck.title })}
+        busy={toggling || download.isPending}
+        testId="deck-more"
+      />
+    </div>
   );
 }
 
@@ -326,69 +427,18 @@ export function DeckList({
                     </span>
                   </span>
                 </button>
-                <div className="flex flex-wrap items-center gap-1 lg:justify-end">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="gap-1.5"
-                    onClick={() => onPreview(deck)}
-                    data-testid="deck-view"
-                  >
-                    <Eye className="size-4" aria-hidden="true" />
-                    {tr("view")}
-                  </Button>
-                  <DeckDownloadButtons deck={deck} />
-                  {failed && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="gap-1.5"
-                      loading={rerender.isPending && rerender.variables?.id === deck.id}
-                      onClick={() => rerender.mutate(deck)}
-                    >
-                      <RotateCw className="size-4" aria-hidden="true" />
-                      {t("retryRender")}
-                    </Button>
-                  )}
-                  {isEditableDeck(deck) && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="gap-1.5"
-                      onClick={() => onEdit(deck)}
-                    >
-                      <Pencil className="size-4" aria-hidden="true" />
-                      {t("edit")}
-                    </Button>
-                  )}
-                  {(!published || canUnpublish(role)) && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="gap-1.5"
-                      loading={visibility.isPending && visibility.variables?.id === deck.id}
-                      onClick={() => visibility.mutate(deck)}
-                    >
-                      {published ? (
-                        <EyeOff className="size-4" aria-hidden="true" />
-                      ) : (
-                        <Globe className="size-4" aria-hidden="true" />
-                      )}
-                      {published ? t("unpublish") : t("publish")}
-                    </Button>
-                  )}
-                  {canDelete(role) && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-danger gap-1.5"
-                      onClick={() => setToDelete(deck)}
-                    >
-                      <Trash2 className="size-4" aria-hidden="true" />
-                      {t("delete")}
-                    </Button>
-                  )}
-                </div>
+                <DeckActions
+                  deck={deck}
+                  canHide={!published || canUnpublish(role)}
+                  canRemove={canDelete(role)}
+                  retrying={rerender.isPending && rerender.variables?.id === deck.id}
+                  toggling={visibility.isPending && visibility.variables?.id === deck.id}
+                  onRetry={() => rerender.mutate(deck)}
+                  onEdit={() => onEdit(deck)}
+                  onPreview={() => onPreview(deck)}
+                  onToggle={() => visibility.mutate(deck)}
+                  onDelete={() => setToDelete(deck)}
+                />
               </li>
             );
           })}

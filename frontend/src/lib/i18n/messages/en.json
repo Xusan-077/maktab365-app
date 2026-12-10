@@ -810,9 +810,9 @@
         "textbooks": "School textbooks",
         "library": "Library",
         "booksAnalytics": "Analytics",
-        "gamesDashboard": "Dashboard",
+        "gamesDashboard": "Analytics",
         "gameTopics": "Topics",
-        "decks": "Presentations",
+        "decks": "All presentations",
         "templates": "Templates",
         "decksAnalytics": "Analytics"
       },
@@ -834,7 +834,8 @@
       "deckAdd": "Add presentation",
       "templates": "Templates",
       "decks": "Presentations",
-      "vocabulary": "Word base"
+      "vocabulary": "Word base",
+      "more": "More"
     },
     "roles": {
       "student": "Student",
@@ -844,7 +845,7 @@
     },
     "topbar": {
       "searchLabel": "Search books",
-      "searchPlaceholder": "Search books"
+      "searchPlaceholder": "Search textbooks"
     },
     "common": {
       "loading": "Loading…",
@@ -872,7 +873,7 @@
       "published": "Visible"
     },
     "dashboard": {
-      "title": "Admin dashboard",
+      "title": "Home",
       "description": "Books, subjects and recent changes.",
       "allBooks": "All books",
       "loading": "Loading numbers",
@@ -887,9 +888,8 @@
       "subjects": "Subjects",
       "refresh": "Refresh",
       "quickTitle": "Quick actions",
-      "addBook": "Add PDF book",
+      "addBook": "Add textbook",
       "bulkUpload": "Bulk upload",
-      "addSubject": "Manage subjects",
       "stats": "Statistics",
       "published": "Published",
       "publishedHint": "Visible to students",
@@ -913,7 +913,18 @@
         "block": "blocked:",
         "unblock": "unblocked:",
         "role_change": "changed the role of:",
-        "ocr_request": "requested OCR for"
+        "ocr_request": "requested OCR for",
+        "publish": "published",
+        "unpublish": "unpublished",
+        "import": "imported",
+        "duplicate": "duplicated",
+        "pdf_upload": "uploaded a PDF for",
+        "html_upload": "uploaded HTML for",
+        "cover_upload": "uploaded a cover for",
+        "cover_remove": "removed the cover of",
+        "download_pdf": "downloaded the PDF of",
+        "slides_upload": "uploaded slides for",
+        "slides_delete": "deleted slides of"
       },
       "targets": {
         "book": "book",
@@ -922,8 +933,15 @@
         "subject": "subject",
         "file": "file",
         "user": "user",
-        "pdf_book": "PDF book",
-        "support_message": "message"
+        "pdf_book": "textbook",
+        "support_message": "message",
+        "book_type": "book type",
+        "deck_template": "template",
+        "game_topic": "game topic",
+        "pdf_book_slides": "textbook slides",
+        "presentation": "presentation",
+        "question": "question",
+        "vocabulary_word": "word"
       }
     },
     "books": {
@@ -1097,7 +1115,7 @@
         "options_one_correct": "Exactly one correct answer is required",
         "text_too_long": "Text is too long",
         "ids_mismatch": "The list is out of date — reload the page",
-        "title_required": "Enter a title.",
+        "title_required": "Required field",
         "duplicate": "This word already exists.",
         "word_invalid": "Only letters, spaces, hyphens and apostrophes are allowed."
       },
@@ -1167,9 +1185,9 @@
       "emptyFiltered": "No subjects in this grade."
     },
     "pdfBooks": {
-      "title": "Books (PDF)",
+      "title": "School textbooks",
       "description": "Upload, publish and manage PDF textbooks. Students read them page by page.",
-      "new": "Add PDF book",
+      "new": "Add textbook",
       "loading": "Loading PDF books",
       "empty": "No PDF books yet. Add the first one.",
       "emptyFiltered": "No PDF books match these filters.",
@@ -1209,7 +1227,7 @@
       }
     },
     "pdfWizard": {
-      "createTitle": "New PDF book",
+      "createTitle": "New textbook",
       "createDescription": "Pick the grade and subject, then enter the title and upload the PDF.",
       "steps": {
         "label": "Steps",
@@ -1240,8 +1258,8 @@
       "subjectReset": "This subject is not taught in grade {grade}: the choice was cleared. Pick another subject."
     },
     "pdfEdit": {
-      "editTitle": "Edit PDF book",
-      "backToList": "← PDF books",
+      "editTitle": "Edit textbook",
+      "backToList": "Back to textbooks",
       "formLabel": "PDF book details",
       "info": {
         "pages": "Pages",
@@ -1368,7 +1386,7 @@
     "bulk": {
       "title": "Bulk upload",
       "description": "Drop several PDFs: grade, subject and title are guessed from the file name. Review them and create all as drafts.",
-      "back": "← PDF book list",
+      "back": "Back to textbooks",
       "drop": "Drop PDF files here or choose them",
       "choose": "Choose files",
       "review": "Review: {count} files",
@@ -1418,7 +1436,7 @@
         "status": "Status",
         "kind": "Type",
         "bookLabel": "Textbook",
-        "allStatuses": "All statuses (no spam)",
+        "allStatuses": "All except spam",
         "allKinds": "All types",
         "allBooks": "All textbooks",
         "book": "{title}, grade {grade} · {count}"
@@ -1440,7 +1458,7 @@
     },
     "topic": {
       "metaTitle": "Topic materials",
-      "backToBook": "← Back to book",
+      "backToBook": "Back to textbook",
       "notFoundTitle": "Topic not found",
       "notFound": "This section isn’t in the book’s table of contents. Check that the contents are saved.",
       "tabsLabel": "Topic sections",
@@ -1609,7 +1627,7 @@
         "saveAndContinue": "Save and upload PDF",
         "saved": "Saved",
         "created": "Book created. Now upload the PDF.",
-        "titleRequired": "Enter a title",
+        "titleRequired": "Required field",
         "titleTooLong": "Up to 255 characters",
         "authorTooLong": "Up to 255 characters",
         "descriptionTooLong": "Up to 4000 characters",
@@ -1622,7 +1640,9 @@
           "fiction": "Fiction text",
           "math": "Math (solutions)",
           "test": "Test collection (key)"
-        }
+        },
+        "requiredHint": "Required field",
+        "typeHint": "If not selected, the book goes to “Other”"
       },
       "file": {
         "title": "PDF file",
@@ -1676,15 +1696,15 @@
       },
       "manageTypes": "Manage types",
       "types": {
-        "metaTitle": "Library types",
-        "title": "Library types",
+        "metaTitle": "Book types",
+        "title": "Book types",
         "description": "Catalog groups for books. An empty type can be deleted; the system type cannot.",
         "back": "Back to library",
         "add": "Add type",
         "createTitle": "New type",
         "editTitle": "Edit type",
         "name": "Name",
-        "nameRequired": "Enter the Uzbek name",
+        "nameRequired": "Required field",
         "order": "Order",
         "orderHint": "Lower numbers appear first.",
         "active": "Visible on the site",
@@ -1727,7 +1747,7 @@
       "metaTitle": "Games",
       "title": "Games",
       "description": "Questions for Mystery Box, Wheel of Luck and Tug of War. Add them to a textbook topic or to a standalone topic.",
-      "add": "New topic",
+      "add": "Add topic",
       "searchLabel": "Topic or textbook name",
       "filters": {
         "gradesLabel": "By grade",
@@ -1832,7 +1852,7 @@
       },
       "tabs": {
         "label": "Games sections",
-        "dashboard": "Dashboard",
+        "dashboard": "Analytics",
         "topics": "Topics"
       },
       "dashboard": {
@@ -1923,8 +1943,10 @@
             "retry": "Try again"
           }
         },
-        "table": "Table view"
-      }
+        "table": "Table view",
+        "title": "Games analytics"
+      },
+      "topicsTitle": "Game topics"
     },
     "booksTabs": {
       "label": "Book sections",
@@ -2115,11 +2137,6 @@
         "subtitle": "Textbook and presentation opens and games in the period",
         "empty": "No activity in this period yet.",
         "barLabel": "{subject}: {books} textbooks, {decks} presentations, {games} games"
-      },
-      "actions": {
-        "decks": "Presentations",
-        "games": "Games",
-        "messages": "Messages ({count})"
       }
     },
     "vocabulary": {
@@ -2142,7 +2159,7 @@
         "active": "Active"
       },
       "errors": {
-        "required": "This field is required.",
+        "required": "Required field",
         "tooLong": "The text is too long."
       },
       "toast": {
@@ -2211,7 +2228,24 @@
         "update": "Update them",
         "confirm": "Import ({count})",
         "done": "{created} added, {updated} updated"
+      },
+      "pos": {
+        "noun": "noun",
+        "verb": "verb",
+        "adjective": "adjective",
+        "adverb": "adverb",
+        "preposition": "preposition",
+        "numeral": "numeral",
+        "pronoun": "pronoun",
+        "interjection": "interjection",
+        "conjunction": "conjunction",
+        "determiner": "determiner"
       }
+    },
+    "filters": {
+      "label": "Filters",
+      "withCount": "Filters ({count})",
+      "show": "Show results"
     }
   },
   "pdfBooks": {
@@ -4205,8 +4239,8 @@
             "step3Text": "Without layouts the slides become backgrounds: slide 1 is the title, and for regular slides the slide with no pictures and the most free space is picked. Text is removed; pictures and decoration stay.",
             "step4": "Upload",
             "step4Text": "Upload the .pptx with “Upload PPTX template”. The site guesses the text area, text colour and accent colour itself.",
-            "step5": "Check the settings",
-            "step5Text": "In the template card’s “Settings”, change the safe area (percent from the edges), text colour (light/dark) and accent colour for the title and regular slides.",
+            "step5": "Check the slide layout",
+            "step5Text": "Open “Slide layout” on the template card: for each slide type, check the position and style of the text and the background, and adjust if needed.",
             "tableTitle": "Old templates (8 layouts)",
             "colLayout": "Layout",
             "colRequired": "Required boxes",
@@ -4248,7 +4282,10 @@
             "unset": "Base layout removed",
             "setAction": "Make base",
             "unsetAction": "Remove base"
-          }
+          },
+          "more": "{name}: more actions",
+          "understood": "Got it",
+          "cannotDeleteTitle": "The template can’t be deleted"
         },
         "design": {
           "title": "“{name}” settings",
@@ -4351,7 +4388,7 @@
       },
       "tabs": {
         "label": "Presentation sections",
-        "list": "Presentations",
+        "list": "All presentations",
         "templates": "Templates",
         "analytics": "Analytics"
       },
@@ -4388,7 +4425,8 @@
         "downloadPptxLabel": "Download PPTX",
         "downloadFailed": "Couldn't download the file",
         "free": "Free topic",
-        "book": "{book}"
+        "book": "{book}",
+        "more": "{name}: more actions"
       },
       "preview": {
         "meta": "{subject} · Grade {grade}",
@@ -4502,7 +4540,8 @@
           "empty": "No textbooks with contents yet.",
           "draftBook": "Textbook hidden",
           "books": "{count} textbooks"
-        }
+        },
+        "title": "Presentations analytics"
       },
       "slideTypes": {
         "title": "Sample JSON and limits",

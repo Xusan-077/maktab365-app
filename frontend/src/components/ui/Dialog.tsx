@@ -16,6 +16,18 @@ export interface DialogProps {
   className?: string;
 }
 
+/**
+ * Uzun formali dialogning tugmalari: pastda yopishib turadi — «Saqlash» skrollsiz ko'rinadi.
+ * Formaning eng oxirgi bolasi bo'lsin.
+ */
+export function DialogFooter({ children }: { children: ReactNode }) {
+  return (
+    <div className="border-border bg-surface sticky -bottom-5 z-10 -mx-5 -mb-5 flex flex-wrap justify-end gap-2 border-t px-5 py-3">
+      {children}
+    </div>
+  );
+}
+
 /** Native `<dialog>` + `showModal()`: focus trap, Esc bilan yopish va fokusni qaytarish brauzer tomonidan. */
 export function Dialog({
   open,
@@ -63,7 +75,7 @@ export function Dialog({
     >
       <div
         className={cn(
-          "flex flex-col gap-4 overflow-y-auto p-5",
+          "flex scroll-pb-20 flex-col gap-4 overflow-y-auto p-5",
           placement === "right" || placement === "left" ? "h-full" : "max-h-[85dvh]",
         )}
       >

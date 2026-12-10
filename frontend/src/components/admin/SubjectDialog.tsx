@@ -6,7 +6,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Controller, useForm, type Resolver } from "react-hook-form";
 import { Button } from "@/components/ui/Button";
-import { Dialog } from "@/components/ui/Dialog";
+import { Dialog, DialogFooter } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { getAdminApi } from "@/lib/admin/api";
@@ -159,14 +159,14 @@ function SubjectFormBody({
           {errorText(save.error)}
         </p>
       )}
-      <div className="flex justify-end gap-2">
+      <DialogFooter>
         <Button variant="secondary" onClick={onDone}>
           {tc("cancel")}
         </Button>
         <Button type="submit" loading={save.isPending} disabled={grades.length === 0}>
           {subject ? tc("save") : tc("create")}
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }

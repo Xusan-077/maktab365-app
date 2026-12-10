@@ -986,6 +986,43 @@ describe("PdfReader: zoom kitob bo'yicha eslab qolinadi", () => {
   });
 });
 
+describe("PdfReader: telefon (360px)", () => {
+  beforeEach(() => {
+    window.matchMedia = ((query: string) => ({
+      matches: query.startsWith("(max-width"),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+  });
+
+  it("sarlavhada zoom, chizish va «Mavzu» yo'q — chizish va «Mavzu» «⋯» menyusida", async () => {
+    setup("page=12", { chapters: CHAPTERS });
+    await currentPage();
+    expect(screen.queryByTestId("book-zoom")).toBeNull();
+    expect(screen.queryByTestId("draw-toggle")).toBeNull();
+    expect(screen.queryByTestId("pdf-topic-open")).toBeNull();
+    fireEvent.click(screen.getByTestId("pdf-more"));
+    fireEvent.click(screen.getByTestId("pdf-topic-open"));
+    const panel = await screen.findByTestId("topic-panel");
+    fireEvent.keyDown(panel, { key: "Escape" });
+    fireEvent.click(screen.getByTestId("pdf-more"));
+    fireEvent.click(screen.getByTestId("draw-toggle"));
+    expect(await screen.findByTestId("draw-toolbar")).toBeTruthy();
+  });
+
+  it("bet raqami pastki panelda kiritiladi", async () => {
+    setup("page=5");
+    await currentPage();
+    const bar = screen.getByTestId("reader-floating-nav");
+    const input = within(bar).getByTestId("pdf-page-input");
+    fireEvent.change(input, { target: { value: "32" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(nav.replace).toHaveBeenLastCalledWith("/darsliklar/book-1?page=32", { scroll: false });
+    expect(bar.ownerDocument.querySelectorAll('[data-testid="pdf-page-input"]')).toHaveLength(1);
+  });
+});
+
 describe("PdfReader: chizish rejimi", () => {
   it("tugma panelni ochadi (pastki navigatsiya o'rnida), Esc yopadi", async () => {
     setup("page=5");

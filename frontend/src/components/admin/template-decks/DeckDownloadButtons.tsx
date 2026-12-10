@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/Button";
 import { useToast } from "@/hooks/useToast";
 import { getTemplateDecksAdminApi } from "@/lib/template-decks/admin-api";
 import type { DeckAdmin, DeckFileKind } from "@/lib/template-decks/types";
-import { cn } from "@/lib/utils/cn";
 
 /** Fayl nomi bilan yuklab olish (R2'da `attachment` bilan imzolangan havola). */
 function save(url: string, filename: string) {
@@ -26,6 +25,17 @@ export const deckFiles = (deck: DeckAdmin): DeckFileKind[] => [
   ...(deck.pptx_url ? (["pptx"] as const) : []),
 ];
 
+/** Faylni yuklab olish: tugmalar va qator menyusi uchun bitta mutatsiya. */
+export function useDeckDownload(deck: DeckAdmin) {
+  const t = useTranslations("templateDecks.admin.row");
+  const { toast } = useToast();
+  return useMutation({
+    mutationFn: (kind: DeckFileKind) => getTemplateDecksAdminApi().download(deck.id, kind),
+    onSuccess: ({ url, filename }) => save(url, filename),
+    onError: () => toast({ variant: "error", title: t("downloadFailed") }),
+  });
+}
+
 /**
  * «PDF» va «PPTX» yuklab olish tugmalari — ikkala turdagi taqdimot uchun bir xil (PPTX faqat
  * shablonli taqdimotda). `tone="dark"` — to'liq ekran ko'rgich sarlavhasida.
@@ -40,12 +50,7 @@ export function DeckDownloadButtons({
   size?: "sm" | "md";
 }) {
   const t = useTranslations("templateDecks.admin.row");
-  const { toast } = useToast();
-  const download = useMutation({
-    mutationFn: (kind: DeckFileKind) => getTemplateDecksAdminApi().download(deck.id, kind),
-    onSuccess: ({ url, filename }) => save(url, filename),
-    onError: () => toast({ variant: "error", title: t("downloadFailed") }),
-  });
+  const download = useDeckDownload(deck);
   const files = deckFiles(deck);
   if (files.length === 0) return null;
   return (
@@ -71,7 +76,7 @@ export function DeckDownloadButtons({
             key={kind}
             variant={size === "md" ? "secondary" : "ghost"}
             size={size}
-            className={cn("gap-1.5")}
+            className="gap-1.5"
             loading={pending}
             onClick={() => download.mutate(kind)}
             aria-label={label}

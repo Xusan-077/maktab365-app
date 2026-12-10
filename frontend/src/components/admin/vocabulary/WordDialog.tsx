@@ -7,7 +7,7 @@ import { ImagePlus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Controller, useForm, useWatch, type Resolver } from "react-hook-form";
 import { Button } from "@/components/ui/Button";
-import { Dialog } from "@/components/ui/Dialog";
+import { Dialog, DialogFooter } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Switch } from "@/components/ui/Switch";
@@ -176,14 +176,14 @@ export function WordDialog({ word, defaultLanguage, onClose }: WordDialogProps) 
             {fieldError(save.error, "word") ?? errorText(save.error ?? upload.error)}
           </p>
         )}
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <Button variant="secondary" onClick={onClose}>
             {tc("cancel")}
           </Button>
           <Button type="submit" loading={save.isPending} disabled={upload.isPending}>
             {t("save")}
           </Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   );

@@ -46,15 +46,13 @@ import { QueryError } from "../QueryError";
 import { useAdminErrorText } from "../useAdminErrorText";
 import { QuestionDialog } from "./QuestionDialog";
 import { QuestionImportDialog } from "./QuestionImportDialog";
+import { ADMIN_ICON_BUTTON } from "../icon-button";
 
 const DIFFICULTY_BADGE: Record<QuestionDifficulty, BadgeVariant> = {
   easy: "success",
   medium: "primary",
   hard: "accent",
 };
-
-const iconButton =
-  "text-muted hover:bg-subtle hover:text-foreground inline-flex size-11 shrink-0 items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-40";
 
 interface QuestionRowProps {
   question: AdminQuestion;
@@ -105,17 +103,21 @@ function QuestionRow({
         !active && "opacity-70",
       )}
     >
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="icon"
         ref={setActivatorNodeRef}
         {...attributes}
         {...listeners}
         disabled={disabled}
         aria-label={t("drag", { n })}
-        className={cn(iconButton, "cursor-grab touch-none active:cursor-grabbing")}
+        className={cn(
+          ADMIN_ICON_BUTTON,
+          "cursor-grab touch-none active:cursor-grabbing aria-disabled:pointer-events-auto aria-disabled:opacity-40",
+        )}
       >
         <GripVertical className="size-5" aria-hidden />
-      </button>
+      </Button>
       <span className="text-muted w-6 shrink-0 text-right text-sm tabular-nums">{n}</span>
       <div className="min-w-0 flex-1 basis-48">
         <p className="text-foreground line-clamp-2 text-sm font-medium">
@@ -140,18 +142,25 @@ function QuestionRow({
         className="w-auto shrink-0"
         testId="question-active"
       />
-      <button type="button" onClick={onEdit} aria-label={t("edit", { n })} className={iconButton}>
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={onEdit}
+        aria-label={t("edit", { n })}
+        className={ADMIN_ICON_BUTTON}
+      >
         <Pencil className="size-4" aria-hidden />
-      </button>
+      </Button>
       {deletable && (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={onDelete}
           aria-label={t("remove", { n })}
-          className={cn(iconButton, "hover:text-danger")}
+          className={cn(ADMIN_ICON_BUTTON, "hover:text-danger")}
         >
           <Trash2 className="size-4" aria-hidden />
-        </button>
+        </Button>
       )}
     </li>
   );

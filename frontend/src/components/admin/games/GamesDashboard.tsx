@@ -47,9 +47,11 @@ import { getLocalized } from "@/lib/i18n/localized";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { TopicPagesDialog, type TopicPagesTarget } from "./TopicPagesDialog";
 import { cn } from "@/lib/utils/cn";
+import { TABLE_HEAD, TableFrame } from "@/components/admin/TableFrame";
 import { formatDate } from "@/lib/utils/format-date";
 import { BarList, ColumnChart } from "./DashboardCharts";
 import { Kpi, Panel, SimpleTable } from "./DashboardParts";
+import { Button } from "@/components/ui/Button";
 
 const PERIODS: readonly GameDashboardPeriod[] = [7, 30, 90];
 
@@ -329,10 +331,10 @@ function TopicsTable({
   const t = useTranslations("admin.games.dashboard.coverage");
   const [pages, setPages] = useState<TopicPagesTarget | null>(null);
   return (
-    <div className="border-border overflow-x-auto rounded-lg border">
+    <TableFrame>
       <TopicPagesDialog target={pages} onClose={() => setPages(null)} />
       <table className="w-full min-w-[640px] text-left text-sm">
-        <thead className="bg-subtle text-muted">
+        <thead className={TABLE_HEAD}>
           <tr>
             <th className="px-3 py-2 font-medium">{t("topic")}</th>
             <th className="px-3 py-2 text-right font-medium">{t("questions")}</th>
@@ -413,8 +415,9 @@ function TopicsTable({
                 {bookId && (
                   <td className="px-2 py-1 text-right">
                     {topic.page !== null && topic.end_page !== null && (
-                      <button
-                        type="button"
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
                         onClick={() =>
                           setPages({
                             bookId,
@@ -426,10 +429,10 @@ function TopicsTable({
                         aria-label={t("openPages", { topic: topic.title })}
                         title={t("openPagesShort")}
                         data-testid="coverage-open-pages"
-                        className="text-muted hover:bg-subtle hover:text-foreground inline-flex size-9 items-center justify-center rounded-lg transition-colors"
+                        className="text-muted hover:text-foreground motion-safe:active:scale-100"
                       >
                         <FileText aria-hidden className="size-4" />
-                      </button>
+                      </Button>
                     )}
                   </td>
                 )}
@@ -438,7 +441,7 @@ function TopicsTable({
           })}
         </tbody>
       </table>
-    </div>
+    </TableFrame>
   );
 }
 
@@ -670,7 +673,7 @@ export function GamesDashboard({ nav, returnTo }: { nav?: ReactNode; returnTo: s
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t("title")} description={t("description")} />
+      <PageHeader title={t("dashboard.title")} description={t("description")} />
       {nav}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div role="group" aria-label={t("dashboard.period")} className="flex gap-2">

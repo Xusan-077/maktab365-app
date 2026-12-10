@@ -37,6 +37,27 @@ Jarayonlarni hech qachon nomi bilan (`taskkill /IM python.exe` va h.k.) to'xtatm
 - `teacher` (o'qituvchi) — frontend `/ustoz`.
 - Mehmon (accountsiz) — ommaviy sahifalar.
 
+## Kod sifati
+
+- Funksiyalar qisqa bo'lsin, bitta ish qilsin.
+- Takror kod yozma, mavjudini qayta ishlat.
+- Keraksiz abstraksiya va izoh qo'shma.
+- Faqat so'ralgan vazifaga tegishli kodni o'zgartir.
+
+## Skill va pluginlar
+
+Vazifaga mosini ishlat, hammasini birdan emas. O'rnatilmagan bo'lsa, buni ayt va usiz davom et.
+
+| Qachon                                                    | Nima ishlatiladi        |
+| --------------------------------------------------------- | ----------------------- |
+| Yangi sahifa yoki komponent dizayni                       | `frontend-design`       |
+| UX qarorlari: forma, navigatsiya, mobil, a11y             | `ui-ux-pro-max`         |
+| Tayyor UI kodini tekshirish                               | `web-design-guidelines` |
+| Kod yozib bo'lingach, o'zgargan fayllarni soddalashtirish | `code-simplifier`       |
+
+- Mavjud brend (`brand/`) va dizayn tizimi skill tavsiyalaridan ustun: yangi rang, shrift yoki UI kutubxonasi so'ralmasa qo'shilmaydi.
+- Soddalashtirish xatti-harakatni o'zgartirmaydi; undan keyin testlarni qayta ishga tushir.
+
 ## Bosqich tayyor mezoni (Definition of Done)
 
 1. Backend: `ruff` va `pytest` yashil.

@@ -2,7 +2,7 @@
 
 import { useMemo, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BookMarked, Pencil, Plus, Search, Settings2, X } from "lucide-react";
+import { BookMarked, Pencil, Plus, Settings2, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Pagination } from "@/components/admin/Pagination";
@@ -29,6 +29,7 @@ import {
   withLibraryFilter,
 } from "@/lib/library/list-params";
 import { cn } from "@/lib/utils/cn";
+import { FilterBar, FilterSearch } from "@/components/admin/FilterBar";
 import { formatDate } from "@/lib/utils/format-date";
 import { GRADES } from "@/types/catalog";
 
@@ -120,21 +121,10 @@ function Filters({
   ];
 
   return (
-    <div role="search" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <div className="relative">
-        <Search
-          className="text-muted pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-          aria-hidden
-        />
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          aria-label={t("searchLabel")}
-          placeholder={t("searchLabel")}
-          className="border-input-border bg-surface placeholder:text-muted h-11 w-full rounded-lg border pr-3 pl-10 text-base shadow-xs sm:h-10 sm:text-sm"
-        />
-      </div>
+    <FilterBar
+      active={[params.grade, params.language, params.status].filter(Boolean).length}
+      search={<FilterSearch value={search} onChange={setSearch} label={t("searchLabel")} />}
+    >
       <Select
         aria-label={tg("filters.grade")}
         value={params.grade ? String(params.grade) : ALL}
@@ -158,7 +148,7 @@ function Filters({
           update({ status: value === "published" || value === "draft" ? value : undefined })
         }
       />
-    </div>
+    </FilterBar>
   );
 }
 

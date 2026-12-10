@@ -7,14 +7,13 @@ import { ImagePlus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Controller, get, useForm, type Resolver } from "react-hook-form";
 import { Button } from "@/components/ui/Button";
-import { Dialog } from "@/components/ui/Dialog";
+import { Dialog, DialogFooter } from "@/components/ui/Dialog";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Switch } from "@/components/ui/Switch";
 import { getAdminApi } from "@/lib/admin/api";
 import { adminKeys } from "@/lib/admin/queries";
 import { OPTION_LETTERS, toQuestionForm, toQuestionInput } from "@/lib/admin/questions";
 import type { AdminQuestion } from "@/lib/admin/types";
-import { cn } from "@/lib/utils/cn";
 import { DIFFICULTIES, questionSchema, type QuestionFormValues } from "@/lib/validation/questions";
 import { LocalizedFields } from "../LocalizedFields";
 import { useAdminErrorText, useAdminFieldErrorText } from "../useAdminErrorText";
@@ -255,14 +254,14 @@ function QuestionForm({
           {serverError ?? errorText(save.error)}
         </p>
       )}
-      <div className={cn("flex justify-end gap-2")}>
+      <DialogFooter>
         <Button variant="secondary" onClick={onDone}>
           {tc("cancel")}
         </Button>
         <Button type="submit" loading={save.isPending}>
           {question ? tc("save") : tc("create")}
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }
