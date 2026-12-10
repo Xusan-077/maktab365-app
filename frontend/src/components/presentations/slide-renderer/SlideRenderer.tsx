@@ -14,7 +14,7 @@ import {
   resolveBackground,
   type SlideBackgrounds,
 } from "@/lib/presentations/slide-renderer/background";
-import { hasSavedLayout, type SlideLayouts } from "@/lib/presentations/slide-renderer/layout";
+import { hasElementDefs, type SlideLayouts } from "@/lib/presentations/slide-renderer/layout";
 import { cn } from "@/lib/utils/cn";
 import { FitGroup, FitReportContext } from "./FitText";
 import { fontStack } from "./fonts";
@@ -60,8 +60,9 @@ export interface SlideRendererProps {
   /** Rasm yo'li (`image.asset_id`) → manzil. Berilmasa faqat JSON'dagi `image.url` ishlatiladi;
    * rasm bo'lmasa — backend kabi tavsifli joy yoki matn kengayadi. */
   imageUrl?: ImageUrlResolver;
-  /** Shablonning elementlar maketi (`template.slide_layouts`): shu tur uchun saqlangani bo'lsa
-   * slayd absolute elementlar bilan chiziladi, bo'lmasa — standart maket. */
+  /** Shablonning elementlar maketi (`template.slide_layouts`). Berilsa (bo'sh `{}` ham) maketli
+   * turlar absolute elementlar bilan chiziladi — saqlanmagan tur standart joylarda (`ELEMENT_DEFS`);
+   * berilmasa (`null`) — renderer'ning o'z kartali maketi. */
   layouts?: SlideLayouts | null;
   /** Shablonning tur fonlari (`template.slide_backgrounds`): shu tur uchun saqlangani bo'lsa
    * odatiy fon o'rniga shu chiziladi (matn ranglari unga moslanadi), bo'lmasa — shablon foni. */
@@ -253,7 +254,9 @@ export function SlideRenderer({
   }, [overflow, onOverflow]);
 
   const supported = toSupported(slide);
-  const laidOut = hasSavedLayout(slide.type, layouts);
+  // Backend `layout_render.has_layout` bilan bir xil: maket berilgan bo'lsa (bo'sh `{}` ham) maketli
+  // tur shu tur uchun saqlanmagan bo'lsa ham standart joylarda chiziladi — PPTX/PDF ham shunday.
+  const laidOut = layouts != null && hasElementDefs(slide.type);
   const title = typeof slide.title === "string" ? slide.title : undefined;
 
   return (

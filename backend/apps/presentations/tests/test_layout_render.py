@@ -84,6 +84,30 @@ def test_comparison_2_reads_left_and_right_sides():
     assert parts(cols[1], slide) == ("B", ["• b1"])
 
 
+def test_side_titles_fall_back_like_kind_renderer_and_frontend():
+    """Sarlavhasiz `pros_cons`/`before_after` — kartali chizish va frontend `toSupported` dagi
+    standart nom («Afzalliklari», «Avval»…); maketli PPTX'da bo'sh qolmasin."""
+    from apps.presentations.deck.layout_render import DEFS, parts
+
+    pc = {"type": "pros_cons", "title": "T", "pros": ["p"], "cons": ["c"]}
+    by_key = {d.key: d for d in DEFS["pros_cons"]}
+    assert parts(by_key["pros"], pc) == ("Afzalliklari", ["• p"])
+    assert parts(by_key["cons"], {**pc, "cons_title": "Zarar"}) == ("Zarar", ["• c"])
+    ba = {"type": "before_after", "title": "T", "before": {"items": ["x"]},
+          "after": {"items": ["y"]}}  # fmt: skip
+    by_key = {d.key: d for d in DEFS["before_after"]}
+    assert parts(by_key["before"], ba)[0] == "Avval"
+    assert parts(by_key["after"], ba)[0] == "Keyin"
+
+
+def test_fill_blanks_long_underscores_become_one_blank():
+    from apps.presentations.deck.layout_render import DEFS, parts
+
+    slide = {"type": "fill_blanks", "sentences": [{"text": "Yer _____ aylanadi", "answer": "x"}]}
+    items = next(d for d in DEFS["fill_blanks"] if d.key == "items")
+    assert parts(items, slide) == ("", ["1. Yer ________ aylanadi"])
+
+
 def test_every_sample_fills_its_first_layout_elements():
     from apps.presentations.deck.layout_render import parts
 

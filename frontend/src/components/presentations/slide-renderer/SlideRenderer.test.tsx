@@ -95,6 +95,15 @@ describe("SlideRenderer — elementlar maketi", () => {
     expect(container.querySelector('[data-testid="slide-layout"]')).toBeNull();
   });
 
+  it("maket berilgan, lekin shu tur saqlanmagan — standart joylar (backend `has_layout` kabi)", () => {
+    const { container } = showLayout({} as typeof layouts);
+    expect(container.querySelector('[data-testid="slide-area"]')).toBeNull();
+    const term = container.querySelector<HTMLElement>('[data-element="term"]')!;
+    expect(term.style.left).toBe("6%");
+    expect(term.style.top).toBe("12%");
+    expect(container.querySelector('[data-element="text"]')).toBeTruthy();
+  });
+
   it("maket bor — elementlar absolute, foizda, uslub bilan; yashirini chizilmaydi", () => {
     const { container } = showLayout(layouts);
     expect(container.querySelector('[data-testid="slide-area"]')).toBeNull();

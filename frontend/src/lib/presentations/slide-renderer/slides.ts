@@ -746,6 +746,11 @@ export const withEnding = (
 ): AnySlide[] =>
   slides.at(-1)?.type === "ending" ? slides : [...slides, endingSlide(grade, topic)];
 
+/** `fill_blanks` bo'sh joyi: 3 va undan ko'p `_` bitta keng chiziqqa (backend `kinds/fill_blanks.py`
+ * `_shown` bilan bir xil — `____` ham ortiqcha `_` qoldirmaydi). */
+export const BLANK_SHOWN = "________";
+export const showBlanks = (sentence: string): string => sentence.replace(/_{3,}/g, BLANK_SHOWN);
+
 /** Slayd ichidagi so'zlar (backend bilan bir xil). */
 export const SLIDE_WORDS = {
   source: "Manba",

@@ -5,7 +5,7 @@
  * — `ELEMENT_DEFS` dagi standart. Server shaklni `deck/layouts.py` da tekshiradi.
  */
 
-import { DEFAULT_TITLES, ENDING_TITLE, toSupported, type AnySlide } from "./slides";
+import { DEFAULT_TITLES, ENDING_TITLE, showBlanks, toSupported, type AnySlide } from "./slides";
 import type { SlideColors } from "./theme";
 
 /** Sahna eni (px): `fontSize` slayd eniga nisbatan foizda saqlanadi. */
@@ -363,8 +363,7 @@ const EXTRA_DEFS: Record<string, ElementDef[]> = {
     titleDef(DEFAULT_TITLES.fill_blanks),
     {
       ...itemsDef("number", ["Gap ________ bo'sh joy bilan", "Ikkinchi gap ________"]),
-      value: (slide: AnySlide) =>
-        strings(norm(slide).sentences).map((line) => line.replaceAll("___", "________")),
+      value: (slide: AnySlide) => strings(norm(slide).sentences).map(showBlanks),
     },
   ],
 };

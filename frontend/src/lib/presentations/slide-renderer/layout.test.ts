@@ -177,6 +177,9 @@ describe("slayd maketi", () => {
     expect(elementValue(part("quiz", "items"), quiz)).toBe("1. Bitta savol?");
     const blanks = { type: "fill_blanks", title: "B", sentences: ["Yer ___ aylanadi"] };
     expect(elementValue(part("fill_blanks", "items"), blanks)).toBe("1. Yer ________ aylanadi");
+    // 4+ chiziq ham bitta keng bo'sh joy (backend `_shown` kabi), ortiqcha `_` qolmaydi.
+    const long = { type: "fill_blanks", sentences: [{ text: "Yer _____ aylanadi", answer: "x" }] };
+    expect(elementValue(part("fill_blanks", "items"), long)).toBe("1. Yer ________ aylanadi");
   });
 });
 

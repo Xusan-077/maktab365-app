@@ -2,6 +2,7 @@
 
 import {
   DEFAULT_TITLES,
+  showBlanks,
   type PlanSlide,
   type FillBlanksSlide,
   type PointsSlide,
@@ -95,10 +96,9 @@ export function QuestionListView({ slide }: { slide: QuestionListSlide }) {
 // --- fill_blanks: gaplar, `___` o'rnida chiziq (javob slaydda emas — backend izohga yozadi) ---
 
 /** Backend `fill_blanks.SHOWN` bilan bir xil. */
-const BLANK_SHOWN = "________";
 
 export function FillBlanksView({ slide }: { slide: FillBlanksSlide }) {
-  const items = slide.sentences.map((sentence) => sentence.replaceAll("___", BLANK_SHOWN));
+  const items = slide.sentences.map(showBlanks);
   return (
     <SlideHeading title={slide.title?.trim() || DEFAULT_TITLES.fill_blanks}>
       <NumberedRows items={items} maxRow={150} />
