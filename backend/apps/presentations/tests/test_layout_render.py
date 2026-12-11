@@ -128,3 +128,37 @@ def test_timeline_layout_draws_connector_line_and_dots():
     lines, dots = connectors("vertical_timeline", [(6, 24, 88, 10), (6, 36, 88, 10)])
     assert len(lines) == 1 and len(dots) == 2
     assert connectors("timeline", []) == ([], [])
+
+
+def _other_type_slides():
+    return [REGISTRY[t].sample for t in ("formula", "bar_chart")]
+
+
+def test_layout_mode_draws_no_card_behind_text_of_other_types(template):
+    design = inspect_template(template).design
+    slides = _other_type_slides()
+    prs = PptxFile(io.BytesIO(render_design(template, slides, design, layouts={}).data))
+    assert all(s.name not in ("card", "card-edge") for slide in prs.slides for s in slide.shapes)
+
+
+def test_card_mode_still_draws_cards_without_layouts(template):
+    design = inspect_template(template).design
+    slides = _other_type_slides()
+    prs = PptxFile(io.BytesIO(render_design(template, slides, design).data))
+    assert any(s.name == "card" for slide in prs.slides for s in slide.shapes)
+
+
+def test_layout_colors_take_most_used_saved_colors():
+    from apps.presentations.deck.render import layout_colors
+
+    layouts = {
+        "plan": {
+            "title": {"style": {"color": "#0E6B5C"}},
+            "items": {"style": {"color": "#3E3A36"}},
+        },
+        "points": {"title": {"style": {"color": "#0E6B5C"}}, "items": {"style": {}}},
+        "title": {"title": {"style": {"color": "#FF0000"}}},
+    }
+    assert layout_colors(layouts, "content") == {"heading": "0E6B5C", "text": "3E3A36"}
+    assert layout_colors(layouts, "title") == {"heading": "FF0000"}
+    assert layout_colors(None, "content") == {}

@@ -538,10 +538,14 @@ def build_pptx(
     slayd izohi uchun sinf (taqdimot sinfi; ko'rikda yo'q)."""
     data = _read(template.file.name)
     if template.kind == TemplateKind.DESIGN:
+        from .deck import layouts as deck_layouts
+
+        # Matn toni haqiqiy fon yorqinligidan: eskirgan `text_tone` och fonda oq matn bermasin.
+        tone = deck_layouts.tones(deck_layouts.surfaces(template.html_theme, template.design))
         result = render_design(
             data,
             slides,
-            template.design,
+            {**template.design, "text_tone": tone},
             topic,
             images=_image,
             ending=True,

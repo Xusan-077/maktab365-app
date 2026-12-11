@@ -55,6 +55,8 @@ class Canvas:
     # `asset_id` → rasm baytlari (yo'q yoki o'qilmasa None). Berilmasa rasmlar chizilmaydi.
     images: Callable[[str], bytes | None] | None = None
     missing_images: list[str] = field(default_factory=list)
+    # Maket rejimi: oddiy (karta rangidagi) karta chizilmaydi — matn to'g'ridan-to'g'ri fonda.
+    flat: bool = False
 
     @property
     def aspect(self) -> float:
@@ -123,6 +125,8 @@ class Canvas:
         """Karta. Oddiy (karta rangidagi) kartada accent chiziq: keng va past kartada chapda,
         qolganida tepada (`edge` = "top" | "left" | None — chiziqsiz)."""
         plain = color is None or color == self.style.card
+        if self.flat and plain:
+            return None
         color = color or self.style.card
         if color == self.style.card and alpha is None:
             alpha = self.style.card_alpha

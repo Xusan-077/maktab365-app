@@ -43,6 +43,44 @@ describe("SlideSample", () => {
     expect(slide.textContent).not.toContain("___");
   });
 
+  it("rasmli type'lar: rasm joyi tavsifi va matnlar chiziladi (ko'rinish bor)", () => {
+    const image = { description: "Hujayra sxemasi", asset_id: null };
+    const quiz = renderSample({
+      type: "image_quiz",
+      image,
+      question: "Bu qaysi organoid?",
+      options: ["Yadro", "Vakuola"],
+      answer: 1,
+    });
+    expect(within(quiz).getByText("Rasmga qarab javob bering")).toBeTruthy();
+    expect(within(quiz).getByText("Hujayra sxemasi")).toBeTruthy();
+    expect(within(quiz).getByText("Vakuola")).toBeTruthy();
+    cleanup();
+    const steps = renderSample({
+      type: "image_steps",
+      title: "Tajriba",
+      steps: [{ image, text: "Isiting." }],
+    });
+    expect(within(steps).getByText("Isiting.")).toBeTruthy();
+    cleanup();
+    const compare = renderSample({
+      type: "image_compare",
+      title: "Taqqos",
+      left: { label: "Hayvon", image, points: ["Devor yo'q."] },
+      right: { label: "O'simlik", image, points: ["Devor bor."] },
+    });
+    expect(within(compare).getByText("O'simlik")).toBeTruthy();
+    expect(within(compare).queryByText(uz.templateDecks.admin.slideTypes.noVisual)).toBeNull();
+    cleanup();
+    const points = renderSample({
+      type: "image_points",
+      title: "Qismlar",
+      image,
+      points: ["Yadro"],
+    });
+    expect(within(points).getByText("Yadro")).toBeTruthy();
+  });
+
   it("noma'lum type va buzuq JSON yiqitmaydi", () => {
     const slide = renderSample({ type: "yangi_type", title: "Sarlavha", items: "xato" });
     expect(within(slide).getByText(uz.templateDecks.admin.slideTypes.noVisual)).toBeTruthy();
