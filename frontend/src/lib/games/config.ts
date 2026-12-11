@@ -39,9 +39,12 @@ export const QUESTION_COUNTS = [8, 12, 16, 24] as const;
 export const MAX_GAME_QUESTIONS = QUESTION_COUNTS[QUESTION_COUNTS.length - 1];
 export const DEFAULT_QUESTION_COUNT = 16;
 
+/** Backend bitta so'rovda eng ko'pi bilan shuncha savol beradi (`GAMES_MAX_COUNT`); to'plamlar shundan bo'linadi. */
+export const QUESTION_POOL_LIMIT = 40;
+
 /**
  * Tanlangan son uchun kerakli savollar: Sirli qutida son — qutilar jami, maxsus (bonus/jarima)
- * qutilar savol talab qilmaydi (24 quti → 18 savol); boshqa o'yinlarda — sonning o'zi.
+ * qutilar savol talab qilmaydi (24 quti → 21 savol); boshqa o'yinlarda — sonning o'zi.
  */
 export const questionsNeeded = (count: number, game?: GameId) =>
   game === "sirli-quti" ? count - powerTileCount(count) : count;

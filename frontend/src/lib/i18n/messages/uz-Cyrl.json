@@ -3438,7 +3438,14 @@
       "questionsUnit": "{count, plural, other {та савол}}",
       "boxes": "Қутилар сони",
       "boxesUnit": "{count, plural, other {та қути}}",
-      "boxSummary": "{teams} жамоа · {boxes} та қути: {questions} та савол ва {powers} та бонус/жарима"
+      "boxSummary": "{teams} жамоа · {boxes} та қути: {questions} та савол ва {powers} та бонус/жарима",
+      "part": "Тўплам",
+      "partHint": "Мавзуда {total} та савол — {parts} та тўплам",
+      "partOption": "{number}-тўплам",
+      "partRange": "{from}–{to}-саволлар",
+      "partPlayed": "Ўйналган",
+      "partsClear": "Белгиларни тозалаш",
+      "partLead": "Қайси тўпламни ўйнаймиз?"
     },
     "topicBlock": {
       "title": "Интерактив ўйинлар",
@@ -3606,7 +3613,9 @@
       "statAccuracy": "Аниқлик",
       "leader": "Етакчи",
       "behind": "Етакчидан {points} балл орқада",
-      "fastestTeam": "Энг тез жавоб шу жамоада: {seconds} сония"
+      "fastestTeam": "Энг тез жавоб шу жамоада: {seconds} сония",
+      "part": "{part}/{total}-тўплам",
+      "nextPart": "Кейинги тўплам ({part}/{total})"
     },
     "topicPage": {
       "metaTitle": "{topic} — {grade}-синф {subject}: ўйин ва тест",

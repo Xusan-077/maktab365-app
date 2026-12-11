@@ -3438,7 +3438,14 @@
       "questionsUnit": "{count, plural, other {ta savol}}",
       "boxes": "Qutilar soni",
       "boxesUnit": "{count, plural, other {ta quti}}",
-      "boxSummary": "{teams} jamoa · {boxes} ta quti: {questions} ta savol va {powers} ta bonus/jarima"
+      "boxSummary": "{teams} jamoa · {boxes} ta quti: {questions} ta savol va {powers} ta bonus/jarima",
+      "part": "To'plam",
+      "partHint": "Mavzuda {total} ta savol — {parts} ta to'plam",
+      "partOption": "{number}-to'plam",
+      "partRange": "{from}–{to}-savollar",
+      "partPlayed": "O'ynalgan",
+      "partsClear": "Belgilarni tozalash",
+      "partLead": "Qaysi to'plamni o'ynaymiz?"
     },
     "topicBlock": {
       "title": "Interaktiv o'yinlar",
@@ -3606,7 +3613,9 @@
       "statAccuracy": "Aniqlik",
       "leader": "Yetakchi",
       "behind": "Yetakchidan {points} ball orqada",
-      "fastestTeam": "Eng tez javob shu jamoada: {seconds} soniya"
+      "fastestTeam": "Eng tez javob shu jamoada: {seconds} soniya",
+      "part": "{part}/{total}-to'plam",
+      "nextPart": "Keyingi to'plam ({part}/{total})"
     },
     "topicPage": {
       "metaTitle": "{topic} — {grade}-sinf {subject}: o'yin va test",

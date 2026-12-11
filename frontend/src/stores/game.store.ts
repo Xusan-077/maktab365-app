@@ -27,6 +27,11 @@ export interface GameSetup {
   questions: GameQuestion[];
   /** Kirgan foydalanuvchida server sessiyasi; mehmonda `null`. */
   sessionId: string | null;
+  /** Mavzu savollari to'plamlari: nechanchi to'plam (1 dan) va jami; standart 1/1. */
+  part?: number;
+  partCount?: number;
+  /** Keyingi to'plamda jamoalar balli saqlanadi (jamoa nomlari ham shundan). */
+  scores?: TeamResult[];
 }
 
 /** Arqon tortish: `position` — arqon belgisi, `cursor` — har jamoa nechanchi savolda. */
@@ -43,6 +48,9 @@ interface GameState {
   game: GameId | null;
   topic: GameTopic | null;
   questionCount: number;
+  /** Savollar to'plami: joriy (1 dan) va jami. */
+  part: number;
+  partCount: number;
   questions: GameQuestion[];
   /** Jamoalar natijasi (nom, ball, to'g'ri javoblar, jami). */
   scores: TeamResult[];
@@ -103,6 +111,8 @@ const EMPTY = {
   game: null,
   topic: null,
   questionCount: 0,
+  part: 1,
+  partCount: 1,
   questions: [],
   scores: [],
   turn: 0,
@@ -138,8 +148,12 @@ export const useGameStore = create<GameState>()(
           game: setup.game,
           topic: setup.topic,
           questionCount: setup.questionCount,
+          part: setup.part ?? 1,
+          partCount: setup.partCount ?? 1,
           questions,
-          scores: setup.teamNames.map((name) => ({ name, score: 0, correct: 0, total: 0 })),
+          scores:
+            setup.scores ??
+            setup.teamNames.map((name) => ({ name, score: 0, correct: 0, total: 0 })),
           turn: 0,
           index: 0,
           played: [],
@@ -229,6 +243,8 @@ export const useGameStore = create<GameState>()(
         game,
         topic,
         questionCount,
+        part,
+        partCount,
         questions,
         scores,
         turn,
@@ -245,6 +261,8 @@ export const useGameStore = create<GameState>()(
         game,
         topic,
         questionCount,
+        part,
+        partCount,
         questions,
         scores,
         turn,

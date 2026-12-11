@@ -62,6 +62,17 @@ function setup(value: GameTopic = topic()) {
   );
 }
 
+/** Savollar bir necha to'plamga bo'linsa, avval «Davom etish» — to'plam qadami. */
+async function pressStart(form: HTMLElement) {
+  const next = within(form).queryByTestId("game-next");
+  if (next) {
+    fireEvent.click(next);
+    fireEvent.click(await screen.findByTestId("game-start"));
+    return;
+  }
+  fireEvent.click(within(form).getByTestId("game-start"));
+}
+
 async function pickAndContinue(game: string) {
   fireEvent.click(await screen.findByTestId(`game-option-${game}`));
   fireEvent.click(screen.getByTestId("game-continue"));
@@ -91,9 +102,9 @@ describe("GameStartModal", () => {
     expect(screen.getByTestId("game-modal-step").textContent).toBe("1-qadam / 2");
     expect(screen.getByTestId("game-option-sirli-quti").getAttribute("aria-pressed")).toBe("true");
     const form = await pickAndContinue("sirli-quti");
-    expect(screen.getByTestId("game-modal-step").textContent).toBe("2-qadam / 2");
+    expect(screen.getByTestId("game-modal-step").textContent).toBe("2-qadam / 3");
     expect(within(form).getByTestId("game-summary").textContent).toBe(
-      "2 jamoa · 16 ta quti: 12 ta savol va 4 ta bonus/jarima",
+      "2 jamoa · 16 ta quti: 13 ta savol va 3 ta bonus/jarima",
     );
     expect(form.textContent).not.toMatch(/daqiqa|soniya/);
   });
@@ -115,6 +126,44 @@ describe("GameStartModal", () => {
     expect(within(form).getByTestId("questions-12").getAttribute("aria-pressed")).toBe("true");
   });
 
+  it("mavzu savollari 24 dan oshsa — to'plamlar tanlanadi va qolgani 2-to'plamda", async () => {
+    setup(topic(40));
+    const form = await pickAndContinue("sirli-quti");
+    fireEvent.click(within(form).getByTestId("questions-24"));
+    // 24 quti = 21 savol + 3 bonus; 40 savol = 21 + 19.
+    fireEvent.click(within(form).getByTestId("game-next"));
+    const parts = await screen.findByTestId("game-parts");
+    expect(within(parts).getByTestId("part-1")).toBeTruthy();
+    expect(within(parts).getByTestId("part-2").textContent).toContain("22–40");
+    expect(within(parts).queryByTestId("part-3")).toBeNull();
+    fireEvent.click(within(parts).getByTestId("part-2"));
+    fireEvent.click(within(parts).getByTestId("game-start"));
+    await waitFor(() => expect(router.push).toHaveBeenCalled());
+    expect(useGameStore.getState().part).toBe(2);
+    expect(useGameStore.getState().partCount).toBe(2);
+  });
+
+  it("o'ynalgan to'plam belgilanadi va keyingisi tanlanadi; belgilar tozalanadi", async () => {
+    localStorage.setItem(
+      "maktab365-game-parts",
+      JSON.stringify({
+        state: { played: { "kasrlar-3f2a9c1d0b4e:sirli-quti:21": [1] } },
+        version: 0,
+      }),
+    );
+    setup(topic(40));
+    const form = await pickAndContinue("sirli-quti");
+    fireEvent.click(within(form).getByTestId("questions-24"));
+    fireEvent.click(within(form).getByTestId("game-next"));
+    const parts = await screen.findByTestId("game-parts");
+    await waitFor(() => expect(within(parts).getByTestId("part-1").dataset.played).toBe("true"));
+    expect(within(parts).getByTestId("part-2").getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(within(parts).getByTestId("parts-clear"));
+    await waitFor(() => expect(within(parts).queryByTestId("parts-clear")).toBeNull());
+    expect(within(parts).getByTestId("part-1").dataset.played).toBeUndefined();
+    localStorage.clear();
+  });
+
   it("starts a guest game: stores setup and navigates", async () => {
     setup();
     const form = await pickAndContinue("sirli-quti");
@@ -123,13 +172,14 @@ describe("GameStartModal", () => {
       target: { value: "  Lochinlar " },
     });
     fireEvent.click(within(form).getByTestId("questions-8"));
-    fireEvent.click(within(form).getByTestId("game-start"));
+    await pressStart(form);
 
     await waitFor(() =>
       expect(router.push).toHaveBeenCalledWith("/games/kasrlar-3f2a9c1d0b4e/sirli-quti"),
     );
-    // Sirli quti: 8 quti = 6 savol + 2 maxsus quti.
-    expect(api.questions).toHaveBeenCalledWith("kasrlar-3f2a9c1d0b4e", 6);
+    // Sirli quti: 8 quti = 7 savol + 1 maxsus; mavzuda 30 ta savol — to'plamlarga bo'linadi,
+    // shuning uchun butun to'plam olinadi.
+    expect(api.questions).toHaveBeenCalledWith("kasrlar-3f2a9c1d0b4e", 30);
     expect(api.startSession).not.toHaveBeenCalled();
     const state = useGameStore.getState();
     expect(state.game).toBe("sirli-quti");
@@ -151,7 +201,7 @@ describe("GameStartModal", () => {
       setup();
       const form = await pickAndContinue("omad-charhi");
       expect(request).not.toHaveBeenCalled();
-      fireEvent.click(within(form).getByTestId("game-start"));
+      await pressStart(form);
       await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
     } finally {
       delete (document.documentElement as Partial<HTMLElement>).requestFullscreen;
@@ -162,7 +212,7 @@ describe("GameStartModal", () => {
     for (let game = 0; game < 25; game++) {
       setup();
       const form = await pickAndContinue("sirli-quti");
-      fireEvent.click(within(form).getByTestId("game-start"));
+      await pressStart(form);
       await waitFor(() => expect(router.push).toHaveBeenCalledTimes(game + 1));
       cleanup();
     }
@@ -174,7 +224,7 @@ describe("GameStartModal", () => {
     api.startSession.mockRejectedValue(new Error("network"));
     setup();
     const form = await pickAndContinue("omad-charhi");
-    fireEvent.click(within(form).getByTestId("game-start"));
+    await pressStart(form);
     await waitFor(() => expect(router.push).toHaveBeenCalled());
     expect(api.startSession).toHaveBeenCalledWith("omad-charhi", "kasrlar-3f2a9c1d0b4e");
     expect(useGameStore.getState().session).toBeNull();
