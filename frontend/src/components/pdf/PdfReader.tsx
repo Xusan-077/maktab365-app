@@ -1143,6 +1143,7 @@ export function PdfReader({
             openSlides(currentItem.id, readSlidesProgress(currentItem.id) ?? 1);
           }}
           desktop={desktop}
+          selectable={textLayer}
         />
       )}
 

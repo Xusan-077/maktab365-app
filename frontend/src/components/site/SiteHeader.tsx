@@ -18,7 +18,7 @@ const iconButton = "border-border bg-surface hover:bg-surface-2 size-11 rounded-
  * Sayt sarlavhasi: logo, nav, til, qorong'i rejim, "Kirish"/avatar. Mobilda gamburger va yon panel.
  * Suzuvchi "orol": tepadan 12px pastda, ekran enidan torroq, yumaloq burchakli, ostidagi kontent xira ko'rinadi.
  */
-export function SiteHeader() {
+export function SiteHeader({ showPresentations = true }: { showPresentations?: boolean }) {
   const t = useTranslations("site");
   const [open, setOpen] = useState(false);
 
@@ -29,7 +29,7 @@ export function SiteHeader() {
         <Logo height={30} className="max-[400px]:hidden" />
         <Logo height={24} className="max-[340px]:hidden min-[401px]:hidden" />
         <Logo variant="mark" height={30} className="min-[341px]:hidden" />
-        <SiteNav className="hidden md:block" />
+        <SiteNav className="hidden md:block" showPresentations={showPresentations} />
         <div className="ml-auto flex items-center gap-2">
           <PanelSearch variant="icon" />
           <StaffPanelLink />
@@ -49,7 +49,11 @@ export function SiteHeader() {
         </div>
       </div>
       <Dialog open={open} onOpenChange={setOpen} title={t("menu")} placement="right">
-        <SiteNav orientation="vertical" onNavigate={() => setOpen(false)} />
+        <SiteNav
+          orientation="vertical"
+          onNavigate={() => setOpen(false)}
+          showPresentations={showPresentations}
+        />
         <div className="border-border flex flex-col gap-3 border-t pt-4">
           <SiteLocaleMenu variant="inline" />
           <div className="flex items-center gap-3">

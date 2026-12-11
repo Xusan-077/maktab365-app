@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/lib/i18n/navigation";
+import { isPlayable } from "@/lib/presentations/playable";
 import { presentationQueries } from "@/lib/presentations/queries";
 import type { Presentation } from "@/lib/presentations/types";
 import { deckPath, presentationPath } from "@/lib/utils/routes";
@@ -12,7 +13,7 @@ import { deckPath, presentationPath } from "@/lib/utils/routes";
 export function useTopicDeck(chapterId: string): Presentation | null {
   const query = useQuery(presentationQueries.topic(chapterId));
   const deck = query.data;
-  return deck && deck.slides.length > 0 ? deck : null;
+  return deck && isPlayable(deck) ? deck : null;
 }
 
 /** Mavzu panelidagi «Interaktiv taqdimot» kartasi: alohida sahifani ochadi. */

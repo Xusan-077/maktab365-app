@@ -26,13 +26,17 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     const [t, tm, books] = await Promise.all([
       getTranslations({ locale, namespace: "pdfBooks.grade.meta" }),
       getTranslations({ locale, namespace: "meta" }),
-      getGradeBooks(grade),
+      // Backend sekin/javobsiz bo'lsa metadata butun sahifani xato oynasiga aylantirmasin.
+      getGradeBooks(grade).catch(() => null),
     ]);
     return buildMetadata({
       locale,
       path: gradePath(grade),
       title: t("title", { grade }),
-      description: t("description", { grade, count: books.length }),
+      description: t(books ? "description" : "descriptionShort", {
+        grade,
+        count: books?.length ?? 0,
+      }),
       keywords: splitKeywords(tm("keywords")),
     });
   }

@@ -3,7 +3,7 @@
     "title": "darslik365 — textbooks for grades 1–11",
     "description": "Read grade 1–11 textbooks online, page by page. Free, for students and teachers.",
     "keywords": "school textbooks, grade 1-11 textbooks, free online textbooks, math textbook, study notes, tests, IDC",
-    "libraryKeywords": "online library, free books, fiction books, read books online, Uzbek literature"
+    "libraryKeywords": "online library, free books, study aids, test collections, read books online"
   },
   "brand": {
     "name": "darslik365",
@@ -12,10 +12,10 @@
   "home": {
     "hero": {
       "title": "Read the textbook, practise the topic in a game",
-      "subtitle": "Grade 1–11 textbooks, a presentation for every topic and games for the whole class in one place. Everything is free and works on your phone.",
+      "subtitle": "Grade 1–11 textbooks, topic tests and games for the whole class in one place. Everything is free and works on your phone.",
       "how": "How does it work?",
-      "searchLabel": "Search textbooks by title",
-      "searchPlaceholder": "For example: grade 9 algebra",
+      "searchLabel": "Search textbooks or topics",
+      "searchPlaceholder": "For example: quadratic equation",
       "searchExamples": {
         "a": "Algebra 9",
         "b": "Biology 7",
@@ -60,7 +60,7 @@
         },
         "two": {
           "title": "Read the topic",
-          "text": "Read the textbook and view the topic presentation as slides. Your last page is remembered."
+          "text": "Read the textbook and check yourself with the test in the Topic panel. Your last page is remembered."
         },
         "three": {
           "title": "Practise in a game",
@@ -152,9 +152,9 @@
         "text": "3 games built on topic questions: 1–3 teams, on a projector with the whole class.",
         "cta": "Choose a game"
       },
-      "slides": {
-        "title": "A presentation for every topic",
-        "text": "Every textbook topic has slides: teachers put them on the projector in class, students review them quickly at home."
+      "test": {
+        "title": "Check yourself on a topic",
+        "text": "In the reader, open Topic → Test: answer the questions, see the right answer after each one, and review your mistakes at the end."
       }
     },
     "play": {
@@ -2449,7 +2449,8 @@
       },
       "meta": {
         "title": "Grade {grade} textbooks — PDF, read online",
-        "description": "Grade {grade} textbooks ({count}): read online or download as PDF."
+        "description": "Grade {grade} textbooks ({count}): read online or download as PDF.",
+        "descriptionShort": "Grade {grade} textbooks: read online or download as PDF."
       }
     },
     "page": {
@@ -2957,7 +2958,9 @@
     "bookCount": "{count, plural, one {# textbook} other {# textbooks}}",
     "comingSoon": "Coming soon",
     "subjectsMore": "{list} and {count} more",
-    "adminPanel": "Admin panel"
+    "adminPanel": "Admin panel",
+    "gradeSoonLabel": "Grade {grade} — coming soon",
+    "pageCount": "{count, plural, one {# page} other {# pages}}"
   },
   "legal": {
     "terms": {
@@ -2975,8 +2978,8 @@
     "title": "Textbooks",
     "metaTitle": "School textbooks, grades 1–11 — free online",
     "metaDescription": "School textbooks for grades 1–11: find them by grade, subject and language and read online. Math, native language, physics and more — free.",
-    "searchLabel": "Search textbooks",
-    "searchPlaceholder": "Search textbooks",
+    "searchLabel": "Search textbooks or topics",
+    "searchPlaceholder": "Search textbooks or topics",
     "filters": "Filters",
     "filtersWithCount": "Filters ({count})",
     "grade": "Grade",
@@ -3000,7 +3003,13 @@
     "resetShort": "Clear",
     "subject": "Subject",
     "allSubjects": "All subjects",
-    "allGroups": "All"
+    "allGroups": "All",
+    "topics": {
+      "title": "Topics",
+      "meta": "{book} · p. {page}"
+    },
+    "emptyGradeTitle": "Grade {grade} textbooks are coming soon",
+    "emptyGradeText": "Textbooks for this grade haven’t been uploaded yet. Pick another grade or check back later."
   },
   "topic": {
     "title": "Topic",
@@ -3013,7 +3022,6 @@
     "loading": "Loading",
     "loadError": "Could not load the data.",
     "retry": "Try again",
-    "testSoon": "A test for this topic is coming soon.",
     "slides": {
       "empty": "No slides have been uploaded for this topic yet.",
       "card": "Slides · {count}",
@@ -3022,7 +3030,32 @@
     "notes": {
       "empty": "Select text and tap “Add to notes” — your notes will appear here.",
       "page": "p. {page}",
-      "remove": "Delete note"
+      "remove": "Delete note",
+      "emptyScanned": "This book is a scan: text can’t be selected, so notes aren’t available for it."
+    },
+    "test": {
+      "introTitle": "Check yourself",
+      "introLead": "{count} questions · see the right answer after each one",
+      "start": "Start the test",
+      "unavailable": "This topic doesn’t have enough questions yet.",
+      "loadError": "Could not load the questions.",
+      "checkError": "Could not check the answer. Tap again.",
+      "retry": "Try again",
+      "progress": "Question {current} of {total}",
+      "correct": "Correct!",
+      "wrong": "Not quite — the right answer is in green.",
+      "next": "Next question",
+      "finish": "See the result",
+      "score": "{correct}/{total}",
+      "band": {
+        "great": "Excellent — {percent}%",
+        "good": "Good — {percent}%. Review your mistakes.",
+        "low": "{percent}% — reread the topic and try again."
+      },
+      "mistakesTitle": "Mistakes ({count})",
+      "yourAnswer": "Your answer: {answer}",
+      "rightAnswer": "Right answer: {answer}",
+      "restart": "Try again with new questions"
     }
   },
   "presentation": {
@@ -3381,7 +3414,7 @@
   },
   "books": {
     "metaTitle": "Library — free books online",
-    "metaDescription": "Fiction, study aids, math and test collections. Read online, take notes and draw on the pages. Free.",
+    "metaDescription": "Study aids, math and test collections. Read online, take notes and draw on the pages. Free.",
     "title": "Books",
     "searchLabel": "Search by title or author",
     "searchPlaceholder": "Title or author",
@@ -3460,7 +3493,7 @@
         "93c5fd": "Light blue"
       }
     },
-    "intro": "Fiction, study aids and other publications — read online for free."
+    "intro": "Study aids, test collections and other books — read online for free."
   },
   "deck": {
     "loading": "Loading the presentation",
