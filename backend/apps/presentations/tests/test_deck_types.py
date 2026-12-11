@@ -24,7 +24,7 @@ PHASE_2 = {
 }  # fmt: skip
 PHASE_3 = {
     "bar_chart", "line_chart", "pie_chart", "image_gallery", "full_image", "person_profile",
-    "labeled_diagram",
+    "labeled_diagram", "image_points", "image_compare", "image_steps", "image_quiz",
 }  # fmt: skip
 SUBJECT = {
     "plan", "formula", "solution_steps", "task", "discussion", "fill_blanks", "true_false",

@@ -1,6 +1,7 @@
 """Yangi tizim: tekshirilgan slaydlar + shablon (`design` sozlamasi) → `.pptx` baytlari."""
 
 import io
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
@@ -28,7 +29,31 @@ def area_box(safe: dict | None) -> Box:
     return Box(left, top, max(1 - left - right, 0.1), max(1 - top - bottom, 0.1))
 
 
-def resolve_styles(prs, backgrounds: Backgrounds, design: dict) -> dict[str, Style]:
+def layout_colors(layouts: dict | None, kind: str) -> dict[str, str]:
+    """Shablon maketida saqlangan eng ko'p ishlatilgan sarlavha va matn rangi (shu fon turi uchun):
+    maketga kirmagan turlar ham shablondagi ranglarda chizilsin."""
+    from .layouts import background_kind
+
+    heading: Counter = Counter()
+    text: Counter = Counter()
+    for slide_type, elements in (layouts or {}).items():
+        if background_kind(slide_type) != kind:
+            continue
+        for key, element in elements.items():
+            color = ((element or {}).get("style") or {}).get("color")
+            if color:
+                (heading if key == "title" else text)[color.lstrip("#").upper()] += 1
+    out = {}
+    if heading:
+        out["heading"] = heading.most_common(1)[0][0]
+    if text:
+        out["text"] = text.most_common(1)[0][0]
+    return out
+
+
+def resolve_styles(
+    prs, backgrounds: Backgrounds, design: dict, layouts: dict | None = None
+) -> dict[str, Style]:
     """Titul va oddiy slayd uslubi (ranglar, shriftlar): shablondan va admin sozlamasidan.
     PPTX renderer va HTML tema (`html_theme`) bir xil natija oladi."""
     area = prs.slide_width * prs.slide_height
@@ -43,6 +68,12 @@ def resolve_styles(prs, backgrounds: Backgrounds, design: dict) -> dict[str, Sty
             "colors": (design.get("colors") or {}).get(kind) or {},
             "border_width": design.get("border_width") or 0,
         }
+        saved = layout_colors(layouts, kind)
+        for key, value in saved.items():
+            overrides["colors"] = {
+                **overrides["colors"],
+                **{key: overrides["colors"].get(key) or value},
+            }
         styles[kind] = build_style(
             palette,
             read_theme(source.master),
@@ -101,7 +132,7 @@ def render_design(
         raise RenderError(str(exc)) from exc
 
     width, height = prs.slide_width, prs.slide_height
-    styles = resolve_styles(prs, backgrounds, design)
+    styles = resolve_styles(prs, backgrounds, design, layouts)
     areas = {kind: area_box((design.get("safe_area") or {}).get(kind)) for kind in KINDS}
 
     overflows: list[Overflow] = []
@@ -121,8 +152,12 @@ def render_design(
             if notes := layout_render.notes_of(data["type"], data):
                 slide.notes_slide.notes_text_frame.text = notes
             continue
+        flat = layouts is not None
+        style = styles[kind.background]
+        if flat:  # kartasiz: matn fondagi rangda (karta matni rangi emas)
+            style = replace(style, card_text=style.text, card_muted=style.muted)
         canvas = Canvas(
-            slide, width, height, styles[kind.background], areas[kind.background], images=images
+            slide, width, height, style, areas[kind.background], images=images, flat=flat
         )
         notes = kind.render(canvas, data)
         overflows += [replace(item, slide=index) for item in canvas.overflows]

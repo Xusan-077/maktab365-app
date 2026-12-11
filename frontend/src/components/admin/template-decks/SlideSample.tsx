@@ -33,6 +33,7 @@ const SLIDE_TEXT = {
   fillBlanks: "Bo'sh joyni to'ldiring",
   trueFalse: "To'g'ri yoki noto'g'ri?",
   quiz: "Savollar",
+  imageQuiz: "Rasmga qarab javob bering",
   didYouKnow: "Bilasizmi?",
   pros: "Afzalliklari",
   cons: "Kamchiliklari",
@@ -501,6 +502,68 @@ function Body({ s, unknown }: { s: Json; unknown: string }): ReactNode {
         </>
       );
     }
+    case "image_points": {
+      const left = s.image_side !== "right";
+      return (
+        <>
+          <Title>{str(s.title)}</Title>
+          <div className={cn("flex min-h-0 flex-1 gap-[0.7em]", !left && "flex-row-reverse")}>
+            <ImageSlot image={s.image} className="flex-1" />
+            <div className="flex flex-1 items-center">
+              <Bullets items={list(s.points)} />
+            </div>
+          </div>
+        </>
+      );
+    }
+    case "image_compare":
+      return (
+        <>
+          <Title>{str(s.title)}</Title>
+          <Grid cols={2}>
+            {[obj(s.left), obj(s.right)].map((side, index) => (
+              <figure key={index} className="flex flex-col gap-[0.3em]">
+                <b className="text-center">{str(side.label)}</b>
+                <ImageSlot image={side.image} className="aspect-[16/9]" />
+                <Bullets items={list(side.points)} />
+              </figure>
+            ))}
+          </Grid>
+        </>
+      );
+    case "image_steps":
+      return (
+        <>
+          <Title>{str(s.title)}</Title>
+          <Grid cols={Math.max(list(s.steps).length, 1)}>
+            {list(s.steps).map((raw, index) => (
+              <figure key={index} className="flex flex-col gap-[0.3em]">
+                <Badge>{index + 1}</Badge>
+                <ImageSlot image={obj(raw).image} className="aspect-[4/3]" />
+                <figcaption className="text-[0.8em] leading-snug">{str(obj(raw).text)}</figcaption>
+              </figure>
+            ))}
+          </Grid>
+        </>
+      );
+    case "image_quiz":
+      return (
+        <>
+          <Title>{str(s.title) || SLIDE_TEXT.imageQuiz}</Title>
+          <div className="flex min-h-0 flex-1 gap-[0.7em]">
+            <ImageSlot image={s.image} className="flex-1" />
+            <div className="flex flex-1 flex-col gap-[0.4em]">
+              <b className="text-[0.95em] leading-snug">{str(s.question)}</b>
+              {list(s.options).map((option, index) => (
+                <Box key={index} className="flex items-center gap-[0.5em] py-[0.3em]">
+                  <Badge>{"ABCD"[index]}</Badge>
+                  <span className="text-[0.85em]">{str(option)}</span>
+                </Box>
+              ))}
+            </div>
+          </div>
+        </>
+      );
     case "bar_chart":
       return (
         <>
