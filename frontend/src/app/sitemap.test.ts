@@ -38,6 +38,12 @@ describe("sitemap", () => {
     expect(topic).toHaveLength(4);
   });
 
+  it("faqat kitobi bor sinflar sitemap'da", async () => {
+    const urls = (await sitemap()).map((entry) => entry.url);
+    expect(urls.some((url) => url.endsWith("/uz/darsliklar?sinf=9"))).toBe(true);
+    expect(urls.some((url) => url.endsWith("/uz/darsliklar?sinf=11"))).toBe(false);
+  });
+
   it("shaxsiy sahifalar sitemap'da yo'q", async () => {
     const urls = (await sitemap()).map((entry) => entry.url).join("\n");
     for (const path of ["/admin", "/kabinet", "/kirish", "/oqish", "/yozuvlarim"]) {

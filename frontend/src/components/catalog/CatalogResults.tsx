@@ -5,6 +5,7 @@ import { ActiveFilterChip } from "@/components/site/FilterChip";
 import { Pagination } from "@/components/site/Pagination";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
+import { duplicateTitleIds } from "@/lib/pdf/duplicate-titles";
 import { Link } from "@/lib/i18n/navigation";
 import {
   catalogHref,
@@ -16,6 +17,7 @@ import {
 import { getCatalogPage, getSubjects } from "@/lib/pdf-books/server";
 import { ROUTES } from "@/lib/utils/routes";
 import { CatalogSort } from "./CatalogSort";
+import { CatalogTopicHits } from "./CatalogTopicHits";
 
 const GRID = "grid grid-cols-2 gap-x-5 gap-y-8 min-[560px]:grid-cols-3 xl:grid-cols-4";
 const SIZES = "(min-width: 1280px) 190px, (min-width: 560px) 30vw, 45vw";
@@ -103,6 +105,28 @@ export async function CatalogResults({
   }
 
   const pageCount = Math.ceil(result.count / CATALOG_PAGE_SIZE);
+  const duplicates = duplicateTitleIds(result.results, locale);
+  // Faqat sinf tanlangan va u sinfda kitob yo'q — «tez orada», filtr xatosi emas.
+  const gradeOnly =
+    filters.grade !== undefined &&
+    !filters.subject &&
+    !filters.q &&
+    !filters.language &&
+    filters.groups.length === 0;
+  const emptyState = (
+    <div role="status" className="flex flex-col items-start gap-3 py-8">
+      <h2 className="text-xl font-extrabold">
+        {gradeOnly ? t("emptyGradeTitle", { grade: filters.grade ?? 0 }) : t("emptyTitle")}
+      </h2>
+      <p className="text-muted">{gradeOnly ? t("emptyGradeText") : t("emptyText")}</p>
+      <Link
+        href={catalogHref(basePath, EMPTY_FILTERS)}
+        className="text-link min-h-11 py-2.5 font-semibold hover:underline"
+      >
+        {t("reset")}
+      </Link>
+    </div>
+  );
 
   return (
     <section aria-label={t("results")} className="flex min-w-0 flex-1 flex-col gap-6">
@@ -122,29 +146,28 @@ export async function CatalogResults({
       </div>
 
       {result.results.length === 0 ? (
-        <div role="status" className="flex flex-col items-start gap-3 py-8">
-          <h2 className="text-xl font-extrabold">{t("emptyTitle")}</h2>
-          <p className="text-muted">{t("emptyText")}</p>
-          <Link
-            href={catalogHref(basePath, EMPTY_FILTERS)}
-            className="text-link min-h-11 py-2.5 font-semibold hover:underline"
-          >
-            {t("reset")}
-          </Link>
-        </div>
+        filters.q ? (
+          <CatalogTopicHits q={filters.q} fallback={emptyState} />
+        ) : (
+          emptyState
+        )
       ) : (
-        <ul className={GRID}>
-          {result.results.map((book, index) => (
-            <li key={book.id}>
-              <BookCard
-                book={book}
-                base={basePath === ROUTES.teacherTextbooks ? "ustoz" : undefined}
-                priority={index < 4}
-                sizes={SIZES}
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          {filters.q && filters.page === 1 && <CatalogTopicHits q={filters.q} />}
+          <ul className={GRID}>
+            {result.results.map((book, index) => (
+              <li key={book.id}>
+                <BookCard
+                  book={book}
+                  base={basePath === ROUTES.teacherTextbooks ? "ustoz" : undefined}
+                  priority={index < 4}
+                  sizes={SIZES}
+                  showPages={duplicates.has(book.id)}
+                />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
       <Pagination

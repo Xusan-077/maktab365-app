@@ -21,7 +21,7 @@ import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 import { buildMetadata, splitKeywords } from "@/lib/seo/metadata";
 import { countBooksByGrade } from "@/lib/pdf/grade-groups";
 import { getAllBooks, getLatestBooks, getSubjects } from "@/lib/pdf-books/server";
-import { getFeaturedPresentations } from "@/lib/presentations/server";
+import { getFeaturedPresentations, MIN_FEATURED_PRESENTATIONS } from "@/lib/presentations/server";
 import { ROUTES } from "@/lib/utils/routes";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
@@ -80,7 +80,7 @@ async function HomeContent({ params }: Pick<PageProps<"/[locale]">, "params">) {
     <>
       <JsonLd data={organizationJsonLd(SITE_URL, brand("name"), tm("description"))} />
       <JsonLd data={websiteJsonLd(SITE_URL, locale, brand("name"))} />
-      <HomeHero />
+      <HomeHero gradeCounts={gradeCounts} />
       {/* O'qishni boshlagan foydalanuvchiga: hero'dan keyin darhol. Bo'lmasa bo'sh va yashirin. */}
       <div className="max-w-site mx-auto w-full px-4 pt-8 empty:hidden sm:px-8 sm:pt-12">
         <ContinueSection />
@@ -88,7 +88,9 @@ async function HomeContent({ params }: Pick<PageProps<"/[locale]">, "params">) {
       <div className="home-reveal-children max-w-site mx-auto flex w-full flex-col gap-16 px-4 pt-12 pb-20 sm:gap-[5.5rem] sm:px-8 sm:pt-[4.5rem] sm:pb-24">
         <HomeOffer books={books ?? []} bookCount={allBooks?.length ?? null} />
         <GradesSection gradeCounts={gradeCounts} />
-        <PresentationsSection items={presentations?.slice(0, PRESENTATIONS_COUNT) ?? null} />
+        {(presentations?.length ?? 0) >= MIN_FEATURED_PRESENTATIONS && (
+          <PresentationsSection items={presentations?.slice(0, PRESENTATIONS_COUNT) ?? null} />
+        )}
         <GroupsSection subjects={subjects} />
         <LatestSection books={books?.slice(0, LATEST_COUNT) ?? null} />
         <TelegramBand />

@@ -19,38 +19,47 @@ export interface SiteNavProps {
   /** Havola bosilganda (mobil sheet'ni yopish uchun). */
   onNavigate?: () => void;
   className?: string;
+  /** Taqdimotlar kam bo'lsa menyuda ko'rsatilmaydi. */
+  showPresentations?: boolean;
 }
 
-export function SiteNav({ orientation = "horizontal", onNavigate, className }: SiteNavProps) {
+export function SiteNav({
+  orientation = "horizontal",
+  onNavigate,
+  className,
+  showPresentations = true,
+}: SiteNavProps) {
   const t = useTranslations("nav");
   const pathname = usePathname();
 
   return (
     <nav aria-label={t("main")} className={className}>
       <ul className={cn("flex gap-1", orientation === "vertical" && "flex-col")}>
-        {ITEMS.map(({ key, href }) => {
-          const active =
-            href === ROUTES.home
-              ? pathname === href
-              : pathname === href || pathname.startsWith(`${href}/`);
-          return (
-            <li key={key}>
-              <Link
-                href={href}
-                onClick={onNavigate}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex h-11 items-center rounded-[0.625rem] px-3.5 text-[0.9375rem] whitespace-nowrap transition-colors",
-                  active
-                    ? "bg-brand-soft text-brand-text font-semibold"
-                    : "text-foreground hover:bg-surface-2 font-medium",
-                )}
-              >
-                {t(key)}
-              </Link>
-            </li>
-          );
-        })}
+        {ITEMS.filter(({ key }) => showPresentations || key !== "presentations").map(
+          ({ key, href }) => {
+            const active =
+              href === ROUTES.home
+                ? pathname === href
+                : pathname === href || pathname.startsWith(`${href}/`);
+            return (
+              <li key={key}>
+                <Link
+                  href={href}
+                  onClick={onNavigate}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex h-11 items-center rounded-[0.625rem] px-3.5 text-[0.9375rem] whitespace-nowrap transition-colors",
+                    active
+                      ? "bg-brand-soft text-brand-text font-semibold"
+                      : "text-foreground hover:bg-surface-2 font-medium",
+                  )}
+                >
+                  {t(key)}
+                </Link>
+              </li>
+            );
+          },
+        )}
       </ul>
     </nav>
   );

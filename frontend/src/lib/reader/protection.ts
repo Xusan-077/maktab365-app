@@ -9,6 +9,17 @@ export function isEditableTarget(target: EventTarget | null): boolean {
   return Boolean(target.closest("input, textarea, select, [contenteditable='true']"));
 }
 
+/**
+ * Belgilash ruxsat etilgan joylar: matn kiritish maydonlari va bet matn qatlami (`.textLayer`) —
+ * «Konspektga qo'shish» va «Belgilash» menyusi shu belgilashga tayanadi. Nusxa olish baribir bloklangan.
+ */
+export function isSelectableTarget(target: EventTarget | null): boolean {
+  if (isEditableTarget(target)) return true;
+  if (typeof Node === "undefined" || !(target instanceof Node)) return false;
+  const element = target instanceof Element ? target : target.parentElement;
+  return Boolean(element?.closest(".textLayer"));
+}
+
 /** Ctrl/⌘+S (saqlash), Ctrl/⌘+P (chop etish), Ctrl/⌘+Shift+S: brauzer dialogi ochilmasin. */
 export function isBlockedShortcut(event: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey">) {
   if (!event.ctrlKey && !event.metaKey) return false;

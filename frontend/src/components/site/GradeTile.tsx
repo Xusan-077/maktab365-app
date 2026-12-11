@@ -26,6 +26,22 @@ export function GradeTile({
   const t = useTranslations("site");
 
   if (variant === "button") {
+    // Kitobi yo'q sinf: bo'sh katalogga olib bormaydi.
+    if (bookCount === 0) {
+      return (
+        <span
+          aria-label={t("gradeSoonLabel", { grade })}
+          title={t("comingSoon")}
+          data-testid="grade-button-soon"
+          className={cn(
+            "border-border bg-subtle text-muted flex size-11 cursor-not-allowed items-center justify-center rounded-xl border border-dashed text-base font-bold",
+            className,
+          )}
+        >
+          {grade}
+        </span>
+      );
+    }
     return (
       <Link
         href={href}

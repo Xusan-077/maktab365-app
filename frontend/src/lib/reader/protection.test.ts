@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { isBlockedShortcut, isEditableTarget, watermarkLabel } from "./protection";
+import {
+  isBlockedShortcut,
+  isEditableTarget,
+  isSelectableTarget,
+  watermarkLabel,
+} from "./protection";
 
 describe("isBlockedShortcut", () => {
   it("Ctrl/⌘+S va Ctrl/⌘+P ni bloklaydi, qolganini yo'q", () => {
@@ -21,5 +26,11 @@ describe("watermarkLabel", () => {
 describe("isEditableTarget", () => {
   it("null va oddiy element uchun false", () => {
     expect(isEditableTarget(null)).toBe(false);
+  });
+});
+
+describe("isSelectableTarget", () => {
+  it("null uchun false", () => {
+    expect(isSelectableTarget(null)).toBe(false);
   });
 });

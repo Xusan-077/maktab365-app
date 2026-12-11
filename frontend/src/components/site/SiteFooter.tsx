@@ -14,7 +14,14 @@ const linkClasses =
 /** `full` — bosh sahifa (logo, tagline, 2 ustun havolalar); `compact` — qolgan sahifalar (logo + ©). */
 const legalLink = "hover:text-foreground flex min-h-11 items-center rounded-md transition-colors";
 
-export function SiteFooter({ variant = "compact" }: { variant?: "full" | "compact" }) {
+export function SiteFooter({
+  variant = "compact",
+  showPresentations = true,
+}: {
+  variant?: "full" | "compact";
+  /** Taqdimotlar kam bo'lsa havola yashiriladi. */
+  showPresentations?: boolean;
+}) {
   const t = useTranslations("site.footer");
   const tn = useTranslations("nav");
   const telegramHref = TELEGRAM_BOT_USERNAME ? `https://t.me/${TELEGRAM_BOT_USERNAME}` : null;
@@ -55,9 +62,11 @@ export function SiteFooter({ variant = "compact" }: { variant?: "full" | "compac
           <Link href={ROUTES.textbooks} className={linkClasses}>
             {t("textbooks")}
           </Link>
-          <Link href={ROUTES.presentations} className={linkClasses}>
-            {tn("presentations")}
-          </Link>
+          {showPresentations && (
+            <Link href={ROUTES.presentations} className={linkClasses}>
+              {tn("presentations")}
+            </Link>
+          )}
           <Link href={ROUTES.books} className={linkClasses}>
             {t("library")}
           </Link>

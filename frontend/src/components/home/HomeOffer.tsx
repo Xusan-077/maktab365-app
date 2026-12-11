@@ -1,4 +1,4 @@
-import { Presentation } from "lucide-react";
+import { ClipboardCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { BookCover } from "@/components/site/BookCover";
 import { GAME_IDS, GAME_KEYS } from "@/lib/games/config";
@@ -19,7 +19,7 @@ const FAN = [
 const STEPS = ["one", "two", "three"] as const;
 
 /**
- * Bosh sahifa: "Saytda nima qilsa bo'ladi" — darsliklar va o'yinlar ikki panelda, mavzu taqdimotlari
+ * Bosh sahifa: "Saytda nima qilsa bo'ladi" — darsliklar va o'yinlar ikki panelda, mavzu testi
  * tasmasi, so'ng 3 qadam. Bloklar scroll bilan paydo bo'ladi (`.home-reveal`, `globals.css`).
  * Panellar teng emas: darsliklar — asosiy (kengroq), o'yinlar — yonida.
  */
@@ -125,7 +125,7 @@ export function HomeOffer({ books, bookCount }: { books: PdfBook[]; bookCount: n
       </div>
 
       <div
-        data-testid="offer-slides"
+        data-testid="offer-test"
         className="border-border flex flex-col gap-6 rounded-[2rem] border-2 border-dashed p-7 sm:flex-row sm:items-center sm:gap-10 sm:p-9"
       >
         <div aria-hidden className="relative h-28 w-44 shrink-0 self-center sm:h-32 sm:w-52">
@@ -136,13 +136,13 @@ export function HomeOffer({ books, bookCount }: { books: PdfBook[]; bookCount: n
             <span className="h-1.5 w-4/5 rounded-full bg-white/50" />
             <span className="h-1.5 w-2/5 rounded-full bg-white/50" />
           </span>
-          <Presentation className="text-brand bg-surface absolute -top-2 -right-2 size-10 rounded-xl p-2 shadow-md" />
+          <ClipboardCheck className="text-brand bg-surface absolute -top-2 -right-2 size-10 rounded-xl p-2 shadow-md" />
         </div>
         <div className="flex flex-col gap-2">
           <h3 className="text-foreground text-2xl font-extrabold tracking-[-0.02em]">
-            {t("slides.title")}
+            {t("test.title")}
           </h3>
-          <p className="text-muted max-w-[36rem] leading-relaxed">{t("slides.text")}</p>
+          <p className="text-muted max-w-[36rem] leading-relaxed">{t("test.text")}</p>
         </div>
       </div>
 

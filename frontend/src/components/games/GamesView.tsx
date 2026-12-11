@@ -308,10 +308,15 @@ export function GamesView({ basePath = ROUTES.games }: { basePath?: string }) {
               onClick={() => navigate({ ...filters, grade: undefined })}
               className={cn(gradeButton(!filters.grade), "h-11 text-[15px] font-extrabold")}
             >
-              {t("gradeAll")} · {gradeTotal}
+              {t("gradeAll")}
+              {facets.data && <> · {gradeTotal}</>}
             </button>
             <div className="grid grid-cols-6 gap-2 lg:grid-cols-4" data-testid="games-grades">
-              {GRADES.map((grade) => {
+              {/* Sonlar kelguncha hamma sinf (sonsiz) turadi; kelgach o'yini yo'q sinflar yashiriladi. */}
+              {GRADES.filter(
+                (grade) =>
+                  !facets.data || filters.grade === grade || (gradeCounts.get(grade) ?? 0) > 0,
+              ).map((grade) => {
                 const selected = filters.grade === grade;
                 const n = gradeCounts.get(grade) ?? 0;
                 return (
@@ -319,12 +324,12 @@ export function GamesView({ basePath = ROUTES.games }: { basePath?: string }) {
                     key={grade}
                     type="button"
                     aria-pressed={selected}
-                    aria-label={t("gradeOption", { grade, count: n })}
+                    aria-label={facets.data ? t("gradeOption", { grade, count: n }) : undefined}
                     onClick={() => navigate({ ...filters, grade: selected ? undefined : grade })}
                     className={cn(
                       gradeButton(selected),
                       "flex h-[52px] flex-col items-center justify-center",
-                      !n && !selected && "opacity-45",
+                      facets.data && !n && !selected && "opacity-45",
                     )}
                   >
                     <span className="text-lg leading-tight font-extrabold">{grade}</span>
@@ -334,7 +339,7 @@ export function GamesView({ basePath = ROUTES.games }: { basePath?: string }) {
                         selected ? "text-white/80" : "text-muted",
                       )}
                     >
-                      {n}
+                      {facets.data ? n : "\u00a0"}
                     </span>
                   </button>
                 );

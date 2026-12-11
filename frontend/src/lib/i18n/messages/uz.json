@@ -3,7 +3,7 @@
     "title": "darslik365 — 1–11-sinf darsliklari",
     "description": "1–11-sinf darsliklarini sahifa-sahifa onlayn o'qing. Bepul, o'quvchi va o'qituvchi uchun.",
     "keywords": "maktab darsliklari, 1-11 sinf darsliklari, bepul onlayn darsliklar, matematika darsligi, konspekt, test, IDC",
-    "libraryKeywords": "kutubxona, onlayn kitoblar, bepul kitoblar, badiiy kitoblar, o'zbek adabiyoti, PDF kitob o'qish"
+    "libraryKeywords": "kutubxona, onlayn kitoblar, bepul kitoblar, o'quv qo'llanma, test to'plami, PDF kitob o'qish"
   },
   "brand": {
     "name": "darslik365",
@@ -12,10 +12,10 @@
   "home": {
     "hero": {
       "title": "Darslikni o'qing, mavzuni o'yinda mustahkamlang",
-      "subtitle": "1–11-sinf darsliklari, har bir mavzu bo'yicha taqdimot va butun sinf bilan o'ynaladigan o'yinlar bitta joyda. Hammasi bepul, telefonda ham ishlaydi.",
+      "subtitle": "1–11-sinf darsliklari, mavzu bo'yicha testlar va butun sinf bilan o'ynaladigan o'yinlar bitta joyda. Hammasi bepul, telefonda ham ishlaydi.",
       "how": "Qanday ishlaydi?",
-      "searchLabel": "Darslik nomi bo'yicha qidirish",
-      "searchPlaceholder": "Masalan: 9-sinf algebra",
+      "searchLabel": "Darslik yoki mavzu bo'yicha qidirish",
+      "searchPlaceholder": "Masalan: kvadrat tenglama",
       "searchExamples": {
         "a": "Algebra 9",
         "b": "Biologiya 7",
@@ -60,7 +60,7 @@
         },
         "two": {
           "title": "Mavzuni o'qing",
-          "text": "Darslikni o'qing va mavzu taqdimotini slaydlarda ko'ring. Oxirgi bet eslab qolinadi."
+          "text": "Darslikni o'qing va «Mavzu» panelidagi test bilan o'zingizni tekshiring. Oxirgi bet eslab qolinadi."
         },
         "three": {
           "title": "O'yinda mustahkamlang",
@@ -152,9 +152,9 @@
         "text": "Mavzu savollari bo'yicha 3 xil o'yin: 1–3 jamoa, proyektorda butun sinf bilan.",
         "cta": "O'yinni tanlash"
       },
-      "slides": {
-        "title": "Har bir mavzuda taqdimot",
-        "text": "Darslikdagi har bir mavzuning slaydlari bor: o'qituvchi darsda proyektorga chiqaradi, o'quvchi uyda qisqacha takrorlaydi."
+      "test": {
+        "title": "Mavzu bo'yicha o'zingizni tekshiring",
+        "text": "O'qish oynasidagi «Mavzu» → «Test»: savollarga javob berasiz, har javobdan keyin to'g'risini ko'rasiz, oxirida xatolaringiz tahlili chiqadi."
       }
     },
     "play": {
@@ -2449,7 +2449,8 @@
       },
       "meta": {
         "title": "{grade}-sinf darsliklari — PDF, onlayn o'qish",
-        "description": "{grade}-sinf darsliklari ({count} ta): PDF ko'rinishida onlayn o'qing yoki yuklab oling."
+        "description": "{grade}-sinf darsliklari ({count} ta): PDF ko'rinishida onlayn o'qing yoki yuklab oling.",
+        "descriptionShort": "{grade}-sinf darsliklari: PDF ko'rinishida onlayn o'qing yoki yuklab oling."
       }
     },
     "page": {
@@ -2957,7 +2958,9 @@
     "bookCount": "{count} ta kitob",
     "comingSoon": "Tez orada",
     "subjectsMore": "{list} va yana {count} ta",
-    "adminPanel": "Boshqaruv paneli"
+    "adminPanel": "Boshqaruv paneli",
+    "gradeSoonLabel": "{grade}-sinf — tez orada",
+    "pageCount": "{count} bet"
   },
   "legal": {
     "terms": {
@@ -2975,8 +2978,8 @@
     "title": "Darsliklar",
     "metaTitle": "Maktab darsliklari — 1–11-sinf, bepul onlayn",
     "metaDescription": "1–11-sinf maktab darsliklari: sinf, fan va til bo'yicha toping, onlayn o'qing. Matematika, ona tili, fizika va boshqa fanlar — bepul.",
-    "searchLabel": "Darslik qidirish",
-    "searchPlaceholder": "Darslik qidirish",
+    "searchLabel": "Darslik yoki mavzu qidirish",
+    "searchPlaceholder": "Darslik yoki mavzu qidirish",
     "filters": "Filtrlar",
     "filtersWithCount": "Filtrlar ({count})",
     "grade": "Sinf",
@@ -3000,7 +3003,13 @@
     "resetShort": "Tozalash",
     "subject": "Fan",
     "allSubjects": "Barcha fanlar",
-    "allGroups": "Barchasi"
+    "allGroups": "Barchasi",
+    "topics": {
+      "title": "Mavzular",
+      "meta": "{book} · {page}-bet"
+    },
+    "emptyGradeTitle": "{grade}-sinf darsliklari tez orada",
+    "emptyGradeText": "Bu sinf darsliklari hali yuklanmagan. Boshqa sinfni tanlang yoki keyinroq qaytib keling."
   },
   "topic": {
     "title": "Mavzu",
@@ -3013,7 +3022,6 @@
     "loading": "Yuklanmoqda",
     "loadError": "Ma’lumotni yuklab bo‘lmadi.",
     "retry": "Qayta urinish",
-    "testSoon": "Bu mavzu bo‘yicha test tez orada qo‘shiladi.",
     "slides": {
       "empty": "Bu mavzu uchun taqdimot hali yuklanmagan.",
       "card": "Taqdimot · {count} slayd",
@@ -3022,7 +3030,32 @@
     "notes": {
       "empty": "Matnni belgilang va «Konspektga qo‘shish» ni bosing — yozuvlar shu yerda saqlanadi.",
       "page": "{page}-bet",
-      "remove": "Yozuvni o‘chirish"
+      "remove": "Yozuvni o‘chirish",
+      "emptyScanned": "Bu kitob skanerlangan nusxa: matnni belgilab bo‘lmaydi, shuning uchun konspekt bu kitobda ishlamaydi."
+    },
+    "test": {
+      "introTitle": "Bilimingizni tekshiring",
+      "introLead": "{count} ta savol · har javobdan keyin to‘g‘risini ko‘rasiz",
+      "start": "Testni boshlash",
+      "unavailable": "Bu mavzu bo‘yicha savollar hali yetarli emas.",
+      "loadError": "Savollarni yuklab bo‘lmadi.",
+      "checkError": "Javobni tekshirib bo‘lmadi. Yana bir marta bosing.",
+      "retry": "Qayta urinish",
+      "progress": "{current}/{total}-savol",
+      "correct": "To‘g‘ri!",
+      "wrong": "Noto‘g‘ri — to‘g‘ri javob yashil rangda.",
+      "next": "Keyingi savol",
+      "finish": "Natijani ko‘rish",
+      "score": "{correct}/{total}",
+      "band": {
+        "great": "A’lo natija — {percent}%",
+        "good": "Yaxshi — {percent}%. Xatolarni ko‘rib chiqing.",
+        "low": "{percent}% — mavzuni qayta o‘qib, yana urinib ko‘ring."
+      },
+      "mistakesTitle": "Xatolar ({count})",
+      "yourAnswer": "Sizning javobingiz: {answer}",
+      "rightAnswer": "To‘g‘ri javob: {answer}",
+      "restart": "Yangi savollar bilan qayta ishlash"
     }
   },
   "presentation": {
@@ -3381,7 +3414,7 @@
   },
   "books": {
     "metaTitle": "Kutubxona — bepul onlayn kitoblar",
-    "metaDescription": "Badiiy kitoblar, o'quv qo'llanmalar, matematika va test to'plamlari. Onlayn o'qing, yon daftarga yozing, sahifa ustiga chizing. Bepul.",
+    "metaDescription": "O'quv qo'llanmalar, matematika va test to'plamlari. Onlayn o'qing, yon daftarga yozing, sahifa ustiga chizing. Bepul.",
     "title": "Kitoblar",
     "searchLabel": "Kitob yoki muallif qidirish",
     "searchPlaceholder": "Kitob yoki muallif",
@@ -3460,7 +3493,7 @@
         "93c5fd": "Och ko'k"
       }
     },
-    "intro": "Badiiy kitoblar, o'quv qo'llanmalar va boshqa nashrlar — onlayn va bepul o'qing."
+    "intro": "O'quv qo'llanmalar, test to'plamlari va boshqa kitoblar — onlayn va bepul o'qing."
   },
   "deck": {
     "loading": "Taqdimot yuklanmoqda",

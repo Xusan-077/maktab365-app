@@ -11,7 +11,7 @@ import { HeroPlayground } from "./HeroPlayground";
  * (`HeroPlayground`) — darslik ham, o'yin ham birinchi ekranda ko'rinsin. Fon suzuvchi sarlavha
  * (12px + ~65px) ostiga ham cho'ziladi (`-mt`/`pt`).
  */
-export function HomeHero() {
+export function HomeHero({ gradeCounts }: { gradeCounts: Record<number, number> | null }) {
   const t = useTranslations("home.hero");
   const locale = useLocale();
   const action = getPathname({ href: ROUTES.textbooks, locale });
@@ -65,7 +65,12 @@ export function HomeHero() {
             <span className="text-muted text-sm font-semibold">{t("gradesLabel")}</span>
             <div className="flex flex-wrap gap-2">
               {GRADES.map((grade) => (
-                <GradeTile key={grade} grade={grade} variant="button" />
+                <GradeTile
+                  key={grade}
+                  grade={grade}
+                  variant="button"
+                  bookCount={gradeCounts ? (gradeCounts[grade] ?? 0) : undefined}
+                />
               ))}
             </div>
           </nav>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardCheck, NotebookPen, Presentation, Trash2 } from "lucide-react";
+import { NotebookPen, Presentation, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { TopicGamesBlock } from "@/components/games/TopicGamesBlock";
 import { TopicDeckCard, useTopicDeck } from "@/components/presentations/TopicDeckCard";
@@ -9,6 +9,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Tabs } from "@/components/ui/Tabs";
 import { useTopicNotesStore } from "@/stores/topic-notes.store";
+import { TopicSelfTest } from "./TopicSelfTest";
 
 export const TOPIC_TABS = ["slides", "notes", "test"] as const;
 export type TopicTab = (typeof TOPIC_TABS)[number];
@@ -32,6 +33,8 @@ export interface TopicPanelProps {
   onOpenSlides: () => void;
   /** Desktop — o'ngda 480px panel, aks holda pastki sheet. */
   desktop: boolean;
+  /** Kitobda matn qatlami bor (belgilab konspektga qo'shsa bo'ladi); skanerlanganda `false`. */
+  selectable?: boolean;
 }
 
 function SlidesTab({
@@ -81,12 +84,24 @@ function PdfSlidesCard({ slides, onOpen }: { slides: { page_count: number }; onO
   );
 }
 
-function NotesTab({ topicId, bookId }: { topicId: string; bookId: string }) {
+function NotesTab({
+  topicId,
+  bookId,
+  selectable,
+}: {
+  topicId: string;
+  bookId: string;
+  selectable: boolean;
+}) {
   const t = useTranslations("topic.notes");
   const notes = useTopicNotesStore((state) => state.notes);
   const remove = useTopicNotesStore((state) => state.remove);
   const mine = notes.filter((note) => note.bookId === bookId && note.topicId === topicId);
-  if (mine.length === 0) return <EmptyState icon={NotebookPen}>{t("empty")}</EmptyState>;
+  if (mine.length === 0) {
+    return (
+      <EmptyState icon={NotebookPen}>{selectable ? t("empty") : t("emptyScanned")}</EmptyState>
+    );
+  }
   return (
     <ul className="flex flex-col gap-2" data-testid="topic-notes">
       {mine.map((note) => (
@@ -128,6 +143,7 @@ export function TopicPanel({
   slides,
   onOpenSlides,
   desktop,
+  selectable = true,
 }: TopicPanelProps) {
   const t = useTranslations("topic");
   return (
@@ -160,15 +176,15 @@ export function TopicPanel({
               {
                 id: "notes",
                 label: t("tabs.notes"),
-                content: <NotesTab topicId={topic.id} bookId={bookId} />,
+                content: <NotesTab topicId={topic.id} bookId={bookId} selectable={selectable} />,
               },
               {
                 id: "test",
                 label: t("tabs.test"),
                 content: (
                   <div className="flex flex-col gap-6">
+                    <TopicSelfTest chapterId={topic.id} />
                     <TopicGamesBlock chapterId={topic.id} />
-                    <EmptyState icon={ClipboardCheck}>{t("testSoon")}</EmptyState>
                   </div>
                 ),
               },
