@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { reloadOnChunkError } from "@/lib/errors/chunk-reload";
 import Image from "next/image";
 import { defaultLocale, isLocale, type Locale } from "@/lib/i18n/config";
 import { transliterateMessage } from "@/lib/i18n/translit";
@@ -37,6 +38,7 @@ function messagesFor(locale: Locale): ErrorMessages {
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     console.error(error);
+    reloadOnChunkError(error);
   }, [error]);
 
   const locale = typeof window === "undefined" ? defaultLocale : localeFromPath();

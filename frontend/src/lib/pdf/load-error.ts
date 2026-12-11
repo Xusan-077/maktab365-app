@@ -39,6 +39,14 @@ const RESPONSE = new Set([
   "MissingPDFException",
 ]);
 
+/**
+ * Brauzer `fetch` tarmoq xatosi matni (Chrome: «Failed to fetch», Firefox: «NetworkError…», Safari:
+ * «Load failed»). pdf.js bo'lak (Range) so'rovidagi bunday xatoni worker orqali `UnknownErrorException`
+ * ga o'rab qaytaradi — asl matn `message`/`details` da qoladi.
+ */
+const NETWORK_MESSAGE =
+  /failed to fetch|networkerror|load failed|network error|network connection was lost/i;
+
 const fromStatus = (status: number): PdfLoadProblem | null => {
   if (status === 404 || status === 410) return "notFound";
   if (status === 429 || status >= 500) return "server";
@@ -55,7 +63,13 @@ export function classifyPdfError(error: unknown, online = true): PdfLoadProblem 
     return fromStatus(error.status) ?? "unknown";
   }
   if (typeof error !== "object" || error === null) return "unknown";
-  const { name, status, missing } = error as { name?: string; status?: number; missing?: boolean };
+  const { name, status, missing, message, details } = error as {
+    name?: string;
+    status?: number;
+    missing?: boolean;
+    message?: unknown;
+    details?: unknown;
+  };
   if (name && DAMAGED.has(name)) return "damaged";
   if (name && RESPONSE.has(name)) {
     if (missing || name === "MissingPDFException") return "notFound";
@@ -64,10 +78,19 @@ export function classifyPdfError(error: unknown, online = true): PdfLoadProblem 
     if (!status) return "network";
     return fromStatus(status) ?? "unknown";
   }
-  // `fetch` tarmoq xatosi (Chrome: «Failed to fetch», Firefox: «NetworkError…», Safari: «Load failed»).
+  // `fetch` tarmoq xatosi — to'g'ridan-to'g'ri yoki pdf.js worker'i o'ragan holda.
   if (error instanceof TypeError) return "network";
+  if ([message, details].some((text) => typeof text === "string" && NETWORK_MESSAGE.test(text))) {
+    return "network";
+  }
   return "unknown";
 }
 
-/** Bir marta jim (avtomatik) qayta urinish mumkin bo'lgan sabab: yangi imzolangan URL bilan. */
-export const autoRetriable = (problem: PdfLoadProblem) => problem === "expired";
+/**
+ * Bir marta jim (avtomatik) qayta urinish mumkin bo'lgan sabab: yangi imzolangan URL bilan.
+ * Tarmoq uzilishi, server (5xx) va noma'lum xato ko'pincha vaqtinchalik (birinchi ochilishdagi bo'lak
+ * so'rovi uzilishi va h.k.) — ikkinchi urinish odatda ochadi, foydalanuvchi xato oynasini ko'rmaydi.
+ * Fayl yo'q / ruxsat yo'q / buzilgan / vaqt tugashi qayta urinilmaydi.
+ */
+const AUTO_RETRY = new Set<PdfLoadProblem>(["expired", "network", "server", "unknown"]);
+export const autoRetriable = (problem: PdfLoadProblem) => AUTO_RETRY.has(problem);

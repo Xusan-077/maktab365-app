@@ -8,12 +8,11 @@
  * - PDF fayllar bu yerda KESHLANMAYDI: "Oflayn saqlash" ularni sahifaning o'zi `maktab365-pdf-v1`
  *   keshiga yozadi (shu nomli kesh yangilanishda o'chirilmaydi).
  */
-const VERSION = "v2";
+const VERSION = "v3";
 const STATIC_CACHE = `m365-static-${VERSION}`;
 const PAGE_CACHE = `m365-pages-${VERSION}`;
 const DATA_CACHE = `m365-data-${VERSION}`;
 const KEEP = new Set([STATIC_CACHE, PAGE_CACHE, DATA_CACHE, "maktab365-pdf-v1"]);
-const NAVIGATION_TIMEOUT_MS = 4000;
 const PAGE_LIMIT = 40;
 
 const NEVER_CACHE = ["/file-url/", "/download/", "/search/", "/stats/", "/slides/"];
@@ -58,10 +57,10 @@ async function cacheFirst(request) {
 async function networkFirstPage(request) {
   const cache = await caches.open(PAGE_CACHE);
   try {
-    const response = await Promise.race([
-      fetch(request),
-      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), NAVIGATION_TIMEOUT_MS)),
-    ]);
+    // Vaqt chegarasi yo'q: sekin javob (sovuq start) eski deploy'ning keshdagi sahifasiga
+    // almashtirilmaydi — eski HTML o'chirilgan bo'laklarni so'rab xato oynasiga olib kelardi.
+    // Kesh/offline faqat tarmoq haqiqatan uzilganda.
+    const response = await fetch(request);
     if (response.ok && response.type === "basic") {
       cache.put(request, response.clone());
       trim(PAGE_CACHE, PAGE_LIMIT);

@@ -45,9 +45,26 @@ describe("classifyPdfError", () => {
     expect(classifyPdfError(null)).toBe("unknown");
   });
 
-  it("faqat eskirgan havola jim qayta uriniladi", () => {
-    expect(autoRetriable("expired")).toBe(true);
-    expect(autoRetriable("damaged")).toBe(false);
-    expect(autoRetriable("network")).toBe(false);
+  it("pdf.js o'ragan tarmoq xatosi (UnknownErrorException) — tarmoq", () => {
+    expect(
+      classifyPdfError(
+        pdfjsError("UnknownErrorException", { details: "TypeError: Failed to fetch" }),
+      ),
+    ).toBe("network");
+    expect(
+      classifyPdfError(Object.assign(new Error("Load failed"), { name: "UnknownErrorException" })),
+    ).toBe("network");
+    expect(classifyPdfError(pdfjsError("UnknownErrorException", { details: "Error: boom" }))).toBe(
+      "unknown",
+    );
+  });
+
+  it("vaqtinchalik xatolar bir marta jim qayta uriniladi, o'lik holatlar — yo'q", () => {
+    for (const problem of ["expired", "network", "server", "unknown"] as const) {
+      expect(autoRetriable(problem)).toBe(true);
+    }
+    for (const problem of ["damaged", "notFound", "forbidden", "timeout", "offline"] as const) {
+      expect(autoRetriable(problem)).toBe(false);
+    }
   });
 });

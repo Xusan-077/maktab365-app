@@ -11,13 +11,20 @@ type PdfjsModule = typeof Pdfjs;
 let loading: Promise<PdfjsModule> | undefined;
 
 export function loadPdfjs(): Promise<PdfjsModule> {
-  loading ??= import("pdfjs-dist/legacy/build/pdf.mjs").then((pdfjs) => {
-    pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-      "pdfjs-dist/legacy/build/pdf.worker.min.mjs",
-      import.meta.url,
-    ).toString();
-    return pdfjs;
-  });
+  loading ??= import("pdfjs-dist/legacy/build/pdf.mjs").then(
+    (pdfjs) => {
+      pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+        "pdfjs-dist/legacy/build/pdf.worker.min.mjs",
+        import.meta.url,
+      ).toString();
+      return pdfjs;
+    },
+    (error: unknown) => {
+      // Yiqilgan import (tarmoq uzildi) keshda qolmasin: keyingi urinish qaytadan yuklaydi.
+      loading = undefined;
+      throw error;
+    },
+  );
   return loading;
 }
 

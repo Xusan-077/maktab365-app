@@ -85,16 +85,35 @@ describe("usePdfDocument: tushunarli xatolar", () => {
     expect(result.current.error).toMatchObject({ name: "ResponseException" });
   });
 
+  it("birinchi ochilishdagi tarmoq/noma'lum xato — bir marta jim qayta urinib ochiladi", async () => {
+    const doc = { numPages: 3 };
+    pdf.results = [
+      { fail: Object.assign(new Error("Failed to fetch"), { name: "UnknownErrorException" }) },
+      { ok: doc },
+    ];
+    const { result } = renderHook(() => usePdfDocument("b1"), { wrapper });
+    await settle();
+    await settle();
+    expect(pdf.calls).toBe(2);
+    expect(result.current.error).toBeNull();
+    expect(result.current.doc).toBe(doc);
+  });
+
   it("xatodan keyin internet qaytsa — o'zi qayta yuklanadi", async () => {
     const doc = { numPages: 3 };
-    pdf.results = [{ fail: new TypeError("Failed to fetch") }, { ok: doc }];
+    pdf.results = [
+      { fail: new TypeError("Failed to fetch") },
+      { fail: new TypeError("Failed to fetch") },
+      { ok: doc },
+    ];
     const { result } = renderHook(() => usePdfDocument("b1"), { wrapper });
+    await settle();
     await settle();
     expect(result.current.error).toBeInstanceOf(TypeError);
     act(() => void window.dispatchEvent(new Event("online")));
     await settle();
     await settle();
-    expect(pdf.calls).toBe(2);
+    expect(pdf.calls).toBe(3);
     expect(result.current.doc).toBe(doc);
   });
 });
