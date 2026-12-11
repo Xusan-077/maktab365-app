@@ -1,5 +1,7 @@
 """Worker'siz rejimda PPTX tayyorlash so'rovni kutdirmaydi: ish fon oqimiga beriladi."""
 
+from types import SimpleNamespace
+
 from apps.presentations import pptx_services
 
 
@@ -22,6 +24,9 @@ def test_hands_job_to_background_thread(settings, monkeypatch):
             started.append(self)
 
     monkeypatch.setattr(pptx_services.threading, "Thread", FakeThread)
+    # Fon oqimi o'z DB ulanishini yopadi; bu test DB'siz, shuning uchun ularni almashtiramiz.
+    monkeypatch.setattr(pptx_services, "close_old_connections", lambda: None)
+    monkeypatch.setattr(pptx_services, "connection", SimpleNamespace(close=lambda: None))
     calls = []
     pptx_services._run_detached(calls.append, 1)
 
