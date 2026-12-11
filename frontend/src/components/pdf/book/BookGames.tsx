@@ -38,11 +38,11 @@ export async function BookGames({
           <li key={topic.id}>
             <Link
               href={gameTopicPath(topic.slug)}
-              className="border-border hover:border-primary-600 hover:bg-subtle flex min-h-14 items-center gap-3 rounded-xl border px-3.5 py-2.5 transition-colors"
+              className="border-border hover:bg-subtle flex min-h-14 items-center gap-3 rounded-2xl border px-3.5 py-2.5 transition-colors"
             >
               <Gamepad2 className="text-primary-600 size-5 flex-none" aria-hidden />
               <span className="flex min-w-0 flex-col">
-                <span className="line-clamp-2 font-semibold break-words">{topic.title}</span>
+                <span className="line-clamp-2 text-sm font-medium break-words">{topic.title}</span>
                 <span className="text-muted text-sm">
                   {t("questions", { count: topic.question_count })}
                 </span>

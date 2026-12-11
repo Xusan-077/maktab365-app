@@ -10,9 +10,7 @@ const classes = (props: CardProps = {}) =>
 
 describe("Card", () => {
   it("standart ko'rinish o'zgarmagan", () => {
-    expect(classes()).toEqual(
-      "border border-border bg-surface rounded-xl p-5 shadow-sm".split(" ").sort(),
-    );
+    expect(classes()).toEqual("border border-border bg-surface rounded-2xl p-5".split(" ").sort());
   });
 
   it.each([

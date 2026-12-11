@@ -46,7 +46,7 @@ function ChapterBadge({ roman, state }: { roman: string; state: ChapterState | n
     <span
       aria-hidden
       className={cn(
-        "grid size-[46px] shrink-0 place-items-center rounded-2xl text-[15px] font-extrabold",
+        "grid size-[46px] shrink-0 place-items-center rounded-2xl text-sm font-medium",
         state === "done" && "bg-ds-ok text-ds-on-ok",
         state === "inProgress" && "bg-ds-accent text-ds-on-accent",
         (state === "unread" || state === null) && "bg-ds-canvas text-ds-muted",
@@ -68,7 +68,7 @@ function ChapterStatus({ state, percent }: { state: ChapterState | null; percent
     <span className="flex items-center gap-2.5">
       <span
         className={cn(
-          "text-sm font-bold tabular-nums",
+          "text-sm font-medium tabular-nums",
           done ? "text-ds-ok-ink" : "text-ds-accent-ink",
         )}
       >
@@ -142,16 +142,16 @@ function ParagraphRow({
       >
         <ParagraphMarker status={status} />
         <span className="min-w-0 flex-1">
-          <span className="text-ds-ink line-clamp-3 text-[15px] leading-snug font-semibold sm:line-clamp-2">
+          <span className="text-ds-ink line-clamp-3 text-sm leading-snug font-semibold sm:line-clamp-2">
             {paragraph.label && (
-              <span className="text-ds-muted font-bold">
+              <span className="text-ds-muted font-medium">
                 <Highlight text={paragraph.label} query={query} />{" "}
               </span>
             )}
             <Highlight text={paragraph.name} query={query} />
           </span>
           {current && (
-            <span className="text-ds-accent-ink mt-0.5 block text-xs font-bold">
+            <span className="text-ds-accent-ink mt-0.5 block text-xs font-medium">
               {t("lastRead")}
             </span>
           )}
@@ -164,7 +164,7 @@ function ParagraphRow({
           href={readerPagePath(book, lastPage)}
           aria-label={t("resumeLabel", { page: lastPage })}
           data-testid="contents-paragraph-resume"
-          className="bg-ds-accent text-ds-on-accent hover:bg-ds-accent-ink mx-2 inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl px-4 text-sm font-bold transition-colors sm:mx-0"
+          className="bg-ds-accent text-ds-on-accent hover:bg-ds-accent-ink mx-2 inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl px-4 text-sm font-medium transition-colors sm:mx-0"
         >
           {t("resume")}
         </Link>
@@ -223,8 +223,8 @@ export function ContentsChapterCard({
       data-testid="contents-chapter"
       data-state={open ? "open" : "closed"}
       className={cn(
-        "bg-ds-surface rounded-[24px] border transition-[border-color,box-shadow] duration-200",
-        open ? "border-ds-accent-line shadow-md" : "border-ds-line",
+        "bg-ds-surface rounded-2xl border transition-[border-color,box-shadow] duration-200",
+        open ? "border-ds-accent-line" : "border-ds-line",
       )}
     >
       <h3>
@@ -234,18 +234,18 @@ export function ContentsChapterCard({
           aria-expanded={open}
           aria-controls={panelId}
           onClick={onToggle}
-          className="flex min-h-11 w-full items-center gap-3 rounded-[24px] p-4 text-left sm:gap-4 sm:p-5"
+          className="flex min-h-11 w-full items-center gap-3 rounded-2xl p-4 text-left sm:gap-4 sm:p-5"
         >
           <ChapterBadge roman={chapter.roman} state={state} />
           <span className="min-w-0 flex-1">
-            <span className="text-ds-muted block text-xs font-extrabold tracking-[0.08em] uppercase">
+            <span className="text-ds-muted block text-xs font-medium">
               {t("chapterRange", {
                 roman: chapter.roman,
                 start: chapter.startPage,
                 end: chapter.endPage,
               })}
             </span>
-            <span className="text-ds-ink mt-0.5 block text-[17px] leading-snug font-extrabold">
+            <span className="text-ds-ink mt-0.5 block text-base leading-snug font-medium">
               <Highlight text={chapter.name} query={query} />
             </span>
             <span className="mt-2 flex sm:hidden">
@@ -301,10 +301,7 @@ export function ContentsChapterCard({
           )}
           {practice.length > 0 && (
             <div className={cn(paragraphs.length > 0 && "border-ds-line border-t pt-3")}>
-              <p
-                id={endId}
-                className="text-ds-muted px-2 pb-1 text-xs font-extrabold tracking-[0.08em] uppercase"
-              >
+              <p id={endId} className="text-ds-muted px-2 pb-1 text-xs font-medium">
                 {t("chapterEnd")}
               </p>
               <ul aria-labelledby={endId} className="flex flex-col">
@@ -322,7 +319,7 @@ export function ContentsChapterCard({
                         >
                           <Icon className="size-3.5" />
                         </span>
-                        <span className="text-ds-ink-2 min-w-0 flex-1 text-[14.5px] leading-snug font-semibold">
+                        <span className="text-ds-ink-2 min-w-0 flex-1 text-sm leading-snug font-semibold">
                           <span className="sr-only">{t(`practice.${item.kind}`)}: </span>
                           <Highlight text={item.title} query={query} />
                         </span>

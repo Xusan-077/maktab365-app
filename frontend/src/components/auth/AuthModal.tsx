@@ -19,7 +19,7 @@ import { GoogleIcon } from "./GoogleIcon";
 import { TelegramLoginPanel } from "./TelegramLoginPanel";
 
 const googleButton =
-  "border-border bg-surface text-foreground hover:bg-subtle inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border px-4 text-[15px] font-semibold transition-[background-color,transform] motion-safe:active:scale-[0.98] disabled:opacity-70";
+  "border-input-border bg-field text-foreground hover:bg-subtle inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors disabled:opacity-70";
 
 /**
  * Yagona "Kirish" oynasi (o'quvchi va ustoz uchun; alohida kirish sahifasi yo'q — `/kirish` faqat

@@ -7,7 +7,7 @@ describe("buttonVariants", () => {
   it("standart ko'rinish o'zgarmagan", () => {
     expect(classes(buttonVariants())).toEqual(
       classes(
-        "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-[color,background-color,border-color,box-shadow,transform] duration-150 select-none motion-safe:active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 bg-primary-600 text-white shadow-xs hover:bg-primary-700 active:bg-primary-800 h-11 px-4 text-sm sm:h-10",
+        "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800 h-11 px-4 text-sm sm:h-10",
       ),
     );
   });

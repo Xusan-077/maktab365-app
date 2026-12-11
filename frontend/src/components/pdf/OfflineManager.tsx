@@ -74,7 +74,7 @@ export function OfflineManager() {
           </>
         )}
       </p>
-      <ul className="border-border bg-surface divide-border divide-y rounded-xl border">
+      <ul className="border-border bg-surface divide-border divide-y rounded-2xl border">
         {items.map((book) => (
           <li key={book.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
             <div className="min-w-0 flex-1">

@@ -8,8 +8,8 @@ const chipBase =
   "inline-flex h-11 items-center justify-center rounded-full border px-4 text-sm whitespace-nowrap transition-colors";
 const chipTone = (selected: boolean) =>
   selected
-    ? "border-navy bg-navy text-background font-semibold"
-    : "border-input-border bg-surface text-foreground hover:bg-surface-2 font-medium";
+    ? "border-foreground bg-foreground text-background font-medium"
+    : "border-input-border bg-field text-foreground hover:bg-subtle font-medium";
 
 interface FilterChipBase {
   selected?: boolean;
@@ -68,7 +68,7 @@ export function ActiveFilterChip({
       href={removeHref}
       aria-label={t("removeFilter", { label })}
       className={cn(
-        "bg-brand-soft text-brand-text relative inline-flex h-[2.125rem] items-center gap-1.5 rounded-full px-3 text-sm font-semibold",
+        "border-input-border bg-subtle text-foreground hover:bg-surface-2 relative inline-flex h-[2.125rem] items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors",
         // ko'rinadigan balandlik dizaynda 34px; bosish maydoni 44px gacha kengaytiriladi
         "after:absolute after:inset-x-0 after:-inset-y-[0.4375rem]",
         className,

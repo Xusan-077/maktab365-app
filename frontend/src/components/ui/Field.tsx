@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /** Input va Select uchun umumiy stil. */
 export const controlClasses =
-  "h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground shadow-xs transition-colors placeholder:text-muted hover:border-primary-300 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger";
+  "h-11 w-full rounded-lg border border-input-border bg-field px-3.5 text-sm text-foreground transition-colors placeholder:text-placeholder focus-visible:ring-4 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger";
 
 interface FieldProps {
   id: string;

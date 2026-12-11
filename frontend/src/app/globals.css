@@ -194,6 +194,7 @@
   --color-placeholder: var(--placeholder);
   --color-input-border: var(--input-border);
   --color-surface-2: var(--surface-2);
+  --color-field: var(--field);
   --color-hero-bg: var(--hero-bg);
   --color-footer-bg: var(--footer-bg);
   --color-reader-bg: var(--reader-bg);
@@ -335,6 +336,7 @@
   --chart-5: #ee7fac;
   --background: #ffffff;
   --surface: #ffffff;
+  --field: #ffffff;
   --subtle: #f4f6fa;
   --foreground: #071633;
   --muted: #5b6478;
@@ -502,6 +504,7 @@
   --game-neutral-muted: #94a3b8;
   --background: #0b1220;
   --surface: #111a2e;
+  --field: #111a2e;
   --subtle: #16213a;
   --foreground: #e6ecf7;
   --muted: #9aa6bd;
@@ -2036,29 +2039,6 @@ html[data-reader-open] body {
 }
 
 /*
- * Bosh sahifa: bloklar scroll bilan paydo bo'ladi (scroll-driven, `view()` — kompozitorda, JS'siz).
- * Bezak: qo'llab-quvvatlamaydigan brauzer va reduced-motion'da animatsiya yo'q, kontent darhol ko'rinadi.
- * `.home-reveal-children` — bevosita bolalari; `.home-reveal` — ichki bloklari alohida (o'zi animatsiyasiz).
- */
-@keyframes home-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(48px) scale(0.97);
-  }
-}
-
-@supports (animation-timeline: view()) and (animation-range: entry) {
-  @media (prefers-reduced-motion: no-preference) {
-    .home-reveal-children > :not(.home-reveal),
-    .home-reveal > * {
-      animation: home-reveal auto cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 70%;
-    }
-  }
-}
-
-/*
  * Qorong'i/yorug' rejimga o'tish: faqat fon (va chegara) ranglari silliq almashadi; matn darhol.
  * `data-theme-switching` faqat almashuv paytida (`applyPreferences`), shuning uchun boshqa
  * animatsiyalarga ta'sir qilmaydi. Reduced-motion'da — darhol.
@@ -2135,4 +2115,55 @@ html[data-reader-open] body {
   .game-countdown-ring {
     animation: none;
   }
+}
+
+/*
+ * Ochiq sayt (marketing) dizayn tilini auth-section-3 etalonidan oladi: toza, yupqa chegara.
+ * Tokenlar faqat shu qobiq ichida o'zgaradi — admin, kabinet va o'qish oynasi o'z ranglarini saqlaydi.
+ * Yorug': oq fon, chegara black/10; qorong'i: #050505 fon, #0a0a0c karta, chegara white/5.
+ */
+[data-layout="marketing"],
+[data-layout="auth"] {
+  --border: rgb(0 0 0 / 0.1);
+  --input-border: rgb(0 0 0 / 0.15);
+  --subtle: rgb(0 0 0 / 0.03);
+  --surface-2: rgb(0 0 0 / 0.04);
+  --hero-bg: var(--background);
+  --footer-bg: var(--background);
+  --muted: rgb(7 22 51 / 0.65);
+  --faint: rgb(7 22 51 / 0.55);
+  /* Kitob sahifasi (mundarija, kartalar) dizayn-tizim tokenlaridan foydalanadi: bir xil ko'rinish uchun moslanadi. */
+  --ds-surface: var(--surface);
+  --ds-canvas: var(--subtle);
+  --ds-line: var(--border);
+  --ds-line-2: var(--input-border);
+  --ds-ink: var(--foreground);
+  --ds-ink-2: var(--foreground);
+  --ds-muted: var(--muted);
+  --ds-accent-wash: var(--subtle);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+:root[data-theme="dark"] [data-layout="marketing"],
+:root[data-theme="dark"] [data-layout="auth"] {
+  --background: #050505;
+  --surface: #0a0a0c;
+  --field: rgb(255 255 255 / 0.05);
+  --subtle: rgb(255 255 255 / 0.05);
+  --surface-2: rgb(255 255 255 / 0.08);
+  --foreground: #ffffff;
+  --border: rgb(255 255 255 / 0.05);
+  --input-border: rgb(255 255 255 / 0.1);
+  --muted: rgb(255 255 255 / 0.6);
+  --faint: rgb(255 255 255 / 0.5);
+  --placeholder: rgb(255 255 255 / 0.4);
+  --brand-soft: rgb(37 99 235 / 0.12);
+  --primary-soft: rgb(37 99 235 / 0.12);
+  --ds-accent: #3b82f6;
+  --ds-accent-ink: #8db4ff;
+  --ds-accent-tint: rgb(59 130 246 / 0.14);
+  --ds-accent-line: rgb(59 130 246 / 0.4);
+  --ds-deep: #1e3a8a;
+  --ds-ok: #10b981;
 }

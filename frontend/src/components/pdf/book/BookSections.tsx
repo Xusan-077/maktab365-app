@@ -32,7 +32,7 @@ export function OtherGrades({
   if (byGrade.size === 0) return null;
   return (
     <section aria-labelledby="book-other-grades" className="flex flex-col gap-4">
-      <h2 id="book-other-grades" className="text-xl font-extrabold">
+      <h2 id="book-other-grades" className="text-lg font-medium tracking-tight">
         {t("otherGrades", { subject: subjectTitle })}
       </h2>
       <ul className="grid grid-cols-2 gap-2.5">
@@ -41,12 +41,12 @@ export function OtherGrades({
             <Link
               href={pdfBookPath(book, base)}
               aria-label={`${getLocalized(book.title, locale)}, ${ts("gradeLabel", { grade: book.grade })}`}
-              className="border-border hover:bg-surface-2 flex min-h-11 items-baseline gap-1.5 rounded-[0.875rem] border p-3.5 transition-colors"
+              className="border-border hover:bg-subtle flex min-h-11 items-baseline gap-1.5 rounded-lg border p-3.5 transition-colors"
             >
-              <span className="text-brand-text text-[1.75rem] font-extrabold tracking-[-0.02em]">
+              <span className="text-foreground text-2xl font-light tracking-[-0.035em]">
                 {book.grade}
               </span>
-              <span className="text-sm font-semibold">{ts("gradeWord")}</span>
+              <span className="text-muted text-sm">{ts("gradeWord")}</span>
             </Link>
           </li>
         ))}
@@ -82,9 +82,9 @@ export function SameGradeList({
     <section
       aria-labelledby="book-same-grade"
       data-testid="book-same-grade"
-      className="border-border flex flex-col gap-3 rounded-[1.125rem] border p-5"
+      className="border-border flex flex-col gap-3 rounded-2xl border p-5"
     >
-      <h2 id="book-same-grade" className="text-base font-extrabold">
+      <h2 id="book-same-grade" className="text-lg font-medium tracking-tight">
         {t("sameGrade", { grade: current.grade })}
       </h2>
       <ul className="flex flex-col">
@@ -92,9 +92,9 @@ export function SameGradeList({
           <li key={book.id}>
             <Link
               href={pdfBookPath(book, base)}
-              className="hover:bg-surface-2 -mx-2 flex min-h-11 flex-col justify-center rounded-lg px-2 py-1.5"
+              className="hover:bg-subtle -mx-2 flex min-h-11 flex-col justify-center rounded-lg px-2 py-1.5"
             >
-              <span className="font-semibold">{getLocalized(book.title, locale)}</span>
+              <span className="text-sm font-medium">{getLocalized(book.title, locale)}</span>
               <span className="text-muted text-sm">{getLocalized(book.subject_title, locale)}</span>
             </Link>
           </li>

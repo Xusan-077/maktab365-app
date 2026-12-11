@@ -92,7 +92,7 @@ export function BooksFilterBar({
             aria-label={t("searchLabel")}
             placeholder={t("searchPlaceholder")}
             maxLength={100}
-            className="border-input-border bg-surface text-foreground placeholder:text-muted hover:border-primary-300 h-11 w-full rounded-lg border pr-3 pl-10 text-base shadow-xs transition-colors"
+            className="border-input-border bg-field text-foreground placeholder:text-placeholder focus-visible:ring-ring/40 h-11 w-full rounded-lg border pr-3 pl-10 text-sm transition-colors focus-visible:ring-4"
           />
         </div>
         <Select

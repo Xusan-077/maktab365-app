@@ -39,9 +39,9 @@ export function PageHeader({ title, description, action, back, className }: Page
     <header className={cn("flex flex-wrap items-end justify-between gap-x-6 gap-y-3", className)}>
       <div className="flex min-w-0 flex-1 basis-96 flex-col gap-1">
         {back && <BackLink {...back} />}
-        <h1 className="text-3xl font-bold tracking-tight text-balance">{title}</h1>
+        <h1 className="text-3xl font-medium tracking-tight text-balance sm:text-4xl">{title}</h1>
         {description && (
-          <p className="text-muted text-base text-pretty sm:text-lg">{description}</p>
+          <p className="text-muted text-sm text-pretty sm:text-base">{description}</p>
         )}
       </div>
       {action && <div className="shrink-0">{action}</div>}

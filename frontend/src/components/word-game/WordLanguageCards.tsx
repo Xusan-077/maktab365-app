@@ -48,16 +48,16 @@ export function WordLanguageCards() {
         <article
           key={item}
           data-testid={`word-card-${item}`}
-          className="border-border bg-surface flex flex-wrap items-center gap-4 rounded-[22px] border-2 p-4 sm:p-5"
+          className="border-border bg-surface flex flex-wrap items-center gap-4 rounded-2xl border-2 p-4 sm:p-5"
         >
           <span
             aria-hidden
-            className="flex size-16 shrink-0 items-center justify-center rounded-[18px] bg-[var(--game)] text-xl font-extrabold text-white uppercase"
+            className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-[var(--game)] text-xl font-medium text-white uppercase"
           >
             {item}
           </span>
           <div className="min-w-0 flex-1 basis-40">
-            <h3 className="text-2xl font-extrabold">{t(`languages.${item}`)}</h3>
+            <h3 className="text-2xl font-medium">{t(`languages.${item}`)}</h3>
             <p className="text-muted text-[15px]">{t(`cards.${item}`)}</p>
           </div>
           <button
@@ -68,7 +68,7 @@ export function WordLanguageCards() {
               play("tap");
               setOpened({ language: item });
             }}
-            className="game-press focus-visible:ring-game-indigo/50 inline-flex h-12 items-center gap-2 rounded-[14px] bg-[var(--game)] px-6 text-base font-extrabold text-white [--press-deep:var(--game-deep)] focus-visible:ring-4 focus-visible:outline-none"
+            className="game-press focus-visible:ring-game-indigo/50 inline-flex h-12 items-center gap-2 rounded-lg bg-[var(--game)] px-6 text-base font-medium text-white [--press-deep:var(--game-deep)] focus-visible:ring-4 focus-visible:outline-none"
           >
             <Play className="size-4" fill="currentColor" strokeWidth={0} aria-hidden />
             {t("play.start")}

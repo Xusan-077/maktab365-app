@@ -12,8 +12,9 @@ export interface PaginationProps {
   className?: string;
 }
 
-const box = "flex size-11 items-center justify-center rounded-xl text-base font-semibold";
-const outlined = "border-input-border text-foreground hover:bg-surface-2 border";
+const box = "flex size-11 items-center justify-center rounded-lg text-sm font-medium";
+const outlined =
+  "border-input-border bg-field text-foreground hover:bg-subtle border transition-colors";
 
 export function Pagination({ page, pageCount, hrefFor, className }: PaginationProps) {
   const t = useTranslations("site.pagination");
@@ -43,7 +44,7 @@ export function Pagination({ page, pageCount, hrefFor, className }: PaginationPr
         <span
           aria-current="page"
           aria-label={t("pageOf", { page, total: pageCount })}
-          className="flex h-11 min-w-20 items-center justify-center px-2 text-base font-semibold tabular-nums"
+          className="flex h-11 min-w-20 items-center justify-center px-2 text-sm font-medium tabular-nums"
         >
           {page} / {pageCount}
         </span>
@@ -61,7 +62,7 @@ export function Pagination({ page, pageCount, hrefFor, className }: PaginationPr
               key={item}
               aria-current="page"
               aria-label={t("page", { page: item })}
-              className={cn(box, "bg-navy text-background")}
+              className={cn(box, "bg-foreground text-background")}
             >
               {item}
             </span>

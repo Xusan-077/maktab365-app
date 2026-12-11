@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
+import { Reveal } from "@/components/ui/reveal";
 import { Badge } from "@/components/ui/Badge";
 import type { BookDetail } from "@/lib/books/api";
 import { bookGroup } from "@/lib/books/filters";
@@ -39,20 +40,24 @@ export function BookDetailView({ book }: { book: BookDetail }) {
       </div>
 
       <div className="flex min-w-0 flex-col gap-8">
-        <header className="flex flex-col gap-3">
-          <Badge variant="primary" className="self-start">
-            {typeName}
-          </Badge>
-          <h1 className="text-[2rem] leading-tight font-extrabold tracking-[-0.03em] text-balance sm:text-[2.5rem]">
-            {book.title}
-          </h1>
-          {book.author && <p className="text-muted text-lg">{td("by", { author: book.author })}</p>}
-          <ul aria-label={td("facts")} className="text-muted flex flex-wrap gap-x-5 gap-y-1">
-            {facts.map((fact) => (
-              <li key={fact}>{fact}</li>
-            ))}
-          </ul>
-        </header>
+        <Reveal immediate>
+          <header className="flex flex-col gap-3">
+            <Badge variant="primary" className="self-start">
+              {typeName}
+            </Badge>
+            <h1 className="text-3xl leading-[1.1] font-light tracking-[-0.035em] text-balance sm:text-5xl">
+              {book.title}
+            </h1>
+            {book.author && (
+              <p className="text-muted text-base">{td("by", { author: book.author })}</p>
+            )}
+            <ul aria-label={td("facts")} className="text-muted flex flex-wrap gap-x-5 gap-y-1">
+              {facts.map((fact) => (
+                <li key={fact}>{fact}</li>
+              ))}
+            </ul>
+          </header>
+        </Reveal>
 
         <div>
           <BookReadButton bookId={book.id} slug={book.slug} pageCount={book.page_count} />
@@ -60,7 +65,7 @@ export function BookDetailView({ book }: { book: BookDetail }) {
 
         {book.description.trim() && (
           <section aria-labelledby="book-about" className="flex flex-col gap-3">
-            <h2 id="book-about" className="text-xl font-bold">
+            <h2 id="book-about" className="text-xl font-medium tracking-tight">
               {td("about")}
             </h2>
             <p className="text-muted max-w-[65ch] leading-relaxed whitespace-pre-line">
@@ -70,7 +75,7 @@ export function BookDetailView({ book }: { book: BookDetail }) {
         )}
 
         <section aria-labelledby="book-contents" className="flex flex-col gap-3">
-          <h2 id="book-contents" className="text-xl font-bold">
+          <h2 id="book-contents" className="text-xl font-medium tracking-tight">
             {td("contents")}
           </h2>
           {book.chapters.length === 0 ? (
@@ -83,7 +88,7 @@ export function BookDetailView({ book }: { book: BookDetail }) {
                     href={libraryReaderPath(book.slug, chapter.start_page)}
                     className="hover:bg-subtle flex min-h-11 items-baseline justify-between gap-4 rounded-md px-1 py-2.5 transition-colors"
                   >
-                    <span className="min-w-0 font-medium">{chapter.title}</span>
+                    <span className="min-w-0 text-sm font-medium">{chapter.title}</span>
                     <span className="text-muted shrink-0 text-sm tabular-nums">
                       {td("contentsPage", { page: chapter.start_page })}
                     </span>

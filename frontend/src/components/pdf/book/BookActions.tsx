@@ -19,7 +19,7 @@ export interface BookActionsProps {
 }
 
 const outlineButton =
-  "border-input-border bg-surface text-foreground hover:bg-surface-2 flex items-center justify-center rounded-2xl border-[1.5px] font-semibold transition-colors disabled:opacity-50";
+  "border-input-border bg-field text-foreground hover:bg-subtle flex items-center justify-center rounded-lg border font-medium transition-colors disabled:opacity-50";
 
 /** `https://t.me/share/url` havolasi (Telegram'da ulashish). */
 export function telegramShareUrl(url: string, text: string): string {
@@ -62,14 +62,14 @@ function ShareMenu({ title, grade }: { title: string; grade: number }) {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className={cn(outlineButton, "size-14")}
+        className={cn(outlineButton, "size-11")}
       >
         <Share2 className="size-5" aria-hidden />
       </button>
       {open && (
         <div
           role="menu"
-          className="border-border bg-surface absolute top-full right-0 z-30 mt-2 w-64 rounded-xl border p-1 shadow-lg sm:right-auto sm:left-0"
+          className="border-border bg-surface absolute top-full right-0 z-30 mt-2 w-64 rounded-lg border p-1 sm:right-auto sm:left-0"
         >
           <a
             role="menuitem"
@@ -121,7 +121,7 @@ function ShareMenu({ title, grade }: { title: string; grade: number }) {
 }
 
 const readLink =
-  "bg-brand hover:bg-brand-hover flex h-14 items-center gap-2.5 rounded-2xl px-7 text-[1.0625rem] font-bold text-white transition-colors";
+  "bg-primary-600 hover:bg-primary-700 flex h-11 items-center gap-2.5 rounded-lg px-6 text-sm font-medium text-white transition-colors";
 
 /** Progress/saqlash ma'lumoti kelguncha (Suspense fallback, serverda chiziladi): oddiy "Onlayn o'qish". */
 export function BookActionsFallback({ grade, slug }: Pick<BookActionsProps, "grade" | "slug">) {

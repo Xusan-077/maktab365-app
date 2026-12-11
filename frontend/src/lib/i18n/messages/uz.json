@@ -30,7 +30,20 @@
         "biologiya": "Biologiya",
         "tarix": "Tarix"
       },
-      "badge": "Bepul · Ro'yxatdan o'tmasdan"
+      "badge": "Bepul · Ro'yxatdan o'tmasdan",
+      "trustLabel": "Platforma raqamlarda",
+      "trust": {
+        "books": "{count, plural, other {ta darslik}}",
+        "grades": "sinf bo'yicha",
+        "games": "xil sinf o'yini",
+        "freeValue": "Bepul",
+        "free": "ro'yxatdan o'tmasdan"
+      },
+      "points": {
+        "official": "Rasmiy maktab darsliklari",
+        "free": "Bepul, ro'yxatdan o'tmasdan",
+        "devices": "Telefon va kompyuterda ishlaydi"
+      }
     },
     "audience": {
       "title": "O'quvchilar va o'qituvchilar uchun",
@@ -86,6 +99,30 @@
         "languages": {
           "q": "Qaysi tillarda?",
           "a": "Sayt o'zbek (lotin va kirill), rus va ingliz tillarida. Darsliklarning o'zi yuklangan tilda bo'ladi."
+        },
+        "games": {
+          "q": "O'yinlar qanday o'ynaladi?",
+          "a": "O'yinlar bepul va ro'yxatdan o'tmasdan ochiladi. «O'yinlar» sahifasida fan va sinfni tanlang, mavzuni oching va butun sinf bilan jamoa bo'lib o'ynang — proyektorda ham qulay."
+        },
+        "offline": {
+          "q": "Internet bo'lmasa o'qiy olamanmi?",
+          "a": "Ha. Darslik sahifasidagi oflayn tugmasi bilan kitobni qurilmaga saqlang; keyin u internetsiz ochiladi. Saqlanganlar «Oflayn» sahifasida boshqariladi."
+        },
+        "download": {
+          "q": "Darslikni yuklab olsa bo'ladimi?",
+          "a": "Ha, darslik sahifasida «Yuklab olish» tugmasi bor. Fayl PDF ko'rinishida saqlanadi."
+        },
+        "teacher": {
+          "q": "O'qituvchi uchun nimalar bor?",
+          "a": "Kirgach rolingizni tanlaysiz. O'qituvchilar uchun alohida panel, shaxsiy taqdimotlar va o'z savollari bilan o'yinlar mavjud."
+        },
+        "error": {
+          "q": "Darslikdan xato topsam nima qilaman?",
+          "a": "Mavzu sahifasidagi «Xato topdingizmi?» havolasi orqali yozing yoki shu sahifadagi formadan foydalaning. Barcha xabarlar ko'rib chiqiladi."
+        },
+        "data": {
+          "q": "Ma'lumotlarim qanday himoyalanadi?",
+          "a": "Biz faqat zarur ma'lumotni olamiz, uni sotmaymiz va reklamada ishlatmaymiz. Akkaunt va ma'lumotlarni o'chirish uchun shu sahifadagi forma orqali yozing. Batafsil — Maxfiylik siyosatida."
         }
       }
     },
@@ -632,13 +669,105 @@
         "text": "O'zbek (lotin va kirill), rus va ingliz tillari."
       }
     },
-    "cta": "Darsliklarni ko'rish"
+    "cta": "Darsliklarni ko'rish",
+    "pointsTitle": "Qisqacha",
+    "offerTitle": "Platformada nima bor",
+    "offerLead": "O'qish, mustahkamlash va takrorlash uchun kerakli hamma narsa bir joyda.",
+    "offer": {
+      "books": {
+        "title": "Maktab darsliklari",
+        "text": "1–11-sinf darsliklari sinf va fan bo'yicha; mundarija, qidiruv va oxirgi sahifani eslab qolish."
+      },
+      "presentations": {
+        "title": "Interaktiv taqdimotlar",
+        "text": "Mavzular jonli slaydlarda: grafiklar, formulalar, kartalar va yakuniy test."
+      },
+      "games": {
+        "title": "Sinf o'yinlari",
+        "text": "Sirli quti, Omad charhi va Arqon tortish — butun sinf bilan jamoa bo'lib bellashish."
+      },
+      "library": {
+        "title": "Kutubxona",
+        "text": "Darslikdan tashqari qo'shimcha o'qish uchun kitoblar to'plami."
+      },
+      "offline": {
+        "title": "Oflayn o'qish",
+        "text": "Kerakli darslikni qurilmaga saqlab, internetsiz ham ochish mumkin."
+      }
+    },
+    "audienceTitle": "Kim uchun",
+    "audience": {
+      "student": {
+        "title": "O'quvchi",
+        "text": "Darsni o'qing, mavzuni test bilan tekshiring va o'yinda mustahkamlang."
+      },
+      "teacher": {
+        "title": "O'qituvchi",
+        "text": "Darsga tayyor materiallar: taqdimotlar, o'yinlar va o'z savollaringiz bilan o'yin."
+      },
+      "parent": {
+        "title": "Ota-ona",
+        "text": "Farzandingiz o'qiydigan darsliklar bepul, reklamasiz va ro'yxatdan o'tmasdan ochiladi."
+      }
+    },
+    "principlesTitle": "Bizning tamoyillar",
+    "principles": {
+      "noAds": {
+        "title": "Reklamasiz",
+        "text": "Saytda reklama va kuzatuv cookie'lari yo'q — e'tibor faqat o'qishga."
+      },
+      "privacy": {
+        "title": "Maxfiylik",
+        "text": "Faqat zarur ma'lumot olinadi va sotilmaydi. Batafsil — Maxfiylik siyosatida."
+      },
+      "quality": {
+        "title": "Xatolarni tuzatamiz",
+        "text": "Darslikda xato topsangiz, mavzu sahifasidan xabar bering — ko'rib chiqamiz."
+      },
+      "access": {
+        "title": "Hamma uchun ochiq",
+        "text": "Telefonda ham, kompyuterda ham ishlaydi; klaviatura bilan boshqarish mumkin."
+      }
+    },
+    "ctaTitle": "O'qishni boshlang",
+    "ctaText": "Ro'yxatdan o'tish shart emas — darslikni tanlang va o'qing.",
+    "ctaHelp": "Yordam va aloqa"
   },
   "helpPage": {
     "title": "Yordam va aloqa",
     "lead": "Tez-tez beriladigan savollar va bizga yozish uchun forma.",
     "contactTitle": "Bizga yozing",
-    "contactLead": "Savol, taklif yoki xatolik — barchasini shu yerda yozing. Javobni emailingizga yuboramiz."
+    "contactLead": "Savol, taklif yoki xatolik — barchasini shu yerda yozing. Javobni emailingizga yuboramiz.",
+    "quickTitle": "Tez yo'llar",
+    "quick": {
+      "faq": {
+        "title": "Ko'p so'raladigan savollar",
+        "text": "Eng ko'p beriladigan savollarga javoblar."
+      },
+      "contact": {
+        "title": "Bizga yozing",
+        "text": "Savol, taklif yoki xatolik haqida forma orqali."
+      },
+      "offline": {
+        "title": "Oflayn o'qish",
+        "text": "Saqlangan darsliklarni boshqarish."
+      },
+      "telegram": {
+        "title": "Telegram bot",
+        "text": "Telegram orqali tez kirish va yangiliklar."
+      }
+    },
+    "legalTitle": "Hujjatlar",
+    "legalText": "Platformadan foydalanish qoidalari va ma'lumotlaringiz himoyasi haqida.",
+    "docs": {
+      "terms": "Saytdan foydalanish qoidalari va shartlari.",
+      "privacy": "Ma'lumotlaringiz qanday ishlatilishi va himoyalanishi."
+    },
+    "contactPoints": {
+      "reply": "Javobni emailingizga yuboramiz.",
+      "privacy": "Emailingiz faqat javob berish uchun ishlatiladi.",
+      "details": "Xato haqida yozsangiz, kitob nomi va betni ko'rsating."
+    }
   },
   "authForm": {
     "email": "Email",
@@ -2878,6 +3007,18 @@
     "settingsLabel": "Til va ko'rinish",
     "themeToggle": "Qorong'i va yorug' rejimni almashtirish",
     "capsLock": "Caps Lock yoqilgan",
+    "methodsLabel": "Kirish usuli",
+    "methodPassword": "Parol bilan",
+    "methodTelegram": "Telegram",
+    "telegramHint": "Faqat Telegrami hisobga ulangan admin va muharrirlar kira oladi.",
+    "heroTitle": "Darsliklar, testlar va o'yinlar bir joyda boshqariladi",
+    "heroText": "Mavzularni tahrirlang, testlar va taqdimotlarni yangilang.",
+    "preview": {
+      "topics": "Mavzular",
+      "tests": "Testlar",
+      "games": "O'yinlar",
+      "decks": "Taqdimotlar"
+    },
     "success": "Kirildi — panel ochilmoqda…"
   },
   "site": {
@@ -2938,7 +3079,9 @@
       "terms": "Foydalanish shartlari",
       "privacy": "Maxfiylik siyosati",
       "legal": "Huquqiy ma'lumot",
-      "library": "Kutubxona"
+      "library": "Kutubxona",
+      "grades": "Sinf bo'yicha",
+      "top": "Yuqoriga"
     },
     "showcase": {
       "title": "Sayt komponentlari",
@@ -2966,13 +3109,99 @@
     "terms": {
       "title": "Foydalanish shartlari",
       "description": "darslik365 dan foydalanish shartlari.",
-      "body": "[TO'LDIRILADI]"
+      "intro": "darslik365 dan foydalanish orqali siz quyidagi shartlarga rozilik bildirasiz. Iltimos, ularni diqqat bilan o'qing.",
+      "sections": {
+        "acceptance": {
+          "title": "Shartlarni qabul qilish",
+          "body": "Saytdan foydalanishni davom ettirsangiz, ushbu shartlar va Maxfiylik siyosatiga rozi bo'lgan hisoblanasiz. Rozi bo'lmasangiz, saytdan foydalanmang."
+        },
+        "service": {
+          "title": "Xizmat tavsifi",
+          "body": "darslik365 — 1–11-sinf maktab darsliklarini onlayn o'qish, mavzu bo'yicha interaktiv taqdimotlar, test va sinfda o'ynaladigan o'yinlar, kutubxona hamda oflayn o'qish imkonini beruvchi bepul ta'lim platformasi."
+        },
+        "accounts": {
+          "title": "Akkaunt",
+          "body": "Ko'pgina imkoniyatlardan akkauntsiz foydalanish mumkin. Akkaunt Google yoki Telegram orqali ochiladi va o'quvchi yoki o'qituvchi rolini oladi.\n\n- Akkauntingiz xavfsizligi uchun o'zingiz javobgarsiz.\n- Kirish ma'lumotlarini boshqalarga bermang.\n- Akkauntingizdan ruxsatsiz foydalanilganini sezsangiz, bizga xabar bering."
+        },
+        "rules": {
+          "title": "Foydalanish qoidalari",
+          "body": "Quyidagilarni qilish mumkin emas:\n\n- saytning ishlashiga xalaqit berish, himoyani aylanib o'tish yoki avtomatik ommaviy so'rovlar yuborish;\n- boshqa foydalanuvchilarning ma'lumotlariga ruxsatsiz kirish;\n- murojaat formasi orqali spam, haqorat yoki qonunga zid material yuborish;\n- platforma materiallarini tijorat maqsadida ruxsatsiz tarqatish yoki sotish."
+        },
+        "content": {
+          "title": "Materiallar va mualliflik huquqi",
+          "body": "Darsliklar va boshqa o'quv materiallari ularning mualliflari, nashriyotlari yoki huquq egalariga tegishli. Platformada ular ta'lim maqsadida, shaxsiy va sinfdagi foydalanish uchun taqdim etiladi. Sayt dizayni va dasturiy ta'minoti darslik365 ga tegishli.\n\nAgar biror material huquqingizni buzayotgan bo'lsa, «Yordam va aloqa» orqali yozing — ko'rib chiqamiz va zarur bo'lsa olib tashlaymiz."
+        },
+        "availability": {
+          "title": "Xizmat mavjudligi",
+          "body": "Xizmat «mavjud holda» taqdim etiladi. Uzluksiz ishlashiga kafolat bermaymiz: texnik ishlar yoki nosozliklar tufayli vaqtincha uzilishlar bo'lishi mumkin. Imkoniyatlarni o'zgartirish yoki to'xtatish huquqimiz saqlanadi."
+        },
+        "liability": {
+          "title": "Javobgarlik cheklovi",
+          "body": "Materiallardagi mazmun uchun ularning mualliflari javobgar. Biz platformadan foydalanish natijasida yuzaga kelishi mumkin bo'lgan bilvosita zararlar uchun, qonun ruxsat bergan doirada, javobgar emasmiz. O'quv jarayonida rasmiy darslik va o'qituvchi ko'rsatmasiga tayaning."
+        },
+        "changes": {
+          "title": "Shartlardagi o'zgarishlar",
+          "body": "Shartlar yangilanishi mumkin. Yangi tahrir shu sahifada e'lon qilinadi va «Oxirgi yangilanish» sanasi o'zgaradi. Yangilanishdan keyin saytdan foydalanishni davom ettirish yangi shartlarga rozilikni bildiradi."
+        },
+        "governing": {
+          "title": "Qo'llaniladigan qonun",
+          "body": "Ushbu shartlarga O'zbekiston Respublikasi qonunchiligi qo'llaniladi."
+        }
+      }
     },
     "privacy": {
       "title": "Maxfiylik siyosati",
       "description": "darslik365 foydalanuvchi ma'lumotlarini qanday qayta ishlashi haqida.",
-      "body": "[TO'LDIRILADI]"
-    }
+      "intro": "Bu siyosat darslik365 foydalanuvchilarining ma'lumotlari qanday yig'ilishi, ishlatilishi va himoyalanishini tushuntiradi. Platformadan akkauntsiz ham foydalanish mumkin.",
+      "sections": {
+        "collect": {
+          "title": "Qanday ma'lumotlar yig'iladi",
+          "body": "Akkaunt ochganingizda va saytdan foydalanganingizda quyidagi ma'lumotlar qayta ishlanadi:\n\n- Akkaunt: Google yoki Telegram orqali kirganingizda ismingiz, email manzilingiz (Google) yoki Telegram profil ma'lumotlari va tanlagan rolingiz (o'quvchi yoki o'qituvchi).\n- O'qish ma'lumotlari: darslikning oxirgi ochilgan sahifasi, saqlangan darsliklar va belgilar, test va o'yin natijalari, o'quv maqsadlari.\n- Murojaatlar: «Yordam va aloqa» formasi orqali yuborgan xabaringiz, email manzilingiz va (xato haqida bo'lsa) kitob va sahifa.\n- Texnik ma'lumotlar: xavfsizlik va xatolarni topish uchun server jurnallaridagi so'rov vaqti, brauzer turi va IP manzil; shuningdek, kitob yoki taqdimot necha marta ochilganini ko'rsatuvchi shaxsni aniqlamaydigan sanagichlar."
+        },
+        "use": {
+          "title": "Ma'lumotlardan nima uchun foydalanamiz",
+          "body": "- Kirishingizni ta'minlash va o'qishni to'xtagan joyingizdan davom ettirish.\n- Saqlangan darsliklar, natijalar va maqsadlarni ko'rsatish.\n- Murojaatlarga javob berish va xatolarni tuzatish.\n- Platformani xavfsiz saqlash va yaxshilash (umumiy, shaxsni aniqlamaydigan statistika).\n\nMa'lumotlaringiz reklama maqsadida ishlatilmaydi va sotilmaydi."
+        },
+        "device": {
+          "title": "Qurilmangizda saqlanadigan ma'lumotlar",
+          "body": "Akkauntsiz o'qiganingizda oxirgi sahifa va saqlanganlar faqat brauzeringizda (localStorage) saqlanadi. Qo'lda chizgan chizmalaringiz va oflayn nusxa qilingan PDF'lar faqat shu qurilmada qoladi va serverga yuborilmaydi.\n\nKeyin kirsangiz, mehmon sifatida to'plangan o'qish ma'lumotlari akkauntingizga qo'shiladi."
+        },
+        "cookies": {
+          "title": "Cookie va brauzer xotirasi",
+          "body": "- Sessiya cookie'si — kirganlik holatini saqlaydi (shifrlangan, JavaScript o'qiy olmaydi).\n- Sozlamalar — til, mavzu (yorug'/qorong'i) va matn hajmi brauzer xotirasida saqlanadi.\n- Oflayn kesh — faqat siz «oflayn» deb belgilagan darsliklar uchun.\n\nReklama va kuzatuv cookie'lari ishlatilmaydi."
+        },
+        "sharing": {
+          "title": "Ma'lumotlar kimga beriladi",
+          "body": "Ma'lumotlaringiz uchinchi shaxslarga sotilmaydi. Faqat xizmat ishlashi uchun zarur hollarda quyidagilar ishtirok etadi:\n\n- Google va Telegram — siz tanlagan kirish usuli uchun.\n- Hosting va fayl saqlash xizmatlari — sayt va darsliklar fayllarini yetkazish uchun.\n- Vakolatli davlat organlari — faqat qonun talab qilgan hollarda."
+        },
+        "retention": {
+          "title": "Saqlash muddati va o'chirish",
+          "body": "Akkaunt ma'lumotlari akkaunt mavjud bo'lguncha saqlanadi. Akkauntingizni va unga bog'liq ma'lumotlarni o'chirishni istalgan vaqt «Yordam va aloqa» orqali so'rashingiz mumkin. Murojaatlar javob berilguncha va uni tekshirish uchun zarur muddat saqlanadi."
+        },
+        "rights": {
+          "title": "Sizning huquqlaringiz",
+          "body": "O'zbekiston Respublikasining «Shaxsga doir ma'lumotlar to'g'risida»gi qonuniga muvofiq siz:\n\n- o'zingiz haqingizda qanday ma'lumot saqlanishini bilishingiz;\n- noto'g'ri ma'lumotni tuzatishni so'rashingiz;\n- ma'lumotlaringizni o'chirishni yoki ulardan foydalanishni cheklashni so'rashingiz mumkin."
+        },
+        "children": {
+          "title": "Bolalar maxfiyligi",
+          "body": "Platforma maktab o'quvchilari uchun mo'ljallangan. Biz ulardan faqat o'qish uchun zarur ma'lumotni (kirish ma'lumoti va o'qish jarayoni) olamiz va ularga marketing yoki reklama yubormaymiz. Kichik yoshdagi o'quvchilarga akkaunt ochishda ota-ona yoki o'qituvchi ko'magi tavsiya etiladi."
+        },
+        "security": {
+          "title": "Xavfsizlik",
+          "body": "Ma'lumotlar himoyalangan (HTTPS) ulanish orqali uzatiladi, sessiya cookie'si shifrlanadi, boshqaruv paneliga faqat vakolatli xodimlar kiradi. Hech bir tizim to'liq xavfsiz emas, shuning uchun kirish ma'lumotlaringizni boshqalarga bermang."
+        },
+        "changes": {
+          "title": "Siyosatdagi o'zgarishlar",
+          "body": "Siyosat yangilanganda shu sahifadagi «Oxirgi yangilanish» sanasi o'zgaradi. Muhim o'zgarishlarda saytda ogohlantirish beramiz."
+        }
+      }
+    },
+    "updated": "Oxirgi yangilanish",
+    "updatedDate": "2026-12-12",
+    "toc": "Mazmuni",
+    "contactTitle": "Savolingiz bormi?",
+    "contactText": "Shartlar yoki maxfiylik bo'yicha savollaringizni «Yordam va aloqa» sahifasi orqali yuboring.",
+    "contactCta": "Bizga yozish"
   },
   "catalogPage": {
     "title": "Darsliklar",

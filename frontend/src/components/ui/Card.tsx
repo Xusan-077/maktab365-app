@@ -1,12 +1,14 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
 
-export type CardVariant = "default" | "flat" | "soft" | "dashed" | "danger";
+export type CardVariant = "default" | "flat" | "elevated" | "soft" | "dashed" | "danger";
 export type CardPadding = "sm" | "md" | "lg";
 
 const variants: Record<CardVariant, string> = {
-  default: "border-border bg-surface shadow-sm",
+  default: "border-border bg-surface",
   flat: "border-border bg-surface",
+  /** Ajratilgan karta: yagona yumshoq katta soya. */
+  elevated: "border-border bg-surface shadow-[0_24px_64px_-24px_rgb(0_0_0/0.18)]",
   soft: "border-border bg-subtle",
   dashed: "border-border border-dashed bg-transparent",
   danger: "border-danger/40 bg-danger-soft",
@@ -32,11 +34,11 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-xl border",
+        "rounded-2xl border",
         padding ? paddings[padding] : "p-5",
         variants[variant],
         interactive &&
-          "focus-within:ring-ring/50 transition-shadow focus-within:ring-2 hover:shadow-md",
+          "focus-within:ring-ring/50 hover:bg-subtle transition-colors focus-within:ring-2",
         className,
       )}
       {...props}

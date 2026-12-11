@@ -31,12 +31,12 @@ export function ReportErrorLink({
       {card ? (
         <section
           aria-labelledby="report-error-title"
-          className="border-ds-warn-border bg-ds-warn-bg font-ui flex flex-col gap-3 rounded-[20px] border p-5"
+          className="border-ds-warn-border bg-ds-warn-bg font-ui flex flex-col gap-3 rounded-2xl border p-5"
         >
           <div className="flex items-start gap-3">
             <TriangleAlert className="text-ds-warn-ink mt-0.5 size-5 shrink-0" aria-hidden />
             <div className="flex flex-col gap-1">
-              <h2 id="report-error-title" className="text-ds-ink text-base font-extrabold">
+              <h2 id="report-error-title" className="text-ds-ink text-base font-medium">
                 {tp("reportTitle")}
               </h2>
               <p className="text-ds-ink-2 text-sm leading-normal">{tp("reportText")}</p>

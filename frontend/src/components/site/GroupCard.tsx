@@ -38,27 +38,27 @@ export function GroupCard({ group, subjects, href, className }: GroupCardProps) 
     <Link
       href={href}
       className={cn(
-        "border-border bg-surface text-foreground flex min-h-[11.875rem] flex-col gap-4 rounded-[1.25rem] border p-[1.375rem] transition-shadow hover:shadow-md",
+        "border-border bg-surface text-foreground hover:bg-subtle flex min-h-[11.875rem] flex-col gap-4 rounded-2xl border p-6 transition-colors",
         className,
       )}
     >
       <span
         aria-hidden
         className={cn(
-          "text-on-group flex size-12 items-center justify-center rounded-[0.875rem] text-xl font-extrabold",
+          "text-on-group flex size-12 items-center justify-center rounded-lg text-lg font-medium",
           color.solid,
         )}
       >
         {t(`groupLetter.${group}`)}
       </span>
-      <span className="text-[1.1875rem] font-bold">{t(`groupName.${group}`)}</span>
+      <span className="text-lg font-medium tracking-tight">{t(`groupName.${group}`)}</span>
       {description && (
         <span className="text-muted text-sm leading-normal" data-testid="group-subjects">
           {description}
         </span>
       )}
       {subjects !== null && (
-        <span className={cn("mt-auto text-sm font-semibold", color.text)}>
+        <span className={cn("mt-auto text-sm font-medium", color.text)}>
           {t("subjectCount", { count: subjects.length })}
         </span>
       )}

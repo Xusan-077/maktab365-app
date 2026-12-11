@@ -65,14 +65,20 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("AdminLoginView — Telegram", () => {
-  it("Telegram paneli faqat-staff rejimida ko'rsatiladi", () => {
+  const openTelegram = () =>
+    userEvent.click(screen.getByRole("tab", { name: uz.login.methodTelegram }));
+
+  it("Telegram paneli faqat-staff rejimida va tab ochilganda ko'rsatiladi", async () => {
     setup();
+    expect(screen.queryByTestId("telegram-panel")).toBeNull();
+    await openTelegram();
     expect(screen.getByTestId("telegram-panel")).toBeTruthy();
     expect(telegram.props?.staffOnly).toBe(true);
   });
 
   it("Telegram (havola yoki QR) orqali kirgan staff panelga o'tadi", async () => {
     setup();
+    await openTelegram();
     await telegram.props!.onSignedIn();
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/uz/admin"));
     expect(signOut).not.toHaveBeenCalled();
@@ -81,6 +87,7 @@ describe("AdminLoginView — Telegram", () => {
   it("Telegram orqali staff bo'lmagan sessiya yopiladi", async () => {
     getSession.mockResolvedValue({ user: { staff: null } });
     setup();
+    await openTelegram();
     await telegram.props!.onSignedIn();
     await waitFor(() => expect(signOut).toHaveBeenCalled());
     expect(replace).not.toHaveBeenCalled();
@@ -89,6 +96,18 @@ describe("AdminLoginView — Telegram", () => {
 });
 
 describe("AdminLoginView", () => {
+  it("usullar ←/→ bilan almashadi va parol formasi saqlanib qoladi", async () => {
+    setup();
+    await userEvent.type(screen.getByLabelText(uz.authForm.email), "a@b.uz");
+    const password = screen.getByRole("tab", { name: uz.login.methodPassword });
+    password.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(screen.getByTestId("telegram-panel")).toBeTruthy();
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(screen.queryByTestId("telegram-panel")).toBeNull();
+    expect((screen.getByLabelText(uz.authForm.email) as HTMLInputElement).value).toBe("a@b.uz");
+  });
+
   it("email va parol bitta formada; amallar tartibi: Kirish → parolni unutdim → saytga qaytish", () => {
     setup();
     const form = screen.getByTestId("login-form");
@@ -99,7 +118,7 @@ describe("AdminLoginView", () => {
     const back = screen.getByRole("link", { name: uz.login.backToSite });
     expect(submit.compareDocumentPosition(forgot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(forgot.compareDocumentPosition(back) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.queryByText(/Google|Telegram/)).toBeNull();
+    expect(screen.queryByText(/Google/)).toBeNull();
   });
 
   it("bo'sh forma — maydon xatolari, so'rov ketmaydi", async () => {
@@ -123,25 +142,20 @@ describe("AdminLoginView", () => {
     expect(screen.getByText(uz.login.success)).toBeTruthy();
   });
 
-  it("jonli tekshiruv: maydondan chiqqach xato, Caps Lock ogohlantirishi", async () => {
+  it("jonli tekshiruv: maydondan chiqqach xato", async () => {
     setup();
     const email = screen.getByLabelText(uz.authForm.email);
     await userEvent.type(email, "notogri");
     await userEvent.tab();
     expect(await screen.findByText(uz.authForm.errors.emailInvalid)).toBeTruthy();
-    const password = screen.getByLabelText(uz.authForm.password);
-    await userEvent.click(password);
-    await userEvent.keyboard("{CapsLock}");
-    expect(await screen.findByText(uz.login.capsLock)).toBeTruthy();
   });
 
-  it("xatoda karta silkinadi va qayta kiritish mumkin", async () => {
+  it("xatoda xabar ko'rsatiladi va qayta kiritish mumkin", async () => {
     signIn.mockResolvedValue({ error: "CredentialsSignin", code: "invalid_credentials" });
     setup();
     await fill();
-    const card = screen.getByTestId("login-card");
-    await waitFor(() => expect(card.className).toContain("auth-shake"));
-    expect(card.dataset.phase).toBe("idle");
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.getByTestId("login-card").dataset.phase).toBe("idle");
     expect(screen.getByRole("button", { name: uz.login.submit })).toHaveProperty("disabled", false);
   });
 

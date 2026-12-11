@@ -1,62 +1,46 @@
+import { ArrowUp, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Logo } from "@/components/layout/Logo";
+import { buttonVariants } from "@/components/ui/Button";
 import { TELEGRAM_BOT_USERNAME } from "@/lib/auth/config";
 import { Link } from "@/lib/i18n/navigation";
-import { cn } from "@/lib/utils/cn";
-import { ROUTES } from "@/lib/utils/routes";
+import { ROUTES, gradePath } from "@/lib/utils/routes";
+import { GRADES } from "@/types/catalog";
 
-/** `new Date()` prerender'da (cacheComponents) ishlatilmaydi — yil qo'lda yangilanadi. */
+/** `new Date()` prerender'da ishlatilmaydi — yil qo'lda yangilanadi. */
 export const COPYRIGHT_YEAR = 2026;
 
 const linkClasses =
-  "text-muted hover:text-foreground flex min-h-8 items-center rounded-md text-[0.9375rem] transition-colors";
+  "text-muted hover:text-foreground flex min-h-9 items-center rounded-md text-sm transition-colors";
+const headingClasses = "text-xs font-semibold";
 
-/** `full` — bosh sahifa (logo, tagline, 2 ustun havolalar); `compact` — qolgan sahifalar (logo + ©). */
-const legalLink = "hover:text-foreground flex min-h-11 items-center rounded-md transition-colors";
-
-export function SiteFooter({
-  variant = "compact",
-  showPresentations = true,
-}: {
-  variant?: "full" | "compact";
-  /** Taqdimotlar kam bo'lsa havola yashiriladi. */
-  showPresentations?: boolean;
-}) {
+/** Barcha ochiq sahifalarda bir xil: brend + 3 ustun, pastda © va huquqiy havolalar. */
+export function SiteFooter({ showPresentations = true }: { showPresentations?: boolean }) {
   const t = useTranslations("site.footer");
   const tn = useTranslations("nav");
   const telegramHref = TELEGRAM_BOT_USERNAME ? `https://t.me/${TELEGRAM_BOT_USERNAME}` : null;
-  const copyright = t("copyright", { year: COPYRIGHT_YEAR });
-
-  if (variant === "compact") {
-    return (
-      <footer className="border-border bg-footer-bg present:hidden border-t print:hidden">
-        <div className="max-w-site text-faint mx-auto flex flex-wrap items-center justify-between gap-4 px-4 py-7 text-sm sm:px-8">
-          <Logo height={24} />
-          <nav aria-label={t("legal")} className="flex flex-wrap gap-x-5">
-            <Link href={ROUTES.terms} className={legalLink}>
-              {t("terms")}
-            </Link>
-            <Link href={ROUTES.privacy} className={legalLink}>
-              {t("privacy")}
-            </Link>
-          </nav>
-          <span>{copyright}</span>
-        </div>
-      </footer>
-    );
-  }
 
   return (
     <footer className="border-border bg-footer-bg present:hidden border-t print:hidden">
-      <div className="max-w-site mx-auto flex flex-wrap gap-x-12 gap-y-10 px-4 pt-12 pb-8 sm:px-8">
-        <div className="flex flex-[1_1_20rem] flex-col gap-3.5">
+      <div className="max-w-site mx-auto grid grid-cols-2 gap-x-6 gap-y-10 px-4 pt-12 pb-10 sm:px-8 lg:grid-cols-[1.4fr_1fr_1.2fr_1fr] lg:gap-x-12">
+        <div className="col-span-2 flex flex-col items-start gap-4 lg:col-span-1">
           <Logo height={28} />
-          <p className="text-muted max-w-[21rem] text-[0.9375rem] leading-relaxed">
-            {t("tagline")}
-          </p>
+          <p className="text-muted max-w-[21rem] text-sm leading-relaxed">{t("tagline")}</p>
+          {telegramHref && (
+            <a
+              href={telegramHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({ variant: "secondary", className: "gap-2" })}
+            >
+              <Send className="size-4" aria-hidden />
+              {t("telegram")}
+            </a>
+          )}
         </div>
-        <nav aria-labelledby="site-footer-pages" className="flex flex-[0_1_11rem] flex-col gap-2.5">
-          <span id="site-footer-pages" className="font-bold">
+
+        <nav aria-labelledby="site-footer-pages" className="flex flex-col gap-1">
+          <span id="site-footer-pages" className={`${headingClasses} mb-2`}>
             {t("pages")}
           </span>
           <Link href={ROUTES.textbooks} className={linkClasses}>
@@ -70,29 +54,41 @@ export function SiteFooter({
           <Link href={ROUTES.books} className={linkClasses}>
             {t("library")}
           </Link>
+          <Link href={ROUTES.games} className={linkClasses}>
+            {tn("games")}
+          </Link>
           <Link href={ROUTES.about} className={linkClasses}>
             {t("about")}
           </Link>
-          {telegramHref && (
-            <a
-              href={telegramHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={linkClasses}
-            >
-              {t("telegram")}
-            </a>
-          )}
         </nav>
-        <nav aria-labelledby="site-footer-help" className="flex flex-[0_1_11rem] flex-col gap-2.5">
-          <span id="site-footer-help" className="font-bold">
+
+        <nav aria-labelledby="site-footer-grades" className="flex flex-col gap-3">
+          <span id="site-footer-grades" className={headingClasses}>
+            {t("grades")}
+          </span>
+          <ul className="grid grid-cols-4 gap-2">
+            {GRADES.map((grade) => (
+              <li key={grade}>
+                <Link
+                  href={gradePath(grade)}
+                  className="border-input-border text-muted hover:text-foreground hover:bg-subtle flex h-10 items-center justify-center rounded-lg border text-sm tabular-nums transition-colors"
+                >
+                  {grade}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-labelledby="site-footer-help" className="flex flex-col gap-1">
+          <span id="site-footer-help" className={`${headingClasses} mb-2`}>
             {t("help")}
           </span>
-          <Link href={ROUTES.contact} className={linkClasses}>
-            {t("contact")}
-          </Link>
           <Link href={ROUTES.help} className={linkClasses}>
             {t("helpCenter")}
+          </Link>
+          <Link href={ROUTES.contact} className={linkClasses}>
+            {t("contact")}
           </Link>
           <Link href={ROUTES.terms} className={linkClasses}>
             {t("terms")}
@@ -102,10 +98,18 @@ export function SiteFooter({
           </Link>
         </nav>
       </div>
+
       <div className="border-border border-t">
-        <p className={cn("max-w-site text-faint mx-auto px-4 pt-[1.125rem] pb-7 text-sm sm:px-8")}>
-          {copyright}
-        </p>
+        <div className="max-w-site text-faint mx-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 text-sm sm:px-8">
+          <p>{t("copyright", { year: COPYRIGHT_YEAR })}</p>
+          <a
+            href="#"
+            className="hover:text-foreground flex min-h-9 items-center gap-1.5 rounded-md transition-colors"
+          >
+            <ArrowUp className="size-4" aria-hidden />
+            {t("top")}
+          </a>
+        </div>
       </div>
     </footer>
   );

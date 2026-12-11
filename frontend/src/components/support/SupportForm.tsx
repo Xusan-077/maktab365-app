@@ -23,7 +23,7 @@ import {
 import { SUPPORT_KINDS, type SupportKind } from "@/types/support";
 
 const pillClasses =
-  "border-border bg-surface hover:bg-subtle has-[:checked]:border-primary-600 has-[:checked]:bg-primary-600 has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--ring)] inline-flex h-9 cursor-pointer items-center rounded-full border px-4 text-sm font-medium transition-colors select-none";
+  "border-input-border bg-field hover:bg-subtle has-[:checked]:border-foreground has-[:checked]:bg-foreground has-[:checked]:text-background has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--ring)] inline-flex h-10 cursor-pointer items-center rounded-full border px-4 text-sm font-medium transition-colors select-none";
 
 export interface SupportFormProps {
   /** Forma id'lari prefiksi (sahifada bir nechta forma bo'lsa to'qnashmasligi uchun). */
@@ -102,7 +102,7 @@ export function SupportForm({
       <div
         role="status"
         data-testid="support-sent"
-        className="border-border bg-surface flex flex-col items-start gap-3 rounded-xl border p-5"
+        className="bg-subtle flex flex-col items-start gap-3 rounded-xl p-5"
       >
         <CheckCircle2 className="text-success size-8" aria-hidden />
         <div>
@@ -198,7 +198,7 @@ export function SupportForm({
       )}
 
       <div>
-        <Button type="submit" size="lg" loading={send.isPending}>
+        <Button type="submit" size="lg" loading={send.isPending} className="w-full sm:w-auto">
           {t("submit")}
         </Button>
       </div>

@@ -33,7 +33,7 @@ function placeTitle(contents: BookContents, progress: ContentsProgress): string 
 
 const lineSkeleton = "bg-ds-on-deep/15 animate-pulse rounded-md";
 const primary =
-  "bg-ds-on-deep text-ds-deep hover:bg-ds-on-deep/90 flex min-h-12 items-center justify-center rounded-2xl px-4 text-center text-[15px] font-extrabold transition-colors";
+  "bg-ds-on-deep text-ds-deep hover:bg-ds-on-deep/90 flex min-h-12 items-center justify-center rounded-2xl px-4 text-center text-sm font-medium transition-colors";
 
 /**
  * O'ng ustundagi to'q ko'k "Davom ettirish" kartasi: oxirgi o'qilgan vaqt (bugun/kecha/sana),
@@ -73,18 +73,16 @@ export function ContentsResumeCard({ bookId, book, contents, className }: Conten
       aria-busy={!ready}
       data-testid="contents-resume"
       className={cn(
-        "bg-ds-deep text-ds-on-deep font-ui flex flex-col gap-4 rounded-[24px] p-6",
+        "bg-ds-deep text-ds-on-deep font-ui flex flex-col gap-4 rounded-2xl p-6",
         className,
       )}
     >
       {ready ? (
         <>
-          <p className="text-ds-on-deep/80 h-4 truncate text-xs leading-4 font-extrabold tracking-[0.08em] uppercase">
-            {label}
-          </p>
+          <p className="text-ds-on-deep/80 h-4 truncate text-xs leading-4 font-medium">{label}</p>
           <h2
             id={titleId}
-            className="line-clamp-2 min-h-[3.25rem] text-xl leading-[1.625rem] font-extrabold"
+            className="line-clamp-2 min-h-[3.25rem] text-xl leading-[1.625rem] font-medium"
           >
             {title}
           </h2>
@@ -128,7 +126,7 @@ export function ContentsResumeCard({ bookId, book, contents, className }: Conten
             <Link
               href={readerPagePath(book, 1)}
               data-testid="contents-restart-link"
-              className="text-ds-on-deep/90 hover:text-ds-on-deep -mt-2 flex min-h-11 items-center justify-center rounded-xl text-sm font-bold underline-offset-4 hover:underline"
+              className="text-ds-on-deep/90 hover:text-ds-on-deep -mt-2 flex min-h-11 items-center justify-center rounded-xl text-sm font-medium underline-offset-4 hover:underline"
             >
               {t("restart")}
             </Link>

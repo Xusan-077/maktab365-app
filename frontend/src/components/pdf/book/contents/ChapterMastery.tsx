@@ -15,9 +15,9 @@ export function ChapterMastery({ bookId, contents }: { bookId: string; contents:
     <section
       aria-labelledby="book-mastery"
       data-testid="contents-mastery"
-      className="border-ds-line bg-ds-surface font-ui flex flex-col gap-4 rounded-[24px] border p-5"
+      className="border-ds-line bg-ds-surface font-ui flex flex-col gap-4 rounded-2xl border p-5"
     >
-      <h2 id="book-mastery" className="text-ds-ink text-base font-extrabold">
+      <h2 id="book-mastery" className="text-ds-ink text-base font-medium">
         {t("title")}
       </h2>
       <ul className="flex flex-col gap-3">
@@ -26,7 +26,7 @@ export function ChapterMastery({ bookId, contents }: { bookId: string; contents:
           const percent = ready ? (entry?.percent ?? 0) : 0;
           return (
             <li key={chapter.id} className="flex items-center gap-3">
-              <span className="text-ds-muted w-9 shrink-0 text-sm font-extrabold">
+              <span className="text-ds-muted w-9 shrink-0 text-sm font-medium">
                 {chapter.roman}
               </span>
               <div
@@ -45,7 +45,7 @@ export function ChapterMastery({ bookId, contents }: { bookId: string; contents:
                   style={{ width: `${percent}%` }}
                 />
               </div>
-              <span className="text-ds-ink-2 flex h-5 w-11 shrink-0 items-center justify-end text-sm font-bold tabular-nums">
+              <span className="text-ds-ink-2 flex h-5 w-11 shrink-0 items-center justify-end text-sm font-medium tabular-nums">
                 {ready ? `${percent}%` : <Skeleton className="h-4 w-8" />}
               </span>
             </li>

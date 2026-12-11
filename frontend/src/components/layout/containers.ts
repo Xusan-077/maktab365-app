@@ -9,7 +9,7 @@ export const READING_WIDTH = "max-w-[70ch]";
 
 /** Sahifa konteyneri: marketingda o'zining kengligi va chetlari, panelda `AppShell` `<main>`i beradi. */
 export const pageShellClass = (base: AppBase) =>
-  base === "marketing" ? `${MARKETING_CONTAINER} py-8` : "w-full";
+  base === "marketing" ? `${MARKETING_CONTAINER} py-12 lg:py-20` : "w-full";
 
 /** Yagona oraliq shkalasi: sahifa bo'limlari orasi `gap-8`, bo'lim ichi `gap-4`, mayda guruhlar `gap-2`. */
 export const PAGE_STACK = "flex flex-col gap-8";

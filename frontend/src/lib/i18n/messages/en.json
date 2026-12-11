@@ -30,7 +30,20 @@
         "biologiya": "Biology",
         "tarix": "History"
       },
-      "badge": "Free · No sign-up"
+      "badge": "Free · No sign-up",
+      "trustLabel": "The platform in numbers",
+      "trust": {
+        "books": "{count, plural, one {textbook} other {textbooks}}",
+        "grades": "grades covered",
+        "games": "classroom games",
+        "freeValue": "Free",
+        "free": "no sign-up needed"
+      },
+      "points": {
+        "official": "Official school textbooks",
+        "free": "Free, no sign-up",
+        "devices": "Works on phone and computer"
+      }
     },
     "audience": {
       "title": "For students and teachers",
@@ -86,6 +99,30 @@
         "languages": {
           "q": "Which languages are available?",
           "a": "The site is in Uzbek (Latin and Cyrillic), Russian and English. The textbooks themselves are in the language of the uploaded file."
+        },
+        "games": {
+          "q": "How do the games work?",
+          "a": "Games are free and open without sign-up. On the Games page pick a subject and grade, open a topic and play in teams with the whole class — it works well on a projector too."
+        },
+        "offline": {
+          "q": "Can I read without internet?",
+          "a": "Yes. Use the offline button on the textbook page to save the book to your device; it then opens without internet. Manage saved books on the Offline page."
+        },
+        "download": {
+          "q": "Can I download a textbook?",
+          "a": "Yes, the textbook page has a “Download” button. The file is saved as a PDF."
+        },
+        "teacher": {
+          "q": "What is there for teachers?",
+          "a": "After signing in you choose your role. Teachers get a separate panel, personal presentations and games with their own questions."
+        },
+        "error": {
+          "q": "What if I find a mistake in a textbook?",
+          "a": "Write through the “Found an error?” link on the topic page, or use the form on this page. Every message is reviewed."
+        },
+        "data": {
+          "q": "How is my data protected?",
+          "a": "We take only the data we need, never sell it and do not use it for advertising. To delete your account and data, write through the form on this page. Details are in the Privacy Policy."
         }
       }
     },
@@ -632,13 +669,105 @@
         "text": "Uzbek (Latin and Cyrillic), Russian and English."
       }
     },
-    "cta": "Browse textbooks"
+    "cta": "Browse textbooks",
+    "pointsTitle": "In brief",
+    "offerTitle": "What's on the platform",
+    "offerLead": "Everything for reading, practising and revising, in one place.",
+    "offer": {
+      "books": {
+        "title": "School textbooks",
+        "text": "Grade 1–11 textbooks by grade and subject, with contents, search and a remembered last page."
+      },
+      "presentations": {
+        "title": "Interactive presentations",
+        "text": "Topics as live slides: graphs, formulas, cards and a final quiz."
+      },
+      "games": {
+        "title": "Classroom games",
+        "text": "Mystery Box, Wheel of Fortune and Tug of War — compete in teams with the whole class."
+      },
+      "library": {
+        "title": "Library",
+        "text": "A collection of books for extra reading beyond the textbooks."
+      },
+      "offline": {
+        "title": "Offline reading",
+        "text": "Save the textbook you need to your device and open it without internet."
+      }
+    },
+    "audienceTitle": "Who it's for",
+    "audience": {
+      "student": {
+        "title": "Students",
+        "text": "Read the lesson, check the topic with a test and practise in a game."
+      },
+      "teacher": {
+        "title": "Teachers",
+        "text": "Lesson-ready materials: presentations, games, and games with your own questions."
+      },
+      "parent": {
+        "title": "Parents",
+        "text": "Your child's textbooks open free, ad-free and without sign-up."
+      }
+    },
+    "principlesTitle": "Our principles",
+    "principles": {
+      "noAds": {
+        "title": "No ads",
+        "text": "No advertising or tracking cookies — the focus stays on reading."
+      },
+      "privacy": {
+        "title": "Privacy",
+        "text": "We take only the data we need and never sell it. Details are in the Privacy Policy."
+      },
+      "quality": {
+        "title": "We fix mistakes",
+        "text": "Found an error in a textbook? Report it from the topic page and we will check it."
+      },
+      "access": {
+        "title": "Open to everyone",
+        "text": "Works on phone and computer and can be used with a keyboard."
+      }
+    },
+    "ctaTitle": "Start reading",
+    "ctaText": "No sign-up needed — pick a textbook and read.",
+    "ctaHelp": "Help & contact"
   },
   "helpPage": {
     "title": "Help and contact",
     "lead": "Frequently asked questions and a form to write to us.",
     "contactTitle": "Write to us",
-    "contactLead": "A question, idea or a mistake — write it here. We will reply to your email."
+    "contactLead": "A question, idea or a mistake — write it here. We will reply to your email.",
+    "quickTitle": "Quick links",
+    "quick": {
+      "faq": {
+        "title": "Frequently asked questions",
+        "text": "Answers to the most common questions."
+      },
+      "contact": {
+        "title": "Write to us",
+        "text": "A question, suggestion or error — through the form."
+      },
+      "offline": {
+        "title": "Offline reading",
+        "text": "Manage your saved textbooks."
+      },
+      "telegram": {
+        "title": "Telegram bot",
+        "text": "Quick sign-in and news through Telegram."
+      }
+    },
+    "legalTitle": "Documents",
+    "legalText": "About the rules of using the platform and the protection of your data.",
+    "docs": {
+      "terms": "The rules and conditions for using the site.",
+      "privacy": "How your data is used and protected."
+    },
+    "contactPoints": {
+      "reply": "We reply to your email.",
+      "privacy": "Your email is used only to reply.",
+      "details": "If you report an error, mention the book and page."
+    }
   },
   "authForm": {
     "email": "Email",
@@ -2878,6 +3007,18 @@
     "settingsLabel": "Language and appearance",
     "themeToggle": "Toggle dark and light mode",
     "capsLock": "Caps Lock is on",
+    "methodsLabel": "Sign-in method",
+    "methodPassword": "With password",
+    "methodTelegram": "Telegram",
+    "telegramHint": "Only admins and editors with a linked Telegram account can sign in.",
+    "heroTitle": "Textbooks, tests and games, managed in one place",
+    "heroText": "Edit topics and keep tests and presentations up to date.",
+    "preview": {
+      "topics": "Topics",
+      "tests": "Tests",
+      "games": "Games",
+      "decks": "Presentations"
+    },
     "success": "Signed in — opening the panel…"
   },
   "site": {
@@ -2938,7 +3079,9 @@
       "terms": "Terms of use",
       "privacy": "Privacy policy",
       "legal": "Legal",
-      "library": "Library"
+      "library": "Library",
+      "grades": "By grade",
+      "top": "Back to top"
     },
     "showcase": {
       "title": "Site components",
@@ -2966,13 +3109,99 @@
     "terms": {
       "title": "Terms of use",
       "description": "Terms of use for darslik365.",
-      "body": "[TO'LDIRILADI]"
+      "intro": "By using darslik365 you agree to the terms below. Please read them carefully.",
+      "sections": {
+        "acceptance": {
+          "title": "Accepting the terms",
+          "body": "If you keep using the site, you agree to these terms and the Privacy Policy. If you do not agree, please do not use the site."
+        },
+        "service": {
+          "title": "The service",
+          "body": "darslik365 is a free education platform: online reading of grade 1–11 school textbooks, interactive presentations by topic, tests and classroom games, a library and offline reading."
+        },
+        "accounts": {
+          "title": "Accounts",
+          "body": "Most features work without an account. An account is created through Google or Telegram and has a student or teacher role.\n\n- You are responsible for the security of your account.\n- Do not share your sign-in details with others.\n- Tell us if you notice unauthorised use of your account."
+        },
+        "rules": {
+          "title": "Rules of use",
+          "body": "You must not:\n\n- disrupt the site, bypass its protections or send automated bulk requests;\n- access other users' data without permission;\n- send spam, abuse or unlawful material through the contact form;\n- redistribute or sell platform materials commercially without permission."
+        },
+        "content": {
+          "title": "Materials and copyright",
+          "body": "Textbooks and other learning materials belong to their authors, publishers or rights holders. On the platform they are provided for educational purposes, for personal and classroom use. The site's design and software belong to darslik365.\n\nIf any material infringes your rights, write to us through Help & contact — we will review it and remove it if necessary."
+        },
+        "availability": {
+          "title": "Availability",
+          "body": "The service is provided “as is”. We do not guarantee uninterrupted operation: maintenance or faults may cause temporary outages. We reserve the right to change or discontinue features."
+        },
+        "liability": {
+          "title": "Limitation of liability",
+          "body": "The authors are responsible for the content of the materials. To the extent permitted by law, we are not liable for indirect damages that may arise from using the platform. In your studies, rely on the official textbook and your teacher's instructions."
+        },
+        "changes": {
+          "title": "Changes to the terms",
+          "body": "The terms may be updated. The new version is published on this page and the “Last updated” date changes. Continuing to use the site after an update means you accept the new terms."
+        },
+        "governing": {
+          "title": "Governing law",
+          "body": "These terms are governed by the laws of the Republic of Uzbekistan."
+        }
+      }
     },
     "privacy": {
       "title": "Privacy policy",
       "description": "How darslik365 handles user data.",
-      "body": "[TO'LDIRILADI]"
-    }
+      "intro": "This policy explains how darslik365 collects, uses and protects its users' data. You can use the platform without an account.",
+      "sections": {
+        "collect": {
+          "title": "What data we collect",
+          "body": "When you create an account and use the site, the following data is processed:\n\n- Account: when you sign in with Google or Telegram — your name, email address (Google) or Telegram profile details, and the role you choose (student or teacher).\n- Learning data: the last page you opened in a textbook, saved textbooks and bookmarks, test and game results, study goals.\n- Messages: the message you send through the Help & contact form, your email address and, for error reports, the book and page.\n- Technical data: request time, browser type and IP address in server logs, for security and troubleshooting; and non-identifying counters of how often a book or presentation is opened."
+        },
+        "use": {
+          "title": "How we use it",
+          "body": "- To sign you in and let you continue reading where you stopped.\n- To show your saved textbooks, results and goals.\n- To reply to messages and fix errors.\n- To keep the platform secure and improve it (aggregate, non-identifying statistics).\n\nYour data is not used for advertising and is never sold."
+        },
+        "device": {
+          "title": "Data kept on your device",
+          "body": "When you read without an account, your last page and saved items are stored only in your browser (localStorage). Your hand-drawn notes and offline PDF copies stay on this device and are never sent to the server.\n\nIf you sign in later, the reading data collected as a guest is added to your account."
+        },
+        "cookies": {
+          "title": "Cookies and browser storage",
+          "body": "- Session cookie — keeps you signed in (encrypted, not readable by JavaScript).\n- Preferences — language, theme (light/dark) and text size are kept in browser storage.\n- Offline cache — only for textbooks you yourself mark for offline use.\n\nNo advertising or tracking cookies are used."
+        },
+        "sharing": {
+          "title": "Who receives your data",
+          "body": "Your data is not sold to third parties. Only the following take part, and only as needed to run the service:\n\n- Google and Telegram — for the sign-in method you choose.\n- Hosting and file-storage providers — to deliver the site and textbook files.\n- Competent public authorities — only where the law requires it."
+        },
+        "retention": {
+          "title": "Retention and deletion",
+          "body": "Account data is kept for as long as the account exists. You can ask us at any time, through Help & contact, to delete your account and related data. Messages are kept until answered and for the period needed to verify them."
+        },
+        "rights": {
+          "title": "Your rights",
+          "body": "Under the Law of the Republic of Uzbekistan “On Personal Data”, you may:\n\n- find out what data about you is stored;\n- ask for incorrect data to be corrected;\n- ask for your data to be deleted or its use restricted."
+        },
+        "children": {
+          "title": "Children's privacy",
+          "body": "The platform is designed for school students. We collect from them only what is needed for learning (sign-in details and reading progress) and send them no marketing or advertising. Younger students are advised to create an account with a parent's or teacher's help."
+        },
+        "security": {
+          "title": "Security",
+          "body": "Data travels over a secure (HTTPS) connection, the session cookie is encrypted and only authorised staff can access the admin panel. No system is completely secure, so please do not share your sign-in details with others."
+        },
+        "changes": {
+          "title": "Changes to this policy",
+          "body": "When the policy is updated, the “Last updated” date on this page changes. For significant changes we will show a notice on the site."
+        }
+      }
+    },
+    "updated": "Last updated",
+    "updatedDate": "2026-12-12",
+    "toc": "Contents",
+    "contactTitle": "Have a question?",
+    "contactText": "Send questions about the terms or privacy through the Help & contact page.",
+    "contactCta": "Write to us"
   },
   "catalogPage": {
     "title": "Textbooks",

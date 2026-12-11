@@ -23,14 +23,14 @@ export function SubjectCard({ href, name, group, grades, className }: SubjectCar
     <Link
       href={href}
       className={cn(
-        "border-border bg-surface text-foreground flex items-center gap-3.5 rounded-2xl border p-4 transition-shadow hover:shadow-md",
+        "border-border bg-surface text-foreground hover:bg-subtle flex items-center gap-3.5 rounded-2xl border p-4 transition-colors",
         className,
       )}
     >
       <span
         aria-hidden
         className={cn(
-          "flex size-12 shrink-0 items-center justify-center rounded-[0.875rem] text-lg font-extrabold",
+          "flex size-12 shrink-0 items-center justify-center rounded-lg text-lg font-medium",
           color.soft,
           color.text,
         )}
@@ -38,7 +38,7 @@ export function SubjectCard({ href, name, group, grades, className }: SubjectCar
         {name.charAt(0).toLocaleUpperCase()}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-base leading-snug font-bold">{name}</span>
+        <span className="text-sm leading-snug font-medium">{name}</span>
         <span className="text-muted text-sm">
           {t("gradesRange", { range: formatGrades(grades) })}
         </span>

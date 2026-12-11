@@ -2,6 +2,7 @@ import { BookOpen, CircleHelp, Gamepad2, Sparkles } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { JsonLd } from "@/components/pdf/JsonLd";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
+import { Reveal } from "@/components/ui/reveal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { GameTopic } from "@/lib/games/api";
 import { getGameTopics } from "@/lib/games/server";
@@ -51,38 +52,40 @@ export async function GameTopicLanding({ topic, locale }: { topic: GameTopic; lo
         ]}
       />
 
-      <header
-        data-subject-tone={subjectTone(topic.subject?.slug)}
-        className="flex flex-col gap-4 rounded-[28px] bg-[var(--subject-soft)] p-6 sm:p-10"
-      >
-        <p className="text-sm font-extrabold tracking-[0.6px] text-[var(--subject-ink)] uppercase">
-          {subject ? `${subject} · ` : ""}
-          {t("eyebrow", { grade: topic.grade })}
-        </p>
-        <h1 className="text-3xl leading-tight font-extrabold tracking-[-0.02em] sm:text-[2.5rem]">
-          {topic.title}
-        </h1>
-        <p className="text-muted max-w-prose text-lg">
-          {t("lead", { count: topic.question_count })}
-        </p>
-        <ul className="flex flex-wrap gap-2 text-sm font-extrabold">
-          <li className="bg-surface flex items-center gap-1.5 rounded-full px-3 py-1.5">
-            <CircleHelp className="size-4" aria-hidden />
-            {t("statQuestions", { count: topic.question_count })}
-          </li>
-          <li className="bg-surface flex items-center gap-1.5 rounded-full px-3 py-1.5">
-            <Gamepad2 className="size-4" aria-hidden />
-            {t("statGames")}
-          </li>
-          <li className="bg-surface flex items-center gap-1.5 rounded-full px-3 py-1.5">
-            <Sparkles className="size-4" aria-hidden />
-            {t("statFree")}
-          </li>
-        </ul>
-      </header>
+      <Reveal immediate>
+        <header
+          data-subject-tone={subjectTone(topic.subject?.slug)}
+          className="flex flex-col gap-4 rounded-2xl bg-[var(--subject-soft)] p-6 sm:p-10"
+        >
+          <p className="text-sm font-medium text-[var(--subject-ink)]">
+            {subject ? `${subject} · ` : ""}
+            {t("eyebrow", { grade: topic.grade })}
+          </p>
+          <h1 className="text-3xl leading-tight font-medium tracking-[-0.02em] sm:text-[2.5rem]">
+            {topic.title}
+          </h1>
+          <p className="text-muted max-w-prose text-lg">
+            {t("lead", { count: topic.question_count })}
+          </p>
+          <ul className="flex flex-wrap gap-2 text-sm font-medium">
+            <li className="bg-surface flex items-center gap-1.5 rounded-full px-3 py-1.5">
+              <CircleHelp className="size-4" aria-hidden />
+              {t("statQuestions", { count: topic.question_count })}
+            </li>
+            <li className="bg-surface flex items-center gap-1.5 rounded-full px-3 py-1.5">
+              <Gamepad2 className="size-4" aria-hidden />
+              {t("statGames")}
+            </li>
+            <li className="bg-surface flex items-center gap-1.5 rounded-full px-3 py-1.5">
+              <Sparkles className="size-4" aria-hidden />
+              {t("statFree")}
+            </li>
+          </ul>
+        </header>
+      </Reveal>
 
       <section aria-labelledby="topic-games" className="flex flex-col gap-4">
-        <h2 id="topic-games" className="text-2xl font-extrabold">
+        <h2 id="topic-games" className="text-2xl font-medium">
           {t("chooseTitle")}
         </h2>
         <GameTopicPlay topic={topic} />
@@ -90,7 +93,7 @@ export async function GameTopicLanding({ topic, locale }: { topic: GameTopic; lo
 
       <div className="grid gap-6 md:grid-cols-2">
         <section aria-labelledby="topic-how" className="flex flex-col gap-3">
-          <h2 id="topic-how" className="text-2xl font-extrabold">
+          <h2 id="topic-how" className="text-2xl font-medium">
             {t("howTitle")}
           </h2>
           <ol className="text-muted flex list-decimal flex-col gap-2 pl-5">
@@ -102,15 +105,15 @@ export async function GameTopicLanding({ topic, locale }: { topic: GameTopic; lo
         {textbook && textbookPath && (
           <section
             aria-labelledby="topic-textbook"
-            className="border-border flex flex-col gap-3 rounded-[22px] border-2 p-5"
+            className="border-border flex flex-col gap-3 rounded-2xl border-2 p-5"
           >
-            <h2 id="topic-textbook" className="text-xl font-extrabold">
+            <h2 id="topic-textbook" className="text-xl font-medium">
               {t("textbookTitle")}
             </h2>
             <p className="text-muted">{t("textbookText", { textbook })}</p>
             <Link
               href={textbookPath}
-              className="text-link flex items-center gap-1.5 self-start font-extrabold hover:underline"
+              className="text-link flex items-center gap-1.5 self-start font-medium hover:underline"
             >
               <BookOpen className="size-4" aria-hidden />
               {t("openTextbook")}
@@ -121,7 +124,7 @@ export async function GameTopicLanding({ topic, locale }: { topic: GameTopic; lo
 
       {others.length > 0 && (
         <section aria-labelledby="topic-related" className="flex flex-col gap-4">
-          <h2 id="topic-related" className="text-2xl font-extrabold">
+          <h2 id="topic-related" className="text-2xl font-medium">
             {t("relatedTitle")}
           </h2>
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -131,7 +134,7 @@ export async function GameTopicLanding({ topic, locale }: { topic: GameTopic; lo
                   href={gameTopicPath(item.slug)}
                   className="border-border bg-surface hover:border-game-indigo flex min-h-14 flex-col justify-center rounded-xl border-2 px-3.5 py-2.5 transition-colors"
                 >
-                  <span className="line-clamp-2 font-extrabold">{item.title}</span>
+                  <span className="line-clamp-2 font-medium">{item.title}</span>
                   <span className="text-muted text-sm">
                     {t("statQuestions", { count: item.question_count })}
                   </span>
@@ -139,7 +142,7 @@ export async function GameTopicLanding({ topic, locale }: { topic: GameTopic; lo
               </li>
             ))}
           </ul>
-          <Link href={ROUTES.games} className="text-link self-start font-extrabold hover:underline">
+          <Link href={ROUTES.games} className="text-link self-start font-medium hover:underline">
             {t("allGames")} →
           </Link>
         </section>
@@ -163,11 +166,11 @@ export function GameTopicLandingSkeleton() {
   return (
     <div className={container} aria-busy>
       <Skeleton className="h-4 w-48" />
-      <Skeleton className="h-56 w-full rounded-[28px]" />
+      <Skeleton className="h-56 w-full rounded-2xl" />
       <div className="grid gap-4 md:grid-cols-3">
-        <Skeleton className="h-52 rounded-[22px]" />
-        <Skeleton className="h-52 rounded-[22px]" />
-        <Skeleton className="h-52 rounded-[22px]" />
+        <Skeleton className="h-52 rounded-2xl" />
+        <Skeleton className="h-52 rounded-2xl" />
+        <Skeleton className="h-52 rounded-2xl" />
       </div>
     </div>
   );

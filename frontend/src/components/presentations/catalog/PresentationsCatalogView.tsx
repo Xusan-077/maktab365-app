@@ -6,7 +6,8 @@ import { Presentation, Search, SearchX, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
+import { FilterChip } from "@/components/site/FilterChip";
+import { Reveal } from "@/components/ui/reveal";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
@@ -42,12 +43,10 @@ function FilterRow({ label, children }: { label: string; children: React.ReactNo
     <div
       role="group"
       aria-label={label}
-      className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4"
+      className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:gap-4"
     >
-      <span className="text-muted w-14 shrink-0 text-sm font-semibold">{label}</span>
-      <div className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-        {children}
-      </div>
+      <span className="text-muted w-14 shrink-0 text-xs font-semibold sm:pt-3.5">{label}</span>
+      <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   );
 }
@@ -57,7 +56,7 @@ function CountBadge({ count, selected }: { count: number; selected: boolean }) {
     <span
       className={cn(
         "rounded-full px-1.5 text-xs tabular-nums",
-        selected ? "bg-primary-600 text-white" : "bg-subtle text-muted",
+        selected ? "bg-background/20 text-background" : "bg-subtle text-muted",
       )}
     >
       {count}
@@ -128,103 +127,119 @@ export function PresentationsCatalogView({
   const filtered = hasCatalogFilters(filters);
 
   return (
-    <div className="max-w-site mx-auto flex w-full flex-col gap-8 px-4 pt-8 pb-20 sm:px-8 sm:pt-12">
-      <header className="flex flex-col gap-3">
-        <span className="bg-primary-soft text-link inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold">
-          <Presentation className="size-4" aria-hidden />
-          {facets.data ? t("badge", { count: facets.data.total }) : t("badgeLoading")}
-        </span>
-        <h1 className="text-[2rem] leading-tight font-extrabold tracking-[-0.02em] text-balance sm:text-[2.5rem]">
-          {t("title")}
-        </h1>
-        <p className="text-muted max-w-2xl text-lg text-pretty">{t("lead")}</p>
-      </header>
+    <div className="max-w-site mx-auto flex w-full flex-col gap-8 px-4 py-12 sm:px-8 lg:py-20">
+      <Reveal immediate>
+        <header className="flex flex-col gap-3">
+          <span className="border-input-border text-muted inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold">
+            <Presentation className="size-4" aria-hidden />
+            {facets.data ? t("badge", { count: facets.data.total }) : t("badgeLoading")}
+          </span>
+          <h1 className="text-3xl font-medium tracking-tight text-balance sm:text-4xl">
+            {t("title")}
+          </h1>
+          <p className="text-muted max-w-2xl text-sm text-pretty sm:text-base">{t("lead")}</p>
+        </header>
+      </Reveal>
 
-      <section
-        aria-label={t("filtersLabel")}
-        className="border-border bg-surface flex flex-col gap-4 rounded-2xl border p-4 sm:p-5"
-      >
-        <div className="relative">
-          <Search
-            className="text-muted pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2"
-            aria-hidden
-          />
-          <input
-            type="search"
-            value={query}
-            maxLength={CATALOG_QUERY_MAX_LENGTH}
-            onChange={(event) => onQueryChange(event.target.value)}
-            placeholder={t("search")}
-            aria-label={t("search")}
-            className="border-border bg-background focus:border-primary-600 focus:ring-ring/30 h-13 w-full rounded-xl border pr-12 pl-12 text-base outline-none focus:ring-4 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => {
-                setQuery("");
-                navigate({ ...filters, q: undefined });
-              }}
-              aria-label={t("clearSearch")}
-              className="text-muted hover:text-foreground hover:bg-subtle absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg"
+      <Reveal immediate index={1}>
+        <section
+          aria-label={t("filtersLabel")}
+          className="border-border bg-surface flex flex-col gap-4 rounded-2xl border p-4 sm:p-5"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-sm font-medium">{t("filtersLabel")}</h2>
+            {filtered && (
+              <button
+                type="button"
+                onClick={() => navigate({})}
+                className="text-link hover:bg-subtle -mr-2 min-h-9 rounded-md px-2 text-sm font-semibold"
+              >
+                {t("clearAll")}
+              </button>
+            )}
+          </div>
+          <div className="relative">
+            <Search
+              className="text-muted pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2"
+              aria-hidden
+            />
+            <input
+              type="search"
+              value={query}
+              maxLength={CATALOG_QUERY_MAX_LENGTH}
+              onChange={(event) => onQueryChange(event.target.value)}
+              placeholder={t("search")}
+              aria-label={t("search")}
+              className="border-input-border bg-field focus:ring-ring/40 h-11 w-full rounded-lg border pr-12 pl-12 text-sm outline-none focus:ring-4 [&::-webkit-search-cancel-button]:hidden"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  navigate({ ...filters, q: undefined });
+                }}
+                aria-label={t("clearSearch")}
+                className="text-muted hover:text-foreground hover:bg-subtle absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg"
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            )}
+          </div>
+
+          <FilterRow label={t("gradeLabel")}>
+            <FilterChip
+              selected={!filters.grade}
+              onClick={() => navigate({ ...filters, grade: undefined })}
             >
-              <X className="size-4" aria-hidden />
-            </button>
-          )}
-        </div>
+              {t("all")}
+            </FilterChip>
+            {gradeRows.map((row) => {
+              const selected = filters.grade === row.grade;
+              return (
+                <FilterChip
+                  key={row.grade}
+                  selected={selected}
+                  onClick={() => navigate({ ...filters, grade: selected ? undefined : row.grade })}
+                >
+                  {t("card.grade", { grade: row.grade })}
+                  <CountBadge count={row.count} selected={selected} />
+                </FilterChip>
+              );
+            })}
+          </FilterRow>
 
-        <FilterRow label={t("gradeLabel")}>
-          <Chip
-            selected={!filters.grade}
-            onClick={() => navigate({ ...filters, grade: undefined })}
-            className="shrink-0"
-          >
-            {t("all")}
-          </Chip>
-          {gradeRows.map((row) => {
-            const selected = filters.grade === row.grade;
-            return (
-              <Chip
-                key={row.grade}
-                selected={selected}
-                onClick={() => navigate({ ...filters, grade: selected ? undefined : row.grade })}
-                className="shrink-0"
-              >
-                {t("card.grade", { grade: row.grade })}
-                <CountBadge count={row.count} selected={selected} />
-              </Chip>
-            );
-          })}
-        </FilterRow>
-
-        <FilterRow label={t("subjectLabel")}>
-          <Chip
-            selected={!filters.subject}
-            onClick={() => navigate({ ...filters, subject: undefined })}
-            className="shrink-0"
-          >
-            {t("all")}
-          </Chip>
-          {subjectRows.map((row) => {
-            const selected = filters.subject === row.slug;
-            return (
-              <Chip
-                key={row.slug}
-                selected={selected}
-                onClick={() => navigate({ ...filters, subject: selected ? undefined : row.slug })}
-                className="shrink-0"
-              >
-                {subjectLabel(row.slug)}
-                <CountBadge count={row.count} selected={selected} />
-              </Chip>
-            );
-          })}
-        </FilterRow>
-      </section>
+          <FilterRow label={t("subjectLabel")}>
+            <FilterChip
+              selected={!filters.subject}
+              onClick={() => navigate({ ...filters, subject: undefined })}
+            >
+              {t("all")}
+            </FilterChip>
+            {subjectRows.map((row) => {
+              const selected = filters.subject === row.slug;
+              return (
+                <FilterChip
+                  key={row.slug}
+                  selected={selected}
+                  onClick={() => navigate({ ...filters, subject: selected ? undefined : row.slug })}
+                >
+                  {subjectLabel(row.slug)}
+                  <CountBadge count={row.count} selected={selected} />
+                </FilterChip>
+              );
+            })}
+          </FilterRow>
+        </section>
+      </Reveal>
 
       <section aria-labelledby="presentations-results" className="flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="presentations-results" className="text-lg font-bold" aria-live="polite">
+          <h2
+            id="presentations-results"
+            className="text-lg font-medium tracking-tight"
+            aria-live="polite"
+          >
             {total === undefined ? t("loading") : t("found", { count: total })}
           </h2>
           {filtered && (
@@ -252,13 +267,6 @@ export function PresentationsCatalogView({
                   onRemove={() => navigate({ ...filters, subject: undefined })}
                 />
               )}
-              <button
-                type="button"
-                onClick={() => navigate({})}
-                className="text-link px-1 text-sm font-semibold hover:underline"
-              >
-                {t("clearAll")}
-              </button>
             </div>
           )}
         </div>
@@ -297,12 +305,14 @@ export function PresentationsCatalogView({
               className={cn(grid, list.isPlaceholderData && "opacity-60 transition-opacity")}
               data-testid="presentations-grid"
             >
-              {items.map((item) => (
+              {items.map((item, index) => (
                 <li key={item.id}>
-                  <PresentationCatalogCard
-                    item={item}
-                    base={basePath === ROUTES.presentations ? undefined : "ustoz"}
-                  />
+                  <Reveal index={index % 3} className="h-full">
+                    <PresentationCatalogCard
+                      item={item}
+                      base={basePath === ROUTES.presentations ? undefined : "ustoz"}
+                    />
+                  </Reveal>
                 </li>
               ))}
             </ul>
@@ -337,10 +347,10 @@ function ActiveFilter({
       type="button"
       onClick={onRemove}
       aria-label={removeLabel}
-      className="bg-primary-600 focus-visible:ring-ring/50 inline-flex h-8 items-center gap-1 rounded-full pr-1.5 pl-3 text-sm font-semibold text-white focus-visible:ring-4 focus-visible:outline-none"
+      className="border-input-border bg-field hover:bg-subtle focus-visible:ring-ring/50 inline-flex h-8 items-center gap-1 rounded-full border pr-1.5 pl-3 text-sm font-medium transition-colors focus-visible:ring-4 focus-visible:outline-none"
     >
       {label}
-      <span className="flex size-5 items-center justify-center rounded-full bg-white/20">
+      <span className="bg-subtle flex size-5 items-center justify-center rounded-full">
         <X className="size-3" strokeWidth={3} aria-hidden />
       </span>
     </button>

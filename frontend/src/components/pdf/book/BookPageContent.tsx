@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BookHero } from "@/components/book/BookHero";
 import { BookSaveButton } from "@/components/book/BookSaveButton";
 import { JsonLd } from "@/components/pdf/JsonLd";
+import { Reveal } from "@/components/ui/reveal";
 import { RecordRecentBook } from "@/components/pdf/RecordRecentBook";
 import { BookActions, BookActionsFallback } from "@/components/pdf/book/BookActions";
 import { OfflineButton } from "@/components/pdf/OfflineButton";
@@ -121,7 +122,7 @@ export async function BookPageContent({
       <div
         className={
           base === "marketing"
-            ? "max-w-site mx-auto flex w-full flex-col gap-[4.5rem] px-4 pt-14 pb-16 sm:px-8 md:pb-24"
+            ? "max-w-site mx-auto flex w-full flex-col gap-12 px-4 py-12 sm:px-8 lg:gap-16 lg:py-20"
             : "flex w-full flex-col gap-12"
         }
       >
@@ -129,14 +130,16 @@ export async function BookPageContent({
         <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_368px] lg:gap-8">
           <div className="flex min-w-0 flex-col gap-10">
             {book.description.trim() && (
-              <section aria-labelledby="book-description" className="flex flex-col gap-3">
-                <h2 id="book-description" className={sectionHeading}>
-                  {t("description")}
-                </h2>
-                <p className="text-muted max-w-prose whitespace-pre-line">{book.description}</p>
-              </section>
+              <Reveal>
+                <section aria-labelledby="book-description" className="flex flex-col gap-3">
+                  <h2 id="book-description" className={sectionHeading}>
+                    {t("description")}
+                  </h2>
+                  <p className="text-muted max-w-prose whitespace-pre-line">{book.description}</p>
+                </section>
+              </Reveal>
             )}
-            <div className="flex flex-col gap-6">
+            <Reveal className="flex flex-col gap-6">
               {/* Mobilda "Davom ettirish" mundarija tepasida; desktop'da o'ng ustunda. */}
               <ContentsResumeCard
                 bookId={book.id}
@@ -145,8 +148,10 @@ export async function BookPageContent({
                 className="lg:hidden"
               />
               <BookContents bookId={book.id} book={bookRef} contents={contents} />
-            </div>
-            <BookGames topics={gameTopics} grade={book.grade} subject={book.subject} />
+            </Reveal>
+            <Reveal>
+              <BookGames topics={gameTopics} grade={book.grade} subject={book.subject} />
+            </Reveal>
           </div>
           {/* O'ng ustun ekranda qoladi; juda baland bo'lsa ichida suriladi. */}
           <aside
@@ -173,7 +178,9 @@ export async function BookPageContent({
           </aside>
         </div>
 
-        <BookPreview bookId={book.id} pageCount={book.page_count} />
+        <Reveal>
+          <BookPreview bookId={book.id} pageCount={book.page_count} />
+        </Reveal>
         {/* Desktop'da shu sinf kitoblari o'ng ustunda; mobilda — kartalar to'ri. */}
         <div className="md:hidden">
           <SimilarBooks current={book} gradeBooks={gradeBooks} base={base} />

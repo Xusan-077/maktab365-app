@@ -25,7 +25,7 @@ export function CatalogTopicHits({ q, fallback }: { q: string; fallback?: ReactN
 
   if (!enabled) return fallback ?? null;
   if (hits.isPending) {
-    return fallback ? <Skeleton className="h-40 rounded-xl" /> : null;
+    return fallback ? <Skeleton className="h-40 rounded-2xl" /> : null;
   }
   const items = (hits.data ?? []).slice(0, MAX_HITS);
   if (items.length === 0) return fallback ?? null;
@@ -36,7 +36,7 @@ export function CatalogTopicHits({ q, fallback }: { q: string; fallback?: ReactN
       className="flex flex-col gap-3"
       data-testid="catalog-topics"
     >
-      <h2 id="catalog-topics" className="text-lg font-extrabold">
+      <h2 id="catalog-topics" className="text-xl font-medium tracking-tight">
         {t("title")}
       </h2>
       <ul className="grid gap-2 sm:grid-cols-2">
@@ -44,11 +44,11 @@ export function CatalogTopicHits({ q, fallback }: { q: string; fallback?: ReactN
           <li key={hit.id}>
             <Link
               href={readerPath(hit.book, hit.page)}
-              className="border-border bg-surface hover:border-brand flex min-h-14 items-start gap-3 rounded-xl border px-4 py-3 transition-colors"
+              className="border-border bg-surface hover:bg-subtle flex min-h-14 items-start gap-3 rounded-2xl border px-4 py-3 transition-colors"
             >
-              <BookOpen className="text-brand-text mt-0.5 size-5 shrink-0" aria-hidden />
+              <BookOpen className="text-link mt-0.5 size-5 shrink-0" aria-hidden />
               <span className="flex min-w-0 flex-col">
-                <span className="font-semibold text-pretty">{hit.title}</span>
+                <span className="text-sm font-medium text-pretty">{hit.title}</span>
                 <span className="text-muted text-sm">
                   {t("meta", { book: getLocalized(hit.book.title, locale), page: hit.page })}
                 </span>

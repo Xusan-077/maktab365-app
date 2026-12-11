@@ -31,7 +31,7 @@ export function WordSetsView({ language, level }: { language: WordLanguage; leve
         {t("sets.back")}
       </Link>
 
-      <h1 className="text-[28px] leading-tight font-extrabold tracking-[-1px] sm:text-[40px]">
+      <h1 className="text-[28px] leading-tight font-medium tracking-[-1px] sm:text-[40px]">
         {level} · {t(`languages.${language}`)}
         {total !== undefined && ` · ${t("setup.wordsCount", { count: total })}`}
       </h1>
