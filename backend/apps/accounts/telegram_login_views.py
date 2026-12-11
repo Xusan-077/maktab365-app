@@ -61,7 +61,7 @@ class TelegramLoginStartView(PublicAuthView):
     )
     def post(self, request):
         data = validated(TelegramLoginStartRequestSerializer, request)
-        login = telegram_login.start(with_phone=data["with_phone"])
+        login = telegram_login.start(with_phone=data["with_phone"], staff_only=data["staff_only"])
         response = Response(
             {
                 "token": login.token,
@@ -115,8 +115,13 @@ class TelegramLoginCompleteView(PublicAuthView):
     )
     def post(self, request):
         data = validated(TelegramLoginCompleteSerializer, request)
-        identity = telegram_login.complete(data["token"], request_nonce(request))
-        user, is_new = social_services.sign_in(identity, locale=data.get("locale"), request=request)
+        identity, staff_only = telegram_login.complete(data["token"], request_nonce(request))
+        if staff_only:
+            user, is_new = social_services.sign_in_staff(identity, request=request), False
+        else:
+            user, is_new = social_services.sign_in(
+                identity, locale=data.get("locale"), request=request
+            )
         response = session_response(user, is_new=is_new)
         response.data["profile_completed"] = get_profile(user).onboarded_at is not None
         response.delete_cookie(telegram_login.NONCE_COOKIE, path="/api/v1/auth/telegram/")

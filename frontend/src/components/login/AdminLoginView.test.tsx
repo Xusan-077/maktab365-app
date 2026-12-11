@@ -6,7 +6,8 @@ import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import uz from "@/lib/i18n/messages/uz.json";
 
-const { signIn, getSession, replace, refresh, signOut, search } = vi.hoisted(() => ({
+const { signIn, getSession, replace, refresh, signOut, search, telegram } = vi.hoisted(() => ({
+  telegram: { props: null as null | { staffOnly?: boolean; onSignedIn: () => Promise<void> } },
   signIn: vi.fn(),
   getSession: vi.fn(),
   replace: vi.fn(),
@@ -29,6 +30,12 @@ vi.mock("@/lib/i18n/navigation", () => ({
   ),
 }));
 vi.mock("@/components/layout/Logo", () => ({ Logo: () => null }));
+vi.mock("@/components/auth/TelegramLoginPanel", () => ({
+  TelegramLoginPanel: (props: { staffOnly?: boolean; onSignedIn: () => Promise<void> }) => {
+    telegram.props = props;
+    return <div data-testid="telegram-panel" />;
+  },
+}));
 vi.mock("./PreferencesBar", () => ({ PreferencesBar: () => null }));
 
 import { AdminLoginView } from "./AdminLoginView";
@@ -56,6 +63,30 @@ beforeEach(() => {
   signOut.mockReset().mockResolvedValue(undefined);
 });
 afterEach(cleanup);
+
+describe("AdminLoginView — Telegram", () => {
+  it("Telegram paneli faqat-staff rejimida ko'rsatiladi", () => {
+    setup();
+    expect(screen.getByTestId("telegram-panel")).toBeTruthy();
+    expect(telegram.props?.staffOnly).toBe(true);
+  });
+
+  it("Telegram (havola yoki QR) orqali kirgan staff panelga o'tadi", async () => {
+    setup();
+    await telegram.props!.onSignedIn();
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/uz/admin"));
+    expect(signOut).not.toHaveBeenCalled();
+  });
+
+  it("Telegram orqali staff bo'lmagan sessiya yopiladi", async () => {
+    getSession.mockResolvedValue({ user: { staff: null } });
+    setup();
+    await telegram.props!.onSignedIn();
+    await waitFor(() => expect(signOut).toHaveBeenCalled());
+    expect(replace).not.toHaveBeenCalled();
+    expect(await screen.findByText(uz.authForm.errors.not_staff)).toBeTruthy();
+  });
+});
 
 describe("AdminLoginView", () => {
   it("email va parol bitta formada; amallar tartibi: Kirish → parolni unutdim → saytga qaytish", () => {

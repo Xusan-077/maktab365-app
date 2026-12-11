@@ -7011,6 +7011,8 @@ export interface components {
         TelegramLoginStartRequestRequest: {
             /** @default false */
             with_phone: boolean;
+            /** @default false */
+            staff_only: boolean;
         };
         TelegramLoginStatus: {
             status: components["schemas"]["TelegramLoginStatusStatusEnum"];

@@ -36,10 +36,13 @@ async function send<T>(input: string, init?: RequestInit): Promise<T> {
   return parse<T>(response);
 }
 
-export const requestTelegramLogin = (withPhone = false) =>
-  send<TelegramLoginLink>(`/api/auth/telegram/start${withPhone ? "?phone=1" : ""}`, {
-    method: "POST",
-  });
+export const requestTelegramLogin = (withPhone = false, staffOnly = false) => {
+  const params = new URLSearchParams();
+  if (withPhone) params.set("phone", "1");
+  if (staffOnly) params.set("staff", "1");
+  const query = params.size ? `?${params}` : "";
+  return send<TelegramLoginLink>(`/api/auth/telegram/start${query}`, { method: "POST" });
+};
 
 export const fetchTelegramLoginStatus = async (token: string) =>
   (

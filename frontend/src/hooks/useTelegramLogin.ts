@@ -39,10 +39,13 @@ function useNow(active: boolean) {
 export function useTelegramLogin({
   onSignedIn,
   withPhone = false,
+  staffOnly = false,
 }: {
   onSignedIn: () => void | Promise<void>;
   /** Bot telefon raqamini ham so'raydi (`NEXT_PUBLIC_TELEGRAM_REQUIRE_PHONE=1`). */
   withPhone?: boolean;
+  /** Boshqaruv paneli: faqat Telegrami bog'langan admin/muharrir kiradi, yangi akkaunt ochilmaydi. */
+  staffOnly?: boolean;
 }) {
   const locale = useLocale();
   const [link, setLink] = useState<ActiveLink | null>(null);
@@ -53,7 +56,7 @@ export function useTelegramLogin({
   const timedOut = link !== null && now >= link.expiresAt;
 
   const start = useMutation({
-    mutationFn: () => requestTelegramLogin(withPhone),
+    mutationFn: () => requestTelegramLogin(withPhone, staffOnly),
     onSuccess: (data) => {
       setLink({ ...data, expiresAt: Date.now() + data.expires_in * 1000 });
     },

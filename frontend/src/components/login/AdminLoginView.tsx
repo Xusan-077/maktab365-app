@@ -7,7 +7,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { getSession, signIn } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
+import { AuthDivider } from "@/components/auth/AuthDivider";
 import { FormAlert } from "@/components/auth/FormAlert";
+import { TelegramLoginPanel } from "@/components/auth/TelegramLoginPanel";
 import { Logo } from "@/components/layout/Logo";
 import { MAIN_CONTENT_ID } from "@/components/layout/SkipLink";
 import { Button } from "@/components/ui/Button";
@@ -67,6 +69,20 @@ export function AdminLoginView() {
     setShaking(true);
   };
 
+  /** Sessiya tayyor: staff bo'lsa panel ochiladi, aks holda sessiya yopiladi. */
+  const enterPanel = async () => {
+    const user = (await getSession())?.user;
+    if (!user?.staff) {
+      await signOut({ redirect: false });
+      fail("not_staff");
+      return;
+    }
+    setPhase("success");
+    broadcastSessionEvent("signed-in");
+    router.replace(adminTarget(locale, searchParams.get("callbackUrl")));
+    router.refresh();
+  };
+
   const onSubmit = handleSubmit(
     async ({ email, password }) => {
       setFormError(undefined);
@@ -81,16 +97,7 @@ export function AdminLoginView() {
         fail(result.code ?? "unknown");
         return;
       }
-      const user = (await getSession())?.user;
-      if (!user?.staff) {
-        await signOut({ redirect: false });
-        fail("not_staff");
-        return;
-      }
-      setPhase("success");
-      broadcastSessionEvent("signed-in");
-      router.replace(adminTarget(locale, searchParams.get("callbackUrl")));
-      router.refresh();
+      await enterPanel();
     },
     () => setShaking(true),
   );
@@ -225,6 +232,13 @@ export function AdminLoginView() {
               )}
             </Button>
           </form>
+
+          {phase !== "success" && (
+            <>
+              <AuthDivider />
+              <TelegramLoginPanel staffOnly onSignedIn={enterPanel} />
+            </>
+          )}
 
           <Link
             href={ROUTES.forgotPassword}

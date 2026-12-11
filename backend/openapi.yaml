@@ -15776,6 +15776,9 @@ components:
         with_phone:
           type: boolean
           default: false
+        staff_only:
+          type: boolean
+          default: false
     TelegramLoginStatus:
       type: object
       properties:
