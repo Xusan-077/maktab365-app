@@ -101,7 +101,8 @@ jobs:
     if: >-
       always() && !cancelled() && !contains(needs.*.result, 'failure') &&
       (needs.changes.outputs.frontend == 'true' || needs.changes.outputs.backend == 'true')
-    runs-on: ubuntu-latest
+    # Playwright 1.56 ubuntu-latest (26.04) ni qo'llamaydi.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Backend stack
