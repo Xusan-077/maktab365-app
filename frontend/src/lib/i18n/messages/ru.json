@@ -3438,7 +3438,14 @@
       "questionsUnit": "{count, plural, one {вопрос} few {вопроса} other {вопросов}}",
       "boxes": "Количество коробок",
       "boxesUnit": "{count, plural, one {коробка} few {коробки} other {коробок}}",
-      "boxSummary": "Команд: {teams} · коробок: {boxes} — вопросов: {questions}, бонусов/штрафов: {powers}"
+      "boxSummary": "Команд: {teams} · коробок: {boxes} — вопросов: {questions}, бонусов/штрафов: {powers}",
+      "part": "Набор",
+      "partHint": "В теме {total} вопросов — наборов: {parts}",
+      "partOption": "Набор {number}",
+      "partRange": "вопросы {from}–{to}",
+      "partPlayed": "Сыграно",
+      "partsClear": "Сбросить отметки",
+      "partLead": "Какой набор играем?"
     },
     "topicBlock": {
       "title": "Интерактивные игры",
@@ -3606,7 +3613,9 @@
       "statAccuracy": "Точность",
       "leader": "Лидер",
       "behind": "Отстаёт от лидера на {points} балл.",
-      "fastestTeam": "Самый быстрый ответ у этой команды: {seconds} с"
+      "fastestTeam": "Самый быстрый ответ у этой команды: {seconds} с",
+      "part": "набор {part}/{total}",
+      "nextPart": "Следующий набор ({part}/{total})"
     },
     "topicPage": {
       "metaTitle": "{topic} — {subject}, {grade} класс: игра и тест",

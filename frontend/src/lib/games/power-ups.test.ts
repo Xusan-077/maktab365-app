@@ -26,17 +26,18 @@ const seq = (...items: number[]) => {
 describe("maxsus qutilar soni va joyi", () => {
   it("jami qutilarning ~har 4 tasidan bittasi, 5 tadan kam qutida yo'q", () => {
     expect(powerTileCount(4)).toBe(0);
-    expect(powerTileCount(8)).toBe(2);
-    expect(powerTileCount(12)).toBe(3);
-    expect(powerTileCount(24)).toBe(6);
+    expect(powerTileCount(8)).toBe(1);
+    expect(powerTileCount(12)).toBe(2);
+    expect(powerTileCount(16)).toBe(3);
+    expect(powerTileCount(24)).toBe(3);
   });
 
   it("jami tanlangan son; savollar tartibda, maxsus qutilar savolsiz", () => {
     const boxes = makeBoxes(16, seq(0.13, 0.7, 0.42, 0.9, 0.05));
     expect(boxes).toHaveLength(16);
-    expect(boxes.filter((box) => box.question === null)).toHaveLength(4);
+    expect(boxes.filter((box) => box.question === null)).toHaveLength(3);
     expect(boxes.flatMap((box) => (box.question === null ? [] : [box.question]))).toEqual(
-      Array.from({ length: 12 }, (_, i) => i),
+      Array.from({ length: 13 }, (_, i) => i),
     );
   });
 

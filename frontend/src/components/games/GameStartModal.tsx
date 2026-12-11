@@ -5,9 +5,9 @@ import { ArrowLeft, ArrowRight, Info, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/hooks/useAuth";
 import { useSound } from "@/hooks/useSound";
-import { getGamesApi, type GameTopic } from "@/lib/games/api";
-import { GAME_IDS, GAME_KEYS, questionsNeeded, type GameId } from "@/lib/games/config";
-import { fetchGameQuestions, parseTeacherTopicSlug } from "@/lib/games/teacher";
+import type { GameTopic } from "@/lib/games/api";
+import { GAME_IDS, GAME_KEYS, type GameId } from "@/lib/games/config";
+import { loadPartQuestions, openGameSession } from "@/lib/games/parts";
 import { useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { gamePlayPath } from "@/lib/utils/routes";
@@ -15,9 +15,8 @@ import { useGameStore } from "@/stores/game.store";
 import { primaryButton } from "./AnswerFeedback";
 import { GameIcon } from "./GameIcon";
 import { GamePickStep } from "./GamePickStep";
+import { GamePartStep } from "./GamePartStep";
 import { GameSetupStep, type GameSetupResult } from "./GameSetupStep";
-
-const TOTAL_STEPS = 2;
 
 /** Qo'llab-quvvatlanmasa yoki rad etilsa (iOS Safari) — jim, o'yin oddiy oynada davom etadi. */
 function enterFullscreen() {
@@ -113,8 +112,10 @@ function ModalBody({
   const startGame = useGameStore((state) => state.start);
 
   // Ustoz o'yini (`ustoz~<tur>~<id>`): turi yaratilganda tanlangan, shuning uchun 1-qadam yo'q.
-  const teacherRef = parseTeacherTopicSlug(topic.slug);
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [needsPart, setNeedsPart] = useState(false);
+  const [setupResult, setSetupResult] = useState<GameSetupResult | null>(null);
+  const totalSteps = needsPart || step === 3 ? 3 : 2;
   const [back, setBack] = useState(false);
   const [game, setGame] = useState<GameId>(initialGame ?? GAME_IDS[0]);
   const [pending, setPending] = useState(false);
@@ -122,14 +123,14 @@ function ModalBody({
 
   useEffect(() => play("open"), [play]);
 
-  const goTo = (next: 1 | 2) => {
+  const goTo = (next: 1 | 2 | 3) => {
     play("tap");
     setBack(next < step);
     setStep(next);
     setError(false);
   };
 
-  const start = async ({ teamNames, questionCount }: GameSetupResult) => {
+  const start = async ({ teamNames, questionCount, partCount }: GameSetupResult, part: number) => {
     if (pending || status === "loading") return;
     // O'yin to'liq ekranda: so'rov foydalanuvchi bosishidan darhol (birinchi `await` dan oldin)
     // ketadi, aks holda brauzer rad etadi. Butun sahifa — sahifa o'tishida ham saqlanadi.
@@ -137,18 +138,9 @@ function ModalBody({
     setPending(true);
     setError(false);
     try {
-      const api = getGamesApi();
-      const questions = await fetchGameQuestions(topic, questionsNeeded(questionCount, game));
-      // Sessiya faqat statistika uchun: yozilmasa ham o'yin boshlanadi (ustoz o'yinida — yo'q:
-      // u admin statistikasiga aralashmaydi).
-      const sessionId =
-        status === "authenticated" && !teacherRef
-          ? await api.startSession(game, topic.slug).then(
-              (session) => session.session_id,
-              () => null,
-            )
-          : null;
-      startGame({ game, topic, teamNames, questionCount, questions, sessionId });
+      const questions = await loadPartQuestions(topic, game, questionCount, part);
+      const sessionId = await openGameSession(game, topic, status === "authenticated");
+      startGame({ game, topic, teamNames, questionCount, questions, sessionId, part, partCount });
       // Orqaga qaytilganda modal qayta ochilmasin.
       onClose();
       router.push(gamePlayPath(topic.slug, game));
@@ -170,7 +162,7 @@ function ModalBody({
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => goTo(1)}
+            onClick={() => goTo(step === 3 ? 2 : 1)}
             aria-label={t("back")}
             className={cn(iconButton, step === 1 && "hidden")}
             data-testid="game-modal-back"
@@ -178,7 +170,7 @@ function ModalBody({
             <ArrowLeft className="size-5" strokeWidth={2.6} aria-hidden />
           </button>
           <span className={"flex gap-1.5"} aria-hidden>
-            {[1, 2].map((dot) => (
+            {Array.from({ length: totalSteps }, (_, index) => index + 1).map((dot) => (
               <span
                 key={dot}
                 className={cn(
@@ -189,7 +181,7 @@ function ModalBody({
             ))}
           </span>
           <p className={"text-muted text-sm"} data-testid="game-modal-step">
-            {t("step", { step, total: TOTAL_STEPS })}
+            {t("step", { step, total: totalSteps })}
           </p>
         </div>
         <button type="button" onClick={onClose} aria-label={t("close")} className={iconButton}>
@@ -246,13 +238,38 @@ function ModalBody({
                 {tl(`${GAME_KEYS[game]}.name`)}
               </h2>
             </div>
-            <p className="text-muted mt-2 text-center text-base">{t("setupLead")}</p>
-            <GameSetupStep
-              game={game}
-              questionTotal={topic.question_count}
-              pending={pending}
-              onSubmit={(result) => void start(result)}
-            />
+            <p className="text-muted mt-2 text-center text-base">
+              {t(step === 3 ? "partLead" : "setupLead")}
+            </p>
+            {step === 2 ? (
+              <GameSetupStep
+                game={game}
+                questionTotal={topic.question_count}
+                pending={pending}
+                onPartsChange={setNeedsPart}
+                initial={setupResult}
+                onSubmit={(result) => {
+                  if (result.partCount > 1) {
+                    setSetupResult(result);
+                    goTo(3);
+                  } else {
+                    void start(result, 1);
+                  }
+                }}
+              />
+            ) : (
+              setupResult && (
+                <GamePartStep
+                  game={game}
+                  topicSlug={topic.slug}
+                  questionTotal={topic.question_count}
+                  questionCount={setupResult.questionCount}
+                  partCount={setupResult.partCount}
+                  pending={pending}
+                  onStart={(part) => void start(setupResult, part)}
+                />
+              )
+            )}
             {error && (
               <p role="alert" className="text-game-err-dark mt-3 text-center text-sm font-semibold">
                 {t("startError")}

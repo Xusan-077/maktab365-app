@@ -3438,7 +3438,14 @@
       "questionsUnit": "{count, plural, one {question} other {questions}}",
       "boxes": "Number of boxes",
       "boxesUnit": "{count, plural, one {box} other {boxes}}",
-      "boxSummary": "{teams} teams · {boxes} boxes: {questions} questions and {powers} bonuses/penalties"
+      "boxSummary": "{teams} teams · {boxes} boxes: {questions} questions and {powers} bonuses/penalties",
+      "part": "Set",
+      "partHint": "The topic has {total} questions — {parts} sets",
+      "partOption": "Set {number}",
+      "partRange": "questions {from}–{to}",
+      "partPlayed": "Played",
+      "partsClear": "Clear marks",
+      "partLead": "Which set shall we play?"
     },
     "topicBlock": {
       "title": "Interactive games",
@@ -3606,7 +3613,9 @@
       "statAccuracy": "Accuracy",
       "leader": "Leader",
       "behind": "{points} points behind the leader",
-      "fastestTeam": "Fastest answer came from this team: {seconds} s"
+      "fastestTeam": "Fastest answer came from this team: {seconds} s",
+      "part": "set {part}/{total}",
+      "nextPart": "Next set ({part}/{total})"
     },
     "topicPage": {
       "metaTitle": "{topic} — grade {grade} {subject}: game & quiz",

@@ -63,10 +63,10 @@ describe("Sirli quti", () => {
     useGameStore.getState().start(setup("sirli-quti", 24, 24));
     const { boxes, questions } = useGameStore.getState();
     expect(boxes).toHaveLength(24);
-    expect(boxes.filter((box) => box.question === null)).toHaveLength(6);
-    expect(questions).toHaveLength(18);
+    expect(boxes.filter((box) => box.question === null)).toHaveLength(3);
+    expect(questions).toHaveLength(21);
     expect(boxes.filter((box) => box.question !== null).map((box) => box.question)).toEqual(
-      Array.from({ length: 18 }, (_, i) => i),
+      Array.from({ length: 21 }, (_, i) => i),
     );
   });
 

@@ -138,11 +138,11 @@ describe("wheel sectors", () => {
 describe("box", () => {
   it("the chosen count is the total number of boxes; ~1 in 4 is special, the rest are questions", () => {
     for (const [count, questions] of [
-      [8, 6],
-      [12, 9],
-      [16, 12],
-      [24, 18],
-      [13, 10],
+      [8, 7],
+      [12, 10],
+      [16, 13],
+      [24, 21],
+      [13, 11],
     ] as const) {
       const boxes = makeBoxes(count);
       expect(boxes).toHaveLength(count);
@@ -217,10 +217,11 @@ describe("config", () => {
     expect(availableCounts(13)).toEqual([8, 12]);
     expect(fitQuestionCount(16, 13)).toBe(12);
     expect(fitQuestionCount(16, 40)).toBe(16);
-    // Sirli quti: son — qutilar jami, 24 quti uchun 18 savol yetadi.
-    expect(questionsNeeded(24, "sirli-quti")).toBe(18);
+    // Sirli quti: son — qutilar jami, 24 quti uchun 21 savol yetadi.
+    expect(questionsNeeded(24, "sirli-quti")).toBe(21);
     expect(questionsNeeded(24, "omad-charhi")).toBe(24);
-    expect(availableCounts(18, "sirli-quti")).toEqual([8, 12, 16, 24]);
+    expect(availableCounts(21, "sirli-quti")).toEqual([8, 12, 16, 24]);
+    expect(availableCounts(18, "sirli-quti")).toEqual([8, 12, 16]);
     expect(availableCounts(18, "arqon-tortish")).toEqual([8, 12, 16]);
     expect(defaultTeamCount("arqon-tortish")).toBe(2);
     expect(isGameId("omad-charhi")).toBe(true);

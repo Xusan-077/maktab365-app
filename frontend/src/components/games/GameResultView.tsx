@@ -1,17 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { RotateCcw, Trophy } from "lucide-react";
+import { ArrowRight, RotateCcw, Trophy } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useAuth } from "@/hooks/useAuth";
 import { useSound } from "@/hooks/useSound";
 import { ApiError } from "@/lib/api/types";
 import { getGamesApi } from "@/lib/games/api";
-import { GAME_KEYS, TEAM_COLORS } from "@/lib/games/config";
+import { GAME_KEYS, questionsNeeded, TEAM_COLORS } from "@/lib/games/config";
+import { loadPartQuestions, openGameSession } from "@/lib/games/parts";
 import { rankTeams, winners, type RankedTeam } from "@/lib/games/scoring";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { gameExitHref } from "@/lib/games/teacher";
 import { gamePlayPath } from "@/lib/utils/routes";
+import { markPartPlayed, partsKey } from "@/stores/game-parts.store";
 import { useGameHydrated, useGameStore } from "@/stores/game.store";
 import { ghostButton, primaryButton } from "./AnswerFeedback";
 import { Confetti } from "./Confetti";
@@ -92,8 +95,22 @@ export function GameResultView({ topicSlug }: { topicSlug: string }) {
   const locale = useLocale();
   const { play } = useSound();
   const hydrated = useGameHydrated();
-  const { game, topic, scores, session, startedAt, finishedAt, fastest, questionCount } =
-    useGameStore();
+  const {
+    game,
+    topic,
+    scores,
+    session,
+    startedAt,
+    finishedAt,
+    fastest,
+    questionCount,
+    part,
+    partCount,
+  } = useGameStore();
+  const startGame = useGameStore((state) => state.start);
+  const { status } = useAuth();
+  const [nextPending, setNextPending] = useState(false);
+  const [nextError, setNextError] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [replay, setReplay] = useState(false);
   // Qayta ko'rsatish — podium va konfetti noldan.
@@ -126,12 +143,47 @@ export function GameResultView({ topicSlug }: { topicSlug: string }) {
       });
   }, [ready, session, scores, startedAt, finishedAt]);
 
+  // To'plam oxirigacha o'ynaldi — sozlash oynasida «O'ynalgan» belgisi.
+  useEffect(() => {
+    if (ready && game && topic && partCount > 1) {
+      void markPartPlayed(partsKey(topic.slug, game, questionsNeeded(questionCount, game)), part);
+    }
+  }, [ready, game, topic, partCount, questionCount, part]);
+
   useEffect(() => {
     if (ready) play("win");
   }, [ready, celebration, play]);
 
   if (!hydrated || playing) return <div className="min-h-dvh" aria-busy />;
   if (!ready || !game || !topic) return <GameNotReady topicSlug={topicSlug} />;
+
+  const hasNextPart = part < partCount;
+  // Keyingi to'plam: shu jamoalar va to'plangan ballar bilan mavzuning keyingi savollari.
+  const playNextPart = async () => {
+    if (nextPending) return;
+    setNextPending(true);
+    setNextError(false);
+    try {
+      const questions = await loadPartQuestions(topic, game, questionCount, part + 1);
+      const sessionId = await openGameSession(game, topic, status === "authenticated");
+      startGame({
+        game,
+        topic,
+        teamNames: scores.map((team) => team.name),
+        scores,
+        questionCount,
+        questions,
+        sessionId,
+        part: part + 1,
+        partCount,
+      });
+      router.push(gamePlayPath(topic.slug, game));
+    } catch {
+      setNextError(true);
+    } finally {
+      setNextPending(false);
+    }
+  };
 
   const ranked = rankTeams(scores);
   const won = winners(scores);
@@ -142,7 +194,11 @@ export function GameResultView({ topicSlug }: { topicSlug: string }) {
     if (index !== active.index) play("tick");
     setSelected(index);
   };
-  const eyebrow = `${t(`list.${GAME_KEYS[game]}.name`)} · ${topic.title}`;
+  const eyebrow = [
+    t(`list.${GAME_KEYS[game]}.name`),
+    topic.title,
+    ...(partCount > 1 ? [t("result.part", { part, total: partCount })] : []),
+  ].join(" · ");
   const minutes = Math.max(1, Math.round(((finishedAt ?? 0) - (startedAt ?? 0)) / 60000));
   const confettiColors =
     won.length === 1
@@ -291,7 +347,30 @@ export function GameResultView({ topicSlug }: { topicSlug: string }) {
           >
             {t("result.celebrate")}
           </button>
-          <button type="button" onClick={() => setReplay(true)} className={primaryButton}>
+          {hasNextPart && (
+            <>
+              <button
+                type="button"
+                onClick={() => void playNextPart()}
+                disabled={nextPending}
+                data-testid="result-next-part"
+                className={primaryButton}
+              >
+                <ArrowRight className="size-5" strokeWidth={2.6} aria-hidden />
+                {t("result.nextPart", { part: part + 1, total: partCount })}
+              </button>
+              {nextError && (
+                <p role="alert" className="text-game-err-dark text-center text-sm">
+                  {t("modal.startError")}
+                </p>
+              )}
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => setReplay(true)}
+            className={hasNextPart ? ghostButton : primaryButton}
+          >
             <RotateCcw className="size-5" strokeWidth={2.6} aria-hidden />
             {t("result.playAgain")}
           </button>

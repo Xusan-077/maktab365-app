@@ -2,7 +2,7 @@
 
 import { useEffect, useId } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Infinity as InfinityIcon, Loader2, Play } from "lucide-react";
+import { ArrowRight, Infinity as InfinityIcon, Loader2, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { useSound } from "@/hooks/useSound";
@@ -20,6 +20,7 @@ import {
   type GameId,
   type TeamCount,
 } from "@/lib/games/config";
+import { partCount } from "@/lib/games/parts";
 import { powerTileCount } from "@/lib/games/power-ups";
 import { cn } from "@/lib/utils/cn";
 import { gameSetupSchema, TEAM_NAME_MAX, type GameSetupValues } from "@/lib/validation/game-setup";
@@ -36,6 +37,8 @@ const panelTitle = "text-lg font-extrabold";
 export interface GameSetupResult {
   teamNames: string[];
   questionCount: number;
+  /** Mavzu savollari nechta to'plamga bo'linadi (> 1 bo'lsa, keyingi qadamda to'plam tanlanadi). */
+  partCount: number;
 }
 
 /**
@@ -47,12 +50,18 @@ export function GameSetupStep({
   questionTotal,
   pending,
   onSubmit,
+  onPartsChange,
+  initial,
 }: {
   game: GameId;
   /** Mavzudagi faol savollar soni. */
   questionTotal: number;
   pending: boolean;
   onSubmit: (result: GameSetupResult) => void;
+  /** Tanlangan savollar soni uchun to'plam qadami kerakmi — sarlavhadagi qadamlar soni uchun. */
+  onPartsChange?: (needsPart: boolean) => void;
+  /** To'plam qadamidan orqaga qaytilganda avvalgi tanlov. */
+  initial?: GameSetupResult | null;
 }) {
   const t = useTranslations("games.modal");
   const sound = useSound();
@@ -63,13 +72,17 @@ export function GameSetupStep({
   const { register, handleSubmit, setValue, control, formState } = useForm<GameSetupValues>({
     resolver: yupResolver(gameSetupSchema) as unknown as Resolver<GameSetupValues>,
     defaultValues: {
-      teamCount: defaultTeamCount(game),
-      teamNames: defaults,
-      questionCount: fitQuestionCount(DEFAULT_QUESTION_COUNT, questionTotal, game),
+      teamCount: initial ? initial.teamNames.length : defaultTeamCount(game),
+      teamNames: defaults.map((name, index) => initial?.teamNames[index] ?? name),
+      questionCount:
+        initial?.questionCount ?? fitQuestionCount(DEFAULT_QUESTION_COUNT, questionTotal, game),
     },
   });
   const teamCount = useWatch({ control, name: "teamCount" }) as TeamCount;
   const questionCount = useWatch({ control, name: "questionCount" });
+  const needed = questionsNeeded(questionCount, game);
+  const parts = partCount(questionTotal, needed);
+  useEffect(() => onPartsChange?.(parts > 1), [parts, onPartsChange]);
 
   // O'yin almashsa (orqaga qaytib), jamoa soni shu o'yinga mos bo'lsin.
   useEffect(() => {
@@ -86,6 +99,7 @@ export function GameSetupStep({
         (_, index) => values.teamNames[index]?.trim() || defaults[index],
       ),
       questionCount: values.questionCount,
+      partCount: parts,
     }),
   );
 
@@ -233,15 +247,17 @@ export function GameSetupStep({
         <button
           type="submit"
           disabled={pending}
-          data-testid="game-start"
+          data-testid={parts > 1 ? "game-next" : "game-start"}
           className="game-press focus-visible:ring-game-indigo/50 inline-flex h-[58px] items-center justify-center gap-2.5 rounded-[18px] bg-[var(--game)] px-8 text-lg font-extrabold text-white [--press-deep:var(--game-deep)] focus-visible:ring-4 focus-visible:outline-none disabled:opacity-70 max-sm:w-full"
         >
           {pending ? (
             <Loader2 className="size-5 animate-spin" aria-hidden />
+          ) : parts > 1 ? (
+            <ArrowRight className="size-5" strokeWidth={2.6} aria-hidden />
           ) : (
             <Play className="size-5" fill="currentColor" strokeWidth={0} aria-hidden />
           )}
-          {pending ? t("starting") : t("start")}
+          {pending ? t("starting") : parts > 1 ? t("continue") : t("start")}
         </button>
       </div>
     </form>

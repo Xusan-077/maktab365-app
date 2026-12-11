@@ -9,6 +9,9 @@ import { GameResultView } from "./GameResultView";
 
 const store = vi.hoisted(() => ({ scores: [] as TeamResult[] }));
 
+vi.mock("@/hooks/useAuth", () => ({
+  useAuth: () => ({ status: "unauthenticated", signedIn: false }),
+}));
 vi.mock("@/hooks/useSound", () => ({
   useSound: () => ({ muted: false, toggle: vi.fn(), play: vi.fn() }),
 }));
