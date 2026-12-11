@@ -5,6 +5,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BooksFilterBar } from "@/components/books/BooksFilterBar";
 import { BooksResults, BooksResultsSkeleton } from "@/components/books/BooksResults";
+import { Reveal } from "@/components/ui/reveal";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { bookQuery, parseBookFilters } from "@/lib/books/filters";
 import { getBookTypes } from "@/lib/books/server";
@@ -38,8 +39,7 @@ export default function LibraryPage({ params, searchParams }: Props) {
   );
 }
 
-const SHELL =
-  "max-w-site mx-auto flex w-full flex-col gap-8 px-4 pt-10 pb-20 sm:px-8 sm:pt-12 sm:pb-24";
+const SHELL = "max-w-site mx-auto flex w-full flex-col gap-8 px-4 py-12 sm:px-8 lg:py-20";
 
 function LibraryPageFallback() {
   return (
@@ -66,13 +66,11 @@ async function LibraryContent({ params, searchParams }: Props) {
   return (
     <div className={SHELL}>
       <SectionJsonLd locale={locale} name={t("title")} path={ROUTES.books} />
-      <div className="flex flex-col gap-2.5">
+      <Reveal immediate className="flex flex-col gap-3">
         <Breadcrumbs items={[{ label: tn("home"), href: ROUTES.home }, { label: t("title") }]} />
-        <h1 className="text-[2rem] font-extrabold tracking-[-0.03em] sm:text-[2.75rem]">
-          {t("title")}
-        </h1>
-        <p className="text-muted max-w-[65ch] text-[1.0625rem]">{t("intro")}</p>
-      </div>
+        <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">{t("title")}</h1>
+        <p className="text-muted max-w-[65ch] text-sm sm:text-base">{t("intro")}</p>
+      </Reveal>
       <BooksFilterBar filters={filters} types={types} />
       <Suspense key={`list:${bookQuery(filters)}`} fallback={<BooksResultsSkeleton />}>
         <BooksResults filters={filters} />

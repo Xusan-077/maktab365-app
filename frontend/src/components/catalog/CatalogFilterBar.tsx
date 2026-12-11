@@ -76,7 +76,7 @@ export function CatalogFilterBar({
       role="search"
       aria-busy={pending || undefined}
       className={cn(
-        "border-border bg-surface flex flex-col gap-4 rounded-2xl border p-4 shadow-sm transition-opacity sm:p-5",
+        "border-border bg-surface flex flex-col gap-4 rounded-2xl border p-4 transition-opacity sm:p-5",
         pending && "opacity-70",
       )}
     >
@@ -91,7 +91,7 @@ export function CatalogFilterBar({
               clearTimeout(timer.current);
               submitQuery(query);
             }}
-            className="border-input-border bg-surface focus-within:border-brand flex h-11 items-center gap-2 rounded-xl border-[1.5px] px-3"
+            className="border-input-border bg-field focus-within:ring-ring/40 flex h-11 items-center gap-2 rounded-lg border px-3 focus-within:ring-4"
           >
             <Search className="text-muted size-4 shrink-0" aria-hidden />
             <input
@@ -105,7 +105,7 @@ export function CatalogFilterBar({
                 timer.current = setTimeout(() => submitQuery(value), SEARCH_DEBOUNCE_MS);
               }}
               placeholder={t("searchPlaceholder")}
-              className="text-foreground placeholder:text-placeholder min-w-0 flex-1 bg-transparent text-[0.9375rem] outline-none [&::-webkit-search-cancel-button]:hidden"
+              className="text-foreground placeholder:text-placeholder min-w-0 flex-1 bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden"
             />
             {query && (
               <button
@@ -177,7 +177,7 @@ export function CatalogFilterBar({
               setQuery("");
               push({ ...EMPTY_FILTERS, sort: filters.sort });
             }}
-            className="text-link hover:bg-subtle inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 font-semibold"
+            className="text-muted hover:text-foreground hover:bg-subtle inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 font-medium transition-colors"
           >
             <RotateCcw className="size-3.5" aria-hidden />
             {t("reset")}

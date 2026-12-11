@@ -34,7 +34,7 @@ export function BookCard({ book, priority, sizes, base, showPages }: BookCardPro
   return (
     <Link
       href={pdfBookPath(book, base)}
-      className="group flex flex-col gap-3 rounded-xl"
+      className="group flex flex-col gap-3 rounded-lg"
       data-testid="pdf-book-card"
     >
       <div className="relative">
@@ -46,12 +46,12 @@ export function BookCard({ book, priority, sizes, base, showPages }: BookCardPro
           srcSmall={book.cover_small}
           priority={priority}
           sizes={sizes}
-          className="transition-transform duration-200 motion-safe:group-hover:-translate-y-0.5"
+          className="transition-opacity duration-200 group-hover:opacity-90"
         />
         <BookCoverProgress bookId={book.id} pageCount={book.page_count} />
       </div>
       <span className="flex flex-col gap-1">
-        <span className="text-foreground text-base font-bold">{title}</span>
+        <span className="text-foreground text-sm font-medium">{title}</span>
         <span className="text-muted text-sm">
           {meta}
           <BookMetaProgress bookId={book.id} pageCount={book.page_count} />

@@ -28,7 +28,7 @@ function NotFoundSearch({ base }: { base: AppBase }) {
         name="q"
         aria-label={t("searchLabel")}
         placeholder={t("searchPlaceholder")}
-        className="border-border bg-surface text-foreground placeholder:text-muted hover:border-primary-300 h-12 w-full rounded-lg border pr-3 pl-10 text-base shadow-xs transition-colors"
+        className="border-input-border bg-field text-foreground placeholder:text-placeholder focus-visible:ring-ring/40 h-11 w-full rounded-lg border pr-3 pl-10 text-sm transition-colors focus-visible:ring-4"
       />
     </form>
   );
@@ -59,15 +59,18 @@ export function ErrorState({
     <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-6 px-4 py-16 text-center sm:px-6 sm:py-24">
       {standalone && <Logo height={36} />}
       {notFound && (
-        <p aria-hidden className="text-primary-600 text-7xl font-bold tracking-tight sm:text-8xl">
+        <p
+          aria-hidden
+          className="text-primary-600 text-7xl font-light tracking-[-0.035em] sm:text-8xl"
+        >
           {t("notFoundCode")}
         </p>
       )}
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold tracking-tight text-balance sm:text-3xl">
+        <h1 className="text-2xl font-medium tracking-tight text-balance sm:text-3xl">
           {notFound ? t("notFoundTitle") : forbidden ? t("forbiddenTitle") : t("title")}
         </h1>
-        <p className="text-muted text-base text-pretty sm:text-lg">
+        <p className="text-muted text-sm text-pretty sm:text-base">
           {notFound ? t("notFoundText") : forbidden ? t("forbiddenText") : t("text")}
         </p>
       </div>

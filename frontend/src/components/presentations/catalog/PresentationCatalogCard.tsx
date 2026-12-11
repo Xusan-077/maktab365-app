@@ -78,7 +78,7 @@ export function PresentationCatalogCard({
   return (
     <Link
       href={href}
-      className="group border-border bg-surface focus-visible:ring-ring flex h-full flex-col overflow-hidden rounded-2xl border transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-transparent hover:shadow-[0_18px_40px_-18px_rgb(15_23_42/0.35)] focus-visible:ring-4 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className="group border-border bg-surface focus-visible:ring-ring hover:bg-subtle flex h-full flex-col overflow-hidden rounded-2xl border transition-colors focus-visible:ring-4 focus-visible:outline-none"
       data-testid="presentation-card"
     >
       {item.cover_url ? (
@@ -154,7 +154,7 @@ export function PresentationCatalogCard({
 
       <div className="flex flex-1 flex-col gap-2 p-4">
         {item.cover_url && (
-          <p className="line-clamp-2 leading-snug font-bold text-balance">{title}</p>
+          <p className="line-clamp-2 text-sm leading-snug font-medium text-balance">{title}</p>
         )}
         <p className="text-muted truncate text-sm">
           {bookTitle}

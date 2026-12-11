@@ -14,7 +14,7 @@ import { useWordGameHydrated } from "@/stores/word-game.store";
 import { usePlayedSets, useWordSetsStore } from "@/stores/word-sets.store";
 
 const button =
-  "game-press focus-visible:ring-game-indigo/50 inline-flex min-h-12 items-center justify-center gap-2 rounded-[14px] px-5 text-base font-extrabold focus-visible:ring-4 focus-visible:outline-none disabled:opacity-60";
+  "game-press focus-visible:ring-game-indigo/50 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 text-base font-medium focus-visible:ring-4 focus-visible:outline-none disabled:opacity-60";
 const primary = cn(button, "bg-[var(--game)] text-white [--press-deep:var(--game-deep)]");
 
 /** Til va darajaning 30 talik to'plamlari: o'ynash, 2 tagacha birlashtirish, o'ynalganlar belgisi. */
@@ -59,7 +59,7 @@ export function WordSetPicker({
     return (
       <div className={grid} aria-busy data-testid="word-sets-loading">
         {Array.from({ length: 8 }, (_, index) => (
-          <Skeleton key={index} className="h-48 rounded-[22px]" />
+          <Skeleton key={index} className="h-48 rounded-2xl" />
         ))}
       </div>
     );
@@ -68,7 +68,7 @@ export function WordSetPicker({
     return (
       <EmptyState
         icon={SpellCheck}
-        className="rounded-[22px]"
+        className="rounded-2xl"
         action={
           <button type="button" className={primary} onClick={() => void query.refetch()}>
             {t("sets.retry")}
@@ -81,7 +81,7 @@ export function WordSetPicker({
   }
   if (sets.length === 0) {
     return (
-      <EmptyState icon={SpellCheck} className="rounded-[22px]">
+      <EmptyState icon={SpellCheck} className="rounded-2xl">
         {t("sets.empty")}
       </EmptyState>
     );
@@ -120,13 +120,13 @@ export function WordSetPicker({
               data-testid={`word-set-${item.number}`}
               data-played={isPlayed || undefined}
               className={cn(
-                "flex flex-col gap-2 rounded-[22px] border-2 p-3 sm:p-4",
+                "flex flex-col gap-2 rounded-2xl border-2 p-3 sm:p-4",
                 isPlayed ? "border-game-ok-dark bg-game-ok-dark/10" : "border-border bg-surface",
                 isSelected && "ring-4 ring-[var(--game)]",
               )}
             >
               <div className="flex items-start justify-between gap-2">
-                <h2 className="text-lg font-extrabold whitespace-nowrap sm:text-2xl">{name}</h2>
+                <h2 className="text-lg font-medium whitespace-nowrap sm:text-2xl">{name}</h2>
                 <label className="-m-2 flex size-11 flex-none items-center justify-center">
                   <input
                     type="checkbox"
@@ -138,7 +138,7 @@ export function WordSetPicker({
                   />
                 </label>
               </div>
-              <p className="text-3xl font-extrabold text-[var(--game)] tabular-nums">
+              <p className="text-3xl font-medium text-[var(--game)] tabular-nums">
                 {item.start}–{item.end}
               </p>
               <p className="text-muted flex flex-wrap items-center gap-x-3 text-base">

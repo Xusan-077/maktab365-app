@@ -17,8 +17,6 @@ export async function generateMetadata({
     title: t("title"),
     description: t("description"),
     alternates: getAlternates(locale, ROUTES.privacy),
-    // Matn yozilguncha indekslanmaydi; tayyor bo'lgach `robots` ni olib tashlang va sitemap'ga qo'shing.
-    robots: { index: false, follow: true },
   };
 }
 

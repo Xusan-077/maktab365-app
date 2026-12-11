@@ -100,8 +100,6 @@ export function SiteShowcase() {
         </div>
       </Block>
       <Block title={ts("footerFull")}>{null}</Block>
-      <SiteFooter variant="full" />
-      <Block title={ts("footerCompact")}>{null}</Block>
       <SiteFooter />
     </div>
   );

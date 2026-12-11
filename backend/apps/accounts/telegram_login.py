@@ -108,8 +108,10 @@ def _phone_key(telegram_id: int) -> str:
     return f"auth:tgphone:{telegram_id}"
 
 
-def start(*, with_phone: bool = False) -> LoginStart:
-    """`with_phone`: `/start` dan keyin bot telefon raqamini ham so'raydi."""
+def start(*, with_phone: bool = False, staff_only: bool = False) -> LoginStart:
+    """`with_phone`: `/start` dan keyin bot telefon raqamini ham so'raydi. `staff_only`: boshqaruv
+    paneli kirishi — faqat Telegrami allaqachon bog'langan admin/muharrir kiradi (yangi akkaunt
+    ochilmaydi; `social_services.sign_in_staff`)."""
     if not is_configured():
         raise ProviderNotConfigured()
     token = secrets.token_urlsafe(TOKEN_BYTES)
@@ -120,6 +122,7 @@ def start(*, with_phone: bool = False) -> LoginStart:
         "nonce": _digest(nonce),
         "expires_at": time.time() + ttl,
         "with_phone": with_phone,
+        "staff_only": staff_only,
     }
     cache.set(_key(token), entry, timeout=ttl)
     log.info("telegram_login_created", key=_digest(token)[:12])
@@ -148,8 +151,8 @@ def status(token: str, nonce: str) -> str:
     return PENDING if entry["status"] == AWAITING_PHONE else entry["status"]
 
 
-def complete(token: str, nonce: str) -> ProviderIdentity:
-    """Tasdiqlangan yozuvni bir martalik iste'mol qiladi va Telegram shaxsini qaytaradi."""
+def complete(token: str, nonce: str) -> tuple[ProviderIdentity, bool]:
+    """Tasdiqlangan yozuvni bir martalik iste'mol qiladi: Telegram shaxsi va `staff_only`."""
     entry = _entry(token, nonce)
     if entry is None:
         raise LoginExpired()
@@ -160,12 +163,13 @@ def complete(token: str, nonce: str) -> ProviderIdentity:
         raise LoginExpired()
     sender = entry["telegram"]
     name = " ".join(part for part in (sender.get("first_name"), sender.get("last_name")) if part)
-    return ProviderIdentity(
+    identity = ProviderIdentity(
         provider=Provider.TELEGRAM,
         uid=str(sender["id"]),
         display_name=name[:60],
         phone=entry.get("phone", ""),
     )
+    return identity, bool(entry.get("staff_only"))
 
 
 def confirm(token: str, sender: Mapping[str, Any]) -> str | None:

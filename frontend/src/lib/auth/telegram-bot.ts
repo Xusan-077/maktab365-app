@@ -44,8 +44,15 @@ export async function handleTelegramStart(request: Request): Promise<Response> {
   if (!isSameOrigin(request)) return errorResponse(403, "csrf_failed", "Cross-site request.");
   try {
     // `?phone=1`: bot `/start` dan keyin telefon raqamini ham so'raydi (`request_contact`).
-    const withPhone = new URL(request.url).searchParams.get("phone") === "1";
-    const { nonce, ...link } = await startTelegramLogin(clientInfoFrom(request.headers), withPhone);
+    const params = new URL(request.url).searchParams;
+    const withPhone = params.get("phone") === "1";
+    // `?staff=1`: boshqaruv paneli — faqat Telegrami bog'langan admin/muharrir kiradi.
+    const staffOnly = params.get("staff") === "1";
+    const { nonce, ...link } = await startTelegramLogin(
+      clientInfoFrom(request.headers),
+      withPhone,
+      staffOnly,
+    );
     const headers = new Headers({ "Cache-Control": "no-store" });
     headers.append("Set-Cookie", nonceCookie(nonce, link.expires_in));
     return Response.json(link, { headers });

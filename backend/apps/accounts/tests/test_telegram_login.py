@@ -7,7 +7,7 @@ from django.core.management import CommandError, call_command
 from rest_framework.test import APIClient
 
 from apps.accounts import telegram_login
-from apps.accounts.models import Identity, Provider
+from apps.accounts.models import Identity, Profile, Provider, Role, User
 
 pytestmark = pytest.mark.django_db
 
@@ -34,6 +34,12 @@ def api():
 
 def start(api):
     response = api.post("/api/v1/auth/telegram/start/")
+    assert response.status_code == 200
+    return response.json()
+
+
+def start_staff(api):
+    response = api.post("/api/v1/auth/telegram/start/", {"staff_only": True}, format="json")
     assert response.status_code == 200
     return response.json()
 
@@ -199,6 +205,77 @@ class TestStatus:
         assert webhook(api, update(f"/start {body['token']}")).json()["text"] == (
             telegram_login.EXPIRED_TEXT
         )
+
+
+class TestStaffOnlyComplete:
+    """Boshqaruv paneli: faqat Telegrami allaqachon bog'langan admin/muharrir kiradi."""
+
+    def confirmed(self, api, user_id=777):
+        body = start_staff(api)
+        webhook(api, update(f"/start {body['token']}", user_id=user_id))
+        return body
+
+    def linked(self, role, **fields):
+        user = User.objects.create_user(email=f"{role}@example.uz", role=role, **fields)
+        Identity.objects.create(user=user, provider=Provider.TELEGRAM, provider_uid="777")
+        return user
+
+    @pytest.mark.parametrize("role", [Role.ADMIN, Role.EDITOR])
+    def test_linked_staff_signs_in(self, api, role):
+        user = self.linked(role)
+        body = self.confirmed(api)
+        response = complete(api, body["token"], body["nonce"])
+        assert response.status_code == 200
+        assert response.json()["user"]["id"] == str(user.pk)
+        assert response.json()["is_new"] is False
+
+    @pytest.mark.parametrize("role", [Role.STUDENT, Role.TEACHER])
+    def test_linked_non_staff_is_forbidden(self, api, role):
+        self.linked(role)
+        body = self.confirmed(api)
+        response = complete(api, body["token"], body["nonce"])
+        assert response.status_code == 403
+        assert response.json()["code"] == "not_staff"
+
+    def test_unknown_telegram_creates_no_account(self, api):
+        before = User.objects.count()
+        body = self.confirmed(api, user_id=999)
+        response = complete(api, body["token"], body["nonce"])
+        assert response.status_code == 403
+        assert response.json()["code"] == "not_staff"
+        assert User.objects.count() == before
+        assert not Identity.objects.exists()
+
+    def test_phone_does_not_attach_to_staff(self):
+        from apps.accounts import social_services
+        from apps.accounts.providers import ProviderIdentity
+
+        admin = User.objects.create_user(email="a@example.uz", role=Role.ADMIN)
+        Profile.objects.create(user=admin, phone="+998901234567")
+        identity = ProviderIdentity(Provider.TELEGRAM, "999", "Boshqa", phone="+998901234567")
+        with pytest.raises(social_services.NotStaff):
+            social_services.sign_in_staff(identity)
+        assert not Identity.objects.exists()
+
+    def test_inactive_staff_is_forbidden(self, api):
+        self.linked(Role.ADMIN, is_active=False)
+        body = self.confirmed(api)
+        assert complete(api, body["token"], body["nonce"]).status_code == 403
+
+    @pytest.mark.parametrize("role", [Role.ADMIN, Role.EDITOR])
+    def test_linked_staff_also_signs_in_via_normal_site_login(self, api, role):
+        """Oddiy (foydalanuvchi) kirish oynasi ham shu bog'langan akkauntga olib keladi."""
+        user = self.linked(role)
+        body = start(api)
+        webhook(api, update(f"/start {body['token']}"))
+        data = complete(api, body["token"], body["nonce"]).json()
+        assert data["user"]["id"] == str(user.pk)
+        assert data["is_new"] is False
+
+    def test_normal_start_still_creates_student(self, api):
+        body = start(api)
+        webhook(api, update(f"/start {body['token']}"))
+        assert complete(api, body["token"], body["nonce"]).json()["is_new"] is True
 
 
 class TestComplete:

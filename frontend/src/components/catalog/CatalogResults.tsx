@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { BookCard } from "@/components/site/BookCard";
 import { ActiveFilterChip } from "@/components/site/FilterChip";
+import { Reveal } from "@/components/ui/reveal";
 import { Pagination } from "@/components/site/Pagination";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
@@ -91,12 +92,12 @@ export async function CatalogResults({
   if (result === null) {
     return (
       <section aria-label={t("results")} className="flex min-w-0 flex-1 flex-col gap-4">
-        <p role="alert" className="text-muted text-[1.0625rem]">
+        <p role="alert" className="text-muted text-sm">
           {t("errorText")}
         </p>
         <Link
           href={href({ page: filters.page })}
-          className="text-link min-h-11 py-2.5 font-semibold hover:underline"
+          className="text-link min-h-11 py-2.5 text-sm font-medium hover:underline"
         >
           {t("retry")}
         </Link>
@@ -115,13 +116,13 @@ export async function CatalogResults({
     filters.groups.length === 0;
   const emptyState = (
     <div role="status" className="flex flex-col items-start gap-3 py-8">
-      <h2 className="text-xl font-extrabold">
+      <h2 className="text-xl font-medium tracking-tight">
         {gradeOnly ? t("emptyGradeTitle", { grade: filters.grade ?? 0 }) : t("emptyTitle")}
       </h2>
-      <p className="text-muted">{gradeOnly ? t("emptyGradeText") : t("emptyText")}</p>
+      <p className="text-muted text-sm">{gradeOnly ? t("emptyGradeText") : t("emptyText")}</p>
       <Link
         href={catalogHref(basePath, EMPTY_FILTERS)}
-        className="text-link min-h-11 py-2.5 font-semibold hover:underline"
+        className="text-link min-h-11 py-2.5 text-sm font-medium hover:underline"
       >
         {t("reset")}
       </Link>
@@ -132,7 +133,7 @@ export async function CatalogResults({
     <section aria-label={t("results")} className="flex min-w-0 flex-1 flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="text-muted text-[0.9375rem]" aria-live="polite">
+          <span className="text-muted text-sm" aria-live="polite">
             {t("count", { count: result.count })}
           </span>
           {chips.map(({ key, label, removeHref }) => (
@@ -157,13 +158,15 @@ export async function CatalogResults({
           <ul className={GRID}>
             {result.results.map((book, index) => (
               <li key={book.id}>
-                <BookCard
-                  book={book}
-                  base={basePath === ROUTES.teacherTextbooks ? "ustoz" : undefined}
-                  priority={index < 4}
-                  sizes={SIZES}
-                  showPages={duplicates.has(book.id)}
-                />
+                <Reveal index={index % 4}>
+                  <BookCard
+                    book={book}
+                    base={basePath === ROUTES.teacherTextbooks ? "ustoz" : undefined}
+                    priority={index < 4}
+                    sizes={SIZES}
+                    showPages={duplicates.has(book.id)}
+                  />
+                </Reveal>
               </li>
             ))}
           </ul>

@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function BookPage({ params }: Props) {
   return (
-    <div className="max-w-site mx-auto flex w-full flex-col gap-8 px-4 pt-10 pb-20 sm:px-8 sm:pt-12 sm:pb-24">
+    <div className="max-w-site mx-auto flex w-full flex-col gap-8 px-4 py-12 sm:px-8 lg:py-20">
       <Suspense fallback={<BookDetailSkeleton />}>
         <BookContent params={params} />
       </Suspense>

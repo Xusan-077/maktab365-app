@@ -1,5 +1,6 @@
 import { BookOpen } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { Reveal } from "@/components/ui/reveal";
 import { Pagination } from "@/components/site/Pagination";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { BOOKS_PAGE_SIZE } from "@/lib/books/api";
@@ -28,7 +29,7 @@ export async function BooksResults({ filters }: { filters: BooksUrlFilters }) {
   if (result === null) {
     return (
       <section aria-label={t("results")} className="flex flex-col items-start gap-4 py-6">
-        <p role="alert" className="text-muted text-[1.0625rem]">
+        <p role="alert" className="text-muted text-sm">
           {t("errorText")}
         </p>
         <Link
@@ -58,7 +59,7 @@ export async function BooksResults({ filters }: { filters: BooksUrlFilters }) {
             ) : undefined
           }
         >
-          <span className="text-foreground block font-semibold">{t("emptyTitle")}</span>
+          <span className="text-foreground block font-medium">{t("emptyTitle")}</span>
           {filtered ? t("emptyText") : t("emptyAll")}
         </EmptyState>
       </section>
@@ -69,13 +70,15 @@ export async function BooksResults({ filters }: { filters: BooksUrlFilters }) {
 
   return (
     <section aria-label={t("results")} className="flex flex-col gap-6">
-      <p className="text-muted text-[0.9375rem]" aria-live="polite">
+      <p className="text-muted text-sm" aria-live="polite">
         {t("count", { count: result.count })}
       </p>
       <ul className={GRID}>
         {result.results.map((book, index) => (
           <li key={book.id}>
-            <BookCard book={book} priority={index < 5} sizes={SIZES} />
+            <Reveal index={index % 5}>
+              <BookCard book={book} priority={index < 5} sizes={SIZES} />
+            </Reveal>
           </li>
         ))}
       </ul>

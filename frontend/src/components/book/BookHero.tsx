@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { Reveal } from "@/components/ui/reveal";
 import { useLocale, useTranslations } from "next-intl";
 import { BookCover } from "@/components/site/BookCover";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/site/Breadcrumbs";
@@ -20,8 +21,8 @@ const isGroup = (value: string): value is SubjectGroup =>
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-surface flex min-w-0 flex-col gap-1 px-3.5 py-3 sm:px-4 sm:py-3.5">
-      <dt className="text-faint text-[0.8125rem]">{label}</dt>
-      <dd className="text-[0.9375rem] font-semibold break-words">{value}</dd>
+      <dt className="text-faint text-xs">{label}</dt>
+      <dd className="text-sm font-medium break-words">{value}</dd>
     </div>
   );
 }
@@ -53,49 +54,51 @@ export function BookHero({
   const added = book.published_at ? formatDate(book.published_at, locale, "date") : null;
 
   return (
-    <section className={cn("bg-hero-bg border-border", panel ? "rounded-xl border" : "border-b")}>
+    <section className={cn("border-border", panel ? "rounded-xl border" : "border-b")}>
       <div
         className={cn(
           "flex flex-col gap-7",
-          panel ? "p-5 sm:p-8" : "max-w-site mx-auto px-4 pt-8 pb-12 sm:px-8 sm:pb-14",
+          panel ? "p-5 sm:p-8" : "max-w-site mx-auto px-4 pt-8 pb-12 sm:px-8 lg:pb-16",
         )}
       >
         <Breadcrumbs items={breadcrumbs} />
         <div className="flex flex-wrap items-start gap-8 sm:gap-14">
-          <BookCover
-            grade={book.grade}
-            title={subjectTitle}
-            group={book.subject_group}
-            src={book.cover}
-            srcSmall={book.cover_small}
-            srcLarge={book.cover_large}
-            priority
-            sizes="(min-width: 640px) 320px, 160px"
-            className="shadow-cover w-40 max-w-full sm:w-80"
-          />
-          <div className="flex min-w-0 flex-[1_1_26rem] flex-col gap-5">
+          <Reveal immediate>
+            <BookCover
+              grade={book.grade}
+              title={subjectTitle}
+              group={book.subject_group}
+              src={book.cover}
+              srcSmall={book.cover_small}
+              srcLarge={book.cover_large}
+              priority
+              sizes="(min-width: 640px) 320px, 160px"
+              className="shadow-cover w-40 max-w-full sm:w-80"
+            />
+          </Reveal>
+          <Reveal immediate index={1} className="flex min-w-0 flex-[1_1_26rem] flex-col gap-5">
             <div className="flex flex-wrap gap-2">
               {group && (
                 <Link
                   href={catalogHref(textbooksOf(base ?? "marketing"), EMPTY_FILTERS, {
                     groups: [group],
                   })}
-                  className="bg-brand-soft text-brand-text rounded-pill flex h-8 items-center px-3 text-sm font-semibold hover:underline"
+                  className="border-input-border text-muted hover:text-foreground rounded-pill flex h-8 items-center border px-3 text-xs font-semibold transition-colors"
                 >
                   {ts(`groupName.${group}`)}
                 </Link>
               )}
               {languageLabel && (
-                <span className="bg-surface border-input-border rounded-pill flex h-8 items-center border px-3 text-sm font-semibold">
+                <span className="border-input-border text-muted rounded-pill flex h-8 items-center border px-3 text-xs font-semibold">
                   {languageLabel}
                 </span>
               )}
             </div>
             <div className="flex flex-col gap-2">
-              <h1 className="text-[2.5rem] leading-none font-extrabold tracking-[-0.03em] text-balance sm:text-[3.5rem]">
+              <h1 className="text-4xl leading-[1.08] font-light tracking-[-0.035em] text-balance sm:text-5xl">
                 {title}
               </h1>
-              <p className="text-muted text-xl font-semibold sm:text-[1.375rem]">
+              <p className="text-muted text-base sm:text-lg">
                 {t("subtitle", { grade: book.grade })}
               </p>
             </div>
@@ -131,7 +134,7 @@ export function BookHero({
               <BookHeroProgress bookId={book.id} pageCount={book.page_count} />
             </Suspense>
             {actions}
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

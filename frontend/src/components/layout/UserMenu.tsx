@@ -179,10 +179,10 @@ export function UserMenu({
             role="menu"
             aria-label={t("menuLabel", { name })}
             onKeyDown={onMenuKeyDown}
-            className="border-border bg-surface absolute top-full right-0 z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-xl border p-2 shadow-lg"
+            className="border-border bg-surface absolute top-full right-0 z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-lg border p-2"
           >
             <div className="px-3 py-2">
-              <p className="truncate text-sm font-semibold">{name}</p>
+              <p className="truncate text-sm font-medium">{name}</p>
               {sessionUser.email && (
                 <p className="text-muted truncate text-xs">{sessionUser.email}</p>
               )}

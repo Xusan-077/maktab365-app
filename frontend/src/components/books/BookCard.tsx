@@ -26,7 +26,7 @@ export function BookCard({ book, priority, sizes }: BookCardProps) {
     <Link
       href={libraryBookPath(book.slug)}
       data-testid="book-card"
-      className="group flex flex-col gap-3 rounded-xl focus-visible:outline-offset-4"
+      className="group flex flex-col gap-3 rounded-lg focus-visible:outline-offset-4"
     >
       <span className="relative block">
         <BookCover
@@ -36,12 +36,12 @@ export function BookCard({ book, priority, sizes }: BookCardProps) {
           src={book.cover}
           priority={priority}
           sizes={sizes}
-          className="transition-transform duration-200 motion-safe:group-hover:-translate-y-0.5"
+          className="transition-opacity duration-200 group-hover:opacity-90"
         />
         <BookCardProgress bookId={book.id} pageCount={book.page_count} />
       </span>
       <span className="flex flex-col gap-0.5">
-        <span className="group-hover:text-link line-clamp-2 text-base leading-snug font-bold text-balance transition-colors">
+        <span className="group-hover:text-link line-clamp-2 text-sm leading-snug font-medium text-balance transition-colors">
           {book.title}
         </span>
         {book.author && <span className="text-muted line-clamp-1 text-sm">{book.author}</span>}

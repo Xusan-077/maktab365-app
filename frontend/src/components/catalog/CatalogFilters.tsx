@@ -32,10 +32,10 @@ export interface CatalogFiltersProps {
 const SEARCH_DEBOUNCE_MS = 400;
 
 const section = "border-border flex flex-col gap-2 border-t pt-4";
-const legend = "text-muted mb-1 text-xs font-bold tracking-wide uppercase";
+const legend = "text-muted mb-1 text-xs font-semibold";
 const optionRow =
-  "has-[:checked]:bg-primary-soft has-[:checked]:text-primary-soft-foreground hover:bg-subtle -mx-2 flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2 text-[0.9375rem] transition-colors has-[:checked]:font-semibold";
-const inputAccent = "accent-brand size-[1.125rem]";
+  "has-[:checked]:bg-primary-soft has-[:checked]:text-primary-soft-foreground hover:bg-subtle -mx-2 flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2 text-sm transition-colors has-[:checked]:font-medium";
+const inputAccent = "accent-brand size-4";
 
 /** Filtr paneli: qidiruv, sinf, yo'nalish (ko'p tanlov), til. Natija URL'ga yoziladi, server qayta chizadi. */
 export function CatalogFilters({
@@ -95,11 +95,11 @@ export function CatalogFilters({
       aria-busy={pending || undefined}
     >
       <div className="flex min-h-8 items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-base font-bold">
+        <p className="flex items-center gap-2 text-sm font-medium">
           {t("filters")}
           {active > 0 && (
             <span
-              className="bg-brand inline-flex size-5 items-center justify-center rounded-full text-xs font-bold text-white"
+              className="bg-primary-600 inline-flex size-5 items-center justify-center rounded-full text-xs font-medium text-white"
               aria-label={t("filtersWithCount", { count: active })}
             >
               {active}
@@ -110,7 +110,7 @@ export function CatalogFilters({
           <button
             type="button"
             onClick={reset}
-            className="text-link hover:bg-subtle -mr-2 inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold"
+            className="text-muted hover:text-foreground hover:bg-subtle -mr-2 inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2 text-sm font-medium transition-colors"
           >
             <RotateCcw className="size-3.5" aria-hidden />
             {t("resetShort")}
@@ -124,7 +124,7 @@ export function CatalogFilters({
           clearTimeout(timer.current);
           submitQuery(query, !deferred);
         }}
-        className="border-input-border bg-surface focus-within:border-brand flex h-12 items-center gap-2 rounded-[0.875rem] border-[1.5px] px-3.5"
+        className="border-input-border bg-field focus-within:ring-ring/40 flex h-11 items-center gap-2 rounded-lg border px-3.5 focus-within:ring-4"
       >
         <label htmlFor="catalog-q" className="text-muted flex">
           <Search className="size-[1.125rem]" role="img" aria-label={t("searchLabel")} />
@@ -143,7 +143,7 @@ export function CatalogFilters({
           }}
           onBlur={() => deferred && submitQuery(query, false)}
           placeholder={t("searchPlaceholder")}
-          className="text-foreground placeholder:text-placeholder min-w-0 flex-1 bg-transparent text-[0.9375rem] outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="text-foreground placeholder:text-placeholder min-w-0 flex-1 bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
           <button
@@ -226,7 +226,7 @@ export function CatalogFilters({
             const q = query.trim() || undefined;
             push({ ...draft, q, page: 1 });
           }}
-          className="bg-brand hover:bg-brand-hover h-12 rounded-xl text-base font-bold text-white transition-colors"
+          className="bg-primary-600 hover:bg-primary-700 h-11 rounded-lg text-sm font-medium text-white transition-colors"
         >
           {t("show")}
         </button>
@@ -255,10 +255,10 @@ function GradeButton({
       aria-label={ariaLabel}
       onClick={onClick}
       className={cn(
-        "h-9 rounded-[0.625rem] border text-[0.9375rem] font-semibold transition-colors",
+        "h-9 rounded-lg border text-sm font-medium transition-colors",
         pressed
-          ? "border-brand bg-brand text-white shadow-sm"
-          : "border-input-border bg-surface text-foreground hover:border-brand hover:bg-primary-soft",
+          ? "border-primary-600 bg-primary-600 text-white"
+          : "border-input-border bg-field text-foreground hover:bg-subtle",
         className,
       )}
     >
@@ -281,10 +281,10 @@ function LanguageOption({
   return (
     <label
       className={cn(
-        "focus-within:outline-ring flex h-9 cursor-pointer items-center rounded-full border px-4 text-[0.9375rem] font-semibold transition-colors focus-within:outline-2 focus-within:outline-offset-2",
+        "focus-within:outline-ring flex h-9 cursor-pointer items-center rounded-full border px-4 text-sm font-medium transition-colors focus-within:outline-2 focus-within:outline-offset-2",
         checked
-          ? "border-brand bg-brand text-white shadow-sm"
-          : "border-input-border bg-surface hover:border-brand hover:bg-primary-soft",
+          ? "border-primary-600 bg-primary-600 text-white"
+          : "border-input-border bg-field hover:bg-subtle",
       )}
     >
       <input type="radio" name={name} checked={checked} onChange={onSelect} className="sr-only" />

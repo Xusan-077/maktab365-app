@@ -120,9 +120,9 @@ export async function loginWithOtp(input: OtpVerify, info?: ClientInfo) {
 }
 
 /** Telegram bot orqali kirish: bir martalik havola (`nonce` Next cookie'siga yoziladi, brauzerga emas). */
-export async function startTelegramLogin(info?: ClientInfo, withPhone = false) {
+export async function startTelegramLogin(info?: ClientInfo, withPhone = false, staffOnly = false) {
   const result = await backend().POST("/api/v1/auth/telegram/start/", {
-    body: { with_phone: withPhone },
+    body: { with_phone: withPhone, staff_only: staffOnly },
     headers: forwardHeaders(info),
   });
   return unwrap(result);

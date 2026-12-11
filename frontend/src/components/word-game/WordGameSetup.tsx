@@ -34,11 +34,11 @@ export function WordGameSetup() {
         {t("setup.back")}
       </Link>
       <header className="flex items-center gap-4">
-        <span className="flex size-16 shrink-0 items-center justify-center rounded-[18px] bg-[var(--game)] text-white">
+        <span className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-[var(--game)] text-white">
           <SpellCheck className="size-9" aria-hidden />
         </span>
         <div>
-          <h1 className="text-[32px] leading-tight font-extrabold tracking-[-1px] sm:text-[44px]">
+          <h1 className="text-[32px] leading-tight font-medium tracking-[-1px] sm:text-[44px]">
             {t("title")}
           </h1>
           <p className="text-muted text-base sm:text-lg">{t("sets.lead")}</p>
@@ -61,7 +61,7 @@ export function WordGameSetup() {
               router.replace(`${ROUTES.wordGame}?til=${item}`, { scroll: false });
             }}
             className={cn(
-              "focus-visible:ring-game-indigo/50 min-h-14 rounded-[16px] border-2 px-4 text-xl font-extrabold focus-visible:ring-4 focus-visible:outline-none",
+              "focus-visible:ring-game-indigo/50 min-h-14 rounded-lg border-2 px-4 text-xl font-medium focus-visible:ring-4 focus-visible:outline-none",
               language === item
                 ? "border-[var(--game)] bg-[var(--game)] text-white"
                 : "border-border bg-surface hover:border-[var(--game)]",
@@ -85,15 +85,15 @@ export function WordGameSetup() {
             return (
               <li key={level}>
                 {summary.isPending ? (
-                  <Skeleton className="h-44 rounded-[22px]" />
+                  <Skeleton className="h-44 rounded-2xl" />
                 ) : (
                   <Link
                     href={wordSetsPath(language, level)}
                     data-testid={`word-level-card-${level}`}
-                    className="border-border bg-surface focus-visible:ring-game-indigo/50 group flex h-full flex-col gap-2 rounded-[22px] border-2 p-5 hover:border-[var(--game)] focus-visible:ring-4 focus-visible:outline-none"
+                    className="border-border bg-surface focus-visible:ring-game-indigo/50 group flex h-full flex-col gap-2 rounded-2xl border-2 p-5 hover:border-[var(--game)] focus-visible:ring-4 focus-visible:outline-none"
                   >
                     <span className="flex items-center justify-between">
-                      <span className="text-5xl font-extrabold text-[var(--game)] sm:text-6xl">
+                      <span className="text-5xl font-medium text-[var(--game)] sm:text-6xl">
                         {level}
                       </span>
                       <ArrowRight
@@ -102,7 +102,7 @@ export function WordGameSetup() {
                         aria-hidden
                       />
                     </span>
-                    <span className="text-xl font-extrabold">
+                    <span className="text-xl font-medium">
                       {t("setup.wordsCount", { count: row?.total ?? 0 })}
                     </span>
                     <span className="text-muted text-base">

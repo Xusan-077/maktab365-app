@@ -19,10 +19,10 @@ export function BookSaveButton({ bookId }: { bookId: string }) {
       data-testid="pdf-bookmark"
       onClick={() => setSaved(bookId, !saved)}
       className={cn(
-        "flex size-14 items-center justify-center rounded-2xl border-[1.5px] transition-colors disabled:opacity-50",
+        "flex size-11 items-center justify-center rounded-lg border transition-colors disabled:opacity-50",
         saved
-          ? "border-brand bg-brand-soft text-brand-text"
-          : "border-input-border bg-surface text-foreground hover:bg-surface-2",
+          ? "border-primary-600 bg-brand-soft text-link"
+          : "border-input-border bg-field text-foreground hover:bg-subtle",
       )}
     >
       {saved ? (

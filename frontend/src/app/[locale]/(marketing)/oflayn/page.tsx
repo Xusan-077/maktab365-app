@@ -28,7 +28,7 @@ export default async function OfflinePage({ params }: PageProps<"/[locale]/oflay
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "offline" });
   return (
-    <div className={`${MARKETING_CONTAINER} py-8 ${PAGE_STACK}`}>
+    <div className={`${MARKETING_CONTAINER} py-12 lg:py-20 ${PAGE_STACK}`}>
       <PageHeader title={t("title")} description={t("description")} />
       <OfflineManager />
     </div>

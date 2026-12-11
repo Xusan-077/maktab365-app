@@ -132,18 +132,18 @@ function SubjectCard({
       data-subject-tone={subjectTone(slug)}
       data-testid="game-topic-group"
       data-expanded={expanded || undefined}
-      className="game-anim-up border-border bg-surface flex min-w-0 flex-col overflow-hidden rounded-[22px] border-2"
+      className="game-anim-up border-border bg-surface flex min-w-0 flex-col overflow-hidden rounded-2xl border-2"
       style={{ animationDelay: `${Math.min(index, 7) * 50}ms`, animationFillMode: "both" }}
     >
       <header className="flex items-center gap-3 bg-[var(--subject-soft)] px-[18px] py-4">
         <span aria-hidden className="h-9 w-1.5 flex-none rounded-full bg-[var(--subject)]" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           {filters.grade && (
-            <p className="text-xs font-extrabold tracking-[0.6px] text-[var(--subject-ink)] uppercase">
+            <p className="text-xs font-medium text-[var(--subject-ink)]">
               {t("page.grade", { grade: filters.grade })}
             </p>
           )}
-          <h3 id={headingId} className="text-lg leading-tight font-extrabold">
+          <h3 id={headingId} className="text-lg leading-tight font-medium">
             {group.subject ? (
               title
             ) : (
@@ -154,7 +154,7 @@ function SubjectCard({
             )}
           </h3>
         </div>
-        <span className="bg-surface flex-none rounded-full px-2.5 py-1 text-xs font-extrabold text-[var(--subject-ink)]">
+        <span className="bg-surface flex-none rounded-full px-2.5 py-1 text-xs font-medium text-[var(--subject-ink)]">
           {t("groups.topics", { count: total })}
         </span>
       </header>
@@ -181,7 +181,7 @@ function SubjectCard({
           onClick={hidden > 0 ? showMore : () => setExpanded(false)}
           disabled={loading}
           aria-expanded={hidden <= 0}
-          className="text-game-indigo hover:bg-subtle focus-visible:ring-game-indigo/50 border-border flex items-center justify-center gap-1.5 border-t py-3 text-sm font-extrabold focus-visible:ring-4 focus-visible:outline-none focus-visible:ring-inset disabled:opacity-60"
+          className="text-game-indigo hover:bg-subtle focus-visible:ring-game-indigo/50 border-border flex items-center justify-center gap-1.5 border-t py-3 text-sm font-medium focus-visible:ring-4 focus-visible:outline-none focus-visible:ring-inset disabled:opacity-60"
         >
           {loading
             ? t("page.loading")
@@ -207,7 +207,7 @@ function BookHeading({ group, query }: { group: GameTopicGroup; query?: string }
   const title = group.textbook ? getLocalized(group.textbook.title, locale) : t("groups.freeTitle");
   return (
     <div className="flex min-h-9 items-center gap-2 px-2.5 pt-2 pb-1">
-      <p className="min-w-0 flex-1 truncate text-xs font-extrabold tracking-[0.4px] text-[var(--subject-ink)] uppercase">
+      <p className="min-w-0 flex-1 truncate text-xs font-medium tracking-[0.4px] text-[var(--subject-ink)]">
         {t("page.grade", { grade: group.grade })}
         <span aria-hidden> · </span>
         <Highlight text={title} query={query} />
@@ -215,7 +215,7 @@ function BookHeading({ group, query }: { group: GameTopicGroup; query?: string }
       {group.textbook && (
         <Link
           href={pdfBookPath({ grade: group.grade, slug: group.textbook.slug })}
-          className="text-link flex flex-none items-center gap-1 text-xs font-bold hover:underline"
+          className="text-link flex flex-none items-center gap-1 text-xs font-medium hover:underline"
         >
           <BookOpen className="size-3.5" aria-hidden />
           {t("groups.textbook")}
@@ -250,7 +250,7 @@ function SectionBlock({
         section.title && (
           <p className="flex min-h-10 items-center gap-2 px-2.5 pt-1.5">
             <ChapterBadge label={t("groups.chapter")} />
-            <span className="text-foreground min-w-0 text-[15px] leading-snug font-extrabold">
+            <span className="text-foreground min-w-0 text-[15px] leading-snug font-medium">
               <Highlight text={section.title} query={query} />
             </span>
           </p>
@@ -276,7 +276,7 @@ function SectionBlock({
 
 function ChapterBadge({ label }: { label: string }) {
   return (
-    <span className="flex-none rounded-md bg-[var(--subject)] px-1.5 py-0.5 text-[10px] leading-none font-extrabold tracking-[0.6px] text-white uppercase">
+    <span className="flex-none rounded-md bg-[var(--subject)] px-1.5 py-0.5 text-[10px] leading-none font-medium text-white uppercase">
       {label}
     </span>
   );
@@ -288,7 +288,7 @@ function QuestionCount({ count }: { count: number }) {
   return (
     <span
       title={t("card.questions", { count })}
-      className="bg-subtle flex h-7 flex-none items-center gap-1 rounded-full px-2 text-xs font-bold text-[var(--game-text-2)] tabular-nums"
+      className="bg-subtle flex h-7 flex-none items-center gap-1 rounded-full px-2 text-xs font-medium text-[var(--game-text-2)] tabular-nums"
     >
       <CircleHelp className="size-3.5" strokeWidth={2.4} aria-hidden />
       {count}
@@ -334,7 +334,7 @@ function TopicRow({
       <span
         className={cn(
           "min-w-0 flex-1 text-[15px] leading-snug",
-          chapter ? "text-foreground font-extrabold" : "text-foreground/90 font-medium",
+          chapter ? "text-foreground font-medium" : "text-foreground/90 font-medium",
         )}
       >
         <Highlight text={topic.title} query={query} />

@@ -13,7 +13,7 @@ export function ContinueSection() {
 
   return (
     <section aria-labelledby="home-continue" className="flex flex-col gap-5">
-      <h2 id="home-continue" className="text-[1.75rem] font-extrabold tracking-[-0.02em]">
+      <h2 id="home-continue" className="text-2xl font-medium tracking-tight">
         {t("title")}
       </h2>
       <ul data-testid="home-resume" className="grid gap-4 md:grid-cols-2">

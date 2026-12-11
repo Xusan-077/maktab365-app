@@ -27,9 +27,12 @@ const QR_SIZE = 152;
 export function TelegramLoginPanel({
   onSignedIn,
   leading,
+  staffOnly = false,
   className,
 }: {
   onSignedIn: () => void | Promise<void>;
+  /** Boshqaruv paneli kirishi: faqat Telegrami bog'langan admin/muharrir kiradi. */
+  staffOnly?: boolean;
   /** Telegram tugmasining chap tomonidagi tugma (bir qatorda, teng kenglikda). */
   leading?: ReactNode;
   className?: string;
@@ -39,6 +42,7 @@ export function TelegramLoginPanel({
   const { phase, error, link, remainingMs, start, retry } = useTelegramLogin({
     onSignedIn,
     withPhone: process.env.NEXT_PUBLIC_TELEGRAM_REQUIRE_PHONE === "1",
+    staffOnly,
   });
   const started = useRef(false);
 

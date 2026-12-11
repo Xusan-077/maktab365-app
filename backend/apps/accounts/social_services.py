@@ -42,6 +42,12 @@ class EmailUnverifiedAccount(APIException):
     default_detail = "An unverified account already uses this email."
 
 
+class NotStaff(APIException):
+    status_code = 403
+    default_code = "not_staff"
+    default_detail = "This account cannot sign in to the admin panel."
+
+
 class IdentityTaken(APIException):
     status_code = 409
     default_code = "identity_taken"
@@ -180,6 +186,25 @@ def sign_in(
         log_event(user, AuthEventType.REGISTERED, request, method=identity.provider)
     log_event(user, AuthEventType.LOGIN, request, method=identity.provider)
     return user, is_new
+
+
+def sign_in_staff(identity: ProviderIdentity, *, request=None) -> User:
+    """Boshqaruv paneli kirishi: faqat shu provayder shaxsi allaqachon bog'langan faol
+    admin/muharrir. Yangi akkaunt ochilmaydi va telefon raqami bo'yicha bog'lanmaydi; sabab
+    ko'rsatilmaydi (bir xil xato) — kim staff ekani oshkor bo'lmasin."""
+    from .admin_user_services import STAFF_ROLES
+
+    found = (
+        Identity.objects.select_related("user")
+        .filter(provider=identity.provider, provider_uid=identity.uid)
+        .first()
+    )
+    user = found.user if found else None
+    if user is None or user.role not in STAFF_ROLES or not user.is_active or user.deleted_at:
+        raise NotStaff()
+    update_last_login(None, user)
+    log_event(user, AuthEventType.LOGIN, request, method=identity.provider, admin_panel=True)
+    return user
 
 
 # --- ulangan kirish usullari ---

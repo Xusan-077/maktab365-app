@@ -22,7 +22,7 @@ export function CatalogFilterSheet({ filters, basePath }: { filters: Filters; ba
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="border-input-border bg-surface hover:bg-surface-2 flex h-11 items-center gap-2 rounded-xl border px-4 text-[0.9375rem] font-semibold transition-colors lg:hidden"
+        className="border-input-border bg-field hover:bg-subtle flex h-11 items-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors lg:hidden"
       >
         <SlidersHorizontal className="size-4" aria-hidden />
         {count > 0 ? t("filtersWithCount", { count }) : t("filters")}

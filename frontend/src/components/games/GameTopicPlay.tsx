@@ -26,11 +26,11 @@ export function GameTopicPlay({ topic }: { topic: GameTopic }) {
             <li
               key={id}
               data-game={key}
-              className="border-border bg-surface flex flex-col gap-3 rounded-[22px] border-2 p-5"
+              className="border-border bg-surface flex flex-col gap-3 rounded-2xl border-2 p-5"
             >
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-xl font-extrabold">{name}</h3>
-                <span className="rounded-full bg-[var(--game-soft)] px-2.5 py-1 text-xs font-extrabold text-[var(--game-ink)]">
+                <h3 className="text-xl font-medium">{name}</h3>
+                <span className="rounded-full bg-[var(--game-soft)] px-2.5 py-1 text-xs font-medium text-[var(--game-ink)]">
                   {t(`list.${key}.tag`)}
                 </span>
               </div>

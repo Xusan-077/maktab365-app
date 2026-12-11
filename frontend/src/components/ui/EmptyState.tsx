@@ -16,7 +16,7 @@ export function EmptyState({ icon: Icon, children, action, className }: EmptySta
   return (
     <div
       className={cn(
-        "border-border bg-subtle/50 flex flex-col items-center gap-3 rounded-xl border border-dashed px-4 py-8 text-center",
+        "border-border bg-subtle/50 flex flex-col items-center gap-3 rounded-2xl border border-dashed px-4 py-8 text-center",
         className,
       )}
     >

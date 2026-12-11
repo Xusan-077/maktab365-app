@@ -32,7 +32,7 @@ function LooseRow({ row, book, query }: { row: ContentsRow; book: BookRef; query
       <Link
         href={readerPagePath(book, row.page)}
         data-testid="contents-loose"
-        className="border-ds-line-2 hover:bg-ds-canvas text-ds-ink-2 flex min-h-11 items-center gap-3 rounded-[20px] border border-dashed px-4 py-3 text-[15px] font-semibold transition-colors"
+        className="border-ds-line-2 hover:bg-ds-canvas text-ds-ink-2 flex min-h-11 items-center gap-3 rounded-2xl border border-dashed px-4 py-3 text-sm font-semibold transition-colors"
       >
         <span className="min-w-0 flex-1">
           <Highlight text={row.title} query={query} />
@@ -133,10 +133,10 @@ export function BookContents({ bookId, book, contents }: BookContentsProps) {
     <section aria-labelledby="book-contents" className="font-ui flex min-w-0 flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="book-contents" className={cn(sectionHeading, "text-ds-ink sm:text-[2rem]")}>
+          <h2 id="book-contents" className={cn(sectionHeading, "text-ds-ink")}>
             {t("title")}
           </h2>
-          <p className="text-ds-muted mt-1 text-[15px] font-medium">
+          <p className="text-ds-muted mt-1 text-sm font-medium">
             {t("meta", { chapters: contents.chapters.length, pages: contents.totalPages })}
             {ready && <> · {t("metaRead", { count: progress.doneCount })}</>}
           </p>
@@ -151,7 +151,7 @@ export function BookContents({ bookId, book, contents }: BookContentsProps) {
               )
             }
             data-testid="contents-toggle-all"
-            className="text-ds-accent-ink hover:bg-ds-accent-tint min-h-11 rounded-xl px-3 text-sm font-bold transition-colors"
+            className="text-ds-accent-ink hover:bg-ds-accent-tint min-h-11 rounded-xl px-3 text-sm font-medium transition-colors"
           >
             {anyOpen ? t("collapseAll") : t("expandAll")}
           </button>
@@ -175,7 +175,7 @@ export function BookContents({ bookId, book, contents }: BookContentsProps) {
           placeholder={t("searchPlaceholder")}
           aria-keyshortcuts="Control+K Meta+K"
           data-testid="contents-search"
-          className="text-ds-ink placeholder:text-ds-muted h-full min-w-0 flex-1 bg-transparent text-[15px] outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="text-ds-ink placeholder:text-ds-muted h-full min-w-0 flex-1 bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden"
         />
         <kbd
           aria-hidden
@@ -202,7 +202,7 @@ export function BookContents({ bookId, book, contents }: BookContentsProps) {
               onClick={() => setFilter(value)}
               onKeyDown={(event) => onChipKeyDown(event, index)}
               className={cn(
-                "min-h-11 shrink-0 rounded-full border px-4 text-sm font-bold whitespace-nowrap transition-colors",
+                "min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors",
                 selected
                   ? "border-ds-ink bg-ds-ink text-ds-surface"
                   : "border-ds-line bg-ds-surface text-ds-ink-2 hover:border-ds-line-2",
@@ -221,14 +221,14 @@ export function BookContents({ bookId, book, contents }: BookContentsProps) {
       {nothing ? (
         <div
           data-testid="contents-empty"
-          className="border-ds-line-2 flex flex-col items-center gap-3 rounded-[24px] border border-dashed px-6 py-10 text-center"
+          className="border-ds-line-2 flex flex-col items-center gap-3 rounded-2xl border border-dashed px-6 py-10 text-center"
         >
           <SearchX className="text-ds-muted size-8" aria-hidden />
-          <p className="text-ds-ink text-base font-bold">{t("empty")}</p>
+          <p className="text-ds-ink text-base font-medium">{t("empty")}</p>
           <button
             type="button"
             onClick={clear}
-            className="bg-ds-ink text-ds-surface min-h-11 rounded-xl px-5 text-sm font-bold"
+            className="bg-ds-ink text-ds-surface min-h-11 rounded-xl px-5 text-sm font-medium"
           >
             {t("clear")}
           </button>
