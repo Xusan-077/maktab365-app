@@ -11,6 +11,8 @@ from PIL import Image
 
 WIDTHS = (480, 1200)
 QUALITY = 70
+# Bo'yi/eni chegarasi: g'ayrioddiy bet (masalan 10×14400 pt) xotirani to'ldirib yubormasin.
+MAX_ASPECT = 4
 
 
 def _encode(image: Image.Image) -> bytes:
@@ -62,6 +64,8 @@ def render_page(
     """Bitta bet: `{eni: WebP}`, matn bo'laklari va bo'yi/eni nisbati."""
     page = document[index]
     try:
+        if not 1 / MAX_ASPECT <= aspect_of(document, index) <= MAX_ASPECT:
+            raise ValueError(f"page shape out of range: {index + 1}")
         large = max(WIDTHS)
         image = page.render(scale=large / page.get_width()).to_pil().convert("RGB")
         if image.width != large:

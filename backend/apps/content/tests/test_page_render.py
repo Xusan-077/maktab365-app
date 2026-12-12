@@ -102,3 +102,12 @@ def test_scanned_page_has_no_items():
     _, items, _ = rendered(text_pdf(text=""))
 
     assert items == []
+
+
+def test_extreme_page_shape_is_refused_before_rendering():
+    """10×14400 pt bet 1200px enida ~2 gigapiksel bo'lar edi: chizilmaydi (kitob `failed`)."""
+    document = pypdfium2.PdfDocument.new()
+    document.new_page(10, 14400)
+
+    with pytest.raises(ValueError, match="page shape"):
+        page_render.render_page(document, 0)
