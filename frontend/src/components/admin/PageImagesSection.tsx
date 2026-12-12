@@ -127,7 +127,9 @@ export function PageImagesSection({ book: initial }: { book: AdminPdfBook }) {
       <h2 id="pdf-pages" className="text-lg font-semibold">
         {t("title")}
       </h2>
-      <p className="text-muted text-sm">{t(book.pages_eligible ? "description" : "closed")}</p>
+      <p className="text-muted text-sm">
+        {t(book.pages_eligible ? "description" : book.status === "draft" ? "draft" : "closed")}
+      </p>
       <div className="flex flex-wrap items-center gap-2" aria-live="polite">
         <PagesBadge book={book} />
         {book.pages_status === "failed" && <span className="text-danger text-sm">{error}</span>}

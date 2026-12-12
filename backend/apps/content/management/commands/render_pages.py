@@ -21,11 +21,14 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        books = PdfBook.objects.exclude(file="").filter(allow_download=True)
+        # Nashr qilingan va yuklab olish ochiq kitoblar (`page_images.eligible` kabi).
+        books = PdfBook.objects.published().filter(allow_download=True)
         if options["book"]:
             books = books.filter(slug=options["book"])
             if not books.exists():
-                raise CommandError("Kitob topilmadi (yoki fayli yo'q / yuklab olish o'chirilgan).")
+                raise CommandError(
+                    "Kitob topilmadi, nashr qilinmagan yoki yuklab olish o'chirilgan."
+                )
         done = failed = 0
         for book in books.order_by("grade", "slug").iterator():
             if book.pages_status == PagesStatus.DONE and not options["force"]:
