@@ -1179,7 +1179,8 @@
       "emailInvalid": "Invalid email",
       "passwordTooShort": "Password must be at least 8 characters",
       "passwordTooLong": "Password is too long",
-      "nameTooLong": "Name is too long (60 characters max)"
+      "nameTooLong": "Name is too long (60 characters max)",
+      "yearOutOfRange": "Enter a four-digit year (for example, 2021)"
     },
     "errors": {
       "generic": "The action failed. Please try again.",
@@ -1411,7 +1412,6 @@
       "deleted": "PDF book deleted",
       "deleteTitle": "Delete PDF book",
       "deleteDescription": "“{title}”, its PDF file, table of contents and readers’ progress will be deleted. This cannot be undone.",
-      "language": "Book language",
       "downloads": "Downloads: {count}",
       "duplicate": "Duplicate",
       "duplicated": "Copy created as a draft",
@@ -2402,6 +2402,12 @@
       "renderAllTitle": "Convert every book?",
       "renderAllDescription": "Every public book without images is queued. This can take a long time.",
       "allQueued": "Queued: {count}"
+    },
+    "bookMeta": {
+      "language": "Language",
+      "kind": "Type",
+      "year": "Publication year",
+      "yearHint": "Optional: {min}–{max}"
     }
   },
   "pdfBooks": {
@@ -2637,7 +2643,8 @@
           "uz": "Uzbek",
           "ru": "Russian",
           "en": "English"
-        }
+        },
+        "year": "Publication year"
       },
       "description": "Description",
       "toc": "Table of contents",
@@ -3130,7 +3137,11 @@
     "subjectsMore": "{list} and {count} more",
     "adminPanel": "Admin panel",
     "gradeSoonLabel": "Grade {grade} — coming soon",
-    "pageCount": "{count, plural, one {# page} other {# pages}}"
+    "pageCount": "{count, plural, one {# page} other {# pages}}",
+    "bookKind": {
+      "book": "Textbook",
+      "notebook": "Workbook"
+    }
   },
   "legal": {
     "terms": {
@@ -3265,7 +3276,9 @@
       "meta": "{book} · p. {page}"
     },
     "emptyGradeTitle": "Grade {grade} textbooks are coming soon",
-    "emptyGradeText": "Textbooks for this grade haven’t been uploaded yet. Pick another grade or check back later."
+    "emptyGradeText": "Textbooks for this grade haven’t been uploaded yet. Pick another grade or check back later.",
+    "kind": "Type",
+    "allKinds": "All"
   },
   "topic": {
     "title": "Topic",

@@ -167,6 +167,8 @@ describe("PdfBookEditView: tavsif va mundarija", () => {
         grade: 9,
         subject: "algebra",
         language: "uz",
+        kind: "book",
+        published_year: null,
         description: "Yangi tavsif",
         chapters: [
           // Saqlangan bo'limlar `id` bilan ketadi (prezentatsiyasi saqlanadi), yangisi `id` siz.

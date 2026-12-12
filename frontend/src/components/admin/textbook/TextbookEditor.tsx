@@ -9,6 +9,7 @@ import { Select } from "@/components/ui/Select";
 import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { useToast } from "@/hooks/useToast";
 import { getAdminApi } from "@/lib/admin/api";
+import { publishedYearProblem } from "@/lib/admin/book-meta";
 import { chapterProblems, slidesById } from "@/lib/admin/chapters";
 import { coverImageProblem } from "@/lib/admin/cover";
 import { countDirtyGroups } from "@/lib/admin/dirty";
@@ -30,6 +31,7 @@ import { getPdfBooksApi } from "@/lib/pdf-books/api";
 import { GRADES } from "@/types/catalog";
 import { useAdminIdentity } from "../AdminRoleProvider";
 import { BookDetailsFields } from "../BookDetailsFields";
+import { BookMetaFields } from "../BookMetaFields";
 import type { SlidesContext } from "../ChapterSlides";
 import { CoverPicker } from "../CoverPicker";
 import { EditLayout } from "../edit/EditLayout";
@@ -40,7 +42,6 @@ import { BookStatusBadge } from "../StatusBadge";
 import { useAdminErrorText, useAdminFieldErrorText } from "../useAdminErrorText";
 import { TextbookAside } from "./TextbookAside";
 
-const LANGUAGES = ["uz", "ru", "en"] as const;
 const SECTION = "border-border bg-surface flex flex-col gap-4 rounded-xl border p-4 sm:p-5";
 
 /** Boshlang'ich holat bilan solishtirish: rasm fayli — havola bo'yicha, qolgani — qiymat bo'yicha. */
@@ -50,7 +51,7 @@ function dirtyTree(values: TextbookFormValues, base: TextbookFormValues) {
     title: differs(values.title, base.title),
     grade: values.grade !== base.grade,
     subject: values.subject !== base.subject,
-    language: values.language !== base.language,
+    meta: differs(values.meta, base.meta),
     cover: values.cover.mode !== base.cover.mode || values.cover.image !== base.cover.image,
     details: {
       description: values.details.description !== base.details.description,
@@ -68,7 +69,6 @@ export function TextbookEditor({ book }: { book: AdminPdfBook }) {
   const t = useTranslations("admin.pdfEdit");
   const tw = useTranslations("admin.pdfWizard");
   const tv = useTranslations("admin.validation");
-  const tl = useTranslations("pdfBooks.page.passport.languages");
   const tcov = useTranslations("admin.cover");
   const te = useTranslations("admin.edit");
   const locale = useLocale() as Locale;
@@ -92,6 +92,7 @@ export function TextbookEditor({ book }: { book: AdminPdfBook }) {
   const [showProblems, setShowProblems] = useState(false);
   const [titleMissing, setTitleMissing] = useState(false);
   const [subjectMissing, setSubjectMissing] = useState(false);
+  const [yearProblem, setYearProblem] = useState<string | null>(null);
   const [coverProblem, setCoverProblem] = useState<string | null>(null);
   const [resetFor, setResetFor] = useState<string | null>(null);
   const pageCount = book.has_file ? book.page_count : undefined;
@@ -118,7 +119,7 @@ export function TextbookEditor({ book }: { book: AdminPdfBook }) {
             tree.title ||
             tree.grade ||
             tree.subject ||
-            tree.language ||
+            tree.meta ||
             !!tree.details.description ||
             tree.details.chapters,
           cover: tree.cover,
@@ -154,11 +155,13 @@ export function TextbookEditor({ book }: { book: AdminPdfBook }) {
       current.cover.mode === "custom" &&
       (!image ? tcov("needImage") : coverImageProblem(image) ? tcov("problems.type") : null);
     const badChapters = chapterProblems(current.details.chapters, pageCount).size > 0;
+    const badYear = publishedYearProblem(current.meta.year);
+    setYearProblem(badYear);
     setTitleMissing(noTitle);
     setSubjectMissing(noSubject);
     setShowProblems(badChapters);
     if (tree.cover) setCoverProblem(badCover || null);
-    if (noTitle || noSubject || badChapters || (tree.cover && badCover)) return;
+    if (noTitle || noSubject || badYear || badChapters || (tree.cover && badCover)) return;
     save.mutate(current);
   });
 
@@ -168,6 +171,7 @@ export function TextbookEditor({ book }: { book: AdminPdfBook }) {
     setShowProblems(false);
     setTitleMissing(false);
     setSubjectMissing(false);
+    setYearProblem(null);
     setCoverProblem(null);
     setResetFor(null);
   };
@@ -218,7 +222,7 @@ export function TextbookEditor({ book }: { book: AdminPdfBook }) {
             />
           )}
         />
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Controller
             control={control}
             name="grade"
@@ -258,20 +262,22 @@ export function TextbookEditor({ book }: { book: AdminPdfBook }) {
               />
             )}
           />
-          <Controller
-            control={control}
-            name="language"
-            render={({ field }) => (
-              <Select
-                label={t("language")}
-                value={field.value}
-                onChange={field.onChange}
-                options={LANGUAGES.map((code) => ({ value: code, label: tl(code) }))}
-                searchable={false}
-              />
-            )}
-          />
         </div>
+        <Controller
+          control={control}
+          name="meta"
+          render={({ field }) => (
+            <BookMetaFields
+              value={field.value}
+              onChange={(next) => {
+                field.onChange(next);
+                setYearProblem(null);
+              }}
+              yearError={yearProblem ? tv(yearProblem) : undefined}
+              disabled={save.isPending}
+            />
+          )}
+        />
         {resetFor && !values.subject && (
           <p role="status" className="text-danger text-sm" data-testid="subject-reset-warning">
             {tw("subjectReset", { grade: resetFor })}

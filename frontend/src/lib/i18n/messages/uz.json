@@ -1179,7 +1179,8 @@
       "emailInvalid": "Email noto'g'ri",
       "passwordTooShort": "Parol kamida 8 ta belgi bo'lsin",
       "passwordTooLong": "Parol juda uzun",
-      "nameTooLong": "Ism juda uzun (60 belgigacha)"
+      "nameTooLong": "Ism juda uzun (60 belgigacha)",
+      "yearOutOfRange": "Yilni to'rt raqam bilan kiriting (masalan, 2021)"
     },
     "errors": {
       "generic": "Amalni bajarib bo'lmadi. Qayta urinib ko'ring.",
@@ -1411,7 +1412,6 @@
       "deleted": "PDF kitob o'chirildi",
       "deleteTitle": "PDF kitobni o'chirish",
       "deleteDescription": "«{title}», uning PDF fayli, mundarijasi va o'quvchilarning shu kitob bo'yicha o'qish holati o'chiriladi. Buni qaytarib bo'lmaydi.",
-      "language": "Kitob tili",
       "downloads": "Yuklab olishlar soni: {count}",
       "duplicate": "Nusxalash",
       "duplicated": "Nusxa qoralama sifatida yaratildi",
@@ -2402,6 +2402,12 @@
       "renderAllTitle": "Hamma kitoblar aylantirilsinmi?",
       "renderAllDescription": "Rasmi tayyor bo'lmagan barcha ochiq kitoblar navbatga qo'yiladi. Bu uzoq davom etishi mumkin.",
       "allQueued": "Navbatga qo'yildi: {count}"
+    },
+    "bookMeta": {
+      "language": "Tili",
+      "kind": "Turi",
+      "year": "Nashr yili",
+      "yearHint": "Ixtiyoriy: {min}–{max}"
     }
   },
   "pdfBooks": {
@@ -2637,7 +2643,8 @@
           "uz": "O'zbek tili",
           "ru": "Rus tili",
           "en": "Ingliz tili"
-        }
+        },
+        "year": "Nashr yili"
       },
       "description": "Tavsif",
       "toc": "Mundarija",
@@ -3130,7 +3137,11 @@
     "subjectsMore": "{list} va yana {count} ta",
     "adminPanel": "Boshqaruv paneli",
     "gradeSoonLabel": "{grade}-sinf — tez orada",
-    "pageCount": "{count} bet"
+    "pageCount": "{count} bet",
+    "bookKind": {
+      "book": "Kitob",
+      "notebook": "Daftar"
+    }
   },
   "legal": {
     "terms": {
@@ -3265,7 +3276,9 @@
       "meta": "{book} · {page}-bet"
     },
     "emptyGradeTitle": "{grade}-sinf darsliklari tez orada",
-    "emptyGradeText": "Bu sinf darsliklari hali yuklanmagan. Boshqa sinfni tanlang yoki keyinroq qaytib keling."
+    "emptyGradeText": "Bu sinf darsliklari hali yuklanmagan. Boshqa sinfni tanlang yoki keyinroq qaytib keling.",
+    "kind": "Turi",
+    "allKinds": "Barchasi"
   },
   "topic": {
     "title": "Mavzu",

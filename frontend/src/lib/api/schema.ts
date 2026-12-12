@@ -5310,6 +5310,8 @@ export interface components {
             title?: components["schemas"]["LocalizedTextRequest"];
             description?: string;
             language?: components["schemas"]["LanguageEnum"];
+            kind?: components["schemas"]["PdfBookKindEnum"];
+            published_year?: number | null;
             allow_download?: boolean;
             chapters?: components["schemas"]["ChapterRequest"][];
             grade?: number;
@@ -5482,6 +5484,15 @@ export interface components {
              */
             cover_small: string | null;
             language: string;
+            /**
+             * @description Kitob yoki daftar
+             *
+             *     * `book` - Textbook
+             *     * `notebook` - Workbook
+             */
+            kind: components["schemas"]["PdfBookKindEnum"];
+            /** @description Nashr yili */
+            published_year: number | null;
             readonly unverified: boolean;
             /** Format: date-time */
             published_at: string | null;
@@ -5493,6 +5504,8 @@ export interface components {
             title: components["schemas"]["LocalizedText"];
             description?: string;
             language?: components["schemas"]["LanguageEnum"];
+            kind?: components["schemas"]["PdfBookKindEnum"];
+            published_year?: number | null;
             allow_download?: boolean;
             readonly download_count: number;
             chapters?: components["schemas"]["Chapter"][];
@@ -5532,6 +5545,8 @@ export interface components {
             title: components["schemas"]["LocalizedTextRequest"];
             description?: string;
             language?: components["schemas"]["LanguageEnum"];
+            kind?: components["schemas"]["PdfBookKindEnum"];
+            published_year?: number | null;
             allow_download?: boolean;
             chapters?: components["schemas"]["ChapterRequest"][];
             grade: number;
@@ -5564,6 +5579,15 @@ export interface components {
              */
             cover_small: string | null;
             language: string;
+            /**
+             * @description Kitob yoki daftar
+             *
+             *     * `book` - Textbook
+             *     * `notebook` - Workbook
+             */
+            kind: components["schemas"]["PdfBookKindEnum"];
+            /** @description Nashr yili */
+            published_year: number | null;
             readonly unverified: boolean;
             /** Format: date-time */
             published_at: string | null;
@@ -5579,6 +5603,12 @@ export interface components {
             /** @description Tayyor bet rasmlari; null — o'qish PDF orqali */
             readonly page_images: components["schemas"]["PageImages"] | null;
         };
+        /**
+         * @description * `book` - Textbook
+         *     * `notebook` - Workbook
+         * @enum {string}
+         */
+        PdfBookKindEnum: "book" | "notebook";
         PdfBookmark: {
             book: components["schemas"]["PdfBook"];
             /** Format: date-time */
@@ -8324,6 +8354,7 @@ export interface operations {
         parameters: {
             query?: {
                 grade?: number;
+                kind?: "book" | "notebook";
                 language?: "en" | "ru" | "uz";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
@@ -10831,6 +10862,8 @@ export interface operations {
                 grade?: number;
                 /** @description Fan guruhi: `exact|natural|language|social|arts`; bir nechta bo'lsa vergul bilan */
                 group?: string;
+                /** @description Darslik turi: kitob yoki daftar */
+                kind?: "book" | "notebook";
                 /** @description Kitob tili */
                 language?: "en" | "ru" | "uz";
                 /** @description `newest` — so'nggi qo'shilganlar birinchi (standart: sinf va fan bo'yicha) */

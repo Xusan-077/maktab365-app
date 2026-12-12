@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils/cn";
 import { createPdfBookSchema } from "@/lib/validation/admin";
 import { GRADES } from "@/types/catalog";
 import type { LocalizedText } from "@/types/i18n";
+import { publishedYearProblem, toPublishedYear } from "@/lib/admin/book-meta";
 import { chapterProblems } from "@/lib/admin/chapters";
 import { coverImageProblem, type CoverChoice } from "@/lib/admin/cover";
 import {
@@ -28,6 +29,7 @@ import {
   toDetailsPatch,
   type BookDetailsValue,
 } from "./BookDetailsFields";
+import { BookMetaFields, type BookMetaValue } from "./BookMetaFields";
 import { LocalizedFields, toLocalized } from "./LocalizedFields";
 import { CoverPicker } from "./CoverPicker";
 import { PdfFilePicker } from "./PdfFilePicker";
@@ -135,7 +137,10 @@ export function PdfBookWizard() {
   const [file, setFile] = useState<File | null>(null);
   const [problem, setProblem] = useState<PdfFileProblem | null>(null);
   const [fileMissing, setFileMissing] = useState(false);
-  const [cover, setCover] = useState<CoverChoice>({ mode: "auto", image: null });
+  // Muqova standart — PDF'ning 1-beti (admin boshqasini tanlashi mumkin).
+  const [cover, setCover] = useState<CoverChoice>({ mode: "first_page", image: null });
+  const [meta, setMeta] = useState<BookMetaValue>({ language: "uz", kind: "book", year: "" });
+  const [showYearProblem, setShowYearProblem] = useState(false);
   const [details, setDetails] = useState<BookDetailsValue>({ description: "", chapters: [] });
   const [showProblems, setShowProblems] = useState(false);
   // Yuklangach PDF betlari soni ma'lum bo'ladi: mundarija shunga qarab tekshiriladi.
@@ -169,6 +174,9 @@ export function PdfBookWizard() {
         title: toLocalized(values.title),
         grade: Number(values.grade),
         subject: values.subject,
+        language: meta.language,
+        kind: meta.kind,
+        published_year: toPublishedYear(meta.year),
       };
       const state = created.current;
       if (state.id) {
@@ -195,9 +203,11 @@ export function PdfBookWizard() {
   const busy = submit.isPending;
   const detailsInvalid = chapterProblems(details.chapters, uploadedPages).size > 0;
 
+  const yearProblem = publishedYearProblem(meta.year);
   const goToDetails = async () => {
     const valid = await trigger("title");
-    if (!valid) return;
+    setShowYearProblem(Boolean(yearProblem));
+    if (!valid || yearProblem) return;
     if (!file || problem) {
       setFileMissing(!file);
       return;
@@ -320,6 +330,12 @@ export function PdfBookWizard() {
                 error={errors.title?.uz?.message ? tv(errors.title.uz.message) : undefined}
               />
             )}
+          />
+          <BookMetaFields
+            value={meta}
+            onChange={setMeta}
+            disabled={busy}
+            yearError={showYearProblem && yearProblem ? tv(yearProblem) : undefined}
           />
           <PdfFilePicker
             label={t("pdfLabel")}

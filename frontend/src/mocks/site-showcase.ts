@@ -7,6 +7,8 @@ const base = {
   cover: null,
   cover_small: null,
   language: "uz",
+  kind: "book",
+  published_year: null,
 } satisfies Partial<PdfBook>;
 
 /** `/dev/site` namunasi uchun: har yo'nalishdan bittadan kitob (muqovasiz → guruh rangidagi zaxira). */

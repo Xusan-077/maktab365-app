@@ -1,3 +1,4 @@
+import type { BookKind } from "./book-kind";
 import type { PdfBookFilters } from "@/lib/pdf-books/api";
 import { GRADES } from "@/types/catalog";
 import { GROUP_URL, SUBJECT_GROUPS, type SubjectGroup } from "./grade-groups";
@@ -10,12 +11,19 @@ export type CatalogLanguage = (typeof CATALOG_LANGUAGES)[number];
 
 export type CatalogSort = "grade" | "newest";
 
+/** Darslik turi URL'da o'zbekcha: `?tur=kitob|daftar`. */
+export const KIND_URL: Record<BookKind, string> = { book: "kitob", notebook: "daftar" };
+const URL_TO_KIND = Object.fromEntries(
+  Object.entries(KIND_URL).map(([kind, url]) => [url, kind as BookKind]),
+);
+
 export interface CatalogFilters {
   grade?: number;
   /** Fan slug'i (`/fanlar` dan keladi); katalog panelida boshqaruvi yo'q, faqat belgi sifatida. */
   subject?: string;
   groups: SubjectGroup[];
   language?: CatalogLanguage;
+  kind?: BookKind;
   q?: string;
   sort: CatalogSort;
   page: number;
@@ -48,6 +56,7 @@ export function parseCatalogFilters(raw: RawParams): CatalogFilters {
     subject: subject && SUBJECT_SLUG.test(subject) ? subject : undefined,
     groups: SUBJECT_GROUPS.filter((group) => wanted.has(GROUP_URL[group])),
     language: language && CATALOG_LANGUAGES.includes(language) ? language : undefined,
+    kind: URL_TO_KIND[first(raw.tur) ?? ""],
     q: first(raw.q)?.slice(0, MAX_QUERY_LENGTH),
     sort: first(raw.tartib) === "yangi" ? "newest" : "grade",
     page: Math.max(1, page),
@@ -64,6 +73,7 @@ export function catalogQuery(filters: CatalogFilters): string {
     query.set("guruh", ordered.map((group) => GROUP_URL[group]).join(","));
   }
   if (filters.language) query.set("til", filters.language);
+  if (filters.kind) query.set("tur", KIND_URL[filters.kind]);
   if (filters.q) query.set("q", filters.q);
   if (filters.sort === "newest") query.set("tartib", "yangi");
   if (filters.page > 1) query.set("bet", String(filters.page));
@@ -91,6 +101,7 @@ export function activeFilterCount(filters: CatalogFilters): number {
     (filters.subject ? 1 : 0) +
     filters.groups.length +
     (filters.language ? 1 : 0) +
+    (filters.kind ? 1 : 0) +
     (filters.q ? 1 : 0)
   );
 }
@@ -102,6 +113,7 @@ export function toApiFilters(filters: CatalogFilters): PdfBookFilters {
     subject: filters.subject,
     groups: filters.groups.length > 0 ? [...filters.groups] : undefined,
     language: filters.language,
+    kind: filters.kind,
     q: filters.q,
     ordering: filters.sort === "newest" ? "newest" : undefined,
     page: filters.page > 1 ? filters.page : undefined,
