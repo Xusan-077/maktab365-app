@@ -122,7 +122,8 @@ def replace_chapters(book: PdfBook, chapters: list[dict]) -> None:
 
 @transaction.atomic
 def duplicate_book(book: PdfBook) -> PdfBook:
-    """Kitobning qoralama nusxasi: nom (uz oxiriga « (nusxa)»), tavsif, sinf, fan, til va mundarija.
+    """Kitobning qoralama nusxasi: nom (uz oxiriga « (nusxa)»), tavsif, sinf, fan, til, tur, yil
+    va mundarija.
 
     PDF fayl, muqova va prezentatsiyalar ko'chirilmaydi (katta fayllarni saqlashda ikkilantirmaslik
     uchun): yangi nashr/versiya uchun fayl nusxadan keyin yuklanadi.
@@ -135,6 +136,8 @@ def duplicate_book(book: PdfBook) -> PdfBook:
         grade=book.grade,
         subject=book.subject,
         language=book.language,
+        kind=book.kind,
+        published_year=book.published_year,
         allow_download=book.allow_download,
         status="draft",
     )

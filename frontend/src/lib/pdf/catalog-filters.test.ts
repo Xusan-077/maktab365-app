@@ -20,6 +20,7 @@ describe("parseCatalogFilters", () => {
         fan: "algebra",
         guruh: "tabiiy,aniq",
         til: "ru",
+        tur: "daftar",
         q: " algebra ",
         tartib: "yangi",
         bet: "3",
@@ -29,6 +30,7 @@ describe("parseCatalogFilters", () => {
       subject: "algebra",
       groups: ["exact", "natural"],
       language: "ru",
+      kind: "notebook",
       q: "algebra",
       sort: "newest",
       page: 3,
@@ -42,6 +44,7 @@ describe("parseCatalogFilters", () => {
         fan: "../x",
         guruh: "yo'q,sanat",
         til: "kaa",
+        tur: "jurnal",
         tartib: "x",
         bet: "-1",
       }),
@@ -53,6 +56,21 @@ describe("parseCatalogFilters", () => {
       "exact",
       "language",
     ]);
+  });
+});
+
+describe("darslik turi (kitob | daftar)", () => {
+  it("URL'da o'zbekcha nom, ichida backend qiymati", () => {
+    expect(parseCatalogFilters({ tur: "kitob" }).kind).toBe("book");
+    expect(catalogQuery({ ...EMPTY_FILTERS, language: "uz", kind: "notebook", q: "x" })).toBe(
+      "til=uz&tur=daftar&q=x",
+    );
+  });
+
+  it("faol filtr sifatida sanaladi va API'ga ketadi", () => {
+    const filters = parseCatalogFilters({ tur: "daftar" });
+    expect(activeFilterCount(filters)).toBe(1);
+    expect(toApiFilters(filters).kind).toBe("notebook");
   });
 });
 

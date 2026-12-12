@@ -13,6 +13,7 @@ import {
   type CatalogFilters as Filters,
   type CatalogLanguage,
 } from "@/lib/pdf/catalog-filters";
+import { BOOK_KINDS, type BookKind } from "@/lib/pdf/book-kind";
 import { SUBJECT_GROUPS, type SubjectGroup } from "@/lib/pdf/grade-groups";
 import { cn } from "@/lib/utils/cn";
 import { GRADES } from "@/types/catalog";
@@ -70,6 +71,10 @@ export function CatalogFilterBar({
     { value: ALL, label: t("allLanguages") },
     ...CATALOG_LANGUAGES.map((value) => ({ value, label: ts(`language.${value}`) })),
   ];
+  const kindOptions: SelectOption[] = [
+    { value: ALL, label: t("allKinds") },
+    ...BOOK_KINDS.map((value) => ({ value, label: ts(`bookKind.${value}`) })),
+  ];
 
   return (
     <div
@@ -124,7 +129,7 @@ export function CatalogFilterBar({
           </form>
         </div>
 
-        <div className="grid min-w-0 flex-1 grid-cols-2 items-end gap-x-3 gap-y-3 md:grid-cols-5">
+        <div className="grid min-w-0 flex-1 grid-cols-2 items-end gap-x-3 gap-y-3 md:grid-cols-3 lg:grid-cols-6">
           <Select
             label={<span className={labelClass}>{t("subject")}</span>}
             value={filters.subject ?? ALL}
@@ -153,6 +158,13 @@ export function CatalogFilterBar({
             onChange={(value) =>
               update({ language: value === ALL ? undefined : (value as CatalogLanguage) })
             }
+          />
+          <Select
+            label={<span className={labelClass}>{t("kind")}</span>}
+            value={filters.kind ?? ALL}
+            options={kindOptions}
+            searchable={false}
+            onChange={(value) => update({ kind: value === ALL ? undefined : (value as BookKind) })}
           />
           <Select
             label={<span className={labelClass}>{t("sort")}</span>}

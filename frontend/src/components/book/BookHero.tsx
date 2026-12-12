@@ -93,6 +93,12 @@ export function BookHero({
                   {languageLabel}
                 </span>
               )}
+              <span
+                data-testid="book-kind"
+                className="border-input-border text-muted rounded-pill flex h-8 items-center border px-3 text-xs font-semibold"
+              >
+                {ts(`bookKind.${book.kind}`)}
+              </span>
             </div>
             <div className="flex flex-col gap-2">
               <h1 className="text-4xl leading-[1.08] font-light tracking-[-0.035em] text-balance sm:text-5xl">
@@ -125,6 +131,9 @@ export function BookHero({
               )}
               {languageLabel && (
                 <Fact label={t("passport.language")} value={t(`passport.languages.${language}`)} />
+              )}
+              {book.published_year && (
+                <Fact label={t("passport.year")} value={String(book.published_year)} />
               )}
               {added && <Fact label={t("passport.added")} value={added} />}
             </dl>

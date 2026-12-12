@@ -87,6 +87,20 @@ class BookLanguage(models.TextChoices):
     EN = "en", "English"
 
 
+class BookKind(models.TextChoices):
+    BOOK = "book", "Textbook"
+    NOTEBOOK = "notebook", "Workbook"
+
+
+PUBLISHED_YEAR_MIN = 1990
+
+
+def validate_published_year(value: int) -> None:
+    """Nashr yili: 1990 dan keyingi yilgacha (yangi nashr oldindan kiritilishi mumkin)."""
+    if not PUBLISHED_YEAR_MIN <= value <= timezone.now().year + 1:
+        raise ValidationError("year_out_of_range", code="year_out_of_range")
+
+
 def unique_book_slug(grade: int, subject_slug: str, exclude_pk=None) -> str:
     """`9-sinf-algebra`; band bo'lsa `9-sinf-algebra-2`, `-3`… (kitob slug'i URL'ga kiradi)."""
     base = f"{grade}-sinf-{subject_slug}"[: SLUG_MAX - 6]
@@ -128,6 +142,13 @@ class PdfBook(UUIDModel, TimeStampedModel):
     slug = models.SlugField(max_length=SLUG_MAX, unique=True, blank=True)
     description = models.TextField(blank=True, validators=[MaxLengthValidator(DESCRIPTION_MAX)])
     language = models.CharField(max_length=8, choices=BookLanguage.choices, default=BookLanguage.UZ)
+    # Darslik turi: kitob yoki daftar (mashq daftari) — katalogda filtr va belgi.
+    kind = models.CharField(
+        max_length=16, choices=BookKind.choices, default=BookKind.BOOK, db_index=True
+    )
+    published_year = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[validate_published_year]
+    )
     # Mualliflik huquqi sababli kitobni yuklab olishni o'chirish mumkin (o'qish ochiq qoladi).
     allow_download = models.BooleanField(default=True)
     download_count = models.PositiveIntegerField(default=0, editable=False)

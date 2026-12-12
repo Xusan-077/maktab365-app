@@ -1118,6 +1118,13 @@ paths:
         schema:
           type: integer
       - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - book
+          - notebook
+      - in: query
         name: language
         schema:
           type: string
@@ -4235,6 +4242,14 @@ paths:
           type: string
         description: 'Fan guruhi: `exact|natural|language|social|arts`; bir nechta
           bo''lsa vergul bilan'
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - book
+          - notebook
+        description: 'Darslik turi: kitob yoki daftar'
       - in: query
         name: language
         schema:
@@ -11452,6 +11467,13 @@ components:
           maxLength: 2000
         language:
           $ref: '#/components/schemas/LanguageEnum'
+        kind:
+          $ref: '#/components/schemas/PdfBookKindEnum'
+        published_year:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
         allow_download:
           type: boolean
         chapters:
@@ -11782,6 +11804,18 @@ components:
           description: 300px WebP (ro'yxat kartalari); null bo'lsa `cover` ishlatiladi
         language:
           type: string
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/PdfBookKindEnum'
+          description: |-
+            Kitob yoki daftar
+
+            * `book` - Textbook
+            * `notebook` - Workbook
+        published_year:
+          type: integer
+          nullable: true
+          description: Nashr yili
         unverified:
           type: boolean
           readOnly: true
@@ -11794,9 +11828,11 @@ components:
       - cover_small
       - grade
       - id
+      - kind
       - language
       - page_count
       - published_at
+      - published_year
       - size_bytes
       - slug
       - subject
@@ -11822,6 +11858,13 @@ components:
           maxLength: 2000
         language:
           $ref: '#/components/schemas/LanguageEnum'
+        kind:
+          $ref: '#/components/schemas/PdfBookKindEnum'
+        published_year:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
         allow_download:
           type: boolean
         download_count:
@@ -11951,6 +11994,13 @@ components:
           maxLength: 2000
         language:
           $ref: '#/components/schemas/LanguageEnum'
+        kind:
+          $ref: '#/components/schemas/PdfBookKindEnum'
+        published_year:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
         allow_download:
           type: boolean
         chapters:
@@ -12015,6 +12065,18 @@ components:
           description: 300px WebP (ro'yxat kartalari); null bo'lsa `cover` ishlatiladi
         language:
           type: string
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/PdfBookKindEnum'
+          description: |-
+            Kitob yoki daftar
+
+            * `book` - Textbook
+            * `notebook` - Workbook
+        published_year:
+          type: integer
+          nullable: true
+          description: Nashr yili
         unverified:
           type: boolean
           readOnly: true
@@ -12053,10 +12115,12 @@ components:
       - grade
       - has_text_layer
       - id
+      - kind
       - language
       - page_count
       - page_images
       - published_at
+      - published_year
       - size_bytes
       - slug
       - subject
@@ -12064,6 +12128,14 @@ components:
       - subject_title
       - title
       - unverified
+    PdfBookKindEnum:
+      enum:
+      - book
+      - notebook
+      type: string
+      description: |-
+        * `book` - Textbook
+        * `notebook` - Workbook
     PdfBookmark:
       type: object
       properties:

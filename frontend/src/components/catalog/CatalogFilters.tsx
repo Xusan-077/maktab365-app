@@ -12,6 +12,7 @@ import {
   type CatalogFilters as Filters,
   type CatalogLanguage,
 } from "@/lib/pdf/catalog-filters";
+import { BOOK_KINDS } from "@/lib/pdf/book-kind";
 import { SUBJECT_GROUPS, type SubjectGroup } from "@/lib/pdf/grade-groups";
 import { cn } from "@/lib/utils/cn";
 import { ROUTES } from "@/lib/utils/routes";
@@ -49,6 +50,7 @@ export function CatalogFilters({
   const ts = useTranslations("site");
   const router = useRouter();
   const languageName = useId();
+  const kindName = useId();
   const [pending, startTransition] = useTransition();
   const [draft, setDraft] = useState<Filters>(filters);
   const [query, setQuery] = useState(filters.q ?? "");
@@ -200,19 +202,40 @@ export function CatalogFilters({
       <fieldset className={section}>
         <legend className={cn(legend, "float-left w-full")}>{t("language")}</legend>
         <div className="flex flex-wrap gap-1.5">
-          <LanguageOption
+          <ChipOption
             name={languageName}
             label={t("allLanguages")}
             checked={!draft.language}
             onSelect={() => update({ language: undefined })}
           />
           {CATALOG_LANGUAGES.map((language) => (
-            <LanguageOption
+            <ChipOption
               key={language}
               name={languageName}
               label={ts(`language.${language}`)}
               checked={draft.language === language}
               onSelect={() => update({ language: language as CatalogLanguage })}
+            />
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className={section}>
+        <legend className={cn(legend, "float-left w-full")}>{t("kind")}</legend>
+        <div className="flex flex-wrap gap-1.5">
+          <ChipOption
+            name={kindName}
+            label={t("allKinds")}
+            checked={!draft.kind}
+            onSelect={() => update({ kind: undefined })}
+          />
+          {BOOK_KINDS.map((kind) => (
+            <ChipOption
+              key={kind}
+              name={kindName}
+              label={ts(`bookKind.${kind}`)}
+              checked={draft.kind === kind}
+              onSelect={() => update({ kind })}
             />
           ))}
         </div>
@@ -267,7 +290,8 @@ function GradeButton({
   );
 }
 
-function LanguageOption({
+/** Bitta tanlovli guruhdagi «chip» (til, tur). */
+function ChipOption({
   name,
   label,
   checked,

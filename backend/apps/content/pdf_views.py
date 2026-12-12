@@ -18,7 +18,7 @@ from apps.core.file_access import FILE_URL_THROTTLES, check_origin, log_file_url
 
 from . import pdf_storage as storage
 from .cache import public_cached
-from .models import BookLanguage, PdfBook, PdfBookChapter, Subject, SubjectGroup
+from .models import BookKind, BookLanguage, PdfBook, PdfBookChapter, Subject, SubjectGroup
 from .pdf_serializers import (
     ChapterHitSerializer,
     PdfBookDetailSerializer,
@@ -64,6 +64,10 @@ class PdfBookListView(PublicView, generics.ListAPIView):
             if language not in BookLanguage.values:
                 raise ValidationError({"language": ["invalid"]})
             books = books.filter(language=language)
+        if kind := request.query_params.get("kind"):
+            if kind not in BookKind.values:
+                raise ValidationError({"kind": ["invalid"]})
+            books = books.filter(kind=kind)
         if query := request.query_params.get("q", "").strip():
             books = books.filter(
                 Q(title__uz__icontains=query)
@@ -93,6 +97,12 @@ class PdfBookListView(PublicView, generics.ListAPIView):
                 OpenApiTypes.STR,
                 enum=list(BookLanguage.values),
                 description="Kitob tili",
+            ),
+            OpenApiParameter(
+                "kind",
+                OpenApiTypes.STR,
+                enum=list(BookKind.values),
+                description="Darslik turi: kitob yoki daftar",
             ),
             OpenApiParameter(
                 "ordering",

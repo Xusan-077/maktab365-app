@@ -71,16 +71,16 @@ async function toFileStep() {
   });
 }
 
-const firstPage = () =>
-  fireEvent.click(
-    screen.getByRole("radio", { name: new RegExp(uz.admin.cover.modes.first_page.title) }),
-  );
+const coverMode = (mode: "auto" | "first_page") =>
+  screen.getByRole("radio", {
+    name: new RegExp(uz.admin.cover.modes[mode].title),
+  }) as HTMLInputElement;
 
-/** Nom + PDF → «Davom etish» → «Tavsif va mundarija» qadami. */
-async function toDetailsStep(withFirstPageCover = false) {
+/** Nom + PDF → «Davom etish» → «Tavsif va mundarija» qadami (muqova standart — PDF 1-beti). */
+async function toDetailsStep(cover: "auto" | "first_page" = "first_page") {
   await toFileStep();
   pick(pdf());
-  if (withFirstPageCover) firstPage();
+  if (cover === "auto") fireEvent.click(coverMode("auto"));
   fireEvent.click(screen.getByRole("button", { name: t.next }));
   await screen.findByTestId("toc-editor");
 }
@@ -95,6 +95,8 @@ const withChapters = (call: unknown[]) => "chapters" in (call[1] as Record<strin
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // jsdom'da yo'q: `Select` ro'yxati faol variantni ko'rinishga oladi.
+  Element.prototype.scrollIntoView = vi.fn();
   // `Select` (useMediaQuery) uchun: jsdom'da matchMedia yo'q.
   window.matchMedia = ((query: string) => ({
     matches: false,
@@ -133,7 +135,7 @@ describe("PdfBookWizard", () => {
 
   it("sinf → fan → nom+PDF → o'tkazib yuborish: yozuv yaratadi, yuklaydi, muqovani PATCH qiladi", async () => {
     setup();
-    await toDetailsStep(true);
+    await toDetailsStep();
     fireEvent.click(screen.getByTestId("pdf-skip-details"));
 
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin/kitoblar/book-1"));
@@ -141,6 +143,9 @@ describe("PdfBookWizard", () => {
       title: { uz: "Algebra 5" },
       grade: 5,
       subject: "algebra",
+      language: "uz",
+      kind: "book",
+      published_year: null,
     });
     expect(upload.uploadPdf).toHaveBeenCalledWith(
       expect.objectContaining({ bookId: "book-1", file: expect.any(File) }),
@@ -302,7 +307,7 @@ describe("PdfBookWizard", () => {
   it("muqova yaratilmasa ham kitob saqlanadi", async () => {
     setup();
     cover.renderCover.mockRejectedValue(new Error("canvas"));
-    await toDetailsStep(true);
+    await toDetailsStep();
     fireEvent.click(screen.getByTestId("pdf-skip-details"));
 
     await waitFor(() => expect(router.push).toHaveBeenCalled());
@@ -312,9 +317,37 @@ describe("PdfBookWizard", () => {
     );
   });
 
+  it("muqova standart holda PDF'ning 1-beti", async () => {
+    setup();
+    await toFileStep();
+    expect(coverMode("first_page").checked).toBe(true);
+  });
+
+  it("til, tur va nashr yili yaratishda yuboriladi; noto'g'ri yil keyingi qadamga o'tkazmaydi", async () => {
+    setup();
+    await toFileStep();
+    pick(pdf());
+    fireEvent.click(screen.getByRole("combobox", { name: uz.admin.bookMeta.language }));
+    fireEvent.click(screen.getByRole("option", { name: uz.pdfBooks.page.passport.languages.ru }));
+    fireEvent.change(screen.getByTestId("book-year"), { target: { value: "1890" } });
+    fireEvent.click(screen.getByRole("button", { name: t.next }));
+    expect(await screen.findByText(uz.admin.validation.yearOutOfRange)).toBeTruthy();
+    expect(screen.queryByTestId("toc-editor")).toBeNull();
+
+    fireEvent.change(screen.getByTestId("book-year"), { target: { value: "2021" } });
+    fireEvent.click(screen.getByRole("button", { name: t.next }));
+    await screen.findByTestId("toc-editor");
+    fireEvent.click(screen.getByTestId("pdf-skip-details"));
+    await waitFor(() =>
+      expect(api.createPdfBook).toHaveBeenCalledWith(
+        expect.objectContaining({ language: "ru", kind: "book", published_year: 2021 }),
+      ),
+    );
+  });
+
   it("avtomatik muqovada rasm yuklanmaydi va muqova PATCH qilinmaydi", async () => {
     setup();
-    await toDetailsStep();
+    await toDetailsStep("auto");
     fireEvent.click(screen.getByTestId("pdf-skip-details"));
 
     await waitFor(() => expect(router.push).toHaveBeenCalled());

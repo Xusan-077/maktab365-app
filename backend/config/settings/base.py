@@ -351,6 +351,7 @@ SPECTACULAR_SETTINGS = {
         "PdfBookAdminStatusEnum": "apps.content.models.PdfBookStatus.choices",
         "PdfPagesStatusEnum": "apps.content.models.PagesStatus.choices",
         "LanguageEnum": "apps.content.models.BookLanguage.choices",
+        "PdfBookKindEnum": "apps.content.models.BookKind.choices",
         "VocabularyLanguageEnum": "apps.vocabulary.models.Language.choices",
     },
 }

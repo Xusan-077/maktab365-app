@@ -12,6 +12,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Select } from "@/components/ui/Select";
 import { getAdminApi } from "@/lib/admin/api";
 import { dedupeFiles, makeRow, rowProblem, type BulkRow } from "@/lib/admin/bulk";
+import { applyCover } from "@/lib/admin/cover";
 import { uploadPdf, xhrSender } from "@/lib/admin/pdf-upload";
 import { subjectHasGrade } from "@/lib/admin/grades";
 import { ADMIN_ROOT_KEY, adminQueries } from "@/lib/admin/queries";
@@ -23,6 +24,8 @@ import { formatBytes } from "@/lib/utils/bytes";
 import { cn } from "@/lib/utils/cn";
 import { GRADES } from "@/types/catalog";
 import { useAdminErrorText } from "./useAdminErrorText";
+
+const FIRST_PAGE_COVER = { mode: "first_page", image: null } as const;
 
 type Run =
   | { state: "idle" }
@@ -100,6 +103,10 @@ export function BulkUploadView() {
           signal: abort.current.signal,
           onProgress: (progress) => setRun(row.key, { state: "running", progress }),
         });
+        // Muqova — PDF'ning 1-beti; chiqmasa kitob generativ muqova bilan qoladi.
+        await applyCover(api, bookId, FIRST_PAGE_COVER, { file: row.file }).catch((error) =>
+          console.warn("PDF cover generation failed", error),
+        );
         setRun(row.key, { state: "done", bookId });
       } catch (error) {
         setRun(row.key, { state: "error", error, bookId });

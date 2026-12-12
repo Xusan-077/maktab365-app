@@ -1,23 +1,24 @@
+import type { BookKind } from "@/lib/pdf/book-kind";
 import type { AdminApi } from "./api";
+import { toPublishedYear, type BookLanguage } from "./book-meta";
 import { fromApi, toPayload, type ChapterDraft } from "./chapters";
 import { applyCover, type CoverChoice } from "./cover";
 import type { AdminPdfBook, AdminPdfBookPatch } from "./types";
-
-export type TextbookLanguage = "uz" | "ru" | "en";
 
 /** Darslik tahririning yagona formasi: asosiy ma'lumot, muqova, tavsif va mundarija. */
 export interface TextbookFormValues {
   title: { uz: string; ru: string; en: string };
   grade: string;
   subject: string;
-  language: TextbookLanguage;
+  /** Til, tur va nashr yili (yil matn ko'rinishida: bo'sh — kiritilmagan). */
+  meta: { language: BookLanguage; kind: BookKind; year: string };
   cover: CoverChoice;
   details: { description: string; chapters: ChapterDraft[] };
 }
 
 /** «N ta o'zgarish» uchun maydon guruhlari (`countDirtyGroups`). */
 export const TEXTBOOK_GROUPS = {
-  main: ["title", "grade", "subject", "language"],
+  main: ["title", "grade", "subject", "meta"],
   cover: ["cover"],
   description: ["details.description"],
   chapters: ["details.chapters"],
@@ -28,7 +29,11 @@ export function textbookValues(book: AdminPdfBook): TextbookFormValues {
     title: { uz: book.title.uz, ru: book.title.ru ?? "", en: book.title.en ?? "" },
     grade: String(book.grade),
     subject: book.subject,
-    language: (book.language ?? "uz") as TextbookLanguage,
+    meta: {
+      language: (book.language ?? "uz") as BookLanguage,
+      kind: book.kind ?? "book",
+      year: book.published_year ? String(book.published_year) : "",
+    },
     cover: { mode: book.cover_mode ?? "auto", image: null },
     details: { description: book.description ?? "", chapters: fromApi(book.chapters ?? []) },
   };
@@ -41,7 +46,9 @@ function fieldsPatch(values: TextbookFormValues): AdminPdfBookPatch {
     title: { uz: values.title.uz.trim(), ...(ru && { ru }), ...(en && { en }) },
     grade: Number(values.grade),
     subject: values.subject,
-    language: values.language,
+    language: values.meta.language,
+    kind: values.meta.kind,
+    published_year: toPublishedYear(values.meta.year),
     description: values.details.description.trim(),
     chapters: toPayload(values.details.chapters),
   };

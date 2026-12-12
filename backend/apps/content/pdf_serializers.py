@@ -5,7 +5,7 @@ from rest_framework import serializers
 from . import ocr, page_images
 from . import pdf_storage as storage
 from .admin_serializers import LocalizedInput, StoredPathField
-from .models import CoverMode, PdfBook, Subject
+from .models import BookKind, CoverMode, PdfBook, Subject
 from .pdf_services import allowed_transitions, chapter_errors, replace_chapters
 from .serializers import LocalizedField
 from .storage import covers_storage
@@ -85,6 +85,8 @@ class PdfBookAdminSerializer(serializers.ModelSerializer):
             "title",
             "description",
             "language",
+            "kind",
+            "published_year",
             "allow_download",
             "download_count",
             "chapters",
@@ -279,6 +281,8 @@ class PdfBookSerializer(serializers.Serializer):
         help_text="300px WebP (ro'yxat kartalari); null bo'lsa `cover` ishlatiladi",
     )
     language = serializers.CharField()
+    kind = serializers.ChoiceField(choices=BookKind.choices, help_text="Kitob yoki daftar")
+    published_year = serializers.IntegerField(allow_null=True, help_text="Nashr yili")
     unverified = serializers.SerializerMethodField()
     published_at = serializers.DateTimeField(allow_null=True)
 

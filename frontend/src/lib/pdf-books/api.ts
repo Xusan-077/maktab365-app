@@ -1,5 +1,6 @@
 import { createHttpClient, toApiError, unwrap, type HttpClient } from "@/lib/api/http-client";
 import type { components } from "@/lib/api/schema";
+import type { BookKind } from "@/lib/pdf/book-kind";
 
 type Schemas = components["schemas"];
 
@@ -33,6 +34,7 @@ export interface PdfBookFilters {
   /** Fan guruhlari (backend qiymatlari: `exact|natural|…`); bir nechtasi vergul bilan yuboriladi. */
   groups?: string[];
   language?: "uz" | "ru" | "en";
+  kind?: BookKind;
   /** `newest` — so'nggi qo'shilganlar birinchi (standart: sinf va fan bo'yicha). */
   ordering?: "newest";
   /** Standart 24; sinf sahifasi hamma kitobni bir so'rovda oladi (backend chegarasi 100). */
@@ -57,6 +59,7 @@ export class PdfBooksApi {
           q: filters.q || undefined,
           group: filters.groups?.length ? filters.groups.join(",") : undefined,
           language: filters.language,
+          kind: filters.kind,
           ordering: filters.ordering,
           page: filters.page,
           page_size: filters.pageSize ?? PDF_PAGE_SIZE,
