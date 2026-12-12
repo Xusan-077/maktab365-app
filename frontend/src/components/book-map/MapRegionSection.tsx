@@ -1,12 +1,10 @@
 "use client";
 
-import { memo, useState } from "react";
+import { memo } from "react";
 import type { MapRegion, MapTopic } from "@/lib/book-map/map";
 import type { BookMapItem } from "@/lib/pdf-books/api";
 import type { SubjectGroup } from "@/lib/pdf/grade-groups";
-import { cn } from "@/lib/utils/cn";
 import { regionAnchor } from "./ChapterRail";
-import { Decoration } from "./region-art";
 import { TopicNode } from "./TopicNode";
 
 /** Qator balandligi (px): karta (176) + yo'lakcha ko'rinadigan oraliq. */
@@ -46,7 +44,6 @@ export const MapRegionSection = memo(function MapRegionSection({
   currentId,
   onOpen,
 }: MapRegionSectionProps) {
-  const [poked, setPoked] = useState(false);
   const height = region.topics.length * ROW;
   const segments = trailSegments(region.topics.map((topic) => topic.number));
   // Bo'lak oldidagi mavzu tugatilgan bo'lsa — yo'l bosib o'tilgan.
@@ -56,16 +53,9 @@ export const MapRegionSection = memo(function MapRegionSection({
   return (
     <section
       id={regionAnchor(region.id)}
-      className={cn("map-region relative scroll-mt-44", poked && "map-poke")}
+      className="map-region relative scroll-mt-44"
       style={{ containIntrinsicSize: `auto ${height + (region.title ? 120 : 0)}px` }}
       aria-label={region.title ?? undefined}
-      // Bezakli javob: klaviaturada kerak emas (kartalar o'zi tugma).
-      onClick={(event) => {
-        if (!(event.target as HTMLElement).closest("button, a")) setPoked(true);
-      }}
-      onAnimationEnd={(event) => {
-        if (event.animationName === "map-poke") setPoked(false);
-      }}
     >
       {region.title && (
         <div className="flex justify-center px-4 pt-10 pb-2">
@@ -111,19 +101,10 @@ export const MapRegionSection = memo(function MapRegionSection({
           ))}
         </svg>
         <ol>
-          {region.topics.map((topic, i) => {
+          {region.topics.map((topic) => {
             const x = xPercent(topic.number);
             return (
               <li key={topic.id} className="relative" style={{ height: ROW }}>
-                {/* Bezak (faqat rasmsiz fonda) karta yo'q tomonda: matnni to'smaydi. */}
-                <span
-                  aria-hidden
-                  className={cn("map-deco absolute top-16", x > 50 ? "left-2" : "right-2")}
-                >
-                  <span className="map-deco-art block">
-                    <Decoration group={group} index={i} />
-                  </span>
-                </span>
                 <div
                   className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
                   style={{ left: `${x}%` }}

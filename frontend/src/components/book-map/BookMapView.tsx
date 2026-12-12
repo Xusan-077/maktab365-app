@@ -56,7 +56,6 @@ export function BookMapView({ book, chapters }: BookMapViewProps) {
   const position = useBookPosition(book.id);
   const currentId = ready && position.ready ? currentTopicId(topics, done, position.page) : null;
   const doneCount = topics.filter((topic) => done.has(topic.id)).length;
-  const background = mapBackground(book.subject);
 
   const [menu, setMenu] = useState<TopicMenuState | null>(null);
   const [playing, setPlaying] = useState<GameTopic | null>(null);
@@ -68,10 +67,9 @@ export function BookMapView({ book, chapters }: BookMapViewProps) {
   return (
     <div
       className="map-world font-game relative isolate pb-24"
-      data-scenic={background ? true : undefined}
       style={{ "--region": groupColor(group).vars.color } as React.CSSProperties}
     >
-      <MapBackdrop src={background} />
+      <MapBackdrop src={mapBackground(book.subject)} />
 
       <header className="mx-auto flex max-w-2xl flex-col items-center gap-3 px-4 pt-8 pb-5 text-center">
         <span className="map-glass rounded-full px-3.5 py-1 text-sm font-bold">

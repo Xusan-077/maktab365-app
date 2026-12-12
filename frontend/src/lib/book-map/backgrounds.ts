@@ -1,8 +1,8 @@
 /**
- * Xarita foni rasmi bor fanlar (slug): fayl `public/map-bg/<slug>.webp`.
- * Promptlar — `brand/map-backgrounds/PROMPTS.md`. Ro'yxatda yo'q fan rel'yef chiziqli fon oladi.
+ * Xarita foni: fanning o'z rasmi (`public/map-bg/<slug>.webp`, slug shu ro'yxatda bo'lsa),
+ * aks holda umumiy `default.webp`. Promptlar — `brand/map-backgrounds/PROMPTS.md`.
  */
 const WITH_BACKGROUND = new Set<string>([]);
 
-export const mapBackground = (subject: string): string | null =>
-  WITH_BACKGROUND.has(subject) ? `/map-bg/${subject}.webp` : null;
+export const mapBackground = (subject: string): string =>
+  `/map-bg/${WITH_BACKGROUND.has(subject) ? subject : "default"}.webp`;

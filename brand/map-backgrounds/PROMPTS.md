@@ -14,7 +14,7 @@ Rasm sahifa eniga cho'ziladi va pastga **takrorlanadi**, shuning uchun:
 1. Rasmni WebP'ga o'giring (sifat ~78, 300 KB dan oshmasin) va `frontend/public/map-bg/<fan slug>.webp` nomi bilan saqlang.
 2. `frontend/src/lib/book-map/backgrounds.ts` dagi `WITH_BACKGROUND` ro'yxatiga slug'ni qo'shing.
 
-Ro'yxatda yo'q fan fan guruhi rangidagi rel'yef chiziqli zaxira fonni oladi. Tungi rejimda rasm ustiga
+Ro'yxatda yo'q fan umumiy fonni oladi (`map-bg/default.webp` — tabiat manzarali xarita). Tungi rejimda rasm ustiga
 avtomatik qorong'i parda tushadi — alohida tungi rasm kerak emas.
 
 ## Umumiy uslub (har promptning oxiriga qo'shiladi)

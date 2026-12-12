@@ -4,17 +4,6 @@
   content-visibility: auto;
 }
 
-/* Rasmsiz fon: fan rangida xarita rel'yefi chiziqlari. */
-.map-backdrop {
-  background: color-mix(in oklab, var(--region) 9%, var(--background));
-}
-
-.map-contours {
-  background: var(--region);
-  opacity: 0.16;
-  mask: url("/map-bg/contours.svg") repeat 0 0 / 320px 240px;
-}
-
 .map-scene {
   background-position: top center;
   background-repeat: repeat-y;
@@ -30,10 +19,6 @@
   background: color-mix(in oklab, var(--background) 58%, transparent);
 }
 
-[data-scenic] .map-deco {
-  display: none;
-}
-
 /* Shishasimon panel: header bilan bir uslubda. */
 .map-glass {
   background: color-mix(in oklab, var(--surface) 86%, transparent);
@@ -42,7 +27,7 @@
   backdrop-filter: blur(14px) saturate(1.3);
 }
 
-[data-scenic] .map-title {
+.map-title {
   text-shadow:
     0 1px 0 var(--background),
     0 0 24px var(--background),
@@ -105,42 +90,9 @@
   }
 }
 
-/* Hudud bosilganda bezaklar bir marta sakraydi. */
-.map-poke .map-deco-art {
-  animation: map-poke 0.6s ease-out;
-}
-
-@keyframes map-poke {
-  40% {
-    transform: translateY(-12px) scale(1.08);
-  }
-  70% {
-    transform: translateY(2px);
-  }
-}
-
-/* Parallax: brauzer scroll animatsiyasini bilmasa — joyida turadi. */
-@supports (animation-timeline: view()) {
-  .map-deco {
-    animation: map-drift linear both;
-    animation-timeline: view();
-  }
-}
-
-@keyframes map-drift {
-  from {
-    transform: translateY(28px);
-  }
-  to {
-    transform: translateY(-28px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .map-hop,
-  .map-pulse,
-  .map-deco,
-  .map-poke .map-deco-art {
+  .map-pulse {
     animation: none;
   }
 }

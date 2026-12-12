@@ -1,4 +1,4 @@
-/** Hudud bezaklari: tekis rangli (gradientsiz) daraxt, tepalik va fan belgilari. */
+/** Mavzu kartasining rasmsiz muqovasi: fan belgilari va tepaliklar. */
 
 import {
   Atom,
@@ -27,41 +27,6 @@ export const GROUP_GLYPHS: Record<SubjectGroup, [LucideIcon, LucideIcon, LucideI
   social: [Landmark, Globe, Compass],
   arts: [Palette, Music, Brush],
 };
-
-function Trees() {
-  return (
-    <svg viewBox="0 0 96 72" className="h-16 w-20 sm:h-20 sm:w-24" aria-hidden>
-      <ellipse cx="48" cy="66" rx="46" ry="6" fill="var(--region)" opacity="0.18" />
-      <path d="M26 8 44 44H8Z" fill="var(--region)" opacity="0.55" />
-      <path d="M26 24 46 58H6Z" fill="var(--region)" opacity="0.75" />
-      <rect x="23" y="58" width="6" height="10" fill="var(--region)" />
-      <circle cx="68" cy="40" r="18" fill="var(--region)" opacity="0.4" />
-      <rect x="65" y="54" width="6" height="14" fill="var(--region)" opacity="0.8" />
-    </svg>
-  );
-}
-
-function Hill() {
-  return (
-    <svg viewBox="0 0 120 64" className="h-14 w-24 sm:h-20 sm:w-36" aria-hidden>
-      <path d="M0 62C18 20 42 18 62 62Z" fill="var(--region)" opacity="0.3" />
-      <path d="M38 62C62 4 94 8 120 62Z" fill="var(--region)" opacity="0.5" />
-      <path d="M72 24 80 16 90 26 82 24Z" fill="var(--background)" />
-    </svg>
-  );
-}
-
-/** Qator raqami bo'yicha bezak: daraxtlar → fan belgisi → tepalik → fan belgisi. */
-export function Decoration({ group, index }: { group: SubjectGroup; index: number }) {
-  if (index % 4 === 0) return <Trees />;
-  if (index % 4 === 2) return <Hill />;
-  const Glyph = GROUP_GLYPHS[group][Math.floor(index / 2) % 3];
-  return (
-    <span className="bg-surface flex size-12 -rotate-6 items-center justify-center rounded-2xl border-2 border-[var(--region)] text-[var(--region)] sm:size-14">
-      <Glyph className="size-6 sm:size-7" aria-hidden />
-    </span>
-  );
-}
 
 /** Admin rasm yuklamagan mavzuning foni: bob rangida tepaliklar va fan belgisi. */
 export function TopicCover({ group, index }: { group: SubjectGroup; index: number }) {
