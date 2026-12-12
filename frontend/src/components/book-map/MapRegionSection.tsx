@@ -1,11 +1,12 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useState, type PointerEvent } from "react";
 import { useTranslations } from "next-intl";
 import type { MapRegion, MapTopic } from "@/lib/book-map/map";
 import type { BookMapItem } from "@/lib/pdf-books/api";
 import type { SubjectGroup } from "@/lib/pdf/grade-groups";
 import { TopicNode } from "./TopicNode";
+import "./book-map.css";
 
 /** Qator balandligi (px): karta (176) + yo'lakcha ko'rinadigan oraliq. */
 const ROW = 224;
@@ -21,6 +22,16 @@ function trailSegments(numbers: number[]): string[] {
     const mid = (py + y) / 2;
     return `M${px} ${py}C${px} ${mid} ${x} ${mid} ${x} ${y}`;
   });
+}
+
+/** Sichqoncha o'rni — CSS o'zgaruvchilarida (render yo'q): fon nuqtalari shu atrofda yonadi. */
+function trackPointer(event: PointerEvent<HTMLDivElement>) {
+  if (event.pointerType !== "mouse") return;
+  const field = event.currentTarget;
+  const box = field.getBoundingClientRect();
+  field.style.setProperty("--mx", `${event.clientX - box.left}px`);
+  field.style.setProperty("--my", `${event.clientY - box.top}px`);
+  field.dataset.lit = "";
 }
 
 export interface MapRegionSectionProps {
@@ -46,6 +57,8 @@ export const MapRegionSection = memo(function MapRegionSection({
   const segments = trailSegments(region.topics.map((topic) => topic.number));
   const chapterDone = region.topics.filter((topic) => done.has(topic.id)).length;
   const percent = Math.round((chapterDone / region.topics.length) * 100);
+  // Ko'rsatilgan mavzu: bob boshidan unga olib boruvchi yo'l yonadi.
+  const [focus, setFocus] = useState<number | null>(null);
 
   return (
     <section
@@ -71,32 +84,49 @@ export const MapRegionSection = memo(function MapRegionSection({
           </span>
         </header>
       )}
-      <div className="bg-ds-canvas/40 relative" style={{ height }}>
+      <div
+        className="map-field"
+        style={{ height }}
+        onPointerMove={trackPointer}
+        onPointerLeave={(event) => delete event.currentTarget.dataset.lit}
+      >
         <svg
           viewBox={`0 0 100 ${height}`}
           preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 size-full"
+          className="pointer-events-none absolute inset-0 z-[1] size-full"
           aria-hidden
         >
           {segments.map((d, i) => {
             const walked = done.has(region.topics[i].id);
+            const route = !walked && focus !== null && i < focus;
             return (
               <path
                 key={i}
                 d={d}
+                pathLength={walked ? 1 : undefined}
                 fill="none"
-                stroke={walked ? "var(--color-ds-accent)" : "var(--color-ds-line-2)"}
+                data-state={walked ? "walked" : route ? "route" : undefined}
+                className="map-trail"
                 strokeWidth="3"
                 strokeLinecap="round"
-                strokeDasharray={walked ? undefined : "2 8"}
                 vectorEffect="non-scaling-stroke"
               />
             );
           })}
         </svg>
-        <ol>
-          {region.topics.map((topic) => (
-            <li key={topic.id} className="relative" style={{ height: ROW }}>
+        <ol
+          className="relative z-[1]"
+          onPointerLeave={() => setFocus(null)}
+          onBlur={() => setFocus(null)}
+        >
+          {region.topics.map((topic, i) => (
+            <li
+              key={topic.id}
+              className="relative"
+              style={{ height: ROW }}
+              onPointerEnter={() => setFocus(i)}
+              onFocus={() => setFocus(i)}
+            >
               <div
                 className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
                 style={{ left: `${xPercent(topic.number)}%` }}
