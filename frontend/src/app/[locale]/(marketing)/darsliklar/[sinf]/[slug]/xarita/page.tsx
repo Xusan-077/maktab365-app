@@ -1,10 +1,8 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BookMapView } from "@/components/book-map/BookMapView";
-import { PageSkeleton } from "@/components/layout/PageSkeleton";
 import { getLocalized } from "@/lib/i18n/localized";
 import { routing } from "@/lib/i18n/routing";
 import { parseGradeParam } from "@/lib/pdf/grade-groups";
@@ -33,15 +31,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function BookMapPage({ params }: Props) {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <MapContent params={params} />
-    </Suspense>
-  );
-}
-
-async function MapContent({ params }: Pick<Props, "params">) {
+/** `<Suspense>`siz: oqimda `redirect` `Location` sarlavhasini ikki marta yozib, manzilni buzadi. */
+export default async function BookMapPage({ params }: Props) {
   const { locale, sinf, slug } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const grade = parseGradeParam(sinf);
