@@ -5448,6 +5448,9 @@
     "close": "Закрыть",
     "read": "Читать в учебнике",
     "presentation": "Презентация",
-    "game": "Игра"
+    "game": "Игра",
+    "continue": "Продолжить",
+    "chapters": "Главы",
+    "subjectGrade": "{subject}, {grade} класс"
   }
 }

@@ -5448,6 +5448,9 @@
     "close": "Close",
     "read": "Read in the book",
     "presentation": "Presentation",
-    "game": "Game"
+    "game": "Game",
+    "continue": "Continue",
+    "chapters": "Chapters",
+    "subjectGrade": "{subject}, grade {grade}"
   }
 }

@@ -21,9 +21,15 @@ export function TopicNode({ topic, group, image, done, current, onOpen }: TopicN
   return (
     <div className={cn("relative w-40 sm:w-52", current && "map-hop")}>
       {current && (
-        <span className="bg-foreground text-background absolute -top-4 left-1/2 z-10 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-extrabold whitespace-nowrap">
-          {t("start")}
-        </span>
+        <>
+          <span
+            aria-hidden
+            className="map-pulse pointer-events-none absolute inset-0 -z-10 rounded-[1.75rem]"
+          />
+          <span className="bg-foreground text-background absolute -top-4 left-1/2 z-10 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-extrabold whitespace-nowrap">
+            {t("start")}
+          </span>
+        </>
       )}
       <button
         type="button"
@@ -34,8 +40,8 @@ export function TopicNode({ topic, group, image, done, current, onOpen }: TopicN
         aria-haspopup="dialog"
         onClick={(event) => onOpen(topic, event.currentTarget)}
         className={cn(
-          "bg-surface focus-visible:ring-primary-500/60 flex h-44 w-full flex-col overflow-hidden rounded-3xl border-2 text-left shadow-[0_5px_0_var(--region)] transition-transform duration-150 focus-visible:ring-4 focus-visible:outline-none active:translate-y-1 motion-safe:hover:-translate-y-0.5",
-          current ? "border-foreground" : "border-[var(--region)]",
+          "map-card bg-surface focus-visible:ring-primary-500/60 flex h-44 w-full cursor-pointer flex-col overflow-hidden rounded-[1.75rem] border-2 text-left transition-transform duration-150 focus-visible:ring-4 focus-visible:outline-none active:translate-y-1 motion-safe:hover:-translate-y-1",
+          current ? "border-foreground" : done ? "border-success" : "border-[var(--region)]",
         )}
       >
         <span className="relative block h-24 w-full flex-none">

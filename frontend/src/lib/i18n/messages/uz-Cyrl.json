@@ -5448,6 +5448,9 @@
     "close": "Ёпиш",
     "read": "Китобдан ўқиш",
     "presentation": "Тақдимот",
-    "game": "Ўйин"
+    "game": "Ўйин",
+    "continue": "Давом эттириш",
+    "chapters": "Боблар",
+    "subjectGrade": "{subject}, {grade}-синф"
   }
 }

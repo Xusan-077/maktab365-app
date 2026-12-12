@@ -7,7 +7,7 @@ const toc = [
   { ...leaf("bob1", 5), children: [leaf("a", 6), leaf("b", 9)] },
   { ...leaf("bob2", 12), children: [leaf("c", 12)] },
 ];
-const regions = buildMap(toc, 20, "exact");
+const regions = buildMap(toc, 20);
 const topics = allTopics(regions);
 
 describe("buildMap", () => {
@@ -21,17 +21,13 @@ describe("buildMap", () => {
     ]);
   });
 
-  it("starts colors from the subject group and cycles", () => {
-    expect(buildMap(toc, 20, "social").map((r) => r.group)).toEqual(["social", "arts", "exact"]);
-  });
-
   it("splits a flat contents list into chunks", () => {
     const flat = Array.from({ length: REGION_CHUNK + 1 }, (_, i) => leaf(`t${i}`, i + 1));
-    expect(buildMap(flat, 30, "exact").map((r) => r.topics.length)).toEqual([REGION_CHUNK, 1]);
+    expect(buildMap(flat, 30).map((r) => r.topics.length)).toEqual([REGION_CHUNK, 1]);
   });
 
   it("keeps a one-page range when topics share a page", () => {
-    const shared = allTopics(buildMap([leaf("x", 4), leaf("y", 4)], 10, "exact"));
+    const shared = allTopics(buildMap([leaf("x", 4), leaf("y", 4)], 10));
     expect(shared.map((t) => t.endPage)).toEqual([4, 10]);
   });
 });

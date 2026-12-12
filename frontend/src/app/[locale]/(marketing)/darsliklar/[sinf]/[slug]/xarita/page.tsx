@@ -53,6 +53,8 @@ export default async function BookMapPage({ params }: Props) {
         grade: book.grade,
         slug: book.slug,
         title: getLocalized(book.title, locale),
+        subject: book.subject,
+        subjectTitle: getLocalized(book.subject_title, locale),
         subjectGroup: book.subject_group,
         pageCount: book.page_count,
       }}

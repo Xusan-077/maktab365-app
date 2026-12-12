@@ -3,8 +3,6 @@
  * oralig'i, o'qilgan betlardan "tugatilgan" va "joriy mavzu".
  */
 
-import { SUBJECT_GROUPS, type SubjectGroup } from "@/lib/pdf/grade-groups";
-import { toSubjectGroup } from "@/lib/subject-colors";
 import type { TocChapter } from "@/lib/pdf/toc";
 
 /** Bobsiz (tekis) mundarija shu o'lchamdagi bo'laklarga bo'linadi: uzoqdagilari chizilmaydi. */
@@ -23,7 +21,6 @@ export interface MapRegion {
   id: string;
   /** Bob nomi; bobsiz bo'lakda `null`. */
   title: string | null;
-  group: SubjectGroup;
   topics: MapTopic[];
 }
 
@@ -63,19 +60,13 @@ function rawRegions(chapters: readonly TocChapter[]) {
   return regions;
 }
 
-export function buildMap(
-  chapters: readonly TocChapter[],
-  pageCount: number,
-  subjectGroup: string,
-): MapRegion[] {
+export function buildMap(chapters: readonly TocChapter[], pageCount: number): MapRegion[] {
   const regions = rawRegions(chapters);
   const starts = regions.flatMap((region) => region.nodes.map((node) => node.page));
-  const first = SUBJECT_GROUPS.indexOf(toSubjectGroup(subjectGroup) ?? SUBJECT_GROUPS[0]);
   let number = 0;
-  return regions.map((region, index) => ({
+  return regions.map((region) => ({
     id: region.id,
     title: region.title,
-    group: SUBJECT_GROUPS[(first + index) % SUBJECT_GROUPS.length],
     topics: region.nodes.map((node) => {
       const next = starts[number + 1] ?? pageCount + 1;
       number += 1;

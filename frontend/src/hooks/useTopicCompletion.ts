@@ -30,7 +30,7 @@ export function useTopicCompletion({
   enabled,
 }: Options) {
   useTopicProgress(bookId, { enabled });
-  const topics = useMemo(() => allTopics(buildMap(chapters, pageCount, "")), [chapters, pageCount]);
+  const topics = useMemo(() => allTopics(buildMap(chapters, pageCount)), [chapters, pageCount]);
 
   useEffect(() => {
     if (!enabled || page === null || topics.length === 0) return;
