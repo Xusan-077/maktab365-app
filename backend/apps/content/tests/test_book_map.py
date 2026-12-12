@@ -89,6 +89,20 @@ def test_hidden_book_has_no_map(catalog):
     assert APIClient().get(f"/api/v1/pdf-books/{draft.pk}/map/").status_code == 404
 
 
+def test_only_anonymous_map_is_publicly_cacheable(book, catalog, django_user_model):
+    draft = catalog.pdf_book(catalog.subject("geometriya"), 9, "draft")
+    staff = APIClient()
+    staff.force_authenticate(
+        django_user_model.objects.create_user(email="s@example.com", password="x", is_staff=True)
+    )
+
+    hidden = staff.get(f"/api/v1/pdf-books/{draft.pk}/map/")
+    public = APIClient().get(f"/api/v1/pdf-books/{book.pk}/map/")
+
+    assert hidden["Cache-Control"] == "private, no-store"
+    assert public["Cache-Control"] == "public, max-age=60"
+
+
 def test_list_says_which_books_have_a_map(book, catalog):
     empty = catalog.pdf_book(book.subject, 9)
     topic(book)
