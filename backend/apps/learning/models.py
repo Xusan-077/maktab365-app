@@ -77,3 +77,23 @@ class StudyGoal(UUIDModel, TimeStampedModel):
 
     def __str__(self):
         return f"{self.user_id}/{self.title}"
+
+
+class TopicCompletion(UUIDModel):
+    """Tugatilgan mavzu (kitob xaritasidagi ✓): o'quvchi mavzu betlarini o'qib chiqqan."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="topic_completions"
+    )
+    chapter = models.ForeignKey(
+        "content.PdfBookChapter", on_delete=models.CASCADE, related_name="+"
+    )
+    completed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "chapter"], name="topic_completion_once")
+        ]
+
+    def __str__(self):
+        return f"{self.user_id}/{self.chapter_id}"

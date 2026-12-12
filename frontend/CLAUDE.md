@@ -86,6 +86,11 @@ Ish tugagach `npm run typecheck`, `npm run lint` va `npm run build` o'tishi kera
 - Sahifa tuzilishi: `PageHeader` (sarlavha + izoh + bitta asosiy harakat), `EmptyState` (ikonka + bitta gap + bitta tugma), konteynerlar `components/layout/containers.ts` (marketing `max-w-6xl`, panellar to'liq kenglik (`AppShell`), mavzu matni `70ch`), bo'limlar orasi `PAGE_STACK` (`gap-8`). Har ekranda bitta asosiy harakat.
 - `/dev/ui` — barcha komponentlar namunasi, `/dev/api-status` — backend `/health/` holati; ikkalasi faqat development'da (production'da 404).
 
+## Kitob xaritasi
+
+- `components/book-map/` (UI), `lib/book-map/map.ts` (mavzu va ✓ mantig'i, testli), `hooks/useTopicProgress` + `useTopicCompletion`, `stores/topic-progress.store.ts`.
+- Kuchsiz doska: faqat `transform`/`opacity` animatsiya (`book-map.css`), blur va animatsiya kutubxonasi yo'q; hududlar `content-visibility: auto`.
+
 ## PDF darsliklar
 
 - Admin: `/admin/kitoblar[/yangi|/<id>]` (`PdfBooksView`, `PdfBookWizard`, `PdfBookEditView`). Yuklash: `lib/admin/pdf-upload.ts` (`uploadPdf` + `xhrSender`; `direct` = R2'ga bo'laklab, `proxy` = BFF orqali dev) va `usePdfUpload` (fayl → muqova pdf.js bilan → `PATCH cover`). BFF PDF baytlarini faqat dev "proxy" rejimida o'tkazadi (`request-guards.ts`: tana chegaralari, Range sarlavhalari).

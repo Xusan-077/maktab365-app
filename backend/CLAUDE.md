@@ -71,6 +71,8 @@ Bitta Django monolit: Python 3.12 · Django 5.2 · DRF · drf-spectacular · sim
   `learning.pdf_bookmarks` va `learning.goals` ni beradi.
 - Testlar: `apps/learning/tests/` (`conftest.py` — `api`, `other_api`; `Catalog` — `apps/content/tests/conftest.py`).
 
+- Kitob xaritasi: `GET /pdf-books/{id}/map/` (`content/book_map.py` — rasm, taqdimot va o'yin bor mavzular); tugatilgan mavzular `TopicCompletion`, `GET/POST /me/topic-progress/`.
+
 ## `apps/support`
 
 - `SupportMessage` (UUID pk): `user?` (SET_NULL), `name`, `email`, `kind` (`question|suggestion|bug|content_error`), `message` (10–2000), `page_url`, `topic`, `user_agent`, `status` (`new|in_progress|resolved|spam`), `staff_note` (faqat admin, API'da yo'q).

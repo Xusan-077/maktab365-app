@@ -1,0 +1,86 @@
+/* Bob kartasi foni — «xarita qog'ozi»: nuqtali to'r, sichqoncha atrofida fan rangida yonadi. */
+.map-field {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  background-color: color-mix(in oklab, var(--ds-canvas) 40%, transparent);
+}
+
+.map-field::before,
+.map-field::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--dot) 1.2px, transparent 1.7px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+}
+
+.map-field::before {
+  --dot: var(--ds-line-2);
+}
+
+.map-field::after {
+  --dot: var(--region);
+  opacity: 0;
+  mask: radial-gradient(220px circle at var(--mx) var(--my), #000, transparent 75%);
+  transition: opacity 0.3s;
+}
+
+.map-field[data-lit] {
+  background-image: radial-gradient(
+    320px circle at var(--mx) var(--my),
+    color-mix(in oklab, var(--region) 7%, transparent),
+    transparent 70%
+  );
+}
+
+.map-field[data-lit]::after {
+  opacity: 1;
+}
+
+/* Yo'l: o'tilmagan — nuqtali, ko'rsatilgan mavzuga — rangli, o'tilgan — to'liq. */
+.map-trail {
+  stroke: var(--ds-line-2);
+  stroke-dasharray: 2 8;
+  transition: stroke 0.2s;
+}
+
+.map-trail[data-state="route"] {
+  stroke: var(--region);
+  stroke-dasharray: none;
+}
+
+.map-trail[data-state="walked"] {
+  stroke: var(--ds-accent);
+  stroke-dasharray: 1;
+}
+
+/* O'tilgan yo'l ekranga kirganda chizilib chiqadi. */
+@supports (animation-timeline: view()) {
+  .map-trail[data-state="walked"] {
+    animation: map-draw linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 40%;
+  }
+}
+
+@keyframes map-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-trail[data-state="walked"] {
+    animation: none;
+  }
+
+  .map-field::after {
+    transition: none;
+  }
+}

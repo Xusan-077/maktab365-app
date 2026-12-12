@@ -99,6 +99,8 @@ def replace_chapters(book: PdfBook, chapters: list[dict]) -> None:
         nonlocal order
         row = candidates.pop(item.get("id"), None)
         values = {"title": item["title"].strip(), "page": item["page"], "order": order}
+        if "map_image" in item:
+            values["map_image"] = item["map_image"]
         if row is None:
             row = PdfBookChapter.objects.create(book=book, parent=parent, **values)
         else:
@@ -145,8 +147,10 @@ def duplicate_book(book: PdfBook) -> PdfBook:
         {
             "title": chapter["title"],
             "page": chapter["page"],
+            "map_image": chapter["map_image"],
             "children": [
-                {"title": child["title"], "page": child["page"]} for child in chapter["children"]
+                {key: child[key] for key in ("title", "page", "map_image")}
+                for child in chapter["children"]
             ],
         }
         for chapter in book.chapter_tree

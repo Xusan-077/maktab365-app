@@ -96,6 +96,9 @@ export interface BookRef {
 export const pdfBookPath = (book: BookRef, base: AppBase = "marketing") =>
   `${textbooksOf(base)}/${book.grade}/${book.slug}`;
 
+/** Kitob xaritasi: `/darsliklar/9/9-sinf-algebra/xarita`. */
+export const bookMapPath = (book: BookRef) => `${pdfBookPath(book)}/xarita`;
+
 /** O'qish oynasi: `/darsliklar/9/9-sinf-algebra/oqish?page=N`. */
 export const readerPath = (book: BookRef, page?: number) =>
   `${pdfBookPath(book)}/oqish${page && page > 1 ? `?page=${page}` : ""}`;

@@ -31,6 +31,7 @@ import {
 } from "@/lib/admin/chapters";
 import { cn } from "@/lib/utils/cn";
 import { ChapterSlides, type SlidesContext } from "./ChapterSlides";
+import { MapImageField } from "./MapImageField";
 import { ADMIN_ICON_BUTTON } from "./icon-button";
 
 const LIVE_PROBLEMS = new Set<RowProblem>(["pageOrder", "pageExceeds"]);
@@ -290,14 +291,22 @@ export function ChaptersEditor({
                   disabled={disabled}
                   onChange={(patch) => patchTop(index, patch)}
                   footer={
-                    slides && (
-                      <ChapterSlides
-                        context={slides}
+                    <>
+                      <MapImageField
                         row={draft}
                         position={String(index + 1)}
                         disabled={disabled}
+                        onChange={(patch) => patchTop(index, patch)}
                       />
-                    )
+                      {slides && (
+                        <ChapterSlides
+                          context={slides}
+                          row={draft}
+                          position={String(index + 1)}
+                          disabled={disabled}
+                        />
+                      )}
+                    </>
                   }
                   actions={
                     <>
@@ -368,14 +377,22 @@ export function ChaptersEditor({
                     disabled={disabled}
                     onChange={(patch) => patchChild(index, childIndex, patch)}
                     footer={
-                      slides && (
-                        <ChapterSlides
-                          context={slides}
+                      <>
+                        <MapImageField
                           row={child}
                           position={`${index + 1}.${childIndex + 1}`}
                           disabled={disabled}
+                          onChange={(patch) => patchChild(index, childIndex, patch)}
                         />
-                      )
+                        {slides && (
+                          <ChapterSlides
+                            context={slides}
+                            row={child}
+                            position={`${index + 1}.${childIndex + 1}`}
+                            disabled={disabled}
+                          />
+                        )}
+                      </>
                     }
                     actions={
                       <>

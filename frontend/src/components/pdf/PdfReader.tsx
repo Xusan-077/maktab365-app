@@ -39,6 +39,7 @@ import { useBookStats } from "@/hooks/useBookStats";
 import { useFullscreen } from "@/hooks/useFullscreen";
 import { usePdfAnnotations } from "@/hooks/usePdfAnnotations";
 import { usePdfProgress } from "@/hooks/usePdfProgress";
+import { useTopicCompletion } from "@/hooks/useTopicCompletion";
 import { useReaderZoom } from "@/hooks/useReaderZoom";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { useToast } from "@/hooks/useToast";
@@ -416,6 +417,14 @@ export function PdfReader({
   );
 
   const chapters = useMemo(() => book.data?.chapters ?? [], [book.data]);
+  useTopicCompletion({
+    bookId,
+    chapters,
+    pageCount: total,
+    page,
+    spread,
+    enabled: Boolean(counted) && progress.ready,
+  });
   const tocItems = useMemo(() => flattenToc(chapters), [chapters]);
   const currentItem = page !== null ? currentTocItem(tocItems, page) : null;
   const exercisePage =

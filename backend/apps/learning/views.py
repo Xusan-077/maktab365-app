@@ -24,6 +24,8 @@ from .serializers import (
     PdfProgressWriteSerializer,
     ResultsSerializer,
     TeacherDashboardSerializer,
+    TopicProgressQuerySerializer,
+    TopicProgressSerializer,
 )
 from .services import dashboard as dashboard_service
 from .services.events import record_event
@@ -38,6 +40,7 @@ from .services.pdf import (
     visible_bookmarks,
 )
 from .services.pdf import library as pdf_library
+from .services.topics import complete_topics, completed_ids
 
 TAGS = ["learning"]
 
@@ -317,4 +320,34 @@ class GoalDetailView(APIView):
     def delete(self, request, goal_id):
         with contextlib.suppress(DjangoValidationError):
             user_goals(request.user).filter(pk=goal_id).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class TopicProgressView(APIView):
+    permission_classes = [IsLearner]
+
+    @extend_schema(
+        operation_id="me_topic_progress_list",
+        tags=TAGS,
+        summary="Kitobning tugatilgan mavzulari",
+        parameters=[TopicProgressQuerySerializer],
+        responses=TopicProgressSerializer,
+    )
+    def get(self, request):
+        query = TopicProgressQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        ids = completed_ids(request.user, query.validated_data["book"])
+        return Response(TopicProgressSerializer({"chapter_ids": ids}).data)
+
+    @extend_schema(
+        operation_id="me_topic_progress_add",
+        tags=TAGS,
+        summary="Mavzularni tugatilgan deb belgilash (idempotent)",
+        request=TopicProgressSerializer,
+        responses={204: None},
+    )
+    def post(self, request):
+        body = TopicProgressSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        complete_topics(request.user, body.validated_data["chapter_ids"])
         return Response(status=status.HTTP_204_NO_CONTENT)

@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { signOut } from "next-auth/react";
+import { useTopicProgressStore } from "@/stores/topic-progress.store";
 import { useLocale } from "next-intl";
 import { setApiSession } from "@/lib/api/session";
 import { broadcastSessionEvent } from "@/lib/auth/session-sync";
@@ -24,6 +25,7 @@ export function useSignOut() {
       await signOut({ redirect: false });
       broadcastSessionEvent("signed-out");
       queryClient.clear();
+      useTopicProgressStore.getState().reset();
       // To'liq yuklash: xotiradagi holat (sessiya, kesh, store'lar) hammasi yangidan boshlanadi.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- ataylab to'liq yuklash
       if (redirect) window.location.assign(`${window.location.origin}/${locale}`);

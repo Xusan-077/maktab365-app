@@ -249,12 +249,14 @@ class PdfBook(UUIDModel, TimeStampedModel):
                 "title": row.title,
                 "page": row.page,
                 "slides": row.slides_info,
+                "map_image": row.map_image,
                 "children": [
                     {
                         "id": child.pk,
                         "title": child.title,
                         "page": child.page,
                         "slides": child.slides_info,
+                        "map_image": child.map_image,
                     }
                     for child in children.get(row.pk, [])
                 ],
@@ -284,6 +286,8 @@ class PdfBookChapter(UUIDModel):
     # Yuklash davom etayotganda (`activate`gacha eski fayl o'qilaveradi).
     slides_pending_file = models.TextField(blank=True, default="", editable=False)
     slides_pending_upload_id = models.TextField(blank=True, default="", editable=False)
+    # Xarita kartasining foni (admin yuklaydi); bo'sh — bob rangidagi standart fon.
+    map_image = models.FileField(upload_to="images/", blank=True, storage=covers_storage)
 
     class Meta:
         ordering = ["order", "page"]

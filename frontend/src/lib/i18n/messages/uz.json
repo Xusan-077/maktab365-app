@@ -1449,7 +1449,7 @@
       },
       "bulk": {
         "title": "Ommaviy kiritish",
-        "hint": "Har qatorga bittadan: «1. Kirish ........ 5». «I bob …» bilan boshlangan qatorlar — bob, keyingilari shu bob ichidagi bo'lim. Boblar bo'lmasa ichki bo'limni chekinish (bo'shliq yoki Tab) yoki «1.2» raqamlash bilan yozing.",
+        "hint": "Har qatorga bittadan: «1. Kirish ........ 5». «I bob …» bilan boshlangan qatorlar — bob, keyingilari shu bob ichidagi bo'lim. Boblar bo'lmasa ichki bo'limni chekinish (bo'shliq yoki Tab) yoki «1.2» raqamlash bilan yozing. JSON ham bo'ladi: ['{'\"title\": \"…\", \"page\": 5, \"children\": […]'}'].",
         "placeholder": "1. Kirish ........ 5\n  Maqsad va vazifalar ... 6\n2. Algebra ........ 12",
         "apply": "Jadvalga to'ldirish",
         "added": "{count} qator qo'shildi",
@@ -1458,7 +1458,14 @@
       "indent": "{n}-qatorni oldingi bob ichiga bo'lim qilish",
       "indentHint": "Bo'limga aylantirish (oldingi bob ichiga)",
       "outdent": "{n}-qatorni bob qilish",
-      "outdentHint": "Bobga aylantirish"
+      "outdentHint": "Bobga aylantirish",
+      "mapImage": {
+        "add": "{n}-mavzu uchun rasm yuklash",
+        "replace": "Rasmni almashtirish",
+        "remove": "Xarita rasmini olib tashlash",
+        "label": "Xarita rasmi",
+        "error": "Rasm yuklanmadi. JPG, PNG yoki WebP faylni qayta tanlang."
+      }
     },
     "slides": {
       "label": "Prezentatsiya",
@@ -5439,5 +5446,22 @@
       "word": "So'z",
       "translation": "Tarjima"
     }
+  },
+  "bookMap": {
+    "metaTitle": "{book}: kitob xaritasi",
+    "switch": {
+      "label": "Kitob ko'rinishi",
+      "map": "Xarita",
+      "book": "Kitob"
+    },
+    "progress": "Tugatilgan mavzular",
+    "count": "{done}/{total}",
+    "start": "Boshlash",
+    "done": "Tugatilgan",
+    "close": "Yopish",
+    "read": "Kitobdan o'qish",
+    "presentation": "Taqdimot",
+    "game": "O'yin",
+    "subtitle": "{topics} ta mavzu. Mavzuni bosing — o'qish, taqdimot yoki o'yinni tanlaysiz."
   }
 }

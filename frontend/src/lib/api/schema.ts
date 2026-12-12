@@ -2143,6 +2143,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pdf-books/{id}/map/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Kitob xaritasi: mavzularning foni, o'yini va taqdimoti
+         * @description Redis'da keshlanmaydi: savollar va taqdimot nashri kontent versiyasini almashtirmaydi.
+         */
+        get: operations["pdf_books_map"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pdf-books/{id}/file-url/": {
         parameters: {
             query?: never;
@@ -2247,6 +2267,24 @@ export interface paths {
         post?: never;
         /** Saqlanganlardan olib tashlash (idempotent) */
         delete: operations["me_pdf_bookmarks_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/topic-progress/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kitobning tugatilgan mavzulari */
+        get: operations["me_topic_progress_list"];
+        put?: never;
+        /** Mavzularni tugatilgan deb belgilash (idempotent) */
+        post: operations["me_topic_progress_add"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3499,6 +3537,17 @@ export interface components {
             readonly chapters: components["schemas"]["BookChapter"][];
             readonly has_text_layer: boolean | null;
         };
+        BookMap: {
+            items: components["schemas"]["BookMapItem"][];
+        };
+        BookMapItem: {
+            /** Format: uuid */
+            chapter_id: string;
+            /** @description Karta foni (ommaviy URL) */
+            image: string | null;
+            has_game: boolean;
+            has_presentation: boolean;
+        };
         BookPage: {
             readonly number: number;
             /** Format: uri */
@@ -3766,6 +3815,10 @@ export interface components {
             title: string;
             page: number;
             readonly slides: components["schemas"]["SlidesAdmin"] | null;
+            /** @description `uploads/` natijasi */
+            map_image?: string;
+            /** Format: uri */
+            readonly map_image_url: string | null;
             children?: components["schemas"]["ChapterLeaf"][];
         };
         ChapterHit: {
@@ -3804,6 +3857,10 @@ export interface components {
             title: string;
             page: number;
             readonly slides: components["schemas"]["SlidesAdmin"] | null;
+            /** @description `uploads/` natijasi */
+            map_image?: string;
+            /** Format: uri */
+            readonly map_image_url: string | null;
         };
         /**
          * @description Mundarija qatori. Qiymatlar `pdf_services.chapter_errors` da tekshiriladi.
@@ -3816,6 +3873,8 @@ export interface components {
             id?: string;
             title: string;
             page: number;
+            /** @description `uploads/` natijasi */
+            map_image?: string;
         };
         /** @description Yuqori daraja; `children` — ichki bo'limlar (ular uchun `children` yo'q: 2 daraja). */
         ChapterRequest: {
@@ -3823,6 +3882,8 @@ export interface components {
             id?: string;
             title: string;
             page: number;
+            /** @description `uploads/` natijasi */
+            map_image?: string;
             children?: components["schemas"]["ChapterLeafRequest"][];
         };
         CheckAnswer: {
@@ -5496,6 +5557,8 @@ export interface components {
             readonly unverified: boolean;
             /** Format: date-time */
             published_at: string | null;
+            /** @description Ro'yxatda: mundarijasi bor kitob (xarita ochiladi) */
+            readonly has_map: boolean;
         };
         PdfBookAdmin: {
             /** Format: uuid */
@@ -5591,6 +5654,8 @@ export interface components {
             readonly unverified: boolean;
             /** Format: date-time */
             published_at: string | null;
+            /** @description Ro'yxatda: mundarijasi bor kitob (xarita ochiladi) */
+            readonly has_map: boolean;
             description: string;
             /**
              * Format: uri
@@ -7199,6 +7264,12 @@ export interface components {
         TonesRequest: {
             title: components["schemas"]["TextToneEnum"];
             content: components["schemas"]["TextToneEnum"];
+        };
+        TopicProgress: {
+            chapter_ids: string[];
+        };
+        TopicProgressRequest: {
+            chapter_ids: string[];
         };
         /**
          * @description * `cover` - cover
@@ -10981,6 +11052,27 @@ export interface operations {
             };
         };
     };
+    pdf_books_map: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookMap"];
+                };
+            };
+        };
+    };
     pdf_books_file_url: {
         parameters: {
             query?: never;
@@ -11141,6 +11233,51 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_topic_progress_list: {
+        parameters: {
+            query: {
+                book: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicProgress"];
+                };
+            };
+        };
+    };
+    me_topic_progress_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TopicProgressRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TopicProgressRequest"];
+                "multipart/form-data": components["schemas"]["TopicProgressRequest"];
+            };
+        };
         responses: {
             /** @description No response body */
             204: {

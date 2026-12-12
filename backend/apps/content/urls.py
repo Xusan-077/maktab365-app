@@ -15,6 +15,7 @@ urlpatterns = [
         name="pdf-book-by-slug",
     ),
     path("pdf-books/<uuid:pk>/", pdf_views.PdfBookDetailView.as_view(), name="pdf-book"),
+    path("pdf-books/<uuid:pk>/map/", pdf_views.PdfBookMapView.as_view(), name="pdf-book-map"),
     path(
         "pdf-books/<uuid:pk>/file-url/",
         pdf_views.PdfFileUrlView.as_view(),

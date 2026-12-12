@@ -3,7 +3,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { Link } from "@/lib/i18n/navigation";
 import type { PdfBook } from "@/lib/pdf-books/api";
-import { pdfBookPath, type AppBase } from "@/lib/utils/routes";
+import { bookMapPath, pdfBookPath, type AppBase } from "@/lib/utils/routes";
 import { BookCover } from "./BookCover";
 import { BookCoverProgress, BookMetaProgress } from "./BookProgress";
 
@@ -31,9 +31,12 @@ export function BookCard({ book, priority, sizes, base, showPages }: BookCardPro
     .filter(Boolean)
     .join(" · ");
 
+  // Ochiq saytda mundarijasi bor kitob xaritadan ochiladi; panel ichida — kitob sahifasi.
+  const toMap = book.has_map && (base ?? "marketing") === "marketing";
+
   return (
     <Link
-      href={pdfBookPath(book, base)}
+      href={toMap ? bookMapPath(book) : pdfBookPath(book, base)}
       className="group flex flex-col gap-3 rounded-lg"
       data-testid="pdf-book-card"
     >
