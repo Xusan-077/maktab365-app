@@ -130,8 +130,6 @@ class PdfBook(UUIDModel, TimeStampedModel):
     language = models.CharField(max_length=8, choices=BookLanguage.choices, default=BookLanguage.UZ)
     # Mualliflik huquqi sababli kitobni yuklab olishni o'chirish mumkin (o'qish ochiq qoladi).
     allow_download = models.BooleanField(default=True)
-    # Kitob xaritasi sahifasi: admin har kitobda alohida yoqadi.
-    map_enabled = models.BooleanField(default=False)
     download_count = models.PositiveIntegerField(default=0, editable=False)
     grade = models.PositiveSmallIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(11)], db_index=True

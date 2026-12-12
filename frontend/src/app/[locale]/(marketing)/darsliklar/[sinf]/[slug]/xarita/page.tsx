@@ -42,8 +42,8 @@ export default async function BookMapPage({ params }: Props) {
   const book = await getBookBySlug(slug);
   if (!book) notFound();
   if (book.grade !== grade) permanentRedirect(`/${locale}${bookMapPath(book)}`);
-  // Xarita o'chiq: vaqtinchalik yo'naltirish — keyin yoqilsa brauzer eslab qolmasin.
-  if (!book.has_map) redirect(`/${locale}${pdfBookPath(book)}`);
+  // Mundarijasi yo'q kitobda xarita yo'q. Vaqtinchalik: keyin qo'shilsa brauzer eslab qolmasin.
+  if (!book.chapters?.length) redirect(`/${locale}${pdfBookPath(book)}`);
 
   return (
     <BookMapView

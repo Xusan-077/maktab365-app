@@ -84,7 +84,7 @@ export async function BookPageContent({
     <>
       {!book.unverified && <RecordRecentBook book={toRecent(book)} />}
 
-      {!panel && book.has_map && (
+      {!panel && book.chapters.length > 0 && (
         <div className="flex justify-center px-4 pt-6">
           <ViewSwitch book={bookRef} active="book" />
         </div>

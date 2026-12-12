@@ -11575,8 +11575,6 @@ components:
           $ref: '#/components/schemas/LanguageEnum'
         allow_download:
           type: boolean
-        map_enabled:
-          type: boolean
         chapters:
           type: array
           items:
@@ -11915,7 +11913,7 @@ components:
         has_map:
           type: boolean
           readOnly: true
-          description: Xarita yoqilgan va kitobda mundarija bor
+          description: 'Ro''yxatda: mundarijasi bor kitob (xarita ochiladi)'
       required:
       - cover
       - cover_small
@@ -11951,8 +11949,6 @@ components:
         language:
           $ref: '#/components/schemas/LanguageEnum'
         allow_download:
-          type: boolean
-        map_enabled:
           type: boolean
         download_count:
           type: integer
@@ -12083,8 +12079,6 @@ components:
           $ref: '#/components/schemas/LanguageEnum'
         allow_download:
           type: boolean
-        map_enabled:
-          type: boolean
         chapters:
           type: array
           items:
@@ -12157,7 +12151,7 @@ components:
         has_map:
           type: boolean
           readOnly: true
-          description: Xarita yoqilgan va kitobda mundarija bor
+          description: 'Ro''yxatda: mundarijasi bor kitob (xarita ochiladi)'
         description:
           type: string
         cover_large:

@@ -56,7 +56,7 @@ class PdfBookListView(PublicView, generics.ListAPIView):
     def get_queryset(self):
         request = self.request
         books = public_pdf_books().annotate(
-            has_chapters=Exists(PdfBookChapter.objects.filter(book=OuterRef("pk")))
+            has_map=Exists(PdfBookChapter.objects.filter(book=OuterRef("pk")))
         )
         if (grade := _int_param(request, "grade")) is not None:
             books = books.filter(grade=grade)
