@@ -140,7 +140,8 @@ rasmlar tayyor kitobda pdf.js o'rniga ularni ko'rsatadi, tayyor bo'lmaganida —
   `celery -A config worker -Q pages --concurrency=1 -n pages@%h -l info`. Ushbu worker bo'lmasa kitoblar
   «Navbatda» bo'lib turadi (o'qish PDF orqali ishlayveradi). Yuklash tugashi bilan kitob to'g'ridan-to'g'ri
   shu navbatga tushadi — asosiy (`celery`) navbat workeri bo'lishi shart emas. Root Directory =
-  `backend`, env — web servisniki bilan bir xil.
+  `backend`, env — web servisniki bilan bir xil. Faqat **nashr qilingan** va «Yuklab olish» ochiq kitob
+  aylantiriladi; nashrdan olinsa rasmlari bucket'dan o'chadi.
 - **Saqlash:** `covers` bucket (`pages/<kitob>/<versiya>/`), `Cache-Control: public, max-age=31536000,
   immutable`; qayta aylantirish yangi versiya ochadi, eskisi o'chadi. `COVERS_*` bo'sh bo'lsa
   aylantirilmaydi (`no_public_storage`).

@@ -238,7 +238,7 @@ class PdfBookAdminViewSet(AdminViewSet):
     )
     @action(detail=False, methods=["post"], url_path="render-pages-all")
     def render_pages_all(self, request):
-        books = PdfBook.objects.exclude(file="").filter(allow_download=True)
+        books = PdfBook.objects.published().filter(allow_download=True)
         with transaction.atomic():
             queued = sum(page_images.request(book) for book in books.order_by("grade", "slug"))
         return Response({"queued": queued}, status=202)

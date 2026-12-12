@@ -67,4 +67,11 @@ describe("PageImagesSection", () => {
     expect(screen.getByText(t.closed)).toBeTruthy();
     expect(screen.queryByTestId("render-pages")).toBeNull();
   });
+
+  it("qoralama: rasm nashr qilingach tayyorlanadi", () => {
+    setup(book({ status: "draft", pages_eligible: false }));
+
+    expect(screen.getByText(t.draft)).toBeTruthy();
+    expect(screen.queryByTestId("render-pages")).toBeNull();
+  });
 });

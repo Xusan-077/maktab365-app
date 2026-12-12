@@ -2379,6 +2379,7 @@
     "pageImages": {
       "title": "Page images",
       "description": "Once pages are converted to images the reader opens much faster. The PDF is shown until then.",
+      "draft": "The book is not published yet: images are prepared after publishing.",
       "closed": "Downloading is off: pages are not put in public storage and the book opens as a PDF.",
       "status": {
         "none": "No images",

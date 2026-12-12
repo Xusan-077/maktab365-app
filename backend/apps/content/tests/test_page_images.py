@@ -2,6 +2,7 @@
 
 import io
 import json
+from types import SimpleNamespace
 
 import pytest
 from django.core.files.base import ContentFile
@@ -254,3 +255,41 @@ def test_upload_queues_render_without_default_worker(
 def test_pages_tasks_go_to_pages_queue(settings):
     for task in (tasks.render_pdf_pages, tasks.remove_page_images):
         assert settings.CELERY_TASK_ROUTES[task.name] == {"queue": "pages"}
+
+
+def test_draft_book_is_never_rendered(book, rendered_indexes):
+    PdfBook.objects.filter(pk=book.pk).update(status="draft")
+
+    assert page_images.start(fresh(book), force=True) is None
+    call_command("render_pages")
+
+    assert rendered_indexes == []
+
+
+def test_publishing_queues_render_and_unpublishing_removes_images(
+    book, django_capture_on_commit_callbacks
+):
+    PdfBook.objects.filter(pk=book.pk).update(status="draft")
+    admin = SimpleNamespace(role="admin")
+
+    with django_capture_on_commit_callbacks(execute=True):
+        pdf_services.transition_pdf_book(fresh(book), "published", admin)
+    version = fresh(book).pages_version
+    assert version and files(book, version)
+
+    with django_capture_on_commit_callbacks(execute=True):
+        pdf_services.transition_pdf_book(fresh(book), "draft", admin)
+
+    assert (fresh(book).pages_status, fresh(book).pages_version) == ("none", "")
+    assert files(book, version) == set()
+
+
+def test_unpublishing_mid_run_leaves_nothing_public(book):
+    version = page_images.start(fresh(book))
+    page_images.run_batch(book.pk, version, limit=1)
+    PdfBook.objects.filter(pk=book.pk).update(status="draft")
+
+    page_images.run_batch(book.pk, version)
+
+    assert fresh(book).pages_version == ""
+    assert page_images.public_info(fresh(book)) is None

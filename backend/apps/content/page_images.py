@@ -2,8 +2,8 @@
 
 Har bet uchun `<n>-480.webp`, `<n>-1200.webp`, `<n>.json` (JSON oxirida yoziladi — u bor bo'lsa bet
 tayyor, qayta ishga tushganda o'tkazib yuboriladi). Versiya hamma betlar tayyor bo'lgach e'lon
-qilinadi, shu paytgacha eskisi (bo'lsa) ko'rsatilaveradi. Yuklab olish o'chirilgan kitob hech qachon
-ommaviy saqlashga chiqmaydi.
+qilinadi, shu paytgacha eskisi (bo'lsa) ko'rsatilaveradi. Faqat nashr qilingan va yuklab olish
+ochiq kitob ommaviy saqlashga chiqadi.
 """
 
 import json
@@ -20,7 +20,7 @@ from django.utils import timezone
 
 from . import page_render, pdf_storage
 from .cache import bump_content_version
-from .models import PagesStatus, PdfBook
+from .models import PagesStatus, PdfBook, PdfBookStatus
 from .storage import covers_storage
 
 BATCH = 40
@@ -31,7 +31,8 @@ logger = structlog.get_logger(__name__)
 
 
 def eligible(book: PdfBook) -> bool:
-    return bool(book.allow_download and book.file)
+    published = book.status == PdfBookStatus.PUBLISHED
+    return bool(published and book.allow_download and book.file)
 
 
 def busy(book: PdfBook) -> bool:
@@ -109,9 +110,10 @@ def _write(name: str, data: bytes) -> None:
 
 
 def _withdrawn(book_id, version: str) -> bool:
-    """Versiya endi kerak emas: kitob yopildi, o'chirildi, fayli almashdi yoki yangisi boshlandi."""
+    """Versiya endi kerak emas: kitob yopildi, yashirildi, o'chdi, fayli yoki versiyasi almashdi."""
     wanted = Q(pages_pending_version=version) | Q(pages_version=version)
-    return not PdfBook.objects.filter(wanted, pk=book_id, allow_download=True).exists()
+    open_books = PdfBook.objects.filter(allow_download=True, status=PdfBookStatus.PUBLISHED)
+    return not open_books.filter(wanted, pk=book_id).exists()
 
 
 def _render_missing(book_id, version: str, document, limit: int) -> int | None:
@@ -230,7 +232,7 @@ def _remove_quietly(book_id, versions: list[str]) -> None:
 
 
 def discard(book: PdfBook) -> None:
-    """Kitobning barcha rasmlarini bekor qiladi (fayl almashdi yoki yuklab olish o'chirildi)."""
+    """Kitobning barcha rasmlarini bekor qiladi (fayl almashdi, kitob yopildi yoki yashirildi)."""
     versions = [book.pages_version, book.pages_pending_version]
     book.pages_version = book.pages_pending_version = book.pages_error = ""
     book.pages_status, book.pages_done, book.page_aspects = PagesStatus.NONE, 0, []

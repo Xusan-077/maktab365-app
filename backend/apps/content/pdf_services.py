@@ -169,6 +169,8 @@ def transition_pdf_book(book: PdfBook, to: str, actor) -> PdfBook:
     if to == PdfBookStatus.PUBLISHED:
         book.published_at = timezone.now()
     book.save()
+    if to == PdfBookStatus.PUBLISHED:
+        page_images.request(book)
     return book
 
 

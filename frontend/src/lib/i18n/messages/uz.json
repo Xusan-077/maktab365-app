@@ -2379,6 +2379,7 @@
     "pageImages": {
       "title": "Bet rasmlari",
       "description": "Betlar rasmga aylantirilgach o'qish oynasi ancha tez ochiladi. Tayyor bo'lguncha PDF ko'rsatiladi.",
+      "draft": "Kitob hali nashr qilinmagan: rasmlar nashr qilingandan keyin tayyorlanadi.",
       "closed": "Yuklab olish o'chirilgan: betlar ommaviy saqlashga chiqarilmaydi, kitob PDF ko'rinishida ochiladi.",
       "status": {
         "none": "Rasm yo'q",

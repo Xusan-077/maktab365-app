@@ -4,7 +4,7 @@ from django.dispatch import receiver
 
 from . import page_images
 from .cache import bump_content_version
-from .models import PdfBook, PdfBookChapter, Subject
+from .models import PdfBook, PdfBookChapter, PdfBookStatus, Subject
 
 
 @receiver([post_save, post_delete], sender=Subject)
@@ -17,6 +17,7 @@ def invalidate_content_cache(sender, **kwargs):
 
 @receiver(post_save, sender=PdfBook)
 def hide_pages_of_closed_book(sender, instance, **kwargs):
-    """Yuklab olish o'chirilsa bet rasmlari ommaviy saqlashda qolmaydi (har qanday yo'lda)."""
-    if not instance.allow_download and (instance.pages_version or instance.pages_pending_version):
+    """Yopilgan yoki nashrdan olingan kitob rasmlari ommaviy saqlashda qolmaydi."""
+    closed = not instance.allow_download or instance.status != PdfBookStatus.PUBLISHED
+    if closed and (instance.pages_version or instance.pages_pending_version):
         page_images.discard(instance)
