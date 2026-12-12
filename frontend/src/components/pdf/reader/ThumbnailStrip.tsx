@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { isImageDocument, PREVIEW_WIDTH, type ReaderDocument } from "@/lib/pdf/image-document";
 import type { PDFDocumentProxy } from "@/lib/pdf/pdfjs";
 import { cn } from "@/lib/utils/cn";
 
@@ -84,7 +85,7 @@ function useThumbnails(doc: PDFDocumentProxy) {
 }
 
 export interface ThumbnailStripProps {
-  doc: PDFDocumentProxy;
+  doc: ReaderDocument;
   page: number;
   total: number;
   onGo: (page: number) => void;
@@ -98,7 +99,10 @@ export interface ThumbnailStripProps {
 export function ThumbnailStrip({ doc, page, total, onGo, className }: ThumbnailStripProps) {
   const t = useTranslations("pdfBooks.reader");
   const listRef = useRef<HTMLOListElement>(null);
-  const { thumbs, request } = useThumbnails(doc);
+  // Rasm yo'li: tayyor 480px rasmlar, faqat lentada ko'rinib turganlari DOM'da.
+  const images = isImageDocument(doc) ? doc : null;
+  const [onScreen, setOnScreen] = useState<ReadonlySet<number>>(() => new Set());
+  const { thumbs, request } = useThumbnails(doc as PDFDocumentProxy);
   const requestRef = useRef(request);
   useEffect(() => {
     requestRef.current = request;
@@ -109,6 +113,18 @@ export function ThumbnailStrip({ doc, page, total, onGo, className }: ThumbnailS
     if (!list || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(
       (entries) => {
+        if (images) {
+          setOnScreen((current) => {
+            const next = new Set(current);
+            for (const entry of entries) {
+              const pageNumber = Number((entry.target as HTMLElement).dataset.thumb);
+              if (entry.isIntersecting) next.add(pageNumber);
+              else next.delete(pageNumber);
+            }
+            return next;
+          });
+          return;
+        }
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           const pageNumber = Number((entry.target as HTMLElement).dataset.thumb);
@@ -120,7 +136,7 @@ export function ThumbnailStrip({ doc, page, total, onGo, className }: ThumbnailS
     );
     for (const item of list.querySelectorAll("[data-thumb]")) observer.observe(item);
     return () => observer.disconnect();
-  }, [total]);
+  }, [total, images]);
 
   // Joriy bet lentada ko'rinib tursin.
   useEffect(() => {
@@ -152,9 +168,20 @@ export function ThumbnailStrip({ doc, page, total, onGo, className }: ThumbnailS
                 active ? "border-brand" : "border-border hover:border-brand-soft",
               )}
             >
-              {thumb?.status === "ready" ? (
-                // eslint-disable-next-line @next/next/no-img-element -- blob URL, optimizatsiya kerak emas
-                <img src={thumb.url} alt="" className="h-full w-full object-contain" />
+              {thumb?.status === "ready" || (images && onScreen.has(number)) ? (
+                // eslint-disable-next-line @next/next/no-img-element -- blob URL yoki tayyor WebP
+                <img
+                  src={
+                    images
+                      ? images.imageUrl(number, PREVIEW_WIDTH)
+                      : thumb?.status === "ready"
+                        ? thumb.url
+                        : ""
+                  }
+                  crossOrigin={images ? "anonymous" : undefined}
+                  alt=""
+                  className="h-full w-full object-contain"
+                />
               ) : (
                 <span className={cn(thumb?.status === "failed" ? "text-muted" : "text-muted/60")}>
                   {number}

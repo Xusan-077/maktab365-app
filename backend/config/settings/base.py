@@ -349,6 +349,7 @@ SPECTACULAR_SETTINGS = {
         "PresentationSourceEnum": "apps.presentations.models.Source.choices",
         "DeckRenderStatusEnum": "apps.presentations.models.RenderStatus.choices",
         "PdfBookAdminStatusEnum": "apps.content.models.PdfBookStatus.choices",
+        "PdfPagesStatusEnum": "apps.content.models.PagesStatus.choices",
         "LanguageEnum": "apps.content.models.BookLanguage.choices",
         "VocabularyLanguageEnum": "apps.vocabulary.models.Language.choices",
     },
@@ -373,7 +374,11 @@ CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", default=REDIS_URL)
 CELERY_TASK_ALWAYS_EAGER = env.bool("CELERY_TASK_ALWAYS_EAGER", default=False)
 CELERY_TASK_TIME_LIMIT = 60 * 5
 # OCR uzoq va og'ir: alohida navbat (`celery -A config worker -Q ocr`), asosiy worker bo'shroq.
-CELERY_TASK_ROUTES = {"apps.content.tasks.ocr_pdf_book": {"queue": "ocr"}}
+CELERY_TASK_ROUTES = {
+    "apps.content.tasks.ocr_pdf_book": {"queue": "ocr"},
+    "apps.content.tasks.render_pdf_pages": {"queue": "pages"},
+    "apps.content.tasks.remove_page_images": {"queue": "pages"},
+}
 
 # --- Sentry ---
 SENTRY_DSN = env("SENTRY_DSN", default="")

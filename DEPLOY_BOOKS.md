@@ -131,6 +131,42 @@ PDF.js brauzerdan R2 URL'ga to'g'ridan-to'g'ri `Range` so'rovi yuboradi. Bucket 
 - **covers bucket**: ommaviy domen ulangan (Cloudflare → R2 → Custom Domain). Muqovalar yozilgandan keyin
   o'zgarmaydi (kalitda tasodifiy qo'shimcha), uzoq kesh xavfsiz.
 
+## Bet rasmlari (WebP)
+
+Darslik betlari PDF'dan 480 va 1200px WebP'ga aylantiriladi (har betga matn JSON'i ham); o'qish oynasi
+rasmlar tayyor kitobda pdf.js o'rniga ularni ko'rsatadi, tayyor bo'lmaganida — avvalgidek PDF.
+
+- **Worker:** Railway'da alohida servis, backend image'i, buyruq
+  `celery -A config worker -Q pages --concurrency=1 -n pages@%h -l info`. Ushbu worker bo'lmasa kitoblar
+  «Navbatda» bo'lib turadi (o'qish PDF orqali ishlayveradi). Yuklash tugashi bilan kitob to'g'ridan-to'g'ri
+  shu navbatga tushadi — asosiy (`celery`) navbat workeri bo'lishi shart emas. Root Directory =
+  `backend`, env — web servisniki bilan bir xil.
+- **Saqlash:** `covers` bucket (`pages/<kitob>/<versiya>/`), `Cache-Control: public, max-age=31536000,
+  immutable`; qayta aylantirish yangi versiya ochadi, eskisi o'chadi. `COVERS_*` bo'sh bo'lsa
+  aylantirilmaydi (`no_public_storage`).
+- **Yuklab olish o'chirilgan** kitoblar ommaviy saqlashga chiqmaydi; o'chirilsa rasmlari ham o'chadi.
+- **covers bucket CORS (majburiy):** rasm va JSON boshqa domendan `crossorigin` bilan olinadi (oflayn
+  kesh uchun):
+
+```json
+[
+  {
+    "AllowedOrigins": ["https://www.darslik365.uz", "https://admin.darslik365.uz"],
+    "AllowedMethods": ["GET", "HEAD"],
+    "AllowedHeaders": ["*"],
+    "MaxAgeSeconds": 86400
+  }
+]
+```
+
+  CORS keyin qo'shilsa CDN keshini tozalang (eski javoblarda sarlavha yo'q).
+- **Yopilgan kitob va CDN keshi:** «Yuklab olish» o'chirilsa fayllar bucket'dan o'chadi, lekin CDN keshida
+  qolgan nusxalar o'zidan eskirmaydi (`immutable`, 1 yil). Zarur bo'lsa Cloudflare → Caching → Custom
+  Purge → Prefix: `cdn.darslik365.uz/pages/<kitob id>/`.
+- **Mavjud kitoblar:** `python manage.py render_pages --book <slug>` (bittasi) yoki `render_pages`
+  (hammasi). To'xtasa qayta ishga tushiring — tayyor betlar o'tkazib yuboriladi; `--force` — yangi versiya.
+  Admin panelda: har kitobda holat va «Qayta aylantirish», ro'yxatda «Hammasini aylantirish» (faqat admin).
+
 ## Deploy tartibi
 
 Migratsiya `books.0004_books_pdf_viewer` (faqat **qo'shadi** — eski kod bilan mos):

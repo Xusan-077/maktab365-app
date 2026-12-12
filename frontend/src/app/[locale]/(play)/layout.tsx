@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { MotionProvider } from "@/components/ui/motion";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { MAIN_CONTENT_ID } from "@/components/layout/SkipLink";
@@ -11,8 +12,10 @@ export default async function PlayLayout({ children, params }: LayoutProps<"/[lo
   setRequestLocale(locale);
 
   return (
-    <main id={MAIN_CONTENT_ID} tabIndex={-1} data-layout="play" className="focus:outline-none">
-      {children}
-    </main>
+    <MotionProvider>
+      <main id={MAIN_CONTENT_ID} tabIndex={-1} data-layout="play" className="focus:outline-none">
+        {children}
+      </main>
+    </MotionProvider>
   );
 }

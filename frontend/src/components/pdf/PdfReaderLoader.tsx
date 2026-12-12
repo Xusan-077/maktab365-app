@@ -28,7 +28,9 @@ function PdfReaderBySlug({ slug, backHref }: { slug: string; backHref?: string }
  * kutubxona kitobi (`library`) ham bitta o'qish oynasida ochiladi.
  */
 export function PdfReaderLoader(
-  props: ({ bookId: string } | { slug: string } | { library: BookDetail }) & {
+  props: (
+    { bookId: string; expectImages?: boolean } | { slug: string } | { library: BookDetail }
+  ) & {
     backHref?: string;
     preview?: boolean;
   },
@@ -38,7 +40,12 @@ export function PdfReaderLoader(
       {"library" in props ? (
         <PdfReader bookId={props.library.id} library={props.library} backHref={props.backHref} />
       ) : "bookId" in props ? (
-        <PdfReader bookId={props.bookId} backHref={props.backHref} preview={props.preview} />
+        <PdfReader
+          bookId={props.bookId}
+          backHref={props.backHref}
+          preview={props.preview}
+          expectImages={props.expectImages}
+        />
       ) : (
         <PdfReaderBySlug slug={props.slug} backHref={props.backHref} />
       )}

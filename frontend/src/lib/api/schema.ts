@@ -668,6 +668,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/pdf-books/render-pages-all/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rasmi tayyor bo'lmagan barcha ochiq kitoblarni navbatga qo'yish (FAQAT admin)
+         * @description Audit bilan CRUD: editor/admin yaratadi va tahrirlaydi, o'chirish — faqat admin.
+         */
+        post: operations["admin_pdf_books_render_pages_all"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/pdf-books/{id}/": {
         parameters: {
             query?: never;
@@ -761,6 +781,26 @@ export interface paths {
          * @description Audit bilan CRUD: editor/admin yaratadi va tahrirlaydi, o'chirish — faqat admin.
          */
         post: operations["admin_pdf_books_ocr"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pdf-books/{id}/render-pages/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bet rasmlarini (qayta) aylantirish: yangi versiya, tayyor bo'lguncha eskisi ko'rsatiladi. Fayl yo'q yoki yuklab olish yopiq — `pages_not_eligible` (409)
+         * @description Audit bilan CRUD: editor/admin yaratadi va tahrirlaydi, o'chirish — faqat admin.
+         */
+        post: operations["admin_pdf_books_render_pages"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4995,6 +5035,15 @@ export interface components {
             page_views: number;
             new_messages: number;
         };
+        PageImages: {
+            /** @description Papka: `<n>-480.webp`, `<n>-1200.webp`, `<n>.json` (n — bet raqami) */
+            base_url: string;
+            /** @description Har betning bo'yi/eni nisbati */
+            aspects: number[];
+        };
+        PagesQueued: {
+            queued: number;
+        };
         PaginatedBookAdminList: {
             /** @example 123 */
             count: number;
@@ -5469,6 +5518,11 @@ export interface components {
             readonly ocr_updated_at: string | null;
             /** @description OCR serverda yoqilganmi (`OCR_ENABLED`) */
             readonly ocr_available: boolean;
+            readonly pages_status: components["schemas"]["PdfPagesStatusEnum"];
+            readonly pages_done: number;
+            readonly pages_error: string;
+            /** @description Bet rasmlari tayyorlanadi (fayl bor va yuklab olish ochiq) */
+            readonly pages_eligible: boolean;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -5522,6 +5576,8 @@ export interface components {
             /** @description false — matn qatlami yo'q (skan), qidiruv ishlamaydi; null — noma'lum */
             has_text_layer: boolean | null;
             chapters: components["schemas"]["PublicChapter"][];
+            /** @description Tayyor bet rasmlari; null — o'qish PDF orqali */
+            readonly page_images: components["schemas"]["PageImages"] | null;
         };
         PdfBookmark: {
             book: components["schemas"]["PdfBook"];
@@ -5553,6 +5609,15 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
         };
+        /**
+         * @description * `none` - Not rendered
+         *     * `queued` - Queued
+         *     * `processing` - Processing
+         *     * `done` - Done
+         *     * `failed` - Failed
+         * @enum {string}
+         */
+        PdfPagesStatusEnum: "none" | "queued" | "processing" | "done" | "failed";
         PdfProgress: {
             /** Format: uuid */
             readonly pdf_book_id: string;
@@ -8313,6 +8378,25 @@ export interface operations {
             };
         };
     };
+    admin_pdf_books_render_pages_all: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagesQueued"];
+                };
+            };
+        };
+    };
     admin_pdf_books_retrieve: {
         parameters: {
             query?: never;
@@ -8451,6 +8535,28 @@ export interface operations {
         };
     };
     admin_pdf_books_ocr: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this pdf book. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PdfBookAdmin"];
+                };
+            };
+        };
+    };
+    admin_pdf_books_render_pages: {
         parameters: {
             query?: never;
             header?: never;

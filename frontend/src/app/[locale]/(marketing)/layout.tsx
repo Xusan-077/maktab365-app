@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { MotionProvider } from "@/components/ui/motion";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { MAIN_CONTENT_ID } from "@/components/layout/SkipLink";
@@ -16,13 +17,15 @@ export default async function MarketingLayout({ children, params }: LayoutProps<
   const showPresentations = await hasAnyPresentations();
 
   return (
-    <div data-layout="marketing" className="flex min-h-dvh flex-col">
-      <SmoothScroll />
-      <SiteHeader showPresentations={showPresentations} />
-      <main id={MAIN_CONTENT_ID} tabIndex={-1} className="flex-1 focus:outline-none">
-        {children}
-      </main>
-      <SiteFooter showPresentations={showPresentations} />
-    </div>
+    <MotionProvider>
+      <div data-layout="marketing" className="flex min-h-dvh flex-col">
+        <SmoothScroll />
+        <SiteHeader showPresentations={showPresentations} />
+        <main id={MAIN_CONTENT_ID} tabIndex={-1} className="flex-1 focus:outline-none">
+          {children}
+        </main>
+        <SiteFooter showPresentations={showPresentations} />
+      </div>
+    </MotionProvider>
   );
 }

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { MotionProvider } from "@/components/ui/motion";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/lib/i18n/routing";
@@ -13,8 +14,10 @@ export default async function LoginLayout({ children, params }: LayoutProps<"/[l
   setRequestLocale(locale);
 
   return (
-    <div data-layout="login" className={cn("bg-auth-bg text-auth-text min-h-dvh font-sans")}>
-      {children}
-    </div>
+    <MotionProvider>
+      <div data-layout="login" className={cn("bg-auth-bg text-auth-text min-h-dvh font-sans")}>
+        {children}
+      </div>
+    </MotionProvider>
   );
 }

@@ -7,13 +7,25 @@
  *   imzolangan URL, yuklab olish, qidiruv va statistika keshlanmaydi.
  * - PDF fayllar bu yerda KESHLANMAYDI: "Oflayn saqlash" ularni sahifaning o'zi `maktab365-pdf-v1`
  *   keshiga yozadi (shu nomli kesh yangilanishda o'chirilmaydi).
+ * - Bet rasmlari va matni (ommaviy CDN, URL'da versiya — o'zgarmaydi): cache-first, ochilganlari
+ *   `m365-page-images-v1` da; "Oflayn saqlash" nusxasi `maktab365-offline-pages-v1` da.
  */
 const VERSION = "v3";
 const STATIC_CACHE = `m365-static-${VERSION}`;
 const PAGE_CACHE = `m365-pages-${VERSION}`;
 const DATA_CACHE = `m365-data-${VERSION}`;
-const KEEP = new Set([STATIC_CACHE, PAGE_CACHE, DATA_CACHE, "maktab365-pdf-v1"]);
+const IMAGE_CACHE = "m365-page-images-v1";
+const KEEP = new Set([
+  STATIC_CACHE,
+  PAGE_CACHE,
+  DATA_CACHE,
+  IMAGE_CACHE,
+  "maktab365-pdf-v1",
+  "maktab365-offline-pages-v1",
+]);
 const PAGE_LIMIT = 40;
+const IMAGE_LIMIT = 300;
+const PAGE_ASSET = /\/pages\/[0-9a-f-]{36}\/[0-9a-f]{32}\/\d+(-\d+\.webp|\.json)$/;
 
 const NEVER_CACHE = ["/file-url/", "/download/", "/search/", "/stats/", "/slides/"];
 
@@ -83,10 +95,26 @@ async function staleWhileRevalidate(request) {
   return cached || (await network) || Response.error();
 }
 
+async function pageAsset(request) {
+  // Har qanday keshdan (ochilgan betlar yoki oflayn nusxa).
+  const hit = await caches.match(request, { ignoreVary: true });
+  if (hit) return hit;
+  const response = await fetch(request);
+  if (response.ok && response.type !== "opaque") {
+    const cache = await caches.open(IMAGE_CACHE);
+    cache.put(request, response.clone()).then(() => trim(IMAGE_CACHE, IMAGE_LIMIT));
+  }
+  return response;
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
+  if (PAGE_ASSET.test(url.pathname)) {
+    event.respondWith(pageAsset(request));
+    return;
+  }
   if (url.origin !== self.location.origin) return;
 
   if (url.pathname.startsWith("/_next/static/") || /^\/(icon|apple-icon|logo)/.test(url.pathname)) {

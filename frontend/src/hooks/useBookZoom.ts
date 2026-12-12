@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { animate, useMotionValue, type AnimationPlaybackControls } from "framer-motion";
 import {
   BOOK_PADDING,
   BOOK_PAN_ZOOM,
@@ -21,14 +20,13 @@ import {
   ZOOM_COMMIT_DEBOUNCE_MS,
   ZOOM_SETTLE_LOCK_MS,
 } from "@/lib/pdf/zoom";
+import { createViewTransform } from "@/lib/pdf/view-transform";
 
 interface Point {
   x: number;
   y: number;
 }
 
-/** Zoom/fit animatsiyasi (tugma, klaviatura, ikki marta bosish): so'nuvchi prujina, 180 ms. */
-const SPRING = { type: "spring", duration: ZOOM_BUTTON_ANIMATION_MS / 1000, bounce: 0 } as const;
 /** Ctrl+g'ildirak to'xtagach shuncha ms dan keyin zoom holatga yoziladi. */
 const WHEEL_COMMIT_MS = ZOOM_COMMIT_DEBOUNCE_MS;
 /** Zoom tinchigach betlar shuncha ms dan keyin aniqroq qayta chiziladi. */
@@ -38,7 +36,7 @@ const RERENDER_DEBOUNCE_MS = 150;
  * barmoqlar bir vaqtda ko'tarilmaydi va qolgan barmoq harakati boshqa betga o'tkazib yubormasin.
  */
 const GESTURE_COOLDOWN_MS = ZOOM_SETTLE_LOCK_MS;
-/** Tugma/klaviatura zoom'ining prujina animatsiyasi (`SPRING.duration`), ms. */
+/** Zoom/fit animatsiyasi (tugma, klaviatura, ikki marta bosish), ms. */
 const SPRING_MS = ZOOM_BUTTON_ANIMATION_MS;
 
 /** Safari'ning trackpad / iOS pinch hodisasi (standart `lib.dom` da yo'q). */
@@ -57,7 +55,7 @@ const midpoint = (touches: TouchList): Point => ({
 
 /**
  * Kitob rejimi zoom'i va pan'i: kitob joylashuvi (`book`) o'zgarmaydi, ko'rinish faqat GPU
- * transform'da (`scale` = «Moslash» × zoom, `x`/`y` — pan). Zoom holati umumiy store'da (`zoom`,
+ * transform'da (`view`: `scale` = «Moslash» × zoom, `x`/`y` — pan). Zoom holati umumiy store'da (`zoom`,
  * 1 = «Moslash»); tugma/klaviatura o'zgarishi prujina bilan, fokus nuqtasi (kursor, barmoqlar,
  * yo'q bo'lsa markaz) joyida qoladi. Pinch va Ctrl+g'ildirak harakat paytida transformni to'g'ridan
  * to'g'ri o'zgartiradi, qo'yib yuborilganda holatga yoziladi. Stage o'zgarsa (oyna, Mavzu paneli)
@@ -84,12 +82,9 @@ export function useBookZoom({
   /** Animatsiyasiz (prefers-reduced-motion / sust qurilma). */
   instant: boolean;
 }) {
-  const scale = useMotionValue(1);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
+  const [transform] = useState(createViewTransform);
   const [stageSize, setStageSize] = useState<Size>({ width: 0, height: 0 });
   const stageCenter = useRef<Point | null>(null);
-  const controls = useRef<AnimationPlaybackControls[]>([]);
   /** Keyingi zoom o'zgarishining fokus nuqtasi (stage markaziga nisbatan). */
   const focal = useRef<Point | null>(null);
   const initialized = useRef(false);
@@ -101,11 +96,6 @@ export function useBookZoom({
   const fit = fitScale(book, stageSize, BOOK_PADDING);
   const target = fit * zoom;
 
-  const stop = useCallback(() => {
-    for (const control of controls.current) control.stop();
-    controls.current = [];
-  }, []);
-
   // Stage o'lchami va markazi. Markaz siljisa (Mavzu paneli) kitob shu zahoti joyida qoladi, keyin
   // pastdagi effekt uni yangi markazga silliq olib boradi.
   useEffect(() => {
@@ -116,8 +106,8 @@ export function useBookZoom({
       const previous = stageCenter.current;
       stageCenter.current = center;
       if (previous && initialized.current) {
-        x.set(x.get() - (center.x - previous.x));
-        y.set(y.get() - (center.y - previous.y));
+        const { x, y } = transform.get();
+        transform.set({ x: x - (center.x - previous.x), y: y - (center.y - previous.y) });
       }
       setStageSize({ width: rect.width, height: rect.height });
     };
@@ -126,7 +116,7 @@ export function useBookZoom({
     const observer = new ResizeObserver(measure);
     observer.observe(stage);
     return () => observer.disconnect();
-  }, [stage, x, y]);
+  }, [stage, transform]);
 
   const bounds = useCallback(
     (value: number) => panBounds(book, value, stageSize, BOOK_PADDING),
@@ -136,14 +126,11 @@ export function useBookZoom({
   // Zoom yoki «Moslash» o'zgardi → yangi masshtab va pan (fokus nuqtasi joyida, chegaralar ichida).
   useLayoutEffect(() => {
     if (!book.width || !stageSize.width) return;
-    const from = scale.get();
+    const from = transform.get();
     const point = focal.current ?? { x: 0, y: 0 };
     focal.current = null;
-    const pan = clampPan(
-      zoomAround({ x: x.get(), y: y.get() }, point, from, target),
-      bounds(target),
-    );
-    stop();
+    const pan = clampPan(zoomAround(from, point, from.scale, target), bounds(target));
+    transform.stop();
     // Har qanday manbadan zoom (tugma, klaviatura, Aa, pinch commit): animatsiya va undan keyingi
     // `GESTURE_COOLDOWN_MS` davomida swipe/varaq ag'darish yo'q.
     if (initialized.current) {
@@ -151,19 +138,13 @@ export function useBookZoom({
     }
     if (instant || !initialized.current) {
       initialized.current = true;
-      scale.set(target);
-      x.set(pan.x);
-      y.set(pan.y);
+      transform.set({ ...pan, scale: target });
       return;
     }
-    controls.current = [
-      animate(scale, target, SPRING),
-      animate(x, pan.x, SPRING),
-      animate(y, pan.y, SPRING),
-    ];
-  }, [target, book.width, stageSize.width, instant, bounds, scale, x, y, stop]);
+    transform.animate({ ...pan, scale: target }, SPRING_MS);
+  }, [target, book.width, stageSize.width, instant, bounds, transform]);
 
-  useEffect(() => stop, [stop]);
+  useEffect(() => transform.stop, [transform]);
 
   const toFocal = useCallback((client?: Point): Point | null => {
     const center = stageCenter.current;
@@ -188,19 +169,17 @@ export function useBookZoom({
   /** Pan (sichqoncha/barmoq/g'ildirak): chegaralar ichida, animatsiyasiz. */
   const panTo = useCallback(
     (next: Point) => {
-      stop();
-      const pan = clampPan(next, bounds(scale.get()));
-      x.set(pan.x);
-      y.set(pan.y);
+      transform.stop();
+      transform.set(clampPan(next, bounds(transform.get().scale)));
     },
-    [bounds, scale, x, y, stop],
+    [bounds, transform],
   );
 
   /** Harakat paytidagi masshtab (holatga yozilmaydi): `client` atrofida. */
   const liveScale = useCallback(
     (next: number, client: Point | null, origin?: { pan: Point; scale: number; focal: Point }) => {
       if (!fit) return;
-      stop();
+      transform.stop();
       const value = Math.min(fit * MAX_ZOOM, Math.max(fit * MIN_ZOOM, next));
       const point = toFocal(client ?? undefined) ?? { x: 0, y: 0 };
       // Pinch: boshlang'ich nuqtaga nisbatan (barmoqlar siljisa kitob ham suriladi).
@@ -209,22 +188,19 @@ export function useBookZoom({
             x: point.x - (origin.focal.x - origin.pan.x) * (value / origin.scale),
             y: point.y - (origin.focal.y - origin.pan.y) * (value / origin.scale),
           }
-        : zoomAround({ x: x.get(), y: y.get() }, point, scale.get(), value);
-      const clamped = clampPan(pan, bounds(value));
+        : zoomAround(transform.get(), point, transform.get().scale, value);
       onLayerHint?.(true);
-      scale.set(value);
-      x.set(clamped.x);
-      y.set(clamped.y);
+      transform.set({ ...clampPan(pan, bounds(value)), scale: value });
     },
-    [fit, toFocal, bounds, scale, x, y, stop, onLayerHint],
+    [fit, toFocal, bounds, transform, onLayerHint],
   );
 
   const commitLive = useCallback(() => {
     live.current = false;
     liveEndedAt.current = performance.now();
     onLayerHint?.(false);
-    if (fit) setZoom(scale.get() / fit);
-  }, [fit, scale, setZoom, onLayerHint]);
+    if (fit) setZoom(transform.get().scale / fit);
+  }, [fit, transform, setZoom, onLayerHint]);
 
   // Ctrl/⌘+g'ildirak (va trackpad pinch'i): brauzer zoomi o'rniga kitob; oddiy g'ildirak — pan.
   useEffect(() => {
@@ -237,7 +213,7 @@ export function useBookZoom({
         live.current = true;
         const inside = stage.contains(event.target as Node);
         // Uzluksiz: har hodisada 0.05 ga yaxlitlanmaydi (trackpad'ning mayda qadamlari to'planadi).
-        const current = scale.get() / fit;
+        const current = transform.get().scale / fit;
         liveScale(
           fit * clampZoomSmooth(wheelZoomSmooth(current, event.deltaY, event.deltaMode)),
           inside ? { x: event.clientX, y: event.clientY } : null,
@@ -248,14 +224,15 @@ export function useBookZoom({
       }
       if (!stage.contains(event.target as Node) || zoom <= BOOK_PAN_ZOOM) return;
       event.preventDefault();
-      panTo({ x: x.get() - event.deltaX, y: y.get() - event.deltaY });
+      const { x, y } = transform.get();
+      panTo({ x: x - event.deltaX, y: y - event.deltaY });
     };
     window.addEventListener("wheel", onWheel, { passive: false });
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("wheel", onWheel);
     };
-  }, [stage, fit, zoom, scale, x, y, liveScale, commitLive, panTo]);
+  }, [stage, fit, zoom, transform, liveScale, commitLive, panTo]);
 
   // Ikki barmoq (pinch): harakat paytida transform, qo'yilganda holatga.
   useEffect(() => {
@@ -267,8 +244,8 @@ export function useBookZoom({
       live.current = true;
       start = {
         distance: distance(event.touches),
-        scale: scale.get(),
-        pan: { x: x.get(), y: y.get() },
+        scale: transform.get().scale,
+        pan: { x: transform.get().x, y: transform.get().y },
         focal: toFocal(point) ?? { x: 0, y: 0 },
       };
     };
@@ -295,8 +272,8 @@ export function useBookZoom({
       const client = inside && Number.isFinite(clientX) ? { x: clientX, y: clientY } : null;
       live.current = true;
       gesture = {
-        scale: scale.get(),
-        pan: { x: x.get(), y: y.get() },
+        scale: transform.get().scale,
+        pan: { x: transform.get().x, y: transform.get().y },
         focal: toFocal(client ?? undefined) ?? { x: 0, y: 0 },
         client,
       };
@@ -328,7 +305,7 @@ export function useBookZoom({
       stage.removeEventListener("touchend", onEnd);
       stage.removeEventListener("touchcancel", onEnd);
     };
-  }, [stage, scale, x, y, toFocal, liveScale, commitLive]);
+  }, [stage, transform, toFocal, liveScale, commitLive]);
 
   // Zoom tinchigach betlar `devicePixelRatio × masshtab` da qayta chiziladi (0.25 qadam bilan —
   // har mayda o'zgarishda emas).
@@ -340,9 +317,7 @@ export function useBookZoom({
   }, [target]);
 
   return {
-    scale,
-    x,
-    y,
+    transform,
     stageSize,
     renderScale,
     /** Kattalashgan: sudrash — pan (varaq ag'darilmaydi). */
@@ -355,7 +330,7 @@ export function useBookZoom({
      */
     isZoomed: () =>
       Math.abs(zoom - 1) > BOOK_PAN_ZOOM - 1 ||
-      (fit > 0 && Math.abs(scale.get() / fit - 1) > BOOK_PAN_ZOOM - 1),
+      (fit > 0 && Math.abs(transform.get().scale / fit - 1) > BOOK_PAN_ZOOM - 1),
     zoomTo,
     toggleAt,
     panTo,

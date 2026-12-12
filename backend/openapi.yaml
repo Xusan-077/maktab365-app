@@ -1199,6 +1199,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/PdfBookAdmin'
           description: ''
+  /api/v1/admin/pdf-books/render-pages-all/:
+    post:
+      operationId: admin_pdf_books_render_pages_all
+      description: 'Audit bilan CRUD: editor/admin yaratadi va tahrirlaydi, o''chirish
+        — faqat admin.'
+      summary: Rasmi tayyor bo'lmagan barcha ochiq kitoblarni navbatga qo'yish (FAQAT
+        admin)
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagesQueued'
+          description: ''
   /api/v1/admin/pdf-books/{id}/:
     get:
       operationId: admin_pdf_books_retrieve
@@ -1360,6 +1378,33 @@ paths:
         — faqat admin.'
       summary: 'OCR so''rash (matn qatlami yo''q kitob): holat `ocr_status` da. Xatolar:
         `ocr_disabled` (503), `no_file`, `ocr_not_needed`, `ocr_in_progress` (409)'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this pdf book.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PdfBookAdmin'
+          description: ''
+  /api/v1/admin/pdf-books/{id}/render-pages/:
+    post:
+      operationId: admin_pdf_books_render_pages
+      description: 'Audit bilan CRUD: editor/admin yaratadi va tahrirlaydi, o''chirish
+        — faqat admin.'
+      summary: 'Bet rasmlarini (qayta) aylantirish: yangi versiya, tayyor bo''lguncha
+        eskisi ko''rsatiladi. Fayl yo''q yoki yuklab olish yopiq — `pages_not_eligible`
+        (409)'
       parameters:
       - in: path
         name: id
@@ -10908,6 +10953,29 @@ components:
       - subjects
       - teachers
       - users
+    PageImages:
+      type: object
+      properties:
+        base_url:
+          type: string
+          description: 'Papka: `<n>-480.webp`, `<n>-1200.webp`, `<n>.json` (n — bet
+            raqami)'
+        aspects:
+          type: array
+          items:
+            type: number
+            format: double
+          description: Har betning bo'yi/eni nisbati
+      required:
+      - aspects
+      - base_url
+    PagesQueued:
+      type: object
+      properties:
+        queued:
+          type: integer
+      required:
+      - queued
     PaginatedBookAdminList:
       type: object
       required:
@@ -11825,6 +11893,20 @@ components:
           type: boolean
           readOnly: true
           description: OCR serverda yoqilganmi (`OCR_ENABLED`)
+        pages_status:
+          allOf:
+          - $ref: '#/components/schemas/PdfPagesStatusEnum'
+          readOnly: true
+        pages_done:
+          type: integer
+          readOnly: true
+        pages_error:
+          type: string
+          readOnly: true
+        pages_eligible:
+          type: boolean
+          readOnly: true
+          description: Bet rasmlari tayyorlanadi (fayl bor va yuklab olish ochiq)
         created_at:
           type: string
           format: date-time
@@ -11847,6 +11929,10 @@ components:
       - ocr_status
       - ocr_updated_at
       - page_count
+      - pages_done
+      - pages_eligible
+      - pages_error
+      - pages_status
       - published_at
       - size_bytes
       - slug
@@ -11952,6 +12038,12 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PublicChapter'
+        page_images:
+          allOf:
+          - $ref: '#/components/schemas/PageImages'
+          nullable: true
+          readOnly: true
+          description: Tayyor bet rasmlari; null — o'qish PDF orqali
       required:
       - chapters
       - cover
@@ -11963,6 +12055,7 @@ components:
       - id
       - language
       - page_count
+      - page_images
       - published_at
       - size_bytes
       - slug
@@ -12048,6 +12141,20 @@ components:
       - read_at
       - read_status
       - updated_at
+    PdfPagesStatusEnum:
+      enum:
+      - none
+      - queued
+      - processing
+      - done
+      - failed
+      type: string
+      description: |-
+        * `none` - Not rendered
+        * `queued` - Queued
+        * `processing` - Processing
+        * `done` - Done
+        * `failed` - Failed
     PdfProgress:
       type: object
       properties:

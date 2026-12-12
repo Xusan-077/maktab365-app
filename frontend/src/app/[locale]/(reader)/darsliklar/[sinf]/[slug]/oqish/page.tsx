@@ -60,5 +60,5 @@ async function ReaderContent({ params }: Pick<Props, "params">) {
     return <PdfReaderLoader slug={slug} />;
   }
   if (book.grade !== grade) permanentRedirect(`/${locale}${readerPath(book)}`);
-  return <PdfReaderLoader bookId={book.id} />;
+  return <PdfReaderLoader bookId={book.id} expectImages={Boolean(book.page_images)} />;
 }

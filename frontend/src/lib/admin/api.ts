@@ -157,6 +157,19 @@ export class AdminApi {
     return unwrap(result);
   }
 
+  /** Bet rasmlarini (qayta) aylantirish navbati (202). */
+  async renderPdfPages(id: string): Promise<AdminPdfBook> {
+    const result = await this.client.POST("/api/v1/admin/pdf-books/{id}/render-pages/", {
+      params: { path: { id } },
+    });
+    return unwrap(result);
+  }
+
+  /** Tayyor bo'lmagan barcha ochiq kitoblarni navbatga qo'yadi. */
+  async renderAllPdfPages(): Promise<{ queued: number }> {
+    return unwrap(await this.client.POST("/api/v1/admin/pdf-books/render-pages-all/"));
+  }
+
   /** Qoralama nusxa: tavsif va mundarija ko'chadi, PDF fayl yo'q. */
   async duplicatePdfBook(id: string): Promise<AdminPdfBook> {
     const result = await this.client.POST("/api/v1/admin/pdf-books/{id}/duplicate/", {
