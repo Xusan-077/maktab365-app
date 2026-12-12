@@ -4394,6 +4394,31 @@ paths:
               schema:
                 $ref: '#/components/schemas/PdfBookDetail'
           description: ''
+  /api/v1/pdf-books/{id}/map/:
+    get:
+      operationId: pdf_books_map
+      description: 'Redis''da keshlanmaydi: savollar va taqdimot nashri kontent versiyasini
+        almashtirmaydi.'
+      summary: 'Kitob xaritasi: mavzularning foni, o''yini va taqdimoti'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookMap'
+          description: ''
   /api/v1/pdf-books/{id}/file-url/:
     get:
       operationId: pdf_books_file_url
@@ -4568,6 +4593,50 @@ paths:
         required: true
       tags:
       - learning
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/me/topic-progress/:
+    get:
+      operationId: me_topic_progress_list
+      summary: Kitobning tugatilgan mavzulari
+      parameters:
+      - in: query
+        name: book
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - learning
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TopicProgress'
+          description: ''
+    post:
+      operationId: me_topic_progress_add
+      summary: Mavzularni tugatilgan deb belgilash (idempotent)
+      tags:
+      - learning
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TopicProgressRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TopicProgressRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TopicProgressRequest'
+        required: true
       security:
       - jwtAuth: []
       responses:
@@ -7255,6 +7324,34 @@ components:
       - reading_mode
       - slug
       - title
+    BookMap:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookMapItem'
+      required:
+      - items
+    BookMapItem:
+      type: object
+      properties:
+        chapter_id:
+          type: string
+          format: uuid
+        image:
+          type: string
+          nullable: true
+          description: Karta foni (ommaviy URL)
+        has_game:
+          type: boolean
+        has_presentation:
+          type: boolean
+      required:
+      - chapter_id
+      - has_game
+      - has_presentation
+      - image
     BookPage:
       type: object
       properties:
@@ -7934,11 +8031,20 @@ components:
           - $ref: '#/components/schemas/SlidesAdmin'
           readOnly: true
           nullable: true
+        map_image:
+          type: string
+          description: '`uploads/` natijasi'
+        map_image_url:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
         children:
           type: array
           items:
             $ref: '#/components/schemas/ChapterLeaf'
       required:
+      - map_image_url
       - page
       - slides
       - title
@@ -8019,7 +8125,16 @@ components:
           - $ref: '#/components/schemas/SlidesAdmin'
           readOnly: true
           nullable: true
+        map_image:
+          type: string
+          description: '`uploads/` natijasi'
+        map_image_url:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
       required:
+      - map_image_url
       - page
       - slides
       - title
@@ -8038,6 +8153,9 @@ components:
           type: string
         page:
           type: integer
+        map_image:
+          type: string
+          description: '`uploads/` natijasi'
       required:
       - page
       - title
@@ -8053,6 +8171,9 @@ components:
           type: string
         page:
           type: integer
+        map_image:
+          type: string
+          description: '`uploads/` natijasi'
         children:
           type: array
           items:
@@ -11789,10 +11910,15 @@ components:
           type: string
           format: date-time
           nullable: true
+        has_map:
+          type: boolean
+          readOnly: true
+          description: 'Ro''yxatda: mundarijasi bor kitob (xarita ochiladi)'
       required:
       - cover
       - cover_small
       - grade
+      - has_map
       - id
       - language
       - page_count
@@ -12022,6 +12148,10 @@ components:
           type: string
           format: date-time
           nullable: true
+        has_map:
+          type: boolean
+          readOnly: true
+          description: 'Ro''yxatda: mundarijasi bor kitob (xarita ochiladi)'
         description:
           type: string
         cover_large:
@@ -12051,6 +12181,7 @@ components:
       - cover_small
       - description
       - grade
+      - has_map
       - has_text_layer
       - id
       - language
@@ -16078,6 +16209,28 @@ components:
       required:
       - content
       - title
+    TopicProgress:
+      type: object
+      properties:
+        chapter_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 500
+      required:
+      - chapter_ids
+    TopicProgressRequest:
+      type: object
+      properties:
+        chapter_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 500
+      required:
+      - chapter_ids
     UploadRequestKindEnum:
       enum:
       - cover

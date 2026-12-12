@@ -182,3 +182,11 @@ class ResultsSerializer(serializers.Serializer):
     in_progress = PdfLibraryItemSerializer(many=True)
     review = PdfLibraryItemSerializer(many=True)
     review_after_days = serializers.IntegerField()
+
+
+class TopicProgressSerializer(serializers.Serializer):
+    chapter_ids = serializers.ListField(child=serializers.UUIDField(), max_length=500)
+
+
+class TopicProgressQuerySerializer(serializers.Serializer):
+    book = serializers.UUIDField()

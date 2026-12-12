@@ -26,6 +26,8 @@ export const pdfKeys = {
   results: () => ["pdf-results"] as const,
   goals: () => ["pdf-goals"] as const,
   bookmarks: () => ["pdf-bookmarks"] as const,
+  bookMap: (id: string) => ["pdf-books", "map", id] as const,
+  topicProgress: (bookId: string) => ["pdf-topic-progress", bookId] as const,
 };
 
 export const pdfQueries = {
@@ -60,6 +62,17 @@ export const pdfQueries = {
       queryKey: pdfKeys.bookBySlug(slug),
       queryFn: () => getPdfBooksApi().bookBySlug(slug),
       staleTime: PUBLIC_STALE_MS,
+    }),
+  bookMap: (id: string) =>
+    queryOptions({
+      queryKey: pdfKeys.bookMap(id),
+      queryFn: () => getPdfBooksApi().bookMap(id),
+      staleTime: PUBLIC_STALE_MS,
+    }),
+  topicProgress: (bookId: string) =>
+    queryOptions({
+      queryKey: pdfKeys.topicProgress(bookId),
+      queryFn: () => getPdfBooksApi().topicProgress(bookId),
     }),
   /** Imzolangan URL: har ochilishda yangi olinadi, keshlanmaydi. */
   fileUrl: (id: string) =>

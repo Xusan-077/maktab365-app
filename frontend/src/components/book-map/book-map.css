@@ -1,0 +1,61 @@
+/* Kitob xaritasi: faqat transform/opacity harakati (kuchsiz elektron doska uchun). */
+.map-region {
+  content-visibility: auto;
+}
+
+.map-hop {
+  animation: map-hop 1.6s ease-in-out infinite;
+}
+
+@keyframes map-hop {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  75% {
+    transform: translateY(-9px);
+  }
+  88% {
+    transform: translateY(-2px);
+  }
+}
+
+/* Hudud bosilganda bezaklar bir marta sakraydi. */
+.map-poke .map-deco-art {
+  animation: map-poke 0.6s ease-out;
+}
+
+@keyframes map-poke {
+  40% {
+    transform: translateY(-12px) scale(1.08);
+  }
+  70% {
+    transform: translateY(2px);
+  }
+}
+
+/* Parallax: brauzer scroll animatsiyasini bilmasa — bezak joyida turadi. */
+@supports (animation-timeline: view()) {
+  .map-deco {
+    animation: map-drift linear both;
+    animation-timeline: view();
+  }
+}
+
+@keyframes map-drift {
+  from {
+    transform: translateY(28px);
+  }
+  to {
+    transform: translateY(-28px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-hop,
+  .map-deco,
+  .map-poke .map-deco-art {
+    animation: none;
+  }
+}

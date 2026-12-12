@@ -22,6 +22,7 @@ export type GoalInput = Schemas["GoalWriteRequest"];
 export type GoalPatch = Schemas["PatchedGoalWriteRequest"];
 export type ChapterHit = Schemas["ChapterHit"];
 export type ReadEvent = Schemas["EventKindEnum"];
+export type BookMapItem = Schemas["BookMapItem"];
 
 export const PDF_PAGE_SIZE = 24;
 
@@ -77,6 +78,29 @@ export class PdfBooksApi {
   async book(id: string): Promise<PdfBookDetail> {
     const result = await this.client.GET("/api/v1/pdf-books/{id}/", { params: { path: { id } } });
     return unwrap(result);
+  }
+
+  /** Xarita qo'shimchasi: mavzularning foni, o'yini va taqdimoti. */
+  async bookMap(id: string): Promise<BookMapItem[]> {
+    const result = await this.client.GET("/api/v1/pdf-books/{id}/map/", {
+      params: { path: { id } },
+    });
+    return unwrap(result).items;
+  }
+
+  async topicProgress(bookId: string): Promise<string[]> {
+    const result = await this.client.GET("/api/v1/me/topic-progress/", {
+      params: { query: { book: bookId } },
+    });
+    return unwrap(result).chapter_ids;
+  }
+
+  /** Idempotent. */
+  async completeTopics(chapterIds: string[]): Promise<void> {
+    const result = await this.client.POST("/api/v1/me/topic-progress/", {
+      body: { chapter_ids: chapterIds },
+    });
+    if (result.response.status >= 400) throw toApiError(result.response, result.error);
   }
 
   /** Anonim statistika hodisasi (ochilish yoki sahifa); javobsiz, xato bo'lsa jim. */

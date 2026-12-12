@@ -39,6 +39,12 @@ class ChapterLeafSerializer(serializers.Serializer):
     title = serializers.CharField(allow_blank=True, trim_whitespace=False)
     page = serializers.IntegerField()
     slides = SlidesAdminSerializer(read_only=True, allow_null=True)
+    map_image = StoredPathField(
+        "images", storage=covers_storage, required=False, help_text="`uploads/` natijasi"
+    )
+    map_image_url = serializers.FileField(
+        source="map_image", use_url=True, read_only=True, allow_null=True
+    )
 
 
 class ChapterSerializer(ChapterLeafSerializer):
@@ -281,9 +287,15 @@ class PdfBookSerializer(serializers.Serializer):
     language = serializers.CharField()
     unverified = serializers.SerializerMethodField()
     published_at = serializers.DateTimeField(allow_null=True)
+    has_map = serializers.SerializerMethodField(
+        help_text="Ro'yxatda: mundarijasi bor kitob (xarita ochiladi)"
+    )
 
     def get_unverified(self, book) -> bool:
         return book.status != "published"
+
+    def get_has_map(self, book) -> bool:
+        return getattr(book, "has_map", False)
 
 
 class PublicChapterLeafSerializer(serializers.Serializer):
@@ -346,3 +358,14 @@ class PdfDownloadSerializer(serializers.Serializer):
 class PdfFileUrlSerializer(serializers.Serializer):
     url = serializers.CharField(help_text="Qisqa muddatli URL (S3: imzolangan; dev: backend yo'li)")
     expires_in = serializers.IntegerField()
+
+
+class BookMapItemSerializer(serializers.Serializer):
+    chapter_id = serializers.UUIDField()
+    image = serializers.CharField(allow_null=True, help_text="Karta foni (ommaviy URL)")
+    has_game = serializers.BooleanField()
+    has_presentation = serializers.BooleanField()
+
+
+class BookMapSerializer(serializers.Serializer):
+    items = BookMapItemSerializer(many=True)

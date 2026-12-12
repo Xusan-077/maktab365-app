@@ -17,6 +17,7 @@ const item = (over: Partial<PdfBook> = {}): PdfBook => ({
   cover: null,
   cover_small: null,
   language: "uz",
+  has_map: false,
   unverified: false,
   published_at: "2026-10-22T00:00:00Z",
   ...over,

@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BookHero } from "@/components/book/BookHero";
+import { ViewSwitch } from "@/components/book-map/ViewSwitch";
 import { BookSaveButton } from "@/components/book/BookSaveButton";
 import { JsonLd } from "@/components/pdf/JsonLd";
 import { Reveal } from "@/components/ui/reveal";
@@ -82,6 +83,12 @@ export async function BookPageContent({
   return (
     <>
       {!book.unverified && <RecordRecentBook book={toRecent(book)} />}
+
+      {!panel && book.chapters.length > 0 && (
+        <div className="flex justify-center px-4 pt-6">
+          <ViewSwitch book={bookRef} active="book" />
+        </div>
+      )}
 
       <BookHero
         book={book}

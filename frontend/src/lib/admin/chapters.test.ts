@@ -135,9 +135,10 @@ describe("fromApi", () => {
         title: "Kirish",
         page: 1,
         slides: null,
-        children: [{ id: "2", title: "Maqsad", page: 2, slides: null }],
+        map_image_url: null,
+        children: [{ id: "2", title: "Maqsad", page: 2, slides: null, map_image_url: null }],
       },
-      { id: "3", title: "Algebra", page: 5, slides: null },
+      { id: "3", title: "Algebra", page: 5, slides: null, map_image_url: null },
     ]);
     expect(rows.map((r) => [r.title, r.page, r.children.length])).toEqual([
       ["Kirish", "1", 1],
@@ -154,9 +155,10 @@ describe("saqlangan bo'limlar: id va prezentatsiya", () => {
       title: "Kirish",
       page: 1,
       slides: { name: "a.pdf", page_count: 4, size_bytes: 10, updated_at: null },
-      children: [{ id: "c1a", title: "Maqsad", page: 2, slides: null }],
+      map_image_url: null,
+      children: [{ id: "c1a", title: "Maqsad", page: 2, slides: null, map_image_url: null }],
     },
-    { id: "c2", title: "Algebra", page: 5, slides: null },
+    { id: "c2", title: "Algebra", page: 5, slides: null, map_image_url: null },
   ];
 
   it("fromApi id'ni saqlaydi, toPayload uni qaytarib yuboradi (prezentatsiya yo'qolmasin)", () => {
@@ -294,5 +296,19 @@ describe("parseBulk: «I bob» sarlavhalari", () => {
       ["Kitob haqida bob", []],
       ["Mashqlar", []],
     ]);
+  });
+});
+
+describe("parseBulk — JSON", () => {
+  it("reads titles and pages with nested children, skipping broken items", () => {
+    const { rows, skipped } = parseBulk(
+      '[{"title":"I bob","start_page":5,"children":[{"title":"1-§","page":6},{"title":""}]}]',
+    );
+    expect(rows.map((r) => [r.title, r.page, r.children.length])).toEqual([["I bob", "5", 1]]);
+    expect(skipped).toBe(1);
+  });
+
+  it("reports unreadable JSON instead of guessing", () => {
+    expect(parseBulk("[{oops")).toEqual({ rows: [], skipped: 1 });
   });
 });

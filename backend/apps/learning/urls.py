@@ -15,6 +15,7 @@ urlpatterns = [
         views.PdfBookmarkDetailView.as_view(),
         name="me-pdf-bookmark",
     ),
+    path("me/topic-progress/", views.TopicProgressView.as_view(), name="me-topic-progress"),
     path("me/events/", views.EventView.as_view(), name="me-events"),
     path("me/recent/", views.RecentView.as_view(), name="me-recent"),
     path("me/dashboard/", views.DashboardView.as_view(), name="me-dashboard"),

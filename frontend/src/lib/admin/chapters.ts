@@ -7,6 +7,9 @@ export interface ChapterRow {
   page: string;
   /** Saqlangan bo'lim id'si: yo'q bo'lsa qator hali saqlanmagan (prezentatsiya biriktirib bo'lmaydi). */
   id?: string;
+  /** Xarita rasmi: `uploads/` yo'li. `undefined` — o'zgarmagan (yuborilmaydi), `""` — olib tashlash. */
+  mapImage?: string;
+  mapImageUrl?: string | null;
 }
 
 export interface ChapterDraft extends ChapterRow {
@@ -34,11 +37,13 @@ export function fromApi(chapters: readonly AdminChapter[]): ChapterDraft[] {
     id: chapter.id,
     title: chapter.title,
     page: String(chapter.page),
+    mapImageUrl: chapter.map_image_url,
     children: (chapter.children ?? []).map((child) => ({
       key: newKey(),
       id: child.id,
       title: child.title,
       page: String(child.page),
+      mapImageUrl: child.map_image_url,
     })),
   }));
 }
@@ -62,17 +67,22 @@ export function withoutBlankRows(drafts: readonly ChapterDraft[]): ChapterDraft[
     .map((draft) => ({ ...draft, children: draft.children.filter((child) => !isBlank(child)) }));
 }
 
+const mapImage = (row: ChapterRow) =>
+  row.mapImage === undefined ? undefined : { map_image: row.mapImage };
+
 export function toPayload(drafts: readonly ChapterDraft[]): AdminChapterInput[] {
   // `id` bilan yuborilgan bo'lim joyida yangilanadi: prezentatsiyasi saqlanadi.
   return withoutBlankRows(drafts).map((draft) => ({
     ...(draft.id && { id: draft.id }),
     title: draft.title.trim(),
     page: Number(draft.page),
+    ...mapImage(draft),
     ...(draft.children.length > 0 && {
       children: draft.children.map((child) => ({
         ...(child.id && { id: child.id }),
         title: child.title.trim(),
         page: Number(child.page),
+        ...mapImage(child),
       })),
     }),
   }));
@@ -182,6 +192,40 @@ export interface BulkResult {
   skipped: number;
 }
 
+interface JsonChapter {
+  title?: unknown;
+  page?: unknown;
+  start_page?: unknown;
+  children?: unknown;
+}
+
+/** `[{"title": "...", "page": 5, "children": [...]}]` (`start_page` ham qabul qilinadi). */
+function parseJson(text: string): BulkResult {
+  let skipped = 0;
+  const toRow = (item: JsonChapter): ChapterRow | null => {
+    const title = typeof item?.title === "string" ? item.title.trim() : "";
+    const page = Number(item?.page ?? item?.start_page);
+    if (title && Number.isInteger(page) && page >= 1) {
+      return { key: newKey(), title, page: String(page) };
+    }
+    skipped += 1;
+    return null;
+  };
+  const list = (value: unknown) => (Array.isArray(value) ? (value as JsonChapter[]) : []);
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return { rows: [], skipped: 1 };
+  }
+  const rows = list(data).flatMap((item) => {
+    const row = toRow(item);
+    const children = list(item?.children).flatMap((child) => toRow(child) ?? []);
+    return row ? [{ ...row, children }] : [];
+  });
+  return { rows, skipped };
+}
+
 /**
  * "1. Kirish ........ 5" kabi qatorlarni sarlavha va betga ajratadi. Oxirgi son — bet; undan oldingi
  * nuqta/chiziqcha/bo'shliqlar tashlanadi. Chekinish (bo'shliq/tab) yoki "1.2" raqamlash — ichki
@@ -191,6 +235,7 @@ export interface BulkResult {
  * ichidagi bo'limlar (level 1); birinchi bobdan oldingi qatorlar (Kirish…) yuqori darajada.
  */
 export function parseBulk(text: string): BulkResult {
+  if (text.trimStart().startsWith("[")) return parseJson(text);
   const rows: ChapterDraft[] = [];
   let skipped = 0;
   const lines = text.split(/\r?\n/);

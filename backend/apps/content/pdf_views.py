@@ -4,7 +4,7 @@ import re
 from email.utils import formatdate
 
 from django.core.files.storage import default_storage
-from django.db.models import Count, Q
+from django.db.models import Count, Exists, OuterRef, Q
 from django.http import HttpResponse, StreamingHttpResponse
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
@@ -17,9 +17,11 @@ from rest_framework.views import APIView
 from apps.core.file_access import FILE_URL_THROTTLES, check_origin, log_file_url
 
 from . import pdf_storage as storage
+from .book_map import map_items
 from .cache import public_cached
 from .models import BookLanguage, PdfBook, PdfBookChapter, Subject, SubjectGroup
 from .pdf_serializers import (
+    BookMapSerializer,
     ChapterHitSerializer,
     PdfBookDetailSerializer,
     PdfBookSerializer,
@@ -53,7 +55,9 @@ class PdfBookListView(PublicView, generics.ListAPIView):
 
     def get_queryset(self):
         request = self.request
-        books = public_pdf_books()
+        books = public_pdf_books().annotate(
+            has_map=Exists(PdfBookChapter.objects.filter(book=OuterRef("pk")))
+        )
         if (grade := _int_param(request, "grade")) is not None:
             books = books.filter(grade=grade)
         if subject := request.query_params.get("subject"):
@@ -169,6 +173,23 @@ class PdfBookDetailView(PublicView, APIView):
     def get(self, request, pk):
         book = _visible_book_or_404(request, pk)
         return Response(PdfBookDetailSerializer(book, context={"request": request}).data)
+
+
+class PdfBookMapView(PublicView, APIView):
+    """Redis'da keshlanmaydi: savollar va taqdimot nashri kontent versiyasini almashtirmaydi."""
+
+    @extend_schema(
+        operation_id="pdf_books_map",
+        responses=BookMapSerializer,
+        summary="Kitob xaritasi: mavzularning foni, o'yini va taqdimoti",
+        tags=TAGS,
+    )
+    def get(self, request, pk):
+        book = _visible_book_or_404(request, pk)
+        response = Response(BookMapSerializer({"items": map_items(book)}).data)
+        response["Cache-Control"] = "public, max-age=60"
+        response["Vary"] = "Authorization"
+        return response
 
 
 CHAPTER_HITS = 8
