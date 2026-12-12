@@ -194,11 +194,14 @@ function SelectPopup({
     };
   }, [sheet]);
 
+  // `position` emas, `ready`: ro'yxatning o'z scroll'i ham joylashuvni yangilaydi — bog'lansa,
+  // har aylantirishda faol variantga qaytib, ro'yxat qotib qolardi.
   useEffect(() => {
+    if (!ready) return;
     listRef.current
       ?.querySelector<HTMLElement>(`[data-index="${active}"]`)
       ?.scrollIntoView({ block: "nearest" });
-  }, [active, position]);
+  }, [active, ready]);
 
   const activeId = active >= 0 && active < visible.length ? `${listboxId}-${active}` : undefined;
 
