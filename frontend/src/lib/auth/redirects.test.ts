@@ -46,6 +46,15 @@ describe("resolveAuthRedirect", () => {
     expect(go("/kabinet", { user: {} })).toBeNull();
   });
 
+  it("editor: onboarding tugamagan bo'lsa ham /admin ochiladi, kirish sahifasidan → /admin", () => {
+    for (const onboarded of [true, false]) {
+      const editor: RedirectSession = { user: { role: "teacher", staff: "editor", onboarded } };
+      expect(go("/admin", editor)).toBeNull();
+      expect(go("/admin/kitoblar", editor)).toBeNull();
+      expect(go("/kirish", editor)).toBe("/admin");
+    }
+  });
+
   it("admin: ochiq saytni oddiy foydalanuvchidek ko'radi (yo'naltirilmaydi)", () => {
     const admin: RedirectSession = { user: { role: "teacher", staff: "admin", onboarded: true } };
     for (const path of [
