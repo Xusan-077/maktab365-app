@@ -20,6 +20,10 @@ npm run dev        # http://localhost:3000
 
 Yoki ildizdan: `make dev`. Boshqa buyruqlar: `make test`, `make lint`, `make schema`, `make types`, `make e2e`; `make migrate` — migratsiyalar. `make dev` Docker (postgres, redis, backend, worker) va frontend'ni ko'taradi; tekshiruv: http://localhost:3000/uz/dev/api-status backend "ok" ko'rsatadi, `make smoke` shuni avtomatik tekshiradi; `make e2e` — Playwright (auth oqimi).
 
+## Bet rasmlari (tez o'qish)
+
+PDF yuklangach `pages` navbati (`docker compose up -d pages-worker`, `--concurrency=1`) har betni 480 va 1200px WebP + matn JSON'iga aylantiradi. Rasmi tayyor darslik o'qish oynasida rasm bilan ochiladi (avval 480px, keyin 1200px; matn JSON'i undan keyin, fonda), qolganlari — avvalgidek pdf.js bilan. Yuklab olish o'chirilgan kitoblar aylantirilmaydi. Mavjud kitoblar: `docker compose exec backend python manage.py render_pages --book <slug>`; admin panelda «Qayta aylantirish» va «Hammasini aylantirish». Sozlash: [`DEPLOY_BOOKS.md`](DEPLOY_BOOKS.md).
+
 ## So'z o'yini
 
 Ingliz va rus tili uchun so'z o'yini: `/games` da ikki til kartasi → «O'ynash» modalida tur va sozlamalar → `/games/soz-oyini/oynash` (so'zlar ekranning o'zida ketma-ket chiqadi). Admin: `/admin/soz-bazasi`.

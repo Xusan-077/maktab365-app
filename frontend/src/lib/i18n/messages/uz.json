@@ -2375,6 +2375,32 @@
       "label": "Filtrlar",
       "withCount": "Filtrlar ({count})",
       "show": "Natijalarni ko'rsatish"
+    },
+    "pageImages": {
+      "title": "Bet rasmlari",
+      "description": "Betlar rasmga aylantirilgach o'qish oynasi ancha tez ochiladi. Tayyor bo'lguncha PDF ko'rsatiladi.",
+      "closed": "Yuklab olish o'chirilgan: betlar ommaviy saqlashga chiqarilmaydi, kitob PDF ko'rinishida ochiladi.",
+      "status": {
+        "none": "Rasm yo'q",
+        "queued": "Navbatda",
+        "processing": "Aylantirilmoqda {done}/{total}",
+        "done": "Rasmlar tayyor",
+        "failed": "Aylantirilmadi",
+        "closed": "Faqat PDF"
+      },
+      "errors": {
+        "render_failed": "Betlarni aylantirib bo'lmadi.",
+        "no_public_storage": "Ommaviy saqlash sozlanmagan.",
+        "generic": "Noma'lum xato."
+      },
+      "render": "Aylantirish",
+      "rerender": "Qayta aylantirish",
+      "rerenderLabel": "«{title}» betlarini aylantirish",
+      "queued": "Navbatga qo'yildi",
+      "renderAll": "Hammasini aylantirish",
+      "renderAllTitle": "Hamma kitoblar aylantirilsinmi?",
+      "renderAllDescription": "Rasmi tayyor bo'lmagan barcha ochiq kitoblar navbatga qo'yiladi. Bu uzoq davom etishi mumkin.",
+      "allQueued": "Navbatga qo'yildi: {count}"
     }
   },
   "pdfBooks": {

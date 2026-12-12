@@ -7,6 +7,7 @@ from django.core.files.storage import default_storage
 from django.db import transaction
 from django.utils import timezone
 
+from . import page_images
 from . import pdf_storage as storage
 from .admin_services import EDITORS, InvalidTransition, TransitionForbidden, UploadError
 from .cache import is_staff
@@ -251,6 +252,11 @@ def activate(book: PdfBook, key: str, upload_id: str = "", ocr: bool = False) ->
         if not ocr:
             book.ocr_status, book.ocr_error, book.ocr_updated_at = OcrStatus.NONE, "", None
         book.save()
+        # Eski fayl rasmlari darrov bekor (yangisi tayyor bo'lguncha o'qish pdf.js'da).
+        page_images.discard(book)
+        # To'g'ridan-to'g'ri `pages` navbatiga: `prepare_pdf_files` (asosiy navbat) ni kutmaydi.
+        # Yozuvdan keyin qayta o'qiladi — so'rovdagi eskirgan `book` holatni ustiga yozmaydi.
+        transaction.on_commit(lambda: page_images.request(PdfBook.objects.get(pk=book.pk)))
         if old_key and old_key != key:
             transaction.on_commit(lambda: storage.delete(old_key))
         if old_download:
@@ -312,6 +318,10 @@ def delete_book(book: PdfBook) -> None:
         storage.delete_strict(key)
     for key in dict.fromkeys(k for k in cover_keys if k):
         storage.delete_strict(key, covers_storage())
+    try:
+        page_images.remove_versions(book.pk, [book.pages_version, book.pages_pending_version])
+    except Exception as exc:  # noqa: BLE001 — boto/OS xatolari turli; mijozga bitta kod
+        raise storage.PdfError("storage_error", 502) from exc
     book.delete()
 
 

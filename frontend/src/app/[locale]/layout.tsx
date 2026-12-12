@@ -10,7 +10,6 @@ import { PreferencesProvider } from "@/components/layout/PreferencesProvider";
 import { QueryProvider } from "@/components/layout/QueryProvider";
 import { ServiceWorkerRegister } from "@/components/layout/ServiceWorkerRegister";
 import { SkipLink } from "@/components/layout/SkipLink";
-import { MotionProvider } from "@/components/ui/motion";
 import { Toaster } from "@/components/ui/Toast";
 import { routing } from "@/lib/i18n/routing";
 import { OG_IMAGES, SITE_URL } from "@/lib/i18n/seo";
@@ -132,17 +131,15 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
         <NextIntlClientProvider locale={locale}>
           <QueryProvider>
             <AuthProvider>
-              <MotionProvider>
-                <PreferencesProvider />
-                <SkipLink />
-                <ServiceWorkerRegister />
-                {children}
-                <Toaster />
-                <AuthModal />
-                <Suspense>
-                  <AuthModalUrlOpener />
-                </Suspense>
-              </MotionProvider>
+              <PreferencesProvider />
+              <SkipLink />
+              <ServiceWorkerRegister />
+              {children}
+              <Toaster />
+              <AuthModal />
+              <Suspense>
+                <AuthModalUrlOpener />
+              </Suspense>
             </AuthProvider>
           </QueryProvider>
         </NextIntlClientProvider>

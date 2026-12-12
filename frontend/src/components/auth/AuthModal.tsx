@@ -6,7 +6,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { getSession, signIn } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import { Dialog } from "@/components/ui/Dialog";
-import { EASE_OUT, m } from "@/components/ui/motion";
 import { useAuthErrorText } from "@/hooks/useAuthErrorText";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { GOOGLE_PROVIDER } from "@/lib/auth/config";
@@ -73,11 +72,8 @@ export function AuthModal() {
       className={mobile ? "pb-[env(safe-area-inset-bottom)]" : "max-w-[420px]"}
     >
       {open && (
-        <m.div
-          initial={{ opacity: 0, y: mobile ? 24 : 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.24, ease: EASE_OUT }}
-          className="flex flex-col gap-5"
+        <div
+          className="flex animate-[ui-rise_240ms_cubic-bezier(0.22,1,0.36,1)] flex-col gap-5"
           data-testid="auth-modal"
         >
           {error && <FormAlert>{errorText(error)}</FormAlert>}
@@ -103,7 +99,7 @@ export function AuthModal() {
             }
           />
           <p className="text-muted text-center text-xs">{t("guestNote")}</p>
-        </m.div>
+        </div>
       )}
     </Dialog>
   );

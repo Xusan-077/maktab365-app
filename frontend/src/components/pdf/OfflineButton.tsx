@@ -7,11 +7,15 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { resolveFileUrl } from "@/lib/pdf/file-url";
+import type { PageImages } from "@/lib/pdf/image-document";
 import {
   downloadWarnings,
   isOfflineSupported,
   isSavedOffline,
+  PAGE_BYTES_ESTIMATE,
   removeOffline,
+  savedPageImages,
+  savePagesOffline,
   savePdfOffline,
   storageEstimate,
   type OfflineBook,
@@ -21,6 +25,8 @@ import { formatBytes } from "@/lib/utils/bytes";
 
 export type OfflineButtonBook = Pick<OfflineBook, "id" | "slug" | "grade" | "title"> & {
   sizeBytes: number;
+  /** Bet rasmlari tayyor kitob: PDF o'rniga rasmlar saqlanadi. */
+  images?: PageImages | null;
 };
 
 type State =
@@ -32,7 +38,7 @@ type State =
   | { kind: "error" };
 
 /**
- * «Oflayn saqlash»: butun PDF qurilma xotirasiga yuklanadi (saqlashdan oldin hajm va xotira haqida
+ * «Oflayn saqlash»: kitob (bet rasmlari yoki butun PDF) qurilma xotirasiga yuklanadi (saqlashdan oldin hajm va xotira haqida
  * ogohlantirish), keyin internetsiz ochiladi. Saqlangan bo'lsa «O'chirish».
  */
 export function OfflineButton({ book }: { book: OfflineButtonBook }) {
@@ -40,11 +46,12 @@ export function OfflineButton({ book }: { book: OfflineButtonBook }) {
   const queryClient = useQueryClient();
   const [state, setState] = useState<State>({ kind: "unknown" });
   const abort = useRef<AbortController | null>(null);
+  const sizeBytes = book.images ? book.images.aspects.length * PAGE_BYTES_ESTIMATE : book.sizeBytes;
 
   useEffect(() => {
     let cancelled = false;
     void isSavedOffline(book.id).then((saved) => {
-      if (!cancelled) setState({ kind: saved ? "saved" : "idle" });
+      if (!cancelled) setState({ kind: saved || savedPageImages(book.id) ? "saved" : "idle" });
     });
     return () => {
       cancelled = true;
@@ -56,14 +63,21 @@ export function OfflineButton({ book }: { book: OfflineButtonBook }) {
     abort.current = new AbortController();
     setState({ kind: "saving", progress: 0 });
     try {
-      const { url } = await queryClient.fetchQuery(pdfQueries.fileUrl(book.id));
-      await savePdfOffline({
+      const shared = {
         book: { id: book.id, slug: book.slug, grade: book.grade, title: book.title },
-        url: resolveFileUrl(url, window.location.origin),
-        expectedBytes: book.sizeBytes,
         signal: abort.current.signal,
-        onProgress: (progress) => setState({ kind: "saving", progress }),
-      });
+        onProgress: (progress: number) => setState({ kind: "saving", progress }),
+      };
+      if (book.images) {
+        await savePagesOffline({ ...shared, images: book.images });
+      } else {
+        const { url } = await queryClient.fetchQuery(pdfQueries.fileUrl(book.id));
+        await savePdfOffline({
+          ...shared,
+          url: resolveFileUrl(url, window.location.origin),
+          expectedBytes: book.sizeBytes,
+        });
+      }
       setState({ kind: "saved" });
     } catch (error) {
       setState(
@@ -73,7 +87,7 @@ export function OfflineButton({ book }: { book: OfflineButtonBook }) {
   }, [book, queryClient]);
 
   const start = async () => {
-    const warnings = downloadWarnings(book.sizeBytes, await storageEstimate());
+    const warnings = downloadWarnings(sizeBytes, await storageEstimate());
     if (warnings.length > 0) setState({ kind: "confirm", warnings });
     else void begin();
   };
@@ -85,7 +99,7 @@ export function OfflineButton({ book }: { book: OfflineButtonBook }) {
       {state.kind === "idle" && (
         <Button variant="secondary" onClick={() => void start()} data-testid="offline-save">
           <CloudDownload className="size-4" aria-hidden />
-          {book.sizeBytes > 0 ? t("saveSize", { size: formatBytes(book.sizeBytes) }) : t("save")}
+          {sizeBytes > 0 ? t("saveSize", { size: formatBytes(sizeBytes) }) : t("save")}
         </Button>
       )}
       {state.kind === "confirm" && (
@@ -96,7 +110,7 @@ export function OfflineButton({ book }: { book: OfflineButtonBook }) {
         >
           <p className="text-sm" data-testid="offline-warning">
             {state.warnings.includes("large") && (
-              <span className="block">{t("warnLarge", { size: formatBytes(book.sizeBytes) })}</span>
+              <span className="block">{t("warnLarge", { size: formatBytes(sizeBytes) })}</span>
             )}
             {state.warnings.includes("space") && <span className="block">{t("warnSpace")}</span>}
           </p>

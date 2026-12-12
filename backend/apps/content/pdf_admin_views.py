@@ -12,6 +12,7 @@ from apps.core.admin_download import cover_response, safe_filename
 from apps.core.throttling import PdfUploadThrottle
 
 from . import ocr as ocr_service
+from . import page_images
 from . import pdf_services as services
 from . import pdf_storage as storage
 from . import slides_services as slides
@@ -19,6 +20,7 @@ from .admin_services import UploadError
 from .admin_views import TAG, AdminViewSet, IsAdmin
 from .models import BookLanguage, PdfBook, PdfBookChapter
 from .pdf_serializers import (
+    PagesQueuedSerializer,
     PdfBookAdminSerializer,
     PdfDownloadSerializer,
     PdfTransitionSerializer,
@@ -68,7 +70,7 @@ class PdfBookAdminViewSet(AdminViewSet):
 
     def get_permissions(self):
         # Prezentatsiyani olib tashlash kitobni o'chirish kabi — faqat admin.
-        if self.action in ("slides_delete", "download", "cover_download"):
+        if self.action in ("slides_delete", "download", "cover_download", "render_pages_all"):
             return [IsAdmin()]
         return super().get_permissions()
 
@@ -205,6 +207,41 @@ class PdfBookAdminViewSet(AdminViewSet):
         fresh = self.get_queryset().get(pk=book.pk)
         data = PdfBookAdminSerializer(fresh, context=self.get_serializer_context()).data
         return Response(data, status=202)
+
+    @extend_schema(
+        operation_id="admin_pdf_books_render_pages",
+        tags=TAG,
+        summary=(
+            "Bet rasmlarini (qayta) aylantirish: yangi versiya, tayyor bo'lguncha eskisi "
+            "ko'rsatiladi. Fayl yo'q yoki yuklab olish yopiq — `pages_not_eligible` (409)"
+        ),
+        request=None,
+        responses={202: PdfBookAdminSerializer},
+    )
+    @action(detail=True, methods=["post"], url_path="render-pages")
+    def render_pages(self, request, pk=None):
+        book = self.get_object()
+        with transaction.atomic():
+            if not page_images.request(book, force=True):
+                raise UploadError("pages_not_eligible", 409)
+            self.log("render_pages", book)
+        fresh = self.get_queryset().get(pk=book.pk)
+        data = PdfBookAdminSerializer(fresh, context=self.get_serializer_context()).data
+        return Response(data, status=202)
+
+    @extend_schema(
+        operation_id="admin_pdf_books_render_pages_all",
+        tags=TAG,
+        summary="Rasmi tayyor bo'lmagan barcha ochiq kitoblarni navbatga qo'yish (FAQAT admin)",
+        request=None,
+        responses={202: PagesQueuedSerializer},
+    )
+    @action(detail=False, methods=["post"], url_path="render-pages-all")
+    def render_pages_all(self, request):
+        books = PdfBook.objects.exclude(file="").filter(allow_download=True)
+        with transaction.atomic():
+            queued = sum(page_images.request(book) for book in books.order_by("grade", "slug"))
+        return Response({"queued": queued}, status=202)
 
     @extend_schema(
         operation_id="admin_pdf_books_upload_init",

@@ -59,6 +59,14 @@ services:
     depends_on:
       - backend
 
+  # Bet rasmlari (`pages` navbati): bittadan, asosiy worker'ni to'smaydi.
+  pages-worker:
+    <<: *backend
+    command: watchfiles --filter python "celery -A config worker -l info -Q pages --concurrency=1 -n pages@%h" /app
+    ports: []
+    depends_on:
+      - backend
+
   # Lokal Telegram bot kirishi: Telegram localhost'ga webhook yubora olmaydi, shuning uchun
   # update'lar getUpdates bilan olinadi. Ixtiyoriy: `docker compose --profile telegram up -d`.
   # backend/.env da TELEGRAM_BOT_TOKEN/USERNAME/WEBHOOK_SECRET bo'lishi va webhook o'chiq bo'lishi kerak.

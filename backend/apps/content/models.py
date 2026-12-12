@@ -108,6 +108,16 @@ class PdfBookQuerySet(models.QuerySet):
         return self.filter(status=PdfBookStatus.PUBLISHED).exclude(file="")
 
 
+class PagesStatus(models.TextChoices):
+    """Bet rasmlari (`page_images.py`) holati."""
+
+    NONE = "none", "Not rendered"
+    QUEUED = "queued", "Queued"
+    PROCESSING = "processing", "Processing"
+    DONE = "done", "Done"
+    FAILED = "failed", "Failed"
+
+
 class PdfBook(UUIDModel, TimeStampedModel):
     """PDF darslik: fayl obyekt saqlashda (DB'da emas), o'quvchi sahifa-sahifa o'qiydi."""
 
@@ -161,6 +171,17 @@ class PdfBook(UUIDModel, TimeStampedModel):
     )
     ocr_error = models.CharField(max_length=64, blank=True, editable=False)
     ocr_updated_at = models.DateTimeField(null=True, blank=True, editable=False)
+    # Bet rasmlari: e'lon qilingan versiya va hozir aylantirilayotgani (`page_images.py`).
+    pages_version = models.CharField(max_length=32, blank=True, editable=False)
+    pages_pending_version = models.CharField(max_length=32, blank=True, editable=False)
+    pages_status = models.CharField(
+        max_length=16, choices=PagesStatus.choices, default=PagesStatus.NONE, editable=False
+    )
+    pages_done = models.PositiveIntegerField(default=0, editable=False)
+    pages_error = models.CharField(max_length=64, blank=True, editable=False)
+    # E'lon qilingan versiya betlarining bo'yi/eni nisbati (tartibda).
+    page_aspects = models.JSONField(default=list, blank=True, editable=False)
+    pages_updated_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ["grade", "-created_at"]

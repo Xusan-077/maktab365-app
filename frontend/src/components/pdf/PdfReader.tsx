@@ -30,7 +30,7 @@ import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Dialog } from "@/components/ui/Dialog";
 import { OverflowMenu, type OverflowMenuItem } from "@/components/ui/OverflowMenu";
-import { TopicPanel, type TopicTab } from "@/components/topic/TopicPanel";
+import type { TopicTab } from "@/components/topic/TopicPanel";
 import { useMe } from "@/hooks/useMe";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useReaderProtection } from "@/hooks/useReaderProtection";
@@ -74,18 +74,23 @@ import { bookPath, pdfBookPath, ROUTES } from "@/lib/utils/routes";
 import { useReaderPrefsStore } from "@/stores/reader-prefs.store";
 import { useTopicNotesStore } from "@/stores/topic-notes.store";
 import { ReportErrorLink } from "@/components/support/ReportErrorLink";
-import { OfflineButton } from "./OfflineButton";
 import { RecordRecentBook } from "./RecordRecentBook";
 import { PdfBookmarkButton } from "./PdfBookmarkButton";
-import { AnnotationDialog } from "./AnnotationDialog";
 import { AnnotationLayer } from "./AnnotationLayer";
-import { DrawToolbar } from "./draw/DrawToolbar";
 import { PageDrawing, useDrawMode } from "./draw/useDrawMode";
-import { PdfFindDialog } from "./PdfFindDialog";
 import { PdfPageCanvas } from "./PdfPageCanvas";
-import { PdfTocDrawer } from "./PdfTocDrawer";
-import { ReaderShortcutsDialog } from "./ReaderShortcutsDialog";
-import { PdfSlidesViewer } from "./PdfSlidesViewer";
+import {
+  AnnotationDialog,
+  DrawToolbar,
+  OfflineButton,
+  PdfFindDialog,
+  PdfSlidesViewer,
+  PdfTocDrawer,
+  ReaderShortcutsDialog,
+  ThumbnailStrip,
+  TopicPanel,
+  useOpenedOnce,
+} from "./reader-lazy";
 import { BookView, type BookRenderOptions } from "./reader/BookView";
 import { BookZoomControls } from "./reader/BookZoomControls";
 import { PageNumberInput } from "./reader/PageNumberInput";
@@ -93,10 +98,11 @@ import { AppearanceMenu } from "./reader/ReaderAppearance";
 import { ReaderFloatingNav } from "./reader/ReaderFloatingNav";
 import { READER_ICON_BUTTON } from "./reader/reader-styles";
 import { SelectionMenu, type TextSelection } from "./reader/SelectionMenu";
-import { ThumbnailStrip } from "./reader/ThumbnailStrip";
 import { VerticalView } from "./reader/VerticalView";
 import { PdfLoadError } from "./reader/PdfLoadError";
-import { usePdfDocument, useLibraryBookDocument } from "./usePdfDocument";
+import { useReaderDocument } from "./useReaderDocument";
+import { isImageDocument } from "@/lib/pdf/image-document";
+import { PageImage } from "./PageImage";
 import { useBookProgress } from "@/hooks/useBookProgress";
 import type { BookDetail } from "@/lib/books/api";
 import { libraryAsPdfBook } from "@/lib/reader/library-adapter";
@@ -144,6 +150,7 @@ export function PdfReader({
   backHref,
   preview = false,
   library,
+  expectImages,
 }: {
   bookId: string;
   /** Kutubxona kitobi: shu oynada o'qiladi (darslikka xos imkoniyatlar yashiriladi). */
@@ -151,6 +158,8 @@ export function PdfReader({
   backHref?: string;
   /** Admin oldindan ko'rishi: progress, statistika va "oxirgi ko'rilganlar" yuborilmaydi. */
   preview?: boolean;
+  /** Server ko'rsatmasi (`page_images` bormi); noma'lum bo'lsa tafsilot kutiladi. */
+  expectImages?: boolean;
 }) {
   const t = useTranslations("pdfBooks.reader");
   const tc = useTranslations("pdfBooks.card");
@@ -186,9 +195,11 @@ export function PdfReader({
         }
       : textbookProgress
   ) as typeof textbookProgress;
-  const textbookDocument = usePdfDocument(bookId, !isLibrary);
-  const libraryDocument = useLibraryBookDocument(bookId, isLibrary);
-  const document = isLibrary ? libraryDocument : textbookDocument;
+  const document = useReaderDocument(bookId, { isLibrary, detail: book.data, expectImages });
+  // Rasm yo'li: joriy bet tayyor bo'lguncha qo'shni betlar yuklanmaydi.
+  const [settled, setSettled] = useState<ReadonlySet<number>>(() => new Set());
+  const settle = (pageNumber: number) =>
+    setSettled((current) => (current.has(pageNumber) ? current : new Set(current).add(pageNumber)));
   const [renderFailed, setRenderFailed] = useState(false);
   const desktop = useMediaQuery("(min-width: 1024px)");
   // Tor ekran: sarlavhaga hamma tugma sig'maydi — chizish va «Mavzu» «⋯» ga, zoom — pinch va «Aa».
@@ -202,6 +213,9 @@ export function PdfReader({
   const [topicTab, setTopicTab] = useState<TopicTab>("slides");
   const [pagesSheetOpen, setPagesSheetOpen] = useState(false);
   const [offlineOpen, setOfflineOpen] = useState(false);
+  const tocWanted = useOpenedOnce(tocOpen);
+  const topicWanted = useOpenedOnce(topicOpen);
+  const offlineWanted = useOpenedOnce(offlineOpen);
   const reloads = useRef(0);
   const stageRef = useRef<HTMLDivElement>(null);
   useReaderProtection(stageRef);
@@ -605,50 +619,70 @@ export function PdfReader({
   const renderPage = (
     pageNumber: number,
     options: { current: boolean } & Partial<Omit<BookRenderOptions, "current">>,
-  ) =>
-    document.doc && (
+  ) => {
+    const doc = document.doc;
+    if (!doc) return null;
+    const shared = {
+      pageNumber,
+      label: t("position", { page: pageNumber, total }),
+      fit: bookMode ? ("contain" as const) : ("width" as const),
+      align: options.align,
+      current: options.current,
+      variant: bookMode ? ("book" as const) : ("sheet" as const),
+      textLayer,
+      highlight: findTerm || undefined,
+      overlay: (
+        <>
+          <AnnotationLayer
+            annotations={annotationsOnPage(annotations.items, pageNumber)}
+            drawing={drawing}
+            onDraw={(rect) => setDraft({ kind: "new", rect, page: pageNumber })}
+            onSelect={(annotation) => setDraft({ kind: "edit", annotation })}
+          />
+          {/* Chizmalar: faqat joriy bet ±1 da (200 betli kitobda ham xotira tejaladi). */}
+          {page !== null && Math.abs(pageNumber - page) <= 1 && !options.prefetch && (
+            <PageDrawing
+              draw={draw}
+              pageNumber={pageNumber}
+              pixelScale={options.renderScale}
+              onPan={bookMode ? undefined : panVertical}
+            />
+          )}
+          {/* Suv belgisi: bet burchagida kichik (rasmning o'ziga tegilmaydi). */}
+          <span aria-hidden className="pdf-page-mark">
+            {tb("name")}
+          </span>
+        </>
+      ),
+    };
+    if (isImageDocument(doc)) {
+      const waits = !options.current && (options.priority ?? 1) > 0;
+      return (
+        <PageImage
+          {...shared}
+          doc={doc}
+          load={options.load}
+          defer={waits && page !== null && !settled.has(page)}
+          quiet={options.prefetch}
+          onRendered={() => settle(pageNumber)}
+          onError={() => setRenderFailed(true)}
+        />
+      );
+    }
+    return (
       <PdfPageCanvas
-        doc={document.doc}
-        pageNumber={pageNumber}
-        label={t("position", { page: pageNumber, total })}
-        fit={bookMode ? "contain" : "width"}
-        align={options.align}
-        current={options.current}
-        variant={bookMode ? "book" : "sheet"}
+        {...shared}
+        doc={doc}
         renderScale={options.renderScale}
         pool={options.pool}
         // Uzluksiz rejim: joriy bet birinchi chiziladi (zoom'dan keyin ham).
         priority={options.priority ?? (options.current ? 0 : 1)}
-        textLayer={textLayer}
-        highlight={findTerm || undefined}
-        overlay={
-          <>
-            <AnnotationLayer
-              annotations={annotationsOnPage(annotations.items, pageNumber)}
-              drawing={drawing}
-              onDraw={(rect) => setDraft({ kind: "new", rect, page: pageNumber })}
-              onSelect={(annotation) => setDraft({ kind: "edit", annotation })}
-            />
-            {/* Chizmalar: faqat joriy bet ±1 da (200 betli kitobda ham xotira tejaladi). */}
-            {page !== null && Math.abs(pageNumber - page) <= 1 && !options.prefetch && (
-              <PageDrawing
-                draw={draw}
-                pageNumber={pageNumber}
-                pixelScale={options.renderScale}
-                onPan={bookMode ? undefined : panVertical}
-              />
-            )}
-            {/* Suv belgisi: bet burchagida kichik (rasmning o'ziga tegilmaydi). */}
-            <span aria-hidden className="pdf-page-mark">
-              {tb("name")}
-            </span>
-          </>
-        }
         onRendered={() => (reloads.current = 0)}
         // Ko'rinmas prefetch beti xatosi e'tiborsiz: bet ko'ringanda qayta chiziladi va o'shanda aytiladi.
         onError={options.prefetch ? ignoreRenderError : onRenderError}
       />
     );
+  };
   const share = () => {
     const url = window.location.href;
     if (typeof navigator.share === "function") {
@@ -665,6 +699,7 @@ export function PdfReader({
           grade: book.data.grade,
           title: book.data.title,
           sizeBytes: book.data.size_bytes,
+          images: book.data.page_images,
         }
       : null;
 
@@ -958,7 +993,7 @@ export function PdfReader({
         <div className="relative min-h-0 min-w-0 flex-1">
           {findTerm && (
             <div
-              className="bg-ds-surface/90 absolute inset-x-0 top-0 z-10 flex items-center justify-center gap-2 text-sm backdrop-blur"
+              className="bg-ds-surface absolute inset-x-0 top-0 z-10 flex items-center justify-center gap-2 text-sm"
               data-testid="pdf-find-chip"
             >
               <span className="text-ds-muted">{tf("highlighted", { term: findTerm })}</span>
@@ -1111,7 +1146,7 @@ export function PdfReader({
         />
       )}
 
-      {page !== null && (
+      {page !== null && tocWanted && (
         <PdfTocDrawer
           open={tocOpen}
           onOpenChange={setTocOpen}
@@ -1129,7 +1164,7 @@ export function PdfReader({
         />
       )}
 
-      {currentItem && book.data && !isLibrary && (
+      {currentItem && book.data && !isLibrary && topicWanted && (
         <TopicPanel
           open={topicOpen}
           onOpenChange={setTopicOpen}
@@ -1175,7 +1210,7 @@ export function PdfReader({
           title={t("offline")}
           placement={desktop ? "center" : "bottom"}
         >
-          <OfflineButton book={offlineBook} />
+          {offlineWanted && <OfflineButton book={offlineBook} />}
         </Dialog>
       )}
 

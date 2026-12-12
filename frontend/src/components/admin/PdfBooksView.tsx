@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, EyeOff, FileText, Files, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Eye, EyeOff, FileText, Files, Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -29,6 +29,13 @@ import { formatDate } from "@/lib/utils/format-date";
 import { GRADES } from "@/types/catalog";
 import { useAdminIdentity } from "./AdminRoleProvider";
 import { Checkbox } from "./Checkbox";
+import {
+  isRendering,
+  PagesBadge,
+  PAGES_POLL_MS,
+  RenderAllPagesButton,
+  useRenderPages,
+} from "./PageImagesSection";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Pagination } from "./Pagination";
 import { QueryError } from "./QueryError";
@@ -175,9 +182,16 @@ export function PdfBooksView({ nav }: { nav?: ReactNode } = {}) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const params = useMemo(() => parseBookParams(searchParams), [searchParams]);
-  const { data, error, isPending, isPlaceholderData, refetch } = useQuery(
-    adminQueries.pdfBooks(params),
-  );
+  const { data, error, isPending, isPlaceholderData, refetch } = useQuery({
+    ...adminQueries.pdfBooks(params),
+    // Aylantirilayotgan kitob bo'lsa holat o'zi yangilanadi.
+    refetchInterval: (query) =>
+      query.state.data?.results.some((book) => isRendering(book.pages_status))
+        ? PAGES_POLL_MS
+        : false,
+  });
+  const renderPages = useRenderPages();
+  const tp = useTranslations("admin.pageImages");
 
   const navigate = (next: BookListParams) => {
     // Tanlov faqat ko'rinib turgan sahifaga tegishli: sahifa yoki filtr o'zgarsa tozalanadi.
@@ -209,6 +223,7 @@ export function PdfBooksView({ nav }: { nav?: ReactNode } = {}) {
 
   const newLink = (
     <div className="flex flex-wrap gap-2">
+      {role === "admin" && <RenderAllPagesButton />}
       <Link href={ADMIN_ROUTES.bulkPdfBooks} className={buttonVariants({ variant: "secondary" })}>
         <Files className="size-4" aria-hidden />
         {t("bulk")}
@@ -232,6 +247,18 @@ export function PdfBooksView({ nav }: { nav?: ReactNode } = {}) {
         >
           <Pencil className="size-4" aria-hidden />
         </Link>
+        {book.has_file && book.pages_eligible && (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={tp("rerenderLabel", { title })}
+            title={tp(book.pages_status === "none" ? "render" : "rerender")}
+            disabled={renderPages.isPending}
+            onClick={() => renderPages.mutate(book.id)}
+          >
+            <RefreshCw className="size-4" aria-hidden />
+          </Button>
+        )}
         {canDelete(role) && (
           <Button
             variant="ghost"
@@ -382,6 +409,7 @@ export function PdfBooksView({ nav }: { nav?: ReactNode } = {}) {
                         {subjectTitles.get(book.subject) ?? book.subject}
                       </p>
                     </div>
+                    <PagesBadge book={book} />
                     <div className="flex items-center justify-between gap-2">
                       <BookStatusBadge published={book.status === "published"} />
                       {rowActions(book)}
@@ -451,6 +479,9 @@ export function PdfBooksView({ nav }: { nav?: ReactNode } = {}) {
                             >
                               {getLocalized(book.title, locale)}
                             </Link>
+                            <span>
+                              <PagesBadge book={book} />
+                            </span>
                             <span className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:hidden">
                               <span className="text-muted text-xs">
                                 {tg("gradeLabel", { grade: book.grade })} ·{" "}

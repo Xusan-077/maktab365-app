@@ -163,3 +163,22 @@ export function matchRects(
   }
   return rects;
 }
+
+/** `matchRects` ning rasm yo'li: bo'lak joylashuvi allaqachon 0..1 da (`image-document.TextBox`). */
+export function matchBoxes(
+  items: readonly { str: string; x: number; y: number; w: number; h: number }[],
+  term: string,
+): NormalizedRect[] {
+  const needle = normalizeTerm(term);
+  if (!needle) return [];
+  return items.flatMap((item) => {
+    const text = normalizeText(item.str);
+    if (!text || text.length !== item.str.length) return [];
+    return indexesOf(text, needle).map((at) => ({
+      x: item.x + (at / text.length) * item.w,
+      y: item.y,
+      w: (needle.length / text.length) * item.w,
+      h: item.h,
+    }));
+  });
+}

@@ -12,7 +12,6 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { m } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useBookZoom } from "@/hooks/useBookZoom";
@@ -43,6 +42,8 @@ import {
   type Corner,
   type Point,
 } from "@/lib/pdf/page-curl";
+import type { ReaderDocument } from "@/lib/pdf/image-document";
+import { imagePages } from "@/lib/pdf/image-window";
 import type { PDFDocumentProxy } from "@/lib/pdf/pdfjs";
 import { isDoubleTap, type TapPoint } from "@/lib/pdf/reader-prefs";
 import { nextSpread, prevSpread } from "@/lib/pdf/reading-mode";
@@ -74,10 +75,12 @@ export interface BookRenderOptions {
   renderScale: number;
   pool: PageRenderPool;
   priority: number;
+  /** Rasm yo'li: bet rasmi DOM'da bo'lsinmi (ko'pi bilan `MAX_PAGE_IMAGES`). */
+  load: boolean;
 }
 
 export interface BookViewProps {
-  doc: PDFDocumentProxy;
+  doc: ReaderDocument;
   page: number;
   total: number;
   /** Ikki bet yonma-yon (≥1024px); aks holda bitta bet. */
@@ -192,7 +195,12 @@ export function BookView({
   const revealShadeRef = useRef<HTMLDivElement>(null);
   const flapShadeRef = useRef<HTMLDivElement>(null);
 
-  const pool = useMemo(() => new PageRenderPool(doc), [doc]);
+  const pool = useMemo(
+    () =>
+      /* Rasm yo'lida navbat ishlatilmaydi (`PageImage` o'zi yuklaydi). */
+      new PageRenderPool(doc as PDFDocumentProxy),
+    [doc],
+  );
   // Unmount / hujjat almashganda: navbat bekor, keshdagi canvas'lar 0×0 (xotira qaytadi).
   useEffect(() => () => pool.clear(), [pool]);
 
@@ -448,6 +456,10 @@ export function BookView({
     if (flip) for (const number of spreadPageNumbers(flip.to)) pages.add(number);
     return [...pages].sort((a, b) => a - b);
   }, [rest, flip, total]);
+  const pictured = imagePages(
+    mounted.filter((number) => roleOf(number, rest, flip) !== "hidden"),
+    total,
+  );
 
   // ——— Sudrash, bosish, swipe, pan ———
   const gesture = useRef<{
@@ -465,9 +477,18 @@ export function BookView({
   const pointers = useRef(new Set<number>());
   const lastTap = useRef<TapPoint | null>(null);
 
+  const { transform } = view;
+  const attachBook = useCallback(
+    (element: HTMLDivElement | null) => {
+      bookRef.current = element;
+      transform.attach(element);
+    },
+    [transform],
+  );
+
   const toLocal = (clientX: number, clientY: number): Point | null => {
     const box = bookRef.current?.getBoundingClientRect();
-    const scale = view.scale.get();
+    const { scale } = view.transform.get();
     if (!box || !box.width || !scale) return null;
     return { x: (clientX - box.left) / scale, y: (clientY - box.top) / scale };
   };
@@ -526,7 +547,7 @@ export function BookView({
       event.preventDefault();
       capture(event);
       event.currentTarget.style.cursor = "grabbing";
-      gesture.current = { ...base, kind: "pan", pan: { x: view.x.get(), y: view.y.get() } };
+      gesture.current = { ...base, kind: "pan", pan: view.transform.get() };
       return;
     }
     if (flipRef.current) return;
@@ -691,8 +712,8 @@ export function BookView({
       onDoubleClick={onDoubleClick}
     >
       <div className="absolute inset-0 flex items-center justify-center">
-        <m.div
-          ref={bookRef}
+        <div
+          ref={attachBook}
           role="group"
           aria-label={t("book")}
           aria-roledescription={t("book")}
@@ -700,7 +721,7 @@ export function BookView({
           data-zoom={zoom}
           data-two-page={twoPage || undefined}
           className="relative shrink-0"
-          style={{ width: bookSize.width, height: H, x: view.x, y: view.y, scale: view.scale }}
+          style={{ width: bookSize.width, height: H }}
         >
           <div ref={bookContentRef} className="absolute inset-0">
             {/* Kitob asosi: varaqlar to'plami (qalinlik) va yer soyasi; bo'sh tomonda yo'q. */}
@@ -752,6 +773,7 @@ export function BookView({
                     renderScale: visible ? view.renderScale : 1,
                     pool,
                     priority: visible ? 0 : 1,
+                    load: pictured.has(number),
                   })}
                 </div>
               );
@@ -798,7 +820,7 @@ export function BookView({
               <div className="book-curl-light absolute origin-left" style={{ width: W * 0.45 }} />
             </div>
           </div>
-        </m.div>
+        </div>
       </div>
 
       <p className="sr-only" aria-live="polite" data-testid="book-announce">

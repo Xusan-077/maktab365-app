@@ -11,7 +11,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import type { PDFDocumentProxy } from "@/lib/pdf/pdfjs";
+import type { ReaderDocument } from "@/lib/pdf/image-document";
 import { pageAtCenter, pageOffsets, renderWindow } from "@/lib/pdf/reading-mode";
 import { ZOOM_SETTLE_LOCK_MS } from "@/lib/pdf/zoom";
 import { cn } from "@/lib/utils/cn";
@@ -30,7 +30,7 @@ const REPORT_DEBOUNCE_MS = 300;
 const DEFAULT_ASPECT = 1.414;
 
 export interface VerticalViewProps {
-  doc: PDFDocumentProxy;
+  doc: ReaderDocument;
   /** URL'dagi bet: o'zgarsa (raqam, mundarija, belgi) shu betga silliq scroll qilinadi. */
   page: number;
   total: number;

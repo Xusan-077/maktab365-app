@@ -21,6 +21,7 @@ import { useAdminIdentity } from "../AdminRoleProvider";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { DownloadButtons } from "../DownloadButtons";
 import { OcrSection } from "../OcrSection";
+import { PageImagesSection } from "../PageImagesSection";
 import { PdfFilePicker } from "../PdfFilePicker";
 import { useAdminErrorText } from "../useAdminErrorText";
 import { usePdfUpload } from "../usePdfUpload";
@@ -264,6 +265,7 @@ export function TextbookAside({ book, dirty }: { book: AdminPdfBook; dirty: bool
           hasCover={book.cover_mode !== "auto" && Boolean(book.cover_url)}
         />
       </section>
+      <PageImagesSection book={book} />
       <OcrSection book={book} />
       {canDelete(role) && <DangerZone book={book} />}
     </>

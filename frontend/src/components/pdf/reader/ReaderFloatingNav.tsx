@@ -73,7 +73,7 @@ export function ReaderFloatingNav({
     >
       <div
         className={cn(
-          "border-ds-line bg-ds-surface/95 text-ds-ink rounded-ds-lg pointer-events-auto flex w-full max-w-3xl items-center gap-1 border p-1.5 shadow-lg backdrop-blur sm:gap-2",
+          "border-ds-line bg-ds-surface text-ds-ink rounded-ds-lg pointer-events-auto flex w-full max-w-3xl items-center gap-1 border p-1.5 shadow-lg sm:gap-2",
           pageInput && "flex-wrap gap-y-0",
         )}
       >

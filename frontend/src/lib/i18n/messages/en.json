@@ -2375,6 +2375,32 @@
       "label": "Filters",
       "withCount": "Filters ({count})",
       "show": "Show results"
+    },
+    "pageImages": {
+      "title": "Page images",
+      "description": "Once pages are converted to images the reader opens much faster. The PDF is shown until then.",
+      "closed": "Downloading is off: pages are not put in public storage and the book opens as a PDF.",
+      "status": {
+        "none": "No images",
+        "queued": "Queued",
+        "processing": "Converting {done}/{total}",
+        "done": "Images ready",
+        "failed": "Conversion failed",
+        "closed": "PDF only"
+      },
+      "errors": {
+        "render_failed": "The pages could not be converted.",
+        "no_public_storage": "Public storage is not configured.",
+        "generic": "Unknown error."
+      },
+      "render": "Convert",
+      "rerender": "Convert again",
+      "rerenderLabel": "Convert pages of “{title}”",
+      "queued": "Added to the queue",
+      "renderAll": "Convert all",
+      "renderAllTitle": "Convert every book?",
+      "renderAllDescription": "Every public book without images is queued. This can take a long time.",
+      "allQueued": "Queued: {count}"
     }
   },
   "pdfBooks": {

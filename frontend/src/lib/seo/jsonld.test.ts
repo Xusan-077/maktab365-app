@@ -27,6 +27,7 @@ const detail = (over: Partial<PdfBookDetail> = {}): PdfBookDetail => ({
   cover_large: null,
   has_text_layer: true,
   chapters: [],
+  page_images: null,
   ...over,
 });
 

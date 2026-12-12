@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { MotionProvider } from "@/components/ui/motion";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { AppShell } from "@/components/layout/AppShell";
@@ -9,5 +10,9 @@ export default async function AppLayout({ children, params }: LayoutProps<"/[loc
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  return <AppShell>{children}</AppShell>;
+  return (
+    <MotionProvider>
+      <AppShell>{children}</AppShell>
+    </MotionProvider>
+  );
 }

@@ -1,7 +1,8 @@
 from django.db import transaction
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from . import ocr
+from . import ocr, page_images
 from . import pdf_storage as storage
 from .admin_serializers import LocalizedInput, StoredPathField
 from .models import CoverMode, PdfBook, Subject
@@ -46,6 +47,15 @@ class ChapterSerializer(ChapterLeafSerializer):
     children = ChapterLeafSerializer(many=True, required=False)
 
 
+class PageImagesSerializer(serializers.Serializer):
+    base_url = serializers.CharField(
+        help_text="Papka: `<n>-480.webp`, `<n>-1200.webp`, `<n>.json` (n — bet raqami)"
+    )
+    aspects = serializers.ListField(
+        child=serializers.FloatField(), help_text="Har betning bo'yi/eni nisbati"
+    )
+
+
 class PdfBookAdminSerializer(serializers.ModelSerializer):
     subject = serializers.SlugRelatedField(slug_field="slug", queryset=Subject.objects.all())
     title = LocalizedInput()
@@ -62,6 +72,9 @@ class PdfBookAdminSerializer(serializers.ModelSerializer):
     )
     ocr_available = serializers.SerializerMethodField(
         help_text="OCR serverda yoqilganmi (`OCR_ENABLED`)"
+    )
+    pages_eligible = serializers.SerializerMethodField(
+        help_text="Bet rasmlari tayyorlanadi (fayl bor va yuklab olish ochiq)"
     )
 
     class Meta:
@@ -92,6 +105,10 @@ class PdfBookAdminSerializer(serializers.ModelSerializer):
             "ocr_error",
             "ocr_updated_at",
             "ocr_available",
+            "pages_status",
+            "pages_done",
+            "pages_error",
+            "pages_eligible",
             "created_at",
             "updated_at",
         ]
@@ -106,6 +123,9 @@ class PdfBookAdminSerializer(serializers.ModelSerializer):
             "ocr_status",
             "ocr_error",
             "ocr_updated_at",
+            "pages_status",
+            "pages_done",
+            "pages_error",
             "created_at",
             "updated_at",
         ]
@@ -157,7 +177,11 @@ class PdfBookAdminSerializer(serializers.ModelSerializer):
         chapters = validated_data.pop("chapter_tree", None)
         old_cover = instance.cover.name if instance.cover else ""
         old_mode = instance.cover_mode
+        was_closed = not instance.allow_download
         book = super().update(instance, validated_data)
+        if was_closed and book.allow_download:
+            # Yuklab olish qayta ochildi: rasmlar (yopilganda o'chirilgan) qaytadan tayyorlanadi.
+            page_images.request(book)
         new_cover = book.cover.name if book.cover else ""
         if old_cover and old_cover != new_cover:
             # Almashtirilgan/olib tashlangan eski rasm tranzaksiyadan keyin saqlashdan tozalanadi.
@@ -181,6 +205,9 @@ class PdfBookAdminSerializer(serializers.ModelSerializer):
 
     def get_ocr_available(self, book) -> bool:
         return ocr.is_available()
+
+    def get_pages_eligible(self, book) -> bool:
+        return page_images.eligible(book)
 
     def get_allowed_transitions(self, book) -> list[str]:
         request = self.context.get("request")
@@ -283,6 +310,17 @@ class PdfBookDetailSerializer(PdfBookSerializer):
         help_text="false — matn qatlami yo'q (skan), qidiruv ishlamaydi; null — noma'lum",
     )
     chapters = PublicChapterSerializer(source="chapter_tree", many=True)
+    page_images = serializers.SerializerMethodField(
+        help_text="Tayyor bet rasmlari; null — o'qish PDF orqali"
+    )
+
+    @extend_schema_field(PageImagesSerializer(allow_null=True))
+    def get_page_images(self, book) -> dict | None:
+        return page_images.public_info(book)
+
+
+class PagesQueuedSerializer(serializers.Serializer):
+    queued = serializers.IntegerField()
 
 
 class ChapterHitBookSerializer(serializers.Serializer):

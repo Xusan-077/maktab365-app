@@ -70,7 +70,7 @@ export function DrawToolbar(props: DrawToolbarProps) {
       data-testid="draw-toolbar"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] print:hidden"
     >
-      <div className="border-ds-line bg-ds-surface/95 text-ds-ink rounded-ds-lg pointer-events-auto flex w-full max-w-3xl flex-wrap items-center gap-x-1 gap-y-1 border p-1.5 shadow-lg backdrop-blur">
+      <div className="border-ds-line bg-ds-surface text-ds-ink rounded-ds-lg pointer-events-auto flex w-full max-w-3xl flex-wrap items-center gap-x-1 gap-y-1 border p-1.5 shadow-lg">
         <div className="flex items-center gap-0.5">
           {TOOLS.map(({ id, icon: Icon }) => (
             <button
