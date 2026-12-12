@@ -92,6 +92,7 @@ class PdfBookAdminSerializer(serializers.ModelSerializer):
             "description",
             "language",
             "allow_download",
+            "map_enabled",
             "download_count",
             "chapters",
             "grade",
@@ -288,14 +289,18 @@ class PdfBookSerializer(serializers.Serializer):
     unverified = serializers.SerializerMethodField()
     published_at = serializers.DateTimeField(allow_null=True)
     has_map = serializers.SerializerMethodField(
-        help_text="Ro'yxatda: mundarijasi bor kitob (xarita ochiladi)"
+        help_text="Xarita yoqilgan va kitobda mundarija bor"
     )
 
     def get_unverified(self, book) -> bool:
         return book.status != "published"
 
     def get_has_map(self, book) -> bool:
-        return getattr(book, "has_map", False)
+        if not book.map_enabled:
+            return False
+        # Ro'yxat `has_chapters` ni annotatsiya qiladi (N+1 bo'lmasin).
+        has_chapters = getattr(book, "has_chapters", None)
+        return book.chapters.exists() if has_chapters is None else has_chapters
 
 
 class PublicChapterLeafSerializer(serializers.Serializer):

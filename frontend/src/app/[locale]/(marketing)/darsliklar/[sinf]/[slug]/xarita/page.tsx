@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BookMapView } from "@/components/book-map/BookMapView";
@@ -51,8 +51,8 @@ async function MapContent({ params }: Pick<Props, "params">) {
   const book = await getBookBySlug(slug);
   if (!book) notFound();
   if (book.grade !== grade) permanentRedirect(`/${locale}${bookMapPath(book)}`);
-  // Mundarijasi yo'q kitobda xarita yo'q.
-  if (!book.chapters?.length) permanentRedirect(`/${locale}${pdfBookPath(book)}`);
+  // Xarita o'chiq: vaqtinchalik yo'naltirish — keyin yoqilsa brauzer eslab qolmasin.
+  if (!book.has_map) redirect(`/${locale}${pdfBookPath(book)}`);
 
   return (
     <BookMapView

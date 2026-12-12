@@ -2409,6 +2409,17 @@
       "renderAllTitle": "Hamma kitoblar aylantirilsinmi?",
       "renderAllDescription": "Rasmi tayyor bo'lmagan barcha ochiq kitoblar navbatga qo'yiladi. Bu uzoq davom etishi mumkin.",
       "allQueued": "Navbatga qo'yildi: {count}"
+    },
+    "mapToggle": {
+      "title": "Kitob xaritasi",
+      "description": "Yoqilsa, katalogdagi kitob kartasi xarita sahifasiga olib boradi.",
+      "noChapters": "Xaritani yoqish uchun avval mundarija kiriting va saqlang.",
+      "on": "Yoqilgan",
+      "off": "O'chiq",
+      "enable": "Xaritani yoqish",
+      "disable": "Xaritani o'chirish",
+      "enabled": "Xarita yoqildi",
+      "disabled": "Xarita o'chirildi"
     }
   },
   "pdfBooks": {

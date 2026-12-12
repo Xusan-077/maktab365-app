@@ -5372,6 +5372,7 @@ export interface components {
             description?: string;
             language?: components["schemas"]["LanguageEnum"];
             allow_download?: boolean;
+            map_enabled?: boolean;
             chapters?: components["schemas"]["ChapterRequest"][];
             grade?: number;
             subject?: string;
@@ -5546,7 +5547,7 @@ export interface components {
             readonly unverified: boolean;
             /** Format: date-time */
             published_at: string | null;
-            /** @description Ro'yxatda: mundarijasi bor kitob (xarita ochiladi) */
+            /** @description Xarita yoqilgan va kitobda mundarija bor */
             readonly has_map: boolean;
         };
         PdfBookAdmin: {
@@ -5557,6 +5558,7 @@ export interface components {
             description?: string;
             language?: components["schemas"]["LanguageEnum"];
             allow_download?: boolean;
+            map_enabled?: boolean;
             readonly download_count: number;
             chapters?: components["schemas"]["Chapter"][];
             grade: number;
@@ -5596,6 +5598,7 @@ export interface components {
             description?: string;
             language?: components["schemas"]["LanguageEnum"];
             allow_download?: boolean;
+            map_enabled?: boolean;
             chapters?: components["schemas"]["ChapterRequest"][];
             grade: number;
             subject: string;
@@ -5630,7 +5633,7 @@ export interface components {
             readonly unverified: boolean;
             /** Format: date-time */
             published_at: string | null;
-            /** @description Ro'yxatda: mundarijasi bor kitob (xarita ochiladi) */
+            /** @description Xarita yoqilgan va kitobda mundarija bor */
             readonly has_map: boolean;
             description: string;
             /**

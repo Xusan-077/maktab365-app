@@ -2409,6 +2409,17 @@
       "renderAllTitle": "Convert every book?",
       "renderAllDescription": "Every public book without images is queued. This can take a long time.",
       "allQueued": "Queued: {count}"
+    },
+    "mapToggle": {
+      "title": "Book map",
+      "description": "When on, the book card in the catalogue opens the map page.",
+      "noChapters": "To turn the map on, add and save the table of contents first.",
+      "on": "On",
+      "off": "Off",
+      "enable": "Turn map on",
+      "disable": "Turn map off",
+      "enabled": "Map turned on",
+      "disabled": "Map turned off"
     }
   },
   "pdfBooks": {

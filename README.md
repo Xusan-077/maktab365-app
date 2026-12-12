@@ -26,7 +26,7 @@ PDF yuklangach `pages` navbati (`docker compose up -d pages-worker`, `--concurre
 
 ## Kitob xaritasi
 
-`/darsliklar/{sinf}/{slug}/xarita` — mundarija mavzulari yo'l bo'ylab; kartadan o'qish, taqdimot va o'yin ochiladi. Mundarijasi bor kitobning katalog kartasi shu yerga olib boradi. Admin kitob tahririda har mavzuga fon rasmi yuklaydi (bo'sh — standart SVG); mundarijani «Ommaviy kiritish» orqali JSON bilan ham kiritsa bo'ladi: `[{"title": "…", "page": 5, "children": […]}]`. Mavzu ✓ — barcha betlari o'qilib, oxirgi betiga yetilganda; kirgan foydalanuvchida serverda, mehmonda `localStorage`da.
+`/darsliklar/{sinf}/{slug}/xarita` — mundarija mavzulari yo'l bo'ylab; kartadan o'qish, taqdimot va o'yin ochiladi. Har kitobda admin tahririda «Xaritani yoqish» tugmasi bor (default o'chiq): yoqilgan va mundarijasi bor kitobning katalog kartasi shu yerga, qolganlari kitob sahifasiga olib boradi. Admin kitob tahririda har mavzuga fon rasmi yuklaydi (bo'sh — standart SVG); mundarijani «Ommaviy kiritish» orqali JSON bilan ham kiritsa bo'ladi: `[{"title": "…", "page": 5, "children": […]}]`. Mavzu ✓ — barcha betlari o'qilib, oxirgi betiga yetilganda; kirgan foydalanuvchida serverda, mehmonda `localStorage`da.
 
 ## So'z o'yini
 

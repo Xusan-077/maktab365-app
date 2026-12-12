@@ -1,6 +1,7 @@
 """Kitob xaritasi: `pdf-books/<id>/map/`, ro'yxatdagi `has_map`, mavzu fon rasmi."""
 
 import pytest
+from django.core.cache import cache
 from django.core.files.base import ContentFile
 from rest_framework.test import APIClient
 
@@ -103,13 +104,24 @@ def test_only_anonymous_map_is_publicly_cacheable(book, catalog, django_user_mod
     assert public["Cache-Control"] == "public, max-age=60"
 
 
-def test_list_says_which_books_have_a_map(book, catalog):
-    empty = catalog.pdf_book(book.subject, 9)
+def test_map_is_offered_only_when_enabled_and_book_has_contents(book, catalog):
+    empty = catalog.pdf_book(catalog.subject("geometriya"), 9, "published")
+    empty.map_enabled = True
+    empty.save()
     topic(book)
 
-    rows = APIClient().get("/api/v1/pdf-books/").json()["results"]
+    def flags():
+        results = APIClient().get("/api/v1/pdf-books/").json()["results"]
+        return {item["id"]: item["has_map"] for item in results}
 
-    assert {row["id"]: row["has_map"] for row in rows} == {str(book.pk): True, str(empty.pk): False}
+    assert flags() == {str(book.pk): False, str(empty.pk): False}
+
+    book.map_enabled = True
+    book.save()
+    cache.clear()  # testda `on_commit` ishlamaydi — kontent versiyasi o'zi yangilanmaydi
+
+    assert flags() == {str(book.pk): True, str(empty.pk): False}
+    assert APIClient().get(f"/api/v1/pdf-books/{book.pk}/").json()["has_map"] is True
 
 
 def test_saving_contents_without_image_keeps_it(book):

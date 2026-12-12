@@ -21,6 +21,7 @@ import { useAdminIdentity } from "../AdminRoleProvider";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { DownloadButtons } from "../DownloadButtons";
 import { OcrSection } from "../OcrSection";
+import { BookMapSection } from "../BookMapSection";
 import { PageImagesSection } from "../PageImagesSection";
 import { PdfFilePicker } from "../PdfFilePicker";
 import { useAdminErrorText } from "../useAdminErrorText";
@@ -266,6 +267,7 @@ export function TextbookAside({ book, dirty }: { book: AdminPdfBook; dirty: bool
         />
       </section>
       <PageImagesSection book={book} />
+      <BookMapSection book={book} />
       <OcrSection book={book} />
       {canDelete(role) && <DangerZone book={book} />}
     </>
