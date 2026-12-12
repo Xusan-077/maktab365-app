@@ -1,27 +1,23 @@
 "use client";
 
 import { memo } from "react";
+import { useTranslations } from "next-intl";
 import type { MapRegion, MapTopic } from "@/lib/book-map/map";
 import type { BookMapItem } from "@/lib/pdf-books/api";
 import type { SubjectGroup } from "@/lib/pdf/grade-groups";
-import { regionAnchor } from "./ChapterRail";
 import { TopicNode } from "./TopicNode";
 
 /** Qator balandligi (px): karta (176) + yo'lakcha ko'rinadigan oraliq. */
-const ROW = 236;
-/** Ilon izi: ustun markazidan chetlanish (±20%). */
+const ROW = 224;
+/** Ilon izi: ustun markazidan chetlanish (±22%). */
 const SWING = [0, 0.7, 1, 0.7, 0, -0.7, -1, -0.7];
-const xPercent = (number: number) => 50 + 20 * SWING[(number - 1) % SWING.length];
+const xPercent = (number: number) => 50 + 22 * SWING[(number - 1) % SWING.length];
 
-/** Yo'l bo'laklari: kirish, kartadan kartaga, chiqish — har biri silliq egri chiziq. */
+/** Yo'l bo'laklari: kartadan kartaga silliq egri chiziq. */
 function trailSegments(numbers: number[]): string[] {
-  const points = [
-    [xPercent(numbers[0] - 1 || SWING.length), 0],
-    ...numbers.map((n, i) => [xPercent(n), i * ROW + ROW / 2]),
-    [xPercent(numbers.at(-1)! + 1), numbers.length * ROW],
-  ];
-  return points.slice(1).map(([x, y], i) => {
-    const [px, py] = points[i];
+  return numbers.slice(1).map((n, i) => {
+    const [px, py] = [xPercent(numbers[i]), i * ROW + ROW / 2];
+    const [x, y] = [xPercent(n), py + ROW];
     const mid = (py + y) / 2;
     return `M${px} ${py}C${px} ${mid} ${x} ${mid} ${x} ${y}`;
   });
@@ -36,6 +32,7 @@ export interface MapRegionSectionProps {
   onOpen: (topic: MapTopic, anchor: HTMLElement) => void;
 }
 
+/** Bob kartasi: sarlavha va progress, ichida mavzular yo'li (o'tilgan qismi to'liq chiziq). */
 export const MapRegionSection = memo(function MapRegionSection({
   region,
   group,
@@ -44,83 +41,77 @@ export const MapRegionSection = memo(function MapRegionSection({
   currentId,
   onOpen,
 }: MapRegionSectionProps) {
+  const t = useTranslations("bookMap");
   const height = region.topics.length * ROW;
   const segments = trailSegments(region.topics.map((topic) => topic.number));
-  // Bo'lak oldidagi mavzu tugatilgan bo'lsa — yo'l bosib o'tilgan.
-  const walked = (i: number) => done.has(region.topics[Math.max(i - 1, 0)].id);
   const chapterDone = region.topics.filter((topic) => done.has(topic.id)).length;
+  const percent = Math.round((chapterDone / region.topics.length) * 100);
 
   return (
     <section
-      id={regionAnchor(region.id)}
-      className="map-region relative scroll-mt-44"
-      style={{ containIntrinsicSize: `auto ${height + (region.title ? 120 : 0)}px` }}
       aria-label={region.title ?? undefined}
+      className="border-ds-line bg-ds-surface overflow-hidden rounded-3xl border [content-visibility:auto]"
+      style={{ containIntrinsicSize: `auto ${height + (region.title ? 88 : 0)}px` }}
     >
       {region.title && (
-        <div className="flex justify-center px-4 pt-10 pb-2">
-          <div className="map-sign relative flex max-w-md flex-col items-center gap-1 rounded-[1.25rem] px-6 py-3 text-center">
-            <h2 className="text-lg leading-tight font-extrabold text-balance break-words sm:text-xl">
-              {region.title}
-            </h2>
-            <span className="text-xs font-bold tabular-nums opacity-75">
-              {chapterDone}/{region.topics.length}
+        <header className="border-ds-line flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b px-5 py-4 sm:px-6">
+          <h2 className="text-ds-ink min-w-0 flex-1 text-lg font-medium break-words">
+            {region.title}
+          </h2>
+          <span className="flex items-center gap-2.5">
+            <span className="text-ds-ink-2 text-sm font-medium tabular-nums">
+              {t("count", { done: chapterDone, total: region.topics.length })}
             </span>
-          </div>
-        </div>
+            <span aria-hidden className="bg-ds-line h-1.5 w-24 overflow-hidden rounded-full">
+              <span
+                className="bg-ds-ok block h-full rounded-full"
+                style={{ width: `${percent}%` }}
+              />
+            </span>
+          </span>
+        </header>
       )}
-      <div className="relative mx-auto max-w-2xl" style={{ height }}>
+      <div className="bg-ds-canvas/40 relative" style={{ height }}>
         <svg
           viewBox={`0 0 100 ${height}`}
           preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 size-full overflow-visible"
+          className="pointer-events-none absolute inset-0 size-full"
           aria-hidden
         >
-          {segments.map((d, i) => (
-            <g key={i}>
-              {/* Tag chiziq: rasmli fonda ham yo'l ko'rinsin. */}
-              <path
-                d={d}
-                fill="none"
-                stroke="var(--surface)"
-                strokeOpacity="0.85"
-                strokeWidth="16"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-              />
-              <path
-                d={d}
-                fill="none"
-                stroke={walked(i) ? "var(--success)" : "var(--region)"}
-                strokeWidth={walked(i) ? 8 : 7}
-                strokeLinecap="round"
-                strokeDasharray={walked(i) ? undefined : "0.1 16"}
-                vectorEffect="non-scaling-stroke"
-              />
-            </g>
-          ))}
-        </svg>
-        <ol>
-          {region.topics.map((topic) => {
-            const x = xPercent(topic.number);
+          {segments.map((d, i) => {
+            const walked = done.has(region.topics[i].id);
             return (
-              <li key={topic.id} className="relative" style={{ height: ROW }}>
-                <div
-                  className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
-                  style={{ left: `${x}%` }}
-                >
-                  <TopicNode
-                    topic={topic}
-                    group={group}
-                    image={extras.get(topic.id)?.image ?? null}
-                    done={done.has(topic.id)}
-                    current={topic.id === currentId}
-                    onOpen={onOpen}
-                  />
-                </div>
-              </li>
+              <path
+                key={i}
+                d={d}
+                fill="none"
+                stroke={walked ? "var(--color-ds-accent)" : "var(--color-ds-line-2)"}
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeDasharray={walked ? undefined : "2 8"}
+                vectorEffect="non-scaling-stroke"
+              />
             );
           })}
+        </svg>
+        <ol>
+          {region.topics.map((topic) => (
+            <li key={topic.id} className="relative" style={{ height: ROW }}>
+              <div
+                className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
+                style={{ left: `${xPercent(topic.number)}%` }}
+              >
+                <TopicNode
+                  topic={topic}
+                  group={group}
+                  image={extras.get(topic.id)?.image ?? null}
+                  done={done.has(topic.id)}
+                  current={topic.id === currentId}
+                  onOpen={onOpen}
+                />
+              </div>
+            </li>
+          ))}
         </ol>
       </div>
     </section>

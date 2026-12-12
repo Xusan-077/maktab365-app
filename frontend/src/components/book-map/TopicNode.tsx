@@ -19,17 +19,11 @@ export interface TopicNodeProps {
 export function TopicNode({ topic, group, image, done, current, onOpen }: TopicNodeProps) {
   const t = useTranslations("bookMap");
   return (
-    <div className={cn("relative w-40 sm:w-52", current && "map-hop")}>
+    <div className="relative w-40 sm:w-52">
       {current && (
-        <>
-          <span
-            aria-hidden
-            className="map-pulse pointer-events-none absolute inset-0 -z-10 rounded-[1.75rem]"
-          />
-          <span className="bg-foreground text-background absolute -top-4 left-1/2 z-10 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-extrabold whitespace-nowrap">
-            {t("start")}
-          </span>
-        </>
+        <span className="bg-ds-accent text-ds-on-accent absolute -top-3 left-1/2 z-10 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap">
+          {t("start")}
+        </span>
       )}
       <button
         type="button"
@@ -40,8 +34,8 @@ export function TopicNode({ topic, group, image, done, current, onOpen }: TopicN
         aria-haspopup="dialog"
         onClick={(event) => onOpen(topic, event.currentTarget)}
         className={cn(
-          "map-card bg-surface focus-visible:ring-primary-500/60 flex h-44 w-full cursor-pointer flex-col overflow-hidden rounded-[1.75rem] border-2 text-left transition-transform duration-150 focus-visible:ring-4 focus-visible:outline-none active:translate-y-1 motion-safe:hover:-translate-y-1",
-          current ? "border-foreground" : done ? "border-success" : "border-[var(--region)]",
+          "bg-ds-surface focus-visible:ring-primary-500/60 flex h-44 w-full cursor-pointer flex-col overflow-hidden rounded-2xl border text-left shadow-sm transition-[transform,box-shadow] duration-200 hover:shadow-lg focus-visible:ring-4 focus-visible:outline-none motion-safe:hover:-translate-y-0.5",
+          current ? "border-ds-accent ring-ds-accent-tint ring-4" : "border-ds-line",
         )}
       >
         <span className="relative block h-24 w-full flex-none">
@@ -57,18 +51,18 @@ export function TopicNode({ topic, group, image, done, current, onOpen }: TopicN
           ) : (
             <TopicCover group={group} index={topic.number} />
           )}
-          <span className="bg-surface text-foreground absolute bottom-1.5 left-1.5 flex h-7 min-w-7 items-center justify-center rounded-full px-1.5 text-sm font-extrabold tabular-nums">
+          <span className="bg-ds-surface text-ds-ink absolute bottom-2 left-2 flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-medium tabular-nums">
             {topic.number}
           </span>
           {done && (
-            <span className="bg-success text-background absolute top-1.5 right-1.5 flex size-8 items-center justify-center rounded-full">
-              <Check className="size-5" strokeWidth={3} aria-hidden />
+            <span className="bg-ds-ok text-ds-on-ok absolute top-2 right-2 flex size-7 items-center justify-center rounded-full">
+              <Check className="size-4" strokeWidth={3} aria-hidden />
               <span className="sr-only">{t("done")}</span>
             </span>
           )}
         </span>
         <span className="flex min-h-0 flex-1 items-center px-3">
-          <span className="line-clamp-3 text-[0.8125rem] leading-snug font-bold break-words sm:text-sm">
+          <span className="text-ds-ink line-clamp-3 text-sm leading-snug font-medium break-words">
             {topic.title}
           </span>
         </span>

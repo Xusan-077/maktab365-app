@@ -9,20 +9,17 @@ import { gameQueries } from "@/lib/games/queries";
 import type { GameTopic } from "@/lib/games/api";
 import { Link } from "@/lib/i18n/navigation";
 import type { BookMapItem } from "@/lib/pdf-books/api";
-import { groupColor } from "@/lib/subject-colors";
 import { cn } from "@/lib/utils/cn";
 import { gameTopicSlug, presentationPath, readerPagePath, type BookRef } from "@/lib/utils/routes";
-import type { SubjectGroup } from "@/lib/pdf/grade-groups";
 
 const WIDTH = 288;
 const GAP = 12;
 const action =
-  "flex min-h-13 w-full items-center gap-3 rounded-2xl px-4 text-left text-base font-bold transition-colors focus-visible:ring-4 focus-visible:ring-primary-500/60 focus-visible:outline-none";
+  "flex min-h-13 w-full items-center gap-3 rounded-2xl px-4 text-left text-base font-medium transition-colors focus-visible:ring-4 focus-visible:ring-primary-500/60 focus-visible:outline-none";
 const secondary = cn(action, "bg-subtle text-foreground hover:bg-border");
 
 export interface TopicMenuState {
   topic: MapTopic;
-  group: SubjectGroup;
   anchor: HTMLElement;
 }
 
@@ -48,7 +45,7 @@ function placeBeside(dialog: HTMLDialogElement, anchor: HTMLElement): void {
 export function TopicMenu({ state, book, extra, onClose, onPlay }: TopicMenuProps) {
   const t = useTranslations("bookMap");
   const ref = useRef<HTMLDialogElement>(null);
-  const { topic, group, anchor } = state;
+  const { topic, anchor } = state;
   const game = useQuery({
     ...gameQueries.topic(gameTopicSlug(topic.id)),
     enabled: Boolean(extra?.has_game),
@@ -81,12 +78,11 @@ export function TopicMenu({ state, book, extra, onClose, onPlay }: TopicMenuProp
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      style={{ "--region": groupColor(group).vars.color } as React.CSSProperties}
-      className="font-game bg-surface text-foreground fixed mx-auto mt-auto mb-0 w-full max-w-none rounded-t-3xl border-2 border-[var(--region)] p-0 backdrop:bg-black/40 sm:w-72 sm:rounded-3xl sm:backdrop:bg-black/15"
+      className="font-ui bg-surface text-foreground border-ds-line fixed mx-auto mt-auto mb-0 w-full max-w-none rounded-t-3xl border p-0 backdrop:bg-black/40 sm:w-72 sm:rounded-3xl sm:backdrop:bg-black/15"
     >
       <div className="flex flex-col gap-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="flex items-start justify-between gap-2">
-          <h3 id="topic-menu-title" className="text-lg leading-snug font-extrabold break-words">
+          <h3 id="topic-menu-title" className="text-lg leading-snug font-medium break-words">
             {topic.number}. {topic.title}
           </h3>
           <button

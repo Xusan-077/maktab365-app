@@ -5449,8 +5449,6 @@
     "read": "Kitobdan o'qish",
     "presentation": "Taqdimot",
     "game": "O'yin",
-    "continue": "Davom ettirish",
-    "chapters": "Boblar",
-    "subjectGrade": "{subject}, {grade}-sinf"
+    "subtitle": "{topics} ta mavzu. Mavzuni bosing — o'qish, taqdimot yoki o'yinni tanlaysiz."
   }
 }

@@ -8,7 +8,8 @@ import { routing } from "@/lib/i18n/routing";
 import { parseGradeParam } from "@/lib/pdf/grade-groups";
 import { getBookBySlug } from "@/lib/pdf-books/server";
 import { NOINDEX } from "@/lib/seo/metadata";
-import { bookMapPath, pdfBookPath } from "@/lib/utils/routes";
+import { buildBookContents } from "@/lib/pdf/book-contents";
+import { bookMapPath, gradePath, pdfBookPath, ROUTES, textbooksOf } from "@/lib/utils/routes";
 
 type Props = PageProps<"/[locale]/darsliklar/[sinf]/[slug]/xarita">;
 
@@ -45,16 +46,29 @@ export default async function BookMapPage({ params }: Props) {
   // Mundarijasi yo'q kitobda xarita yo'q. Vaqtinchalik: keyin qo'shilsa brauzer eslab qolmasin.
   if (!book.chapters?.length) redirect(`/${locale}${pdfBookPath(book)}`);
 
+  const [tn, ts, tm] = await Promise.all([
+    getTranslations({ locale, namespace: "nav" }),
+    getTranslations({ locale, namespace: "site" }),
+    getTranslations({ locale, namespace: "bookMap" }),
+  ]);
+  const title = getLocalized(book.title, locale);
+
   return (
     <BookMapView
       chapters={book.chapters}
+      contents={buildBookContents(book.chapters, book.page_count)}
+      breadcrumbs={[
+        { label: tn("home"), href: ROUTES.home },
+        { label: tn("textbooks"), href: textbooksOf("marketing") },
+        { label: ts("gradeLabel", { grade }), href: gradePath(grade) },
+        { label: title, href: pdfBookPath(book) },
+        { label: tm("switch.map") },
+      ]}
       book={{
         id: book.id,
         grade: book.grade,
         slug: book.slug,
-        title: getLocalized(book.title, locale),
-        subject: book.subject,
-        subjectTitle: getLocalized(book.subject_title, locale),
+        title,
         subjectGroup: book.subject_group,
         pageCount: book.page_count,
       }}
