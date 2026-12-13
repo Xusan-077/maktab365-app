@@ -1,5 +1,4 @@
 import { Suspense, type ReactNode } from "react";
-import { Reveal } from "@/components/ui/reveal";
 import { useLocale, useTranslations } from "next-intl";
 import { BookCover } from "@/components/site/BookCover";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/site/Breadcrumbs";
@@ -21,7 +20,7 @@ const isGroup = (value: string): value is SubjectGroup =>
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-surface flex min-w-0 flex-col gap-1 px-3.5 py-3 sm:px-4 sm:py-3.5">
-      <dt className="text-faint text-xs">{label}</dt>
+      <dt className="text-muted text-xs">{label}</dt>
       <dd className="text-sm font-medium break-words">{value}</dd>
     </div>
   );
@@ -63,20 +62,19 @@ export function BookHero({
       >
         <Breadcrumbs items={breadcrumbs} />
         <div className="flex flex-wrap items-start gap-8 sm:gap-14">
-          <Reveal immediate>
-            <BookCover
-              grade={book.grade}
-              title={subjectTitle}
-              group={book.subject_group}
-              src={book.cover}
-              srcSmall={book.cover_small}
-              srcLarge={book.cover_large}
-              priority
-              sizes="(min-width: 640px) 320px, 160px"
-              className="shadow-cover w-40 max-w-full sm:w-80"
-            />
-          </Reveal>
-          <Reveal immediate index={1} className="flex min-w-0 flex-[1_1_26rem] flex-col gap-5">
+          <BookCover
+            grade={book.grade}
+            title={subjectTitle}
+            group={book.subject_group}
+            src={book.cover}
+            srcSmall={book.cover_small}
+            srcLarge={book.cover_large}
+            priority
+            sizes="(min-width: 640px) 320px, 160px"
+            className="shadow-cover w-40 max-w-full sm:w-80"
+          />
+          {/* Hero — sahifaning asosiy kontenti: animatsiyasiz, birinchi chizishdayoq ko'rinadi. */}
+          <div className="flex min-w-0 flex-[1_1_26rem] flex-col gap-5">
             <div className="flex flex-wrap gap-2">
               {group && (
                 <Link
@@ -143,7 +141,7 @@ export function BookHero({
               <BookHeroProgress bookId={book.id} pageCount={book.page_count} />
             </Suspense>
             {actions}
-          </Reveal>
+          </div>
         </div>
       </div>
     </section>

@@ -24,6 +24,8 @@ export type GoalPatch = Schemas["PatchedGoalWriteRequest"];
 export type ChapterHit = Schemas["ChapterHit"];
 export type ReadEvent = Schemas["EventKindEnum"];
 export type BookMapItem = Schemas["BookMapItem"];
+export type TopicProgressList = Schemas["TopicProgressList"];
+export type TopicState = Schemas["TopicState"];
 
 export const PDF_PAGE_SIZE = 24;
 
@@ -91,11 +93,20 @@ export class PdfBooksApi {
     return unwrap(result).items;
   }
 
-  async topicProgress(bookId: string): Promise<string[]> {
+  /** Kitob mavzularidagi holat: o'qilganlari va eng yaxshi test natijalari. */
+  async topicProgress(bookId: string): Promise<TopicProgressList> {
     const result = await this.client.GET("/api/v1/me/topic-progress/", {
       params: { query: { book: bookId } },
     });
-    return unwrap(result).chapter_ids;
+    return unwrap(result);
+  }
+
+  /** Mavzu testi natijasi; server faqat eng yaxshisini saqlaydi. */
+  async recordTopicTest(chapterId: string, correct: number, total: number): Promise<void> {
+    const result = await this.client.POST("/api/v1/me/topic-progress/test/", {
+      body: { chapter_id: chapterId, correct, total },
+    });
+    if (result.response.status >= 400) throw toApiError(result.response, result.error);
   }
 
   /** Idempotent. */

@@ -2279,11 +2279,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Kitobning tugatilgan mavzulari */
+        /** Kitob mavzularidagi holat: o'qilganlari va eng yaxshi test natijalari */
         get: operations["me_topic_progress_list"];
         put?: never;
-        /** Mavzularni tugatilgan deb belgilash (idempotent) */
+        /** Mavzularni o'qilgan deb belgilash (idempotent) */
         post: operations["me_topic_progress_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/topic-progress/test/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mavzu testi natijasi (faqat eng yaxshisi saqlanadi) */
+        post: operations["me_topic_progress_test"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7265,11 +7282,27 @@ export interface components {
             title: components["schemas"]["TextToneEnum"];
             content: components["schemas"]["TextToneEnum"];
         };
-        TopicProgress: {
+        TopicProgressList: {
+            /** @description O'qilgan mavzular */
             chapter_ids: string[];
+            topics: components["schemas"]["TopicState"][];
         };
         TopicProgressRequest: {
             chapter_ids: string[];
+        };
+        TopicState: {
+            /** Format: uuid */
+            chapter_id: string;
+            /** Format: date-time */
+            read_at: string | null;
+            /** @description Eng yaxshi test natijasi, % */
+            best_score: number | null;
+        };
+        TopicTestResultRequest: {
+            /** Format: uuid */
+            chapter_id: string;
+            correct: number;
+            total: number;
         };
         /**
          * @description * `cover` - cover
@@ -11259,7 +11292,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TopicProgress"];
+                    "application/json": components["schemas"]["TopicProgressList"];
                 };
             };
         };
@@ -11276,6 +11309,30 @@ export interface operations {
                 "application/json": components["schemas"]["TopicProgressRequest"];
                 "application/x-www-form-urlencoded": components["schemas"]["TopicProgressRequest"];
                 "multipart/form-data": components["schemas"]["TopicProgressRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_topic_progress_test: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TopicTestResultRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TopicTestResultRequest"];
+                "multipart/form-data": components["schemas"]["TopicTestResultRequest"];
             };
         };
         responses: {

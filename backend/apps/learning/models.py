@@ -79,20 +79,28 @@ class StudyGoal(UUIDModel, TimeStampedModel):
         return f"{self.user_id}/{self.title}"
 
 
-class TopicCompletion(UUIDModel):
-    """Tugatilgan mavzu (kitob xaritasidagi ✓): o'quvchi mavzu betlarini o'qib chiqqan."""
+class TopicProgress(UUIDModel):
+    """O'quvchining mavzudagi holati: betlarini o'qib chiqqani va o'z-o'zini tekshirish testi."""
 
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="topic_completions"
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="topic_progress"
     )
     chapter = models.ForeignKey(
         "content.PdfBookChapter", on_delete=models.CASCADE, related_name="+"
     )
-    completed_at = models.DateTimeField(auto_now_add=True)
+    # Mavzu betlari to'liq o'qilgan vaqt; `null` — hali o'qilmagan (faqat test ishlangan).
+    read_at = models.DateTimeField(null=True, blank=True)
+    # Eng yaxshi test natijasi, foizda (0–100); `null` — test ishlanmagan.
+    best_score = models.PositiveSmallIntegerField(null=True, blank=True)
+    tested_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["user", "chapter"], name="topic_completion_once")
+            models.UniqueConstraint(fields=["user", "chapter"], name="topic_completion_once"),
+            models.CheckConstraint(
+                condition=models.Q(best_score__isnull=True) | models.Q(best_score__lte=100),
+                name="topic_progress_score_range",
+            ),
         ]
 
     def __str__(self):

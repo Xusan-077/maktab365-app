@@ -1,60 +1,189 @@
-/* Bob kartasi foni — «xarita qog'ozi»: nuqtali to'r, sichqoncha atrofida fan rangida yonadi. */
+/*
+ * Mavzular xaritasi: fon — chizilgan o'lka (`/book-map/world.webp`, o'rtasi bo'sh yo'lak), vertikal
+ * takrorlanadi. Kartalar va yo'l ranglari shu rasm palitrasidan (o'tloq, daryo, qum) — faqat shu
+ * yerda, `--mw-*` o'zgaruvchilarida.
+ */
+.map-world {
+  --mw-meadow: oklch(94.5% 0.04 118);
+  --mw-card: oklch(99% 0.012 100);
+  --mw-card-line: oklch(88% 0.045 95);
+  --mw-ink: oklch(33% 0.06 135);
+  --mw-ink-soft: oklch(48% 0.05 130);
+  --mw-leaf: oklch(52% 0.11 135);
+  --mw-leaf-hover: oklch(46% 0.11 135);
+  --mw-leaf-soft: oklch(93% 0.045 125);
+  --mw-sun: oklch(83% 0.14 80);
+  --mw-sun-ink: oklch(32% 0.07 65);
+  --mw-stone: oklch(62% 0.045 75 / 0.6);
+  --mw-shadow: oklch(40% 0.06 120 / 0.22);
+  /* Rasmsiz mavzu muqovasi (`TopicCover`) ham o'tloq rangida. */
+  --region: oklch(70% 0.1 130);
+
+  background-color: var(--mw-meadow);
+  background-image: url("/book-map/world.webp");
+  background-repeat: repeat-y;
+  background-size: 100% auto;
+  background-position: top center;
+}
+
+:root[data-theme="dark"] .map-world {
+  --mw-card: oklch(27% 0.025 130);
+  --mw-card-line: oklch(38% 0.035 130);
+  --mw-ink: oklch(93% 0.03 120);
+  --mw-ink-soft: oklch(80% 0.03 120);
+  --mw-leaf-soft: oklch(34% 0.04 130);
+  --mw-stone: oklch(80% 0.04 80 / 0.55);
+  --mw-shadow: oklch(10% 0.02 130 / 0.5);
+  --region: oklch(55% 0.09 130);
+
+  background-color: oklch(30% 0.03 125);
+  background-image:
+    linear-gradient(oklch(18% 0.02 130 / 0.55), oklch(18% 0.02 130 / 0.55)),
+    url("/book-map/world.webp");
+  background-repeat: no-repeat, repeat-y;
+  background-size:
+    100% 100%,
+    100% auto;
+}
+
 .map-field {
-  --mx: 50%;
-  --my: 50%;
   position: relative;
-  background-color: color-mix(in oklab, var(--ds-canvas) 40%, transparent);
 }
 
-.map-field::before,
-.map-field::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(circle, var(--dot) 1.2px, transparent 1.7px);
-  background-size: 22px 22px;
-  background-position: 11px 11px;
+/* Bob sarlavhasi — yo'l ustidagi yog'och lavha. */
+.map-banner {
+  background: var(--mw-card);
+  color: var(--mw-ink);
+  border: 1px solid var(--mw-card-line);
+  box-shadow: 0 6px 18px -10px var(--mw-shadow);
 }
 
-.map-field::before {
-  --dot: var(--ds-line-2);
+.map-banner-track {
+  background: var(--mw-leaf-soft);
 }
 
-.map-field::after {
-  --dot: var(--region);
-  opacity: 0;
-  mask: radial-gradient(220px circle at var(--mx) var(--my), #000, transparent 75%);
-  transition: opacity 0.3s;
+.map-banner-fill {
+  background: var(--mw-leaf);
 }
 
-.map-field[data-lit] {
-  background-image: radial-gradient(
-    320px circle at var(--mx) var(--my),
-    color-mix(in oklab, var(--region) 7%, transparent),
-    transparent 70%
-  );
-}
-
-.map-field[data-lit]::after {
-  opacity: 1;
-}
-
-/* Yo'l: o'tilmagan — nuqtali, ko'rsatilgan mavzuga — rangli, o'tilgan — to'liq. */
+/* Yo'l: o'tilmagan — toshchalar, o'tilgan — yashil so'qmoq. */
 .map-trail {
-  stroke: var(--ds-line-2);
-  stroke-dasharray: 2 8;
-  transition: stroke 0.2s;
-}
-
-.map-trail[data-state="route"] {
-  stroke: var(--region);
-  stroke-dasharray: none;
+  stroke: var(--mw-stone);
+  stroke-dasharray: 1 13;
 }
 
 .map-trail[data-state="walked"] {
-  stroke: var(--ds-accent);
+  stroke: var(--mw-leaf);
   stroke-dasharray: 1;
+  opacity: 0.85;
+}
+
+.map-card {
+  background: var(--mw-card);
+  border: 1px solid var(--mw-card-line);
+  box-shadow: 0 10px 24px -14px var(--mw-shadow);
+  transition:
+    transform 0.2s ease-out,
+    box-shadow 0.2s ease-out;
+}
+
+.map-card[data-next] {
+  border-color: var(--mw-sun);
+  box-shadow:
+    0 0 0 4px oklch(83% 0.14 80 / 0.35),
+    0 12px 26px -14px var(--mw-shadow);
+}
+
+.map-card-title {
+  color: var(--mw-ink);
+}
+
+.map-chip {
+  background: var(--mw-card);
+  color: var(--mw-ink);
+}
+
+.map-next-tag {
+  background: var(--mw-sun);
+  color: var(--mw-sun-ink);
+}
+
+.map-status {
+  background: var(--mw-leaf);
+  color: white;
+}
+
+.map-status[data-kind="passed"] {
+  background: var(--mw-sun);
+  color: var(--mw-sun-ink);
+}
+
+.map-action-primary {
+  background: var(--mw-leaf);
+  color: white;
+}
+
+.map-action-primary:hover {
+  background: var(--mw-leaf-hover);
+}
+
+.map-action {
+  background: var(--mw-leaf-soft);
+  color: var(--mw-ink);
+}
+
+.map-action:hover {
+  background: color-mix(in oklab, var(--mw-leaf-soft) 80%, var(--mw-leaf));
+}
+
+/*
+ * Kuchsiz qurilma: faqat transform/opacity, faqat ekrandagi kartalar (`data-hidden`/`data-inview` JS'da).
+ * Markazlash Tailwind'ning `translate` xossasida — bu yerda alohida `transform`.
+ */
+.map-stop > div {
+  transition:
+    opacity 0.45s ease-out,
+    transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.map-stop[data-hidden] > div {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+@media (hover: hover) {
+  .map-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -14px var(--mw-shadow);
+  }
+}
+
+/* «Keyingi» karta: mayin halqa, faqat ekranda turganda. */
+.map-card[data-next]::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 1.5rem;
+  border: 2px solid var(--mw-sun);
+  pointer-events: none;
+  opacity: 0;
+  animation: map-next 2.4s ease-out infinite paused;
+}
+
+.map-stop[data-inview] .map-card[data-next]::after {
+  animation-play-state: running;
+}
+
+@keyframes map-next {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
 }
 
 /* O'tilgan yo'l ekranga kirganda chizilib chiqadi. */
@@ -76,11 +205,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .map-trail[data-state="walked"] {
+  .map-trail[data-state="walked"],
+  .map-card[data-next]::after {
     animation: none;
   }
 
-  .map-field::after {
+  .map-stop > div,
+  .map-card {
     transition: none;
+  }
+
+  .map-card:hover {
+    transform: none;
   }
 }

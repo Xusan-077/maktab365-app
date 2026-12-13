@@ -32,14 +32,6 @@ const exact = (href: string) => (pathname: string) => pathname === href;
 const within = (href: string) => (pathname: string) =>
   pathname === href || pathname.startsWith(`${href}/`);
 
-/** "Darsliklar" ochiq katalogga olib boradi (panel qobig'idan tashqarida), shuning uchun faol emas. */
-const textbooks = (labelKey: string): AppNavItem => ({
-  labelKey,
-  href: ROUTES.textbooks,
-  icon: FileText,
-  isActive: () => false,
-});
-
 /** O'quvchi: Bosh sahifa · Darsliklar · Fanlarim · Natijalar · Saqlanganlar. */
 const STUDENT_NAV: AppNavItem[] = [
   {
@@ -48,7 +40,12 @@ const STUDENT_NAV: AppNavItem[] = [
     icon: House,
     isActive: exact(ROUTES.cabinet),
   },
-  textbooks("cabinet.nav.textbooks"),
+  {
+    labelKey: "cabinet.nav.textbooks",
+    href: ROUTES.cabinetTextbooks,
+    icon: FileText,
+    isActive: within(ROUTES.cabinetTextbooks),
+  },
   {
     labelKey: "cabinet.nav.subjects",
     href: ROUTES.cabinetSubjects,

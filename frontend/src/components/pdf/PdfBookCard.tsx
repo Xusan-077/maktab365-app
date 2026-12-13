@@ -42,6 +42,7 @@ export function PdfBookCard({
   priority = false,
 }: PdfBookCardProps) {
   const t = useTranslations("pdfBooks.card");
+  const ts = useTranslations("site");
   const base = usePathBase();
   const locale = useLocale() as Locale;
   const title = getLocalized(book.title, locale);
@@ -49,10 +50,14 @@ export function PdfBookCard({
   const row = layout === "row";
   const resuming = !read && resumePage !== undefined && resumePage > 1;
   const fraction = readFraction(resumePage, book.page_count, read);
-  const info =
+  const info = [
     book.size_bytes > 0
       ? t("info", { size: formatBytes(book.size_bytes), pages: book.page_count })
-      : t("pages", { count: book.page_count });
+      : t("pages", { count: book.page_count }),
+    book.published_year ? ts("publishedYear", { year: book.published_year }) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <Link

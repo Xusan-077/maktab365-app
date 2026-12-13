@@ -4616,7 +4616,7 @@ paths:
   /api/v1/me/topic-progress/:
     get:
       operationId: me_topic_progress_list
-      summary: Kitobning tugatilgan mavzulari
+      summary: 'Kitob mavzularidagi holat: o''qilganlari va eng yaxshi test natijalari'
       parameters:
       - in: query
         name: book
@@ -4633,11 +4633,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TopicProgress'
+                $ref: '#/components/schemas/TopicProgressList'
           description: ''
     post:
       operationId: me_topic_progress_add
-      summary: Mavzularni tugatilgan deb belgilash (idempotent)
+      summary: Mavzularni o'qilgan deb belgilash (idempotent)
       tags:
       - learning
       requestBody:
@@ -4651,6 +4651,29 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/TopicProgressRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/me/topic-progress/test/:
+    post:
+      operationId: me_topic_progress_test
+      summary: Mavzu testi natijasi (faqat eng yaxshisi saqlanadi)
+      tags:
+      - learning
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TopicTestResultRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TopicTestResultRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TopicTestResultRequest'
         required: true
       security:
       - jwtAuth: []
@@ -16281,7 +16304,7 @@ components:
       required:
       - content
       - title
-    TopicProgress:
+    TopicProgressList:
       type: object
       properties:
         chapter_ids:
@@ -16289,9 +16312,14 @@ components:
           items:
             type: string
             format: uuid
-          maxItems: 500
+          description: O'qilgan mavzular
+        topics:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopicState'
       required:
       - chapter_ids
+      - topics
     TopicProgressRequest:
       type: object
       properties:
@@ -16303,6 +16331,42 @@ components:
           maxItems: 500
       required:
       - chapter_ids
+    TopicState:
+      type: object
+      properties:
+        chapter_id:
+          type: string
+          format: uuid
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+        best_score:
+          type: integer
+          nullable: true
+          description: Eng yaxshi test natijasi, %
+      required:
+      - best_score
+      - chapter_id
+      - read_at
+    TopicTestResultRequest:
+      type: object
+      properties:
+        chapter_id:
+          type: string
+          format: uuid
+        correct:
+          type: integer
+          maximum: 100
+          minimum: 0
+        total:
+          type: integer
+          maximum: 100
+          minimum: 1
+      required:
+      - chapter_id
+      - correct
+      - total
     UploadRequestKindEnum:
       enum:
       - cover

@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { allTopics, buildMap, currentTopicId, newlyCompleted, REGION_CHUNK } from "./map";
+import {
+  allTopics,
+  bookPercent,
+  buildMap,
+  coveredTopics,
+  currentTopicId,
+  newlyCompleted,
+  PASS_SCORE,
+  REGION_CHUNK,
+  topicStatus,
+} from "./map";
 
 const leaf = (id: string, page: number) => ({ id, title: id, page, slides: null });
 const toc = [
@@ -48,5 +58,27 @@ describe("currentTopicId", () => {
     expect(currentTopicId(topics, new Set(), 10)).toBe("b");
     expect(currentTopicId(topics, new Set(["b"]), 10)).toBe("intro");
     expect(currentTopicId(topics, new Set(topics.map((t) => t.id)), null)).toBeNull();
+  });
+});
+
+describe("topicStatus", () => {
+  const read = new Set(["a"]);
+  const scores = new Map([
+    ["b", PASS_SCORE],
+    ["c", PASS_SCORE - 1],
+  ]);
+
+  it("passes from 70%, otherwise falls back to reading", () => {
+    expect(topicStatus("a", read, scores)).toBe("read");
+    expect(topicStatus("b", read, scores)).toBe("passed");
+    expect(topicStatus("c", read, scores)).toBe("new");
+    expect(topicStatus("intro", read, scores)).toBe("new");
+  });
+
+  it("counts read or passed topics towards the book percent", () => {
+    const covered = coveredTopics(topics, read, scores);
+    expect([...covered]).toEqual(["a", "b"]);
+    expect(bookPercent(topics.length, covered.size)).toBe(50);
+    expect(bookPercent(0, 0)).toBe(0);
   });
 });

@@ -79,7 +79,7 @@ describe("PanelSearch", () => {
     fireEvent.change(input, { target: { value: "algebra" } });
 
     const link = await screen.findByRole("link", { name: /Algebra 9/ });
-    expect(link.getAttribute("href")).toBe("/darsliklar/9/9-sinf-algebra");
+    expect(link.getAttribute("href")).toBe("/kabinet/darsliklar/9/9-sinf-algebra");
     expect(link.textContent).toContain("9-sinf · Algebra");
     expect(api.list).toHaveBeenCalledWith(expect.objectContaining({ q: "algebra" }));
   });
@@ -92,7 +92,9 @@ describe("PanelSearch", () => {
     await screen.findByRole("link", { name: /Algebra 9/ });
     fireEvent.submit(input.closest("form")!);
 
-    await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/darsliklar/9/9-sinf-algebra"));
+    await waitFor(() =>
+      expect(nav.push).toHaveBeenCalledWith("/kabinet/darsliklar/9/9-sinf-algebra"),
+    );
   });
 
   it("natija bo'lmasa shuni aytadi", async () => {
@@ -108,7 +110,7 @@ describe("PanelSearch", () => {
     const input = setup();
     fireEvent.change(input, { target: { value: "9" } });
     const link = screen.getByRole("link", { name: "9-sinf darsliklari" });
-    expect(link.getAttribute("href")).toBe("/darsliklar?sinf=9");
+    expect(link.getAttribute("href")).toBe("/kabinet/darsliklar?sinf=9");
     expect(api.list).not.toHaveBeenCalled();
   });
 
@@ -127,7 +129,7 @@ describe("PanelSearch", () => {
     fireEvent.change(input, { target: { value: "alg" } });
 
     const subject = await screen.findByRole("link", { name: "Algebra" });
-    expect(subject.getAttribute("href")).toBe("/darsliklar?fan=algebra");
+    expect(subject.getAttribute("href")).toBe("/kabinet/darsliklar?fan=algebra");
 
     fireEvent.change(input, { target: { value: "kvadrat" } });
     const section = await screen.findByRole("link", { name: /Kvadrat tenglamalar/ });

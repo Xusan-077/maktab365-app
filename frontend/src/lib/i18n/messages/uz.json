@@ -3148,7 +3148,8 @@
     "bookKind": {
       "book": "Kitob",
       "notebook": "Daftar"
-    }
+    },
+    "publishedYear": "Nashr: {year}"
   },
   "legal": {
     "terms": {
@@ -5447,21 +5448,29 @@
       "translation": "Tarjima"
     }
   },
-  "bookMap": {
-    "metaTitle": "{book}: kitob xaritasi",
-    "switch": {
-      "label": "Kitob ko'rinishi",
-      "map": "Xarita",
-      "book": "Kitob"
-    },
-    "progress": "Tugatilgan mavzular",
+  "studentMap": {
+    "noContents": "Bu darslikda hali mundarija yo'q — xarita keyinroq paydo bo'ladi.",
+    "progress": "Darslik bo'yicha umumiy natija",
+    "percent": "{percent}%",
+    "summary": "{total} ta mavzudan {read} tasi o'qilgan, {passed} tasi testdan o'tgan",
+    "continue": "O'qishni davom ettirish",
     "count": "{done}/{total}",
-    "start": "Boshlash",
-    "done": "Tugatilgan",
-    "close": "Yopish",
-    "read": "Kitobdan o'qish",
+    "next": "Keyingi",
+    "read": "O'qish",
     "presentation": "Taqdimot",
     "game": "O'yin",
-    "subtitle": "{topics} ta mavzu. Mavzuni bosing — o'qish, taqdimot yoki o'yinni tanlaysiz."
+    "status": {
+      "new": "Boshlanmagan",
+      "read": "O'qilgan",
+      "passed": "Test: {score}%"
+    },
+    "textbooks": {
+      "title": "Darsliklar",
+      "lead": "{grade}-sinf darsliklari. Darslikni tanlang — mundarijasi xarita bo'lib ochiladi.",
+      "noGrade": "Sinfingiz ko'rsatilmagan. Sozlamalarda sinfni tanlang — darsliklar shu yerda chiqadi.",
+      "setGrade": "Sinfni tanlash",
+      "empty": "{grade}-sinf uchun hozircha darslik yo'q.",
+      "loadError": "Darsliklarni yuklab bo'lmadi. Sahifani yangilab ko'ring."
+    }
   }
 }

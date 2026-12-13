@@ -30,11 +30,16 @@ const MOVED: { source: string; destination: string }[] = [
     source: `/${LOCALE}/darsliklar/:sinf([0-9]{1,2})`,
     destination: "/:locale/darsliklar?sinf=:sinf",
   },
+  // Ochiq kitob xaritasi o'quvchi paneliga (`/kabinet/darsliklar/N/<slug>`) ko'chdi: kitob o'qish oynasida ochiladi
+  {
+    source: `/${LOCALE}/darsliklar/:sinf([0-9]{1,2})/:slug/xarita`,
+    destination: "/:locale/darsliklar/:sinf/:slug/oqish",
+  },
+  { source: `/${LOCALE}/kabinet/xaritam`, destination: "/:locale/kabinet/darsliklar" },
   // "Fanlar" sahifasi olib tashlandi: fanlar katalog filtrida (`?fan=`)
   { source: `/${LOCALE}/fanlar`, destination: "/:locale/darsliklar" },
   { source: `/${LOCALE}/fanlar/:subject`, destination: "/:locale/darsliklar?fan=:subject" },
   // Panel ichidagi eski bo'limlar
-  { source: `/${LOCALE}/kabinet/darsliklar/:path*`, destination: "/:locale/darsliklar" },
   // `/kabinet/fanlar` va `/kabinet/natijalar` — yana haqiqiy sahifalar (Fanlarim, Natijalar); eski ichki yo'llar (`/fanlar/<slug>`) yo'naltiriladi
   { source: `/${LOCALE}/kabinet/fanlar/:path+`, destination: "/:locale/darsliklar" },
   { source: `/${LOCALE}/ustoz/fanlar/:path*`, destination: "/:locale/darsliklar" },

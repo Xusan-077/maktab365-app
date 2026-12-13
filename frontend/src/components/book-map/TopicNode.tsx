@@ -1,72 +1,130 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { BookOpen, Check, Gamepad2, Presentation, Trophy } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { MapTopic } from "@/lib/book-map/map";
+import type { MapTopic, TopicStatus } from "@/lib/book-map/map";
+import { Link } from "@/lib/i18n/navigation";
+import type { BookMapItem } from "@/lib/pdf-books/api";
 import type { SubjectGroup } from "@/lib/pdf/grade-groups";
 import { cn } from "@/lib/utils/cn";
+import { presentationPath, readerPagePath, type BookRef } from "@/lib/utils/routes";
 import { TopicCover } from "./region-art";
+
+const ACTION =
+  "inline-flex h-10 min-w-0 flex-none items-center justify-center gap-1.5 rounded-xl px-2 text-sm font-semibold transition-colors focus-visible:ring-4 focus-visible:ring-primary-500/60 focus-visible:outline-none";
+const SECONDARY = cn(ACTION, "map-action flex-1");
 
 export interface TopicNodeProps {
   topic: MapTopic;
+  book: BookRef;
   group: SubjectGroup;
-  image: string | null;
-  done: boolean;
-  current: boolean;
-  onOpen: (topic: MapTopic, anchor: HTMLElement) => void;
+  extra: BookMapItem | undefined;
+  status: TopicStatus;
+  score: number | undefined;
+  next: boolean;
+  onPlay: (topic: MapTopic) => void;
 }
 
-export function TopicNode({ topic, group, image, done, current, onOpen }: TopicNodeProps) {
-  const t = useTranslations("bookMap");
+/** Mavzu kartasi: fon, nom, holat va uchta harakat (o'qish, taqdimot, o'yin). */
+export function TopicNode({
+  topic,
+  book,
+  group,
+  extra,
+  status,
+  score,
+  next,
+  onPlay,
+}: TopicNodeProps) {
+  const t = useTranslations("studentMap");
+  const hasSlides = extra?.has_presentation || topic.hasSlides;
+  const titleId = `topic-${topic.id}`;
   return (
-    <div className="relative w-40 sm:w-52">
-      {current && (
-        <span className="bg-ds-accent text-ds-on-accent absolute -top-3 left-1/2 z-10 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap">
-          {t("start")}
+    <article
+      aria-labelledby={titleId}
+      data-testid="map-topic"
+      data-status={status}
+      data-next={next || undefined}
+      aria-current={next ? "step" : undefined}
+      className="map-card relative flex w-[13.5rem] flex-col rounded-[1.25rem] sm:w-60"
+    >
+      {next && (
+        <span className="map-next-tag absolute -top-3 left-1/2 z-10 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap">
+          {t("next")}
         </span>
       )}
-      <button
-        type="button"
-        id={`topic-${topic.id}`}
-        data-testid="map-topic"
-        data-done={done || undefined}
-        aria-current={current ? "step" : undefined}
-        aria-haspopup="dialog"
-        onClick={(event) => onOpen(topic, event.currentTarget)}
-        className={cn(
-          "bg-ds-surface focus-visible:ring-primary-500/60 flex h-44 w-full cursor-pointer flex-col overflow-hidden rounded-2xl border text-left shadow-sm transition-[transform,box-shadow] duration-200 hover:shadow-lg focus-visible:ring-4 focus-visible:outline-none motion-safe:hover:-translate-y-0.5",
-          current ? "border-ds-accent ring-ds-accent-tint ring-4" : "border-ds-line",
+      <div className="relative m-1.5 mb-0 h-20 flex-none overflow-hidden rounded-[0.9rem]">
+        {extra?.image ? (
+          // eslint-disable-next-line @next/next/no-img-element -- admin rasmi: o'lchami noma'lum, lazy
+          <img
+            src={extra.image}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="size-full object-cover"
+          />
+        ) : (
+          <TopicCover group={group} index={topic.number} />
         )}
-      >
-        <span className="relative block h-24 w-full flex-none">
-          {image ? (
-            // eslint-disable-next-line @next/next/no-img-element -- admin rasmi: o'lchami noma'lum, lazy
-            <img
-              src={image}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="size-full object-cover"
-            />
-          ) : (
-            <TopicCover group={group} index={topic.number} />
-          )}
-          <span className="bg-ds-surface text-ds-ink absolute bottom-2 left-2 flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-medium tabular-nums">
-            {topic.number}
-          </span>
-          {done && (
-            <span className="bg-ds-ok text-ds-on-ok absolute top-2 right-2 flex size-7 items-center justify-center rounded-full">
-              <Check className="size-4" strokeWidth={3} aria-hidden />
-              <span className="sr-only">{t("done")}</span>
-            </span>
-          )}
+        <span className="map-chip absolute bottom-2 left-2 flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums">
+          {topic.number}
         </span>
-        <span className="flex min-h-0 flex-1 items-center px-3">
-          <span className="text-ds-ink line-clamp-3 text-sm leading-snug font-medium break-words">
-            {topic.title}
-          </span>
-        </span>
-      </button>
-    </div>
+        <StatusBadge status={status} score={score} />
+      </div>
+      <div className="flex flex-col gap-2.5 p-3">
+        <h3
+          id={titleId}
+          className="map-card-title line-clamp-2 min-h-10 text-sm leading-snug font-semibold break-words"
+        >
+          {topic.title}
+        </h3>
+        <Link
+          href={readerPagePath(book, topic.startPage)}
+          className={cn(ACTION, "map-action-primary")}
+        >
+          <BookOpen className="size-4 flex-none" aria-hidden />
+          {t("read")}
+        </Link>
+        {(hasSlides || extra?.has_game) && (
+          <div className="flex gap-2">
+            {hasSlides && (
+              <Link
+                href={
+                  extra?.has_presentation
+                    ? presentationPath(book, topic.id)
+                    : `${readerPagePath(book, topic.startPage)}&slides=${topic.id}`
+                }
+                className={SECONDARY}
+              >
+                <Presentation className="size-4 flex-none" aria-hidden />
+                <span className="truncate">{t("presentation")}</span>
+              </Link>
+            )}
+            {extra?.has_game && (
+              <button type="button" onClick={() => onPlay(topic)} className={SECONDARY}>
+                <Gamepad2 className="size-4 flex-none" aria-hidden />
+                <span className="truncate">{t("game")}</span>
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function StatusBadge({ status, score }: { status: TopicStatus; score: number | undefined }) {
+  const t = useTranslations("studentMap.status");
+  if (status === "new") return <span className="sr-only">{t("new")}</span>;
+  const passed = status === "passed";
+  const Icon = passed ? Trophy : Check;
+  return (
+    <span
+      data-kind={status}
+      className="map-status absolute top-2 right-2 flex h-7 items-center gap-1 rounded-full px-2 text-xs font-semibold"
+    >
+      <Icon className="size-3.5" strokeWidth={2.5} aria-hidden />
+      {passed ? t("passed", { score: score ?? 0 }) : t("read")}
+    </span>
   );
 }

@@ -26,7 +26,7 @@ PDF yuklangach `pages` navbati (`docker compose up -d pages-worker`, `--concurre
 
 ## Kitob xaritasi
 
-`/darsliklar/{sinf}/{slug}/xarita` — mundarija mavzulari yo'l bo'ylab; kartadan o'qish, taqdimot va o'yin ochiladi. Mundarijasi bor kitobning katalog kartasi shu yerga olib boradi. Admin kitob tahririda har mavzuga fon rasmi yuklaydi (bo'sh — standart SVG); mundarijani «Ommaviy kiritish» orqali JSON bilan ham kiritsa bo'ladi: `[{"title": "…", "page": 5, "children": […]}]`. Mavzu ✓ — barcha betlari o'qilib, oxirgi betiga yetilganda; kirgan foydalanuvchida serverda, mehmonda `localStorage`da.
+O'quvchi paneli «Darsliklar» (`/kabinet/darsliklar`, faqat login bilan): faqat o'quvchi sinfidagi darsliklar, filtrsiz; darslik tanlansa mundarijasi xarita bo'lib ochiladi (fon — chizilgan o'lka rasmi), boblar alohida hudud, mavzular yo'l bo'ylab kartalar — «O'qish», «Taqdimot» (bor bo'lsa), «O'yin» (o'yini bor bo'lsa). Holatlar: boshlanmagan, o'qilgan (barcha betlari o'qilib, oxirgi betiga yetilganda), testdan o'tgan (o'qish oynasidagi mavzu testida eng yaxshi natija ≥ 70%); keyingi tavsiya etilgan mavzu ajralib turadi, hech biri qulflanmaydi; tepada kitob bo'yicha foiz. Serverda `learning.TopicProgress` (user + mavzu: `read_at`, `best_score`), API `GET/POST /me/topic-progress/` va `POST /me/topic-progress/test/`. Ochiq saytda xarita yo'q: katalog kartasi to'g'ridan-to'g'ri o'qish oynasini oxirgi o'qilgan betdan ochadi, eski `/xarita` manzili `/oqish` ga 308. Admin kitob tahririda har mavzuga fon rasmi yuklaydi (bo'sh — standart SVG); mundarijani «Ommaviy kiritish» orqali JSON bilan ham kiritsa bo'ladi: `[{"title": "…", "page": 5, "children": […]}]`.
 
 ## So'z o'yini
 

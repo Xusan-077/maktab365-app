@@ -117,3 +117,30 @@ export function currentTopicId(
       : open.findLast((t) => t.startPage <= lastPage && lastPage <= t.endPage);
   return (reading ?? open[0])?.id ?? null;
 }
+
+/** Test shu foizdan boshlab "o'tilgan" hisoblanadi. */
+export const PASS_SCORE = 70;
+
+export type TopicStatus = "new" | "read" | "passed";
+
+export function topicStatus(
+  id: string,
+  read: ReadonlySet<string>,
+  scores: ReadonlyMap<string, number>,
+): TopicStatus {
+  if ((scores.get(id) ?? 0) >= PASS_SCORE) return "passed";
+  return read.has(id) ? "read" : "new";
+}
+
+/** O'qilgan yoki testdan o'tgan mavzular — tavsiya va kitob foizi uchun "o'tilgan". */
+export function coveredTopics(
+  topics: readonly MapTopic[],
+  read: ReadonlySet<string>,
+  scores: ReadonlyMap<string, number>,
+): Set<string> {
+  return new Set(topics.filter((t) => topicStatus(t.id, read, scores) !== "new").map((t) => t.id));
+}
+
+/** Kitob bo'yicha umumiy foiz: o'tilgan mavzular ulushi. */
+export const bookPercent = (total: number, covered: number) =>
+  total === 0 ? 0 : Math.round((covered / total) * 100);

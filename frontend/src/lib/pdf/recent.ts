@@ -20,7 +20,7 @@ export type RecentBook = Pick<
   | "published_at"
 > &
   // Yangi maydonlar: eski saqlangan yozuvlarda yo'q bo'lishi mumkin
-  Partial<Pick<PdfBook, "cover_small" | "language">>;
+  Partial<Pick<PdfBook, "cover_small" | "language" | "published_year">>;
 
 export function toRecent(book: RecentBook): RecentBook {
   return {
@@ -36,6 +36,7 @@ export function toRecent(book: RecentBook): RecentBook {
     cover: book.cover,
     cover_small: book.cover_small,
     language: book.language,
+    published_year: book.published_year,
     unverified: book.unverified,
     published_at: book.published_at,
   };

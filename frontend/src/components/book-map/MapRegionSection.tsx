@@ -1,18 +1,19 @@
 "use client";
 
-import { memo, useState, type PointerEvent } from "react";
+import { memo, useLayoutEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
-import type { MapRegion, MapTopic } from "@/lib/book-map/map";
+import type { MapRegion, MapTopic, TopicStatus } from "@/lib/book-map/map";
 import type { BookMapItem } from "@/lib/pdf-books/api";
 import type { SubjectGroup } from "@/lib/pdf/grade-groups";
+import type { BookRef } from "@/lib/utils/routes";
 import { TopicNode } from "./TopicNode";
 import "./book-map.css";
 
-/** Qator balandligi (px): karta (176) + yo'lakcha ko'rinadigan oraliq. */
-const ROW = 224;
-/** Ilon izi: ustun markazidan chetlanish (±22%). */
+/** Qator balandligi (px): eng baland karta (~232) + yo'lakcha ko'rinadigan oraliq. */
+const ROW = 280;
+/** Ilon izi: ustun markazidan chetlanish (±9%) — fon rasmining o'rtadagi bo'sh yo'lagida qoladi. */
 const SWING = [0, 0.7, 1, 0.7, 0, -0.7, -1, -0.7];
-const xPercent = (number: number) => 50 + 22 * SWING[(number - 1) % SWING.length];
+const xPercent = (number: number) => 50 + 9 * SWING[(number - 1) % SWING.length];
 
 /** Yo'l bo'laklari: kartadan kartaga silliq egri chiziq. */
 function trailSegments(numbers: number[]): string[] {
@@ -24,72 +25,94 @@ function trailSegments(numbers: number[]): string[] {
   });
 }
 
-/** Sichqoncha o'rni — CSS o'zgaruvchilarida (render yo'q): fon nuqtalari shu atrofda yonadi. */
-function trackPointer(event: PointerEvent<HTMLDivElement>) {
-  if (event.pointerType !== "mouse") return;
-  const field = event.currentTarget;
-  const box = field.getBoundingClientRect();
-  field.style.setProperty("--mx", `${event.clientX - box.left}px`);
-  field.style.setProperty("--my", `${event.clientY - box.top}px`);
-  field.dataset.lit = "";
+/**
+ * Faqat ekrandagi kartalar jonlanadi: birinchi kirishda paydo bo'ladi (`data-hidden` olinadi),
+ * «Keyingi» halqasi esa faqat ekranda turganda (`data-inview`) aylanadi. Kam harakat tanlangan
+ * yoki IntersectionObserver yo'q bo'lsa hech narsa yashirilmaydi.
+ */
+function useRevealOnView(list: React.RefObject<HTMLOListElement | null>) {
+  useLayoutEffect(() => {
+    const items = list.current?.querySelectorAll<HTMLElement>(":scope > li");
+    if (!items?.length || typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          const item = target as HTMLElement;
+          if (isIntersecting) {
+            delete item.dataset.hidden;
+            item.dataset.inview = "";
+          } else {
+            delete item.dataset.inview;
+          }
+        }
+      },
+      { rootMargin: "0px 0px -10% 0px" },
+    );
+    for (const item of items) {
+      item.dataset.hidden = "";
+      observer.observe(item);
+    }
+    return () => observer.disconnect();
+  }, [list]);
 }
 
 export interface MapRegionSectionProps {
   region: MapRegion;
+  book: BookRef;
   group: SubjectGroup;
   extras: ReadonlyMap<string, BookMapItem>;
-  done: ReadonlySet<string>;
-  currentId: string | null;
-  onOpen: (topic: MapTopic, anchor: HTMLElement) => void;
+  statuses: ReadonlyMap<string, TopicStatus>;
+  scores: ReadonlyMap<string, number>;
+  nextId: string | null;
+  onPlay: (topic: MapTopic) => void;
 }
 
-/** Bob kartasi: sarlavha va progress, ichida mavzular yo'li (o'tilgan qismi to'liq chiziq). */
+/** Bob hududi: sarlavha va progress, ichida mavzular yo'li (o'tilgan qismi to'liq chiziq). */
 export const MapRegionSection = memo(function MapRegionSection({
   region,
+  book,
   group,
   extras,
-  done,
-  currentId,
-  onOpen,
+  statuses,
+  scores,
+  nextId,
+  onPlay,
 }: MapRegionSectionProps) {
-  const t = useTranslations("bookMap");
+  const t = useTranslations("studentMap");
+  const list = useRef<HTMLOListElement>(null);
+  useRevealOnView(list);
   const height = region.topics.length * ROW;
   const segments = trailSegments(region.topics.map((topic) => topic.number));
-  const chapterDone = region.topics.filter((topic) => done.has(topic.id)).length;
-  const percent = Math.round((chapterDone / region.topics.length) * 100);
-  // Ko'rsatilgan mavzu: bob boshidan unga olib boruvchi yo'l yonadi.
-  const [focus, setFocus] = useState<number | null>(null);
+  const statusOf = (topic: MapTopic) => statuses.get(topic.id) ?? "new";
+  const covered = region.topics.filter((topic) => statusOf(topic) !== "new").length;
+  const percent = Math.round((covered / region.topics.length) * 100);
 
   return (
     <section
       aria-label={region.title ?? undefined}
-      className="border-ds-line bg-ds-surface overflow-hidden rounded-3xl border [content-visibility:auto]"
-      style={{ containIntrinsicSize: `auto ${height + (region.title ? 88 : 0)}px` }}
+      className="[content-visibility:auto]"
+      style={{ containIntrinsicSize: `auto ${height + (region.title ? 96 : 0)}px` }}
     >
       {region.title && (
-        <header className="border-ds-line flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b px-5 py-4 sm:px-6">
-          <h2 className="text-ds-ink min-w-0 flex-1 text-lg font-medium break-words">
+        <header className="map-banner relative z-[2] mx-auto flex w-[min(34rem,calc(100%-2rem))] flex-wrap items-center justify-between gap-x-5 gap-y-2 rounded-2xl px-5 py-3.5">
+          <h2 className="min-w-0 basis-full text-base font-semibold break-words sm:flex-1 sm:basis-auto">
             {region.title}
           </h2>
           <span className="flex items-center gap-2.5">
-            <span className="text-ds-ink-2 text-sm font-medium tabular-nums">
-              {t("count", { done: chapterDone, total: region.topics.length })}
+            <span className="text-sm font-medium tabular-nums opacity-80">
+              {t("count", { done: covered, total: region.topics.length })}
             </span>
-            <span aria-hidden className="bg-ds-line h-1.5 w-24 overflow-hidden rounded-full">
+            <span aria-hidden className="map-banner-track h-1.5 w-20 overflow-hidden rounded-full">
               <span
-                className="bg-ds-ok block h-full rounded-full"
+                className="map-banner-fill block h-full rounded-full"
                 style={{ width: `${percent}%` }}
               />
             </span>
           </span>
         </header>
       )}
-      <div
-        className="map-field"
-        style={{ height }}
-        onPointerMove={trackPointer}
-        onPointerLeave={(event) => delete event.currentTarget.dataset.lit}
-      >
+      <div className="map-field" style={{ height }}>
         <svg
           viewBox={`0 0 100 ${height}`}
           preserveAspectRatio="none"
@@ -97,47 +120,41 @@ export const MapRegionSection = memo(function MapRegionSection({
           aria-hidden
         >
           {segments.map((d, i) => {
-            const walked = done.has(region.topics[i].id);
-            const route = !walked && focus !== null && i < focus;
+            const walked = statusOf(region.topics[i]) !== "new";
             return (
               <path
                 key={i}
                 d={d}
                 pathLength={walked ? 1 : undefined}
                 fill="none"
-                data-state={walked ? "walked" : route ? "route" : undefined}
+                data-state={walked ? "walked" : undefined}
                 className="map-trail"
-                strokeWidth="3"
+                strokeWidth={walked ? 6 : 7}
                 strokeLinecap="round"
                 vectorEffect="non-scaling-stroke"
               />
             );
           })}
         </svg>
-        <ol
-          className="relative z-[1]"
-          onPointerLeave={() => setFocus(null)}
-          onBlur={() => setFocus(null)}
-        >
-          {region.topics.map((topic, i) => (
-            <li
-              key={topic.id}
-              className="relative"
-              style={{ height: ROW }}
-              onPointerEnter={() => setFocus(i)}
-              onFocus={() => setFocus(i)}
-            >
+        <ol ref={list} className="relative z-[1]">
+          {region.topics.map((topic) => (
+            <li key={topic.id} className="map-stop relative" style={{ height: ROW }}>
+              {/* Tor ekranda karta chetdan chiqmasin: markaz chegaralanadi, yo'l uchi karta ostida qoladi. */}
               <div
                 className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
-                style={{ left: `${xPercent(topic.number)}%` }}
+                style={{
+                  left: `clamp(7.25rem, ${xPercent(topic.number)}%, calc(100% - 7.25rem))`,
+                }}
               >
                 <TopicNode
                   topic={topic}
+                  book={book}
                   group={group}
-                  image={extras.get(topic.id)?.image ?? null}
-                  done={done.has(topic.id)}
-                  current={topic.id === currentId}
-                  onOpen={onOpen}
+                  extra={extras.get(topic.id)}
+                  status={statusOf(topic)}
+                  score={scores.get(topic.id)}
+                  next={topic.id === nextId}
+                  onPlay={onPlay}
                 />
               </div>
             </li>
