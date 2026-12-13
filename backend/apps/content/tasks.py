@@ -2,7 +2,7 @@
 
 from celery import shared_task
 
-from . import cover_variants, ocr, page_images, pdf_files, text_layer
+from . import cover_variants, first_page_cover, ocr, page_images, pdf_files, text_layer
 from .models import PdfBook
 
 
@@ -36,10 +36,11 @@ def detect_text_layer(book_id: str) -> None:
     ignore_result=True,
 )
 def prepare_pdf_files(book_id: str) -> None:
-    """Yangi fayl: diagonal watermark olib tashlanadi, yuklab olish nusxasi, so'ng matn qatlami."""
+    """Yangi fayl: watermark olib tashlanadi, yuklab olish nusxasi, matn qatlami, 1-bet muqovasi."""
     source = PdfBook.objects.filter(pk=book_id).values_list("file", flat=True).first()
     pdf_files.prepare_book(book_id)
     text_layer.check_book(book_id)
+    first_page_cover.apply(book_id)
     book = PdfBook.objects.filter(pk=book_id).first()
     if book is not None:
         if book.file.name != source:
