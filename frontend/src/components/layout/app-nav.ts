@@ -22,7 +22,7 @@ const exact = (href: string) => (pathname: string) => pathname === href;
 const within = (href: string) => (pathname: string) =>
   pathname === href || pathname.startsWith(`${href}/`);
 
-/** O'quvchi: Bosh sahifa · Darsliklar · Taqdimotlar · O'yinlar. */
+/** O'quvchi: Bosh sahifa · Darsliklar · Taqdimotlar. */
 const STUDENT_NAV: AppNavItem[] = [
   {
     labelKey: "cabinet.nav.home",
@@ -41,12 +41,6 @@ const STUDENT_NAV: AppNavItem[] = [
     href: ROUTES.cabinetPresentations,
     icon: Presentation,
     isActive: within(ROUTES.cabinetPresentations),
-  },
-  {
-    labelKey: "cabinet.nav.games",
-    href: ROUTES.cabinetGames,
-    icon: Gamepad2,
-    isActive: within(ROUTES.cabinetGames),
   },
 ];
 

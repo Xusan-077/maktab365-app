@@ -183,7 +183,7 @@ export function TopicPanel({
                 label: t("tabs.test"),
                 content: (
                   <div className="flex flex-col gap-6">
-                    <TopicSelfTest chapterId={topic.id} />
+                    <TopicSelfTest chapterId={topic.id} bookId={bookId} />
                     <TopicGamesBlock chapterId={topic.id} />
                   </div>
                 ),

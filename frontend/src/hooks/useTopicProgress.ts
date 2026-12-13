@@ -11,10 +11,10 @@ const subscribe = (onChange: () => void) =>
   useTopicProgressStore.persist.onFinishHydration(onChange);
 const hydratedNow = () => useTopicProgressStore.persist.hasHydrated();
 const NONE: string[] = [];
-const NO_SCORES: ReadonlyMap<string, number> = new Map();
+const NO_STARS: ReadonlyMap<string, number> = new Map();
 
 /**
- * Kitobning o'qilgan mavzulari (`done`) va eng yaxshi test natijalari (`scores`, % — faqat kirganda). Yozuv avval brauzerga tushadi; kirgan foydalanuvchida shu yerdan
+ * Kitobning o'qilgan mavzulari (`done`) va test yulduzlari (`stars`, 1–3 — faqat kirganda). Yozuv avval brauzerga tushadi; kirgan foydalanuvchida shu yerdan
  * serverga yuboriladi (oflaynda yoki mehmon bo'lib yig'ilgani ham keyingi ochilishda ketadi).
  */
 export function useTopicProgress(bookId: string, { enabled = true } = {}) {
@@ -46,13 +46,11 @@ export function useTopicProgress(bookId: string, { enabled = true } = {}) {
     () => new Set([...(account.data?.chapter_ids ?? NONE), ...local]),
     [account.data, local],
   );
-  const scores = useMemo(() => {
+  const stars = useMemo(() => {
     const topics = account.data?.topics ?? [];
-    if (topics.length === 0) return NO_SCORES;
-    return new Map(
-      topics.flatMap((t) => (t.best_score === null ? [] : [[t.chapter_id, t.best_score] as const])),
-    );
+    if (topics.length === 0) return NO_STARS;
+    return new Map(topics.map((t) => [t.chapter_id, t.stars] as const));
   }, [account.data]);
   const ready = hydrated && status !== "loading" && (!signedIn || !account.isPending);
-  return { done, scores, ready };
+  return { done, stars, ready };
 }

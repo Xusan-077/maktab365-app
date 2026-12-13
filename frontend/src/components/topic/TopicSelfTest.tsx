@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Check, ClipboardCheck, RotateCcw, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { QuestionImage } from "@/components/games/QuestionImage";
-import { useRecordTopicTest } from "@/hooks/useRecordTopicTest";
-import { Button } from "@/components/ui/Button";
+import { useAuth } from "@/hooks/useAuth";
+import { useMe } from "@/hooks/useMe";
+import { AnswerList } from "@/components/topic/AnswerList";
+import { Button, buttonVariants } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -21,16 +23,104 @@ import {
 } from "@/lib/games/self-test";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
+import { Link } from "@/lib/i18n/navigation";
+import { pdfQueries } from "@/lib/pdf-books/queries";
 import { cn } from "@/lib/utils/cn";
-import { gameTopicSlug } from "@/lib/utils/routes";
+import { gameTopicSlug, topicTestPath } from "@/lib/utils/routes";
+import { useAuthModalStore } from "@/stores/auth-modal.store";
 
 const CARD = "border-ds-line bg-ds-surface rounded-ds border p-4";
 
 /**
- * Mavzu panelidagi «Test»: o'yin savollaridan o'z-o'zini tekshirish (bitta o'quvchi, taymersiz).
- * Har javob darhol tekshiriladi, oxirida natija va xatolar tahlili.
+ * Mavzu panelidagi «Test». Mehmon — kirishga, o'quvchi — panelidagi testga (jon, yulduz, XP);
+ * ustoz va xodimlar — shu yerdagi o'z-o'zini tekshirish (XP'siz).
  */
-export function TopicSelfTest({ chapterId }: { chapterId: string }) {
+export function TopicSelfTest({ chapterId, bookId }: { chapterId: string; bookId: string }) {
+  const { status } = useAuth();
+  const me = useMe();
+  if (status === "loading" || (status === "authenticated" && me.isPending)) {
+    return <Skeleton className="rounded-ds h-32" />;
+  }
+  if (status !== "authenticated") return <QuizLogin chapterId={chapterId} bookId={bookId} />;
+  if (me.data?.role === "student") return <QuizEntry chapterId={chapterId} bookId={bookId} />;
+  return <PracticeTest chapterId={chapterId} />;
+}
+
+function IntroCard({ title, lead, action }: { title: string; lead: string; action: ReactNode }) {
+  return (
+    <div className={cn(CARD, "flex flex-col gap-3")} data-testid="topic-test-intro">
+      <div className="flex items-center gap-3">
+        <span className="bg-ds-accent-tint text-ds-accent-ink rounded-ds-sm flex size-11 shrink-0 items-center justify-center">
+          <ClipboardCheck className="size-5" aria-hidden />
+        </span>
+        <div className="min-w-0">
+          <p className="text-ds-ink text-sm font-bold">{title}</p>
+          <p className="text-ds-muted text-xs">{lead}</p>
+        </div>
+      </div>
+      {action}
+    </div>
+  );
+}
+
+const PRIMARY = "bg-ds-accent hover:bg-ds-accent-ink text-ds-on-accent rounded-ds-sm h-11";
+
+function QuizLogin({ chapterId, bookId }: { chapterId: string; bookId: string }) {
+  const t = useTranslations("topic.test");
+  const locale = useLocale();
+  const openModal = useAuthModalStore((s) => s.openModal);
+  const book = useQuery(pdfQueries.book(bookId));
+  const login = () => {
+    if (!book.data) return;
+    openModal({ reason: "result", returnTo: `/${locale}${topicTestPath(book.data, chapterId)}` });
+  };
+  return (
+    <IntroCard
+      title={t("introTitle")}
+      lead={t("loginLead")}
+      action={
+        <Button onClick={login} className={PRIMARY} data-testid="topic-test-login">
+          {t("login")}
+        </Button>
+      }
+    />
+  );
+}
+
+function QuizEntry({ chapterId, bookId }: { chapterId: string; bookId: string }) {
+  const t = useTranslations("topic.test");
+  const book = useQuery(pdfQueries.book(bookId));
+  const map = useQuery(pdfQueries.bookMap(bookId));
+  if (book.isPending || map.isPending) return <Skeleton className="rounded-ds h-32" />;
+  const ready = map.data?.some((item) => item.chapter_id === chapterId && item.test_available);
+  if (!ready || !book.data) return <Unavailable />;
+  return (
+    <IntroCard
+      title={t("introTitle")}
+      lead={t("quizLead")}
+      action={
+        <Link
+          href={topicTestPath(book.data, chapterId)}
+          className={buttonVariants({ className: PRIMARY })}
+          data-testid="topic-test-open"
+        >
+          {t("start")}
+        </Link>
+      }
+    />
+  );
+}
+
+function Unavailable() {
+  const t = useTranslations("topic.test");
+  return (
+    <EmptyState icon={ClipboardCheck}>
+      <span data-testid="topic-test-unavailable">{t("unavailable")}</span>
+    </EmptyState>
+  );
+}
+
+function PracticeTest({ chapterId }: { chapterId: string }) {
   const t = useTranslations("topic.test");
   const slug = gameTopicSlug(chapterId);
   const topic = useQuery(gameQueries.topic(slug));
@@ -48,40 +138,24 @@ export function TopicSelfTest({ chapterId }: { chapterId: string }) {
       </div>
     );
   }
-  if (!topic.data) {
-    return (
-      <EmptyState icon={ClipboardCheck}>
-        <span data-testid="topic-test-unavailable">{t("unavailable")}</span>
-      </EmptyState>
-    );
-  }
+  if (!topic.data) return <Unavailable />;
   if (attempt === 0) {
     const count = Math.min(SELF_TEST_COUNT, topic.data.question_count);
     return (
-      <div className={cn(CARD, "flex flex-col gap-3")} data-testid="topic-test-intro">
-        <div className="flex items-center gap-3">
-          <span className="bg-ds-accent-tint text-ds-accent-ink rounded-ds-sm flex size-11 shrink-0 items-center justify-center">
-            <ClipboardCheck className="size-5" aria-hidden />
-          </span>
-          <div className="min-w-0">
-            <p className="text-ds-ink text-sm font-bold">{t("introTitle")}</p>
-            <p className="text-ds-muted text-xs">{t("introLead", { count })}</p>
-          </div>
-        </div>
-        <Button
-          onClick={() => setAttempt(1)}
-          className="bg-ds-accent hover:bg-ds-accent-ink text-ds-on-accent rounded-ds-sm h-11"
-          data-testid="topic-test-start"
-        >
-          {t("start")}
-        </Button>
-      </div>
+      <IntroCard
+        title={t("introTitle")}
+        lead={t("introLead", { count })}
+        action={
+          <Button onClick={() => setAttempt(1)} className={PRIMARY} data-testid="topic-test-start">
+            {t("start")}
+          </Button>
+        }
+      />
     );
   }
   return (
     <SelfTestRun
       key={attempt}
-      chapterId={chapterId}
       slug={slug}
       attempt={attempt}
       onRestart={() => setAttempt((value) => value + 1)}
@@ -90,12 +164,10 @@ export function TopicSelfTest({ chapterId }: { chapterId: string }) {
 }
 
 function SelfTestRun({
-  chapterId,
   slug,
   attempt,
   onRestart,
 }: {
-  chapterId: string;
   slug: string;
   attempt: number;
   onRestart: () => void;
@@ -112,7 +184,6 @@ function SelfTestRun({
   const [answers, setAnswers] = useState<SelfTestAnswer[]>([]);
   const list = questions.data?.questions;
   const summary = list && index >= list.length ? summarizeSelfTest(list, answers) : null;
-  useRecordTopicTest(chapterId, summary);
 
   if (questions.isPending) return <Skeleton className="rounded-ds h-64" />;
   if (questions.isError) {
@@ -138,27 +209,6 @@ function SelfTestRun({
       onNext={() => setIndex((value) => value + 1)}
     />
   );
-}
-
-type OptionState = "idle" | "pending" | "correct" | "wrong" | "dim";
-
-const OPTION_STYLES: Record<OptionState, string> = {
-  idle: "border-ds-line bg-ds-surface text-ds-ink hover:border-ds-accent-line hover:bg-ds-accent-wash",
-  pending: "border-ds-accent-line bg-ds-accent-wash text-ds-ink",
-  correct: "border-ds-ok bg-ds-ok-bg text-ds-ok-ink",
-  wrong: "border-danger bg-danger-soft text-danger-soft-foreground",
-  dim: "border-ds-line bg-ds-surface text-ds-muted",
-};
-
-function optionState(
-  optionId: string,
-  answer: SelfTestAnswer | null,
-  pendingId: string | null,
-): OptionState {
-  if (!answer) return optionId === pendingId ? "pending" : "idle";
-  if (optionId === answer.correctId) return "correct";
-  if (optionId === answer.chosenId) return "wrong";
-  return "dim";
 }
 
 function SelfTestQuestion({
@@ -221,36 +271,12 @@ function SelfTestQuestion({
         </p>
         {question.image && <QuestionImage src={question.image} className="max-h-48" />}
       </div>
-      <ul className="flex flex-col gap-2">
-        {question.options.map((option, optionIndex) => {
-          const state = optionState(option.id, answer, pendingId);
-          return (
-            <li key={option.id}>
-              <button
-                type="button"
-                onClick={() => void choose(option.id)}
-                disabled={answer !== null || pendingId !== null}
-                data-state={state}
-                className={cn(
-                  "rounded-ds-sm flex min-h-12 w-full items-center gap-3 border px-3 py-2.5 text-left text-sm transition-colors disabled:cursor-default",
-                  OPTION_STYLES[state],
-                )}
-              >
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-current/30 text-xs font-bold">
-                  {state === "correct" ? (
-                    <Check className="size-4" aria-hidden />
-                  ) : state === "wrong" ? (
-                    <X className="size-4" aria-hidden />
-                  ) : (
-                    String.fromCharCode(65 + optionIndex)
-                  )}
-                </span>
-                <span className="min-w-0 flex-1">{getLocalized(option.text, locale)}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <AnswerList
+        options={question.options}
+        answer={answer}
+        pendingId={pendingId}
+        onChoose={(id) => void choose(id)}
+      />
       <div aria-live="polite" className="min-h-0">
         {failed && (
           <p className="text-danger text-sm" role="alert">

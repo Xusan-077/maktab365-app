@@ -584,8 +584,7 @@
       "saved": "Saqlanganlar",
       "subjects": "Fanlarim",
       "results": "Natijalar",
-      "presentations": "Taqdimotlar",
-      "games": "O'yinlar"
+      "presentations": "Taqdimotlar"
     }
   },
   "teacher": {
@@ -1659,7 +1658,7 @@
         "line": "{line}-qator",
         "skipInvalid": "Xato qatorlar qo‘shilmaydi — ularni tuzatib, qayta import qilishingiz mumkin.",
         "submit": "{n} ta savolni qo‘shish",
-        "done": "{n} ta savol qo‘shildi",
+        "done": "{n} ta yangi savol qo‘shildi, {updated} tasi yangilandi",
         "errors": {
           "invalidJson": "JSON noto‘g‘ri: savollar massivi kutilgan",
           "empty": "Bitta ham savol topilmadi",
@@ -3334,7 +3333,10 @@
       "mistakesTitle": "Xatolar ({count})",
       "yourAnswer": "Sizning javobingiz: {answer}",
       "rightAnswer": "To‘g‘ri javob: {answer}",
-      "restart": "Yangi savollar bilan qayta ishlash"
+      "restart": "Yangi savollar bilan qayta ishlash",
+      "loginLead": "Testni ishlash va XP yig‘ish uchun kiring.",
+      "login": "Kirish",
+      "quizLead": "3 ta jon, yulduz va XP · xaritadagi test"
     }
   },
   "presentation": {
@@ -5460,11 +5462,10 @@
     "next": "Keyingi",
     "read": "O'qish",
     "presentation": "Taqdimot",
-    "game": "O'yin",
     "status": {
       "new": "Boshlanmagan",
       "read": "O'qilgan",
-      "passed": "Test: {score}%"
+      "passed": "{stars} yulduz"
     },
     "textbooks": {
       "title": "Darsliklar",
@@ -5472,10 +5473,39 @@
       "noGrade": "Sinfingiz ko'rsatilmagan. Sozlamalarda sinfni tanlang — darsliklar shu yerda chiqadi.",
       "setGrade": "Sinfni tanlash",
       "empty": "{grade}-sinf uchun hozircha darslik yo'q.",
-      "loadError": "Darsliklarni yuklab bo'lmadi. Sahifani yangilab ko'ring."
+      "loadError": "Darsliklarni yuklab bo'lmadi. Sahifani yangilab ko'ring.",
+      "gradeLabel": "Sinf",
+      "subjectLabel": "Fan",
+      "allSubjects": "Barcha fanlar"
     },
     "noGrade": "Sinfingiz ko'rsatilmagan. Sozlamalarda sinfni tanlang — shu sinf materiallari chiqadi.",
-    "gamesLead": "{grade}-sinf mavzulari bo'yicha o'yinlar. Mavzuni tanlang va o'ynang.",
-    "presentationsLead": "{grade}-sinf mavzulari bo'yicha interaktiv taqdimotlar."
+    "presentationsLead": "{grade}-sinf mavzulari bo'yicha interaktiv taqdimotlar.",
+    "test": "Test"
+  },
+  "quiz": {
+    "title": "Mavzu testi",
+    "back": "Xaritaga qaytish",
+    "retry": "Qayta urinish",
+    "notEnough": "Bu mavzuda test uchun savollar hali yetarli emas.",
+    "loadError": "Testni yuklab bo‘lmadi.",
+    "lives": "Qolgan jonlar: {lives}",
+    "fire": "Olov! Ketma-ket {count} ta",
+    "sound": "Ovoz",
+    "progress": "{total} ta savoldan {current} tasi javoblangan",
+    "correct": "To‘g‘ri!",
+    "wrong": "Noto‘g‘ri.",
+    "plusXp": "+{xp} XP",
+    "checkError": "Javobni yuborib bo‘lmadi. Yana bir marta bosing.",
+    "next": "Keyingi savol",
+    "finish": "Natijani ko‘rish",
+    "result": {
+      "passed": "Mavzu o‘tildi!",
+      "failed": "Jonlar tugadi",
+      "stars": "Yulduzlar: 3 tadan {stars} ta",
+      "score": "To‘g‘ri javoblar: {correct}/{total}",
+      "xp": "+{xp} XP",
+      "totalXp": "Jami: {xp} XP",
+      "restart": "Qayta urinish"
+    }
   }
 }

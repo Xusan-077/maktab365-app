@@ -118,17 +118,15 @@ export function currentTopicId(
   return (reading ?? open[0])?.id ?? null;
 }
 
-/** Test shu foizdan boshlab "o'tilgan" hisoblanadi. */
-export const PASS_SCORE = 70;
-
+/** `passed` — testdan kamida 1 yulduz bilan o'tilgan. */
 export type TopicStatus = "new" | "read" | "passed";
 
 export function topicStatus(
   id: string,
   read: ReadonlySet<string>,
-  scores: ReadonlyMap<string, number>,
+  stars: ReadonlyMap<string, number>,
 ): TopicStatus {
-  if ((scores.get(id) ?? 0) >= PASS_SCORE) return "passed";
+  if ((stars.get(id) ?? 0) > 0) return "passed";
   return read.has(id) ? "read" : "new";
 }
 
@@ -136,9 +134,9 @@ export function topicStatus(
 export function coveredTopics(
   topics: readonly MapTopic[],
   read: ReadonlySet<string>,
-  scores: ReadonlyMap<string, number>,
+  stars: ReadonlyMap<string, number>,
 ): Set<string> {
-  return new Set(topics.filter((t) => topicStatus(t.id, read, scores) !== "new").map((t) => t.id));
+  return new Set(topics.filter((t) => topicStatus(t.id, read, stars) !== "new").map((t) => t.id));
 }
 
 /** Kitob bo'yicha umumiy foiz: o'tilgan mavzular ulushi. */

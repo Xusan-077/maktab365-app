@@ -95,7 +95,10 @@ function ImportBody({ topicId, onDone }: { topicId: string; onDone: () => void }
       ),
     onSuccess: async (result) => {
       await queryClient.invalidateQueries({ queryKey: adminKeys.topicQuestions(topicId) });
-      toast({ variant: "success", title: t("done", { n: result.created }) });
+      toast({
+        variant: "success",
+        title: t("done", { n: result.created, updated: result.updated }),
+      });
       onDone();
     },
     onError: (error) => {

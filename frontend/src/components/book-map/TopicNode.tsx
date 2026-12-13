@@ -1,13 +1,13 @@
 "use client";
 
-import { BookOpen, Check, Gamepad2, Presentation, Trophy } from "lucide-react";
+import { BookOpen, Check, ListChecks, Presentation, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { MapTopic, TopicStatus } from "@/lib/book-map/map";
 import { Link } from "@/lib/i18n/navigation";
 import type { BookMapItem } from "@/lib/pdf-books/api";
 import type { SubjectGroup } from "@/lib/pdf/grade-groups";
 import { cn } from "@/lib/utils/cn";
-import { presentationPath, readerPagePath, type BookRef } from "@/lib/utils/routes";
+import { presentationPath, readerPagePath, topicTestPath, type BookRef } from "@/lib/utils/routes";
 import { TopicCover } from "./region-art";
 
 const ACTION =
@@ -20,22 +20,12 @@ export interface TopicNodeProps {
   group: SubjectGroup;
   extra: BookMapItem | undefined;
   status: TopicStatus;
-  score: number | undefined;
+  stars: number;
   next: boolean;
-  onPlay: (topic: MapTopic) => void;
 }
 
-/** Mavzu kartasi: fon, nom, holat va uchta harakat (o'qish, taqdimot, o'yin). */
-export function TopicNode({
-  topic,
-  book,
-  group,
-  extra,
-  status,
-  score,
-  next,
-  onPlay,
-}: TopicNodeProps) {
+/** Mavzu kartasi: fon, nom, holat va uchta harakat (o'qish, taqdimot, test). */
+export function TopicNode({ topic, book, group, extra, status, stars, next }: TopicNodeProps) {
   const t = useTranslations("studentMap");
   const hasSlides = extra?.has_presentation || topic.hasSlides;
   const titleId = `topic-${topic.id}`;
@@ -69,7 +59,7 @@ export function TopicNode({
         <span className="map-chip absolute bottom-2 left-2 flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums">
           {topic.number}
         </span>
-        <StatusBadge status={status} score={score} />
+        <StatusBadge status={status} stars={stars} />
       </div>
       <div className="flex flex-col gap-2.5 p-3">
         <h3
@@ -85,7 +75,7 @@ export function TopicNode({
           <BookOpen className="size-4 flex-none" aria-hidden />
           {t("read")}
         </Link>
-        {(hasSlides || extra?.has_game) && (
+        {(hasSlides || extra?.test_available) && (
           <div className="flex gap-2">
             {hasSlides && (
               <Link
@@ -100,11 +90,11 @@ export function TopicNode({
                 <span className="truncate">{t("presentation")}</span>
               </Link>
             )}
-            {extra?.has_game && (
-              <button type="button" onClick={() => onPlay(topic)} className={SECONDARY}>
-                <Gamepad2 className="size-4 flex-none" aria-hidden />
-                <span className="truncate">{t("game")}</span>
-              </button>
+            {extra?.test_available && (
+              <Link href={topicTestPath(book, topic.id)} className={SECONDARY}>
+                <ListChecks className="size-4 flex-none" aria-hidden />
+                <span className="truncate">{t("test")}</span>
+              </Link>
             )}
           </div>
         )}
@@ -113,18 +103,31 @@ export function TopicNode({
   );
 }
 
-function StatusBadge({ status, score }: { status: TopicStatus; score: number | undefined }) {
+function StatusBadge({ status, stars }: { status: TopicStatus; stars: number }) {
   const t = useTranslations("studentMap.status");
   if (status === "new") return <span className="sr-only">{t("new")}</span>;
   const passed = status === "passed";
-  const Icon = passed ? Trophy : Check;
   return (
     <span
       data-kind={status}
       className="map-status absolute top-2 right-2 flex h-7 items-center gap-1 rounded-full px-2 text-xs font-semibold"
     >
-      <Icon className="size-3.5" strokeWidth={2.5} aria-hidden />
-      {passed ? t("passed", { score: score ?? 0 }) : t("read")}
+      {passed ? (
+        <span role="img" aria-label={t("passed", { stars })} className="flex gap-0.5">
+          {[1, 2, 3].map((n) => (
+            <Star
+              key={n}
+              className={cn("size-3.5", n <= stars ? "fill-current" : "opacity-40")}
+              aria-hidden
+            />
+          ))}
+        </span>
+      ) : (
+        <>
+          <Check className="size-3.5" strokeWidth={2.5} aria-hidden />
+          {t("read")}
+        </>
+      )}
     </span>
   );
 }

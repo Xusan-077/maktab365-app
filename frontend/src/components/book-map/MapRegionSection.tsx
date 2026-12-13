@@ -63,9 +63,8 @@ export interface MapRegionSectionProps {
   group: SubjectGroup;
   extras: ReadonlyMap<string, BookMapItem>;
   statuses: ReadonlyMap<string, TopicStatus>;
-  scores: ReadonlyMap<string, number>;
+  stars: ReadonlyMap<string, number>;
   nextId: string | null;
-  onPlay: (topic: MapTopic) => void;
 }
 
 /** Bob hududi: sarlavha va progress, ichida mavzular yo'li (o'tilgan qismi to'liq chiziq). */
@@ -75,9 +74,8 @@ export const MapRegionSection = memo(function MapRegionSection({
   group,
   extras,
   statuses,
-  scores,
+  stars,
   nextId,
-  onPlay,
 }: MapRegionSectionProps) {
   const t = useTranslations("studentMap");
   const list = useRef<HTMLOListElement>(null);
@@ -152,9 +150,8 @@ export const MapRegionSection = memo(function MapRegionSection({
                   group={group}
                   extra={extras.get(topic.id)}
                   status={statusOf(topic)}
-                  score={scores.get(topic.id)}
+                  stars={stars.get(topic.id) ?? 0}
                   next={topic.id === nextId}
-                  onPlay={onPlay}
                 />
               </div>
             </li>

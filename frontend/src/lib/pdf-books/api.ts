@@ -100,14 +100,6 @@ export class PdfBooksApi {
     return unwrap(result);
   }
 
-  /** Mavzu testi natijasi; server faqat eng yaxshisini saqlaydi. */
-  async recordTopicTest(chapterId: string, correct: number, total: number): Promise<void> {
-    const result = await this.client.POST("/api/v1/me/topic-progress/test/", {
-      body: { chapter_id: chapterId, correct, total },
-    });
-    if (result.response.status >= 400) throw toApiError(result.response, result.error);
-  }
-
   /** Idempotent. */
   async completeTopics(chapterIds: string[]): Promise<void> {
     const result = await this.client.POST("/api/v1/me/topic-progress/", {

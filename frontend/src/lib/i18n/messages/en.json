@@ -584,8 +584,7 @@
       "saved": "Saved",
       "subjects": "My subjects",
       "results": "Results",
-      "presentations": "Presentations",
-      "games": "Games"
+      "presentations": "Presentations"
     }
   },
   "teacher": {
@@ -1659,7 +1658,7 @@
         "line": "Line {line}",
         "skipInvalid": "Rows with errors will be skipped — fix them and import again.",
         "submit": "Add {n} questions",
-        "done": "{n} questions added",
+        "done": "Added: {n}, updated: {updated}",
         "errors": {
           "invalidJson": "Invalid JSON: an array of questions is expected",
           "empty": "No questions found",
@@ -3334,7 +3333,10 @@
       "mistakesTitle": "Mistakes ({count})",
       "yourAnswer": "Your answer: {answer}",
       "rightAnswer": "Right answer: {answer}",
-      "restart": "Try again with new questions"
+      "restart": "Try again with new questions",
+      "loginLead": "Sign in to take the test and earn XP.",
+      "login": "Sign in",
+      "quizLead": "3 lives, stars and XP · the map test"
     }
   },
   "presentation": {
@@ -5460,11 +5462,10 @@
     "next": "Next",
     "read": "Read",
     "presentation": "Presentation",
-    "game": "Game",
     "status": {
       "new": "Not started",
       "read": "Read",
-      "passed": "Test: {score}%"
+      "passed": "Stars: {stars}"
     },
     "textbooks": {
       "title": "Textbooks",
@@ -5472,10 +5473,39 @@
       "noGrade": "Your grade isn't set. Choose it in Settings and your textbooks will appear here.",
       "setGrade": "Choose grade",
       "empty": "There are no textbooks for grade {grade} yet.",
-      "loadError": "Couldn't load the textbooks. Try refreshing the page."
+      "loadError": "Couldn't load the textbooks. Try refreshing the page.",
+      "gradeLabel": "Grade",
+      "subjectLabel": "Subject",
+      "allSubjects": "All subjects"
     },
     "noGrade": "Your grade isn't set. Choose it in Settings and materials for your grade will appear here.",
-    "gamesLead": "Games for grade {grade} topics. Pick a topic and play.",
-    "presentationsLead": "Interactive presentations for grade {grade} topics."
+    "presentationsLead": "Interactive presentations for grade {grade} topics.",
+    "test": "Test"
+  },
+  "quiz": {
+    "title": "Topic test",
+    "back": "Back to the map",
+    "retry": "Try again",
+    "notEnough": "This topic does not have enough questions for a test yet.",
+    "loadError": "Could not load the test.",
+    "lives": "Lives left: {lives}",
+    "fire": "On fire! {count} in a row",
+    "sound": "Sound",
+    "progress": "{current} of {total} answered",
+    "correct": "Correct!",
+    "wrong": "Wrong.",
+    "plusXp": "+{xp} XP",
+    "checkError": "Could not send the answer. Tap once more.",
+    "next": "Next question",
+    "finish": "See the result",
+    "result": {
+      "passed": "Topic passed!",
+      "failed": "Out of lives",
+      "stars": "Stars: {stars} of 3",
+      "score": "Correct answers: {correct}/{total}",
+      "xp": "+{xp} XP",
+      "totalXp": "Total: {xp} XP",
+      "restart": "Try again"
+    }
   }
 }
