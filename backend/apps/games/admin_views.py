@@ -3,7 +3,7 @@ import uuid
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Case, Count, Exists, F, IntegerField, Max, OuterRef, Q, When
+from django.db.models import Case, Count, Exists, F, IntegerField, OuterRef, Q, When
 from django.db.models.functions import Coalesce
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
@@ -28,7 +28,8 @@ from .admin_serializers import (
     QuestionImportRequestSerializer,
     QuestionImportResultSerializer,
     QuestionReorderRequestSerializer,
-    write_options,
+    match_import,
+    write_import,
 )
 from .models import GameTopic, Question, TopicKind
 
@@ -145,25 +146,24 @@ class TopicQuestionsImportView(TopicMixin, APIView):
         body = QuestionImportRequestSerializer(data=request.data)
         body.is_valid(raise_exception=True)
         items = body.validated_data["questions"]
-        if body.validated_data["dry_run"]:
-            return Response({"created": len(items), "dry_run": True})
+        dry_run = body.validated_data["dry_run"]
         with transaction.atomic():
-            last = topic.questions.aggregate(last=Max("order"))["last"]
-            start = 0 if last is None else last + 1
-            for index, item in enumerate(items):
-                options = item.pop("options")
-                question = Question.objects.create(topic=topic, order=start + index, **item)
-                write_options(question, options)
+            matched = match_import(topic, items)
+            updated = sum(question is not None for question in matched)
+            result = {"created": len(items) - updated, "updated": updated, "dry_run": dry_run}
+            if dry_run:
+                return Response(result)
+            write_import(topic, items, matched)
             audit.record(
                 request.user,
                 "import",
                 TARGET,
                 topic.pk,
                 label=topic.display_title,
-                after={"count": len(items)},
+                after={"count": len(items), "updated": updated},
                 request=request,
             )
-        return Response({"created": len(items), "dry_run": False})
+        return Response(result)
 
 
 @extend_schema_view(

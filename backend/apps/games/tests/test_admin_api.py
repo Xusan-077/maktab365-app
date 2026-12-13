@@ -165,7 +165,7 @@ def test_import_dry_run_saves_nothing(editor, topics):
     topic = topics.chapter()
     body = {"questions": [question_payload(), question_payload()], "dry_run": True}
     response = editor.post(f"{url(topic)}import/", body, format="json")
-    assert response.json() == {"created": 2, "dry_run": True}
+    assert response.json() == {"created": 2, "updated": 0, "dry_run": True}
     assert not Question.objects.exists()
 
 
@@ -174,7 +174,7 @@ def test_import_creates_all_after_existing(editor, topics):
     make_question(topic, 0)
     body = {"questions": [question_payload(), question_payload(difficulty="hard")]}
     response = editor.post(f"{url(topic)}import/", body, format="json")
-    assert response.json() == {"created": 2, "dry_run": False}
+    assert response.json() == {"created": 2, "updated": 0, "dry_run": False}
     assert list(topic.questions.order_by("order").values_list("order", flat=True)) == [0, 1, 2]
     for question in topic.questions.all():
         question.full_clean()
@@ -191,3 +191,31 @@ def test_import_is_all_or_nothing_with_row_errors(editor, topics):
     # Xatolar qator indeksi bo'yicha (faqat xatoli qatorlar).
     assert rows == {"1": {"options": ["options_count"]}}
     assert not Question.objects.exists()
+
+
+def test_reimport_keeps_question_ids(editor, topics):
+    chapter = topics.chapter()
+    url = f"/api/v1/admin/topics/{chapter.pk}/questions/import/"
+    hard = question_payload(difficulty="hard")
+    assert editor.post(url, {"questions": [hard]}, format="json").status_code == 200
+    first = Question.objects.get()
+
+    # Matn bo'yicha mos keladi; fayl bermagan `difficulty` va `is_active` saqlanadi.
+    Question.objects.filter(pk=first.pk).update(is_active=False)
+    again = question_payload()
+    del again["difficulty"]
+    again["options"][0]["text"] = {"uz": "uch"}
+    other = question_payload(text={"uz": "Yangi savol"})
+    response = editor.post(url, {"questions": [again, other]}, format="json")
+    assert response.json() == {"created": 1, "updated": 1, "dry_run": False}
+    first.refresh_from_db()
+    assert (first.difficulty, first.is_active) == ("hard", False)
+    assert first.options.get(order=0).text == {"uz": "uch"}
+
+    # `id` bo'yicha: matni o'zgargan savol ham o'sha yozuv.
+    renamed = question_payload(id=str(first.pk), text={"uz": "Tuzatilgan"})
+    response = editor.post(url, {"questions": [renamed]}, format="json")
+    assert response.json() == {"created": 0, "updated": 1, "dry_run": False}
+    first.refresh_from_db()
+    assert first.text == {"uz": "Tuzatilgan"}
+    assert Question.objects.count() == 2

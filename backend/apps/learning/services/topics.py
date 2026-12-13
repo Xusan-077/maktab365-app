@@ -13,7 +13,7 @@ def book_progress(user, book_id):
     return TopicProgress.objects.filter(user=user, chapter__book_id=book_id).order_by("chapter_id")
 
 
-def _visible(chapter_ids):
+def visible_chapters(chapter_ids):
     return PdfBookChapter.objects.filter(
         pk__in=chapter_ids, book__in=public_pdf_books()
     ).values_list("pk", flat=True)
@@ -21,7 +21,7 @@ def _visible(chapter_ids):
 
 def complete_topics(user, chapter_ids) -> None:
     """Idempotent: noma'lum yoki yashirin kitob mavzulari jim o'tkaziladi (mehmon birlashtiruvi)."""
-    visible = list(_visible(chapter_ids))
+    visible = list(visible_chapters(chapter_ids))
     now = timezone.now()
     TopicProgress.objects.bulk_create(
         [TopicProgress(user=user, chapter_id=pk) for pk in visible], ignore_conflicts=True
@@ -33,7 +33,7 @@ def complete_topics(user, chapter_ids) -> None:
 
 def record_test(user, chapter_id, score: int) -> None:
     """Faqat eng yaxshi natija saqlanadi; yashirin yoki noma'lum mavzu jim o'tkaziladi."""
-    if not _visible([chapter_id]).exists():
+    if not visible_chapters([chapter_id]).exists():
         return
     TopicProgress.objects.get_or_create(user=user, chapter_id=chapter_id)
     TopicProgress.objects.filter(user=user, chapter_id=chapter_id).filter(

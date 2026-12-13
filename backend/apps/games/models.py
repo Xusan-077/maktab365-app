@@ -12,6 +12,8 @@ OPTIONS_PER_QUESTION = 4
 QUESTION_TEXT_MAX = 1000
 TOPIC_TITLE_MAX = 200
 OPTION_TEXT_MAX = 300
+# Mavzu testi (xarita): shuncha faol savoldan kam bo'lsa test yo'q.
+QUIZ_MIN_QUESTIONS = 5
 
 
 class Difficulty(models.TextChoices):

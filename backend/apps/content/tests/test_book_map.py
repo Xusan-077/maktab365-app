@@ -4,6 +4,7 @@ import pytest
 from django.core.files.base import ContentFile
 from rest_framework.test import APIClient
 
+from apps.accounts.models import User
 from apps.content.models import PdfBookChapter
 from apps.content.pdf_services import replace_chapters
 from apps.content.storage import covers_storage
@@ -32,8 +33,15 @@ def add_questions(chapter, count):
         )
 
 
+def learner():
+    client = APIClient()
+    user, _ = User.objects.get_or_create(email="oquvchi@example.com")
+    client.force_authenticate(user)
+    return client
+
+
 def map_items(book):
-    response = APIClient().get(f"/api/v1/pdf-books/{book.pk}/map/")
+    response = learner().get(f"/api/v1/pdf-books/{book.pk}/map/")
     assert response.status_code == 200
     return {item["chapter_id"]: item for item in response.json()["items"]}
 
@@ -48,12 +56,14 @@ def test_only_topics_with_something_to_show_are_listed(book, settings):
     items = map_items(book)
 
     assert str(plain.pk) not in items
-    assert str(few.pk) not in items
+    # O'yinga yetmaydi, lekin mavzu testi bor (5+ savol).
+    assert (items[str(few.pk)]["has_game"], items[str(few.pk)]["test_available"]) == (False, True)
     assert items[str(playable.pk)] == {
         "chapter_id": str(playable.pk),
         "image": None,
         "has_game": True,
         "has_presentation": False,
+        "test_available": True,
     }
 
 
@@ -86,21 +96,14 @@ def test_image_url_is_returned(book):
 def test_hidden_book_has_no_map(catalog):
     draft = catalog.pdf_book(catalog.subject("algebra"), 9, "draft")
 
-    assert APIClient().get(f"/api/v1/pdf-books/{draft.pk}/map/").status_code == 404
+    assert learner().get(f"/api/v1/pdf-books/{draft.pk}/map/").status_code == 404
 
 
-def test_only_anonymous_map_is_publicly_cacheable(book, catalog, django_user_model):
-    draft = catalog.pdf_book(catalog.subject("geometriya"), 9, "draft")
-    staff = APIClient()
-    staff.force_authenticate(
-        django_user_model.objects.create_user(email="s@example.com", password="x", is_staff=True)
-    )
+def test_map_is_for_signed_in_users_and_never_cached_publicly(book):
+    url = f"/api/v1/pdf-books/{book.pk}/map/"
 
-    hidden = staff.get(f"/api/v1/pdf-books/{draft.pk}/map/")
-    public = APIClient().get(f"/api/v1/pdf-books/{book.pk}/map/")
-
-    assert hidden["Cache-Control"] == "private, no-store"
-    assert public["Cache-Control"] == "public, max-age=60"
+    assert APIClient().get(url).status_code == 401
+    assert learner().get(url)["Cache-Control"] == "private, no-store"
 
 
 def test_list_says_which_books_have_a_map(book, catalog):

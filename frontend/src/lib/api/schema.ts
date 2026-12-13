@@ -2152,7 +2152,8 @@ export interface paths {
         };
         /**
          * Kitob xaritasi: mavzularning foni, o'yini va taqdimoti
-         * @description Redis'da keshlanmaydi: savollar va taqdimot nashri kontent versiyasini almashtirmaydi.
+         * @description Faqat kirgan foydalanuvchiga. Keshlanmaydi: savollar va taqdimot nashri kontent versiyasini
+         *     almashtirmaydi.
          */
         get: operations["pdf_books_map"];
         put?: never;
@@ -2290,7 +2291,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/me/topic-progress/test/": {
+    "/api/v1/me/quiz/sessions/": {
         parameters: {
             query?: never;
             header?: never;
@@ -2299,8 +2300,41 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Mavzu testi natijasi (faqat eng yaxshisi saqlanadi) */
-        post: operations["me_topic_progress_test"];
+        /** Mavzu testini boshlash yoki davom ettirish */
+        post: operations["me_quiz_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/quiz/sessions/{id}/answer/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Joriy savolga javob (takror so'rov o'sha natijani qaytaradi) */
+        post: operations["me_quiz_answer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/xp/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me_xp"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3564,6 +3598,7 @@ export interface components {
             image: string | null;
             has_game: boolean;
             has_presentation: boolean;
+            test_available: boolean;
         };
         BookPage: {
             readonly number: number;
@@ -4405,7 +4440,7 @@ export interface components {
             id: string;
             title: string;
         };
-        /** @description Savol o'yin uchun: `is_correct` yo'q, javob `answer_token` bilan serverda tekshiriladi. */
+        /** @description Savol o'yin uchun: javob `answer_token` bilan serverda tekshiriladi. */
         GameQuestion: {
             /** Format: uuid */
             id: string;
@@ -6477,8 +6512,9 @@ export interface components {
             text: components["schemas"]["LocalizedTextRequest"];
             difficulty?: components["schemas"]["DifficultyEnum"];
             options: components["schemas"]["OptionAdminRequest"][];
-            /** @default true */
-            is_active: boolean;
+            /** Format: uuid */
+            id?: string;
+            is_active?: boolean;
         };
         QuestionImportRequestRequest: {
             questions: components["schemas"]["QuestionImportItemRequest"][];
@@ -6487,7 +6523,18 @@ export interface components {
         };
         QuestionImportResult: {
             created: number;
+            updated: number;
             dry_run: boolean;
+        };
+        /** @description Savol `is_correct`siz; variantlar `shuffled_options` tartibida. */
+        QuestionPublic: {
+            /** Format: uuid */
+            id: string;
+            text: components["schemas"]["LocalizedText"];
+            /** Format: uri */
+            image: string | null;
+            difficulty: components["schemas"]["DifficultyEnum"];
+            options: components["schemas"]["GameOption"][];
         };
         QuestionReorderRequestRequest: {
             ids: string[];
@@ -6518,6 +6565,19 @@ export interface components {
             readonly created_at: string;
             /** Format: date-time */
             readonly updated_at: string;
+        };
+        QuizAnswer: {
+            correct: boolean;
+            /** Format: uuid */
+            correct_option_id: string;
+            xp: number;
+            session: components["schemas"]["QuizSession"];
+        };
+        QuizAnswerRequestRequest: {
+            /** Format: uuid */
+            question_id: string;
+            /** Format: uuid */
+            option_id: string;
         };
         QuizList: {
             /** Format: uuid */
@@ -6578,6 +6638,30 @@ export interface components {
             score: number;
             total: number;
         };
+        /** @description `QuizState` → sessiya holati. `question` faqat faol sessiyada; to'g'ri javobsiz. */
+        QuizSession: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            chapter_id: string;
+            status: components["schemas"]["QuizSessionStatusEnum"];
+            lives: number;
+            stars: number;
+            xp_earned: number;
+            readonly total: number;
+            /** @description Javoblar tartibida: to'g'rimi */
+            readonly answers: boolean[];
+            readonly question: components["schemas"]["QuestionPublic"] | null;
+            /** @description Barcha fanlardan umumiy XP */
+            readonly total_xp: number;
+        };
+        /**
+         * @description * `active` - Active
+         *     * `passed` - Passed
+         *     * `failed` - Failed
+         * @enum {string}
+         */
+        QuizSessionStatusEnum: "active" | "passed" | "failed";
         /** QuizSlide */
         QuizSlide: {
             /** Id */
@@ -6591,6 +6675,10 @@ export interface components {
             heading: string;
             /** Questions */
             questions: components["schemas"]["QuizQuestion"][];
+        };
+        QuizStartRequestRequest: {
+            /** Format: uuid */
+            chapter_id: string;
         };
         /**
          * @description * `15` - 15
@@ -7297,12 +7385,8 @@ export interface components {
             read_at: string | null;
             /** @description Eng yaxshi test natijasi, % */
             best_score: number | null;
-        };
-        TopicTestResultRequest: {
-            /** Format: uuid */
-            chapter_id: string;
-            correct: number;
-            total: number;
+            /** @description Eng yaxshi yulduz, 0–3 */
+            stars: number;
         };
         /**
          * @description * `cover` - cover
@@ -7414,6 +7498,9 @@ export interface components {
             end: number;
             count: number;
             words: components["schemas"]["SetWord"][];
+        };
+        Xp: {
+            xp: number;
         };
     };
     responses: never;
@@ -11321,7 +11408,7 @@ export interface operations {
             };
         };
     };
-    me_topic_progress_test: {
+    me_quiz_start: {
         parameters: {
             query?: never;
             header?: never;
@@ -11330,18 +11417,65 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TopicTestResultRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["TopicTestResultRequest"];
-                "multipart/form-data": components["schemas"]["TopicTestResultRequest"];
+                "application/json": components["schemas"]["QuizStartRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["QuizStartRequestRequest"];
+                "multipart/form-data": components["schemas"]["QuizStartRequestRequest"];
             };
         };
         responses: {
-            /** @description No response body */
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["QuizSession"];
+                };
+            };
+        };
+    };
+    me_quiz_answer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizAnswerRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["QuizAnswerRequestRequest"];
+                "multipart/form-data": components["schemas"]["QuizAnswerRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizAnswer"];
+                };
+            };
+        };
+    };
+    me_xp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Xp"];
+                };
             };
         };
     };

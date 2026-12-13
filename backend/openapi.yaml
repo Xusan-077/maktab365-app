@@ -4412,8 +4412,9 @@ paths:
   /api/v1/pdf-books/{id}/map/:
     get:
       operationId: pdf_books_map
-      description: 'Redis''da keshlanmaydi: savollar va taqdimot nashri kontent versiyasini
-        almashtirmaydi.'
+      description: |-
+        Faqat kirgan foydalanuvchiga. Keshlanmaydi: savollar va taqdimot nashri kontent versiyasini
+        almashtirmaydi.
       summary: 'Kitob xaritasi: mavzularning foni, o''yini va taqdimoti'
       parameters:
       - in: path
@@ -4426,7 +4427,6 @@ paths:
       - content
       security:
       - jwtAuth: []
-      - {}
       responses:
         '200':
           content:
@@ -4657,29 +4657,81 @@ paths:
       responses:
         '204':
           description: No response body
-  /api/v1/me/topic-progress/test/:
+  /api/v1/me/quiz/sessions/:
     post:
-      operationId: me_topic_progress_test
-      summary: Mavzu testi natijasi (faqat eng yaxshisi saqlanadi)
+      operationId: me_quiz_start
+      summary: Mavzu testini boshlash yoki davom ettirish
       tags:
       - learning
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/TopicTestResultRequest'
+              $ref: '#/components/schemas/QuizStartRequestRequest'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/TopicTestResultRequest'
+              $ref: '#/components/schemas/QuizStartRequestRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/TopicTestResultRequest'
+              $ref: '#/components/schemas/QuizStartRequestRequest'
         required: true
       security:
       - jwtAuth: []
       responses:
-        '204':
-          description: No response body
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizSession'
+          description: ''
+  /api/v1/me/quiz/sessions/{id}/answer/:
+    post:
+      operationId: me_quiz_answer
+      summary: Joriy savolga javob (takror so'rov o'sha natijani qaytaradi)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - learning
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuizAnswerRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/QuizAnswerRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QuizAnswerRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizAnswer'
+          description: ''
+  /api/v1/me/xp/:
+    get:
+      operationId: me_xp
+      tags:
+      - learning
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Xp'
+          description: ''
   /api/v1/me/events/:
     post:
       operationId: me_events_create
@@ -7385,11 +7437,14 @@ components:
           type: boolean
         has_presentation:
           type: boolean
+        test_available:
+          type: boolean
       required:
       - chapter_id
       - has_game
       - has_presentation
       - image
+      - test_available
     BookPage:
       type: object
       properties:
@@ -9428,8 +9483,7 @@ components:
       - title
     GameQuestion:
       type: object
-      description: 'Savol o''yin uchun: `is_correct` yo''q, javob `answer_token` bilan
-        serverda tekshiriladi.'
+      description: 'Savol o''yin uchun: javob `answer_token` bilan serverda tekshiriladi.'
       properties:
         id:
           type: string
@@ -14249,9 +14303,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/OptionAdminRequest'
+        id:
+          type: string
+          format: uuid
         is_active:
           type: boolean
-          default: true
       required:
       - options
       - text
@@ -14272,11 +14328,39 @@ components:
       properties:
         created:
           type: integer
+        updated:
+          type: integer
         dry_run:
           type: boolean
       required:
       - created
       - dry_run
+      - updated
+    QuestionPublic:
+      type: object
+      description: Savol `is_correct`siz; variantlar `shuffled_options` tartibida.
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          $ref: '#/components/schemas/LocalizedText'
+        image:
+          type: string
+          format: uri
+          nullable: true
+        difficulty:
+          $ref: '#/components/schemas/DifficultyEnum'
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/GameOption'
+      required:
+      - difficulty
+      - id
+      - image
+      - options
+      - text
     QuestionReorderRequestRequest:
       type: object
       properties:
@@ -14366,6 +14450,35 @@ components:
       - questions
       - title
       - updated_at
+    QuizAnswer:
+      type: object
+      properties:
+        correct:
+          type: boolean
+        correct_option_id:
+          type: string
+          format: uuid
+        xp:
+          type: integer
+        session:
+          $ref: '#/components/schemas/QuizSession'
+      required:
+      - correct
+      - correct_option_id
+      - session
+      - xp
+    QuizAnswerRequestRequest:
+      type: object
+      properties:
+        question_id:
+          type: string
+          format: uuid
+        option_id:
+          type: string
+          format: uuid
+      required:
+      - option_id
+      - question_id
     QuizList:
       type: object
       properties:
@@ -14547,6 +14660,64 @@ components:
       required:
       - score
       - total
+    QuizSession:
+      type: object
+      description: '`QuizState` → sessiya holati. `question` faqat faol sessiyada;
+        to''g''ri javobsiz.'
+      properties:
+        id:
+          type: string
+          format: uuid
+        chapter_id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/QuizSessionStatusEnum'
+        lives:
+          type: integer
+        stars:
+          type: integer
+        xp_earned:
+          type: integer
+        total:
+          type: integer
+          readOnly: true
+        answers:
+          type: array
+          items:
+            type: boolean
+          readOnly: true
+          description: 'Javoblar tartibida: to''g''rimi'
+        question:
+          allOf:
+          - $ref: '#/components/schemas/QuestionPublic'
+          nullable: true
+          readOnly: true
+        total_xp:
+          type: integer
+          readOnly: true
+          description: Barcha fanlardan umumiy XP
+      required:
+      - answers
+      - chapter_id
+      - id
+      - lives
+      - question
+      - stars
+      - status
+      - total
+      - total_xp
+      - xp_earned
+    QuizSessionStatusEnum:
+      enum:
+      - active
+      - passed
+      - failed
+      type: string
+      description: |-
+        * `active` - Active
+        * `passed` - Passed
+        * `failed` - Failed
     QuizSlide:
       additionalProperties: false
       properties:
@@ -14578,6 +14749,14 @@ components:
       - questions
       title: QuizSlide
       type: object
+    QuizStartRequestRequest:
+      type: object
+      properties:
+        chapter_id:
+          type: string
+          format: uuid
+      required:
+      - chapter_id
     QuizTimePerQuestionEnum:
       enum:
       - 15
@@ -16345,28 +16524,14 @@ components:
           type: integer
           nullable: true
           description: Eng yaxshi test natijasi, %
+        stars:
+          type: integer
+          description: Eng yaxshi yulduz, 0–3
       required:
       - best_score
       - chapter_id
       - read_at
-    TopicTestResultRequest:
-      type: object
-      properties:
-        chapter_id:
-          type: string
-          format: uuid
-        correct:
-          type: integer
-          maximum: 100
-          minimum: 0
-        total:
-          type: integer
-          maximum: 100
-          minimum: 1
-      required:
-      - chapter_id
-      - correct
-      - total
+      - stars
     UploadRequestKindEnum:
       enum:
       - cover
@@ -16652,6 +16817,13 @@ components:
       - number
       - start
       - words
+    Xp:
+      type: object
+      properties:
+        xp:
+          type: integer
+      required:
+      - xp
   securitySchemes:
     jwtAuth:
       type: http

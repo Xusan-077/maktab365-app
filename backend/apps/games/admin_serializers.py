@@ -107,6 +107,36 @@ class QuestionAdminSerializer(QuestionInputMixin, serializers.ModelSerializer):
         return question
 
 
+def match_import(topic, items: list[dict]) -> list[Question | None]:
+    """Har element uchun mavzudagi mavjud savol (yo'q — `None`); bitta savol bir marta olinadi."""
+    existing = {q.pk: q for q in topic.questions.order_by("order", "created_at")}
+    matched: list[Question | None] = [existing.pop(item.get("id"), None) for item in items]
+    by_text: dict[str, list[Question]] = {}
+    for question in existing.values():
+        by_text.setdefault(question.text.get("uz", ""), []).append(question)
+    for index, item in enumerate(items):
+        if matched[index] is None and (same := by_text.get(item["text"]["uz"])):
+            matched[index] = same.pop(0)
+    return matched
+
+
+def write_import(topic, items: list[dict], matched: list[Question | None]) -> None:
+    """Mavjudlari joyida yangilanadi (tartib va rasm saqlanadi), yangilari oxiriga qo'shiladi.
+    Faylda yo'q savollar o'chirilmaydi."""
+    last = topic.questions.aggregate(last=Max("order"))["last"]
+    order = 0 if last is None else last + 1
+    for item, question in zip(items, matched, strict=True):
+        fields = {key: value for key, value in item.items() if key not in ("id", "options")}
+        if question is None:
+            question = Question.objects.create(topic=topic, order=order, **fields)
+            order += 1
+        else:
+            for field, value in fields.items():
+                setattr(question, field, value)
+            question.save()
+        write_options(question, item["options"])
+
+
 def write_options(question: Question, options: list[dict]) -> None:
     """4 variantni joyida yozadi (A..D tartibi bo'yicha; id'lar saqlanadi)."""
     # Avval to'g'ri belgisini olib tashlaymiz: "bitta to'g'ri" cheklovi oraliq holatda buzilmasin.
@@ -121,7 +151,9 @@ def write_options(question: Question, options: list[dict]) -> None:
 
 
 class QuestionImportItemSerializer(QuestionInputMixin):
-    is_active = serializers.BooleanField(default=True)
+    # Mavjud savol: `id` bo'yicha, bo'lmasa `text.uz` aynan mos kelsa — yangilanadi (ID saqlanadi).
+    id = serializers.UUIDField(required=False)
+    is_active = serializers.BooleanField(required=False)
 
 
 class QuestionImportRequestSerializer(serializers.Serializer):
@@ -132,6 +164,7 @@ class QuestionImportRequestSerializer(serializers.Serializer):
 
 class QuestionImportResultSerializer(serializers.Serializer):
     created = serializers.IntegerField()
+    updated = serializers.IntegerField()
     dry_run = serializers.BooleanField()
 
 

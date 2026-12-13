@@ -96,24 +96,29 @@ class GameOptionSerializer(serializers.Serializer):
     text = LocalizedField()
 
 
-class GameQuestionSerializer(serializers.Serializer):
-    """Savol o'yin uchun: `is_correct` yo'q, javob `answer_token` bilan serverda tekshiriladi."""
+class QuestionPublicSerializer(serializers.Serializer):
+    """Savol `is_correct`siz; variantlar `shuffled_options` tartibida."""
 
     id = serializers.UUIDField()
     text = LocalizedField()
     image = serializers.FileField(use_url=True, allow_null=True)
     difficulty = serializers.ChoiceField(choices=Difficulty.choices)
     options = GameOptionSerializer(source="shuffled_options", many=True)
-    answer_token = serializers.SerializerMethodField()
-
-    def get_answer_token(self, question) -> str:
-        return services.answer_token(question)
 
     def to_representation(self, question):
         data = super().to_representation(question)
         if not question.image:
             data["image"] = None
         return data
+
+
+class GameQuestionSerializer(QuestionPublicSerializer):
+    """Savol o'yin uchun: javob `answer_token` bilan serverda tekshiriladi."""
+
+    answer_token = serializers.SerializerMethodField()
+
+    def get_answer_token(self, question) -> str:
+        return services.answer_token(question)
 
 
 class GameQuestionsSerializer(serializers.Serializer):

@@ -192,6 +192,7 @@ class TopicStateSerializer(serializers.Serializer):
     chapter_id = serializers.UUIDField()
     read_at = serializers.DateTimeField(allow_null=True)
     best_score = serializers.IntegerField(allow_null=True, help_text="Eng yaxshi test natijasi, %")
+    stars = serializers.IntegerField(source="best_stars", help_text="Eng yaxshi yulduz, 0–3")
 
 
 class TopicProgressListSerializer(serializers.Serializer):
@@ -199,17 +200,6 @@ class TopicProgressListSerializer(serializers.Serializer):
         child=serializers.UUIDField(), help_text="O'qilgan mavzular"
     )
     topics = TopicStateSerializer(many=True)
-
-
-class TopicTestResultSerializer(serializers.Serializer):
-    chapter_id = serializers.UUIDField()
-    correct = serializers.IntegerField(min_value=0, max_value=100)
-    total = serializers.IntegerField(min_value=1, max_value=100)
-
-    def validate(self, attrs):
-        if attrs["correct"] > attrs["total"]:
-            raise serializers.ValidationError({"correct": ["correct_exceeds_total"]})
-        return attrs
 
 
 class TopicProgressQuerySerializer(serializers.Serializer):
