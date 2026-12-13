@@ -3067,6 +3067,7 @@
   "site": {
     "menu": "Меню",
     "openMenu": "Открыть меню",
+    "readBook": "{title} — читать",
     "breadcrumb": "Навигационная цепочка",
     "gradeLabel": "{grade} класс",
     "gradeWord": "класс",

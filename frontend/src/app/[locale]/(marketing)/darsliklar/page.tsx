@@ -21,7 +21,9 @@ type Props = PageProps<"/[locale]/darsliklar">;
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  const { grade } = parseCatalogFilters(await searchParams);
+  const { grade, q } = parseCatalogFilters(await searchParams);
+  // Qidiruv natijasi (`?q=`) indeksga kirmaydi: har so'rov alohida yupqa sahifa bo'lib soft 404 bo'lardi.
+  const noindex = q ? ("follow" as const) : undefined;
   // `?sinf=9` — sinf sahifasi o'rnidagi kanonik manzil (o'z sarlavhasi bilan); qolgan filtrlar katalogga kanonik.
   if (grade) {
     const [t, tm, books] = await Promise.all([
@@ -39,6 +41,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
         count: books?.length ?? 0,
       }),
       keywords: splitKeywords(tm("keywords")),
+      noindex,
     });
   }
   const t = await getTranslations({ locale, namespace: "catalogPage" });
@@ -49,6 +52,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     title: t("metaTitle"),
     description: t("metaDescription"),
     keywords: splitKeywords(tm("keywords")),
+    noindex,
   });
 }
 

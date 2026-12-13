@@ -138,7 +138,10 @@ export function organizationJsonLd(site: string, name: string, description: stri
   };
 }
 
-/** Sayt + qidiruv oynasi (sitelinks search box): qidiruv `/darsliklar?q=` ga olib boradi. */
+/**
+ * Sayt (`WebSite`). `SearchAction` (sitelinks qidiruv oynasi) yo'q: Google uni 2024-yilda o'chirgan,
+ * `?q={search_term_string}` shabloni esa Search Console'da soft 404 sifatida yurilardi.
+ */
 export function websiteJsonLd(site: string, locale: Locale, name: string) {
   const root = site.replace(/\/+$/, "");
   return {
@@ -149,14 +152,6 @@ export function websiteJsonLd(site: string, locale: Locale, name: string) {
     url: absoluteUrl(site, locale, ROUTES.home),
     inLanguage: locale === "uz-Cyrl" ? "uz-Cyrl" : locale,
     publisher: { "@id": `${root}/#organization` },
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${absoluteUrl(site, locale, ROUTES.textbooks)}?q={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
   };
 }
 

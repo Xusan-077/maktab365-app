@@ -36,6 +36,8 @@ const MOVED: { source: string; destination: string }[] = [
     destination: "/:locale/darsliklar/:sinf/:slug/oqish",
   },
   { source: `/${LOCALE}/kabinet/xaritam`, destination: "/:locale/kabinet/darsliklar" },
+  // Alohida aloqa sahifasi yo'q (footer havolasi 404 berardi): murojaat formasi Yordam sahifasida
+  { source: `/${LOCALE}/aloqa`, destination: "/:locale/yordam" },
   // "Fanlar" sahifasi olib tashlandi: fanlar katalog filtrida (`?fan=`)
   { source: `/${LOCALE}/fanlar`, destination: "/:locale/darsliklar" },
   { source: `/${LOCALE}/fanlar/:subject`, destination: "/:locale/darsliklar?fan=:subject" },
