@@ -87,7 +87,7 @@ describe("jsonld", () => {
 });
 
 describe("jsonld: Organization, WebSite, kutubxona kitobi", () => {
-  it("Organization va WebSite (qidiruv oynasi bilan) to'g'ri bog'langan", async () => {
+  it("Organization va WebSite to'g'ri bog'langan, SearchAction yo'q", async () => {
     const { organizationJsonLd, websiteJsonLd } = await import("./jsonld");
     const org = organizationJsonLd(SITE, "darslik365", "Tavsif");
     expect(org["@type"]).toBe("Organization");
@@ -95,10 +95,7 @@ describe("jsonld: Organization, WebSite, kutubxona kitobi", () => {
     const site = websiteJsonLd(SITE, "uz", "darslik365");
     expect(site["@type"]).toBe("WebSite");
     expect(site.publisher["@id"]).toBe(org["@id"]);
-    expect(site.potentialAction.target.urlTemplate).toBe(
-      "https://maktab365.uz/uz/darsliklar?q={search_term_string}",
-    );
-    expect(site.potentialAction["query-input"]).toContain("search_term_string");
+    expect(site).not.toHaveProperty("potentialAction");
   });
 
   it("libraryBookJsonLd: muallif, til, rasm, daraja; bo'sh maydonlar yozilmaydi", async () => {

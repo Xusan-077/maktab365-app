@@ -48,11 +48,16 @@ describe("noindex sahifalar", () => {
   it("ommaviy sahifalar noindex emas", () => {
     for (const path of [
       "(marketing)/page.tsx",
-      "(marketing)/darsliklar/page.tsx",
       "(marketing)/kutubxona/page.tsx",
       "(marketing)/kutubxona/[ref]/page.tsx",
     ]) {
       expect(source(path)).not.toMatch(/noindex|index:\s*false|NOINDEX/);
     }
+  });
+
+  it("katalog faqat qidiruv natijasida (`?q=`) noindex,follow", () => {
+    expect(source("(marketing)/darsliklar/page.tsx")).toMatch(
+      /noindex = q \? \("follow" as const\) : undefined/,
+    );
   });
 });

@@ -30,7 +30,8 @@ export const ROUTES = {
   admin: "/admin",
   search: "/qidiruv",
   help: "/yordam",
-  contact: "/aloqa",
+  /** Alohida aloqa sahifasi yo'q: Yordam sahifasidagi murojaat formasi (`/aloqa` → 308 `/yordam`). */
+  contact: "/yordam#contact",
   terms: "/shartlar",
   privacy: "/maxfiylik",
   offline: "/oflayn",

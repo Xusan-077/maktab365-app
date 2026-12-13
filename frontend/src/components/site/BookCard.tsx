@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
@@ -17,7 +18,12 @@ export interface BookCardProps {
   showPages?: boolean;
 }
 
-/** Katalog kartasi: muqova (ustida til va nashr yili belgilari) + nom + "9-sinf"; o'qishni boshlagan kitobda progress chizig'i va "45-bet". Butun karta — bitta havola. */
+/**
+ * Katalog kartasi: muqova (ustida til va nashr yili belgilari) + nom + "9-sinf"; o'qishni boshlagan kitobda
+ * progress chizig'i va "45-bet". Ochiq saytda muqova o'qish oynasini ochadi, nom esa kitob sahifasiga olib
+ * boradi: o'qish oynasi robots.txt da yopiq, kitob sahifasi esa indekslanadi va ichki havolaga muhtoj.
+ * Panel ichida butun karta — bitta havola (kitob sahifasi).
+ */
 export function BookCard({ book, priority, sizes, base, showPages }: BookCardProps) {
   const t = useTranslations("site");
   const locale = useLocale() as Locale;
@@ -30,37 +36,65 @@ export function BookCard({ book, priority, sizes, base, showPages }: BookCardPro
     .filter(Boolean)
     .join(" · ");
 
-  // Ochiq saytda kitob to'g'ridan-to'g'ri o'qish oynasida (oxirgi o'qilgan betdan); panel ichida — kitob sahifasi.
-  const toReader = (base ?? "marketing") === "marketing";
+  const cover = (
+    <div className="relative">
+      <BookCover
+        grade={book.grade}
+        title={getLocalized(book.subject_title, locale)}
+        group={book.subject_group}
+        src={book.cover}
+        srcSmall={book.cover_small}
+        priority={priority}
+        sizes={sizes}
+        className="transition-opacity duration-200 group-hover:opacity-90"
+      />
+      <CoverTags language={languageLabel} year={book.published_year} />
+      <BookCoverProgress bookId={book.id} pageCount={book.page_count} />
+    </div>
+  );
+  const details = (titleNode: ReactNode) => (
+    <span className="flex flex-col gap-1">
+      {titleNode}
+      <span className="text-muted text-sm">
+        {meta}
+        <BookMetaProgress bookId={book.id} pageCount={book.page_count} />
+      </span>
+    </span>
+  );
+
+  if ((base ?? "marketing") !== "marketing") {
+    return (
+      <Link
+        href={pdfBookPath(book, base)}
+        className="group flex flex-col gap-3 rounded-lg"
+        data-testid="pdf-book-card"
+      >
+        {cover}
+        {details(<span className="text-foreground text-sm font-medium">{title}</span>)}
+      </Link>
+    );
+  }
 
   return (
-    <Link
-      href={toReader ? readerPath(book) : pdfBookPath(book, base)}
-      className="group flex flex-col gap-3 rounded-lg"
-      data-testid="pdf-book-card"
-    >
-      <div className="relative">
-        <BookCover
-          grade={book.grade}
-          title={getLocalized(book.subject_title, locale)}
-          group={book.subject_group}
-          src={book.cover}
-          srcSmall={book.cover_small}
-          priority={priority}
-          sizes={sizes}
-          className="transition-opacity duration-200 group-hover:opacity-90"
-        />
-        <CoverTags language={languageLabel} year={book.published_year} />
-        <BookCoverProgress bookId={book.id} pageCount={book.page_count} />
-      </div>
-      <span className="flex flex-col gap-1">
-        <span className="text-foreground text-sm font-medium">{title}</span>
-        <span className="text-muted text-sm">
-          {meta}
-          <BookMetaProgress bookId={book.id} pageCount={book.page_count} />
-        </span>
-      </span>
-    </Link>
+    <div className="group flex flex-col gap-3 rounded-lg" data-testid="pdf-book-card">
+      <Link
+        href={readerPath(book)}
+        aria-label={t("readBook", { title })}
+        className="rounded-lg"
+        data-testid="pdf-book-card-read"
+      >
+        {cover}
+      </Link>
+      {details(
+        <Link
+          href={pdfBookPath(book)}
+          className="text-foreground text-sm font-medium hover:underline"
+          data-testid="pdf-book-card-page"
+        >
+          {title}
+        </Link>,
+      )}
+    </div>
   );
 }
 
