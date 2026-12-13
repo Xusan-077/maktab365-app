@@ -5504,8 +5504,29 @@
       "stars": "Stars: {stars} of 3",
       "score": "Correct answers: {correct}/{total}",
       "xp": "+{xp} XP",
-      "totalXp": "Total: {xp} XP",
       "restart": "Try again"
+    }
+  },
+  "rank": {
+    "level": "Level {level}",
+    "progress": "To the next level",
+    "toNext": "{xp} / {next} XP",
+    "max": "{xp} XP · top level",
+    "upcoming": "Upcoming ranks",
+    "need": "{xp} XP",
+    "levelUp": "New level:",
+    "tier": {
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold",
+      "platinum": "Platinum",
+      "emerald": "Emerald",
+      "ruby": "Ruby",
+      "sapphire": "Sapphire",
+      "diamond": "Diamond",
+      "master": "Master",
+      "grandmaster": "Grandmaster",
+      "legend": "Legend"
     }
   }
 }

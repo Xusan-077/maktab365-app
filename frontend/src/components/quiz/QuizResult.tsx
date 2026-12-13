@@ -3,10 +3,13 @@
 import { RotateCcw, Star } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { RankBadge } from "@/components/rank/RankBadge";
+import { XpLine } from "@/components/rank/RankPanel";
 import { Button } from "@/components/ui/Button";
 import { m } from "@/components/ui/motion";
 import { useSound } from "@/hooks/useSound";
 import type { QuizSession } from "@/lib/quiz/api";
+import { rankOf, ROMAN } from "@/lib/ranks/ranks";
 import { cn } from "@/lib/utils/cn";
 
 /** Test yakuni: yulduz (jonlar tugasa — yo'q), yig'ilgan XP va qayta urinish. */
@@ -25,10 +28,14 @@ export function QuizResult({
   const passed = session.status === "passed";
   const { play } = useSound();
   const right = session.answers.filter(Boolean).length;
+  const tr = useTranslations("rank");
+  const rank = rankOf(session.total_xp);
+  const levelUp = rank.level > rankOf(session.total_xp - session.xp_earned).level;
 
   useEffect(() => {
-    if (passed) play("tada");
-  }, [passed, play]);
+    if (levelUp) play("bonus");
+    else if (passed) play("tada");
+  }, [levelUp, passed, play]);
 
   return (
     <section
@@ -61,7 +68,20 @@ export function QuizResult({
       <p className="text-ds-ink text-xl font-semibold tabular-nums" data-testid="quiz-xp">
         {t("xp", { xp: session.xp_earned })}
       </p>
-      <p className="text-ds-muted text-sm tabular-nums">{t("totalXp", { xp: session.total_xp })}</p>
+      <div className="flex w-full max-w-xs flex-col items-center gap-2" data-level-up={levelUp}>
+        <RankBadge
+          tier={rank.tier}
+          division={rank.division}
+          size={levelUp ? 180 : 96}
+          assemble={levelUp}
+          animated
+        />
+        <p className="text-ds-ink text-lg font-medium" role="status">
+          {levelUp && `${tr("levelUp")} `}
+          {tr(`tier.${rank.tier}`)} {ROMAN[rank.division - 1]}
+        </p>
+        <XpLine xp={session.total_xp} />
+      </div>
       <div className="mt-2 flex flex-wrap justify-center gap-2">
         <Button onClick={onRestart} loading={restarting} data-testid="quiz-restart">
           <RotateCcw className="size-4" aria-hidden />

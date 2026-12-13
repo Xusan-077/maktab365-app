@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Flame, Heart, ListChecks, Volume2, VolumeX } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { QuestionImage } from "@/components/games/QuestionImage";
+import { RankBadge } from "@/components/rank/RankBadge";
 import { AnswerList } from "@/components/topic/AnswerList";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -17,6 +18,7 @@ import { getLocalized } from "@/lib/i18n/localized";
 import { Link } from "@/lib/i18n/navigation";
 import { quizApi, quizQueries, type QuizAnswerResult, type QuizSession } from "@/lib/quiz/api";
 import { streakOf } from "@/lib/quiz/streak";
+import { rankOf } from "@/lib/ranks/ranks";
 import { cn } from "@/lib/utils/cn";
 import { QuizPath } from "./QuizPath";
 import { QuizResult } from "./QuizResult";
@@ -124,6 +126,7 @@ function QuizRun({
   };
 
   const streak = streakOf(live.answers);
+  const rank = rankOf(live.total_xp);
   const header = (
     <>
       <div className="flex items-center justify-between gap-3">
@@ -164,9 +167,7 @@ function QuizRun({
         total={live.total}
         answers={live.answers}
         label={t("progress", { current: live.answers.length, total: live.total })}
-        marker={
-          <span className="border-ds-surface bg-ds-accent block size-8 rounded-full border-4" />
-        }
+        marker={<RankBadge tier={rank.tier} division={rank.division} size={52} />}
       />
     </>
   );

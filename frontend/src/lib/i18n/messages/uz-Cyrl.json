@@ -5504,8 +5504,29 @@
       "stars": "Юлдузлар: 3 тадан {stars} та",
       "score": "Тўғри жавоблар: {correct}/{total}",
       "xp": "+{xp} XP",
-      "totalXp": "Жами: {xp} XP",
       "restart": "Қайта уриниш"
+    }
+  },
+  "rank": {
+    "level": "{level}-даража",
+    "progress": "Кейинги даражагача",
+    "toNext": "{xp} / {next} XP",
+    "max": "{xp} XP · энг юқори даража",
+    "upcoming": "Кейинги унвонлар",
+    "need": "{xp} XP",
+    "levelUp": "Янги даража:",
+    "tier": {
+      "bronze": "Бронза",
+      "silver": "Кумуш",
+      "gold": "Олтин",
+      "platinum": "Платина",
+      "emerald": "Зумрад",
+      "ruby": "Ёқут",
+      "sapphire": "Сапфир",
+      "diamond": "Олмос",
+      "master": "Уста",
+      "grandmaster": "Грандмастер",
+      "legend": "Афсона"
     }
   }
 }

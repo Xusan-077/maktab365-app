@@ -5504,8 +5504,29 @@
       "stars": "Yulduzlar: 3 tadan {stars} ta",
       "score": "To‘g‘ri javoblar: {correct}/{total}",
       "xp": "+{xp} XP",
-      "totalXp": "Jami: {xp} XP",
       "restart": "Qayta urinish"
+    }
+  },
+  "rank": {
+    "level": "{level}-daraja",
+    "progress": "Keyingi darajagacha",
+    "toNext": "{xp} / {next} XP",
+    "max": "{xp} XP · eng yuqori daraja",
+    "upcoming": "Keyingi unvonlar",
+    "need": "{xp} XP",
+    "levelUp": "Yangi daraja:",
+    "tier": {
+      "bronze": "Bronza",
+      "silver": "Kumush",
+      "gold": "Oltin",
+      "platinum": "Platina",
+      "emerald": "Zumrad",
+      "ruby": "Yoqut",
+      "sapphire": "Sapfir",
+      "diamond": "Olmos",
+      "master": "Usta",
+      "grandmaster": "Grandmaster",
+      "legend": "Afsona"
     }
   }
 }

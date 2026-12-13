@@ -5504,8 +5504,29 @@
       "stars": "Звёзды: {stars} из 3",
       "score": "Верных ответов: {correct}/{total}",
       "xp": "+{xp} XP",
-      "totalXp": "Всего: {xp} XP",
       "restart": "Пройти ещё раз"
+    }
+  },
+  "rank": {
+    "level": "{level}-й уровень",
+    "progress": "До следующего уровня",
+    "toNext": "{xp} / {next} XP",
+    "max": "{xp} XP · высший уровень",
+    "upcoming": "Следующие звания",
+    "need": "{xp} XP",
+    "levelUp": "Новый уровень:",
+    "tier": {
+      "bronze": "Бронза",
+      "silver": "Серебро",
+      "gold": "Золото",
+      "platinum": "Платина",
+      "emerald": "Изумруд",
+      "ruby": "Рубин",
+      "sapphire": "Сапфир",
+      "diamond": "Алмаз",
+      "master": "Мастер",
+      "grandmaster": "Грандмастер",
+      "legend": "Легенда"
     }
   }
 }
