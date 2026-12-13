@@ -31,7 +31,6 @@ export function invalidateReadingData(client: QueryClient) {
     client.invalidateQueries({ queryKey: pdfKeys.allProgress() }),
     client.invalidateQueries({ queryKey: pdfKeys.library() }),
     client.invalidateQueries({ queryKey: pdfKeys.dashboard() }),
-    client.invalidateQueries({ queryKey: pdfKeys.results() }),
     client.invalidateQueries({ queryKey: pdfKeys.bookmarks() }),
   ]);
 }

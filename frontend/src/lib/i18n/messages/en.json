@@ -583,7 +583,9 @@
       "textbooks": "Textbooks",
       "saved": "Saved",
       "subjects": "My subjects",
-      "results": "Results"
+      "results": "Results",
+      "presentations": "Presentations",
+      "games": "Games"
     }
   },
   "teacher": {
@@ -5471,6 +5473,9 @@
       "setGrade": "Choose grade",
       "empty": "There are no textbooks for grade {grade} yet.",
       "loadError": "Couldn't load the textbooks. Try refreshing the page."
-    }
+    },
+    "noGrade": "Your grade isn't set. Choose it in Settings and materials for your grade will appear here.",
+    "gamesLead": "Games for grade {grade} topics. Pick a topic and play.",
+    "presentationsLead": "Interactive presentations for grade {grade} topics."
   }
 }

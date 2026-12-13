@@ -36,7 +36,8 @@ export function PanelFilterBar({
   /** `{ value: fan slug'i, label: nomi }`. */
   subjects: SelectOption[];
   onSubjectChange: (subject: string | undefined) => void;
-  onGradeChange: (grade: number | undefined) => void;
+  /** Berilmasa Sinf ro'yxati ko'rsatilmaydi (o'quvchi paneli: sinf qat'iy). */
+  onGradeChange?: (grade: number | undefined) => void;
   activeCount: number;
   onReset: () => void;
   pending?: boolean;
@@ -87,20 +88,27 @@ export function PanelFilterBar({
           </div>
         </div>
 
-        <div className="grid min-w-0 flex-1 grid-cols-2 items-end gap-x-3 gap-y-3 md:max-w-lg">
+        <div
+          className={cn(
+            "grid min-w-0 flex-1 items-end gap-x-3 gap-y-3",
+            onGradeChange ? "grid-cols-2 md:max-w-lg" : "md:max-w-60",
+          )}
+        >
           <Select
             label={<span className={labelClass}>{t("subject")}</span>}
             value={subject ?? ALL}
             options={subjectOptions}
             onChange={(value) => onSubjectChange(value === ALL ? undefined : value)}
           />
-          <Select
-            label={<span className={labelClass}>{t("grade")}</span>}
-            value={grade ? String(grade) : ALL}
-            options={gradeOptions}
-            searchable={false}
-            onChange={(value) => onGradeChange(value === ALL ? undefined : Number(value))}
-          />
+          {onGradeChange && (
+            <Select
+              label={<span className={labelClass}>{t("grade")}</span>}
+              value={grade ? String(grade) : ALL}
+              options={gradeOptions}
+              searchable={false}
+              onChange={(value) => onGradeChange(value === ALL ? undefined : Number(value))}
+            />
+          )}
         </div>
       </div>
 

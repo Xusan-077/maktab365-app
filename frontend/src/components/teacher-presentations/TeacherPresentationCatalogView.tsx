@@ -36,13 +36,25 @@ const localized = (value: unknown, locale: Locale) =>
     ? getLocalized(value as LocalizedText, locale)
     : "";
 
+interface Props {
+  path?: string;
+  /** O'quvchi paneli: sinf qat'iy (URL'da emas, Sinf ro'yxati yo'q). */
+  grade?: number;
+  lead?: string;
+}
+
 /** `/ustoz/taqdimotlar/katalog`: ochiq taqdimotlar katalogi (panel uslubi; `?q=&sinf=&fan=`). */
-export function TeacherPresentationCatalogView() {
+export function TeacherPresentationCatalogView({
+  path = ROUTES.teacherPresentationCatalog,
+  grade,
+  lead,
+}: Props) {
   const t = useTranslations("presentationsCatalog");
   const locale = useLocale() as Locale;
   const router = useRouter();
   const searchParams = useSearchParams();
-  const filters = parseCatalogFilters(searchParams);
+  const parsed = parseCatalogFilters(searchParams);
+  const filters = grade ? { ...parsed, grade } : parsed;
   const [pending, startTransition] = useTransition();
 
   const [query, setQuery] = useState(filters.q ?? "");
@@ -56,7 +68,9 @@ export function TeacherPresentationCatalogView() {
   const navigate = (next: PresentationCatalogFilters) => {
     clearTimeout(timer.current);
     startTransition(() =>
-      router.replace(catalogHref(next, ROUTES.teacherPresentationCatalog), { scroll: false }),
+      router.replace(catalogHref(grade ? { ...next, grade: undefined } : next, path), {
+        scroll: false,
+      }),
     );
   };
   const onQueryChange = (value: string) => {
@@ -84,7 +98,7 @@ export function TeacherPresentationCatalogView() {
       : facetSubjects
   ).map((row) => ({ value: row.slug, label: localized(row.title, locale) || row.slug }));
 
-  const filtered = hasCatalogFilters(filters);
+  const filtered = hasCatalogFilters(grade ? parsed : filters);
   const reset = () => {
     setQuery("");
     navigate({});
@@ -92,7 +106,7 @@ export function TeacherPresentationCatalogView() {
 
   return (
     <div className={PAGE_STACK}>
-      <PageHeader title={t("title")} description={t("lead")} />
+      <PageHeader title={t("title")} description={lead ?? t("lead")} />
       <PanelFilterBar
         query={query}
         onQueryChange={onQueryChange}
@@ -102,8 +116,8 @@ export function TeacherPresentationCatalogView() {
         grade={filters.grade}
         subjects={subjects}
         onSubjectChange={(subject) => navigate({ ...filters, subject })}
-        onGradeChange={(grade) => navigate({ ...filters, grade })}
-        activeCount={[filters.q, filters.subject, filters.grade].filter(Boolean).length}
+        onGradeChange={grade ? undefined : (next) => navigate({ ...filters, grade: next })}
+        activeCount={[filters.q, filters.subject, !grade && filters.grade].filter(Boolean).length}
         onReset={reset}
         pending={pending}
       />
@@ -144,7 +158,7 @@ export function TeacherPresentationCatalogView() {
           >
             {items.map((item) => (
               <li key={item.id}>
-                <PresentationCatalogCard item={item} base="ustoz" />
+                <PresentationCatalogCard item={item} base={grade ? undefined : "ustoz"} />
               </li>
             ))}
           </ul>

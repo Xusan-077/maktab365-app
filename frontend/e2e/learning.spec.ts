@@ -79,15 +79,15 @@ test.describe.serial("O'qish jarayoni", () => {
       await expect(other).toHaveURL(/\/uz\/darsliklar\/\d+\/[^/]+\/oqish\?page=4$/);
       await expect(other.locator(CURRENT_PAGE)).toHaveAttribute("data-page", "4");
 
-      // Saqlanganlar ham shu akkauntda.
-      await other.goto("/uz/kabinet/saqlanganlar");
+      // Saqlanganlar ham shu akkauntda (bosh sahifa paneli).
+      await other.goto("/uz/kabinet");
       await expect(other.getByTestId("saved-books")).toContainText(TITLE);
     } finally {
       await context.close();
     }
   });
 
-  test("oxirigacha o'qish: natijalarda va katalogda 'O'qilgan'", async ({ page }) => {
+  test("oxirigacha o'qish: katalogda 'O'qilgan'", async ({ page }) => {
     await signIn(page, readerEmail, password);
     await page.goto(`/uz/darsliklar/${bookId}?page=${PAGES - 1}`);
     await expect(page.locator(CURRENT_PAGE)).toHaveAttribute("data-page", String(PAGES - 1));
@@ -109,24 +109,19 @@ test.describe.serial("O'qish jarayoni", () => {
       (await apiGet<{ read_status: string }>(page, `/me/pdf-progress/${bookId}`))?.read_status,
     ).toBe("read");
 
-    await page.goto("/uz/kabinet/natijalar");
-    await expect(page.getByTestId("results-read")).toContainText(TITLE);
-
     await page.goto("/uz/darsliklar?sinf=9");
     await expect(page.getByRole("link").filter({ hasText: TITLE })).toContainText("O'qilgan");
 
-    // Menyuda yangi bo'limlar.
-    await page.goto("/uz/kabinet/fanlar");
-    await expect(page.getByTestId("subjects-list")).toContainText(/1 \/ \d+ o'qilgan/); // bazada boshqa algebra kitoblari ham bo'lishi mumkin
+    // Panel menyusi.
+    await page.goto("/uz/kabinet");
     const menu = page
       .locator("[data-app-sidebar]")
       .getByRole("navigation", { name: "Panel menyusi" });
     await expect(menu.getByRole("link")).toHaveText([
       "Bosh sahifa",
       "Darsliklar",
-      "Fanlarim",
-      "Natijalar",
-      "Saqlanganlar",
+      "Taqdimotlar",
+      "O'yinlar",
     ]);
   });
 

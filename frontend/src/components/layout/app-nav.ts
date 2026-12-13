@@ -1,14 +1,4 @@
-import {
-  Bookmark,
-  BookOpen,
-  ChartColumn,
-  FileText,
-  GraduationCap,
-  Gamepad2,
-  House,
-  Presentation,
-  type LucideIcon,
-} from "lucide-react";
+import { BookOpen, FileText, Gamepad2, House, Presentation, type LucideIcon } from "lucide-react";
 import { ROUTES, type PanelBase } from "@/lib/utils/routes";
 
 export interface AppNavItem {
@@ -32,7 +22,7 @@ const exact = (href: string) => (pathname: string) => pathname === href;
 const within = (href: string) => (pathname: string) =>
   pathname === href || pathname.startsWith(`${href}/`);
 
-/** O'quvchi: Bosh sahifa · Darsliklar · Fanlarim · Natijalar · Saqlanganlar. */
+/** O'quvchi: Bosh sahifa · Darsliklar · Taqdimotlar · O'yinlar. */
 const STUDENT_NAV: AppNavItem[] = [
   {
     labelKey: "cabinet.nav.home",
@@ -47,26 +37,20 @@ const STUDENT_NAV: AppNavItem[] = [
     isActive: within(ROUTES.cabinetTextbooks),
   },
   {
-    labelKey: "cabinet.nav.subjects",
-    href: ROUTES.cabinetSubjects,
-    icon: GraduationCap,
-    isActive: within(ROUTES.cabinetSubjects),
+    labelKey: "cabinet.nav.presentations",
+    href: ROUTES.cabinetPresentations,
+    icon: Presentation,
+    isActive: within(ROUTES.cabinetPresentations),
   },
   {
-    labelKey: "cabinet.nav.results",
-    href: ROUTES.cabinetResults,
-    icon: ChartColumn,
-    isActive: within(ROUTES.cabinetResults),
-  },
-  {
-    labelKey: "cabinet.nav.saved",
-    href: ROUTES.cabinetSaved,
-    icon: Bookmark,
-    isActive: within(ROUTES.cabinetSaved),
+    labelKey: "cabinet.nav.games",
+    href: ROUTES.cabinetGames,
+    icon: Gamepad2,
+    isActive: within(ROUTES.cabinetGames),
   },
 ];
 
-/** O'qituvchi: Bosh sahifa · Darsliklar · Taqdimotlar · O'yinlarim · Saqlanganlar. */
+/** O'qituvchi: Bosh sahifa · Darsliklar · Taqdimotlar · O'yinlarim. */
 const TEACHER_NAV: AppNavItem[] = [
   {
     labelKey: "teacher.nav.home",
@@ -118,12 +102,6 @@ const TEACHER_NAV: AppNavItem[] = [
         isActive: within(ROUTES.teacherGameCatalog),
       },
     ],
-  },
-  {
-    labelKey: "teacher.nav.saved",
-    href: ROUTES.teacherSaved,
-    icon: Bookmark,
-    isActive: within(ROUTES.teacherSaved),
   },
 ];
 

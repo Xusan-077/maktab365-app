@@ -9,14 +9,13 @@ export const ROUTES = {
   verifyEmail: "/email-tasdiqlash",
   onboarding: "/onboarding",
   cabinet: "/kabinet",
-  cabinetSaved: "/kabinet/saqlanganlar",
-  cabinetResults: "/kabinet/natijalar",
-  cabinetSubjects: "/kabinet/fanlar",
   /** O'quvchi paneli ichidagi darsliklar katalogi; kitob tanlansa mundarija xaritasi. */
   cabinetTextbooks: "/kabinet/darsliklar",
   cabinetHelp: "/kabinet/yordam",
+  /** O'quvchi paneli: saytdagi o'yinlar va taqdimotlar — faqat o'z sinfi. */
+  cabinetGames: "/kabinet/oyinlar",
+  cabinetPresentations: "/kabinet/taqdimotlar",
   teacher: "/ustoz",
-  teacherSaved: "/ustoz/saqlanganlar",
   teacherHelp: "/ustoz/yordam",
   /** Panel ichidagi darsliklar katalogi (asosiy sayt katalogiga chiqarmaydi). */
   teacherTextbooks: "/ustoz/darsliklar",

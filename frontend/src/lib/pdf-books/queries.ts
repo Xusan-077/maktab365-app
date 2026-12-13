@@ -23,7 +23,6 @@ export const pdfKeys = {
   library: () => ["pdf-library"] as const,
   dashboard: () => ["pdf-dashboard"] as const,
   teacherDashboard: () => ["pdf-dashboard", "teacher"] as const,
-  results: () => ["pdf-results"] as const,
   goals: () => ["pdf-goals"] as const,
   bookmarks: () => ["pdf-bookmarks"] as const,
   bookMap: (id: string) => ["pdf-books", "map", id] as const,
@@ -111,7 +110,5 @@ export const pdfQueries = {
       queryKey: pdfKeys.teacherDashboard(),
       queryFn: () => getPdfBooksApi().teacherDashboard(),
     }),
-  results: () =>
-    queryOptions({ queryKey: pdfKeys.results(), queryFn: () => getPdfBooksApi().results() }),
   goals: () => queryOptions({ queryKey: pdfKeys.goals(), queryFn: () => getPdfBooksApi().goals() }),
 };
