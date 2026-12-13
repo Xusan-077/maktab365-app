@@ -3,7 +3,6 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BookHero } from "@/components/book/BookHero";
-import { ViewSwitch } from "@/components/book-map/ViewSwitch";
 import { BookSaveButton } from "@/components/book/BookSaveButton";
 import { JsonLd } from "@/components/pdf/JsonLd";
 import { Reveal } from "@/components/ui/reveal";
@@ -84,12 +83,6 @@ export async function BookPageContent({
     <>
       {!book.unverified && <RecordRecentBook book={toRecent(book)} />}
 
-      {!panel && book.chapters.length > 0 && (
-        <div className="flex justify-center px-4 pt-6">
-          <ViewSwitch book={bookRef} active="book" />
-        </div>
-      )}
-
       <BookHero
         book={book}
         base={base}
@@ -129,7 +122,7 @@ export async function BookPageContent({
       <div
         className={
           base === "marketing"
-            ? "max-w-site mx-auto flex w-full flex-col gap-12 px-4 py-12 sm:px-8 lg:gap-16 lg:py-20"
+            ? "max-w-site mx-auto flex w-full flex-col gap-12 px-4 py-10 sm:px-8 lg:gap-16 lg:py-14"
             : "flex w-full flex-col gap-12"
         }
       >
@@ -160,11 +153,8 @@ export async function BookPageContent({
               <BookGames topics={gameTopics} grade={book.grade} subject={book.subject} />
             </Reveal>
           </div>
-          {/* O'ng ustun ekranda qoladi; juda baland bo'lsa ichida suriladi. */}
-          <aside
-            data-testid="book-aside"
-            className="flex min-w-0 flex-col gap-6 self-start lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto"
-          >
+          {/* O'ng ustun sahifa bilan birga suriladi: ichki scroll yo'q (asosiy scroll'ga xalaqit bermasin). */}
+          <aside data-testid="book-aside" className="flex min-w-0 flex-col gap-6 self-start">
             <ContentsResumeCard
               bookId={book.id}
               book={bookRef}

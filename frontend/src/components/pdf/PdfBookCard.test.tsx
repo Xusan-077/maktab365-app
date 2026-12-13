@@ -75,6 +75,14 @@ describe("PdfBookCard", () => {
     expect(container.querySelector("img")?.getAttribute("src")).toBe("https://r2.test/c.png");
   });
 
+  it("nashr yili kiritilgan bo'lsa kartada ko'rinadi, bo'lmasa yo'q", () => {
+    setup({ book: book({ published_year: 2024 }) });
+    expect(screen.getByText(/Nashr: 2024/)).toBeTruthy();
+    cleanup();
+    setup();
+    expect(screen.queryByText(/Nashr:/)).toBeNull();
+  });
+
   it("muqova nisbati 2:3", () => {
     setup();
     expect(screen.getByTestId("generated-cover").className).toContain("aspect-[2/3]");

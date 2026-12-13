@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Check, ClipboardCheck, RotateCcw, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { QuestionImage } from "@/components/games/QuestionImage";
+import { useRecordTopicTest } from "@/hooks/useRecordTopicTest";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -80,6 +81,7 @@ export function TopicSelfTest({ chapterId }: { chapterId: string }) {
   return (
     <SelfTestRun
       key={attempt}
+      chapterId={chapterId}
       slug={slug}
       attempt={attempt}
       onRestart={() => setAttempt((value) => value + 1)}
@@ -88,10 +90,12 @@ export function TopicSelfTest({ chapterId }: { chapterId: string }) {
 }
 
 function SelfTestRun({
+  chapterId,
   slug,
   attempt,
   onRestart,
 }: {
+  chapterId: string;
   slug: string;
   attempt: number;
   onRestart: () => void;
@@ -106,6 +110,9 @@ function SelfTestRun({
   });
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<SelfTestAnswer[]>([]);
+  const list = questions.data?.questions;
+  const summary = list && index >= list.length ? summarizeSelfTest(list, answers) : null;
+  useRecordTopicTest(chapterId, summary);
 
   if (questions.isPending) return <Skeleton className="rounded-ds h-64" />;
   if (questions.isError) {
@@ -118,17 +125,14 @@ function SelfTestRun({
       </div>
     );
   }
-  const list = questions.data.questions;
-  if (index >= list.length) {
-    return <SelfTestResult summary={summarizeSelfTest(list, answers)} onRestart={onRestart} />;
-  }
-  const question = list[index];
+  if (summary) return <SelfTestResult summary={summary} onRestart={onRestart} />;
+  const question = questions.data.questions[index];
   return (
     <SelfTestQuestion
       key={question.id}
       question={question}
       position={index + 1}
-      total={list.length}
+      total={questions.data.questions.length}
       answer={answers.find((item) => item.questionId === question.id) ?? null}
       onAnswer={(answer) => setAnswers((prev) => [...prev, answer])}
       onNext={() => setIndex((value) => value + 1)}

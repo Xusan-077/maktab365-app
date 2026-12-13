@@ -116,6 +116,7 @@ def delete_account(user: User, request=None) -> None:
     user.pdf_bookmarks.all().delete()
     user.study_goals.all().delete()
     user.presentation_progress.all().delete()
+    user.topic_progress.all().delete()
     games.delete_user_data(user)
     Profile.objects.filter(user=user).update(
         display_name="",

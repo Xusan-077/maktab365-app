@@ -24,8 +24,10 @@ from .serializers import (
     PdfProgressWriteSerializer,
     ResultsSerializer,
     TeacherDashboardSerializer,
+    TopicProgressListSerializer,
     TopicProgressQuerySerializer,
     TopicProgressSerializer,
+    TopicTestResultSerializer,
 )
 from .services import dashboard as dashboard_service
 from .services.events import record_event
@@ -40,7 +42,7 @@ from .services.pdf import (
     visible_bookmarks,
 )
 from .services.pdf import library as pdf_library
-from .services.topics import complete_topics, completed_ids
+from .services.topics import book_progress, complete_topics, record_test
 
 TAGS = ["learning"]
 
@@ -329,20 +331,24 @@ class TopicProgressView(APIView):
     @extend_schema(
         operation_id="me_topic_progress_list",
         tags=TAGS,
-        summary="Kitobning tugatilgan mavzulari",
+        summary="Kitob mavzularidagi holat: o'qilganlari va eng yaxshi test natijalari",
         parameters=[TopicProgressQuerySerializer],
-        responses=TopicProgressSerializer,
+        responses=TopicProgressListSerializer,
     )
     def get(self, request):
         query = TopicProgressQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
-        ids = completed_ids(request.user, query.validated_data["book"])
-        return Response(TopicProgressSerializer({"chapter_ids": ids}).data)
+        rows = list(book_progress(request.user, query.validated_data["book"]))
+        data = {
+            "chapter_ids": [row.chapter_id for row in rows if row.read_at],
+            "topics": rows,
+        }
+        return Response(TopicProgressListSerializer(data).data)
 
     @extend_schema(
         operation_id="me_topic_progress_add",
         tags=TAGS,
-        summary="Mavzularni tugatilgan deb belgilash (idempotent)",
+        summary="Mavzularni o'qilgan deb belgilash (idempotent)",
         request=TopicProgressSerializer,
         responses={204: None},
     )
@@ -350,4 +356,22 @@ class TopicProgressView(APIView):
         body = TopicProgressSerializer(data=request.data)
         body.is_valid(raise_exception=True)
         complete_topics(request.user, body.validated_data["chapter_ids"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class TopicTestResultView(APIView):
+    permission_classes = [IsLearner]
+
+    @extend_schema(
+        operation_id="me_topic_progress_test",
+        tags=TAGS,
+        summary="Mavzu testi natijasi (faqat eng yaxshisi saqlanadi)",
+        request=TopicTestResultSerializer,
+        responses={204: None},
+    )
+    def post(self, request):
+        body = TopicTestResultSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        data = body.validated_data
+        record_test(request.user, data["chapter_id"], round(data["correct"] * 100 / data["total"]))
         return Response(status=status.HTTP_204_NO_CONTENT)

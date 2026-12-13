@@ -3148,7 +3148,8 @@
     "bookKind": {
       "book": "Textbook",
       "notebook": "Workbook"
-    }
+    },
+    "publishedYear": "Ed. {year}"
   },
   "legal": {
     "terms": {
@@ -5447,21 +5448,29 @@
       "translation": "Translation"
     }
   },
-  "bookMap": {
-    "metaTitle": "{book}: book map",
-    "switch": {
-      "label": "Book view",
-      "map": "Map",
-      "book": "Book"
-    },
-    "progress": "Completed topics",
+  "studentMap": {
+    "noContents": "This textbook has no table of contents yet — the map will appear later.",
+    "progress": "Overall textbook progress",
+    "percent": "{percent}%",
+    "summary": "{read} of {total} topics read, {passed} passed the test",
+    "continue": "Continue reading",
     "count": "{done}/{total}",
-    "start": "Start",
-    "done": "Completed",
-    "close": "Close",
-    "read": "Read in the book",
+    "next": "Next",
+    "read": "Read",
     "presentation": "Presentation",
     "game": "Game",
-    "subtitle": "{topics, plural, one {# topic} other {# topics}}. Pick a topic to read it, open its presentation or play a game."
+    "status": {
+      "new": "Not started",
+      "read": "Read",
+      "passed": "Test: {score}%"
+    },
+    "textbooks": {
+      "title": "Textbooks",
+      "lead": "Grade {grade} textbooks. Pick one — its contents open as a map.",
+      "noGrade": "Your grade isn't set. Choose it in Settings and your textbooks will appear here.",
+      "setGrade": "Choose grade",
+      "empty": "There are no textbooks for grade {grade} yet.",
+      "loadError": "Couldn't load the textbooks. Try refreshing the page."
+    }
   }
 }

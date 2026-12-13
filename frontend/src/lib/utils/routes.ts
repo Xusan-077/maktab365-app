@@ -12,6 +12,8 @@ export const ROUTES = {
   cabinetSaved: "/kabinet/saqlanganlar",
   cabinetResults: "/kabinet/natijalar",
   cabinetSubjects: "/kabinet/fanlar",
+  /** O'quvchi paneli ichidagi darsliklar katalogi; kitob tanlansa mundarija xaritasi. */
+  cabinetTextbooks: "/kabinet/darsliklar",
   cabinetHelp: "/kabinet/yordam",
   teacher: "/ustoz",
   teacherSaved: "/ustoz/saqlanganlar",
@@ -76,9 +78,14 @@ export const roleBase = (role: "student" | "teacher"): PanelBase =>
 /** Bazaning bosh sahifasi: marketing → `/`, panel → kabinet yoki ustoz bosh sahifasi. */
 export const baseHome = (base: AppBase) => (base === "marketing" ? ROUTES.home : BASE_PREFIX[base]);
 
-/** Darsliklar katalogi bazasi: ustoz paneli o'zining `/ustoz/darsliklar` sahifasiga ega. */
-export const textbooksOf = (base: AppBase) =>
-  base === "ustoz" ? ROUTES.teacherTextbooks : ROUTES.textbooks;
+const TEXTBOOKS: Record<AppBase, string> = {
+  marketing: ROUTES.textbooks,
+  kabinet: ROUTES.cabinetTextbooks,
+  ustoz: ROUTES.teacherTextbooks,
+};
+
+/** Darsliklar katalogi bazasi: har panelning o'z katalogi bor (asosiy saytga chiqarmaydi). */
+export const textbooksOf = (base: AppBase) => TEXTBOOKS[base];
 
 /** Darsliklar katalogi (sinf → fan → kitoblar): hamma uchun ochiq, panel ichida ham shu sahifa. */
 export const catalogPath = (base: AppBase = "marketing") => textbooksOf(base);
@@ -95,9 +102,6 @@ export interface BookRef {
 /** Kitob sahifasi: `/darsliklar/9/9-sinf-algebra`. */
 export const pdfBookPath = (book: BookRef, base: AppBase = "marketing") =>
   `${textbooksOf(base)}/${book.grade}/${book.slug}`;
-
-/** Kitob xaritasi: `/darsliklar/9/9-sinf-algebra/xarita`. */
-export const bookMapPath = (book: BookRef) => `${pdfBookPath(book)}/xarita`;
 
 /** O'qish oynasi: `/darsliklar/9/9-sinf-algebra/oqish?page=N`. */
 export const readerPath = (book: BookRef, page?: number) =>

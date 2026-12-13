@@ -125,10 +125,7 @@ test.describe.serial("PDF darsliklar", () => {
       .filter({ visible: true });
     await card.click();
 
-    // --- Kitob sahifasidan o'qish oynasiga o'tadi.
-    await expect(page).toHaveURL(/\/uz\/darsliklar\/9\/[^/]+$/);
-    await page.getByRole("link", { name: "Onlayn o'qish" }).click();
-
+    // --- Katalog kartasi to'g'ridan-to'g'ri o'qish oynasini ochadi (kitob sahifasisiz).
     // --- Ochilganda 1-sahifa, URL'da ?page=1, «1 / 8».
     await expect(page).toHaveURL(/\/oqish\?page=1$/);
     await expect(page.locator(CURRENT_PAGE)).toBeVisible();
