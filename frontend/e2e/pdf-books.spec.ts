@@ -226,8 +226,8 @@ test.describe.serial("PDF darsliklar", () => {
     await card.getByRole("link", { name: "Davom ettirish" }).click();
     await expect(page).toHaveURL(/\/oqish\?page=3$/);
 
-    // Saqlanganlar; o'quvchi menyusi: Bosh sahifa, Darsliklar, Fanlarim, Natijalar, Saqlanganlar.
-    await page.goto("/uz/kabinet/saqlanganlar");
+    // Saqlanganlar (bosh sahifa paneli); o'quvchi menyusi: Bosh sahifa, Darsliklar, Taqdimotlar, O'yinlar.
+    await page.goto("/uz/kabinet");
     await expect(page.getByTestId("saved-books")).toContainText(TITLE);
     const menu = page
       .locator("[data-app-sidebar]")
@@ -235,9 +235,8 @@ test.describe.serial("PDF darsliklar", () => {
     await expect(menu.getByRole("link")).toHaveText([
       "Bosh sahifa",
       "Darsliklar",
-      "Fanlarim",
-      "Natijalar",
-      "Saqlanganlar",
+      "Taqdimotlar",
+      "O'yinlar",
     ]);
 
     // Saqlashni bekor qilish.

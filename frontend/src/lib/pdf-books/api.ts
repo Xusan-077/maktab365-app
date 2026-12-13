@@ -17,7 +17,6 @@ export type ReadStatus = Schemas["ReadStatusEnum"];
 export type Dashboard = Schemas["Dashboard"];
 export type DashboardSubject = Schemas["DashboardSubject"];
 export type TeacherDashboard = Schemas["TeacherDashboard"];
-export type Results = Schemas["Results"];
 export type Goal = Schemas["Goal"];
 export type GoalInput = Schemas["GoalWriteRequest"];
 export type GoalPatch = Schemas["PatchedGoalWriteRequest"];
@@ -218,11 +217,6 @@ export class PdfBooksApi {
   /** Ustoz bosh sahifasi (faqat `teacher` roli). */
   async teacherDashboard(): Promise<TeacherDashboard> {
     return unwrap(await this.client.GET("/api/v1/me/teacher/dashboard/"));
-  }
-
-  /** Natijalar: o'qilgan, jarayondagi va takrorlash kerak kitoblar. */
-  async results(): Promise<Results> {
-    return unwrap(await this.client.GET("/api/v1/me/results/"));
   }
 
   async goals(): Promise<Goal[]> {

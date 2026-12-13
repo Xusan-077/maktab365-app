@@ -196,7 +196,7 @@ PDF kitoblarga moslab bajarildi. Backend `apps/learning` (hammasi login talab qi
   (`contracts/fixtures/merge-pdf-read-status.json`, backend va frontend testlari).
 - Mashq/"mashqdan o'tdim" va `last_block_id` PDF'da yo'q (mashq yo'q; "davom ettirish" oxirgi betga — `?page=N` — olib boradi).
 
-Frontend: kabinet `/kabinet` (dashboard), `/kabinet/fanlar`, `/kabinet/natijalar`, `/kabinet/saqlanganlar`; ustoz `/ustoz`
+Frontend: kabinet `/kabinet` (dashboard), `/kabinet/darsliklar`, `/kabinet/taqdimotlar` va `/kabinet/oyinlar` (saytdagi taqdimot va o'yinlar — faqat o'quvchining sinfi); Fanlarim, Natijalar va Saqlanganlar sahifalari olib tashlangan (eski yo'llar panel bosh sahifasiga); ustoz `/ustoz`
 (teacher dashboard). Katalog/saqlanganlardagi "O'qilgan" belgisi serverdan (mehmonda oxirgi betga yetilganidan).
 Yozuvlar (sahifa, xatcho'p, hodisa) `lib/offline/write-queue.ts` orqali: TanStack Query optimistic update, internet yo'q/sekin bo'lsa
 brauzerda (`maktab365-writes:<user>`) navbatga tushadi va internet qaytganda/taymerda qayta yuboriladi, 4xx bo'lsa o'zgarish qaytariladi.

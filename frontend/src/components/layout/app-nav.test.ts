@@ -2,20 +2,18 @@ import { describe, expect, it } from "vitest";
 import { appNavFor } from "./app-nav";
 
 describe("appNavFor", () => {
-  it("o'quvchi: Bosh sahifa, Darsliklar, Fanlarim, Natijalar, Saqlanganlar; ustoz: Bosh sahifa, Darsliklar, Taqdimotlar, O'yinlarim, Saqlanganlar", () => {
+  it("o'quvchi: Bosh sahifa, Darsliklar, Taqdimotlar, O'yinlar; ustoz: Bosh sahifa, Darsliklar, Taqdimotlar, O'yinlarim", () => {
     expect(appNavFor("kabinet").map((item) => item.href)).toEqual([
       "/kabinet",
       "/kabinet/darsliklar",
-      "/kabinet/fanlar",
-      "/kabinet/natijalar",
-      "/kabinet/saqlanganlar",
+      "/kabinet/taqdimotlar",
+      "/kabinet/oyinlar",
     ]);
     expect(appNavFor("ustoz").map((item) => item.href)).toEqual([
       "/ustoz",
       "/ustoz/darsliklar",
       "/ustoz/taqdimotlar",
       "/ustoz/oyinlarim",
-      "/ustoz/saqlanganlar",
     ]);
   });
 
@@ -27,11 +25,12 @@ describe("appNavFor", () => {
     }
   });
 
-  it("Bosh sahifa faqat o'z yo'lida, Saqlanganlar ichki yo'llarda faol", () => {
-    const [home, textbooks, , , saved] = appNavFor("kabinet");
+  it("Bosh sahifa faqat o'z yo'lida, bo'limlar ichki yo'llarda faol", () => {
+    const [home, textbooks, presentations, games] = appNavFor("kabinet");
+    expect(presentations!.isActive("/kabinet/taqdimotlar")).toBe(true);
+    expect(games!.isActive("/kabinet/oyinlar")).toBe(true);
     expect(textbooks!.isActive("/kabinet/darsliklar/9/algebra")).toBe(true);
     expect(home!.isActive("/kabinet")).toBe(true);
-    expect(home!.isActive("/kabinet/saqlanganlar")).toBe(false);
-    expect(saved!.isActive("/kabinet/saqlanganlar")).toBe(true);
+    expect(home!.isActive("/kabinet/oyinlar")).toBe(false);
   });
 });

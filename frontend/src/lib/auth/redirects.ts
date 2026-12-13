@@ -7,7 +7,7 @@ export interface RedirectSession {
 }
 
 export interface RedirectInput {
-  /** Til prefiksisiz yo'l (`/kabinet/fanlar`). */
+  /** Til prefiksisiz yo'l (`/kabinet/darsliklar`). */
   path: string;
   /** Kirishdan keyin qaytish uchun to'liq yo'l (til prefiksi va query bilan). */
   returnTo: string;

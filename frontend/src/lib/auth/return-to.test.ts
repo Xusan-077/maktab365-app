@@ -59,7 +59,7 @@ describe("return-to", () => {
   it("faqat panel bosh sahifasi qaytish nuqtasi", () => {
     expect(isReturnLanding("/uz/kabinet")).toBe(true);
     expect(isReturnLanding("/ru/ustoz")).toBe(true);
-    expect(isReturnLanding("/uz/kabinet/natijalar")).toBe(false);
+    expect(isReturnLanding("/uz/kabinet/oyinlar")).toBe(false);
     expect(isReturnLanding("/uz/kitoblar")).toBe(false);
   });
 });

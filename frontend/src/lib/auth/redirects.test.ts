@@ -8,7 +8,9 @@ const go = (path: string, session: RedirectSession | null) =>
 
 describe("resolveAuthRedirect", () => {
   it("kirmagan: o'quvchi/ustoz sahifalari va onboarding → bosh sahifa + kirish modali", () => {
-    expect(go("/kabinet/fanlar", null)).toBe("/?kirish=1&callbackUrl=%2Fuz%2Fkabinet%2Ffanlar");
+    expect(go("/kabinet/darsliklar", null)).toBe(
+      "/?kirish=1&callbackUrl=%2Fuz%2Fkabinet%2Fdarsliklar",
+    );
     expect(go("/ustoz", null)).toBe("/?kirish=1&callbackUrl=%2Fuz%2Fustoz");
     expect(go("/sozlamalar", null)).toMatch(/^\/\?kirish=1&/);
     expect(go("/onboarding", null)).toMatch(/^\/\?kirish=1&/);
@@ -36,8 +38,8 @@ describe("resolveAuthRedirect", () => {
 
   it("rolga qarab: o'quvchi /ustoz dan /kabinet ga, o'qituvchi aksincha", () => {
     expect(go("/ustoz/mavzular", student())).toBe("/kabinet");
-    expect(go("/kabinet/fanlar", teacher)).toBe("/ustoz");
-    expect(go("/kabinet/fanlar", student())).toBeNull();
+    expect(go("/kabinet/darsliklar", teacher)).toBe("/ustoz");
+    expect(go("/kabinet/darsliklar", student())).toBeNull();
     expect(go("/ustoz", teacher)).toBeNull();
     expect(go("/sozlamalar", teacher)).toBeNull();
   });
@@ -76,7 +78,7 @@ describe("resolveAuthRedirect", () => {
     const admin: RedirectSession = { user: { role: "teacher", staff: "admin", onboarded: true } };
     for (const path of [
       "/kabinet",
-      "/kabinet/fanlar",
+      "/kabinet/darsliklar",
       "/ustoz",
       "/sozlamalar",
       "/kirish",

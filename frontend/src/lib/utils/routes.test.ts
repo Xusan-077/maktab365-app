@@ -15,7 +15,7 @@ import {
 describe("appBaseOfPath", () => {
   it("panelni yo'ldan aniqlaydi", () => {
     expect(appBaseOfPath("/kabinet")).toBe("kabinet");
-    expect(appBaseOfPath("/kabinet/saqlanganlar")).toBe("kabinet");
+    expect(appBaseOfPath("/kabinet/oyinlar")).toBe("kabinet");
     expect(appBaseOfPath("/ustoz/yordam")).toBe("ustoz");
   });
 

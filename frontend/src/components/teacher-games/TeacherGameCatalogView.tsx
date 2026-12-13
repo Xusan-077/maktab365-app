@@ -25,13 +25,23 @@ import { ROUTES } from "@/lib/utils/routes";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
+interface Props {
+  path?: string;
+  /** O'quvchi paneli: sinf qat'iy (URL'da emas, Sinf ro'yxati yo'q). */
+  grade?: number;
+  lead?: string;
+}
+
 /** `/ustoz/games`: o'yin mavzulari katalogi (panel uslubi; filtrlar URL'da `?q=&grade=&subject=`). */
-export function TeacherGameCatalogView() {
+export function TeacherGameCatalogView({ path = ROUTES.teacherGameCatalog, grade, lead }: Props) {
   const t = useTranslations("games.page");
   const locale = useLocale() as Locale;
   const router = useRouter();
   const searchParams = useSearchParams();
-  const filters = useMemo(() => parseGameFilters(searchParams), [searchParams]);
+  const filters = useMemo(() => {
+    const parsed = parseGameFilters(searchParams);
+    return grade ? { ...parsed, grade } : parsed;
+  }, [searchParams, grade]);
   const [pending, startTransition] = useTransition();
   const [active, setActive] = useState<GameTopic | null>(null);
 
@@ -46,7 +56,9 @@ export function TeacherGameCatalogView() {
   const navigate = (next: GameFilters) => {
     clearTimeout(timer.current);
     startTransition(() =>
-      router.replace(gamesHref(next, ROUTES.teacherGameCatalog), { scroll: false }),
+      router.replace(gamesHref(grade ? { ...next, grade: undefined } : next, path), {
+        scroll: false,
+      }),
     );
   };
   const onQueryChange = (value: string) => {
@@ -86,12 +98,12 @@ export function TeacherGameCatalogView() {
     () => new Map(subjectRows.map((row) => [row.slug, row.count])),
     [subjectRows],
   );
-  const activeCount = [filters.q, filters.subject, filters.grade].filter(Boolean).length;
+  const activeCount = [filters.q, filters.subject, !grade && filters.grade].filter(Boolean).length;
   const failed = topics.isError && items.length === 0;
 
   return (
     <div className={PAGE_STACK}>
-      <PageHeader title={t("title")} description={t("lead")} />
+      <PageHeader title={t("title")} description={lead ?? t("lead")} />
       <PanelFilterBar
         query={query}
         onQueryChange={onQueryChange}
@@ -101,7 +113,7 @@ export function TeacherGameCatalogView() {
         grade={filters.grade}
         subjects={subjects}
         onSubjectChange={(subject) => navigate({ ...filters, subject })}
-        onGradeChange={(grade) => navigate({ ...filters, grade })}
+        onGradeChange={grade ? undefined : (next) => navigate({ ...filters, grade: next })}
         activeCount={activeCount}
         onReset={() => {
           setQuery("");

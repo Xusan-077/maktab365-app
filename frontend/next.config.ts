@@ -40,8 +40,11 @@ const MOVED: { source: string; destination: string }[] = [
   { source: `/${LOCALE}/fanlar`, destination: "/:locale/darsliklar" },
   { source: `/${LOCALE}/fanlar/:subject`, destination: "/:locale/darsliklar?fan=:subject" },
   // Panel ichidagi eski bo'limlar
-  // `/kabinet/fanlar` va `/kabinet/natijalar` — yana haqiqiy sahifalar (Fanlarim, Natijalar); eski ichki yo'llar (`/fanlar/<slug>`) yo'naltiriladi
-  { source: `/${LOCALE}/kabinet/fanlar/:path+`, destination: "/:locale/darsliklar" },
+  // Fanlarim, Natijalar va Saqlanganlar sahifalari olib tashlandi: panel bosh sahifasiga
+  { source: `/${LOCALE}/kabinet/fanlar/:path*`, destination: "/:locale/kabinet" },
+  { source: `/${LOCALE}/kabinet/natijalar`, destination: "/:locale/kabinet" },
+  { source: `/${LOCALE}/kabinet/saqlanganlar`, destination: "/:locale/kabinet" },
+  { source: `/${LOCALE}/ustoz/saqlanganlar`, destination: "/:locale/ustoz" },
   { source: `/${LOCALE}/ustoz/fanlar/:path*`, destination: "/:locale/darsliklar" },
   { source: `/${LOCALE}/ustoz/mavzular`, destination: "/:locale/ustoz" },
   // Alohida ro'yxatdan o'tish yo'q: email kodi bilan kirganda akkaunt o'zi yaratiladi

@@ -16,7 +16,7 @@ import { Link } from "@/lib/i18n/navigation";
 import type { Dashboard, TeacherDashboard } from "@/lib/pdf-books/api";
 import { pdfQueries } from "@/lib/pdf-books/queries";
 import { cn } from "@/lib/utils/cn";
-import { catalogPath, ROUTES, type PanelBase } from "@/lib/utils/routes";
+import { catalogPath, type PanelBase } from "@/lib/utils/routes";
 import { ContinueCard } from "./ContinueCard";
 import { GoalsPanel } from "./GoalsPanel";
 import { EmptyText, Panel } from "./Panel";
@@ -84,16 +84,7 @@ function SubjectsPanel({ data, base }: { data: Dashboard; base: PanelBase }) {
   const locale = useLocale() as Locale;
   if (data.subjects.length === 0) return null;
   return (
-    <Panel
-      title={t("title")}
-      footer={
-        base === "kabinet" && (
-          <Link href={ROUTES.cabinetSubjects} className="text-link hover:underline">
-            {t("all")}
-          </Link>
-        )
-      }
-    >
+    <Panel title={t("title")}>
       <ul className="flex flex-col gap-4">
         {data.subjects.slice(0, PANEL_LIST_LIMIT).map((subject) => (
           <li key={subject.slug} className="flex flex-col gap-1.5">
@@ -174,7 +165,6 @@ export function LibraryHome({ base }: { base: PanelBase }) {
   const data = query.data;
   const latest = data?.continue ?? null;
   const savedCount = data?.saved_count ?? 0;
-  const savedHref = teacher ? ROUTES.teacherSaved : ROUTES.cabinetSaved;
 
   return (
     <div className={PAGE_STACK}>
@@ -198,16 +188,7 @@ export function LibraryHome({ base }: { base: PanelBase }) {
             )}
             <GoalsPanel />
             {(latest || savedCount > 0) && (
-              <Panel
-                title={tl("saved.title")}
-                footer={
-                  savedCount > PANEL_LIST_LIMIT && (
-                    <Link href={savedHref} className="text-link hover:underline">
-                      {tl("saved.all", { count: savedCount })}
-                    </Link>
-                  )
-                }
-              >
+              <Panel title={tl("saved.title")}>
                 <SavedBooks limit={PANEL_LIST_LIMIT} />
               </Panel>
             )}
