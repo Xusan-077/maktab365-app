@@ -5,6 +5,7 @@ import {
   House,
   Presentation,
   RotateCcw,
+  Trophy,
   type LucideIcon,
 } from "lucide-react";
 import { ROUTES, type PanelBase } from "@/lib/utils/routes";
@@ -55,6 +56,12 @@ const STUDENT_NAV: AppNavItem[] = [
     href: ROUTES.cabinetMistakes,
     icon: RotateCcw,
     isActive: within(ROUTES.cabinetMistakes),
+  },
+  {
+    labelKey: "cabinet.nav.rating",
+    href: ROUTES.cabinetRating,
+    icon: Trophy,
+    isActive: within(ROUTES.cabinetRating),
   },
 ];
 
@@ -110,6 +117,12 @@ const TEACHER_NAV: AppNavItem[] = [
         isActive: within(ROUTES.teacherGameCatalog),
       },
     ],
+  },
+  {
+    labelKey: "teacher.nav.rating",
+    href: ROUTES.teacherRating,
+    icon: Trophy,
+    isActive: within(ROUTES.teacherRating),
   },
 ];
 

@@ -2438,6 +2438,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rating/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["rating"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/mistakes/": {
         parameters: {
             query?: never;
@@ -6095,6 +6111,12 @@ export interface components {
             number: number;
             users: number;
         };
+        /**
+         * @description * `month` - month
+         *     * `all` - all
+         * @enum {string}
+         */
+        PeriodEnum: "month" | "all";
         /** PolygonShape */
         PolygonShape: {
             /**
@@ -6989,6 +7011,67 @@ export interface components {
             path: string;
             url: string;
         };
+        Rating: {
+            scope: components["schemas"]["ScopeEnum"];
+            period: components["schemas"]["PeriodEnum"];
+            count: number;
+            page: number;
+            page_size: number;
+            results: components["schemas"]["RatingRow"][];
+            path: components["schemas"]["RatingPath"];
+            me: components["schemas"]["RatingMe"] | null;
+        };
+        RatingMe: {
+            region: number;
+            district: number;
+            /** Format: uuid */
+            school: string;
+            grade: number | null;
+            class_letter: string;
+            /** @description Tumanda */
+            school_standing: components["schemas"]["RatingStanding"] | null;
+            /** @description Maktabda */
+            class_standing: components["schemas"]["RatingStanding"] | null;
+            /** @description Sinfda */
+            student_standing: components["schemas"]["RatingStanding"] | null;
+        };
+        RatingPath: {
+            region: components["schemas"]["RatingPlace"] | null;
+            district: components["schemas"]["RatingPlace"] | null;
+            school: components["schemas"]["RatingSchool"] | null;
+        };
+        RatingPlace: {
+            code: number;
+            name: components["schemas"]["LocalizedText"];
+        };
+        RatingRow: {
+            /** @description Keyingi bosqich kaliti; o'quvchida bo'sh */
+            id: string;
+            rank: number;
+            score: number;
+            is_mine: boolean;
+            students: number | null;
+            /** @description Viloyat yoki tuman */
+            name: components["schemas"]["LocalizedText"] | null;
+            /** @description Maktab raqami */
+            number: number | null;
+            /** @description Maktab nomi yoki «Ism F.» */
+            title: string;
+            grade: number | null;
+            class_letter: string;
+            /** @description Unvon nishoni uchun */
+            total_xp: number | null;
+        };
+        RatingSchool: {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            name: string;
+        };
+        RatingStanding: {
+            rank: number;
+            score: number;
+        };
         /**
          * @description * `in_progress` - In progress
          *     * `read` - Read
@@ -7127,6 +7210,15 @@ export interface components {
             number: number;
             name?: string;
         };
+        /**
+         * @description * `regions` - regions
+         *     * `districts` - districts
+         *     * `schools` - schools
+         *     * `classes` - classes
+         *     * `students` - students
+         * @enum {string}
+         */
+        ScopeEnum: "regions" | "districts" | "schools" | "classes" | "students";
         SessionFinishRequestRequest: {
             game_type?: string;
             topic?: string | null;
@@ -11992,6 +12084,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Xp"];
+                };
+            };
+        };
+    };
+    rating: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `A` - A
+                 *     * `B` - B
+                 *     * `C` - C
+                 *     * `D` - D
+                 *     * `E` - E
+                 *     * `F` - F
+                 *     * `G` - G
+                 *     * `other` - Other
+                 */
+                class_letter?: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "other";
+                district?: number;
+                grade?: number;
+                page?: number;
+                page_size?: number;
+                /**
+                 * @description * `month` - month
+                 *     * `all` - all
+                 */
+                period?: "month" | "all";
+                region?: number;
+                school?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rating"];
                 };
             };
         };

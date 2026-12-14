@@ -8,12 +8,14 @@ describe("appNavFor", () => {
       "/kabinet/darsliklar",
       "/kabinet/taqdimotlar",
       "/kabinet/xatolar",
+      "/kabinet/reyting",
     ]);
     expect(appNavFor("ustoz").map((item) => item.href)).toEqual([
       "/ustoz",
       "/ustoz/darsliklar",
       "/ustoz/taqdimotlar",
       "/ustoz/oyinlarim",
+      "/ustoz/reyting",
     ]);
   });
 

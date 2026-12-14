@@ -4932,6 +4932,83 @@ paths:
               schema:
                 $ref: '#/components/schemas/Xp'
           description: ''
+  /api/v1/rating/:
+    get:
+      operationId: rating
+      parameters:
+      - in: query
+        name: class_letter
+        schema:
+          enum:
+          - A
+          - B
+          - C
+          - D
+          - E
+          - F
+          - G
+          - other
+          type: string
+          minLength: 1
+        description: |-
+          * `A` - A
+          * `B` - B
+          * `C` - C
+          * `D` - D
+          * `E` - E
+          * `F` - F
+          * `G` - G
+          * `other` - Other
+      - in: query
+        name: district
+        schema:
+          type: integer
+      - in: query
+        name: grade
+        schema:
+          type: integer
+          maximum: 11
+          minimum: 1
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: query
+        name: period
+        schema:
+          enum:
+          - month
+          - all
+          type: string
+          default: month
+          minLength: 1
+        description: |-
+          * `month` - month
+          * `all` - all
+      - in: query
+        name: region
+        schema:
+          type: integer
+      - in: query
+        name: school
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - learning
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rating'
+          description: ''
   /api/v1/me/mistakes/:
     get:
       operationId: me_mistakes
@@ -13099,6 +13176,14 @@ components:
       - district
       - number
       - users
+    PeriodEnum:
+      enum:
+      - month
+      - all
+      type: string
+      description: |-
+        * `month` - month
+        * `all` - all
     PolygonShape:
       additionalProperties: false
       properties:
@@ -15372,6 +15457,178 @@ components:
       required:
       - path
       - url
+    Rating:
+      type: object
+      properties:
+        scope:
+          $ref: '#/components/schemas/ScopeEnum'
+        period:
+          $ref: '#/components/schemas/PeriodEnum'
+        count:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RatingRow'
+        path:
+          $ref: '#/components/schemas/RatingPath'
+        me:
+          allOf:
+          - $ref: '#/components/schemas/RatingMe'
+          nullable: true
+      required:
+      - count
+      - me
+      - page
+      - page_size
+      - path
+      - period
+      - results
+      - scope
+    RatingMe:
+      type: object
+      properties:
+        region:
+          type: integer
+        district:
+          type: integer
+        school:
+          type: string
+          format: uuid
+        grade:
+          type: integer
+          nullable: true
+        class_letter:
+          type: string
+        school_standing:
+          allOf:
+          - $ref: '#/components/schemas/RatingStanding'
+          nullable: true
+          description: Tumanda
+        class_standing:
+          allOf:
+          - $ref: '#/components/schemas/RatingStanding'
+          nullable: true
+          description: Maktabda
+        student_standing:
+          allOf:
+          - $ref: '#/components/schemas/RatingStanding'
+          nullable: true
+          description: Sinfda
+      required:
+      - class_letter
+      - class_standing
+      - district
+      - grade
+      - region
+      - school
+      - school_standing
+      - student_standing
+    RatingPath:
+      type: object
+      properties:
+        region:
+          allOf:
+          - $ref: '#/components/schemas/RatingPlace'
+          nullable: true
+        district:
+          allOf:
+          - $ref: '#/components/schemas/RatingPlace'
+          nullable: true
+        school:
+          allOf:
+          - $ref: '#/components/schemas/RatingSchool'
+          nullable: true
+      required:
+      - district
+      - region
+      - school
+    RatingPlace:
+      type: object
+      properties:
+        code:
+          type: integer
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+      required:
+      - code
+      - name
+    RatingRow:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Keyingi bosqich kaliti; o'quvchida bo'sh
+        rank:
+          type: integer
+        score:
+          type: integer
+        is_mine:
+          type: boolean
+        students:
+          type: integer
+          nullable: true
+        name:
+          allOf:
+          - $ref: '#/components/schemas/LocalizedText'
+          nullable: true
+          description: Viloyat yoki tuman
+        number:
+          type: integer
+          nullable: true
+          description: Maktab raqami
+        title:
+          type: string
+          description: Maktab nomi yoki «Ism F.»
+        grade:
+          type: integer
+          nullable: true
+        class_letter:
+          type: string
+        total_xp:
+          type: integer
+          nullable: true
+          description: Unvon nishoni uchun
+      required:
+      - class_letter
+      - grade
+      - id
+      - is_mine
+      - name
+      - number
+      - rank
+      - score
+      - students
+      - title
+      - total_xp
+    RatingSchool:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        name:
+          type: string
+      required:
+      - id
+      - name
+      - number
+    RatingStanding:
+      type: object
+      properties:
+        rank:
+          type: integer
+        score:
+          type: integer
+      required:
+      - rank
+      - score
     ReadStatusEnum:
       enum:
       - in_progress
@@ -15712,6 +15969,20 @@ components:
       required:
       - district
       - number
+    ScopeEnum:
+      enum:
+      - regions
+      - districts
+      - schools
+      - classes
+      - students
+      type: string
+      description: |-
+        * `regions` - regions
+        * `districts` - districts
+        * `schools` - schools
+        * `classes` - classes
+        * `students` - students
     SessionFinishRequestRequest:
       type: object
       properties:

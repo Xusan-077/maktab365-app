@@ -14,6 +14,8 @@ export const ROUTES = {
   cabinetHelp: "/kabinet/yordam",
   /** «Mening xatolarim» va xatolar ustida ishlash. */
   cabinetMistakes: "/kabinet/xatolar",
+  cabinetRating: "/kabinet/reyting",
+  teacherRating: "/ustoz/reyting",
   cabinetMistakesPractice: "/kabinet/xatolar/mashq",
   /** O'quvchi paneli: saytdagi taqdimotlar — faqat o'z sinfi. */
   cabinetPresentations: "/kabinet/taqdimotlar",

@@ -603,7 +603,8 @@
       "subjects": "Fanlarim",
       "results": "Natijalar",
       "presentations": "Taqdimotlar",
-      "mistakes": "Xatolarim"
+      "mistakes": "Xatolarim",
+      "rating": "Reyting"
     }
   },
   "teacher": {
@@ -618,7 +619,8 @@
       "games": "O'yinlar",
       "presentations": "Taqdimotlar",
       "mine": "Shaxsiy",
-      "site": "Websaytdagi"
+      "site": "Websaytdagi",
+      "rating": "Reyting"
     }
   },
   "panel": {
@@ -5602,5 +5604,30 @@
     "score": "{total} tadan {right} tasi to'g'ri.",
     "remaining": "Ro'yxatda qoldi: {count}",
     "again": "Yana ishlash"
+  },
+  "rating": {
+    "title": "Reyting",
+    "lead": "Viloyatdan sinfgacha. Maktab va sinfda eng yaxshi 20 o'quvchi, tuman va viloyatda 100 tasi hisoblanadi.",
+    "period": "Davr",
+    "month": "Shu oy",
+    "all": "Umumiy",
+    "country": "O'zbekiston",
+    "path": "Bosqichlar",
+    "school": "{number}-maktab",
+    "class": "{grade}-{letter} sinf",
+    "anonymous": "O'quvchi",
+    "you": "Siz",
+    "students": "{count} o'quvchi",
+    "xp": "{xp} XP",
+    "myPlace": "Mening o'rnim",
+    "myClass": "Sinfim",
+    "mySchool": "Maktabim",
+    "empty": "Bu yerda hali hech kim yo'q.",
+    "loadError": "Yuklab bo'lmadi. Qayta urinib ko'ring.",
+    "retry": "Qayta urinish",
+    "pagination": "Sahifalar",
+    "prev": "Oldingi",
+    "next": "Keyingi",
+    "pageOf": "{page} / {pages}"
   }
 }
