@@ -112,9 +112,9 @@ describe("RatingView", () => {
   it("uchta tab; Global — O'zbekiston, o'z hududi nomlari bilan", async () => {
     setup();
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
-      t.tabs.global,
-      t.tabs.school,
-      t.tabs.contest,
+      t.tabs.global + t.tabHints.global,
+      t.tabs.school + t.tabHints.school,
+      t.tabs.contest + t.tabHints.contest,
     ]);
     const podium = await screen.findByTestId("rating-podium");
     expect(podium.textContent).toContain("Ali V.");
@@ -133,9 +133,23 @@ describe("RatingView", () => {
     expect(screen.getByRole("button", { name: new RegExp(t.standing.show) })).toBeTruthy();
   });
 
+  it("qator va podium bosilsa tafsilot ochiladi, oldindagi o'quvchi ko'rsatiladi", async () => {
+    setup();
+    const standing = await screen.findByTestId("rating-standing");
+    expect(standing.textContent).toContain("Oldinda: Olim K.");
+    fireEvent.click(screen.getByRole("button", { name: /Ali V\./ }));
+    expect(screen.getByTestId("rating-details").textContent).toContain("Sizdan 3 XP oldinda");
+    const mine = screen.getByTestId("rating-leaders").querySelector("button")!;
+    fireEvent.click(mine);
+    expect(mine.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByTestId("rating-details").textContent).toContain("Jami 500 XP");
+    fireEvent.click(mine);
+    expect(screen.queryByTestId("rating-details")).toBeNull();
+  });
+
   it("doira va tab URL'ga yoziladi, davr saqlanadi", async () => {
     setup("davr=all");
-    fireEvent.click(await screen.findByLabelText("Chilonzor tumani"));
+    fireEvent.click(await screen.findByRole("button", { name: "Chilonzor tumani" }));
     expect(state.replace).toHaveBeenLastCalledWith("/kabinet/reyting?davr=all&doira=tuman", {
       scroll: false,
     });

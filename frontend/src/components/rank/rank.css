@@ -122,6 +122,169 @@
   --rt-fill: var(--r2);
 }
 
+/*
+ * Nishon harakati: faqat transform/opacity. Aylanma harakatlar `data-live` (ekranda va
+ * `prefers-reduced-motion` yo'q) bo'lgandagina; SVG'da markaz — viewBox koordinatalarida.
+ */
+.rank-badge[data-live] .rank-float {
+  animation: rank-float 4s ease-in-out infinite;
+}
+
+.rank-badge[data-live] .rank-wing {
+  transform-box: view-box;
+  transform-origin: 62px 84px;
+  animation: rank-wing 2.6s ease-in-out infinite;
+}
+
+.rank-badge[data-live] .rank-crown {
+  animation: rank-crown 2.6s ease-in-out infinite;
+}
+
+.rank-rays {
+  opacity: 0.2;
+  transform-box: view-box;
+  transform-origin: 100px 96px;
+  animation: rank-spin 36s linear infinite;
+}
+
+.rank-orbit {
+  transform-box: view-box;
+  transform-origin: 100px 96px;
+  animation: rank-spin 9s linear infinite;
+}
+
+.rank-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rank-twinkle 3.3s ease-in-out infinite both;
+}
+
+.rank-pip {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rank-pip 0.45s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+
+.rank-flash,
+.rank-shock,
+.rank-spark {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rank-flash {
+  animation: rank-flash 0.55s ease-out;
+}
+
+.rank-shock {
+  transform-box: view-box;
+  transform-origin: 100px 96px;
+  animation: rank-shock 0.8s ease-out;
+}
+
+.rank-spark {
+  animation: rank-spark 0.75s ease-out;
+}
+
+@keyframes rank-float {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes rank-wing {
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes rank-crown {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes rank-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rank-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+  65% {
+    opacity: 0;
+    transform: scale(0.2) rotate(90deg);
+  }
+}
+
+@keyframes rank-pip {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+@keyframes rank-flash {
+  30% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes rank-shock {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@keyframes rank-spark {
+  0% {
+    opacity: 1;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+}
+
+/* Katta nishon sahnasi (`BadgeStage`): unvonning to'q rangi, gradientsiz. */
+.rank-stage {
+  background: color-mix(in oklch, var(--r4) 62%, black);
+  overflow: hidden;
+  perspective: 700px;
+  cursor: pointer;
+}
+
+.rank-tilt {
+  display: block;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.18s ease-out;
+}
+
+/* Unvon galereyasi kartasi: ustiga borilganda nishon ko'tariladi. */
+.rank-tile .rank-badge {
+  transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.rank-tile:hover .rank-badge,
+.rank-tile:focus-visible .rank-badge {
+  transform: translateY(-3px) scale(1.14) rotate(-4deg);
+}
+
 /* Joriy daraja halqasi: faqat transform/opacity. */
 @keyframes rank-pulse {
   0% {
@@ -152,6 +315,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .rank-badge * {
+    animation: none !important;
+  }
+  .rank-tilt,
+  .rank-tile .rank-badge {
+    transform: none !important;
+    transition: none;
+  }
   .rank-pulse::after {
     animation: none;
   }

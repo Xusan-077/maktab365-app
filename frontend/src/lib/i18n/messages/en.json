@@ -5581,7 +5581,6 @@
       "setGrade": "Choose grade",
       "empty": "There are no textbooks for grade {grade} yet.",
       "loadError": "Couldn't load the textbooks. Try refreshing the page.",
-      "gradeLabel": "Grade",
       "subjectLabel": "Subject",
       "allSubjects": "All subjects"
     },
@@ -5634,14 +5633,14 @@
       "master": "Master",
       "grandmaster": "Grandmaster",
       "legend": "Legend"
-    }
+    },
+    "replay": "Replay animation"
   },
   "mistakes": {
     "title": "My mistakes",
     "lead": "Questions you answered wrong. Get one right and it leaves the list.",
     "total": "Questions: {count}",
     "practiceAll": "Practise mistakes",
-    "practiceSubject": "Practise this subject",
     "grade": "Grade {grade}",
     "empty": "No mistakes yet. Try the topic tests.",
     "toTextbooks": "Go to textbooks",
@@ -5658,7 +5657,27 @@
     "doneTitle": "Practice finished",
     "score": "{right} of {total} correct.",
     "remaining": "Left in the list: {count}",
-    "again": "Practise again"
+    "again": "Practise again",
+    "heroTitle": "{count, plural, one {# question is} other {# questions are}} waiting for you",
+    "heroRounds": "Up to 10 questions per round",
+    "howAnswer": "Answer each question again",
+    "howRemove": "Get it right and it leaves the list",
+    "howXp": "Earn XP too",
+    "filterLabel": "Filter by subject",
+    "filterAll": "All",
+    "start": "Start",
+    "keys": "You can also choose with keys 1–4 or A–D",
+    "streak": "{count} in a row!",
+    "removed": "This question left the list.",
+    "kept": "This question stays on the list.",
+    "resultPerfect": "Perfect! All correct",
+    "resultGood": "Good result",
+    "resultTry": "Have another go",
+    "quit": "Leave practice",
+    "allScope": "All mistakes",
+    "recap": "Question by question",
+    "recapRight": "Correct",
+    "recapWrong": "Wrong"
   },
   "rating": {
     "title": "Rating",
@@ -5703,7 +5722,10 @@
       "of": "among {count} students",
       "gap": "{xp} XP to the next place",
       "first": "You're at the top!",
-      "show": "Show in list"
+      "show": "Show in list",
+      "target": "Ahead of you: {name}",
+      "quiz": "Take a test and pass them",
+      "pinned": "My place: #{rank}"
     },
     "podium": "Top three",
     "list": "Student list",
@@ -5715,7 +5737,18 @@
     },
     "fillProfile": "Complete profile",
     "emptyBoard": "No one has earned XP yet. Solve a textbook quiz and be the first!",
-    "startQuiz": "Go to textbooks"
+    "startQuiz": "Go to textbooks",
+    "details": {
+      "total": "{xp} XP in total",
+      "ahead": "{xp} XP ahead of you",
+      "behind": "{xp} XP behind you",
+      "equal": "Level with you"
+    },
+    "tabHints": {
+      "global": "All of Uzbekistan",
+      "school": "My school and class",
+      "contest": "Schools compete"
+    }
   },
   "level": {
     "title": "Level system",
@@ -5777,16 +5810,7 @@
       "points": "+{xp} XP",
       "once": "Each question gives XP only once.",
       "mistakes": "Solving a question in My mistakes correctly also gives +5 XP.",
-      "levelsRule": "Each next level asks for a bit more XP than the last.",
-      "calcTitle": "XP calculator",
-      "calcLead": "How many questions until your next rank?",
-      "less": "Decrease: {label}",
-      "more": "Increase: {label}",
-      "count": "{label}: {count}",
-      "total": "+{xp} XP",
-      "reach": "Result: {name}, level {level}",
-      "same": "You'd stay at your current level for now",
-      "reset": "Reset"
+      "levelsRule": "Each next level asks for a bit more XP than the last."
     }
   }
 }

@@ -5581,7 +5581,6 @@
       "setGrade": "Sinfni tanlash",
       "empty": "{grade}-sinf uchun hozircha darslik yo'q.",
       "loadError": "Darsliklarni yuklab bo'lmadi. Sahifani yangilab ko'ring.",
-      "gradeLabel": "Sinf",
       "subjectLabel": "Fan",
       "allSubjects": "Barcha fanlar"
     },
@@ -5634,14 +5633,14 @@
       "master": "Usta",
       "grandmaster": "Grandmaster",
       "legend": "Afsona"
-    }
+    },
+    "replay": "Animatsiyani qayta ko'rish"
   },
   "mistakes": {
     "title": "Mening xatolarim",
     "lead": "Testlarda xato javob bergan savollaringiz. To'g'ri topsangiz, ro'yxatdan chiqadi.",
     "total": "{count} ta savol",
     "practiceAll": "Xatolar ustida ishlash",
-    "practiceSubject": "Shu fan bo'yicha ishlash",
     "grade": "{grade}-sinf",
     "empty": "Hozircha xato yo'q. Mavzu testlarini yechib ko'ring.",
     "toTextbooks": "Darsliklarga o'tish",
@@ -5658,7 +5657,27 @@
     "doneTitle": "Mashq tugadi",
     "score": "{total} tadan {right} tasi to'g'ri.",
     "remaining": "Ro'yxatda qoldi: {count}",
-    "again": "Yana ishlash"
+    "again": "Yana ishlash",
+    "heroTitle": "{count} ta savol sizni kutyapti",
+    "heroRounds": "Bir raundda 10 tagacha savol",
+    "howAnswer": "Savolga qayta javob bering",
+    "howRemove": "To'g'ri topsangiz, ro'yxatdan chiqadi",
+    "howXp": "Yana XP yig'asiz",
+    "filterLabel": "Fan bo'yicha saralash",
+    "filterAll": "Hammasi",
+    "start": "Boshlash",
+    "keys": "1–4 yoki A–D tugmalari bilan ham tanlash mumkin",
+    "streak": "Ketma-ket {count} ta!",
+    "removed": "Bu savol ro'yxatdan chiqdi.",
+    "kept": "Bu savol ro'yxatda qoladi.",
+    "resultPerfect": "Zo'r! Hammasi to'g'ri",
+    "resultGood": "Yaxshi natija",
+    "resultTry": "Yana bir urinib ko'ring",
+    "quit": "Mashqdan chiqish",
+    "allScope": "Barcha xatolar",
+    "recap": "Savollar bo'yicha",
+    "recapRight": "To'g'ri",
+    "recapWrong": "Xato"
   },
   "rating": {
     "title": "Reyting",
@@ -5703,7 +5722,10 @@
       "of": "{count} o'quvchi ichida",
       "gap": "Oldingi o'ringa {xp} XP qoldi",
       "first": "Siz eng yuqoridasiz!",
-      "show": "Ro'yxatda ko'rsatish"
+      "show": "Ro'yxatda ko'rsatish",
+      "target": "Oldinda: {name}",
+      "quiz": "Test yechib o'tib keting",
+      "pinned": "O'rnim: #{rank}"
     },
     "podium": "Eng yaxshi uchtalik",
     "list": "O'quvchilar ro'yxati",
@@ -5715,7 +5737,18 @@
     },
     "fillProfile": "Profilni to'ldirish",
     "emptyBoard": "Hali hech kim XP to'plamagan. Darslik bo'yicha test yechib, birinchi bo'ling!",
-    "startQuiz": "Darsliklarga o'tish"
+    "startQuiz": "Darsliklarga o'tish",
+    "details": {
+      "total": "Jami {xp} XP",
+      "ahead": "Sizdan {xp} XP oldinda",
+      "behind": "Sizdan {xp} XP orqada",
+      "equal": "Siz bilan teng"
+    },
+    "tabHints": {
+      "global": "Butun O'zbekiston",
+      "school": "Maktab va sinfim",
+      "contest": "Maktablar bellashuvi"
+    }
   },
   "level": {
     "title": "Daraja tizimi",
@@ -5777,16 +5810,7 @@
       "points": "+{xp} XP",
       "once": "Har bir savol uchun XP faqat bir marta beriladi.",
       "mistakes": "«Xatolarim»da xato savolni to'g'ri yechsangiz ham +5 XP olasiz.",
-      "levelsRule": "Har keyingi daraja oldingisidan biroz ko'proq XP so'raydi.",
-      "calcTitle": "XP kalkulyatori",
-      "calcLead": "Nechta savol yechsangiz, qaysi unvonga yetasiz?",
-      "less": "Kamaytirish: {label}",
-      "more": "Ko'paytirish: {label}",
-      "count": "{label}: {count} ta",
-      "total": "+{xp} XP",
-      "reach": "Natija: {name}, {level}-daraja",
-      "same": "Hozircha joriy darajangizda qolasiz",
-      "reset": "Tozalash"
+      "levelsRule": "Har keyingi daraja oldingisidan biroz ko'proq XP so'raydi."
     }
   }
 }

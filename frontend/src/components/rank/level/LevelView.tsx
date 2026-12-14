@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import { useSearchParams } from "next/navigation";
-import { Calculator, Medal, Route, Sparkles } from "lucide-react";
+import { Coins, Medal, Route, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PAGE_STACK } from "@/components/layout/containers";
@@ -20,7 +20,7 @@ import { tabFromSlug, tabSlug, type LevelTab } from "./level-tabs";
 import { OverviewTab } from "./OverviewTab";
 import { RulesTab } from "./RulesTab";
 
-const ICONS = { overview: Sparkles, levels: Route, badges: Medal, rules: Calculator } as const;
+const ICONS = { overview: Sparkles, levels: Route, badges: Medal, rules: Coins } as const;
 
 /** «Daraja tizimi»: to'rtta interaktiv tab, tanlangan tab URL'da (`?bolim=`). */
 export function LevelView() {
@@ -40,11 +40,13 @@ export function LevelView() {
     });
   };
 
-  const items: LevelTabItem<LevelTab>[] = (["overview", "levels", "badges", "rules"] as const).map((id) => ({
-    id,
-    label: t(`tabs.${id}`),
-    icon: ICONS[id],
-  }));
+  const items: LevelTabItem<LevelTab>[] = (["overview", "levels", "badges", "rules"] as const).map(
+    (id) => ({
+      id,
+      label: t(`tabs.${id}`),
+      icon: ICONS[id],
+    }),
+  );
 
   return (
     <div className={PAGE_STACK}>
@@ -85,7 +87,7 @@ export function LevelView() {
               {tab === "overview" && <OverviewTab xp={xp} onShowLevels={() => select("levels")} />}
               {tab === "levels" && <LevelsTab xp={xp} />}
               {tab === "badges" && <BadgesTab xp={xp} />}
-              {tab === "rules" && <RulesTab xp={xp} />}
+              {tab === "rules" && <RulesTab />}
             </m.div>
           </AnimatePresence>
         )}

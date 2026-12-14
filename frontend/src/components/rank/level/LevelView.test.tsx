@@ -86,14 +86,12 @@ describe("LevelView", () => {
     expect(document.querySelectorAll("[id^='level-node-']")).toHaveLength(33);
   });
 
-  it("kalkulyator: + bosilganda jami XP oshadi", () => {
+  it("XP qoidalari: to'rt manba, kalkulyator yo'q", () => {
     setup("bolim=xp", 0);
-    expect(screen.getByTestId("calc-easy").textContent).toBe("5");
-    fireEvent.click(screen.getByRole("button", { name: `Ko'paytirish: ${t.rules.hard}` }));
-    expect(screen.getByTestId("calc-hard").textContent).toBe("3");
-    fireEvent.click(screen.getByRole("button", { name: t.rules.reset }));
-    expect(screen.getByTestId("calc-easy").textContent).toBe("0");
-    expect(screen.getByTestId("calc-reach").textContent).toBe(t.rules.same);
+    for (const name of [t.rules.easy, t.rules.medium, t.rules.hard, t.rules.retry]) {
+      expect(screen.getByText(name)).toBeTruthy();
+    }
+    expect(document.querySelector("[data-testid^='calc-']")).toBeNull();
   });
 
   it("XP yuklanmasa — qayta urinish tugmasi", () => {

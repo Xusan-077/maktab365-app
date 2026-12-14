@@ -36,11 +36,14 @@ export function AnswerList({
   answer,
   pendingId,
   onChoose,
+  large = false,
 }: {
   options: readonly { id: string; text: LocalizedText }[];
   answer: Picked | null;
   pendingId: string | null;
   onChoose: (optionId: string) => void;
+  /** Katta variantlar (alohida mashq sahifasi). */
+  large?: boolean;
 }) {
   const locale = useLocale() as Locale;
   return (
@@ -56,6 +59,8 @@ export function AnswerList({
               data-state={state}
               className={cn(
                 "rounded-ds-sm flex min-h-12 w-full items-center gap-3 border px-3 py-2.5 text-left text-sm transition-colors disabled:cursor-default",
+                large && "min-h-16 px-4 text-base enabled:hover:-translate-y-0.5",
+                large && "transition-[transform,colors,background-color,border-color]",
                 OPTION_STYLES[state],
               )}
             >

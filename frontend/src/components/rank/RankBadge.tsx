@@ -5,6 +5,7 @@ import { useInView, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { m } from "@/components/ui/motion";
 import { RANK_TIERS, ROMAN, type RankDivision, type RankTier } from "@/lib/ranks/ranks";
+import { Burst, Orbit, Rays, Twinkles } from "./RankEffects";
 import "./rank.css";
 
 const T1 = "var(--r1)";
@@ -79,8 +80,10 @@ function Laurel() {
 function SmallWings({ metal }: { metal: string }) {
   return (
     <Mirrored>
-      <path d="M58 66 12 44 24 72 14 78 34 92 28 100 58 104Z" fill={metal} stroke={T4} />
-      <path d="M58 76 24 72 34 92 58 90Z" fill={T3} />
+      <g className="rank-wing">
+        <path d="M58 66 12 44 24 72 14 78 34 92 28 100 58 104Z" fill={metal} stroke={T4} />
+        <path d="M58 76 24 72 34 92 58 90Z" fill={T3} />
+      </g>
     </Mirrored>
   );
 }
@@ -88,7 +91,7 @@ function SmallWings({ metal }: { metal: string }) {
 function LayeredWings({ metal }: { metal: string }) {
   return (
     <Mirrored>
-      <g stroke={T4} strokeLinejoin="round">
+      <g className="rank-wing" stroke={T4} strokeLinejoin="round">
         <path d="M58 58 2 20 12 54 0 58 16 80 4 88 30 104 58 100Z" fill={metal} />
         <path d="M58 72 16 54 24 78 14 86 34 102 28 112 58 116Z" fill={T2} />
         <path d="M58 90 30 86 40 108 34 118 62 126Z" fill={T3} />
@@ -100,7 +103,7 @@ function LayeredWings({ metal }: { metal: string }) {
 function CrownWings({ metal }: { metal: string }) {
   return (
     <Mirrored>
-      <g stroke={T4} strokeLinejoin="round">
+      <g className="rank-wing" stroke={T4} strokeLinejoin="round">
         <path d="M62 46 14-8 18 24 4 20 14 46 0 46 20 68 58 70Z" fill={metal} />
         <path d="M60 52 24 22 30 46 20 46 36 64 58 66Z" fill={T3} />
       </g>
@@ -153,7 +156,7 @@ function CrystalShield({ stone }: { stone: string }) {
 
 function Crown({ metal, stone }: { metal: string; stone: string }) {
   return (
-    <g stroke={T4} strokeWidth="2.5" strokeLinejoin="round">
+    <g className="rank-crown" stroke={T4} strokeWidth="2.5" strokeLinejoin="round">
       <path d="M68 46 62 8 82 26 100 0 118 26 138 8 132 46Z" fill={metal} />
       <path d="M68 46H132V54H68Z" fill={T3} />
       <circle cx="100" cy="28" r="7" fill={stone} />
@@ -178,11 +181,21 @@ const Aura = () => (
 
 const PIP_X: Record<RankDivision, number[]> = { 1: [100], 2: [90, 110], 3: [80, 100, 120] };
 
-const Pips = ({ division }: { division: RankDivision }) => (
+const Pips = ({
+  division,
+  pop,
+  delay,
+}: {
+  division: RankDivision;
+  pop: boolean;
+  delay: number;
+}) => (
   <>
-    {PIP_X[division].map((x) => (
+    {PIP_X[division].map((x, i) => (
       <path
         key={x}
+        className={pop ? "rank-pip" : undefined}
+        style={pop ? { animationDelay: `${delay + i * 0.12}s` } : undefined}
         d={`M${x} 181 ${x + 8} 190 ${x} 199 ${x - 8} 190Z`}
         fill={T1}
         stroke={T4}
@@ -221,6 +234,11 @@ export interface RankBadgeProps {
   locked?: boolean;
 }
 
+/** Shundan kichik nishonlarda (ro'yxatlar) bezak effektlari yo'q — aniq ko'rinsin. */
+const RICH_SIZE = 80;
+
+const layerDelay = (from: number) => 0.15 + from * 0.11;
+
 /** Unvon nishoni: har unvon oldingisiga bitta qatlam qo'shadi. */
 export function RankBadge({
   tier,
@@ -238,6 +256,10 @@ export function RankBadge({
   const loop = animated && inView && !reduced;
   const enter = assemble && !reduced;
   const rank = RANK_TIERS.indexOf(tier);
+  const big = size >= RICH_SIZE;
+  const rich = loop && big;
+  const gold = rank >= RANK_TIERS.indexOf("gold");
+  const diamond = rank >= RANK_TIERS.indexOf("diamond");
   const metal = `url(#${id}m)`;
   const stone = `url(#${id}s)`;
 
@@ -247,7 +269,7 @@ export function RankBadge({
         data-layer={from}
         initial={enter ? { opacity: 0, x: 0, y: 0, scale: 1, ...FROM[from] } : false}
         animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-        transition={{ delay: 0.15 + from * 0.14, type: "spring", stiffness: 170, damping: 16 }}
+        transition={{ delay: layerDelay(from), type: "spring", stiffness: 170, damping: 16 }}
       >
         {node}
       </m.g>
@@ -262,6 +284,7 @@ export function RankBadge({
       className="rank-badge"
       data-tier={tier}
       data-locked={locked || undefined}
+      data-live={loop || undefined}
       role="img"
       aria-label={`${t(`tier.${tier}`)} ${ROMAN[division - 1]}`}
     >
@@ -282,36 +305,44 @@ export function RankBadge({
         </clipPath>
       </defs>
 
-      {layer(
-        10,
-        <m.g
-          animate={loop ? { opacity: [0.7, 1, 0.7], scale: [0.97, 1.04, 0.97] } : undefined}
-          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <Aura />
-        </m.g>,
-      )}
-      {layer(9, <Halo metal={metal} />)}
-      {layer(9, <CrownWings metal={metal} />)}
-      {layer(5, <LayeredWings metal={metal} />)}
-      {layer(3, <SmallWings metal={metal} />)}
-      {layer(2, <Laurel />)}
-      {layer(1, <DoubleBorder />)}
-      {layer(0, <Shield metal={metal} />)}
-      {layer(7, <CrystalShield stone={stone} />)}
-      {layer(0, <Book />)}
-      {layer(6, <RibbonCrystals stone={stone} />)}
-      {layer(
-        4,
-        <m.g
-          animate={loop ? { scale: [1, 1.09, 1] } : undefined}
-          transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <Gem stone={stone} />
-        </m.g>,
-      )}
-      {layer(8, <Crown metal={metal} stone={stone} />)}
-      <Pips division={division} />
+      {rich && gold && <Rays count={diamond ? 16 : 10} />}
+
+      <g className={big ? "rank-float" : undefined}>
+        {layer(
+          10,
+          <m.g
+            animate={loop ? { opacity: [0.7, 1, 0.7], scale: [0.97, 1.04, 0.97] } : undefined}
+            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+          >
+            <Aura />
+          </m.g>,
+        )}
+        {layer(9, <Halo metal={metal} />)}
+        {layer(9, <CrownWings metal={metal} />)}
+        {layer(5, <LayeredWings metal={metal} />)}
+        {layer(3, <SmallWings metal={metal} />)}
+        {layer(2, <Laurel />)}
+        {layer(1, <DoubleBorder />)}
+        {layer(0, <Shield metal={metal} />)}
+        {layer(7, <CrystalShield stone={stone} />)}
+        {layer(0, <Book />)}
+        {layer(6, <RibbonCrystals stone={stone} />)}
+        {layer(
+          4,
+          <m.g
+            animate={loop ? { scale: [1, 1.09, 1] } : undefined}
+            transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+          >
+            <Gem stone={stone} />
+          </m.g>,
+        )}
+        {layer(8, <Crown metal={metal} stone={stone} />)}
+      </g>
+      <Pips division={division} pop={enter} delay={layerDelay(rank) + 0.2} />
+
+      {rich && diamond && <Orbit />}
+      {rich && gold && <Twinkles count={diamond ? 6 : 4} />}
+      {enter && big && <Burst delay={layerDelay(rank) + 0.35} shield={SHIELD} />}
 
       {loop && (
         <g clipPath={`url(#${id}c)`} aria-hidden>

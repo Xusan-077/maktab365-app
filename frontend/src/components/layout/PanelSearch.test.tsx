@@ -8,6 +8,8 @@ import uz from "@/lib/i18n/messages/uz.json";
 
 const api = vi.hoisted(() => ({ list: vi.fn(), searchChapters: vi.fn(), subjects: vi.fn() }));
 const nav = vi.hoisted(() => ({ push: vi.fn() }));
+const viewer = vi.hoisted(() => ({ me: undefined as { role: string; grade: number } | undefined }));
+vi.mock("@/hooks/useMe", () => ({ useMe: () => ({ data: viewer.me }) }));
 
 vi.mock("@/lib/i18n/navigation", () => ({
   usePathname: () => "/kabinet",
@@ -57,6 +59,7 @@ function setup() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  viewer.me = undefined;
   api.searchChapters.mockResolvedValue([]);
   api.subjects.mockResolvedValue([]);
 });
@@ -135,5 +138,26 @@ describe("PanelSearch", () => {
     const section = await screen.findByRole("link", { name: /Kvadrat tenglamalar/ });
     expect(section.getAttribute("href")).toBe("/darsliklar/9/9-sinf-algebra/oqish?page=12");
     expect(section.textContent).toContain("12-bet");
+  });
+
+  it("o'quvchida faqat o'z sinfi: boshqa sinf bo'limi va sinf havolasi yo'q", async () => {
+    viewer.me = { role: "student", grade: 9 };
+    api.list.mockResolvedValue({ count: 0, results: [] });
+    const chapter = (id: string, grade: number) => ({
+      id,
+      title: `Bo'lim ${grade}`,
+      page: 3,
+      book: { id, slug: id, grade, title: { uz: "Algebra" } },
+    });
+    api.searchChapters.mockResolvedValue([chapter("c9", 9), chapter("c5", 5)]);
+    const input = setup();
+
+    fireEvent.change(input, { target: { value: "5" } });
+    expect(screen.queryByRole("link", { name: "5-sinf darsliklari" })).toBeNull();
+
+    fireEvent.change(input, { target: { value: "bo'lim" } });
+    expect(await screen.findByRole("link", { name: /Bo'lim 9/ })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /Bo'lim 5/ })).toBeNull();
+    expect(api.list).toHaveBeenCalledWith(expect.objectContaining({ grade: 9 }));
   });
 });
