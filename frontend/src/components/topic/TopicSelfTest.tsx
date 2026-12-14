@@ -5,8 +5,10 @@ import { useQuery } from "@tanstack/react-query";
 import { Check, ClipboardCheck, RotateCcw, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { QuestionImage } from "@/components/games/QuestionImage";
+import { useAuth } from "@/hooks/useAuth";
+import { useMe } from "@/hooks/useMe";
 import { AnswerList } from "@/components/topic/AnswerList";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonVariants } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -21,13 +23,26 @@ import {
 } from "@/lib/games/self-test";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
+import { Link } from "@/lib/i18n/navigation";
+import { pdfQueries } from "@/lib/pdf-books/queries";
 import { cn } from "@/lib/utils/cn";
-import { gameTopicSlug } from "@/lib/utils/routes";
+import { gameTopicSlug, topicTestPath } from "@/lib/utils/routes";
+import { useAuthModalStore } from "@/stores/auth-modal.store";
 
 const CARD = "border-ds-line bg-ds-surface rounded-ds border p-4";
 
-/** Mavzu panelidagi «Test» (faqat ustozga): o'z-o'zini tekshirish, XP'siz. */
-export function TopicSelfTest({ chapterId }: { chapterId: string }) {
+/**
+ * Mavzu panelidagi «Test». Mehmon — kirishga, o'quvchi — panelidagi testga (jon, yulduz, XP);
+ * ustoz va xodimlar — shu yerdagi o'z-o'zini tekshirish (XP'siz).
+ */
+export function TopicSelfTest({ chapterId, bookId }: { chapterId: string; bookId: string }) {
+  const { status } = useAuth();
+  const me = useMe();
+  if (status === "loading" || (status === "authenticated" && me.isPending)) {
+    return <Skeleton className="rounded-ds h-32" />;
+  }
+  if (status !== "authenticated") return <QuizLogin chapterId={chapterId} bookId={bookId} />;
+  if (me.data?.role === "student") return <QuizEntry chapterId={chapterId} bookId={bookId} />;
   return <PracticeTest chapterId={chapterId} />;
 }
 
@@ -49,6 +64,52 @@ function IntroCard({ title, lead, action }: { title: string; lead: string; actio
 }
 
 const PRIMARY = "bg-ds-accent hover:bg-ds-accent-ink text-ds-on-accent rounded-ds-sm h-11";
+
+function QuizLogin({ chapterId, bookId }: { chapterId: string; bookId: string }) {
+  const t = useTranslations("topic.test");
+  const locale = useLocale();
+  const openModal = useAuthModalStore((s) => s.openModal);
+  const book = useQuery(pdfQueries.book(bookId));
+  const login = () => {
+    if (!book.data) return;
+    openModal({ reason: "result", returnTo: `/${locale}${topicTestPath(book.data, chapterId)}` });
+  };
+  return (
+    <IntroCard
+      title={t("introTitle")}
+      lead={t("loginLead")}
+      action={
+        <Button onClick={login} className={PRIMARY} data-testid="topic-test-login">
+          {t("login")}
+        </Button>
+      }
+    />
+  );
+}
+
+function QuizEntry({ chapterId, bookId }: { chapterId: string; bookId: string }) {
+  const t = useTranslations("topic.test");
+  const book = useQuery(pdfQueries.book(bookId));
+  const map = useQuery(pdfQueries.bookMap(bookId));
+  if (book.isPending || map.isPending) return <Skeleton className="rounded-ds h-32" />;
+  const ready = map.data?.some((item) => item.chapter_id === chapterId && item.test_available);
+  if (!ready || !book.data) return <Unavailable />;
+  return (
+    <IntroCard
+      title={t("introTitle")}
+      lead={t("quizLead")}
+      action={
+        <Link
+          href={topicTestPath(book.data, chapterId)}
+          className={buttonVariants({ className: PRIMARY })}
+          data-testid="topic-test-open"
+        >
+          {t("start")}
+        </Link>
+      }
+    />
+  );
+}
 
 function Unavailable() {
   const t = useTranslations("topic.test");

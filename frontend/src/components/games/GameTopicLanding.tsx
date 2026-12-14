@@ -1,19 +1,17 @@
-"use client";
-
 import { BookOpen, CircleHelp, Gamepad2, Sparkles } from "lucide-react";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { notFound } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { JsonLd } from "@/components/pdf/JsonLd";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { Reveal } from "@/components/ui/reveal";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { GameTopic } from "@/lib/games/api";
-import { gameQueries } from "@/lib/games/queries";
+import { getGameTopics } from "@/lib/games/server";
 import { subjectTone } from "@/lib/games/subject-tone";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { Link } from "@/lib/i18n/navigation";
+import { SITE_URL } from "@/lib/i18n/seo";
+import { breadcrumbList, gameTopicJsonLd } from "@/lib/seo/jsonld";
 import { gameTopicPath, pdfBookPath, ROUTES } from "@/lib/utils/routes";
 import { GameTopicPlay } from "./GameTopicPlay";
 
@@ -23,40 +21,26 @@ const RELATED_COUNT = 12;
 const container = "max-w-site mx-auto flex w-full flex-col gap-10 px-4 pt-8 pb-20 sm:px-6 sm:pt-10";
 
 /**
- * O'yin mavzusi sahifasi: sarlavha va qisqa ma'lumot, uchta o'yin (`GameTopicPlay`), qanday
- * o'ynalishi, darslikka havola va shu fan/sinfning boshqa mavzulari.
+ * O'yin mavzusi sahifasi (server): sarlavha va qisqa ma'lumot, uchta o'yin (`GameTopicPlay`),
+ * qanday o'ynalishi, darslikka havola va shu fan/sinfning boshqa mavzulari (ichki havolalar).
  */
-export function GameTopicLanding({ slug }: { slug: string }) {
-  const topic = useQuery(gameQueries.topic(slug));
-  const t = useTranslations("games.topicPage");
-  if (topic.isPending) return <GameTopicLandingSkeleton />;
-  if (topic.isError) {
-    return (
-      <div className={container}>
-        <EmptyState icon={CircleHelp}>{t("loadError")}</EmptyState>
-      </div>
-    );
-  }
-  if (!topic.data) notFound();
-  return <Landing topic={topic.data} />;
-}
-
-function Landing({ topic }: { topic: GameTopic }) {
-  const locale = useLocale() as Locale;
-  const t = useTranslations("games.topicPage");
-  const tn = useTranslations("nav");
-  const tg = useTranslations("games.page");
-  const related = useInfiniteQuery(
-    gameQueries.topics({ grade: topic.grade, subject: topic.subject?.slug }),
-  );
+export async function GameTopicLanding({ topic, locale }: { topic: GameTopic; locale: Locale }) {
+  const [t, tn, tg, related] = await Promise.all([
+    getTranslations({ locale, namespace: "games.topicPage" }),
+    getTranslations({ locale, namespace: "nav" }),
+    getTranslations({ locale, namespace: "games.page" }),
+    getGameTopics({ grade: topic.grade, subject: topic.subject?.slug }).catch(() => []),
+  ]);
   const subject = topic.subject ? getLocalized(topic.subject.title, locale) : null;
   const textbook = topic.textbook ? getLocalized(topic.textbook.title, locale) : null;
   const textbookPath = topic.textbook
     ? pdfBookPath({ grade: topic.grade, slug: topic.textbook.slug })
     : null;
-  const others = (related.data?.pages[0]?.results ?? [])
-    .filter((item) => item.id !== topic.id)
-    .slice(0, RELATED_COUNT);
+  const others = related.filter((item) => item.id !== topic.id).slice(0, RELATED_COUNT);
+  const values = { topic: topic.title, grade: topic.grade, count: topic.question_count };
+  const description = subject
+    ? t("metaDescription", { ...values, subject })
+    : t("metaDescriptionFree", values);
 
   return (
     <div className={`font-game text-foreground ${container}`}>
@@ -163,6 +147,17 @@ function Landing({ topic }: { topic: GameTopic }) {
           </Link>
         </section>
       )}
+
+      <JsonLd
+        data={breadcrumbList(SITE_URL, locale, [
+          { name: tn("home"), path: ROUTES.home },
+          { name: tg("title"), path: ROUTES.games },
+          { name: topic.title, path: gameTopicPath(topic.slug) },
+        ])}
+      />
+      <JsonLd
+        data={gameTopicJsonLd(SITE_URL, locale, topic, { description, subject, textbookPath })}
+      />
     </div>
   );
 }

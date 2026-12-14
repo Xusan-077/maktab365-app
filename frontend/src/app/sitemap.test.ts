@@ -9,6 +9,9 @@ vi.mock("@/lib/pdf-books/server", () => ({
 vi.mock("@/lib/books/server", () => ({
   getAllLibraryBooks: async () => [{ slug: "otkan-kunlar", created_at: "2026-09-01T00:00:00Z" }],
 }));
+vi.mock("@/lib/games/server", () => ({
+  getGameTopics: async () => [{ slug: "1-kvadrat-funksiya-30b4b657799d" }],
+}));
 
 import sitemap from "./sitemap";
 
@@ -29,9 +32,10 @@ describe("sitemap", () => {
     expect(lib?.alternates?.languages?.["x-default"]).toMatch(/\/uz\/library\/otkan-kunlar$/);
   });
 
-  it("o'yinlar sitemap'da yo'q (faqat ustozga)", async () => {
+  it("o'yin mavzulari sitemap'da (4 tilda)", async () => {
     const urls = (await sitemap()).map((entry) => entry.url);
-    expect(urls.some((url) => url.includes("/games"))).toBe(false);
+    const topic = urls.filter((url) => url.endsWith("/games/1-kvadrat-funksiya-30b4b657799d"));
+    expect(topic).toHaveLength(4);
   });
 
   it("faqat kitobi bor sinflar sitemap'da", async () => {

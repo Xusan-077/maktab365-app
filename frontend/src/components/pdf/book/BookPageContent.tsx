@@ -10,6 +10,7 @@ import { RecordRecentBook } from "@/components/pdf/RecordRecentBook";
 import { BookActions, BookActionsFallback } from "@/components/pdf/book/BookActions";
 import { OfflineButton } from "@/components/pdf/OfflineButton";
 import { BookStickyBar, BookStickyBarFallback } from "@/components/book/BookStickyBar";
+import { BookGames } from "@/components/pdf/book/BookGames";
 import { BookPreview } from "@/components/pdf/book/BookPreview";
 import { BookContents } from "@/components/pdf/book/contents/BookContents";
 import { ChapterMastery } from "@/components/pdf/book/contents/ChapterMastery";
@@ -28,6 +29,7 @@ import { buildBookContents } from "@/lib/pdf/book-contents";
 import { parseGradeParam } from "@/lib/pdf/grade-groups";
 import { toRecent } from "@/lib/pdf/recent";
 import { getBookBySlug, getGradeBooks, getSubjectBooks } from "@/lib/pdf-books/server";
+import { getTextbookGameTopics } from "@/lib/games/server";
 import { bookJsonLd, breadcrumbList } from "@/lib/seo/jsonld";
 import {
   baseHome,
@@ -58,11 +60,15 @@ export async function BookPageContent({
   // Kitob boshqa sinfga ko'chirilgan bo'lsa (slug barqaror): to'g'ri manzilga doimiy yo'naltiriladi.
   if (book.grade !== grade) permanentRedirect(`/${locale}${pdfBookPath(book, base)}`);
 
-  const [t, tn, gradeBooks, subjectBooks] = await Promise.all([
+  const [t, tn, gradeBooks, subjectBooks, gameTopics] = await Promise.all([
     getTranslations({ locale, namespace: "pdfBooks.page" }),
     getTranslations({ locale, namespace: "nav" }),
     getGradeBooks(grade),
     getSubjectBooks(book.subject),
+    // O'yinlar backend'i javob bermasa ham kitob sahifasi chiqsin (blok shunchaki ko'rinmaydi).
+    getTextbookGameTopics({ slug: book.slug, grade: book.grade, subject: book.subject }).catch(
+      () => [],
+    ),
   ]);
   const title = getLocalized(book.title, locale);
   const subjectTitle = getLocalized(book.subject_title, locale);
@@ -142,6 +148,9 @@ export async function BookPageContent({
                 className="lg:hidden"
               />
               <BookContents bookId={book.id} book={bookRef} contents={contents} />
+            </Reveal>
+            <Reveal>
+              <BookGames topics={gameTopics} grade={book.grade} subject={book.subject} />
             </Reveal>
           </div>
           {/* O'ng ustun sahifa bilan birga suriladi: ichki scroll yo'q (asosiy scroll'ga xalaqit bermasin). */}

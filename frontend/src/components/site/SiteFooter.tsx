@@ -1,6 +1,5 @@
 import { ArrowUp, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { TeacherOnly } from "@/components/games/TeacherOnly";
 import { Logo } from "@/components/layout/Logo";
 import { buttonVariants } from "@/components/ui/Button";
 import { TELEGRAM_BOT_USERNAME } from "@/lib/auth/config";
@@ -55,11 +54,9 @@ export function SiteFooter({ showPresentations = true }: { showPresentations?: b
           <Link href={ROUTES.books} className={linkClasses}>
             {t("library")}
           </Link>
-          <TeacherOnly>
-            <Link href={ROUTES.games} className={linkClasses}>
-              {tn("games")}
-            </Link>
-          </TeacherOnly>
+          <Link href={ROUTES.games} className={linkClasses}>
+            {tn("games")}
+          </Link>
           <Link href={ROUTES.about} className={linkClasses}>
             {t("about")}
           </Link>

@@ -14,11 +14,6 @@ def IsRole(*roles: str) -> type[BasePermission]:  # noqa: N802 — permission si
     return _IsRole
 
 
-# O'yinlar va reader'dagi «Test»: faqat ustoz akkaunti. Kontent xodimlari (editor, admin) ustoz
-# panelida ishlaydi va o'z savollarini ko'radi.
-IsGamePlayer = IsRole("teacher", "editor", "admin")
-
-
 class IsLearner(BasePermission):
     """Har qanday kirgan foydalanuvchi (o'quvchi, o'qituvchi, muharrir, admin): o'qish jarayoni
     (`/me/pdf-*`, `goals`…). Staff ham kitobni o'qiydi (admin preview) — ma'lumoti o'ziniki."""

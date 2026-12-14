@@ -3,11 +3,12 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.exceptions import NotFound
 from rest_framework.generics import ListAPIView
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.content.views import GRADE_PARAM, SUBJECT_PARAM, _int_param
-from apps.core.permissions import IsGamePlayer
+from apps.core.permissions import IsLearner
 
 from . import services
 from .models import GameSession
@@ -50,7 +51,7 @@ def _topic_filters(request) -> dict:
 class GameTopicListView(ListAPIView):
     """O'yin uchun mavzular: kamida `GAMES_MIN_QUESTIONS` faol savol, nashr qilingan kitobda."""
 
-    permission_classes = [IsGamePlayer]
+    permission_classes = [AllowAny]
     serializer_class = GameTopicSerializer
     filter_backends: list = []
 
@@ -81,7 +82,7 @@ class GameTopicListView(ListAPIView):
 class GameTopicFacetsView(APIView):
     """`/games` filtrlari: o'ynasa bo'ladigan mavzusi bor sinflar va fanlar (soni bilan)."""
 
-    permission_classes = [IsGamePlayer]
+    permission_classes = [AllowAny]
 
     @extend_schema(
         operation_id="games_topics_facets",
@@ -96,7 +97,7 @@ class GameTopicFacetsView(APIView):
 
 
 class GameTopicDetailView(APIView):
-    permission_classes = [IsGamePlayer]
+    permission_classes = [AllowAny]
 
     @extend_schema(
         operation_id="games_topic_retrieve",
@@ -110,7 +111,7 @@ class GameTopicDetailView(APIView):
 
 
 class GameQuestionsView(APIView):
-    permission_classes = [IsGamePlayer]
+    permission_classes = [AllowAny]
 
     @extend_schema(
         operation_id="games_topic_questions",
@@ -134,7 +135,7 @@ class GameQuestionsView(APIView):
 
 
 class CheckAnswerView(APIView):
-    permission_classes = [IsGamePlayer]
+    permission_classes = [AllowAny]
 
     @extend_schema(
         operation_id="games_check_answer",
@@ -152,7 +153,7 @@ class CheckAnswerView(APIView):
 
 
 class SessionStartView(APIView):
-    permission_classes = [IsGamePlayer]
+    permission_classes = [IsLearner]
 
     @extend_schema(
         operation_id="games_sessions_start",
@@ -171,7 +172,7 @@ class SessionStartView(APIView):
 
 
 class SessionFinishView(APIView):
-    permission_classes = [IsGamePlayer]
+    permission_classes = [IsLearner]
 
     @extend_schema(
         operation_id="games_sessions_finish",

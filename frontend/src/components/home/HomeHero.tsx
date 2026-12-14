@@ -1,6 +1,5 @@
 import { Check, Search } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { TeacherOnly } from "@/components/games/TeacherOnly";
 import { buttonVariants } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/reveal";
 import { GAME_IDS } from "@/lib/games/config";
@@ -86,11 +85,9 @@ export function HomeHero({ bookCount }: { bookCount: number | null }) {
               <Link href={ROUTES.textbooks} className={buttonVariants({ variant: "secondary" })}>
                 {to("books.cta")}
               </Link>
-              <TeacherOnly>
-                <Link href={ROUTES.games} className={buttonVariants({ variant: "secondary" })}>
-                  {to("games.cta")}
-                </Link>
-              </TeacherOnly>
+              <Link href={ROUTES.games} className={buttonVariants({ variant: "secondary" })}>
+                {to("games.cta")}
+              </Link>
             </Reveal>
 
             <Reveal immediate index={5}>

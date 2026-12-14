@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Tabs } from "@/components/ui/Tabs";
-import { useCanPlay } from "@/hooks/useCanPlay";
 import { useTopicNotesStore } from "@/stores/topic-notes.store";
 import { TopicSelfTest } from "./TopicSelfTest";
 
@@ -131,7 +130,7 @@ function NotesTab({
 }
 
 /**
- * Mavzu paneli (sarlavhadagi «Mavzu»): joriy bo'lim uchun Taqdimot | Konspekt | Test (faqat ustozga).
+ * Mavzu paneli (sarlavhadagi «Mavzu»): joriy bo'lim uchun Taqdimot | Konspekt | Test.
  * Desktopda o'ngda 480px, mobilda pastki sheet.
  */
 export function TopicPanel({
@@ -147,7 +146,6 @@ export function TopicPanel({
   selectable = true,
 }: TopicPanelProps) {
   const t = useTranslations("topic");
-  const canPlay = useCanPlay();
   return (
     <Dialog
       open={open}
@@ -167,7 +165,7 @@ export function TopicPanel({
         <div data-testid="topic-panel">
           <Tabs
             label={t("tabsLabel")}
-            value={tab === "test" && !canPlay ? "slides" : tab}
+            value={tab}
             onValueChange={(id) => onTabChange(id as TopicTab)}
             items={[
               {
@@ -180,20 +178,16 @@ export function TopicPanel({
                 label: t("tabs.notes"),
                 content: <NotesTab topicId={topic.id} bookId={bookId} selectable={selectable} />,
               },
-              ...(canPlay
-                ? [
-                    {
-                      id: "test",
-                      label: t("tabs.test"),
-                      content: (
-                        <div className="flex flex-col gap-6">
-                          <TopicSelfTest chapterId={topic.id} />
-                          <TopicGamesBlock chapterId={topic.id} />
-                        </div>
-                      ),
-                    },
-                  ]
-                : []),
+              {
+                id: "test",
+                label: t("tabs.test"),
+                content: (
+                  <div className="flex flex-col gap-6">
+                    <TopicSelfTest chapterId={topic.id} bookId={bookId} />
+                    <TopicGamesBlock chapterId={topic.id} />
+                  </div>
+                ),
+              },
             ]}
           />
         </div>

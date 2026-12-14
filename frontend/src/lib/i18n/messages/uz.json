@@ -102,7 +102,7 @@
         },
         "games": {
           "q": "O'yinlar qanday o'ynaladi?",
-          "a": "O'yinlar ustozlar uchun: ustoz akkaunti bilan kiring, «O'yinlar» sahifasida fan va sinfni tanlang, mavzuni oching va butun sinf bilan jamoa bo'lib o'ynang — proyektorda ham qulay."
+          "a": "O'yinlar bepul va ro'yxatdan o'tmasdan ochiladi. «O'yinlar» sahifasida fan va sinfni tanlang, mavzuni oching va butun sinf bilan jamoa bo'lib o'ynang — proyektorda ham qulay."
         },
         "offline": {
           "q": "Internet bo'lmasa o'qiy olamanmi?",
@@ -2794,7 +2794,14 @@
       "sameGrade": "{grade}-sinf uchun boshqa darsliklar",
       "all": "Barchasi",
       "shareMore": "Boshqa ilovalar…",
-      "quickActions": "Tezkor harakatlar"
+      "quickActions": "Tezkor harakatlar",
+      "games": {
+        "title": "Darslik mavzulari bo'yicha o'yinlar",
+        "lead": "Mavzuni tanlang va sinf bilan interaktiv o'yin o'ynang: Sirli quti, Omad charhi, Arqon tortish.",
+        "questions": "{count} ta savol",
+        "all": "Barcha o'yinlar",
+        "more": "Yana {count} ta mavzu"
+      }
     },
     "controls": {
       "label": "O'qish sozlamalari",
@@ -3437,7 +3444,10 @@
       "mistakesTitle": "Xatolar ({count})",
       "yourAnswer": "Sizning javobingiz: {answer}",
       "rightAnswer": "To‘g‘ri javob: {answer}",
-      "restart": "Yangi savollar bilan qayta ishlash"
+      "restart": "Yangi savollar bilan qayta ishlash",
+      "loginLead": "Testni ishlash va XP yig‘ish uchun kiring.",
+      "login": "Kirish",
+      "quizLead": "3 ta jon, yulduz va XP · xaritadagi test"
     }
   },
   "presentation": {
@@ -3791,8 +3801,7 @@
       "howStep3": "To'g'ri javob ball keltiradi; oxirida g'olib jamoa aniqlanadi.",
       "relatedTitle": "Shu fan bo'yicha boshqa mavzular",
       "allGames": "Barcha o'yinlar",
-      "metaTitleShort": "{topic} — o'yin-test",
-      "loadError": "Mavzuni yuklab bo'lmadi. Sahifani yangilab ko'ring."
+      "metaTitleShort": "{topic} — o'yin-test"
     },
     "groups": {
       "freeTitle": "Erkin mavzular",
@@ -3802,11 +3811,6 @@
       "showLess": "Yig'ish",
       "topicsPartial": "{count}+ ta mavzu",
       "chapter": "Bob"
-    },
-    "gate": {
-      "title": "Ustozlar uchun",
-      "text": "O'yinlar va testlar faqat ustoz akkauntiga ochiq.",
-      "login": "Ustoz sifatida kirish"
     }
   },
   "books": {

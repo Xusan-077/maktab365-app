@@ -30,8 +30,6 @@ vi.mock("@/lib/i18n/navigation", () => ({
     <a href={href}>{children}</a>
   ),
 }));
-const role = vi.hoisted(() => ({ canPlay: true }));
-vi.mock("@/hooks/useCanPlay", () => ({ useCanPlay: () => role.canPlay }));
 vi.mock("@/hooks/usePdfProgress", () => ({ usePdfProgress: () => progress.state }));
 vi.mock("@/hooks/useBookStats", () => ({ useBookStats: vi.fn() }));
 // Sessiya: mehmon (chizmalar qurilmada, `useDrawings`).
@@ -815,20 +813,6 @@ describe("PdfReader: fokus rejimi, mavzu paneli, suzuvchi panel", () => {
     fireEvent.click(screen.getByTestId("reader-test"));
     const tab = await screen.findByRole("tab", { name: uz.topic.tabs.test });
     expect(tab.getAttribute("aria-selected")).toBe("true");
-  });
-
-  it("o'quvchi va mehmonda «Test» tugmasi ham, yorlig'i ham yo'q", async () => {
-    role.canPlay = false;
-    try {
-      setup("page=12", { chapters: CHAPTERS });
-      await currentPage();
-      expect(screen.queryByTestId("reader-test")).toBeNull();
-      fireEvent.click(screen.getByTestId("pdf-topic-open"));
-      const panel = await screen.findByTestId("topic-panel");
-      expect(within(panel).queryByRole("tab", { name: uz.topic.tabs.test })).toBeNull();
-    } finally {
-      role.canPlay = true;
-    }
   });
 
   it("mundarijasiz kitobda «Mavzu» va «Test» yo'q", async () => {
