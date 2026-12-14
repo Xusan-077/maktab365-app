@@ -80,6 +80,7 @@ function Round({
       void queryClient.invalidateQueries({ queryKey: mistakeQueries.summary().queryKey });
       if (result.xp) {
         void queryClient.invalidateQueries({ queryKey: quizQueries.xp().queryKey });
+        void queryClient.invalidateQueries({ queryKey: ["rating"] });
       }
     },
   });
@@ -130,7 +131,7 @@ function Round({
   };
   return (
     <>
-      <ProgressBar value={index} max={total} label={t("progress", { current: index, total })} />
+      <ProgressBar value={index} max={total} label={t("progress", { current: index + 1, total })} />
       <p className="text-ds-muted text-sm tabular-nums">
         {t("progress", { current: index + 1, total })}
       </p>

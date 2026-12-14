@@ -7,6 +7,7 @@ describe("appNavFor", () => {
       "/kabinet",
       "/kabinet/darsliklar",
       "/kabinet/taqdimotlar",
+      "/kabinet/daraja",
       "/kabinet/xatolar",
       "/kabinet/reyting",
     ]);
