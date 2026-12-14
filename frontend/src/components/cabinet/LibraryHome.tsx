@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { PdfBookCard } from "@/components/pdf/PdfBookCard";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { RankPanel } from "@/components/rank/RankPanel";
 import { PAGE_STACK } from "@/components/layout/containers";
 import { buttonVariants } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -18,10 +17,13 @@ import type { Dashboard, TeacherDashboard } from "@/lib/pdf-books/api";
 import { pdfQueries } from "@/lib/pdf-books/queries";
 import { cn } from "@/lib/utils/cn";
 import { catalogPath, type PanelBase } from "@/lib/utils/routes";
+import { BookOpenCheck, Bookmark, Eye, Target, type LucideIcon } from "lucide-react";
 import { ContinueCard } from "./ContinueCard";
 import { GoalsPanel } from "./GoalsPanel";
+import { QuickActions } from "./QuickActions";
 import { EmptyText, Panel } from "./Panel";
 import { SavedBooks } from "./SavedBooks";
+import { StudentHero } from "./StudentHero";
 
 const PANEL_LIST_LIMIT = 4;
 
@@ -41,13 +43,28 @@ function StartCard({ base }: { base: PanelBase }) {
   );
 }
 
-function Stat({ value, label, testId }: { value: number; label: string; testId: string }) {
+function Stat({
+  value,
+  label,
+  testId,
+  icon: Icon,
+}: {
+  value: number;
+  label: string;
+  testId: string;
+  icon: LucideIcon;
+}) {
   return (
-    <div className="border-border bg-surface flex flex-col gap-0.5 rounded-xl border px-4 py-3">
-      <dd className="text-2xl font-semibold tabular-nums" data-testid={testId}>
-        {value}
-      </dd>
-      <dt className="text-muted text-sm">{label}</dt>
+    <div className="border-border bg-surface flex items-center gap-3 rounded-2xl border px-4 py-3">
+      <span className="bg-subtle text-link flex size-10 flex-none items-center justify-center rounded-xl">
+        <Icon className="size-5" aria-hidden />
+      </span>
+      <div className="flex min-w-0 flex-col-reverse">
+        <dt className="text-muted truncate text-sm">{label}</dt>
+        <dd className="text-2xl leading-tight font-semibold tabular-nums" data-testid={testId}>
+          {value}
+        </dd>
+      </div>
     </div>
   );
 }
@@ -56,10 +73,15 @@ function Stats({ data }: { data: Dashboard }) {
   const t = useTranslations("library.stats");
   return (
     <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="dashboard-stats">
-      <Stat value={data.week.opened} label={t("weekOpened")} testId="stat-week-opened" />
-      <Stat value={data.week.read} label={t("weekRead")} testId="stat-week-read" />
-      <Stat value={data.saved_count} label={t("saved")} testId="stat-saved" />
-      <Stat value={data.open_goals} label={t("goals")} testId="stat-goals" />
+      <Stat icon={Eye} value={data.week.opened} label={t("weekOpened")} testId="stat-week-opened" />
+      <Stat
+        icon={BookOpenCheck}
+        value={data.week.read}
+        label={t("weekRead")}
+        testId="stat-week-read"
+      />
+      <Stat icon={Bookmark} value={data.saved_count} label={t("saved")} testId="stat-saved" />
+      <Stat icon={Target} value={data.open_goals} label={t("goals")} testId="stat-goals" />
     </dl>
   );
 }
@@ -169,9 +191,14 @@ export function LibraryHome({ base }: { base: PanelBase }) {
 
   return (
     <div className={PAGE_STACK}>
-      <PageHeader title={t("greeting", { name: me?.name ?? "" })} description={t("lead")} />
-
-      {!teacher && <RankPanel />}
+      {teacher ? (
+        <PageHeader title={t("greeting", { name: me?.name ?? "" })} description={t("lead")} />
+      ) : (
+        <>
+          <StudentHero name={me?.name ?? ""} />
+          <QuickActions />
+        </>
+      )}
 
       {query.isPending ? (
         <Skeleton className="h-44 w-full rounded-xl" />

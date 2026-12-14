@@ -226,7 +226,7 @@ test.describe.serial("PDF darsliklar", () => {
     await card.getByRole("link", { name: "Davom ettirish" }).click();
     await expect(page).toHaveURL(/\/oqish\?page=3$/);
 
-    // Saqlanganlar (bosh sahifa paneli); o'quvchi menyusi: Bosh sahifa, Darsliklar, Taqdimotlar, O'yinlar.
+    // Saqlanganlar (bosh sahifa paneli); o'quvchi menyusi `app-nav.ts` bilan bir xil.
     await page.goto("/uz/kabinet");
     await expect(page.getByTestId("saved-books")).toContainText(TITLE);
     const menu = page
@@ -236,7 +236,9 @@ test.describe.serial("PDF darsliklar", () => {
       "Bosh sahifa",
       "Darsliklar",
       "Taqdimotlar",
-      "O'yinlar",
+      "Daraja",
+      "Xatolarim",
+      "Reyting",
     ]);
 
     // Saqlashni bekor qilish.

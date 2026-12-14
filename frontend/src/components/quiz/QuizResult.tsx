@@ -4,7 +4,7 @@ import { RotateCcw, Star } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { RankBadge } from "@/components/rank/RankBadge";
-import { XpLine } from "@/components/rank/RankPanel";
+import { XpLine } from "@/components/rank/XpLine";
 import { Button } from "@/components/ui/Button";
 import { m } from "@/components/ui/motion";
 import { useSound } from "@/hooks/useSound";

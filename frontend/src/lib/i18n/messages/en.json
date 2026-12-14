@@ -604,7 +604,21 @@
       "results": "Results",
       "presentations": "Presentations",
       "mistakes": "My mistakes",
-      "rating": "Rating"
+      "rating": "Rating",
+      "level": "Level"
+    },
+    "home": {
+      "lead": "Read a topic, take its test and level up your rank.",
+      "myLevel": "My level",
+      "quickLabel": "Quick links",
+      "textbooks": "Textbooks",
+      "textbooksNote": "Topic map",
+      "mistakes": "My mistakes",
+      "mistakesNote": "{count, plural, =0 {All clear} one {# question waiting} other {# questions waiting}}",
+      "rating": "Rating",
+      "ratingNote": "Who's ahead?",
+      "level": "Level",
+      "levelNote": "{xp} XP earned"
     }
   },
   "teacher": {
@@ -5629,5 +5643,77 @@
     "prev": "Previous",
     "next": "Next",
     "pageOf": "{page} / {pages}"
+  },
+  "level": {
+    "title": "Level system",
+    "lead": "Solve questions, earn XP and unlock new ranks.",
+    "tabsLabel": "Level sections",
+    "tabs": {
+      "overview": "Overview",
+      "levels": "Levels",
+      "badges": "Ranks",
+      "rules": "XP rules"
+    },
+    "loadError": "Couldn't load your level.",
+    "retry": "Try again",
+    "overview": {
+      "totalXp": "Total XP",
+      "level": "Level",
+      "tier": "Rank",
+      "journey": "Whole journey",
+      "of": "{value} / {max}",
+      "percent": "{percent}%",
+      "toNext": "{xp} XP to the next level",
+      "nextTier": "Next rank",
+      "nextTierNeed": "{xp} XP to go",
+      "maxed": "You hold the top rank. Legend!",
+      "estimate": "That's about {easy} easy or {hard} hard questions.",
+      "start": "Take a test",
+      "allLevels": "All levels",
+      "divisions": "Rank stages"
+    },
+    "levels": {
+      "range": "Levels {from}–{to}",
+      "level": "Level {level}",
+      "need": "{xp} XP",
+      "done": "Done",
+      "current": "You are here",
+      "locked": "{xp} XP to go",
+      "jump": "My level"
+    },
+    "badges": {
+      "pick": "Pick a rank",
+      "division": "Stage",
+      "range": "{from} – {to} XP",
+      "rangeOpen": "{from} XP and up",
+      "unlocked": "Unlocked",
+      "current": "Your rank",
+      "locked": "{xp} XP to unlock",
+      "levels": "Levels: {from}–{to}"
+    },
+    "rules": {
+      "title": "How to earn XP",
+      "easy": "Easy question",
+      "medium": "Medium question",
+      "hard": "Hard question",
+      "retry": "After a miss",
+      "easyNote": "Right on the first try",
+      "mediumNote": "Right on the first try",
+      "hardNote": "Right on the first try",
+      "retryNote": "Wrong first, then right",
+      "points": "+{xp} XP",
+      "once": "Each question gives XP only once.",
+      "mistakes": "Solving a question in My mistakes correctly also gives +5 XP.",
+      "levelsRule": "Each next level asks for a bit more XP than the last.",
+      "calcTitle": "XP calculator",
+      "calcLead": "How many questions until your next rank?",
+      "less": "Decrease: {label}",
+      "more": "Increase: {label}",
+      "count": "{label}: {count}",
+      "total": "+{xp} XP",
+      "reach": "Result: {name}, level {level}",
+      "same": "You'd stay at your current level for now",
+      "reset": "Reset"
+    }
   }
 }
