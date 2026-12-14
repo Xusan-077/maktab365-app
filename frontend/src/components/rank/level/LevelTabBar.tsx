@@ -3,10 +3,9 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
-import type { LevelTab } from "./level-tabs";
 
-export interface LevelTabItem {
-  id: LevelTab;
+export interface LevelTabItem<T extends string = string> {
+  id: T;
   label: string;
   icon: LucideIcon;
 }
@@ -18,19 +17,24 @@ const KEYS: Record<string, (index: number, count: number) => number> = {
   End: (_i, n) => n - 1,
 };
 
-/** Tabletka ko'rinishidagi tablar: faol tab ostida siljiydigan fon (faqat transform), klaviatura bilan. */
-export function LevelTabBar({
+/**
+ * Tabletka ko'rinishidagi tablar: faol tab ostida siljiydigan fon (faqat transform), klaviatura bilan.
+ * Daraja va reyting sahifalarida.
+ */
+export function LevelTabBar<T extends string>({
   items,
   value,
   onChange,
   label,
   idBase,
+  testIdPrefix = "level-tab",
 }: {
-  items: LevelTabItem[];
-  value: LevelTab;
-  onChange: (tab: LevelTab) => void;
+  items: LevelTabItem<T>[];
+  value: T;
+  onChange: (tab: T) => void;
   label: string;
   idBase: string;
+  testIdPrefix?: string;
 }) {
   const listRef = useRef<HTMLDivElement>(null);
   const [indicator, setIndicator] = useState<{ x: number; width: number } | null>(null);
@@ -86,7 +90,7 @@ export function LevelTabBar({
             aria-controls={`${idBase}-panel`}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(id)}
-            data-testid={`level-tab-${id}`}
+            data-testid={`${testIdPrefix}-${id}`}
             className={cn(
               "relative z-10 flex min-h-11 flex-1 shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold whitespace-nowrap transition-colors",
               selected ? "text-foreground" : "text-muted hover:text-foreground",

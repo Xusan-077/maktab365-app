@@ -5009,6 +5009,53 @@ paths:
               schema:
                 $ref: '#/components/schemas/Rating'
           description: ''
+  /api/v1/rating/leaders/:
+    get:
+      operationId: rating_leaders
+      description: 'Doira bo''yicha o''quvchilar: O''zbekiston, viloyatim, tumanim,
+        maktabim, sinfim.'
+      parameters:
+      - in: query
+        name: period
+        schema:
+          enum:
+          - month
+          - all
+          type: string
+          default: month
+          minLength: 1
+        description: |-
+          * `month` - month
+          * `all` - all
+      - in: query
+        name: scope
+        schema:
+          enum:
+          - country
+          - region
+          - district
+          - school
+          - class
+          type: string
+          default: country
+          minLength: 1
+        description: |-
+          * `country` - country
+          * `region` - region
+          * `district` - district
+          * `school` - school
+          * `class` - class
+      tags:
+      - learning
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Leaders'
+          description: ''
   /api/v1/me/mistakes/:
     get:
       operationId: me_mistakes
@@ -11025,6 +11072,110 @@ components:
         * `uz` - Uzbek
         * `ru` - Russian
         * `en` - English
+    LeaderRow:
+      type: object
+      properties:
+        rank:
+          type: integer
+        score:
+          type: integer
+        title:
+          type: string
+          description: «Ism F.» yoki bo'sh
+        total_xp:
+          type: integer
+          description: Unvon nishoni uchun
+        is_mine:
+          type: boolean
+        area:
+          allOf:
+          - $ref: '#/components/schemas/LocalizedText'
+          nullable: true
+          description: O'zbekistonda — viloyat, viloyatda — tuman
+        grade:
+          type: integer
+          nullable: true
+          description: Maktab doirasida — sinfi
+        class_letter:
+          type: string
+      required:
+      - area
+      - class_letter
+      - grade
+      - is_mine
+      - rank
+      - score
+      - title
+      - total_xp
+    LeaderStanding:
+      type: object
+      properties:
+        rank:
+          type: integer
+        score:
+          type: integer
+        gap:
+          type: integer
+          nullable: true
+          description: Oldingi o'ringa yetish uchun XP
+      required:
+      - gap
+      - rank
+      - score
+    Leaders:
+      type: object
+      properties:
+        scope:
+          $ref: '#/components/schemas/LeadersScopeEnum'
+        period:
+          $ref: '#/components/schemas/PeriodEnum'
+        missing:
+          nullable: true
+          description: |-
+            Doira uchun profilda yetishmaydigan ma'lumot
+
+            * `district` - district
+            * `school` - school
+            * `school_pending` - school_pending
+            * `class` - class
+          oneOf:
+          - $ref: '#/components/schemas/MissingEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        count:
+          type: integer
+          description: Doiradagi barcha o'quvchilar
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaderRow'
+        me:
+          allOf:
+          - $ref: '#/components/schemas/LeaderStanding'
+          nullable: true
+        home:
+          $ref: '#/components/schemas/RatingHome'
+      required:
+      - count
+      - home
+      - me
+      - missing
+      - period
+      - results
+      - scope
+    LeadersScopeEnum:
+      enum:
+      - country
+      - region
+      - district
+      - school
+      - class
+      type: string
+      description: |-
+        * `country` - country
+        * `region` - region
+        * `district` - district
+        * `school` - school
+        * `class` - class
     LevelCount:
       type: object
       properties:
@@ -11329,6 +11480,18 @@ components:
       - failed
       - pdf_bookmarks
       - pdf_progress
+    MissingEnum:
+      enum:
+      - district
+      - school
+      - school_pending
+      - class
+      type: string
+      description: |-
+        * `district` - district
+        * `school` - school
+        * `school_pending` - school_pending
+        * `class` - class
     MistakeAnswer:
       type: object
       properties:
@@ -15486,7 +15649,7 @@ components:
       type: object
       properties:
         scope:
-          $ref: '#/components/schemas/ScopeEnum'
+          $ref: '#/components/schemas/RatingScopeEnum'
         period:
           $ref: '#/components/schemas/PeriodEnum'
         count:
@@ -15514,6 +15677,41 @@ components:
       - period
       - results
       - scope
+    RatingHome:
+      type: object
+      description: Foydalanuvchining o'z hududi — doira nomlari va «ma'lumot yetishmaydi»
+        holati uchun.
+      properties:
+        is_student:
+          type: boolean
+        region:
+          allOf:
+          - $ref: '#/components/schemas/RatingPlace'
+          nullable: true
+        district:
+          allOf:
+          - $ref: '#/components/schemas/RatingPlace'
+          nullable: true
+        school:
+          allOf:
+          - $ref: '#/components/schemas/RatingSchool'
+          nullable: true
+        school_pending:
+          type: boolean
+          description: Maktab raqami admin tasdig'ini kutmoqda
+        grade:
+          type: integer
+          nullable: true
+        class_letter:
+          type: string
+      required:
+      - class_letter
+      - district
+      - grade
+      - is_student
+      - region
+      - school
+      - school_pending
     RatingMe:
       type: object
       properties:
@@ -15644,6 +15842,20 @@ components:
       - id
       - name
       - number
+    RatingScopeEnum:
+      enum:
+      - regions
+      - districts
+      - schools
+      - classes
+      - students
+      type: string
+      description: |-
+        * `regions` - regions
+        * `districts` - districts
+        * `schools` - schools
+        * `classes` - classes
+        * `students` - students
     RatingStanding:
       type: object
       properties:
@@ -15994,20 +16206,6 @@ components:
       required:
       - district
       - number
-    ScopeEnum:
-      enum:
-      - regions
-      - districts
-      - schools
-      - classes
-      - students
-      type: string
-      description: |-
-        * `regions` - regions
-        * `districts` - districts
-        * `schools` - schools
-        * `classes` - classes
-        * `students` - students
     SessionFinishRequestRequest:
       type: object
       properties:

@@ -5634,7 +5634,7 @@
   },
   "rating": {
     "title": "Reyting",
-    "lead": "Viloyatdan sinfgacha. Maktab va sinfda eng yaxshi 20 o'quvchi, tuman va viloyatda 100 tasi hisoblanadi.",
+    "lead": "O'zbekiston, viloyat, tuman, maktab va sinfdagi o'rningiz. «Bellashuv»da maktablar va hududlar bellashadi.",
     "period": "Davr",
     "month": "Shu oy",
     "all": "Umumiy",
@@ -5655,7 +5655,39 @@
     "pagination": "Sahifalar",
     "prev": "Oldingi",
     "next": "Keyingi",
-    "pageOf": "{page} / {pages}"
+    "pageOf": "{page} / {pages}",
+    "tabsLabel": "Reyting bo'limlari",
+    "tabs": {
+      "global": "Global",
+      "school": "Maktabim",
+      "contest": "Bellashuv"
+    },
+    "scopeLabel": "Doira",
+    "scopes": {
+      "country": "O'zbekiston",
+      "region": "Viloyatim",
+      "district": "Tumanim",
+      "school": "Maktabim",
+      "class": "Sinfim"
+    },
+    "standing": {
+      "title": "Sizning o'rningiz",
+      "of": "{count} o'quvchi ichida",
+      "gap": "Oldingi o'ringa {xp} XP qoldi",
+      "first": "Siz eng yuqoridasiz!",
+      "show": "Ro'yxatda ko'rsatish"
+    },
+    "podium": "Eng yaxshi uchtalik",
+    "list": "O'quvchilar ro'yxati",
+    "missing": {
+      "district": "Viloyat va tumaningiz ko'rsatilmagan. Profilga kiriting, shunda hududingiz reytingini ko'rasiz.",
+      "school": "Maktabingiz ko'rsatilmagan. Profilga kiriting, shunda maktab va sinf reytingini ko'rasiz.",
+      "school_pending": "Maktabingiz admin tasdig'ini kutmoqda. Tasdiqlangach maktab va sinf reytingi shu yerda chiqadi.",
+      "class": "Sinfingiz ko'rsatilmagan. Profilga kiriting, shunda sinfdoshlaringiz bilan bellashasiz."
+    },
+    "fillProfile": "Profilni to'ldirish",
+    "emptyBoard": "Hali hech kim XP to'plamagan. Darslik bo'yicha test yechib, birinchi bo'ling!",
+    "startQuiz": "Darsliklarga o'tish"
   },
   "level": {
     "title": "Daraja tizimi",

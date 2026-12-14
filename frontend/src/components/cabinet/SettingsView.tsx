@@ -63,7 +63,14 @@ const TEXT_SAMPLE = { s: "text-sm", m: "text-base", l: "text-lg" } as const;
  * Sozlamalar: tepada profil kartasi, pastda guruhlangan ro'yxatlar. Har qator o'z modalini ochadi
  * (telefonda pastdan chiqadigan sheet) — sahifaning o'zi uzun formalarsiz, qisqa va tushunarli.
  */
-export function SettingsView({ googleClientId }: { googleClientId?: string }) {
+/** `?tahrir=profil` — profil oynasi ochiq holda (reytingdagi «Profilni to'ldirish»dan). */
+export function SettingsView({
+  googleClientId,
+  openProfile = false,
+}: {
+  googleClientId?: string;
+  openProfile?: boolean;
+}) {
   const t = useTranslations("settings");
   const tt = useTranslations("theme");
   const tl = useTranslations("language");
@@ -82,7 +89,7 @@ export function SettingsView({ googleClientId }: { googleClientId?: string }) {
   const textSize = usePreferencesStore((state) => state.textSize);
   const setTextSize = usePreferencesStore((state) => state.setTextSize);
 
-  const [dialog, setDialog] = useState<DialogId | null>(null);
+  const [dialog, setDialog] = useState<DialogId | null>(openProfile ? "profile" : null);
   const [loggingOut, setLoggingOut] = useState(false);
   const close = (open: boolean) => !open && !loggingOut && setDialog(null);
 

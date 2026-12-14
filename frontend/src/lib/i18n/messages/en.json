@@ -5634,7 +5634,7 @@
   },
   "rating": {
     "title": "Rating",
-    "lead": "From region to class. Schools and classes count their best 20 students, districts and regions their best 100.",
+    "lead": "Your place in Uzbekistan, your region, district, school and class. In «Contest» schools and areas compete.",
     "period": "Period",
     "month": "This month",
     "all": "All time",
@@ -5655,7 +5655,39 @@
     "pagination": "Pages",
     "prev": "Previous",
     "next": "Next",
-    "pageOf": "{page} / {pages}"
+    "pageOf": "{page} / {pages}",
+    "tabsLabel": "Rating sections",
+    "tabs": {
+      "global": "Global",
+      "school": "My school",
+      "contest": "Contest"
+    },
+    "scopeLabel": "Scope",
+    "scopes": {
+      "country": "Uzbekistan",
+      "region": "My region",
+      "district": "My district",
+      "school": "My school",
+      "class": "My class"
+    },
+    "standing": {
+      "title": "Your place",
+      "of": "among {count} students",
+      "gap": "{xp} XP to the next place",
+      "first": "You're at the top!",
+      "show": "Show in list"
+    },
+    "podium": "Top three",
+    "list": "Student list",
+    "missing": {
+      "district": "Your region and district aren't set. Add them to your profile to see your area's rating.",
+      "school": "Your school isn't set. Add it to your profile to see the school and class rating.",
+      "school_pending": "Your school is waiting for admin approval. Once approved, the school and class rating will appear here.",
+      "class": "Your class isn't set. Add it to your profile to compete with classmates."
+    },
+    "fillProfile": "Complete profile",
+    "emptyBoard": "No one has earned XP yet. Solve a textbook quiz and be the first!",
+    "startQuiz": "Go to textbooks"
   },
   "level": {
     "title": "Level system",
