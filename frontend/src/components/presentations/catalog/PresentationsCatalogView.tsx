@@ -65,7 +65,7 @@ function CountBadge({ count, selected }: { count: number; selected: boolean }) {
 }
 
 /**
- * `/taqdimotlar`: darsliklardagi mavzular taqdimotlari. Qidiruv (300 ms), sinf va fan chiplari
+ * `/presentations`: darsliklardagi mavzular taqdimotlari. Qidiruv (300 ms), sinf va fan chiplari
  * (faqat taqdimoti borlari, soni bilan) — hammasi URL'da (`?q=&sinf=&fan=`).
  */
 export function PresentationsCatalogView({

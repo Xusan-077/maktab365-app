@@ -1,54 +1,54 @@
 export const ROUTES = {
   home: "/",
-  textbooks: "/darsliklar",
-  about: "/loyiha-haqida",
-  /** Admin kirish sahifasi (email + parol). O'quvchi/ustoz — `AuthModal` (Google, Telegram). */
-  login: "/kirish",
-  forgotPassword: "/parolni-unutdim",
-  resetPassword: "/parolni-tiklash",
-  verifyEmail: "/email-tasdiqlash",
+  textbooks: "/textbooks",
+  about: "/about",
+  /** Admin kirish sahifasi (email + parol). O'quvchi/teacher — `AuthModal` (Google, Telegram). */
+  login: "/login",
+  forgotPassword: "/forgot-password",
+  resetPassword: "/reset-password",
+  verifyEmail: "/verify-email",
   onboarding: "/onboarding",
-  cabinet: "/kabinet",
+  cabinet: "/student",
   /** O'quvchi paneli ichidagi darsliklar katalogi; kitob tanlansa mundarija xaritasi. */
-  cabinetTextbooks: "/kabinet/darsliklar",
-  cabinetHelp: "/kabinet/yordam",
+  cabinetTextbooks: "/student/textbooks",
+  cabinetHelp: "/student/help",
   /** «Mening xatolarim» va xatolar ustida ishlash. */
-  cabinetMistakes: "/kabinet/xatolar",
-  cabinetRating: "/kabinet/reyting",
+  cabinetMistakes: "/student/mistakes",
+  cabinetRating: "/student/rating",
   /** Daraja tizimi: unvon, darajalar yo'li, nishonlar, XP qoidalari (`?bolim=`). */
-  cabinetLevel: "/kabinet/daraja",
-  teacherRating: "/ustoz/reyting",
-  cabinetMistakesPractice: "/kabinet/xatolar/mashq",
+  cabinetLevel: "/student/level",
+  teacherRating: "/teacher/rating",
+  cabinetMistakesPractice: "/student/mistakes/practice",
   /** O'quvchi paneli: saytdagi taqdimotlar — faqat o'z sinfi. */
-  cabinetPresentations: "/kabinet/taqdimotlar",
-  teacher: "/ustoz",
-  teacherHelp: "/ustoz/yordam",
+  cabinetPresentations: "/student/presentations",
+  teacher: "/teacher",
+  teacherHelp: "/teacher/help",
   /** Panel ichidagi darsliklar katalogi (asosiy sayt katalogiga chiqarmaydi). */
-  teacherTextbooks: "/ustoz/darsliklar",
+  teacherTextbooks: "/teacher/textbooks",
   /** Ustozning shaxsiy taqdimotlari (PDF yuklash, ko'rish). */
-  teacherPresentations: "/ustoz/taqdimotlar",
-  teacherPresentationCatalog: "/ustoz/taqdimotlar/katalog",
-  teacherGameCatalog: "/ustoz/games",
+  teacherPresentations: "/teacher/presentations",
+  teacherPresentationCatalog: "/teacher/presentations/catalog",
+  teacherGameCatalog: "/teacher/games",
   /** Ustozning shaxsiy interaktiv o'yinlari (admin o'yinlaridan alohida). */
-  teacherGames: "/ustoz/oyinlarim",
-  teacherGameNew: "/ustoz/oyinlarim/yangi",
-  settings: "/sozlamalar",
+  teacherGames: "/teacher/my-games",
+  teacherGameNew: "/teacher/my-games/new",
+  settings: "/settings",
   admin: "/admin",
-  search: "/qidiruv",
-  help: "/yordam",
-  /** Alohida aloqa sahifasi yo'q: Yordam sahifasidagi murojaat formasi (`/aloqa` → 308 `/yordam`). */
-  contact: "/yordam#contact",
-  terms: "/shartlar",
-  privacy: "/maxfiylik",
-  offline: "/oflayn",
+  search: "/search",
+  help: "/help",
+  /** Alohida aloqa sahifasi yo'q: Yordam sahifasidagi murojaat formasi (`/aloqa` → 308 `/help`). */
+  contact: "/help#contact",
+  terms: "/terms",
+  privacy: "/privacy",
+  offline: "/offline",
   games: "/games",
-  wordGame: "/games/soz-oyini",
+  wordGame: "/games/word-game",
   /** Ochiq taqdimotlar katalogi (darsliklar mavzulari bo'yicha). */
-  presentations: "/taqdimotlar",
-  /** Taqdimot sahifasi bazasi (`/taqdimot/<id>`); katalog — `presentations`, `/taqdimot` unga 308. */
-  decks: "/taqdimot",
+  presentations: "/presentations",
+  /** Taqdimot sahifasi bazasi (`/presentation/<id>`); katalog — `presentations`, `/presentation` unga 308. */
+  decks: "/presentation",
   /** Kutubxona (maktab darsliklaridan boshqa barcha kitoblar). */
-  books: "/kutubxona",
+  books: "/library",
 } as const;
 
 /** Faqat shu yo'llar (va ichkilari) sessiya talab qiladi; qolgan hamma sahifa ochiq. */
@@ -95,7 +95,7 @@ export const textbooksOf = (base: AppBase) => TEXTBOOKS[base];
 
 /** Darsliklar katalogi (sinf → fan → kitoblar): hamma uchun ochiq, panel ichida ham shu sahifa. */
 export const catalogPath = (base: AppBase = "marketing") => textbooksOf(base);
-/** Sinf bo'yicha katalog: `/darsliklar?sinf=9` (alohida sinf sahifasi yo'q). */
+/** Sinf bo'yicha katalog: `/textbooks?sinf=9` (alohida sinf sahifasi yo'q). */
 export const gradePath = (grade: number, base: AppBase = "marketing") =>
   `${textbooksOf(base)}?sinf=${grade}`;
 
@@ -105,27 +105,27 @@ export interface BookRef {
   slug: string;
 }
 
-/** Kitob sahifasi: `/darsliklar/9/9-sinf-algebra`. */
+/** Kitob sahifasi: `/textbooks/9/9-sinf-algebra`. */
 export const pdfBookPath = (book: BookRef, base: AppBase = "marketing") =>
   `${textbooksOf(base)}/${book.grade}/${book.slug}`;
 
-/** O'qish oynasi: `/darsliklar/9/9-sinf-algebra/oqish?page=N`. */
+/** O'qish oynasi: `/textbooks/9/9-sinf-algebra/read?page=N`. */
 export const readerPath = (book: BookRef, page?: number) =>
-  `${pdfBookPath(book)}/oqish${page && page > 1 ? `?page=${page}` : ""}`;
+  `${pdfBookPath(book)}/read${page && page > 1 ? `?page=${page}` : ""}`;
 
 /** Aynan shu bet (1-bet ham `?page=1` bilan — saqlangan pozitsiyaga o'tib ketmasin). */
 export const readerPagePath = (book: BookRef, page: number) =>
-  `${pdfBookPath(book)}/oqish?page=${Math.max(1, page)}`;
+  `${pdfBookPath(book)}/read?page=${Math.max(1, page)}`;
 
-/** Taqdimot sahifasi: `/taqdimot/<id>[?slayd=N]`. */
+/** Taqdimot sahifasi: `/presentation/<id>[?slayd=N]`. */
 export const deckPath = (id: string, slide?: number) =>
   `${ROUTES.decks}/${id}${slide && slide > 1 ? `?slayd=${slide}` : ""}`;
 
-/** Mavzu taqdimoti: `/darsliklar/9/9-sinf-algebra/taqdimot/<mavzu id>[?slayd=N]`. */
+/** Mavzu taqdimoti: `/textbooks/9/9-sinf-algebra/presentation/<mavzu id>[?slayd=N]`. */
 export const presentationPath = (book: BookRef, topicId: string, slide?: number) =>
-  `${pdfBookPath(book)}/taqdimot/${topicId}${slide && slide > 1 ? `?slayd=${slide}` : ""}`;
+  `${pdfBookPath(book)}/presentation/${topicId}${slide && slide > 1 ? `?slayd=${slide}` : ""}`;
 
-/** Mavzu testi (faqat o'quvchi paneli): `/kabinet/darsliklar/9/9-sinf-algebra/test/<mavzu id>`. */
+/** Mavzu testi (faqat o'quvchi paneli): `/student/textbooks/9/9-sinf-algebra/test/<mavzu id>`. */
 export const topicTestPath = (book: BookRef, chapterId: string) =>
   `${pdfBookPath(book, "kabinet")}/test/${chapterId}`;
 
@@ -147,9 +147,9 @@ export function safeCallbackPath(value: string | null | undefined): string | und
 /** Mavzu slug'i bo'limning UUID'sidan: backend nomsiz `3f2a9c1d0b4e` (12 hex) ni ham qabul qiladi. */
 export const gameTopicSlug = (chapterId: string) => chapterId.replaceAll("-", "").slice(0, 12);
 
-export const WORD_GAME_PLAY_PATH = `${ROUTES.games}/soz-oyini/oynash`;
+export const WORD_GAME_PLAY_PATH = `${ROUTES.games}/word-game/play`;
 
-/** «So'z o'yini» to'plamlari: `/games/soz-oyini/en/a1`. */
+/** «So'z o'yini» to'plamlari: `/games/word-game/en/a1`. */
 export const wordSetsPath = (language: string, level: string) =>
   `${ROUTES.wordGame}/${language}/${level.toLowerCase()}`;
 
@@ -160,30 +160,30 @@ export const gameTopicPath = (topicSlug: string) => `${ROUTES.games}/${topicSlug
 export const gamePlayPath = (topicSlug: string, game: string) =>
   `${ROUTES.games}/${topicSlug}/${game}`;
 
-/** O'yin natijasi: `/games/<mavzu>/natija`. */
-export const gameResultPath = (topicSlug: string) => `${ROUTES.games}/${topicSlug}/natija`;
+/** O'yin natijasi: `/games/<mavzu>/result`. */
+export const gameResultPath = (topicSlug: string) => `${ROUTES.games}/${topicSlug}/result`;
 
-/** Ustozning shaxsiy testlari: `/ustoz/testlar/<id>/oynash` va h.k. */
-/** Ustoz taqdimotlari: ro'yxat va ko'rish (`/ustoz/taqdimotlar[/<id>]`). */
+/** Ustozning shaxsiy testlari: `/teacher/testlar/<id>/play` va h.k. */
+/** Ustoz taqdimotlari: ro'yxat va ko'rish (`/teacher/presentations[/<id>]`). */
 export const teacherDeckPaths = {
   list: () => ROUTES.teacherPresentations,
   view: (id: string) => `${ROUTES.teacherPresentations}/${id}`,
 };
 
-/** Ustoz o'yinlari: ro'yxat, yaratish, tahrirlash va o'ynash (`/ustoz/oyinlarim/…`). */
+/** Ustoz o'yinlari: ro'yxat, yaratish, tahrirlash va o'ynash (`/teacher/my-games/…`). */
 export const teacherGamePaths = {
   list: () => ROUTES.teacherGames,
   create: () => ROUTES.teacherGameNew,
-  edit: (id: string) => `${ROUTES.teacherGames}/${id}/tahrirlash`,
-  play: (id: string) => `${ROUTES.teacherGames}/${id}/oynash`,
+  edit: (id: string) => `${ROUTES.teacherGames}/${id}/edit`,
+  play: (id: string) => `${ROUTES.teacherGames}/${id}/play`,
 };
 
-/** Kutubxona kitobi: `/kutubxona/<slug>`. */
+/** Kutubxona kitobi: `/library/<slug>`. */
 export const libraryBookPath = (slug: string) => `${ROUTES.books}/${slug}`;
 
-/** Kutubxona o'qish oynasi: `/kutubxona/<slug>/oqish[?bet=N]`. */
+/** Kutubxona o'qish oynasi: `/library/<slug>/read[?bet=N]`. */
 export const libraryReaderPath = (slug: string, page?: number) =>
-  `${libraryBookPath(slug)}/oqish${page && page > 1 ? `?bet=${page}` : ""}`;
+  `${libraryBookPath(slug)}/read${page && page > 1 ? `?bet=${page}` : ""}`;
 
 /** Id bilan havola (kitob slug'i qo'lda bo'lmagan joylar: yozuvlar, o'qish paneli); sahifa slug'ga yo'naltiradi. */
 export const bookPath = (idOrSlug: string) => `${ROUTES.books}/${idOrSlug}`;

@@ -38,7 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: ROUTES.books, priority: 0.8 },
     { path: ROUTES.about, priority: 0.3 },
     { path: ROUTES.help, priority: 0.3 },
-    // Sinf sahifasi yo'q — kanonik manzil katalog filtri (`/darsliklar?sinf=N`).
+    // Sinf sahifasi yo'q — kanonik manzil katalog filtri (`/textbooks?sinf=N`).
     ...GRADES.filter((grade) => gradesWithBooks.has(grade)).map((grade) => ({
       path: gradePath(grade),
       priority: 0.8,

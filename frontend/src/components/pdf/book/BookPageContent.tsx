@@ -43,7 +43,7 @@ export async function BookPageContent({
   base = "marketing",
 }: {
   params: Promise<{ locale: string; sinf: string; slug: string }>;
-  /** `ustoz` — panel ichidagi sahifa: havollar `/ustoz/darsliklar` da qoladi, SEO yo'q. */
+  /** `ustoz` — panel ichidagi sahifa: havollar `/teacher/textbooks` da qoladi, SEO yo'q. */
   base?: AppBase;
 }) {
   const { locale, sinf, slug } = await params;

@@ -23,9 +23,9 @@ describe("SAMPLE_REF", () => {
 describe("libraryPageRef", () => {
   it("faqat kitob sahifasini tanlaydi", async () => {
     const { libraryPageRef } = await import("./ref");
-    expect(libraryPageRef("/kutubxona/otkan-kunlar")).toBe("otkan-kunlar");
-    expect(libraryPageRef("/kutubxona/otkan-kunlar/")).toBe("otkan-kunlar");
-    expect(libraryPageRef("/kutubxona/otkan-kunlar/oqish")).toBeNull();
-    expect(libraryPageRef("/kutubxona")).toBeNull();
+    expect(libraryPageRef("/library/otkan-kunlar")).toBe("otkan-kunlar");
+    expect(libraryPageRef("/library/otkan-kunlar/")).toBe("otkan-kunlar");
+    expect(libraryPageRef("/library/otkan-kunlar/read")).toBeNull();
+    expect(libraryPageRef("/library")).toBeNull();
   });
 });

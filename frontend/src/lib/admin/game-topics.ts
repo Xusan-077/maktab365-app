@@ -3,7 +3,7 @@ import type { GameTopicKind } from "./types";
 type Raw = { get(name: string): string | null };
 
 /**
- * `/admin/oyinlar` filtrlari: URL'da
+ * `/admin/games` filtrlari: URL'da
  * `?q=&sinf=&fan=<slug>&tur=darslik|erkin&holat=oynaladi|savol-kerak|yashirin|nashrsiz&sahifa=`.
  */
 export interface GameTopicListParams {
@@ -95,7 +95,7 @@ export function topicReadiness(topic: {
   return { state: "unpublished", filled, missing };
 }
 
-/** `/admin/oyinlar` bo'limi: standart — dashboard, mavzular ro'yxati `?bolim=mavzular` yoki filtr bilan. */
+/** `/admin/games` bo'limi: standart — dashboard, mavzular ro'yxati `?bolim=mavzular` yoki filtr bilan. */
 export const TOPICS_SECTION = "bolim=mavzular";
 
 export type GamesAdminSection = "dashboard" | "topics";

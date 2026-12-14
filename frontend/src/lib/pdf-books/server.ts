@@ -117,7 +117,7 @@ async function cachedBookById(id: string): Promise<CachedResult<PdfBookDetail | 
   return captureResult(() => detailOrNull(() => new PdfBooksApi().book(id)), HOOKS);
 }
 
-/** Kitob id bo'yicha (eski `/darsliklar/<uuid>` havolalarini yo'naltirish uchun). */
+/** Kitob id bo'yicha (eski `/textbooks/<uuid>` havolalarini yo'naltirish uchun). */
 export async function getBookById(id: string): Promise<PdfBookDetail | null> {
   return unwrapResult(await cachedBookById(id));
 }
@@ -167,7 +167,7 @@ async function cachedCatalogPage(filters: PdfBookFilters): Promise<CachedResult<
   return captureResult(() => new PdfBooksApi().list(filters), HOOKS);
 }
 
-/** Katalog sahifasi (`/darsliklar`): filtrlar URL'dan, natija har filtr kombinatsiyasi uchun alohida keshlanadi. */
+/** Katalog sahifasi (`/textbooks`): filtrlar URL'dan, natija har filtr kombinatsiyasi uchun alohida keshlanadi. */
 export async function getCatalogPage(filters: PdfBookFilters): Promise<PdfBookPage> {
   return unwrapResult(await cachedCatalogPage(filters));
 }

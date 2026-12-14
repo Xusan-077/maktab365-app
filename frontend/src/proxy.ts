@@ -15,13 +15,14 @@ import {
 } from "@/lib/pdf/legacy-redirect";
 import { libraryPageRef, parseBookRef } from "@/lib/books/ref";
 import { GRADES } from "@/types/catalog";
+import { englishPath } from "@/lib/utils/legacy-paths";
 import { libraryBookPath, pdfBookPath } from "@/lib/utils/routes";
 
 const intlMiddleware = createMiddleware(routing);
 
 const LOCALE_PREFIX = new RegExp(`^/(?:${locales.join("|")})(?=/|$)`);
 
-/** Eski `/darsliklar/<uuid>` uchun yangi o'qish manzili (kitob topilmasa yoki backend javob bermasa `null`). */
+/** Eski `/textbooks/<uuid>` uchun yangi o'qish manzili (kitob topilmasa yoki backend javob bermasa `null`). */
 async function legacyBookRedirect(id: string, search: string): Promise<string | null> {
   try {
     const response = await fetch(`${resolveBaseUrl()}/api/v1/pdf-books/${id}/`, {
@@ -36,7 +37,7 @@ async function legacyBookRedirect(id: string, search: string): Promise<string | 
 }
 
 /**
- * Kitob sahifasi (`/darsliklar/<sinf>/<slug>`) uchun haqiqiy HTTP holati. Sahifa o'zi buni qila
+ * Kitob sahifasi (`/textbooks/<sinf>/<slug>`) uchun haqiqiy HTTP holati. Sahifa o'zi buni qila
  * olmaydi: slug oldindan noma'lum, kontent streaming bilan keladi va status allaqachon 200 bo'ladi
  * (soft 404). Shuning uchun shu yerda: yo'q kitob — 404 (rewrite), boshqa sinfdagi — 308.
  * Backend javob bermasa (tarmoq, 5xx) so'rov sahifaga o'tadi.
@@ -66,7 +67,7 @@ async function bookPageCheck(
 }
 
 /**
- * Kutubxona kitobi sahifasi (`/kutubxona/<ref>`) uchun haqiqiy HTTP holati (sahifa streaming bilan
+ * Kutubxona kitobi sahifasi (`/library/<ref>`) uchun haqiqiy HTTP holati (sahifa streaming bilan
  * keladi — o'zi status bera olmaydi): yo'q kitob — 404, eski UUID havola — slug manziliga 308.
  * Backend javob bermasa (tarmoq, 5xx) so'rov sahifaga o'tadi.
  */
@@ -107,6 +108,13 @@ export default auth(async (request) => {
   const first = pathname.split("/")[1];
   const locale = isLocale(first) ? first : defaultLocale;
   const bare = pathname.replace(LOCALE_PREFIX, "") || "/";
+  // Eski o'zbekcha manzillar: 308, query (email tokenlari ham) o'zgarmaydi. Tilsiz havolaga tilni
+  // keyingi qadamda next-intl tanlaydi.
+  const english = englishPath(bare);
+  if (english) {
+    const prefix = isLocale(first) ? `/${first}` : "";
+    return NextResponse.redirect(new URL(`${prefix}${english}${search}`, origin), 308);
+  }
   // Admin paneli `ADMIN_URL` subdomenida: admin hududi u yerga, qolgani asosiy saytga (307).
   const hostTarget = adminHostRedirect({
     host: request.headers.get("x-forwarded-host") ?? request.headers.get("host"),

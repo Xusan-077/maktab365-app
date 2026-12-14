@@ -24,7 +24,7 @@ const docFailure = vi.hoisted(() => ({ error: null as unknown, reload: vi.fn() }
 
 vi.mock("next/navigation", () => ({ useSearchParams: () => nav.params }));
 vi.mock("@/lib/i18n/navigation", () => ({
-  usePathname: () => "/darsliklar/book-1",
+  usePathname: () => "/textbooks/book-1",
   useRouter: () => ({ replace: nav.replace }),
   Link: ({ href, children }: { href: string; children: ReactNode }) => (
     <a href={href}>{children}</a>
@@ -166,7 +166,7 @@ beforeEach(() => {
   // O'qish oynasi URL'ni `history.replaceState("?…")` bilan yangilaydi (Next router bilan sinxron):
   // testlarda router mock'idek — `nav.replace(<yo'l>?…)`, haqiqiy URL o'zgarmaydi.
   vi.spyOn(window.history, "replaceState").mockImplementation((_state, _unused, url) => {
-    nav.replace(`/darsliklar/book-1${String(url)}`, { scroll: false });
+    nav.replace(`/textbooks/book-1${String(url)}`, { scroll: false });
   });
 });
 afterEach(() => {
@@ -187,7 +187,7 @@ describe("PdfReader", () => {
     setup("page=999");
     expect(await currentPage()).toBe("240");
     await waitFor(() =>
-      expect(nav.replace).toHaveBeenCalledWith("/darsliklar/book-1?page=240", { scroll: false }),
+      expect(nav.replace).toHaveBeenCalledWith("/textbooks/book-1?page=240", { scroll: false }),
     );
   });
 
@@ -196,7 +196,7 @@ describe("PdfReader", () => {
     setup();
     expect(await currentPage()).toBe("37");
     await waitFor(() =>
-      expect(nav.replace).toHaveBeenCalledWith("/darsliklar/book-1?page=37", { scroll: false }),
+      expect(nav.replace).toHaveBeenCalledWith("/textbooks/book-1?page=37", { scroll: false }),
     );
   });
 
@@ -213,11 +213,11 @@ describe("PdfReader", () => {
     await currentPage();
     fireEvent.keyDown(window, { key: "ArrowRight" });
     fireEvent.keyDown(window, { key: "ArrowLeft" });
-    expect(nav.replace).toHaveBeenNthCalledWith(1, "/darsliklar/book-1?page=6", {
+    expect(nav.replace).toHaveBeenNthCalledWith(1, "/textbooks/book-1?page=6", {
       scroll: false,
     });
     // URL (mock) yangilanmagan, lekin ← so'ralgan 6-betdan hisoblanadi.
-    expect(nav.replace).toHaveBeenNthCalledWith(2, "/darsliklar/book-1?page=5", {
+    expect(nav.replace).toHaveBeenNthCalledWith(2, "/textbooks/book-1?page=5", {
       scroll: false,
     });
   });
@@ -251,11 +251,11 @@ describe("PdfReader", () => {
     };
     swipe(300, 100);
     swipe(100, 300);
-    expect(nav.replace).toHaveBeenNthCalledWith(1, "/darsliklar/book-1?page=6", {
+    expect(nav.replace).toHaveBeenNthCalledWith(1, "/textbooks/book-1?page=6", {
       scroll: false,
     });
     // URL (mock) yangilanmagan, lekin ← so'ralgan 6-betdan hisoblanadi.
-    expect(nav.replace).toHaveBeenNthCalledWith(2, "/darsliklar/book-1?page=5", {
+    expect(nav.replace).toHaveBeenNthCalledWith(2, "/textbooks/book-1?page=5", {
       scroll: false,
     });
   });
@@ -363,7 +363,7 @@ describe("PdfReader: mundarija", () => {
       `${status.unread}Algebra50-bet`,
     ]);
     fireEvent.click(items[2]);
-    expect(nav.replace).toHaveBeenCalledWith("/darsliklar/book-1?page=50", { scroll: false });
+    expect(nav.replace).toHaveBeenCalledWith("/textbooks/book-1?page=50", { scroll: false });
     await waitFor(() => expect(screen.queryByTestId("pdf-toc-drawer")).toBeNull());
   });
 
@@ -384,7 +384,7 @@ describe("PdfReader: mundarija", () => {
     await currentPage();
     fireEvent.click(await screen.findByTestId("pdf-toc-open"));
     fireEvent.click((await screen.findAllByTestId("pdf-toc-item"))[0]);
-    expect(nav.replace).toHaveBeenCalledWith("/darsliklar/book-1?page=240", { scroll: false });
+    expect(nav.replace).toHaveBeenCalledWith("/textbooks/book-1?page=240", { scroll: false });
   });
 });
 
@@ -421,7 +421,7 @@ describe("PdfReader: prezentatsiya", () => {
 
     await waitFor(() =>
       expect(nav.replace).toHaveBeenCalledWith(
-        `/darsliklar/book-1?page=5&slides=${SLIDES_ID}&slide=6`,
+        `/textbooks/book-1?page=5&slides=${SLIDES_ID}&slide=6`,
         { scroll: false },
       ),
     );
@@ -434,7 +434,7 @@ describe("PdfReader: prezentatsiya", () => {
     fireEvent.click(within(viewer).getByTestId("slides-next"));
 
     expect(nav.replace).toHaveBeenCalledWith(
-      `/darsliklar/book-1?page=5&slides=${SLIDES_ID}&slide=4`,
+      `/textbooks/book-1?page=5&slides=${SLIDES_ID}&slide=4`,
       { scroll: false },
     );
   });
@@ -445,7 +445,7 @@ describe("PdfReader: prezentatsiya", () => {
 
     fireEvent.click(within(viewer).getByTestId("slides-back"));
 
-    expect(nav.replace).toHaveBeenCalledWith("/darsliklar/book-1?page=12", { scroll: false });
+    expect(nav.replace).toHaveBeenCalledWith("/textbooks/book-1?page=12", { scroll: false });
   });
 
   it("«Yopish» kitobdagi joriy sahifada qoladi", async () => {
@@ -454,7 +454,7 @@ describe("PdfReader: prezentatsiya", () => {
 
     fireEvent.click(within(viewer).getByTestId("slides-close"));
 
-    expect(nav.replace).toHaveBeenCalledWith("/darsliklar/book-1?page=5", { scroll: false });
+    expect(nav.replace).toHaveBeenCalledWith("/textbooks/book-1?page=5", { scroll: false });
   });
 
   it("prezentatsiyasiz yoki noma'lum bo'lim id'si bo'lsa ko'rgich ochilmaydi va URL tozalanadi", async () => {
@@ -462,7 +462,7 @@ describe("PdfReader: prezentatsiya", () => {
 
     await currentPage();
     await waitFor(() =>
-      expect(nav.replace).toHaveBeenCalledWith("/darsliklar/book-1?page=5", { scroll: false }),
+      expect(nav.replace).toHaveBeenCalledWith("/textbooks/book-1?page=5", { scroll: false }),
     );
     expect(screen.queryByTestId("slides-viewer")).toBeNull();
   });
@@ -477,7 +477,7 @@ describe("PdfReader: prezentatsiya", () => {
     expect(buttons).toHaveLength(1); // prezentatsiyasiz bo'limda belgi yo'q
     fireEvent.click(buttons[0]);
     expect(nav.replace).toHaveBeenCalledWith(
-      `/darsliklar/book-1?page=5&slides=${SLIDES_ID}&slide=1`,
+      `/textbooks/book-1?page=5&slides=${SLIDES_ID}&slide=1`,
       { scroll: false },
     );
   });
@@ -609,7 +609,7 @@ describe("PdfReader: zoom, pinch va sahifa boshi", () => {
     fireEvent.touchEnd(area, { touches: [] });
     expect(zoomOf()).toBe("4");
     fireEvent.pointerUp(area, { pointerType: "touch", clientX: 300, clientY: 200 });
-    expect(nav.replace).not.toHaveBeenCalledWith("/darsliklar/book-1?page=6", { scroll: false });
+    expect(nav.replace).not.toHaveBeenCalledWith("/textbooks/book-1?page=6", { scroll: false });
   });
 
   it("uzluksiz rejimda ikki barmoq (pinch): harakat paytida faqat CSS scale (holat o'zgarmaydi), qo'yilganda bir marta zoom", async () => {
@@ -639,7 +639,7 @@ describe("PdfReader: zoom, pinch va sahifa boshi", () => {
     expect(content().style.willChange).toBe("");
     // Pinch tugagan barmoq ko'tarilishi swipe/tap hisoblanmaydi.
     fireEvent.pointerUp(area, { pointerType: "touch", clientX: 300, clientY: 200 });
-    expect(nav.replace).not.toHaveBeenCalledWith("/darsliklar/book-1?page=6", { scroll: false });
+    expect(nav.replace).not.toHaveBeenCalledWith("/textbooks/book-1?page=6", { scroll: false });
   });
 
   it("«⋯» menyusida «Sahifalar», «Oflayn» va «Ulashish»", async () => {
@@ -682,7 +682,7 @@ describe("PdfReader: o'qish rejimlari", () => {
     setup("page=33");
     expect(await currentPage()).toBe("32");
     await waitFor(() =>
-      expect(nav.replace).toHaveBeenCalledWith("/darsliklar/book-1?page=32", { scroll: false }),
+      expect(nav.replace).toHaveBeenCalledWith("/textbooks/book-1?page=32", { scroll: false }),
     );
     // Holat `null`: Next ichki holati uzatilsa `useSearchParams` yangilanmay qoladi.
     expect(
@@ -726,7 +726,7 @@ describe("PdfReader: o'qish rejimlari", () => {
     await currentPage();
     expect((screen.getByTestId("pdf-edge-prev") as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByTestId("pdf-edge-next"));
-    expect(nav.replace).toHaveBeenCalledWith("/darsliklar/book-1?page=2", { scroll: false });
+    expect(nav.replace).toHaveBeenCalledWith("/textbooks/book-1?page=2", { scroll: false });
   });
 
   it("?mode= URL'dan saqlangan tanlovdan ustun", async () => {
@@ -741,7 +741,7 @@ describe("PdfReader: o'qish rejimlari", () => {
     await currentPage();
     fireEvent.click(screen.getByTestId("pdf-view-open"));
     fireEvent.click(screen.getByTestId("pdf-mode-v"));
-    expect(nav.replace).toHaveBeenCalledWith("/darsliklar/book-1?page=32&mode=v", {
+    expect(nav.replace).toHaveBeenCalledWith("/textbooks/book-1?page=32&mode=v", {
       scroll: false,
     });
     expect(window.localStorage.getItem(PREFS_KEY)).toContain('"mode":"v"');
@@ -762,7 +762,7 @@ describe("PdfReader: o'qish rejimlari", () => {
     setup("page=5");
     await currentPage();
     fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(nav.replace).toHaveBeenCalledWith("/darsliklar/book-1?page=6", { scroll: false });
+    expect(nav.replace).toHaveBeenCalledWith("/textbooks/book-1?page=6", { scroll: false });
   });
 });
 
@@ -788,13 +788,13 @@ describe("PdfReader: fokus rejimi, mavzu paneli, suzuvchi panel", () => {
     setup("page=12", { chapters: CHAPTERS });
     await currentPage();
     fireEvent.click(screen.getByTestId("pdf-next"));
-    expect(nav.replace).toHaveBeenLastCalledWith("/darsliklar/book-1?page=13", { scroll: false });
+    expect(nav.replace).toHaveBeenLastCalledWith("/textbooks/book-1?page=13", { scroll: false });
     const slider = screen.getByTestId("reader-slider");
     fireEvent.focus(slider);
     fireEvent.change(slider, { target: { value: "50" } });
     expect(screen.getByTestId("reader-slider-tooltip").textContent).toBe("50-bet · Algebra");
     fireEvent.pointerUp(slider);
-    expect(nav.replace).toHaveBeenLastCalledWith("/darsliklar/book-1?page=50", { scroll: false });
+    expect(nav.replace).toHaveBeenLastCalledWith("/textbooks/book-1?page=50", { scroll: false });
     // Bo'lim boshlanishlari (1-betdagisidan tashqari) belgilangan.
     expect(screen.getAllByTestId("reader-slider-marker")).toHaveLength(2);
   });
@@ -858,7 +858,7 @@ describe("PdfReader: fokus rejimi, mavzu paneli, suzuvchi panel", () => {
     });
     await currentPage();
     fireEvent.click(screen.getByTestId("reader-exercises"));
-    expect(nav.replace).toHaveBeenLastCalledWith("/darsliklar/book-1?page=16", { scroll: false });
+    expect(nav.replace).toHaveBeenLastCalledWith("/textbooks/book-1?page=16", { scroll: false });
   });
 
   it("Aa sozlamalari xotiraga yoziladi: fon, iliq rang", async () => {
@@ -991,7 +991,7 @@ describe("PdfReader: zoom kitob bo'yicha eslab qolinadi", () => {
     expect(nav.replace).not.toHaveBeenCalled();
     // Tugmalar (kitob chetni yopmaydi) ishlaydi.
     fireEvent.click(screen.getByTestId("pdf-edge-next"));
-    expect(nav.replace).toHaveBeenCalledWith("/darsliklar/book-1?page=6", { scroll: false });
+    expect(nav.replace).toHaveBeenCalledWith("/textbooks/book-1?page=6", { scroll: false });
   });
 
   it("boshqa kitobning zoom'i bu kitobga o'tmaydi", async () => {
@@ -1034,7 +1034,7 @@ describe("PdfReader: telefon (360px)", () => {
     const input = within(bar).getByTestId("pdf-page-input");
     fireEvent.change(input, { target: { value: "32" } });
     fireEvent.keyDown(input, { key: "Enter" });
-    expect(nav.replace).toHaveBeenLastCalledWith("/darsliklar/book-1?page=32", { scroll: false });
+    expect(nav.replace).toHaveBeenLastCalledWith("/textbooks/book-1?page=32", { scroll: false });
     expect(bar.ownerDocument.querySelectorAll('[data-testid="pdf-page-input"]')).toHaveLength(1);
   });
 });

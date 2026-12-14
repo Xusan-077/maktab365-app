@@ -27,7 +27,7 @@ export async function otpCodeFor(page: Page, email: string): Promise<string> {
  * tushadi. Alohida ro'yxatdan o'tish sahifasi yo'q: kirish sahifasi email → kod → onboarding.
  */
 export async function registerByCode(page: Page, email: string, name = "E2E O'quvchi") {
-  await page.goto("/uz/kirish");
+  await page.goto("/uz/login");
   const step = page.getByTestId("email-step");
   // Gidratsiyadan oldingi bosish yo'qolishi mumkin — kod sahifasi ochilguncha takrorlanadi.
   await expect(async () => {
@@ -47,13 +47,13 @@ export async function registerByCode(page: Page, email: string, name = "E2E O'qu
   await page.getByRole("combobox", { name: "Sinfingiz" }).click();
   await page.getByRole("option", { name: "9-sinf" }).click();
   await page.getByRole("button", { name: "Davom etish" }).click();
-  await expect(page).toHaveURL(/\/uz\/kabinet$/);
+  await expect(page).toHaveURL(/\/uz\/student$/);
 }
 
 /** `registerByCode` + sozlamalarda parol o'rnatish: keyin `signIn` (email + parol) ishlaydi. */
 export async function register(page: Page, email: string, password: string, name?: string) {
   await registerByCode(page, email, name);
-  await page.goto("/uz/sozlamalar");
+  await page.goto("/uz/settings");
   await page.getByTestId("settings-password").click();
   const setPassword = page.getByTestId("set-password");
   await setPassword.getByLabel("Yangi parol").fill(password);
@@ -62,12 +62,12 @@ export async function register(page: Page, email: string, password: string, name
   await page.keyboard.press("Escape");
   await page.getByTestId("settings-methods").click();
   await expect(page.getByTestId("linked-identities").getByText("Email va parol")).toBeVisible();
-  await page.goto("/uz/kabinet");
-  await expect(page).toHaveURL(/\/uz\/kabinet$/);
+  await page.goto("/uz/student");
+  await expect(page).toHaveURL(/\/uz\/student$/);
 }
 
 export async function signIn(page: Page, email: string, password: string) {
-  await page.goto("/uz/kirish");
+  await page.goto("/uz/login");
   const form = page.getByTestId("login-form");
   const step = page.getByTestId("email-step");
   // Gidratsiyadan oldingi bosish yo'qolishi mumkin — ikkinchi qadam chiqquncha takrorlanadi.
@@ -96,7 +96,7 @@ export async function publishBook(
   await context.clearCookies();
   await signIn(page, options.email, options.password);
 
-  await page.goto("/uz/admin/kitoblar/yangi");
+  await page.goto("/uz/admin/books/new");
   const next = page.getByRole("button", { name: "Davom etish" });
   await page.getByTestId("pdf-grade-9").filter({ visible: true }).click();
   await next.click();
@@ -111,7 +111,7 @@ export async function publishBook(
   await next.click(); // Tavsif va mundarija qadami (ixtiyoriy)
   await page.getByRole("button", { name: "Yuklash va saqlash" }).click();
 
-  await expect(page).toHaveURL(/\/uz\/admin\/kitoblar\/[0-9a-f-]{36}$/, { timeout: 60_000 });
+  await expect(page).toHaveURL(/\/uz\/admin\/books\/[0-9a-f-]{36}$/, { timeout: 60_000 });
   const bookId = new URL(page.url()).pathname.split("/").pop()!;
   await page.getByRole("button", { name: "Nashr qilish" }).click();
   await expect(page.getByRole("button", { name: "Yashirish" })).toBeVisible();

@@ -8,7 +8,7 @@ export type PresentationCard = components["schemas"]["PresentationCard"];
 export type PresentationCardPage = components["schemas"]["PaginatedPresentationCardList"];
 export type PresentationFacets = components["schemas"]["PresentationFacets"];
 
-/** `/taqdimotlar` filtrlari URL'da: `?q=&sinf=&fan=` (darsliklar katalogi bilan bir xil nomlar). */
+/** `/presentations` filtrlari URL'da: `?q=&sinf=&fan=` (darsliklar katalogi bilan bir xil nomlar). */
 export interface PresentationCatalogFilters {
   q?: string;
   grade?: number;
@@ -36,7 +36,7 @@ export function parseCatalogFilters(params: Params): PresentationCatalogFilters 
   return { q, grade, subject };
 }
 
-/** Filtrlar → `/taqdimotlar?q=…&sinf=…&fan=…` (bo'shlari tashlanadi; tartib barqaror). */
+/** Filtrlar → `/presentations?q=…&sinf=…&fan=…` (bo'shlari tashlanadi; tartib barqaror). */
 export function catalogHref(
   filters: PresentationCatalogFilters,
   path: string = ROUTES.presentations,

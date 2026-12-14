@@ -9,7 +9,7 @@ import { ApiError } from "@/lib/api/types";
 import { teacherPresentationQueries } from "@/lib/teacher-presentations/queries";
 import { teacherDeckPaths } from "@/lib/utils/routes";
 
-/** `/ustoz/taqdimotlar/[id]`: o'z taqdimotini to'liq ekranli pleerda ko'rish (proyektor uchun). */
+/** `/teacher/presentations/[id]`: o'z taqdimotini to'liq ekranli pleerda ko'rish (proyektor uchun). */
 export function TeacherPresentationView({ id }: { id: string }) {
   const t = useTranslations("teacherPresentations.view");
   const query = useQuery(teacherPresentationQueries.detail(id));

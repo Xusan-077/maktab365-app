@@ -13,14 +13,14 @@ function memory() {
 describe("return-to", () => {
   it("saqlaydi va bir marta qaytaradi", () => {
     const store = memory();
-    expect(saveReturnTo("/uz/kitoblar/yozuvlarim?tur=note", 1000, store)).toBe(true);
-    expect(takeReturnTo(2000, store)).toBe("/uz/kitoblar/yozuvlarim?tur=note");
+    expect(saveReturnTo("/uz/books/yozuvlarim?tur=note", 1000, store)).toBe(true);
+    expect(takeReturnTo(2000, store)).toBe("/uz/books/yozuvlarim?tur=note");
     expect(takeReturnTo(2000, store)).toBeNull();
   });
 
   it("muddati o'tgan yozuv qaytarilmaydi", () => {
     const store = memory();
-    saveReturnTo("/uz/kitoblar", 1000, store);
+    saveReturnTo("/uz/books", 1000, store);
     expect(takeReturnTo(1000 + RETURN_TO_TTL_MS + 1, store)).toBeNull();
   });
 
@@ -29,8 +29,8 @@ describe("return-to", () => {
     for (const home of ["/", "/uz", "/uz/", "/uz?kirish=1", "/uz-Cyrl"]) {
       expect(saveReturnTo(home, 1, store)).toBe(false);
     }
-    expect(saveReturnTo("/uz/darsliklar", 1, store)).toBe(true);
-    expect(takeReturnTo(2, store)).toBe("/uz/darsliklar");
+    expect(saveReturnTo("/uz/textbooks", 1, store)).toBe(true);
+    expect(takeReturnTo(2, store)).toBe("/uz/textbooks");
   });
 
   it("tashqi yoki yaroqsiz yo'l saqlanmaydi", () => {
@@ -43,7 +43,7 @@ describe("return-to", () => {
 
   it("kirish va onboarding sahifalari saqlanmaydi", () => {
     const store = memory();
-    for (const path of ["/uz/kirish", "/uz/kirish?x=1", "/ru/onboarding", "/uz/kod"]) {
+    for (const path of ["/uz/login", "/uz/login?x=1", "/ru/onboarding", "/uz/kod"]) {
       expect(saveReturnTo(path, 1, store)).toBe(false);
     }
   });
@@ -52,14 +52,14 @@ describe("return-to", () => {
     const store = memory();
     store.setItem("maktab365-return-to", "{oops");
     expect(takeReturnTo(1, store)).toBeNull();
-    expect(saveReturnTo("/uz/kitoblar", 1, null)).toBe(false);
+    expect(saveReturnTo("/uz/books", 1, null)).toBe(false);
     expect(takeReturnTo(1, null)).toBeNull();
   });
 
   it("faqat panel bosh sahifasi qaytish nuqtasi", () => {
-    expect(isReturnLanding("/uz/kabinet")).toBe(true);
-    expect(isReturnLanding("/ru/ustoz")).toBe(true);
-    expect(isReturnLanding("/uz/kabinet/oyinlar")).toBe(false);
-    expect(isReturnLanding("/uz/kitoblar")).toBe(false);
+    expect(isReturnLanding("/uz/student")).toBe(true);
+    expect(isReturnLanding("/ru/teacher")).toBe(true);
+    expect(isReturnLanding("/uz/student/games")).toBe(false);
+    expect(isReturnLanding("/uz/books")).toBe(false);
   });
 });

@@ -123,13 +123,13 @@ describe("PdfBookWizard", () => {
     expect((screen.getByRole("button", { name: t.next }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("sinfda fan yo'q bo'lsa tushuntirish va /admin/fanlar havolasi chiqadi", async () => {
+  it("sinfda fan yo'q bo'lsa tushuntirish va /admin/subjects havolasi chiqadi", async () => {
     setup();
     fireEvent.click(screen.getByTestId("pdf-grade-1"));
     fireEvent.click(screen.getByRole("button", { name: t.next }));
     expect(await screen.findByText(t.noSubjects)).toBeTruthy();
     expect(screen.getByRole("link", { name: t.manageSubjects }).getAttribute("href")).toBe(
-      "/admin/fanlar",
+      "/admin/subjects",
     );
   });
 
@@ -138,7 +138,7 @@ describe("PdfBookWizard", () => {
     await toDetailsStep();
     fireEvent.click(screen.getByTestId("pdf-skip-details"));
 
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin/kitoblar/book-1"));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin/books/book-1"));
     expect(api.createPdfBook).toHaveBeenCalledWith({
       title: { uz: "Algebra 5" },
       grade: 5,
@@ -171,7 +171,7 @@ describe("PdfBookWizard", () => {
     fillRow(1, "Maqsad", "2");
     fireEvent.click(screen.getByRole("button", { name: t.start }));
 
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin/kitoblar/book-1"));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin/books/book-1"));
     const index = api.updatePdfBook.mock.calls.findIndex(withChapters);
     expect(api.updatePdfBook.mock.calls[index]).toEqual([
       "book-1",
@@ -262,7 +262,7 @@ describe("PdfBookWizard", () => {
     expect(await screen.findByText(td.problems.pageExceeds.replace("{pages}", "3"))).toBeTruthy();
     fillRow(0, "Oxiri", "3");
     fireEvent.click(screen.getByRole("button", { name: t.retry }));
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin/kitoblar/book-1"));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin/books/book-1"));
     expect(api.createPdfBook).toHaveBeenCalledTimes(1);
     expect(upload.uploadPdf).toHaveBeenCalledTimes(1);
   });
@@ -299,7 +299,7 @@ describe("PdfBookWizard", () => {
     expect(router.push).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: t.retry }));
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin/kitoblar/book-1"));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin/books/book-1"));
     expect(api.createPdfBook).toHaveBeenCalledTimes(1);
     expect(upload.uploadPdf).toHaveBeenCalledTimes(2);
   });

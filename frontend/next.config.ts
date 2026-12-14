@@ -16,65 +16,75 @@ const LOCALE = ":locale(uz|uz-Cyrl|ru|en)";
  */
 const MOVED: { source: string; destination: string }[] = [
   // PDF darsliklar asosiy "Darsliklar" bo'limiga ko'chdi
-  { source: `/${LOCALE}/pdf-kitoblar`, destination: "/:locale/darsliklar" },
-  { source: `/${LOCALE}/pdf-kitoblar/:id`, destination: "/:locale/darsliklar/:id" },
+  { source: `/${LOCALE}/pdf-kitoblar`, destination: "/:locale/textbooks" },
+  { source: `/${LOCALE}/pdf-kitoblar/:id`, destination: "/:locale/textbooks/:id" },
   // Eski kitob/mavzu sahifalari: `/darsliklar/{kitob}/{mavzu}`. Sinf (`9`) bilan boshlangan yo'llar
   // yangi `/darsliklar/{sinf}/{slug}` manzillari — ularga tegilmaydi. (Pattern ichida `$` butun
   // yo'l oxirini bildiradi, shuning uchun sinf bo'lagi `/` bilan tekshiriladi.)
   {
     source: `/${LOCALE}/darsliklar/:book((?![0-9]{1,2}/)[^/]+)/:topic`,
-    destination: "/:locale/darsliklar",
+    destination: "/:locale/textbooks",
   },
   // Sinf sahifasi yo'q: `/darsliklar/9` → katalog filtri (so'rov parametrlari, masalan `?q=`, saqlanadi)
   {
     source: `/${LOCALE}/darsliklar/:sinf([0-9]{1,2})`,
-    destination: "/:locale/darsliklar?sinf=:sinf",
+    destination: "/:locale/textbooks?sinf=:sinf",
   },
   // Ochiq kitob xaritasi o'quvchi paneliga (`/kabinet/darsliklar/N/<slug>`) ko'chdi: kitob o'qish oynasida ochiladi
   {
     source: `/${LOCALE}/darsliklar/:sinf([0-9]{1,2})/:slug/xarita`,
-    destination: "/:locale/darsliklar/:sinf/:slug/oqish",
+    destination: "/:locale/textbooks/:sinf/:slug/read",
   },
-  { source: `/${LOCALE}/kabinet/xaritam`, destination: "/:locale/kabinet/darsliklar" },
+  { source: `/${LOCALE}/kabinet/xaritam`, destination: "/:locale/student/textbooks" },
   // Alohida aloqa sahifasi yo'q (footer havolasi 404 berardi): murojaat formasi Yordam sahifasida
-  { source: `/${LOCALE}/aloqa`, destination: "/:locale/yordam" },
+  { source: `/${LOCALE}/aloqa`, destination: "/:locale/help" },
   // "Fanlar" sahifasi olib tashlandi: fanlar katalog filtrida (`?fan=`)
-  { source: `/${LOCALE}/fanlar`, destination: "/:locale/darsliklar" },
-  { source: `/${LOCALE}/fanlar/:subject`, destination: "/:locale/darsliklar?fan=:subject" },
+  { source: `/${LOCALE}/fanlar`, destination: "/:locale/textbooks" },
+  { source: `/${LOCALE}/fanlar/:subject`, destination: "/:locale/textbooks?fan=:subject" },
   // Panel ichidagi eski bo'limlar
   // Fanlarim, Natijalar va Saqlanganlar sahifalari olib tashlandi: panel bosh sahifasiga
-  { source: `/${LOCALE}/kabinet/fanlar/:path*`, destination: "/:locale/kabinet" },
-  { source: `/${LOCALE}/kabinet/natijalar`, destination: "/:locale/kabinet" },
-  { source: `/${LOCALE}/kabinet/saqlanganlar`, destination: "/:locale/kabinet" },
-  { source: `/${LOCALE}/kabinet/oyinlar`, destination: "/:locale/kabinet" },
-  { source: `/${LOCALE}/ustoz/saqlanganlar`, destination: "/:locale/ustoz" },
-  { source: `/${LOCALE}/ustoz/fanlar/:path*`, destination: "/:locale/darsliklar" },
-  { source: `/${LOCALE}/ustoz/mavzular`, destination: "/:locale/ustoz" },
+  { source: `/${LOCALE}/kabinet/fanlar/:path*`, destination: "/:locale/student" },
+  { source: `/${LOCALE}/kabinet/natijalar`, destination: "/:locale/student" },
+  { source: `/${LOCALE}/kabinet/saqlanganlar`, destination: "/:locale/student" },
+  { source: `/${LOCALE}/kabinet/oyinlar`, destination: "/:locale/student" },
+  { source: `/${LOCALE}/ustoz/saqlanganlar`, destination: "/:locale/teacher" },
+  { source: `/${LOCALE}/ustoz/fanlar/:path*`, destination: "/:locale/textbooks" },
+  { source: `/${LOCALE}/ustoz/mavzular`, destination: "/:locale/teacher" },
   // Alohida ro'yxatdan o'tish yo'q: email kodi bilan kirganda akkaunt o'zi yaratiladi
-  { source: `/${LOCALE}/royxatdan-otish`, destination: "/:locale/kirish" },
+  { source: `/${LOCALE}/royxatdan-otish`, destination: "/:locale/login" },
+  // Yangi manzillarda ham shu sahifalar yo'q
+  {
+    source: `/${LOCALE}/textbooks/:sinf([0-9]{1,2})`,
+    destination: "/:locale/textbooks?sinf=:sinf",
+  },
+  { source: `/${LOCALE}/presentation`, destination: "/:locale/presentations" },
+  { source: `/${LOCALE}/admin/presentation`, destination: "/:locale/admin/presentations" },
+  { source: `/${LOCALE}/admin/presentations/:id`, destination: "/:locale/admin/presentations" },
+  { source: `/${LOCALE}/admin/library`, destination: "/:locale/admin/books?bolim=kutubxona" },
   // Admin: PDF kitoblar `/admin/kitoblar` ga ko'chdi, mavzu sahifalari yo'q
-  { source: `/${LOCALE}/admin/pdf-kitoblar/:path*`, destination: "/:locale/admin/kitoblar/:path*" },
-  { source: `/${LOCALE}/admin/mavzular/:path*`, destination: "/:locale/admin/kitoblar" },
+  { source: `/${LOCALE}/admin/pdf-kitoblar/yangi`, destination: "/:locale/admin/books/new" },
+  { source: `/${LOCALE}/admin/pdf-kitoblar/:path*`, destination: "/:locale/admin/books/:path*" },
+  { source: `/${LOCALE}/admin/mavzular/:path*`, destination: "/:locale/admin/books" },
   // «Taqdimot qo'shish» sahifasi «Taqdimotlar» ichidagi modalga aylandi; darslik mavzusi
   // (interaktiv) taqdimot muharriri olib tashlandi — eski havolalar ro'yxatga.
-  { source: `/${LOCALE}/admin/taqdimot`, destination: "/:locale/admin/taqdimotlar" },
-  { source: `/${LOCALE}/admin/taqdimotlar/:id`, destination: "/:locale/admin/taqdimotlar" },
+  { source: `/${LOCALE}/admin/taqdimot`, destination: "/:locale/admin/presentations" },
+  { source: `/${LOCALE}/admin/taqdimotlar/:id`, destination: "/:locale/admin/presentations" },
   // Ikkinchi (shablonli) taqdimotlar katalogi yagona `/taqdimotlar` ga birlashdi; taqdimot
   // sahifasi `/taqdimot/<id>` qoladi.
-  { source: `/${LOCALE}/taqdimot`, destination: "/:locale/taqdimotlar" },
+  { source: `/${LOCALE}/taqdimot`, destination: "/:locale/presentations" },
   // Kutubxona va Statistika — endi «Kitoblar» sahifasining tablari (`/kutubxona/<id>` qoladi).
   {
     source: `/${LOCALE}/admin/kutubxona`,
-    destination: "/:locale/admin/kitoblar?bolim=kutubxona",
+    destination: "/:locale/admin/books?bolim=kutubxona",
   },
   {
     source: `/${LOCALE}/admin/statistika`,
-    destination: "/:locale/admin/kitoblar?bolim=analitika",
+    destination: "/:locale/admin/books?bolim=analitika",
   },
   // Shablonlar — endi «Taqdimotlar» sahifasining tabi.
   {
     source: `/${LOCALE}/admin/shablonlar`,
-    destination: "/:locale/admin/taqdimotlar?bolim=shablonlar",
+    destination: "/:locale/admin/presentations?bolim=shablonlar",
   },
 ];
 
@@ -110,8 +120,9 @@ function canonicalHostRedirects() {
 }
 
 const MOVED_301: { source: string; destination: string }[] = [
-  { source: `/${LOCALE}/kitoblar`, destination: "/:locale/kutubxona" },
-  { source: `/${LOCALE}/kitoblar/:path*`, destination: "/:locale/kutubxona/:path*" },
+  { source: `/${LOCALE}/kitoblar`, destination: "/:locale/library" },
+  { source: `/${LOCALE}/kitoblar/:ref/oqish`, destination: "/:locale/library/:ref/read" },
+  { source: `/${LOCALE}/kitoblar/:path*`, destination: "/:locale/library/:path*" },
 ];
 
 const nextConfig: NextConfig = {
@@ -146,7 +157,7 @@ const nextConfig: NextConfig = {
       headers: [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }],
     },
     {
-      source: `/${LOCALE}/:page(kirish|kod|onboarding)`,
+      source: `/${LOCALE}/:page(login|onboarding)`,
       headers: [{ key: "Cache-Control", value: "private, no-cache, no-store, max-age=0" }],
     },
   ],

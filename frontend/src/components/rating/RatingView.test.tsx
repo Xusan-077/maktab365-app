@@ -95,7 +95,7 @@ function setup(search = "") {
         client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
       >
         <MotionProvider>
-          <RatingView base="/kabinet/reyting" />
+          <RatingView base="/student/rating" />
         </MotionProvider>
       </QueryClientProvider>
     </NextIntlClientProvider>,
@@ -150,11 +150,11 @@ describe("RatingView", () => {
   it("doira va tab URL'ga yoziladi, davr saqlanadi", async () => {
     setup("davr=all");
     fireEvent.click(await screen.findByRole("button", { name: "Chilonzor tumani" }));
-    expect(state.replace).toHaveBeenLastCalledWith("/kabinet/reyting?davr=all&doira=tuman", {
+    expect(state.replace).toHaveBeenLastCalledWith("/student/rating?davr=all&doira=tuman", {
       scroll: false,
     });
     fireEvent.click(screen.getByTestId("rating-tab-school"));
-    expect(state.replace).toHaveBeenLastCalledWith("/kabinet/reyting?davr=all&bolim=maktab", {
+    expect(state.replace).toHaveBeenLastCalledWith("/student/rating?davr=all&bolim=maktab", {
       scroll: false,
     });
   });
@@ -182,7 +182,7 @@ describe("RatingView", () => {
     setup("doira=viloyat");
     expect(await screen.findByText(t.missing.district)).toBeTruthy();
     expect(screen.getByRole("link", { name: t.fillProfile }).getAttribute("href")).toBe(
-      "/sozlamalar?tahrir=profil",
+      "/settings?tahrir=profil",
     );
   });
 
@@ -229,7 +229,7 @@ describe("RatingView", () => {
     setup("bolim=bellashuv");
     const rows = await screen.findByTestId("rating-regions");
     expect(rows.querySelector("a")?.getAttribute("href")).toBe(
-      "/kabinet/reyting?bolim=bellashuv&viloyat=1726",
+      "/student/rating?bolim=bellashuv&viloyat=1726",
     );
     expect(state.leaders).not.toHaveBeenCalled();
   });

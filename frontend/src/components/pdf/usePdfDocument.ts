@@ -142,7 +142,7 @@ export function usePdfDocument(bookId: string, enabled = true) {
 }
 
 /**
- * Kutubxona kitobi (`/kitoblar`): shu mexanizm, lekin imzolangan URL `books/<id>/file-url/` dan.
+ * Kutubxona kitobi (`/books`): shu mexanizm, lekin imzolangan URL `books/<id>/file-url/` dan.
  * Oflayn nusxa yo'q.
  */
 export function useLibraryBookDocument(bookId: string, enabled = true) {

@@ -25,7 +25,7 @@ import { ROUTES } from "@/lib/utils/routes";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
-/** `/ustoz/games`: o'yin mavzulari katalogi (panel uslubi; filtrlar URL'da `?q=&grade=&subject=`). */
+/** `/teacher/games`: o'yin mavzulari katalogi (panel uslubi; filtrlar URL'da `?q=&grade=&subject=`). */
 export function TeacherGameCatalogView() {
   const t = useTranslations("games.page");
   const locale = useLocale() as Locale;

@@ -12,7 +12,7 @@ const viewer = vi.hoisted(() => ({ me: undefined as { role: string; grade: numbe
 vi.mock("@/hooks/useMe", () => ({ useMe: () => ({ data: viewer.me }) }));
 
 vi.mock("@/lib/i18n/navigation", () => ({
-  usePathname: () => "/kabinet",
+  usePathname: () => "/student",
   useRouter: () => ({ push: nav.push }),
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
     <a href={href} {...rest}>
@@ -82,7 +82,7 @@ describe("PanelSearch", () => {
     fireEvent.change(input, { target: { value: "algebra" } });
 
     const link = await screen.findByRole("link", { name: /Algebra 9/ });
-    expect(link.getAttribute("href")).toBe("/kabinet/darsliklar/9/9-sinf-algebra");
+    expect(link.getAttribute("href")).toBe("/student/textbooks/9/9-sinf-algebra");
     expect(link.textContent).toContain("9-sinf · Algebra");
     expect(api.list).toHaveBeenCalledWith(expect.objectContaining({ q: "algebra" }));
   });
@@ -96,7 +96,7 @@ describe("PanelSearch", () => {
     fireEvent.submit(input.closest("form")!);
 
     await waitFor(() =>
-      expect(nav.push).toHaveBeenCalledWith("/kabinet/darsliklar/9/9-sinf-algebra"),
+      expect(nav.push).toHaveBeenCalledWith("/student/textbooks/9/9-sinf-algebra"),
     );
   });
 
@@ -113,7 +113,7 @@ describe("PanelSearch", () => {
     const input = setup();
     fireEvent.change(input, { target: { value: "9" } });
     const link = screen.getByRole("link", { name: "9-sinf darsliklari" });
-    expect(link.getAttribute("href")).toBe("/kabinet/darsliklar?sinf=9");
+    expect(link.getAttribute("href")).toBe("/student/textbooks?sinf=9");
     expect(api.list).not.toHaveBeenCalled();
   });
 
@@ -132,11 +132,11 @@ describe("PanelSearch", () => {
     fireEvent.change(input, { target: { value: "alg" } });
 
     const subject = await screen.findByRole("link", { name: "Algebra" });
-    expect(subject.getAttribute("href")).toBe("/kabinet/darsliklar?fan=algebra");
+    expect(subject.getAttribute("href")).toBe("/student/textbooks?fan=algebra");
 
     fireEvent.change(input, { target: { value: "kvadrat" } });
     const section = await screen.findByRole("link", { name: /Kvadrat tenglamalar/ });
-    expect(section.getAttribute("href")).toBe("/darsliklar/9/9-sinf-algebra/oqish?page=12");
+    expect(section.getAttribute("href")).toBe("/textbooks/9/9-sinf-algebra/read?page=12");
     expect(section.textContent).toContain("12-bet");
   });
 

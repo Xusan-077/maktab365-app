@@ -36,18 +36,18 @@ const detail = (over: Partial<PdfBookDetail> = {}): PdfBookDetail => ({
 
 describe("jsonld", () => {
   it("absoluteUrl tilni qo'shadi", () => {
-    expect(absoluteUrl(SITE, "uz", "/darsliklar/9")).toBe("https://maktab365.uz/uz/darsliklar/9");
+    expect(absoluteUrl(SITE, "uz", "/textbooks/9")).toBe("https://maktab365.uz/uz/textbooks/9");
     expect(absoluteUrl(SITE, "ru", "/")).toBe("https://maktab365.uz/ru");
   });
 
   it("BreadcrumbList pozitsiyalari 1 dan", () => {
     const data = breadcrumbList(SITE, "uz", [
       { name: "Bosh sahifa", path: "/" },
-      { name: "Darsliklar", path: "/darsliklar" },
+      { name: "Darsliklar", path: "/textbooks" },
     ]);
     expect(data["@type"]).toBe("BreadcrumbList");
     expect(data.itemListElement.map((x) => x.position)).toEqual([1, 2]);
-    expect(data.itemListElement[1].item).toBe("https://maktab365.uz/uz/darsliklar");
+    expect(data.itemListElement[1].item).toBe("https://maktab365.uz/uz/textbooks");
   });
 
   it("ItemList kitoblarni tilga mos nom va to'liq URL bilan beradi", () => {
@@ -55,7 +55,7 @@ describe("jsonld", () => {
     expect(data.numberOfItems).toBe(1);
     expect(data.itemListElement[0]).toMatchObject({
       name: "Алгебра",
-      url: "https://maktab365.uz/ru/darsliklar/9/9-sinf-algebra",
+      url: "https://maktab365.uz/ru/textbooks/9/9-sinf-algebra",
     });
   });
 
@@ -124,7 +124,7 @@ describe("jsonld: Organization, WebSite, kutubxona kitobi", () => {
       educationalLevel: "9",
       image: "https://cdn/x.webp",
       author: { "@type": "Person", name: "Abdulla Qodiriy" },
-      url: "https://maktab365.uz/uz/kutubxona/otkan-kunlar",
+      url: "https://maktab365.uz/uz/library/otkan-kunlar",
     });
     expect("description" in full).toBe(false);
     const bare = libraryBookJsonLd(SITE, "uz", {

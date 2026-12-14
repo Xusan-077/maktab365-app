@@ -107,7 +107,7 @@ describe("PresentationsCatalogView", () => {
   it("karta pleerga olib boradi va mazmunini ko'rsatadi", async () => {
     setup();
     const link = await screen.findByTestId("presentation-card");
-    expect(link.getAttribute("href")).toBe("/darsliklar/9/9-sinf-algebra/taqdimot/c1");
+    expect(link.getAttribute("href")).toBe("/textbooks/9/9-sinf-algebra/presentation/c1");
     expect(link.textContent).toContain("9-sinf · Algebra");
     expect(link.textContent).toContain("Diskriminantni topamiz");
     expect(link.textContent).toContain("13 slayd");
@@ -123,11 +123,11 @@ describe("PresentationsCatalogView", () => {
     expect(nine.textContent).toContain("2");
     expect(within(grades).queryByRole("button", { name: /5-sinf/ })).toBeNull();
     fireEvent.click(nine);
-    expect(router.replace).toHaveBeenLastCalledWith("/taqdimotlar?sinf=9", { scroll: false });
+    expect(router.replace).toHaveBeenLastCalledWith("/presentations?sinf=9", { scroll: false });
 
     const subjects = screen.getByRole("group", { name: t.subjectLabel });
     fireEvent.click(within(subjects).getByRole("button", { name: /Biologiya/ }));
-    expect(router.replace).toHaveBeenLastCalledWith("/taqdimotlar?fan=biologiya", {
+    expect(router.replace).toHaveBeenLastCalledWith("/presentations?fan=biologiya", {
       scroll: false,
     });
   });
@@ -145,9 +145,9 @@ describe("PresentationsCatalogView", () => {
     fireEvent.click(
       await screen.findByRole("button", { name: t.removeFilter.replace("{name}", "Algebra") }),
     );
-    expect(router.replace).toHaveBeenLastCalledWith("/taqdimotlar?sinf=9", { scroll: false });
+    expect(router.replace).toHaveBeenLastCalledWith("/presentations?sinf=9", { scroll: false });
     fireEvent.click(screen.getAllByRole("button", { name: t.clearAll })[0]!);
-    expect(router.replace).toHaveBeenLastCalledWith("/taqdimotlar", { scroll: false });
+    expect(router.replace).toHaveBeenLastCalledWith("/presentations", { scroll: false });
   });
 
   it("qidiruv kechikish bilan URL'ga yoziladi", async () => {
@@ -159,7 +159,7 @@ describe("PresentationsCatalogView", () => {
     });
     expect(router.replace).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS));
-    expect(router.replace).toHaveBeenLastCalledWith("/taqdimotlar?q=parabola", { scroll: false });
+    expect(router.replace).toHaveBeenLastCalledWith("/presentations?q=parabola", { scroll: false });
   });
 
   it("filtr bo'yicha bo'sh natija — tushuntirish va tozalash tugmasi", async () => {

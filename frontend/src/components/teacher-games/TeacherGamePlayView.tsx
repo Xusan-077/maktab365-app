@@ -18,8 +18,8 @@ import { teacherGameQueries } from "@/lib/teacher-games/queries";
 import { teacherGamePaths } from "@/lib/utils/routes";
 
 /**
- * `/ustoz/oyinlarim/[id]/oynash`: o'yin kartasi va «O'ynash» — admin o'yinlaridagi bir xil modal
- * (jamoalar, savollar soni) ochiladi, so'ng to'liq ekranli o'yin sahnasi (`/games/ustoz~…`).
+ * `/teacher/my-games/[id]/play`: o'yin kartasi va «O'ynash» — admin o'yinlaridagi bir xil modal
+ * (jamoalar, savollar soni) ochiladi, so'ng to'liq ekranli o'yin sahnasi (`/games/teacher~…`).
  */
 export function TeacherGamePlayView({ gameId }: { gameId: string }) {
   const t = useTranslations("teacherGames.play");

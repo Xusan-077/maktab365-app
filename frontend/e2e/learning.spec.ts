@@ -34,7 +34,7 @@ test.describe.serial("O'qish jarayoni", () => {
   });
 
   test("mehmon o'qiydi va saqlaydi → kirgach ma'lumot akkauntda", async ({ page }) => {
-    await page.goto(`/uz/darsliklar/${bookId}?page=4`);
+    await page.goto(`/uz/textbooks/${bookId}?page=4`);
     await expect(page.locator(CURRENT_PAGE)).toHaveAttribute("data-page", "4");
     await page.getByTestId("pdf-bookmark").click();
     await expect(page.getByTestId("pdf-bookmark")).toHaveAttribute("aria-pressed", "true");
@@ -58,7 +58,7 @@ test.describe.serial("O'qish jarayoni", () => {
       .not.toContain(bookId);
 
     // Kabinet bosh sahifasi dashboard'dan: davom ettirish + saqlanganlar tabidagi son.
-    await page.goto("/uz/kabinet");
+    await page.goto("/uz/student");
     await expect(page.getByTestId("continue-card")).toContainText(TITLE);
     await expect(page.getByTestId("continue-card")).toContainText(`4 / ${PAGES}`);
     await expect(page.getByTestId("tab-count-saved")).toHaveText("1");
@@ -70,16 +70,16 @@ test.describe.serial("O'qish jarayoni", () => {
     try {
       await signIn(other, readerEmail, password);
 
-      await other.goto("/uz/kabinet");
+      await other.goto("/uz/student");
       const card = other.getByTestId("continue-card");
       await expect(card).toContainText(TITLE);
       await card.getByRole("link", { name: "Davom ettirish" }).click();
 
-      await expect(other).toHaveURL(/\/uz\/darsliklar\/\d+\/[^/]+\/oqish\?page=4$/);
+      await expect(other).toHaveURL(/\/uz\/textbooks\/\d+\/[^/]+\/read\?page=4$/);
       await expect(other.locator(CURRENT_PAGE)).toHaveAttribute("data-page", "4");
 
       // Saqlanganlar ham shu akkauntda (bosh sahifa paneli).
-      await other.goto("/uz/kabinet");
+      await other.goto("/uz/student");
       await expect(other.getByTestId("saved-books")).toContainText(TITLE);
     } finally {
       await context.close();
@@ -88,7 +88,7 @@ test.describe.serial("O'qish jarayoni", () => {
 
   test("oxirigacha o'qish: katalogda 'O'qilgan'", async ({ page }) => {
     await signIn(page, readerEmail, password);
-    await page.goto(`/uz/darsliklar/${bookId}?page=${PAGES - 1}`);
+    await page.goto(`/uz/textbooks/${bookId}?page=${PAGES - 1}`);
     await expect(page.locator(CURRENT_PAGE)).toHaveAttribute("data-page", String(PAGES - 1));
     await page.getByTestId("pdf-next").click();
     await expect(page.locator(CURRENT_PAGE)).toHaveAttribute("data-page", String(PAGES));
@@ -108,11 +108,11 @@ test.describe.serial("O'qish jarayoni", () => {
       (await apiGet<{ read_status: string }>(page, `/me/pdf-progress/${bookId}`))?.read_status,
     ).toBe("read");
 
-    await page.goto("/uz/darsliklar?sinf=9");
+    await page.goto("/uz/textbooks?sinf=9");
     await expect(page.getByRole("link").filter({ hasText: TITLE })).toContainText("O'qilgan");
 
     // Panel menyusi.
-    await page.goto("/uz/kabinet");
+    await page.goto("/uz/student");
     const menu = page
       .locator("[data-app-sidebar]")
       .getByRole("navigation", { name: "Panel menyusi" });
@@ -126,7 +126,7 @@ test.describe.serial("O'qish jarayoni", () => {
 
   test("rejalar: qo'shish, bajarish, qayta yuklagach saqlanadi", async ({ page }) => {
     await signIn(page, readerEmail, password);
-    await page.goto("/uz/kabinet");
+    await page.goto("/uz/student");
     await page.getByRole("tab", { name: /Rejalar/ }).click();
 
     await page.getByLabel("Reja nomi").fill("Algebra 1-bobni tugatish");
@@ -151,7 +151,7 @@ test.describe.serial("O'qish jarayoni", () => {
     context,
   }) => {
     await signIn(page, readerEmail, password);
-    await page.goto(`/uz/darsliklar/${bookId}?page=2`);
+    await page.goto(`/uz/textbooks/${bookId}?page=2`);
     await expect(page.locator(CURRENT_PAGE)).toHaveAttribute("data-page", "2");
     await expect.poll(() => savedPage(page), { timeout: 15_000 }).toBe(2);
 

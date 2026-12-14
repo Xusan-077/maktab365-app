@@ -21,7 +21,7 @@ vi.mock("./AdminRoleProvider", () => ({ useAdminIdentity: () => identity }));
 vi.mock("@/hooks/useToast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(nav.query) }));
 vi.mock("@/lib/i18n/navigation", () => ({
-  usePathname: () => "/admin/foydalanuvchilar",
+  usePathname: () => "/admin/users",
   useRouter: () => ({ replace: nav.replace }),
 }));
 vi.mock("@/components/ui/motion", async () => {

@@ -51,7 +51,7 @@ describe("BookCard", () => {
   it("kitob sahifasiga havola, nom, muallif, tur va betlar soni", () => {
     setup();
     const card = screen.getByTestId("book-card");
-    expect(card.getAttribute("href")).toBe("/kutubxona/otkan-kunlar");
+    expect(card.getAttribute("href")).toBe("/library/otkan-kunlar");
     expect(card.textContent).toContain("O'tkan kunlar");
     expect(card.textContent).toContain("Abdulla Qodiriy");
     expect(card.textContent).toContain("Badiiy kitoblar · 320 bet");

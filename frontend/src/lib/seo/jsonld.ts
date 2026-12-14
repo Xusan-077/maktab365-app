@@ -6,7 +6,7 @@ import { gradePath, libraryBookPath, pdfBookPath, ROUTES } from "@/lib/utils/rou
 
 export interface Crumb {
   name: string;
-  /** Tilsiz yo'l (`/darsliklar/9`); oxirgi element uchun ham beriladi. */
+  /** Tilsiz yo'l (`/textbooks/9`); oxirgi element uchun ham beriladi. */
   path: string;
 }
 

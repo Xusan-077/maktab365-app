@@ -18,7 +18,7 @@ vi.mock("@/lib/i18n/navigation", () => ({
 vi.mock("@/lib/mistakes/api", () => ({
   mistakesApi: api,
   practicePath: (scope: { subject?: string; chapterId?: string } = {}) =>
-    `/mashq/${scope.subject ?? scope.chapterId ?? ""}`,
+    `/practice/${scope.subject ?? scope.chapterId ?? ""}`,
   mistakeQueries: {
     summary: () => ({ queryKey: ["summary"], queryFn: () => api.summary() }),
     practice: () => ({ queryKey: ["practice"], queryFn: () => api.practice() }),

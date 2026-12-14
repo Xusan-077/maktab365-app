@@ -3,7 +3,7 @@ import type { PdfBookFilters } from "@/lib/pdf-books/api";
 import { GRADES } from "@/types/catalog";
 import { GROUP_URL, SUBJECT_GROUPS, type SubjectGroup } from "./grade-groups";
 
-/** `/darsliklar` katalogi: filtrlar URL'da (server render qiladi), qiymatlar o'zbekcha qisqa nomlar bilan. */
+/** `/textbooks` katalogi: filtrlar URL'da (server render qiladi), qiymatlar o'zbekcha qisqa nomlar bilan. */
 export const CATALOG_PAGE_SIZE = 24;
 
 export const CATALOG_LANGUAGES = ["uz", "ru", "en"] as const;
@@ -19,7 +19,7 @@ const URL_TO_KIND = Object.fromEntries(
 
 export interface CatalogFilters {
   grade?: number;
-  /** Fan slug'i (`/fanlar` dan keladi); katalog panelida boshqaruvi yo'q, faqat belgi sifatida. */
+  /** Fan slug'i (`/subjects` dan keladi); katalog panelida boshqaruvi yo'q, faqat belgi sifatida. */
   subject?: string;
   groups: SubjectGroup[];
   language?: CatalogLanguage;

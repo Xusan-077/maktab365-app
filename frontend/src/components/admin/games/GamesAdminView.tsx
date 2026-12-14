@@ -39,7 +39,7 @@ function SectionNav({ current }: { current: GamesAdminSection }) {
   );
 }
 
-/** `/admin/oyinlar`: «Dashboard» (standart) va «Mavzular» (`?bolim=mavzular` yoki filtrlar). */
+/** `/admin/games`: «Dashboard» (standart) va «Mavzular» (`?bolim=mavzular` yoki filtrlar). */
 export function GamesAdminView() {
   const pathname = usePathname();
   const section = gamesAdminSection(useSearchParams());

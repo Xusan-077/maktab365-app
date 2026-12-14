@@ -5,19 +5,19 @@
  */
 export const PRIVATE_PATHS = [
   "/admin",
-  "/kabinet",
-  "/ustoz",
-  "/sozlamalar",
-  "/kirish",
+  "/student",
+  "/teacher",
+  "/settings",
+  "/login",
   "/onboarding",
-  "/email-tasdiqlash",
-  "/parolni-tiklash",
-  "/parolni-unutdim",
-  "/oflayn",
+  "/verify-email",
+  "/reset-password",
+  "/forgot-password",
+  "/offline",
 ] as const;
 
-/** O'qish oynalari: `/darsliklar/N/<slug>/oqish`, `/kutubxona/<slug>/oqish`, taqdimot, o'yin natijasi. */
-export const PRIVATE_PATTERNS = ["/*/oqish", "/*/taqdimot/", "/*/natija"] as const;
+/** O'qish oynalari: `/textbooks/N/<slug>/read`, `/library/<slug>/read`, taqdimot, o'yin natijasi. */
+export const PRIVATE_PATTERNS = ["/*/read", "/*/presentation/", "/*/result"] as const;
 
 export const ROBOTS_DISALLOW = [
   "/api/",

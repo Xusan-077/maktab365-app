@@ -33,7 +33,7 @@ function setup() {
   render(
     <NextIntlClientProvider locale="uz" messages={uz}>
       <QueryClientProvider client={client}>
-        <NewGameTopicDialog open onOpenChange={vi.fn()} returnTo="/admin/oyinlar?sinf=6" />
+        <NewGameTopicDialog open onOpenChange={vi.fn()} returnTo="/admin/games?sinf=6" />
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
@@ -73,7 +73,7 @@ describe("NewGameTopicDialog", () => {
       expect(admin.createGameTopic).toHaveBeenCalledWith({ title: "Poytaxtlar", grade: 6 }),
     );
     expect(router.push).toHaveBeenCalledWith(
-      "/admin/oyinlar/new1?qaytish=%2Fadmin%2Foyinlar%3Fsinf%3D6",
+      "/admin/games/new1?qaytish=%2Fadmin%2Fgames%3Fsinf%3D6",
     );
   });
 
@@ -114,8 +114,6 @@ describe("NewGameTopicDialog", () => {
     expect(await screen.findByText(t.textbook.exists.replace("{count}", "12"))).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Grafik/ }));
     await waitFor(() => expect(admin.createGameTopic).toHaveBeenCalledWith({ chapter_id: "c3" }));
-    expect(router.push).toHaveBeenCalledWith(
-      "/admin/oyinlar/c3?qaytish=%2Fadmin%2Foyinlar%3Fsinf%3D6",
-    );
+    expect(router.push).toHaveBeenCalledWith("/admin/games/c3?qaytish=%2Fadmin%2Fgames%3Fsinf%3D6");
   });
 });

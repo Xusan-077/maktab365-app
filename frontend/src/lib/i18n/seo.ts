@@ -11,7 +11,7 @@ export function resolveSiteUrl(value: string | undefined): string {
 /** `NEXT_PUBLIC_*` build vaqtida kodga yoziladi: env o'zgarsa qayta deploy kerak. */
 export const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
-/** `pathname` — tilsiz yo'l ("/" yoki "/darsliklar"). */
+/** `pathname` — tilsiz yo'l ("/" yoki "/textbooks"). */
 function localizedPath(locale: Locale, pathname: string): string {
   return pathname === "/" ? `/${locale}` : `/${locale}${pathname}`;
 }

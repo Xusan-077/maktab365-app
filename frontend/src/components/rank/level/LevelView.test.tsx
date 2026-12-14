@@ -68,15 +68,15 @@ describe("LevelView", () => {
     setup("bolim=unvonlar");
     expect(screen.getByRole("tab", { selected: true }).textContent).toBe(t.tabs.badges);
     fireEvent.click(screen.getByRole("tab", { name: t.tabs.rules }));
-    expect(state.replace).toHaveBeenCalledWith("/kabinet/daraja?bolim=xp", { scroll: false });
+    expect(state.replace).toHaveBeenCalledWith("/student/level?bolim=xp", { scroll: false });
     fireEvent.click(screen.getByRole("tab", { name: t.tabs.overview }));
-    expect(state.replace).toHaveBeenLastCalledWith("/kabinet/daraja", { scroll: false });
+    expect(state.replace).toHaveBeenLastCalledWith("/student/level", { scroll: false });
   });
 
   it("strelka tugmasi keyingi tabga o'tkazadi", () => {
     setup("bolim=xp");
     fireEvent.keyDown(screen.getByRole("tablist"), { key: "ArrowRight" });
-    expect(state.replace).toHaveBeenCalledWith("/kabinet/daraja", { scroll: false });
+    expect(state.replace).toHaveBeenCalledWith("/student/level", { scroll: false });
   });
 
   it("darajalar: 33 ta daraja, joriysi ochiq", () => {

@@ -63,7 +63,7 @@ export function PresentationCatalogCard({
   const t = useTranslations("presentationsCatalog");
   const locale = useLocale() as Locale;
   const subject = localized(item.subject_title ?? item.book?.subject?.title, locale);
-  // Darslik mavzusi — darslik ichidagi pleerga; erkin mavzu — `/taqdimot/<id>` sahifasiga.
+  // Darslik mavzusi — darslik ichidagi pleerga; erkin mavzu — `/presentation/<id>` sahifasiga.
   const href =
     item.book && item.chapter_id
       ? presentationPath(item.book, item.chapter_id)

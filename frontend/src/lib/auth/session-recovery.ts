@@ -32,7 +32,7 @@ export function recoverSession(): Promise<boolean> {
 /**
  * Tiklab bo'lmaydigan 401 (backend token/foydalanuvchini tanimaydi, lekin cookie hali "yaroqli":
  * kalit o'zgargan, baza tozalangan, sessiya bekor qilingan). Cookie ham tozalanadi, aks holda proxy
- * `/kirish` dan paneliga qaytaradi va aylana hosil bo'ladi. Parallel so'rovlar uchun bitta marta.
+ * `/login` dan paneliga qaytaradi va aylana hosil bo'ladi. Parallel so'rovlar uchun bitta marta.
  */
 let ending: Promise<void> | null = null;
 
@@ -56,7 +56,7 @@ export const shouldRecover = (status: number) =>
   status === 401 && typeof window !== "undefined" && getApiSession() !== null;
 
 /**
- * Sessiya tugagan: admin hududida — `/kirish?callbackUrl=<joriy sahifa>`, qolgan joyda — bosh sahifa
+ * Sessiya tugagan: admin hududida — `/login?callbackUrl=<joriy sahifa>`, qolgan joyda — bosh sahifa
  * va kirish modali (`/?kirish=1&callbackUrl=…`). Kirish sahifasining o'zida — hech narsa.
  */
 export function redirectToLogin(): void {

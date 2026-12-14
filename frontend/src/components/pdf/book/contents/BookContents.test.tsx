@@ -75,9 +75,9 @@ describe("BookContents", () => {
 
     const current = screen.getByRole("link", { current: "step" });
     expect(current.textContent).toContain("Chiziqli funksiya");
-    expect(current.getAttribute("href")).toBe("/darsliklar/9/algebra/oqish?page=21");
+    expect(current.getAttribute("href")).toBe("/textbooks/9/algebra/read?page=21");
     expect(screen.getByTestId("contents-paragraph-resume").getAttribute("href")).toBe(
-      "/darsliklar/9/algebra/oqish?page=25",
+      "/textbooks/9/algebra/read?page=25",
     );
     expect(screen.getByText(/2 paragraf o‘qilgan/)).toBeTruthy();
   });
@@ -195,10 +195,10 @@ describe("ContentsResumeCard", () => {
     expect(screen.getByText("25 / 60-bet")).toBeTruthy();
     expect(screen.getByText("42% o‘qildi")).toBeTruthy();
     expect(screen.getByTestId("contents-resume-link").getAttribute("href")).toBe(
-      "/darsliklar/9/algebra/oqish?page=25",
+      "/textbooks/9/algebra/read?page=25",
     );
     expect(screen.getByTestId("contents-restart-link").getAttribute("href")).toBe(
-      "/darsliklar/9/algebra/oqish?page=1",
+      "/textbooks/9/algebra/read?page=1",
     );
   });
 });

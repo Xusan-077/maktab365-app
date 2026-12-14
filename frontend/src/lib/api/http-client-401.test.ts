@@ -14,7 +14,7 @@ async function setup(responses: (call: number) => number) {
   vi.stubGlobal("window", {
     location: {
       origin: "http://localhost",
-      pathname: "/uz/kabinet",
+      pathname: "/uz/student",
       search: "?x=1",
       set href(value: string) {
         assigned.push(value);
@@ -52,7 +52,7 @@ describe("brauzerda 401", () => {
     expect(signOut).toHaveBeenCalledTimes(1);
     expect(signOut).toHaveBeenCalledWith({ redirect: false });
     expect(assigned).toEqual([
-      `/uz/?kirish=1&callbackUrl=${encodeURIComponent("/uz/kabinet?x=1")}`,
+      `/uz/?kirish=1&callbackUrl=${encodeURIComponent("/uz/student?x=1")}`,
     ]);
   });
 

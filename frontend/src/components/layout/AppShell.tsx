@@ -38,8 +38,8 @@ function ShellFrame({ children }: { children: ReactNode }) {
 
 /**
  * Shaxsiy panel qobig'i (kabinet, ustoz, sozlamalar): qo'riqchi, chap sidebar, topbar va mobil tab bar.
- * Marketing header/footer bu yerda yo'q. Rol yo'ldan olinadi (`/kabinet` → o'quvchi, `/ustoz` → o'qituvchi);
- * `/sozlamalar` ikkala rolga ochiq.
+ * Marketing header/footer bu yerda yo'q. Rol yo'ldan olinadi (`/student` → o'quvchi, `/teacher` → o'qituvchi);
+ * `/settings` ikkala rolga ochiq.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();

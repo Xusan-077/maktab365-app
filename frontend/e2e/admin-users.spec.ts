@@ -31,11 +31,11 @@ test.describe.serial("Admin: faqat admin panel va foydalanuvchilar", () => {
     await signIn(page, adminEmail, adminPassword);
     await expect(page).toHaveURL(/\/uz\/admin$/);
 
-    for (const path of ["/uz/darsliklar", "/uz/kabinet", "/uz/ustoz", "/uz", "/uz/sozlamalar"]) {
+    for (const path of ["/uz/textbooks", "/uz/student", "/uz/teacher", "/uz", "/uz/settings"]) {
       await page.goto(path);
       await expect(page).toHaveURL(/\/uz\/admin$/);
     }
-    await page.goto("/uz/kirish");
+    await page.goto("/uz/login");
     await expect(page).toHaveURL(/\/uz\/admin$/);
 
     // Yon panel: saytga o'tish havolasi yo'q, faqat chiqish.
@@ -50,7 +50,7 @@ test.describe.serial("Admin: faqat admin panel va foydalanuvchilar", () => {
 
   test("foydalanuvchi yaratadi, rolini o'zgartiradi, bloklaydi va o'chiradi", async ({ page }) => {
     await signIn(page, adminEmail, adminPassword);
-    await page.goto("/uz/admin/foydalanuvchilar");
+    await page.goto("/uz/admin/users");
     await expect(page.getByRole("heading", { name: "Foydalanuvchilar", level: 1 })).toBeVisible();
 
     // --- Yaratish: parolsiz → vaqtinchalik parol bir marta ko'rsatiladi.
@@ -101,7 +101,7 @@ test.describe.serial("Admin: faqat admin panel va foydalanuvchilar", () => {
 
   test("asosiy admin va o'zingiz himoyalangan", async ({ page }) => {
     await signIn(page, adminEmail, adminPassword);
-    await page.goto("/uz/admin/foydalanuvchilar");
+    await page.goto("/uz/admin/users");
     const own = await findUser(page, adminEmail);
     await expect(own).toContainText("Asosiy admin");
     for (const button of await own.getByRole("button").all()) {
@@ -133,7 +133,7 @@ test.describe("Env orqali kirish (ADMIN_EMAIL/ADMIN_PASSWORD)", () => {
   });
 
   test("noto'g'ri parol umumiy xato beradi", async ({ page }) => {
-    await page.goto("/uz/kirish");
+    await page.goto("/uz/login");
     const step = page.getByTestId("email-step");
     const form = page.getByTestId("login-form");
     await expect(async () => {
@@ -145,6 +145,6 @@ test.describe("Env orqali kirish (ADMIN_EMAIL/ADMIN_PASSWORD)", () => {
     await form.getByLabel("Parol", { exact: true }).fill(`${envPassword}-xato`);
     await form.getByRole("button", { name: "Kirish" }).click();
     await expect(page.getByText("Email yoki parol noto'g'ri.")).toBeVisible();
-    await expect(page).toHaveURL(/\/uz\/kirish/);
+    await expect(page).toHaveURL(/\/uz\/login/);
   });
 });

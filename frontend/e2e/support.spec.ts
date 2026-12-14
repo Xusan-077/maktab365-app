@@ -8,7 +8,7 @@ const password = randomPassword();
 
 test.describe("yordam va aloqa", () => {
   test("mehmon: validatsiya, keyin xabar yuborish", async ({ page }) => {
-    await page.goto("/uz/yordam");
+    await page.goto("/uz/help");
     await expect(page.getByRole("heading", { name: "Yordam va aloqa", level: 1 })).toBeVisible();
 
     const form = page.getByTestId("support-form");
@@ -43,7 +43,7 @@ test.describe("yordam va aloqa", () => {
   }) => {
     await register(page, email, password, "E2E Yordam");
 
-    await page.goto("/uz/kabinet/yordam");
+    await page.goto("/uz/student/help");
     // Kirgan foydalanuvchidan email so'ralmaydi.
     await page.getByTestId("help-kind-content_error").click();
     const form = page.getByTestId("support-form");

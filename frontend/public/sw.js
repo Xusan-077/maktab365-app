@@ -10,7 +10,7 @@
  * - Bet rasmlari va matni (ommaviy CDN, URL'da versiya — o'zgarmaydi): cache-first, ochilganlari
  *   `m365-page-images-v1` da; "Oflayn saqlash" nusxasi `maktab365-offline-pages-v1` da.
  */
-const VERSION = "v3";
+const VERSION = "v4";
 const STATIC_CACHE = `m365-static-${VERSION}`;
 const PAGE_CACHE = `m365-pages-${VERSION}`;
 const DATA_CACHE = `m365-data-${VERSION}`;

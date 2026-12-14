@@ -63,17 +63,17 @@ afterEach(cleanup);
 
 describe("GameTopicView", () => {
   it("«Orqaga» kelgan joyga qaytaradi", async () => {
-    search.value = "qaytish=%2Fadmin%2Fkitoblar%2Fb1%2Fmavzu%2Fc1";
+    search.value = "qaytish=%2Fadmin%2Fbooks%2Fb1%2Ftopic%2Fc1";
     setup();
     await screen.findByRole("heading", { name: "Poytaxtlar" });
-    expect(backLink().getAttribute("href")).toBe("/admin/kitoblar/b1/mavzu/c1");
+    expect(backLink().getAttribute("href")).toBe("/admin/books/b1/topic/c1");
   });
 
   it("tashqi qaytish manzili rad etiladi", async () => {
     search.value = "qaytish=https%3A%2F%2Fevil.com";
     setup();
     await screen.findByRole("heading", { name: "Poytaxtlar" });
-    expect(backLink().getAttribute("href")).toBe("/admin/oyinlar");
+    expect(backLink().getAttribute("href")).toBe("/admin/games");
   });
 
   it("erkin mavzu nomi saqlanadi", async () => {
@@ -116,7 +116,7 @@ describe("GameTopicView", () => {
     expect(screen.queryByLabelText(uz.admin.games.create.free.name)).toBeNull();
     expect(
       screen.getByRole("link", { name: new RegExp(t.source.openTopic) }).getAttribute("href"),
-    ).toBe("/admin/kitoblar/b1/mavzu/t1");
+    ).toBe("/admin/books/b1/topic/t1");
   });
 
   it("savollar yetmasa — sinab ko'rish o'chiq", async () => {
@@ -136,14 +136,14 @@ describe("GameTopicView", () => {
   });
 
   it("o'chirilgach qaytish manziliga o'tadi", async () => {
-    search.value = "qaytish=%2Fadmin%2Foyinlar%3Fsinf%3D5";
+    search.value = "qaytish=%2Fadmin%2Fgames%3Fsinf%3D5";
     admin.deleteGameTopic.mockResolvedValue(undefined);
     setup();
     fireEvent.click(await screen.findByRole("button", { name: t.danger.delete }));
     const buttons = await screen.findAllByRole("button", { name: t.danger.delete });
     fireEvent.click(buttons[buttons.length - 1]);
     await waitFor(() => expect(admin.deleteGameTopic).toHaveBeenCalledWith("t1"));
-    expect(router.replace).toHaveBeenCalledWith("/admin/oyinlar?sinf=5");
+    expect(router.replace).toHaveBeenCalledWith("/admin/games?sinf=5");
   });
 
   it("topilmasa — ro'yxatga qaytish", async () => {

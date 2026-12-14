@@ -59,7 +59,7 @@ function AuthBridge({ children }: { children: ReactNode }) {
     tRef.current = t;
   });
 
-  // Boshqa tabda chiqilsa: shu tabdagi shaxsiy ma'lumot keshi tozalanadi va himoyalangan/kirish
+  // Boshqa tabda chiqilsa: shu tabdagi shaxsiy ma'lumot keshi tozalanadi va himoyalangan/login
   // sahifasidan bosh sahifaga o'tiladi; kirilsa — sessiya qayta o'qiladi (kirish sahifasi panelga o'tadi).
   useEffect(
     () =>

@@ -37,7 +37,7 @@ function SectionNav({ current }: { current: BooksAdminSection }) {
 }
 
 /**
- * `/admin/kitoblar`: «Maktab darsliklari» (standart), «Kutubxona» (`?bolim=kutubxona`) va
+ * `/admin/books`: «Maktab darsliklari» (standart), «Kutubxona» (`?bolim=kutubxona`) va
  * «Analitika» (`?bolim=analitika`). Har tabning filtrlari URL'da, bo'lim parametri saqlanadi.
  */
 export function BooksAdminView() {

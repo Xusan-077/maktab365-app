@@ -16,7 +16,7 @@ import { ROUTES } from "@/lib/utils/routes";
 const back =
   "text-link inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold hover:underline";
 
-/** Ochiq taqdimot sahifasi `/taqdimot/<id>`: PDF va PPTX shablonli (tayyor PDF) — pdf.js ko'rgichi. */
+/** Ochiq taqdimot sahifasi `/presentation/<id>`: PDF va PPTX shablonli (tayyor PDF) — pdf.js ko'rgichi. */
 export function DeckPageView({
   id,
   backHref = ROUTES.presentations,
