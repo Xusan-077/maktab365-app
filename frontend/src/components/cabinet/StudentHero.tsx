@@ -1,15 +1,12 @@
 "use client";
 
-import { ArrowRight, Medal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { RankBadge } from "@/components/rank/RankBadge";
 import { CountUp, TierBar, useRankName } from "@/components/rank/rank-ui";
-import { buttonVariants } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useXp } from "@/hooks/useXp";
 import { Link } from "@/lib/i18n/navigation";
 import { rankOf } from "@/lib/ranks/ranks";
-import { cn } from "@/lib/utils/cn";
 import { ROUTES } from "@/lib/utils/routes";
 
 /** Bezak: unvon rangidagi yassi doiralar (gradientsiz). */
@@ -87,20 +84,6 @@ export function StudentHero({ name }: { name: string }) {
           ) : (
             <Skeleton className="h-16 w-full rounded-xl" />
           )}
-
-          <div className="flex flex-wrap gap-2">
-            <Link href={ROUTES.cabinetTextbooks} className={buttonVariants({ size: "lg" })}>
-              {t("home.textbooks")}
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
-            <Link
-              href={ROUTES.cabinetLevel}
-              className={cn(buttonVariants({ variant: "secondary", size: "lg" }))}
-            >
-              <Medal className="size-4" aria-hidden />
-              {t("home.myLevel")}
-            </Link>
-          </div>
         </div>
       </div>
     </section>

@@ -589,7 +589,24 @@
     "cancel": "Cancel",
     "signOutTitle": "Sign out?",
     "signOutText": "This device's session will be closed. You'll need a sign-in method to come back.",
-    "confirmSignOut": "Yes, sign out"
+    "confirmSignOut": "Yes, sign out",
+    "contact": {
+      "title": "Contact details",
+      "row": "Phone and email",
+      "notSet": "Not added",
+      "hint": "Optional. Leave your phone number or email if you like; no confirmation needed. Leave a field empty to remove it.",
+      "phone": "Phone number",
+      "email": "Email",
+      "emailPlaceholder": "you@example.com",
+      "verifiedPhone": "Via Telegram",
+      "loginEmail": "Sign-in email",
+      "save": "Save",
+      "failed": "Couldn't save. Please try again.",
+      "errors": {
+        "phone": "Enter the number as +998 90 123 45 67",
+        "email": "Invalid email address"
+      }
+    }
   },
   "cabinet": {
     "title": "Dashboard",
@@ -609,7 +626,6 @@
     },
     "home": {
       "lead": "Read a topic, take its test and level up your rank.",
-      "myLevel": "My level",
       "quickLabel": "Quick links",
       "textbooks": "Textbooks",
       "textbooksNote": "Topic map",
@@ -618,7 +634,9 @@
       "rating": "Rating",
       "ratingNote": "Who's ahead?",
       "level": "Level",
-      "levelNote": "{xp} XP earned"
+      "levelNote": "{xp} XP earned",
+      "libraryLabel": "My library sections",
+      "myLevel": "My level"
     }
   },
   "teacher": {
@@ -893,12 +911,7 @@
       "continue": "Continue",
       "goToLogin": "Sign in",
       "failedTitle": "Couldn't confirm your email",
-      "failedHint": "After signing in you can request a new link from the banner in your dashboard."
-    },
-    "banner": {
-      "text": "Your email isn't confirmed yet. Click the link in the email we sent.",
-      "resend": "Resend",
-      "sent": "Confirmation email sent again"
+      "failedHint": "The link may have expired or already been used. This doesn't affect using the site."
     },
     "telegram": "Continue with Telegram",
     "emailCodeSubmit": "Send code",

@@ -143,6 +143,10 @@ class Profile(UUIDModel):
     onboarded_at = models.DateTimeField(null=True, blank=True)
     # Telegram bot `request_contact` orqali tasdiqlangan raqam (+998XXXXXXXXX); bo'sh — yo'q.
     phone = models.CharField(max_length=13, blank=True, default="")
+    # Foydalanuvchi o'zi kiritgan ixtiyoriy aloqa ma'lumoti: tasdiqlanmaydi, kirish va
+    # akkaunt bog'lashda ishlatilmaydi (shuning uchun `phone` va `User.email` dan alohida).
+    contact_phone = models.CharField(max_length=13, blank=True, default="", db_default="")
+    contact_email = models.EmailField(max_length=254, blank=True, default="", db_default="")
 
     class Meta:
         constraints = [

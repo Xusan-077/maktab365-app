@@ -15,6 +15,7 @@ from apps.schools.serializers import ProfileDistrictSerializer, SchoolSerializer
 
 from . import services
 from .models import ClassLetter, Locale, Profile, Role, User
+from .telegram_login import normalize_phone
 
 MAX_LIST = 30
 ONBOARDING_ROLES = [Role.STUDENT, Role.TEACHER]
@@ -78,6 +79,9 @@ class ProfileSerializer(serializers.ModelSerializer):
             "school_locked_until",
             "needs_school",
             "onboarded_at",
+            "phone",
+            "contact_phone",
+            "contact_email",
         ]
         read_only_fields = fields
 
@@ -106,6 +110,23 @@ class ProfileUpdateSerializer(serializers.Serializer):
     grade = serializers.IntegerField(min_value=1, max_value=11, required=False, allow_null=True)
     subjects = IdListField(required=False)
     grades = GradeListField(required=False)
+    contact_phone = serializers.CharField(
+        max_length=32, required=False, allow_blank=True, help_text="Bo'sh — olib tashlash"
+    )
+    contact_email = serializers.EmailField(
+        max_length=254, required=False, allow_blank=True, help_text="Bo'sh — olib tashlash"
+    )
+
+    def validate_contact_phone(self, value: str) -> str:
+        if not value.strip():
+            return ""
+        phone = normalize_phone(value)
+        if phone is None:
+            raise serializers.ValidationError("invalid_phone")
+        return phone
+
+    def validate_contact_email(self, value: str) -> str:
+        return value.strip().lower()
 
 
 class OnboardingSerializer(serializers.Serializer):

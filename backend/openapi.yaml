@@ -12446,6 +12446,18 @@ components:
             maximum: 11
             minimum: 1
           maxItems: 11
+        contact_phone:
+          type: string
+          description: Bo'sh — olib tashlash
+          maxLength: 32
+        contact_email:
+          description: Bo'sh — olib tashlash
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
     PatchedQuestionAdminRequest:
       type: object
       description: Savol + aniq 4 variant (tartib A..D ro'yxat tartibidan), aniq 1
@@ -14645,9 +14657,21 @@ components:
           format: date-time
           readOnly: true
           nullable: true
+        phone:
+          type: string
+          readOnly: true
+        contact_phone:
+          type: string
+          readOnly: true
+        contact_email:
+          type: string
+          format: email
+          readOnly: true
       required:
       - avatar_url
       - class_letter
+      - contact_email
+      - contact_phone
       - display_name
       - district
       - grade
@@ -14655,6 +14679,7 @@ components:
       - locale
       - needs_school
       - onboarded_at
+      - phone
       - school
       - school_locked_until
       - school_number

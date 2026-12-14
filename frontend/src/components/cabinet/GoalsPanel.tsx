@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Check, Target, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -17,7 +18,12 @@ import { createGoalSchema, GOAL_TITLE_MAX, type GoalFormValues } from "@/lib/val
 import { EmptyText, Panel } from "./Panel";
 
 /** Shaxsiy rejalar: qisqa ro'yxat, "bajarildi" belgisi va yangi reja qo'shish. */
-export function GoalsPanel() {
+function BareShell({ children }: { title: string; children: ReactNode }) {
+  return <div className="flex flex-col gap-4">{children}</div>;
+}
+
+/** `bare` — sarlavhali qobiqsiz (masalan, tab ichida). */
+export function GoalsPanel({ bare = false }: { bare?: boolean }) {
   const t = useTranslations("library.goals");
   const locale = useLocale() as Locale;
   const { toast } = useToast();
@@ -42,8 +48,9 @@ export function GoalsPanel() {
     reset();
   });
 
+  const Shell = bare ? BareShell : Panel;
   return (
-    <Panel title={t("title")}>
+    <Shell title={t("title")}>
       {isPending ? (
         <Skeleton className="h-16 w-full" />
       ) : isError ? (
@@ -118,6 +125,6 @@ export function GoalsPanel() {
           {t("add")}
         </Button>
       </form>
-    </Panel>
+    </Shell>
   );
 }

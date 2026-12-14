@@ -5818,6 +5818,10 @@ export interface components {
             grade?: number | null;
             subjects?: string[];
             grades?: number[];
+            /** @description Bo'sh — olib tashlash */
+            contact_phone?: string;
+            /** @description Bo'sh — olib tashlash */
+            contact_email?: string;
         };
         /** @description Savol + aniq 4 variant (tartib A..D ro'yxat tartibidan), aniq 1 to'g'ri javob. */
         PatchedQuestionAdminRequest: {
@@ -6708,6 +6712,10 @@ export interface components {
             readonly needs_school: boolean;
             /** Format: date-time */
             readonly onboarded_at: string | null;
+            readonly phone: string;
+            readonly contact_phone: string;
+            /** Format: email */
+            readonly contact_email: string;
         };
         ProfileDistrict: {
             code: number;

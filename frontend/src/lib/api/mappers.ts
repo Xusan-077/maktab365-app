@@ -56,6 +56,12 @@ export function toProfileDraft(me: Me): ProfileDraft {
     schoolNumber: profile.school_number ?? undefined,
     lockedUntil: profile.school_locked_until ?? undefined,
     onboarded: Boolean(profile.onboarded_at),
+    contact: {
+      loginEmail: me.email || undefined,
+      verifiedPhone: profile.phone || undefined,
+      phone: profile.contact_phone,
+      email: profile.contact_email,
+    },
   };
 }
 
@@ -76,6 +82,8 @@ export function toProfileUpdateRequest(input: UpdateProfileInput): ProfileUpdate
     ...(input.grade !== undefined && { grade: input.grade }),
     ...(input.subjects !== undefined && { subjects: input.subjects }),
     ...(input.grades !== undefined && { grades: input.grades }),
+    ...(input.contactPhone !== undefined && { contact_phone: input.contactPhone.trim() }),
+    ...(input.contactEmail !== undefined && { contact_email: input.contactEmail.trim() }),
   };
 }
 

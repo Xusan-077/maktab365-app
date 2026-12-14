@@ -32,10 +32,6 @@ export const authClient = {
     return unwrap(await api().POST("/api/v1/auth/email/verify/", { body: { token } }));
   },
 
-  async resendVerification() {
-    return unwrap(await api().POST("/api/v1/auth/email/resend/"));
-  },
-
   async logoutAll() {
     await noContent(await api().POST("/api/v1/auth/logout-all/"));
   },
