@@ -3066,6 +3066,7 @@
   "site": {
     "menu": "Menu",
     "openMenu": "Open menu",
+    "readBook": "Read {title}",
     "breadcrumb": "Breadcrumb",
     "gradeLabel": "Grade {grade}",
     "gradeWord": "grade",

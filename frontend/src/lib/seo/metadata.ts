@@ -10,6 +10,8 @@ export const TITLE_SUFFIX = " | darslik365";
 
 /** Qidiruvga yopiq sahifalar (o'qish oynasi, shaxsiy bo'limlar, kirish, admin). */
 export const NOINDEX: NonNullable<Metadata["robots"]> = { index: false, follow: false };
+/** Qidiruv natijasi kabi sahifalar: indeksga kirmaydi, lekin undagi havolalar yuriladi. */
+export const NOINDEX_FOLLOW: NonNullable<Metadata["robots"]> = { index: false, follow: true };
 
 /** `og:locale` qiymatlari (Open Graph `ll_CC` ko'rinishida). */
 export const OG_LOCALES: Record<Locale, string> = {
@@ -50,7 +52,8 @@ export interface PageSeo {
   /** Meta keywords (tabiiy kalit so'zlar; ortiqcha takrorlamang). */
   keywords?: readonly string[];
   type?: "website" | "book";
-  noindex?: boolean;
+  /** `true` — noindex,nofollow; `"follow"` — noindex, havolalar yuriladi (qidiruv natijalari). */
+  noindex?: boolean | "follow";
   /** Sarlavhaga shablon qo'shimchasi qo'shilmasin (bosh sahifa). */
   absoluteTitle?: boolean;
 }
@@ -86,7 +89,7 @@ export function buildMetadata(seo: PageSeo): Metadata {
       description,
       images: images.map((image) => image.url),
     },
-    ...(seo.noindex ? { robots: NOINDEX } : {}),
+    ...(seo.noindex ? { robots: seo.noindex === "follow" ? NOINDEX_FOLLOW : NOINDEX } : {}),
   };
 }
 

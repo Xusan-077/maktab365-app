@@ -69,6 +69,13 @@ describe("buildMetadata", () => {
     expect(meta.title).toEqual({ absolute: "Darsliklar" });
   });
 
+  it('noindex: "follow" — qidiruv natijasi indekslanmaydi, havolalar yuriladi', () => {
+    expect(buildMetadata({ ...base, noindex: "follow" }).robots).toEqual({
+      index: false,
+      follow: true,
+    });
+  });
+
   it("ru va uz-Cyrl uchun og:locale", () => {
     expect((buildMetadata({ ...base, locale: "ru" }).openGraph as { locale: string }).locale).toBe(
       "ru_RU",

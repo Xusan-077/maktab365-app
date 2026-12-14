@@ -65,8 +65,14 @@ describe("BookCard", () => {
     expect(screen.queryByText(/Nashr/)).toBeNull();
   });
 
-  it("asosiy saytda reader'ga, o'quvchi panelida mundarija xaritasiga olib boradi", () => {
-    expect(setup().getAttribute("href")).toBe("/darsliklar/9/9-sinf-algebra/oqish");
+  it("asosiy saytda muqova reader'ga, nom kitob sahifasiga; panelda butun karta kitob sahifasiga", () => {
+    setup();
+    const read = screen.getByTestId("pdf-book-card-read");
+    expect(read.getAttribute("href")).toBe("/darsliklar/9/9-sinf-algebra/oqish");
+    expect(read.getAttribute("aria-label")).toBe("Algebra — o'qish");
+    expect(screen.getByTestId("pdf-book-card-page").getAttribute("href")).toBe(
+      "/darsliklar/9/9-sinf-algebra",
+    );
     cleanup();
     expect(setup({ base: "kabinet" }).getAttribute("href")).toBe(
       "/kabinet/darsliklar/9/9-sinf-algebra",

@@ -3066,6 +3066,7 @@
   "site": {
     "menu": "Menyu",
     "openMenu": "Menyuni ochish",
+    "readBook": "{title} — o'qish",
     "breadcrumb": "Yo'l",
     "gradeLabel": "{grade}-sinf",
     "gradeWord": "sinf",

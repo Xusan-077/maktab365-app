@@ -3066,6 +3066,7 @@
   "site": {
     "menu": "Меню",
     "openMenu": "Менюни очиш",
+    "readBook": "{title} — ўқиш",
     "breadcrumb": "Йўл",
     "gradeLabel": "{grade}-синф",
     "gradeWord": "синф",
