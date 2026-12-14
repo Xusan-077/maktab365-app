@@ -646,6 +646,19 @@ body {
     transform: translateY(10px);
   }
 }
+/* Onboarding qadamlari: oldinga — o'ngdan, orqaga — chapdan. */
+@keyframes wizard-next {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes wizard-back {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
 @keyframes ui-pop-in {
   from {
     opacity: 0;

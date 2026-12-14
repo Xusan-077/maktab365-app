@@ -1,27 +1,12 @@
 "use client";
 
-import { useMemo } from "react";
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSession } from "next-auth/react";
-import { Controller, useForm, useWatch, type Resolver } from "react-hook-form";
+import { Controller, useWatch } from "react-hook-form";
 import { GraduationCap, UserRound } from "lucide-react";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { MultiSelect } from "@/components/ui/Select";
-import { useToast } from "@/hooks/useToast";
-import { ApiError, getApi } from "@/lib/api";
-import { queryKeys } from "@/lib/api/query-keys";
-import { pdfQueries } from "@/lib/pdf-books/queries";
-import type { Locale } from "@/lib/i18n/config";
-import { getLocalized } from "@/lib/i18n/localized";
-import {
-  OTHER_SCHOOL,
-  profileSchema,
-  toProfileInput,
-  type ProfileFormValues,
-} from "@/lib/validation/profile";
+import { useProfileForm, useSubjectOptions } from "@/hooks/useProfileForm";
 import type { ProfileDraft, User } from "@/types/user";
 import { ClassLetterChips } from "./ClassLetterChips";
 import { GradeChips } from "./GradeChips";
@@ -40,79 +25,18 @@ export interface ProfileFormProps {
 const cardClasses =
   "border-border bg-surface hover:bg-subtle has-[:checked]:border-primary-600 has-[:checked]:bg-primary-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--ring)] flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors";
 
-function defaultsFor(
-  initial: ProfileDraft | null | undefined,
-  defaultName: string,
-): ProfileFormValues {
-  const listed = initial?.schoolId;
-  return {
-    role: initial?.role ?? "student",
-    name: initial?.name || defaultName,
-    region: initial?.region ? String(initial.region) : "",
-    district: initial?.district ? String(initial.district) : "",
-    schoolId: listed ?? (initial?.schoolNumber ? OTHER_SCHOOL : ""),
-    schoolNumber: initial?.schoolNumber ? String(initial.schoolNumber) : "",
-    grade: initial?.grade,
-    classLetter: initial?.classLetter,
-    subjects: initial?.subjects ?? [],
-    grades: (initial?.grades ?? []).map(String),
-  };
-}
-
-/** Onboarding va sozlamalar uchun umumiy forma: rol (o'quvchi/o'qituvchi) va unga mos maydonlar. */
+/** Sozlamalardagi profil formasi (onboarding — `OnboardingWizard`): rol (o'quvchi/o'qituvchi) va unga mos maydonlar. */
 export function ProfileForm({ initial, defaultName = "", submitLabel, onSaved }: ProfileFormProps) {
   const t = useTranslations("onboarding");
-  const locale = useLocale() as Locale;
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
-  const { update: updateSession } = useSession();
-  const { data: subjects } = useQuery(pdfQueries.subjects());
-  const subjectOptions = useMemo(
-    () =>
-      (subjects ?? []).map((subject) => ({
-        value: subject.slug,
-        label: getLocalized(subject.title, locale),
-      })),
-    [subjects, locale],
-  );
-
-  const form = useForm<ProfileFormValues>({
-    resolver: yupResolver(profileSchema) as unknown as Resolver<ProfileFormValues>,
-    defaultValues: defaultsFor(initial, defaultName),
-  });
+  const subjectOptions = useSubjectOptions();
+  const { form, save, lockedUntil, fieldError } = useProfileForm({ initial, defaultName, onSaved });
   const {
     register,
     handleSubmit,
     control,
     formState: { errors },
   } = form;
-  const format = useFormatter();
-  const lockedUntil =
-    initial?.lockedUntil && format.dateTime(new Date(initial.lockedUntil), { dateStyle: "long" });
   const role = useWatch({ control, name: "role" });
-
-  const save = useMutation({
-    mutationFn: async (values: ProfileFormValues) => {
-      const user = await getApi().saveProfile(toProfileInput(values));
-      // Proxy sessiyadagi rol/onboarding'ga tayanadi: navigatsiyadan oldin sessiya yangilansin.
-      // `update()` argumentsiz GET qiladi (trigger yo'q) — shuning uchun ma'lumot beriladi.
-      await updateSession({ refresh: "account" });
-      return user;
-    },
-    onSuccess: (user) => {
-      queryClient.setQueryData(queryKeys.me(), user);
-      queryClient.removeQueries({ queryKey: queryKeys.profileDraft() });
-      onSaved?.(user);
-    },
-    onError: (error) => {
-      const locked = error instanceof ApiError && error.code === "school_change_locked";
-      const title = locked ? t("locked", { date: lockedUntil || "" }) : t("saveFailed");
-      toast({ variant: "error", title });
-    },
-  });
-
-  const fieldError = (message?: string) =>
-    message ? t(`errors.${message}` as "errors.nameRequired") : undefined;
 
   return (
     <form

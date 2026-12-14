@@ -18,6 +18,13 @@ export const OTHER_SCHOOL = "other";
 
 /** Reytingda «Ism F.» chiqadi: ism va familiya kerak. */
 const isFullName = (value = "") => value.trim().split(/\s+/).length >= 2;
+/** Reytingdagi «Ism F.» (backend `public_name` bilan bir xil); ism-familiyaga o'xshamasa — bo'sh. */
+export function publicName(value = ""): string {
+  const words = value.trim().split(/\s+/);
+  if (words.length < 2 || /[\d@_]/.test(value)) return "";
+  return `${words[0]} ${words[1][0].toUpperCase()}.`;
+}
+
 const isSchoolNumber = (value = "") => /^\d{1,4}$/.test(value.trim()) && Number(value) > 0;
 
 /** Xabar kalitlari `onboarding.errors.*` ga mos; matnni forma tilga o'giradi. */
