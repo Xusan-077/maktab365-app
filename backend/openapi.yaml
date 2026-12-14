@@ -5492,6 +5492,7 @@ paths:
       - games
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -5524,6 +5525,7 @@ paths:
       - games
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -5545,6 +5547,7 @@ paths:
       - games
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -5571,6 +5574,7 @@ paths:
       - games
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -5597,6 +5601,7 @@ paths:
         required: true
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -7051,6 +7056,7 @@ paths:
       - vocabulary
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -7101,6 +7107,7 @@ paths:
       - vocabulary
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -7156,6 +7163,7 @@ paths:
       - vocabulary
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -7225,6 +7233,7 @@ paths:
       - vocabulary
       security:
       - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
