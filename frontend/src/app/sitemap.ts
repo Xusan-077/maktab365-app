@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { defaultLocale, locales } from "@/lib/i18n/config";
+import { defaultLocale, locales, type Locale } from "@/lib/i18n/config";
 import { SITE_URL } from "@/lib/i18n/seo";
 import { getAllLibraryBooks } from "@/lib/books/server";
 import { getGameTopics } from "@/lib/games/server";
@@ -8,18 +8,25 @@ import { absoluteUrl } from "@/lib/seo/jsonld";
 import { GRADES } from "@/types/catalog";
 import { gameTopicPath, gradePath, libraryBookPath, pdfBookPath, ROUTES } from "@/lib/utils/routes";
 
-type Entry = { path: string; lastModified?: string; priority: number };
+type Entry = { path: string; lastModified?: string; priority: number; only?: readonly Locale[] };
+
+/**
+ * Kitob, kutubxona va o'yin sahifalarining matni (nomi, tavsifi, PDF) o'zbekcha: `en` va `uz-Cyrl`
+ * nusxalari deyarli takror, Google ularni "Crawled, not indexed" qoldiradi va crawl byudjetini yeydi.
+ * Sitemap'ga faqat `uz` va `ru` kiradi; sahifalar o'zi va `<head>` dagi hreflang o'zgarmaydi.
+ */
+const CONTENT_LOCALES: readonly Locale[] = ["uz", "ru"];
 
 /**
  * Har sahifa barcha tillarda; har til yozuvida boshqa tillar va `x-default` (asosiy til — o'zbekcha)
  * `alternates` sifatida (sahifa `<head>` idagi hreflang bilan bir xil).
  */
-function localized({ path, lastModified, priority }: Entry): MetadataRoute.Sitemap {
+function localized({ path, lastModified, priority, only }: Entry): MetadataRoute.Sitemap {
   const languages: Record<string, string> = Object.fromEntries(
     locales.map((locale) => [locale, absoluteUrl(SITE_URL, locale, path)]),
   );
   languages["x-default"] = absoluteUrl(SITE_URL, defaultLocale, path);
-  return locales.map((locale) => ({
+  return (only ?? locales).map((locale) => ({
     url: absoluteUrl(SITE_URL, locale, path),
     ...(lastModified ? { lastModified } : {}),
     priority,
@@ -55,15 +62,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       path: pdfBookPath(book),
       lastModified: book.published_at ?? undefined,
       priority: 0.7,
+      only: CONTENT_LOCALES,
     })),
     // Kutubxona kitoblari (faqat nashr qilinganlar); lastModified — yaratilgan sana.
     ...libraryBooks.map((book) => ({
       path: libraryBookPath(book.slug),
       lastModified: book.created_at,
       priority: 0.6,
+      only: CONTENT_LOCALES,
     })),
     // O'yin mavzulari (faqat o'ynasa bo'ladiganlar — API shularni beradi).
-    ...gameTopics.map((topic) => ({ path: gameTopicPath(topic.slug), priority: 0.6 })),
+    ...gameTopics.map((topic) => ({
+      path: gameTopicPath(topic.slug),
+      priority: 0.6,
+      only: CONTENT_LOCALES,
+    })),
   ];
   return entries.flatMap(localized);
 }
