@@ -40,7 +40,7 @@ export function LevelView() {
     });
   };
 
-  const items: LevelTabItem[] = (["overview", "levels", "badges", "rules"] as const).map((id) => ({
+  const items: LevelTabItem<LevelTab>[] = (["overview", "levels", "badges", "rules"] as const).map((id) => ({
     id,
     label: t(`tabs.${id}`),
     icon: ICONS[id],

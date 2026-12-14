@@ -76,7 +76,7 @@ Bitta Django monolit: Python 3.12 · Django 5.2 · DRF · drf-spectacular · sim
 
 - «Mening xatolarim» (`services/mistakes.py`): `QuestionProgress.mistake_at` (xato javobda yoziladi, to'g'risida bo'shaydi); `GET /me/mistakes/`, `GET /me/mistakes/practice/` (≤ 10), `POST /me/mistakes/answer/`.
 - XP tarixi: `XpEvent` (har XP berilganda); yig'indisi `QuestionProgress.xp` bilan teng.
-- Reyting (`services/rating.py`, `GET /rating/`, `IsAuthenticated`): TOP 20 (maktab, sinf) / 100 (tuman, viloyat), 5 daqiqa kesh; o'quvchi haqida faqat «Ism F.», XP, `is_mine` — id/email/telefon chiqmaydi.
+- Reyting (`services/rating.py`, `GET /rating/`, `IsAuthenticated`): TOP 20 (maktab, sinf) / 100 (tuman, viloyat), 5 daqiqa kesh; o'quvchi haqida faqat «Ism F.», XP, `is_mine` — id/email/telefon chiqmaydi. O'quvchilar ro'yxati: `GET /rating/leaders/?scope=country|region|district|school|class` (`rating.leaders` — eng yaxshi 100 tasi va hammaning XP'si o'rin uchun, kesh; `leader_standing` — o'rin va `gap`; doira foydalanuvchining o'z profilidan, yetishmasa `missing: district|school|school_pending|class`; qatorda yana faqat `area` (viloyat/tuman nomi) yoki sinf).
 
 ## `apps/schools`
 

@@ -47,7 +47,15 @@ Emailni tasdiqlash shart emas (panelda eslatma banneri yo'q). Sozlamalar → «A
 
 ## Reyting
 
-`/kabinet/reyting`, `/ustoz/reyting` (faqat login): viloyat → tuman → maktab → sinf → o'quvchilar; «Shu oy» va «Umumiy». Maktab va sinf balli — eng yaxshi 20 o'quvchi XP yig'indisi, tuman va viloyat — 100 tasi. O'quvchi «Ism F.» va unvon nishoni bilan chiqadi (ism-familiyaga o'xshamagan qiymat — «O'quvchi»). Tasdiq kutayotgan maktab o'quvchisi viloyat va tumanda hisoblanadi, maktab va sinfda emas. Natija 5 daqiqa keshlanadi.
+`/kabinet/reyting`, `/ustoz/reyting` (faqat login), «Shu oy» va «Umumiy», uchta tab:
+
+- **Global** — o'quvchilar O'zbekiston, o'z viloyati (yoki shahri) va o'z tumani bo'yicha (`GET /rating/leaders/?scope=country|region|district`).
+- **Maktabim** — o'z maktabi va o'z sinfi (`scope=school|class`; ustozda faqat maktab).
+- **Bellashuv** — maktablar va hududlar bellashuvi: viloyat → tuman → maktab → sinf → o'quvchilar (`GET /rating/`).
+
+Global va Maktabimda: o'z o'rni va oldingi o'ringa qancha XP qolgani, eng yaxshi uchtalik, eng yaxshi 100 tasi (0 XP ko'rsatilmaydi, lekin o'rin hisoblanadi). Profilda viloyat/tuman, maktab yoki sinf bo'lmasa, tushuntirish va «Profilni to'ldirish» (`/sozlamalar?tahrir=profil` — profil oynasi ochiq) chiqadi.
+
+Bellashuvda: Maktab va sinf balli — eng yaxshi 20 o'quvchi XP yig'indisi, tuman va viloyat — 100 tasi. O'quvchi «Ism F.» va unvon nishoni bilan chiqadi (ism-familiyaga o'xshamagan qiymat — «O'quvchi»). Tasdiq kutayotgan maktab o'quvchisi viloyat va tumanda hisoblanadi, maktab va sinfda emas. Natija 5 daqiqa keshlanadi.
 
 ## So'z o'yini
 

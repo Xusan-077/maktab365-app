@@ -24,6 +24,7 @@ urlpatterns = [
     ),
     path("me/xp/", quiz_views.XpView.as_view(), name="me-xp"),
     path("rating/", rating_views.RatingView.as_view(), name="rating"),
+    path("rating/leaders/", rating_views.LeadersView.as_view(), name="rating-leaders"),
     path("me/mistakes/", mistake_views.MistakeSummaryView.as_view(), name="me-mistakes"),
     path(
         "me/mistakes/practice/",
