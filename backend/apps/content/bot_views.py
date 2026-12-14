@@ -86,7 +86,7 @@ class BotSearchView(APIView):
         site = settings.FRONTEND_URL
         items = []
         for book in books.select_related("subject").order_by("grade", "subject__order")[:limit]:
-            base = f"{site}/{lang}/darsliklar/{book.grade}/{book.slug}"
+            base = f"{site}/{lang}/textbooks/{book.grade}/{book.slug}"
             items.append(
                 {
                     "id": book.pk,
@@ -98,7 +98,7 @@ class BotSearchView(APIView):
                     "page_count": book.page_count,
                     "size_bytes": book.size_bytes,
                     "url": base,
-                    "read_url": f"{base}/oqish",
+                    "read_url": f"{base}/read",
                 }
             )
         response = Response(BotBookSerializer(items, many=True).data)

@@ -45,8 +45,8 @@ def test_search_returns_links_in_requested_language(bot, catalog):
     assert (
         item["id"] == str(book.pk) and item["title"] == "Алгебра 9" and item["subject"] == "Алгебра"
     )
-    assert item["url"] == "http://frontend.test/ru/darsliklar/9/9-sinf-algebra"
-    assert item["read_url"].endswith("/9-sinf-algebra/oqish")
+    assert item["url"] == "http://frontend.test/ru/textbooks/9/9-sinf-algebra"
+    assert item["read_url"].endswith("/9-sinf-algebra/read")
 
 
 def test_filters_limit_and_short_query(bot, catalog):
