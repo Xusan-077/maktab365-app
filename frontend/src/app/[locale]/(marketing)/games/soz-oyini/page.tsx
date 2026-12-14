@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: ROUTES.wordGame,
     title: t("title"),
     description: t("lead"),
+    noindex: true,
   });
 }
 

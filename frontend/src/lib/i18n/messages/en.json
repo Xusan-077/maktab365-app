@@ -102,7 +102,7 @@
         },
         "games": {
           "q": "How do the games work?",
-          "a": "Games are free and open without sign-up. On the Games page pick a subject and grade, open a topic and play in teams with the whole class — it works well on a projector too."
+          "a": "Games are for teachers: sign in with a teacher account, pick a subject and grade on the Games page, open a topic and play as teams with the whole class — works well on a projector."
         },
         "offline": {
           "q": "Can I read without internet?",
@@ -2684,14 +2684,7 @@
       "sameGrade": "More textbooks for grade {grade}",
       "all": "All",
       "shareMore": "More apps…",
-      "quickActions": "Quick actions",
-      "games": {
-        "title": "Games for this textbook's topics",
-        "lead": "Pick a topic and play with the class: Mystery box, Wheel of luck, Tug of war.",
-        "questions": "{count} questions",
-        "all": "All games",
-        "more": "{count} more topics"
-      }
+      "quickActions": "Quick actions"
     },
     "controls": {
       "label": "Reading settings",
@@ -3334,10 +3327,7 @@
       "mistakesTitle": "Mistakes ({count})",
       "yourAnswer": "Your answer: {answer}",
       "rightAnswer": "Right answer: {answer}",
-      "restart": "Try again with new questions",
-      "loginLead": "Sign in to take the test and earn XP.",
-      "login": "Sign in",
-      "quizLead": "3 lives, stars and XP · the map test"
+      "restart": "Try again with new questions"
     }
   },
   "presentation": {
@@ -3691,7 +3681,8 @@
       "howStep3": "Correct answers earn points; the winning team is revealed at the end.",
       "relatedTitle": "More topics in this subject",
       "allGames": "All games",
-      "metaTitleShort": "{topic} — quiz game"
+      "metaTitleShort": "{topic} — quiz game",
+      "loadError": "Couldn't load the topic. Try reloading the page."
     },
     "groups": {
       "freeTitle": "Free topics",
@@ -3701,6 +3692,11 @@
       "showLess": "Show less",
       "topicsPartial": "{count}+ topics",
       "chapter": "Chapter"
+    },
+    "gate": {
+      "title": "For teachers",
+      "text": "Games and tests are open to teacher accounts only.",
+      "login": "Sign in as a teacher"
     }
   },
   "books": {

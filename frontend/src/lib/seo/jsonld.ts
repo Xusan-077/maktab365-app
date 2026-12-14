@@ -1,9 +1,8 @@
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import type { BookDetail } from "@/lib/books/api";
-import type { GameTopic } from "@/lib/games/api";
 import type { PdfBook, PdfBookDetail } from "@/lib/pdf-books/api";
-import { gameTopicPath, gradePath, libraryBookPath, pdfBookPath, ROUTES } from "@/lib/utils/routes";
+import { gradePath, libraryBookPath, pdfBookPath, ROUTES } from "@/lib/utils/routes";
 
 export interface Crumb {
   name: string;
@@ -81,48 +80,6 @@ const STUDENT_AUDIENCE = {
   "@type": "EducationalAudience",
   educationalRole: ["student", "teacher"],
 } as const;
-
-/**
- * O'yin mavzusi (`LearningResource`): darslik mavzusi bo'yicha interaktiv viktorina-o'yin.
- * Darslik mavzusi bo'lsa `isPartOf` — darslik sahifasi (`textbookPath` beriladi).
- */
-export function gameTopicJsonLd(
-  site: string,
-  locale: Locale,
-  topic: GameTopic,
-  {
-    description,
-    subject,
-    textbookPath,
-  }: {
-    description: string;
-    subject: string | null;
-    textbookPath: string | null;
-  },
-) {
-  const url = absoluteUrl(site, locale, gameTopicPath(topic.slug));
-  return {
-    "@context": "https://schema.org",
-    "@type": "LearningResource",
-    name: topic.title,
-    description,
-    url,
-    mainEntityOfPage: url,
-    inLanguage: "uz",
-    learningResourceType: ["Game", "Quiz"],
-    interactivityType: "active",
-    educationalUse: ["practice", "assessment"],
-    educationalLevel: String(topic.grade),
-    teaches: topic.title,
-    isAccessibleForFree: true,
-    audience: STUDENT_AUDIENCE,
-    publisher: { "@id": organizationId(site) },
-    ...(subject ? { about: { "@type": "Thing", name: subject } } : {}),
-    ...(textbookPath
-      ? { isPartOf: { "@type": "Book", url: absoluteUrl(site, locale, textbookPath) } }
-      : {}),
-  };
-}
 
 /** Tashkilot: logo — sayt ikonkasi (kvadrat PNG). */
 export function organizationJsonLd(site: string, name: string, description: string) {

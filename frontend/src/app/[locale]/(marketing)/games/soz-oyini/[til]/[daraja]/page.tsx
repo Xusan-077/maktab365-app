@@ -35,6 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: wordSetsPath(language, level),
     title: `${t("title")} · ${level} · ${t(`languages.${language}`)}`,
     description: t("sets.lead"),
+    noindex: true,
   });
 }
 
