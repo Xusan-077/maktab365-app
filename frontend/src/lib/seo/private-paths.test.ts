@@ -55,9 +55,9 @@ describe("noindex sahifalar", () => {
     }
   });
 
-  it("katalog faqat qidiruv natijasida (`?q=`) noindex,follow", () => {
+  it("katalog faqat qidiruv natijasida (`?q=`) va bo'sh natijada noindex,follow", () => {
     expect(source("(marketing)/darsliklar/page.tsx")).toMatch(
-      /noindex = q \? \("follow" as const\) : undefined/,
+      /noindex = q \|\| \(await isEmptyResult\(filters\)\) \? \("follow" as const\) : undefined/,
     );
   });
 });
