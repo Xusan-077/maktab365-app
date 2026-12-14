@@ -151,3 +151,94 @@ def test_pagination_and_validation(school):
     assert client.get(URL, {"region": 1}).status_code == 404
     assert client.get(URL, {"grade": 5}).status_code == 400
     assert client.get(URL, {"page": 99}).status_code == 404
+
+
+LEADERS = "/api/v1/rating/leaders/"
+
+
+def leaders(user, scope, period="all"):
+    client = APIClient()
+    client.force_authenticate(user)
+    response = client.get(LEADERS, {"scope": scope, "period": period})
+    assert response.status_code == 200, response.content
+    return response.json()
+
+
+def other_school(school):
+    district = District.objects.exclude(region_id=school.district.region_id).first()
+    return School.objects.create(district=district, number=2)
+
+
+def test_leaders_scopes_and_my_standing(school):
+    far = other_school(school)
+    me = student(school, xp=30, name="Ali Valiyev")
+    student(school, xp=50, name="Vali Aliyev", letter="B")
+    student(far, xp=90, name="Olim Karimov")
+
+    country = leaders(me, "country")
+    assert [row["score"] for row in country["results"]] == [90, 50, 30]
+    assert country["results"][0]["area"]["uz"] == str(far.district.region)
+    assert country["me"] == {"rank": 3, "score": 30, "gap": 20}
+    assert country["home"]["school"]["number"] == 1
+
+    region = leaders(me, "region")
+    assert region["count"] == 2
+    assert region["results"][0]["area"]["uz"] == str(school.district)
+
+    school_board = leaders(me, "school")
+    assert [(row["grade"], row["class_letter"]) for row in school_board["results"]] == [
+        (5, "B"),
+        (5, "A"),
+    ]
+    mine = leaders(me, "class")
+    assert mine["count"] == 1
+    assert mine["results"][0]["is_mine"] is True
+    assert mine["me"] == {"rank": 1, "score": 30, "gap": None}
+
+
+def test_leaders_show_only_public_fields(school):
+    me = student(school, xp=10)
+    row = leaders(me, "country")["results"][0]
+    assert set(row) == {
+        "rank",
+        "score",
+        "title",
+        "total_xp",
+        "is_mine",
+        "area",
+        "grade",
+        "class_letter",
+    }
+    assert row["title"] == "Ali V."
+
+
+@pytest.mark.parametrize(
+    ("profile", "scope", "missing"),
+    [
+        ({"district": None, "school": None}, "district", "district"),
+        ({"school": None}, "school", "school"),
+        ({"school": None, "school_number": 7}, "class", "school_pending"),
+        ({"class_letter": ""}, "class", "class"),
+    ],
+)
+def test_leaders_report_missing_profile_data(school, profile, scope, missing):
+    me = student(school, xp=10)
+    Profile.objects.filter(user=me).update(**profile)
+    data = leaders(me, scope)
+    assert (data["missing"], data["results"], data["me"]) == (missing, [], None)
+    assert leaders(me, "country")["missing"] is None
+
+
+def test_teacher_sees_school_but_has_no_standing(school):
+    teacher = student(school, role=Role.TEACHER, grade=None, letter="")
+    student(school, xp=10)
+    data = leaders(teacher, "school")
+    assert (data["count"], data["me"], data["home"]["is_student"]) == (1, None, False)
+    assert leaders(teacher, "class")["missing"] == "class"
+
+
+def test_leaders_validation(school):
+    client = APIClient()
+    client.force_authenticate(student(school))
+    assert client.get(LEADERS, {"scope": "galaxy"}).status_code == 400
+    assert APIClient().get(LEADERS).status_code == 401

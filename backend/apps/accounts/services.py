@@ -181,6 +181,9 @@ def delete_account(user: User, request=None) -> None:
         school_changed_at=None,
         locale=Locale.UZ,
         onboarded_at=None,
+        phone="",
+        contact_phone="",
+        contact_email="",
     )
     user.email = None
     user.email_verified_at = None

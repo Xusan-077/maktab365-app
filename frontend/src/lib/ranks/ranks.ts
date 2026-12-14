@@ -55,3 +55,40 @@ export function rankOf(xp: number): RankProgress {
   const percent = Math.floor((Math.max(0, xp - floor) / (nextXp - floor)) * 100);
   return { ...rankAt(level), nextXp, percent };
 }
+
+/** Eng yuqori darajaga kerakli jami XP. */
+export const MAX_XP = xpForLevel(MAX_LEVEL);
+
+/** Unvonning darajalari va XP oralig'i (`toXp` — keyingi unvon boshlanishi; oxirgisida `null`). */
+export interface TierRange {
+  tier: RankTier;
+  levels: Rank[];
+  fromXp: number;
+  toXp: number | null;
+}
+
+export function tierRange(tier: RankTier): TierRange {
+  const first = RANK_TIERS.indexOf(tier) * DIVISIONS + 1;
+  const levels = Array.from({ length: DIVISIONS }, (_, i) => rankAt(first + i));
+  const nextFirst = first + DIVISIONS;
+  return {
+    tier,
+    levels,
+    fromXp: xpForLevel(first),
+    toXp: nextFirst > MAX_LEVEL ? null : xpForLevel(nextFirst),
+  };
+}
+
+export const TIER_RANGES: readonly TierRange[] = RANK_TIERS.map(tierRange);
+
+/** Darajaning holati foydalanuvchi XP'siga nisbatan. */
+export type LevelState = "done" | "current" | "locked";
+
+export function levelState(level: number, xp: number): LevelState {
+  const current = rankOf(xp).level;
+  return level < current ? "done" : level === current ? "current" : "locked";
+}
+
+/** Butun yo'l (1 → eng yuqori daraja) bo'yicha ulush, 0–100. */
+export const journeyPercent = (xp: number) =>
+  Math.min(100, Math.floor((Math.max(0, xp) / MAX_XP) * 100));

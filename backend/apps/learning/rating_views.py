@@ -10,7 +10,12 @@ from apps.core.pagination import DefaultPagination
 from apps.schools.models import District, Region, School
 
 from .models import XpEvent
-from .rating_serializers import RatingQuerySerializer, RatingSerializer
+from .rating_serializers import (
+    LeadersQuerySerializer,
+    LeadersSerializer,
+    RatingQuerySerializer,
+    RatingSerializer,
+)
 from .services import rating
 
 EMPTY_ROW = {
@@ -154,3 +159,98 @@ class RatingView(APIView):
             "me": _me(period, request.user, profile),
         }
         return Response(RatingSerializer(data).data)
+
+
+def _home(user) -> dict:
+    profile = Profile.objects.select_related("district__region", "school").filter(user=user).first()
+    district = profile.district if profile else None
+    home = {
+        "is_student": user.role == Role.STUDENT,
+        "region": district.region if district else None,
+        "district": district,
+        "school": profile.school if profile else None,
+        "school_pending": bool(profile and not profile.school_id and profile.school_number),
+        "grade": profile.grade if profile else None,
+        "class_letter": profile.class_letter if profile else "",
+    }
+    return home
+
+
+def _scope_key(scope: str, home: dict) -> tuple:
+    """Doira kaliti yoki yetishmaydigan ma'lumot: (kalit, missing)."""
+    if scope == rating.COUNTRY:
+        return None, None
+    if home["district"] is None:
+        return None, "district"
+    if scope == rating.REGION:
+        return home["region"].code, None
+    if scope == rating.DISTRICT:
+        return home["district"].code, None
+    if home["school"] is None:
+        return None, "school_pending" if home["school_pending"] else "school"
+    if scope == rating.SCHOOL:
+        return home["school"].pk, None
+    if not (home["grade"] and home["class_letter"]):
+        return None, "class"
+    return (home["school"].pk, home["grade"], home["class_letter"]), None
+
+
+def _areas(scope: str, rows: list[dict]) -> dict:
+    if scope == rating.COUNTRY:
+        codes = {row["district__region_id"] for row in rows}
+        return dict(Region.objects.filter(code__in=codes).values_list("code", "name"))
+    if scope == rating.REGION:
+        codes = {row["district_id"] for row in rows}
+        return dict(District.objects.filter(code__in=codes).values_list("code", "name"))
+    return {}
+
+
+def _leader_row(scope: str, row: dict, user_id, areas: dict, total_xp: dict) -> dict:
+    area_code = row.get("district__region_id") or row.get("district_id")
+    return {
+        "rank": row["rank"],
+        "score": row["score"],
+        "title": row["title"],
+        "total_xp": total_xp.get(row["key"], 0),
+        "is_mine": row["key"] == user_id,
+        "area": areas.get(area_code),
+        "grade": row.get("grade"),
+        "class_letter": row.get("class_letter", ""),
+    }
+
+
+class LeadersView(APIView):
+    """Doira bo'yicha o'quvchilar: O'zbekiston, viloyatim, tumanim, maktabim, sinfim."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        operation_id="rating_leaders",
+        tags=["learning"],
+        parameters=[LeadersQuerySerializer],
+        responses=LeadersSerializer,
+    )
+    def get(self, request):
+        query = LeadersQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        scope, period = query.validated_data["scope"], query.validated_data["period"]
+        home = _home(request.user)
+        key, missing = _scope_key(scope, home)
+        data = {"scope": scope, "period": period, "missing": missing, "home": home}
+        if missing:
+            return Response(LeadersSerializer({**data, "count": 0, "results": [], "me": None}).data)
+        board = rating.leaders(period, scope, key)
+        # 0 XP — hali qatnashmagan: o'rni hisoblanadi, lekin ro'yxatda ko'rsatilmaydi.
+        top = [row for row in board["top"] if row["score"] > 0]
+        total_xp = dict(
+            XpEvent.objects.filter(user_id__in=[row["key"] for row in top])
+            .values_list("user_id")
+            .annotate(total=Sum("amount"))
+        )
+        areas = _areas(scope, top)
+        data.update(
+            count=len(board["scores"]),
+            results=[_leader_row(scope, row, request.user.pk, areas, total_xp) for row in top],
+            me=rating.leader_standing(board, request.user.pk),
+        )
+        return Response(LeadersSerializer(data).data)

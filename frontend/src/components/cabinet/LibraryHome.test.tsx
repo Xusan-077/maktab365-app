@@ -99,21 +99,22 @@ describe("LibraryHome", () => {
     expect(action.getAttribute("href")).toBe("/darsliklar/9/9-sinf-algebra/oqish?page=12");
   });
 
-  it("haftalik ko'rsatkichlar va saqlanganlar soni serverdan", async () => {
+  it("o'quvchi bo'limlari tablarda, sonlari bilan; ko'rsatkichlar bloki yo'q", async () => {
     api.dashboard.mockResolvedValue(
       dashboard({
         continue: item(book("b1", "Algebra 9"), 3),
-        week: { opened: 4, read: 2 },
+        review: [item(book("b2", "Geometriya 9"), 30)],
         saved_count: 5,
         open_goals: 1,
       }),
     );
     setup();
 
-    expect((await screen.findByTestId("stat-week-opened")).textContent).toBe("4");
-    expect(screen.getByTestId("stat-week-read").textContent).toBe("2");
-    expect(screen.getByTestId("stat-saved").textContent).toBe("5");
-    expect(screen.getByTestId("stat-goals").textContent).toBe("1");
+    const library = await screen.findByTestId("student-library");
+    const tabs = screen.getAllByRole("tab").map((tab) => tab.textContent);
+    expect(tabs).toEqual([`${t.review.title}1`, `${t.goals.title}1`, `${t.saved.title}5`]);
+    expect(library.querySelector("[data-testid='review-list']")).toBeTruthy();
+    expect(screen.queryByTestId("stat-week-opened")).toBeNull();
   });
 
   it("'Takrorlash kerak' va 'Fanlarim' panellari dashboard javobidan chiziladi", async () => {

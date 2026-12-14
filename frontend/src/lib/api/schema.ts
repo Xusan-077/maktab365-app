@@ -2454,6 +2454,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rating/leaders/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Doira bo'yicha o'quvchilar: O'zbekiston, viloyatim, tumanim, maktabim, sinfim. */
+        get: operations["rating_leaders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/mistakes/": {
         parameters: {
             query?: never;
@@ -5137,6 +5154,53 @@ export interface components {
          * @enum {string}
          */
         LanguageEnum: "uz" | "ru" | "en";
+        LeaderRow: {
+            rank: number;
+            score: number;
+            /** @description «Ism F.» yoki bo'sh */
+            title: string;
+            /** @description Unvon nishoni uchun */
+            total_xp: number;
+            is_mine: boolean;
+            /** @description O'zbekistonda — viloyat, viloyatda — tuman */
+            area: components["schemas"]["LocalizedText"] | null;
+            /** @description Maktab doirasida — sinfi */
+            grade: number | null;
+            class_letter: string;
+        };
+        LeaderStanding: {
+            rank: number;
+            score: number;
+            /** @description Oldingi o'ringa yetish uchun XP */
+            gap: number | null;
+        };
+        Leaders: {
+            scope: components["schemas"]["LeadersScopeEnum"];
+            period: components["schemas"]["PeriodEnum"];
+            /**
+             * @description Doira uchun profilda yetishmaydigan ma'lumot
+             *
+             *     * `district` - district
+             *     * `school` - school
+             *     * `school_pending` - school_pending
+             *     * `class` - class
+             */
+            missing: (components["schemas"]["MissingEnum"] | components["schemas"]["NullEnum"]) | null;
+            /** @description Doiradagi barcha o'quvchilar */
+            count: number;
+            results: components["schemas"]["LeaderRow"][];
+            me: components["schemas"]["LeaderStanding"] | null;
+            home: components["schemas"]["RatingHome"];
+        };
+        /**
+         * @description * `country` - country
+         *     * `region` - region
+         *     * `district` - district
+         *     * `school` - school
+         *     * `class` - class
+         * @enum {string}
+         */
+        LeadersScopeEnum: "country" | "region" | "district" | "school" | "class";
         LevelCount: {
             language: components["schemas"]["VocabularyLanguageEnum"];
             level: components["schemas"]["LevelEnum"];
@@ -5255,6 +5319,14 @@ export interface components {
             pdf_bookmarks: number;
             failed: string[];
         };
+        /**
+         * @description * `district` - district
+         *     * `school` - school
+         *     * `school_pending` - school_pending
+         *     * `class` - class
+         * @enum {string}
+         */
+        MissingEnum: "district" | "school" | "school_pending" | "class";
         MistakeAnswer: {
             correct: boolean;
             /** Format: uuid */
@@ -5818,6 +5890,10 @@ export interface components {
             grade?: number | null;
             subjects?: string[];
             grades?: number[];
+            /** @description Bo'sh — olib tashlash */
+            contact_phone?: string;
+            /** @description Bo'sh — olib tashlash */
+            contact_email?: string;
         };
         /** @description Savol + aniq 4 variant (tartib A..D ro'yxat tartibidan), aniq 1 to'g'ri javob. */
         PatchedQuestionAdminRequest: {
@@ -6708,6 +6784,10 @@ export interface components {
             readonly needs_school: boolean;
             /** Format: date-time */
             readonly onboarded_at: string | null;
+            readonly phone: string;
+            readonly contact_phone: string;
+            /** Format: email */
+            readonly contact_email: string;
         };
         ProfileDistrict: {
             code: number;
@@ -7012,7 +7092,7 @@ export interface components {
             url: string;
         };
         Rating: {
-            scope: components["schemas"]["ScopeEnum"];
+            scope: components["schemas"]["RatingScopeEnum"];
             period: components["schemas"]["PeriodEnum"];
             count: number;
             page: number;
@@ -7020,6 +7100,17 @@ export interface components {
             results: components["schemas"]["RatingRow"][];
             path: components["schemas"]["RatingPath"];
             me: components["schemas"]["RatingMe"] | null;
+        };
+        /** @description Foydalanuvchining o'z hududi — doira nomlari va «ma'lumot yetishmaydi» holati uchun. */
+        RatingHome: {
+            is_student: boolean;
+            region: components["schemas"]["RatingPlace"] | null;
+            district: components["schemas"]["RatingPlace"] | null;
+            school: components["schemas"]["RatingSchool"] | null;
+            /** @description Maktab raqami admin tasdig'ini kutmoqda */
+            school_pending: boolean;
+            grade: number | null;
+            class_letter: string;
         };
         RatingMe: {
             region: number;
@@ -7068,6 +7159,15 @@ export interface components {
             number: number;
             name: string;
         };
+        /**
+         * @description * `regions` - regions
+         *     * `districts` - districts
+         *     * `schools` - schools
+         *     * `classes` - classes
+         *     * `students` - students
+         * @enum {string}
+         */
+        RatingScopeEnum: "regions" | "districts" | "schools" | "classes" | "students";
         RatingStanding: {
             rank: number;
             score: number;
@@ -7210,15 +7310,6 @@ export interface components {
             number: number;
             name?: string;
         };
-        /**
-         * @description * `regions` - regions
-         *     * `districts` - districts
-         *     * `schools` - schools
-         *     * `classes` - classes
-         *     * `students` - students
-         * @enum {string}
-         */
-        ScopeEnum: "regions" | "districts" | "schools" | "classes" | "students";
         SessionFinishRequestRequest: {
             game_type?: string;
             topic?: string | null;
@@ -12126,6 +12217,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Rating"];
+                };
+            };
+        };
+    };
+    rating_leaders: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `month` - month
+                 *     * `all` - all
+                 */
+                period?: "month" | "all";
+                /**
+                 * @description * `country` - country
+                 *     * `region` - region
+                 *     * `district` - district
+                 *     * `school` - school
+                 *     * `class` - class
+                 */
+                scope?: "country" | "region" | "district" | "school" | "class";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Leaders"];
                 };
             };
         };

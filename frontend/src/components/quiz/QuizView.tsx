@@ -112,6 +112,7 @@ function QuizRun({
         void queryClient.invalidateQueries({ queryKey: ["pdf-topic-progress"] });
         void queryClient.invalidateQueries({ queryKey: quizQueries.xp().queryKey });
         void queryClient.invalidateQueries({ queryKey: mistakeQueries.root });
+        void queryClient.invalidateQueries({ queryKey: ["rating"] });
       }
     },
     // Boshqa oynada javob berilgan: serverdagi holat qayta olinadi.

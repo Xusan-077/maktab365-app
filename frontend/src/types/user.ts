@@ -28,6 +28,17 @@ export type ProfileInput = SchoolInput &
     | { role: "teacher"; name: string; subjects: string[]; grades: Grade[] }
   );
 
+/**
+ * Ixtiyoriy aloqa ma'lumoti. `loginEmail` (kirish emaili) va `verifiedPhone` (Telegram tasdiqlagan
+ * raqam) faqat o'qiladi; `phone`/`email` — foydalanuvchi o'zi kiritgan, tasdiqlanmaydi.
+ */
+export type ContactInfo = {
+  loginEmail?: string;
+  verifiedPhone?: string;
+  phone: string;
+  email: string;
+};
+
 /** Formani to'ldirish uchun saqlangan profil (onboarding tugamagan bo'lsa ham). */
 export type ProfileDraft = Partial<Omit<SchoolInput, "district">> & {
   role: UserRole;
@@ -42,6 +53,7 @@ export type ProfileDraft = Partial<Omit<SchoolInput, "district">> & {
   lockedUntil?: string;
   /** Oldin onboarding'dan o'tgan (endi faqat maktab so'raladi). */
   onboarded: boolean;
+  contact?: ContactInfo;
 };
 
 /** Profilni qisman yangilash; rolga mos kelmaydigan maydonlar e'tiborga olinmaydi. */
@@ -50,6 +62,9 @@ export type UpdateProfileInput = {
   grade?: Grade;
   subjects?: string[];
   grades?: Grade[];
+  /** Bo'sh qator — olib tashlash. */
+  contactPhone?: string;
+  contactEmail?: string;
 };
 
 /** `GET /me/export/` javobi — foydalanuvchi ma'lumotlarining to'liq nusxasi. */

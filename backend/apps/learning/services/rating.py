@@ -1,4 +1,4 @@
-"""Reyting: viloyat → tuman → maktab → sinf → o'quvchilar.
+"""Reyting: viloyat → tuman → maktab → sinf → o'quvchilar va doiralar bo'yicha o'quvchilar ro'yxati.
 
 Birlik balli — eng yaxshi N o'quvchining XP yig'indisi (katta maktab soni bilan yutmasin).
 Qatnashchi: faol o'quvchi, tumani to'ldirilgan. Maktabi hali tasdiqlanmagan o'quvchi
@@ -136,28 +136,69 @@ def classes(period: str, school) -> list[dict]:
     return _cached(f"{period}:school:{school}", build)
 
 
-def students(period: str, school, grade: int, class_letter: str) -> list[dict]:
-    def build():
-        rows = _scores(
-            period,
-            ("display_name",),
-            school_id=school,
-            grade=grade,
-            class_letter=class_letter,
-        )
-        return _ranked(
-            [
-                {
-                    "key": row["user_id"],
-                    "score": row["xp"],
-                    "title": public_name(row["display_name"]),
-                    "sort": (public_name(row["display_name"]), str(row["user_id"])),
-                }
-                for row in rows
-            ]
-        )
+# Shaxsiy reyting (o'quvchilar ro'yxati) doiralari: filtr va qatordagi qo'shimcha maydonlar.
+COUNTRY, REGION, DISTRICT, SCHOOL, CLASS = "country", "region", "district", "school", "class"
+LEADER_SCOPES = (COUNTRY, REGION, DISTRICT, SCHOOL, CLASS)
+LEADER_FIELDS = {
+    COUNTRY: ("district__region_id",),
+    REGION: ("district_id",),
+    DISTRICT: (),
+    SCHOOL: ("grade", "class_letter"),
+    CLASS: (),
+}
 
-    return _cached(f"{period}:class:{school}:{grade}:{class_letter}", build)
+
+def _leader_filters(scope: str, key) -> dict:
+    if scope == REGION:
+        return {"district__region_id": key}
+    if scope == DISTRICT:
+        return {"district_id": key}
+    if scope == SCHOOL:
+        return {"school_id": key}
+    if scope == CLASS:
+        school, grade, class_letter = key
+        return {"school_id": school, "grade": grade, "class_letter": class_letter}
+    return {}
+
+
+def leaders(period: str, scope: str, key=None) -> dict:
+    """Doiradagi o'quvchilar: `top` — eng yaxshi 100 tasi «Ism F.» bilan, `scores` — hammasi
+    (o'rin hisoblash uchun faqat id va XP)."""
+
+    def build():
+        extra = LEADER_FIELDS[scope]
+        rows = list(_scores(period, ("display_name", *extra), **_leader_filters(scope, key)))
+        top = [
+            {
+                "key": row["user_id"],
+                "score": row["xp"],
+                "title": public_name(row["display_name"]),
+                "sort": (public_name(row["display_name"]), str(row["user_id"])),
+                **{field: row[field] for field in extra},
+            }
+            for row in rows[:TOP_AREA]
+        ]
+        return {"top": _ranked(top), "scores": [(row["user_id"], row["xp"]) for row in rows]}
+
+    name = ":".join(map(str, key)) if isinstance(key, tuple) else key
+    return _cached(f"{period}:leaders:{scope}:{name}", build)
+
+
+def students(period: str, school, grade: int, class_letter: str) -> list[dict]:
+    return leaders(period, CLASS, (school, grade, class_letter))["top"]
+
+
+def leader_standing(board: dict, user_id) -> dict | None:
+    """O'rin (teng XP — teng o'rin) va oldingi o'ringa yetish uchun kerakli XP."""
+    mine = next((score for key, score in board["scores"] if key == user_id), None)
+    if mine is None:
+        return None
+    higher = [score for _key, score in board["scores"] if score > mine]
+    return {
+        "rank": len(higher) + 1,
+        "score": mine,
+        "gap": min(higher) - mine if higher else None,
+    }
 
 
 def standing(rows: list[dict], key) -> dict | None:

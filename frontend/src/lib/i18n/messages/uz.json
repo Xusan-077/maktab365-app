@@ -617,7 +617,24 @@
     "cancel": "Bekor qilish",
     "signOutTitle": "Akkauntdan chiqasizmi?",
     "signOutText": "Bu qurilmadagi sessiya yopiladi. Qayta kirish uchun kirish usulingiz kerak bo'ladi.",
-    "confirmSignOut": "Ha, chiqish"
+    "confirmSignOut": "Ha, chiqish",
+    "contact": {
+      "title": "Aloqa ma'lumotlari",
+      "row": "Telefon va email",
+      "notSet": "Qo'shilmagan",
+      "hint": "Ixtiyoriy. Xohlasangiz telefon raqamingiz yoki emailingizni qoldiring, tasdiqlash shart emas. Bo'sh qoldirsangiz, o'chadi.",
+      "phone": "Telefon raqami",
+      "email": "Email",
+      "emailPlaceholder": "siz@example.com",
+      "verifiedPhone": "Telegram orqali",
+      "loginEmail": "Kirish emaili",
+      "save": "Saqlash",
+      "failed": "Saqlab bo'lmadi. Qayta urinib ko'ring.",
+      "errors": {
+        "phone": "Raqamni +998 90 123 45 67 ko'rinishida kiriting",
+        "email": "Email manzili noto'g'ri"
+      }
+    }
   },
   "cabinet": {
     "title": "Kabinet",
@@ -632,7 +649,22 @@
       "results": "Natijalar",
       "presentations": "Taqdimotlar",
       "mistakes": "Xatolarim",
-      "rating": "Reyting"
+      "rating": "Reyting",
+      "level": "Daraja"
+    },
+    "home": {
+      "lead": "Mavzuni o'qing, testini yeching va unvoningizni oshiring.",
+      "quickLabel": "Tezkor bo'limlar",
+      "textbooks": "Darsliklar",
+      "textbooksNote": "Mavzular xaritasi",
+      "mistakes": "Xatolarim",
+      "mistakesNote": "{count, plural, =0 {Hammasi toza} other {# ta savol kutmoqda}}",
+      "rating": "Reyting",
+      "ratingNote": "Kim oldinda?",
+      "level": "Daraja",
+      "levelNote": "{xp} XP to'plandi",
+      "libraryLabel": "Kutubxonam bo'limlari",
+      "myLevel": "Darajam"
     }
   },
   "teacher": {
@@ -907,12 +939,7 @@
       "continue": "Davom etish",
       "goToLogin": "Kirish",
       "failedTitle": "Emailni tasdiqlab bo'lmadi",
-      "failedHint": "Kirganingizdan keyin paneldagi bannerdan yangi havola so'rashingiz mumkin."
-    },
-    "banner": {
-      "text": "Emailingiz hali tasdiqlanmagan. Xatdagi havolani bosing.",
-      "resend": "Qayta yuborish",
-      "sent": "Tasdiqlash xati qayta yuborildi"
+      "failedHint": "Havola eskirgan yoki allaqachon ishlatilgan bo'lishi mumkin. Bu saytdan foydalanishga xalaqit bermaydi."
     },
     "telegram": "Telegram bilan davom etish",
     "emailCodeSubmit": "Kod yuborish",
@@ -5635,7 +5662,7 @@
   },
   "rating": {
     "title": "Reyting",
-    "lead": "Viloyatdan sinfgacha. Maktab va sinfda eng yaxshi 20 o'quvchi, tuman va viloyatda 100 tasi hisoblanadi.",
+    "lead": "O'zbekiston, viloyat, tuman, maktab va sinfdagi o'rningiz. «Bellashuv»da maktablar va hududlar bellashadi.",
     "period": "Davr",
     "month": "Shu oy",
     "all": "Umumiy",
@@ -5656,6 +5683,110 @@
     "pagination": "Sahifalar",
     "prev": "Oldingi",
     "next": "Keyingi",
-    "pageOf": "{page} / {pages}"
+    "pageOf": "{page} / {pages}",
+    "tabsLabel": "Reyting bo'limlari",
+    "tabs": {
+      "global": "Global",
+      "school": "Maktabim",
+      "contest": "Bellashuv"
+    },
+    "scopeLabel": "Doira",
+    "scopes": {
+      "country": "O'zbekiston",
+      "region": "Viloyatim",
+      "district": "Tumanim",
+      "school": "Maktabim",
+      "class": "Sinfim"
+    },
+    "standing": {
+      "title": "Sizning o'rningiz",
+      "of": "{count} o'quvchi ichida",
+      "gap": "Oldingi o'ringa {xp} XP qoldi",
+      "first": "Siz eng yuqoridasiz!",
+      "show": "Ro'yxatda ko'rsatish"
+    },
+    "podium": "Eng yaxshi uchtalik",
+    "list": "O'quvchilar ro'yxati",
+    "missing": {
+      "district": "Viloyat va tumaningiz ko'rsatilmagan. Profilga kiriting, shunda hududingiz reytingini ko'rasiz.",
+      "school": "Maktabingiz ko'rsatilmagan. Profilga kiriting, shunda maktab va sinf reytingini ko'rasiz.",
+      "school_pending": "Maktabingiz admin tasdig'ini kutmoqda. Tasdiqlangach maktab va sinf reytingi shu yerda chiqadi.",
+      "class": "Sinfingiz ko'rsatilmagan. Profilga kiriting, shunda sinfdoshlaringiz bilan bellashasiz."
+    },
+    "fillProfile": "Profilni to'ldirish",
+    "emptyBoard": "Hali hech kim XP to'plamagan. Darslik bo'yicha test yechib, birinchi bo'ling!",
+    "startQuiz": "Darsliklarga o'tish"
+  },
+  "level": {
+    "title": "Daraja tizimi",
+    "lead": "Savol yeching, XP to'plang va yangi unvonlarni oching.",
+    "tabsLabel": "Daraja bo'limlari",
+    "tabs": {
+      "overview": "Umumiy",
+      "levels": "Darajalar",
+      "badges": "Unvonlar",
+      "rules": "XP qoidalari"
+    },
+    "loadError": "Darajangizni yuklab bo'lmadi.",
+    "retry": "Qayta urinish",
+    "overview": {
+      "totalXp": "Jami XP",
+      "level": "Daraja",
+      "tier": "Unvon",
+      "journey": "Butun yo'l",
+      "of": "{value} / {max}",
+      "percent": "{percent}%",
+      "toNext": "Keyingi darajagacha yana {xp} XP",
+      "nextTier": "Keyingi unvon",
+      "nextTierNeed": "yana {xp} XP",
+      "maxed": "Siz eng yuqori unvondasiz. Afsona!",
+      "estimate": "Bu taxminan {easy} ta oson yoki {hard} ta qiyin savol.",
+      "start": "Test yechish",
+      "allLevels": "Barcha darajalar",
+      "divisions": "Unvon bosqichlari"
+    },
+    "levels": {
+      "range": "{from}–{to}-darajalar",
+      "level": "{level}-daraja",
+      "need": "{xp} XP",
+      "done": "O'tildi",
+      "current": "Siz shu yerdasiz",
+      "locked": "yana {xp} XP",
+      "jump": "Mening darajam"
+    },
+    "badges": {
+      "pick": "Unvonni tanlang",
+      "division": "Bosqich",
+      "range": "{from} – {to} XP",
+      "rangeOpen": "{from} XP va undan yuqori",
+      "unlocked": "Ochilgan",
+      "current": "Joriy unvoningiz",
+      "locked": "Ochilishiga yana {xp} XP",
+      "levels": "Darajalar: {from}–{to}"
+    },
+    "rules": {
+      "title": "XP qanday olinadi",
+      "easy": "Oson savol",
+      "medium": "O'rta savol",
+      "hard": "Qiyin savol",
+      "retry": "Xatodan keyin",
+      "easyNote": "Birinchi urinishda to'g'ri",
+      "mediumNote": "Birinchi urinishda to'g'ri",
+      "hardNote": "Birinchi urinishda to'g'ri",
+      "retryNote": "Avval xato, keyin to'g'ri",
+      "points": "+{xp} XP",
+      "once": "Har bir savol uchun XP faqat bir marta beriladi.",
+      "mistakes": "«Xatolarim»da xato savolni to'g'ri yechsangiz ham +5 XP olasiz.",
+      "levelsRule": "Har keyingi daraja oldingisidan biroz ko'proq XP so'raydi.",
+      "calcTitle": "XP kalkulyatori",
+      "calcLead": "Nechta savol yechsangiz, qaysi unvonga yetasiz?",
+      "less": "Kamaytirish: {label}",
+      "more": "Ko'paytirish: {label}",
+      "count": "{label}: {count} ta",
+      "total": "+{xp} XP",
+      "reach": "Natija: {name}, {level}-daraja",
+      "same": "Hozircha joriy darajangizda qolasiz",
+      "reset": "Tozalash"
+    }
   }
 }

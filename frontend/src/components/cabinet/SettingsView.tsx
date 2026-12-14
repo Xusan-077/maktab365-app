@@ -11,6 +11,7 @@ import {
   LogOut,
   MonitorSmartphone,
   Moon,
+  Phone,
   ShieldCheck,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -30,6 +31,7 @@ import { TEXT_SIZES, THEMES } from "@/lib/utils/preferences";
 import { dashboardPath } from "@/lib/utils/routes";
 import { usePreferencesStore } from "@/stores/preferences.store";
 import { AccountDataActions } from "./AccountDataActions";
+import { ContactForm } from "./ContactForm";
 import { LinkedIdentities } from "./LinkedIdentities";
 import { ProfileForm } from "./ProfileForm";
 import { ChangePasswordForm, SetPasswordForm } from "./SecuritySettings";
@@ -37,6 +39,7 @@ import { SettingsDialog, SettingsGroup, SettingsRow } from "./settings/SettingsL
 
 type DialogId =
   | "profile"
+  | "contact"
   | "language"
   | "theme"
   | "textSize"
@@ -60,11 +63,19 @@ const TEXT_SAMPLE = { s: "text-sm", m: "text-base", l: "text-lg" } as const;
  * Sozlamalar: tepada profil kartasi, pastda guruhlangan ro'yxatlar. Har qator o'z modalini ochadi
  * (telefonda pastdan chiqadigan sheet) — sahifaning o'zi uzun formalarsiz, qisqa va tushunarli.
  */
-export function SettingsView({ googleClientId }: { googleClientId?: string }) {
+/** `?tahrir=profil` — profil oynasi ochiq holda (reytingdagi «Profilni to'ldirish»dan). */
+export function SettingsView({
+  googleClientId,
+  openProfile = false,
+}: {
+  googleClientId?: string;
+  openProfile?: boolean;
+}) {
   const t = useTranslations("settings");
   const tt = useTranslations("theme");
   const tl = useTranslations("language");
   const tz = useTranslations("textSize");
+  const tc = useTranslations("settings.contact");
   const ts = useTranslations("settings.security");
   const locale = useLocale() as Locale;
   const { data: me } = useMe();
@@ -78,7 +89,7 @@ export function SettingsView({ googleClientId }: { googleClientId?: string }) {
   const textSize = usePreferencesStore((state) => state.textSize);
   const setTextSize = usePreferencesStore((state) => state.setTextSize);
 
-  const [dialog, setDialog] = useState<DialogId | null>(null);
+  const [dialog, setDialog] = useState<DialogId | null>(openProfile ? "profile" : null);
   const [loggingOut, setLoggingOut] = useState(false);
   const close = (open: boolean) => !open && !loggingOut && setDialog(null);
 
@@ -94,6 +105,12 @@ export function SettingsView({ googleClientId }: { googleClientId?: string }) {
   };
 
   const hasPassword = identities?.has_password;
+  const contact = draft.data?.contact;
+  const contactValue = contact
+    ? [contact.phone || contact.verifiedPhone, contact.email || contact.loginEmail]
+        .filter(Boolean)
+        .join(" · ") || tc("notSet")
+    : undefined;
   const roleLabel = me ? t(`role.${me.role}`) : undefined;
 
   return (
@@ -122,6 +139,17 @@ export function SettingsView({ googleClientId }: { googleClientId?: string }) {
           ›
         </span>
       </button>
+
+      <SettingsGroup label={tc("title")}>
+        <SettingsRow
+          icon={Phone}
+          tone="green"
+          label={tc("row")}
+          value={contactValue}
+          onClick={() => setDialog("contact")}
+          testId="settings-contact"
+        />
+      </SettingsGroup>
 
       <SettingsGroup label={t("appearance")}>
         <SettingsRow
@@ -212,6 +240,19 @@ export function SettingsView({ googleClientId }: { googleClientId?: string }) {
               toast({ variant: "success", title: t("saved") });
               setDialog(null);
               if (me && user.role !== me.role) router.replace(dashboardPath(user.role));
+            }}
+          />
+        )}
+      </SettingsDialog>
+
+      {/* Aloqa: ixtiyoriy telefon va email */}
+      <SettingsDialog open={dialog === "contact"} onOpenChange={close} title={tc("title")}>
+        {contact && (
+          <ContactForm
+            initial={contact}
+            onSaved={() => {
+              toast({ variant: "success", title: t("saved") });
+              setDialog(null);
             }}
           />
         )}

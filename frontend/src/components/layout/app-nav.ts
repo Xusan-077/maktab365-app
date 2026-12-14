@@ -3,6 +3,7 @@ import {
   FileText,
   Gamepad2,
   House,
+  Medal,
   Presentation,
   RotateCcw,
   Trophy,
@@ -31,7 +32,7 @@ const exact = (href: string) => (pathname: string) => pathname === href;
 const within = (href: string) => (pathname: string) =>
   pathname === href || pathname.startsWith(`${href}/`);
 
-/** O'quvchi: Bosh sahifa · Darsliklar · Taqdimotlar. */
+/** O'quvchi: Bosh sahifa · Darsliklar · Taqdimotlar · Daraja · Xatolarim · Reyting. */
 const STUDENT_NAV: AppNavItem[] = [
   {
     labelKey: "cabinet.nav.home",
@@ -50,6 +51,12 @@ const STUDENT_NAV: AppNavItem[] = [
     href: ROUTES.cabinetPresentations,
     icon: Presentation,
     isActive: within(ROUTES.cabinetPresentations),
+  },
+  {
+    labelKey: "cabinet.nav.level",
+    href: ROUTES.cabinetLevel,
+    icon: Medal,
+    isActive: within(ROUTES.cabinetLevel),
   },
   {
     labelKey: "cabinet.nav.mistakes",

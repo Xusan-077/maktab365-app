@@ -617,7 +617,24 @@
     "cancel": "Cancel",
     "signOutTitle": "Sign out?",
     "signOutText": "This device's session will be closed. You'll need a sign-in method to come back.",
-    "confirmSignOut": "Yes, sign out"
+    "confirmSignOut": "Yes, sign out",
+    "contact": {
+      "title": "Contact details",
+      "row": "Phone and email",
+      "notSet": "Not added",
+      "hint": "Optional. Leave your phone number or email if you like; no confirmation needed. Leave a field empty to remove it.",
+      "phone": "Phone number",
+      "email": "Email",
+      "emailPlaceholder": "you@example.com",
+      "verifiedPhone": "Via Telegram",
+      "loginEmail": "Sign-in email",
+      "save": "Save",
+      "failed": "Couldn't save. Please try again.",
+      "errors": {
+        "phone": "Enter the number as +998 90 123 45 67",
+        "email": "Invalid email address"
+      }
+    }
   },
   "cabinet": {
     "title": "Dashboard",
@@ -632,7 +649,22 @@
       "results": "Results",
       "presentations": "Presentations",
       "mistakes": "My mistakes",
-      "rating": "Rating"
+      "rating": "Rating",
+      "level": "Level"
+    },
+    "home": {
+      "lead": "Read a topic, take its test and level up your rank.",
+      "quickLabel": "Quick links",
+      "textbooks": "Textbooks",
+      "textbooksNote": "Topic map",
+      "mistakes": "My mistakes",
+      "mistakesNote": "{count, plural, =0 {All clear} one {# question waiting} other {# questions waiting}}",
+      "rating": "Rating",
+      "ratingNote": "Who's ahead?",
+      "level": "Level",
+      "levelNote": "{xp} XP earned",
+      "libraryLabel": "My library sections",
+      "myLevel": "My level"
     }
   },
   "teacher": {
@@ -907,12 +939,7 @@
       "continue": "Continue",
       "goToLogin": "Sign in",
       "failedTitle": "Couldn't confirm your email",
-      "failedHint": "After signing in you can request a new link from the banner in your dashboard."
-    },
-    "banner": {
-      "text": "Your email isn't confirmed yet. Click the link in the email we sent.",
-      "resend": "Resend",
-      "sent": "Confirmation email sent again"
+      "failedHint": "The link may have expired or already been used. This doesn't affect using the site."
     },
     "telegram": "Continue with Telegram",
     "emailCodeSubmit": "Send code",
@@ -5635,7 +5662,7 @@
   },
   "rating": {
     "title": "Rating",
-    "lead": "From region to class. Schools and classes count their best 20 students, districts and regions their best 100.",
+    "lead": "Your place in Uzbekistan, your region, district, school and class. In «Contest» schools and areas compete.",
     "period": "Period",
     "month": "This month",
     "all": "All time",
@@ -5656,6 +5683,110 @@
     "pagination": "Pages",
     "prev": "Previous",
     "next": "Next",
-    "pageOf": "{page} / {pages}"
+    "pageOf": "{page} / {pages}",
+    "tabsLabel": "Rating sections",
+    "tabs": {
+      "global": "Global",
+      "school": "My school",
+      "contest": "Contest"
+    },
+    "scopeLabel": "Scope",
+    "scopes": {
+      "country": "Uzbekistan",
+      "region": "My region",
+      "district": "My district",
+      "school": "My school",
+      "class": "My class"
+    },
+    "standing": {
+      "title": "Your place",
+      "of": "among {count} students",
+      "gap": "{xp} XP to the next place",
+      "first": "You're at the top!",
+      "show": "Show in list"
+    },
+    "podium": "Top three",
+    "list": "Student list",
+    "missing": {
+      "district": "Your region and district aren't set. Add them to your profile to see your area's rating.",
+      "school": "Your school isn't set. Add it to your profile to see the school and class rating.",
+      "school_pending": "Your school is waiting for admin approval. Once approved, the school and class rating will appear here.",
+      "class": "Your class isn't set. Add it to your profile to compete with classmates."
+    },
+    "fillProfile": "Complete profile",
+    "emptyBoard": "No one has earned XP yet. Solve a textbook quiz and be the first!",
+    "startQuiz": "Go to textbooks"
+  },
+  "level": {
+    "title": "Level system",
+    "lead": "Solve questions, earn XP and unlock new ranks.",
+    "tabsLabel": "Level sections",
+    "tabs": {
+      "overview": "Overview",
+      "levels": "Levels",
+      "badges": "Ranks",
+      "rules": "XP rules"
+    },
+    "loadError": "Couldn't load your level.",
+    "retry": "Try again",
+    "overview": {
+      "totalXp": "Total XP",
+      "level": "Level",
+      "tier": "Rank",
+      "journey": "Whole journey",
+      "of": "{value} / {max}",
+      "percent": "{percent}%",
+      "toNext": "{xp} XP to the next level",
+      "nextTier": "Next rank",
+      "nextTierNeed": "{xp} XP to go",
+      "maxed": "You hold the top rank. Legend!",
+      "estimate": "That's about {easy} easy or {hard} hard questions.",
+      "start": "Take a test",
+      "allLevels": "All levels",
+      "divisions": "Rank stages"
+    },
+    "levels": {
+      "range": "Levels {from}–{to}",
+      "level": "Level {level}",
+      "need": "{xp} XP",
+      "done": "Done",
+      "current": "You are here",
+      "locked": "{xp} XP to go",
+      "jump": "My level"
+    },
+    "badges": {
+      "pick": "Pick a rank",
+      "division": "Stage",
+      "range": "{from} – {to} XP",
+      "rangeOpen": "{from} XP and up",
+      "unlocked": "Unlocked",
+      "current": "Your rank",
+      "locked": "{xp} XP to unlock",
+      "levels": "Levels: {from}–{to}"
+    },
+    "rules": {
+      "title": "How to earn XP",
+      "easy": "Easy question",
+      "medium": "Medium question",
+      "hard": "Hard question",
+      "retry": "After a miss",
+      "easyNote": "Right on the first try",
+      "mediumNote": "Right on the first try",
+      "hardNote": "Right on the first try",
+      "retryNote": "Wrong first, then right",
+      "points": "+{xp} XP",
+      "once": "Each question gives XP only once.",
+      "mistakes": "Solving a question in My mistakes correctly also gives +5 XP.",
+      "levelsRule": "Each next level asks for a bit more XP than the last.",
+      "calcTitle": "XP calculator",
+      "calcLead": "How many questions until your next rank?",
+      "less": "Decrease: {label}",
+      "more": "Increase: {label}",
+      "count": "{label}: {count}",
+      "total": "+{xp} XP",
+      "reach": "Result: {name}, level {level}",
+      "same": "You'd stay at your current level for now",
+      "reset": "Reset"
+    }
   }
 }

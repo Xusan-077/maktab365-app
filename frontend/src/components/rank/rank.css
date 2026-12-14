@@ -7,77 +7,88 @@
   overflow: visible;
 }
 
-.rank-badge[data-tier="bronze"] {
+.rank-badge[data-tier="bronze"],
+.rank-theme[data-tier="bronze"] {
   --r1: oklch(84% 0.08 60);
   --r2: oklch(68% 0.11 55);
   --r3: oklch(54% 0.1 48);
   --r4: oklch(38% 0.07 45);
 }
 
-.rank-badge[data-tier="silver"] {
+.rank-badge[data-tier="silver"],
+.rank-theme[data-tier="silver"] {
   --r1: oklch(96% 0.008 250);
   --r2: oklch(82% 0.02 250);
   --r3: oklch(66% 0.028 250);
   --r4: oklch(45% 0.03 255);
 }
 
-.rank-badge[data-tier="gold"] {
+.rank-badge[data-tier="gold"],
+.rank-theme[data-tier="gold"] {
   --r1: oklch(95% 0.1 95);
   --r2: oklch(83% 0.16 85);
   --r3: oklch(68% 0.14 70);
   --r4: oklch(47% 0.1 60);
 }
 
-.rank-badge[data-tier="platinum"] {
+.rank-badge[data-tier="platinum"],
+.rank-theme[data-tier="platinum"] {
   --r1: oklch(95% 0.04 190);
   --r2: oklch(82% 0.08 195);
   --r3: oklch(65% 0.09 210);
   --r4: oklch(43% 0.07 220);
 }
 
-.rank-badge[data-tier="emerald"] {
+.rank-badge[data-tier="emerald"],
+.rank-theme[data-tier="emerald"] {
   --r1: oklch(89% 0.13 155);
   --r2: oklch(72% 0.17 155);
   --r3: oklch(56% 0.14 160);
   --r4: oklch(37% 0.09 165);
 }
 
-.rank-badge[data-tier="ruby"] {
+.rank-badge[data-tier="ruby"],
+.rank-theme[data-tier="ruby"] {
   --r1: oklch(82% 0.11 15);
   --r2: oklch(63% 0.21 18);
   --r3: oklch(50% 0.19 18);
   --r4: oklch(33% 0.12 15);
 }
 
-.rank-badge[data-tier="sapphire"] {
+.rank-badge[data-tier="sapphire"],
+.rank-theme[data-tier="sapphire"] {
   --r1: oklch(84% 0.09 255);
   --r2: oklch(62% 0.18 260);
   --r3: oklch(48% 0.18 265);
   --r4: oklch(32% 0.12 268);
 }
 
-.rank-badge[data-tier="diamond"] {
+.rank-badge[data-tier="diamond"],
+.rank-theme[data-tier="diamond"] {
   --r1: oklch(97% 0.04 220);
   --r2: oklch(86% 0.1 230);
   --r3: oklch(70% 0.13 260);
   --r4: oklch(46% 0.13 285);
 }
 
-.rank-badge[data-tier="master"] {
+.rank-badge[data-tier="master"],
+.rank-theme[data-tier="master"] {
   --r1: oklch(87% 0.09 310);
   --r2: oklch(66% 0.19 310);
   --r3: oklch(51% 0.2 305);
   --r4: oklch(33% 0.13 300);
 }
 
-.rank-badge[data-tier="grandmaster"] {
+.rank-badge[data-tier="grandmaster"],
+.rank-theme[data-tier="grandmaster"] {
   --r1: oklch(89% 0.1 40);
   --r2: oklch(68% 0.2 32);
   --r3: oklch(53% 0.19 28);
   --r4: oklch(34% 0.11 25);
 }
 
-.rank-badge[data-tier="legend"] {
+.rank-badge[data-tier="legend"],
+.rank-theme[data-tier="legend"] {
   --r1: oklch(96% 0.11 90);
   --r2: oklch(78% 0.18 65);
   --r3: oklch(60% 0.22 35);
@@ -91,4 +102,60 @@
   --r3: oklch(54% 0 0);
   --r4: oklch(46% 0 0);
   opacity: 0.45;
+}
+
+/*
+ * Unvon rangidagi sahifa bloklari (`.rank-theme[data-tier]`): yassi ranglar, gradientsiz.
+ * `--rt-*` — matn va fon uchun o'qiladigan aralashmalar; ikkala temada ishlaydi.
+ */
+.rank-theme {
+  --rt-ink: color-mix(in oklch, var(--r4) 80%, var(--foreground));
+  --rt-wash: color-mix(in oklch, var(--r1) 22%, var(--surface));
+  --rt-line: color-mix(in oklch, var(--r2) 40%, var(--border));
+  --rt-fill: var(--r3);
+}
+
+:root[data-theme="dark"] .rank-theme {
+  --rt-ink: color-mix(in oklch, var(--r1) 85%, var(--foreground));
+  --rt-wash: color-mix(in oklch, var(--r4) 22%, var(--surface));
+  --rt-line: color-mix(in oklch, var(--r3) 45%, var(--border));
+  --rt-fill: var(--r2);
+}
+
+/* Joriy daraja halqasi: faqat transform/opacity. */
+@keyframes rank-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.rank-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--rt-fill);
+  animation: rank-pulse 1.8s ease-out infinite;
+  pointer-events: none;
+}
+
+/* Tab ko'rsatkichi: joyi `transform` bilan, eni — `scale` bilan emas, o'lcham bilan (bir marta). */
+.level-tab-indicator {
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rank-pulse::after {
+    animation: none;
+  }
+  .level-tab-indicator {
+    transition: none;
+  }
 }

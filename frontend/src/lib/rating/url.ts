@@ -16,17 +16,16 @@ export function ratingParams(search: URLSearchParams): RatingParams {
   };
 }
 
-/** Reyting sahifasi havolasi: faqat berilgan bosqich (va davr) URL'ga yoziladi. */
+/** «Bellashuv» tabidagi havola: faqat berilgan bosqich (va davr) URL'ga yoziladi. */
 export function ratingHref(
   base: string,
   period: RatingParams["period"],
   place: { viloyat?: number; tuman?: number; maktab?: string; sinf?: string; sahifa?: number } = {},
 ): string {
-  const params = new URLSearchParams();
+  const params = new URLSearchParams({ bolim: "bellashuv" });
   for (const [name, value] of Object.entries(place)) {
     if (value) params.set(name, String(value));
   }
   if (period === "all") params.set("davr", "all");
-  const query = params.toString();
-  return query ? `${base}?${query}` : base;
+  return `${base}?${params}`;
 }

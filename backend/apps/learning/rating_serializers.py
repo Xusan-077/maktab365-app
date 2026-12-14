@@ -78,3 +78,52 @@ class RatingSerializer(serializers.Serializer):
     results = RatingRowSerializer(many=True)
     path = RatingPathSerializer()
     me = RatingMeSerializer(allow_null=True)
+
+
+MISSING = ("district", "school", "school_pending", "class")
+
+
+class LeadersQuerySerializer(serializers.Serializer):
+    scope = serializers.ChoiceField(choices=rating.LEADER_SCOPES, default=rating.COUNTRY)
+    period = serializers.ChoiceField(choices=rating.PERIODS, default=rating.MONTH)
+
+
+class LeaderRowSerializer(serializers.Serializer):
+    rank = serializers.IntegerField()
+    score = serializers.IntegerField()
+    title = serializers.CharField(allow_blank=True, help_text="«Ism F.» yoki bo'sh")
+    total_xp = serializers.IntegerField(help_text="Unvon nishoni uchun")
+    is_mine = serializers.BooleanField()
+    area = LocalizedField(allow_null=True, help_text="O'zbekistonda — viloyat, viloyatda — tuman")
+    grade = serializers.IntegerField(allow_null=True, help_text="Maktab doirasida — sinfi")
+    class_letter = serializers.CharField(allow_blank=True)
+
+
+class LeaderStandingSerializer(serializers.Serializer):
+    rank = serializers.IntegerField()
+    score = serializers.IntegerField()
+    gap = serializers.IntegerField(allow_null=True, help_text="Oldingi o'ringa yetish uchun XP")
+
+
+class RatingHomeSerializer(serializers.Serializer):
+    """Foydalanuvchining o'z hududi — doira nomlari va «ma'lumot yetishmaydi» holati uchun."""
+
+    is_student = serializers.BooleanField()
+    region = RatingPlaceSerializer(allow_null=True)
+    district = RatingPlaceSerializer(allow_null=True)
+    school = RatingSchoolSerializer(allow_null=True)
+    school_pending = serializers.BooleanField(help_text="Maktab raqami admin tasdig'ini kutmoqda")
+    grade = serializers.IntegerField(allow_null=True)
+    class_letter = serializers.CharField(allow_blank=True)
+
+
+class LeadersSerializer(serializers.Serializer):
+    scope = serializers.ChoiceField(choices=rating.LEADER_SCOPES)
+    period = serializers.ChoiceField(choices=rating.PERIODS)
+    missing = serializers.ChoiceField(
+        choices=MISSING, allow_null=True, help_text="Doira uchun profilda yetishmaydigan ma'lumot"
+    )
+    count = serializers.IntegerField(help_text="Doiradagi barcha o'quvchilar")
+    results = LeaderRowSerializer(many=True)
+    me = LeaderStandingSerializer(allow_null=True)
+    home = RatingHomeSerializer()

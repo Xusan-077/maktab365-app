@@ -15,6 +15,8 @@ export const ROUTES = {
   /** «Mening xatolarim» va xatolar ustida ishlash. */
   cabinetMistakes: "/kabinet/xatolar",
   cabinetRating: "/kabinet/reyting",
+  /** Daraja tizimi: unvon, darajalar yo'li, nishonlar, XP qoidalari (`?bolim=`). */
+  cabinetLevel: "/kabinet/daraja",
   teacherRating: "/ustoz/reyting",
   cabinetMistakesPractice: "/kabinet/xatolar/mashq",
   /** O'quvchi paneli: saytdagi taqdimotlar — faqat o'z sinfi. */

@@ -171,6 +171,35 @@ class TestMe:
         assert response.status_code == 400
         assert response.json()["code"] == "validation_error"
 
+    def test_patch_contact(self, api, user):
+        response = api.patch(
+            "/api/v1/me/",
+            {"contact_phone": "90 123-45-67", "contact_email": " Ota@Example.COM "},
+            format="json",
+        )
+        assert response.status_code == 200
+        profile = response.json()["profile"]
+        assert profile["contact_phone"] == "+998901234567"
+        assert profile["contact_email"] == "ota@example.com"
+        assert profile["phone"] == ""
+        # Aloqa ma'lumoti kirish identifikatorlarini o'zgartirmaydi.
+        user.refresh_from_db()
+        assert user.email == "ali@example.com"
+
+        cleared = api.patch(
+            "/api/v1/me/", {"contact_phone": "", "contact_email": ""}, format="json"
+        ).json()["profile"]
+        assert cleared["contact_phone"] == "" and cleared["contact_email"] == ""
+
+    @pytest.mark.parametrize(
+        ("payload", "field"),
+        [({"contact_phone": "12345"}, "contact_phone"), ({"contact_email": "x@"}, "contact_email")],
+    )
+    def test_patch_contact_validation(self, api, payload, field):
+        response = api.patch("/api/v1/me/", payload, format="json")
+        assert response.status_code == 400
+        assert field in response.json()["details"]
+
     def test_patch_cannot_change_role_or_email(self, api, user):
         api.patch("/api/v1/me/", {"role": "admin", "email": "x@y.uz"}, format="json")
         user.refresh_from_db()
@@ -289,6 +318,11 @@ class TestDeletion:
             },
             format="json",
         )
+        api.patch(
+            "/api/v1/me/",
+            {"contact_phone": "+998901234567", "contact_email": "ota@example.com"},
+            format="json",
+        )
         response = api.delete("/api/v1/me/")
         assert response.status_code == 204
 
@@ -302,6 +336,7 @@ class TestDeletion:
         profile = Profile.objects.get(user=gone)
         assert profile.display_name == "" and profile.grade is None
         assert profile.onboarded_at is None
+        assert profile.contact_phone == "" and profile.contact_email == ""
         assert AuthEvent.objects.filter(user=gone, type="account_deleted").exists()
         assert not AuthEvent.objects.filter(user=gone).exclude(ip=None).exists()
 
