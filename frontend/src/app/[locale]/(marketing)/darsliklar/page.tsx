@@ -12,18 +12,37 @@ import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { SectionJsonLd } from "@/components/seo/SectionJsonLd";
 import { routing } from "@/lib/i18n/routing";
 import { buildMetadata, splitKeywords } from "@/lib/seo/metadata";
-import { catalogFiltersKey, parseCatalogFilters } from "@/lib/pdf/catalog-filters";
-import { getGradeBooks } from "@/lib/pdf-books/server";
+import {
+  catalogFiltersKey,
+  parseCatalogFilters,
+  toApiFilters,
+  type CatalogFilters as Filters,
+} from "@/lib/pdf/catalog-filters";
+import { getCatalogPage, getGradeBooks } from "@/lib/pdf-books/server";
 import { gradePath, ROUTES } from "@/lib/utils/routes";
 
 type Props = PageProps<"/[locale]/darsliklar">;
 
+/**
+ * Filtrlar bo'yicha birorta darslik yo'qmi (`CatalogResults` bilan bir xil keshlangan so'rov).
+ * Backend javob bermasa — `false`: vaqtinchalik xato sahifani indeksdan chiqarmasin.
+ */
+async function isEmptyResult(filters: Filters): Promise<boolean> {
+  try {
+    return (await getCatalogPage(toApiFilters(filters))).results.length === 0;
+  } catch {
+    return false;
+  }
+}
+
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  const { grade, q } = parseCatalogFilters(await searchParams);
-  // Qidiruv natijasi (`?q=`) indeksga kirmaydi: har so'rov alohida yupqa sahifa bo'lib soft 404 bo'lardi.
-  const noindex = q ? ("follow" as const) : undefined;
+  const filters = parseCatalogFilters(await searchParams);
+  const { grade, q } = filters;
+  // Qidiruv natijasi (`?q=`) va bo'sh natija («Darslik topilmadi», masalan `?til=en&tur=daftar` yoki
+  // oxirgidan keyingi `?bet=`) indeksga kirmaydi: aks holda Google ularni soft 404 deb belgilaydi.
+  const noindex = q || (await isEmptyResult(filters)) ? ("follow" as const) : undefined;
   // `?sinf=9` — sinf sahifasi o'rnidagi kanonik manzil (o'z sarlavhasi bilan); qolgan filtrlar katalogga kanonik.
   if (grade) {
     const [t, tm, books] = await Promise.all([
