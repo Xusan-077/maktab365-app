@@ -45,3 +45,24 @@ Avval frontend, keyin (kerak bo'lsa) backend.
 - **Migratsiyani orqaga qaytarmang** (`migrate learning 0009` XP'ni o'chiradi). Eski kod yangi sxema bilan ishlaydi. Istisno: testi bor foydalanuvchi, savol yoki mavzuni eski kodda o'chirish FK xatosi beradi, shuning uchun oldinga tuzatish afzal.
 - 0010 o'tib, 0012 o'tmay qolsa: `ALTER TABLE learning_topicprogress ALTER COLUMN best_stars SET DEFAULT 0;`
 - **Oxirgi chora:** zaxirani tiklash (zaxiradan keyin yozilgan ma'lumot yo'qoladi).
+
+---
+
+# Keyingi to'plam: xatolar, maktablar, reyting (`api_revision: 7`)
+
+Yuqoridagi XP deploy hali qilinmagan bo'lsa, ikkalasi birga ketadi.
+
+| Migratsiya | Nima qiladi |
+| --- | --- |
+| `learning` 0013 | `XpEvent` jadvali, `questionprogress.mistake_at` |
+| `learning` 0014 | XP tarixi va xatolar ro'yxatini mavjud ma'lumotdan to'ldiradi |
+| `schools` 0001–0002 | hudud/tuman/maktab jadvallari va seed |
+| `accounts` 0009 | profilga tuman, maktab, sinf harfi (bo'sh qiymatlar bilan) |
+
+Mavjud ma'lumot o'chirilmaydi, yangi env kerak emas. Deploydan oldin zaxira (0-bo'lim).
+
+**Backend va frontend ketma-ket, orasini cho'zmasdan chiqarilsin.** Yangi backend bilan eski frontend'da: ro'yxatdan o'tish va profilni saqlash ishlamaydi (`district` majburiy), mehmon va o'quvchi o'yinlari 401/403 beradi.
+
+Deploydan keyin: `/api/v1/health/` da `api_revision: 7`; `/api/v1/regions/` da 14 hudud; `/uz/admin/maktablar` da maktablarni import qilish.
+
+Orqaga qaytish: migratsiyalar qaytarilmaydi — eski kod yangi ustunlar bilan ishlaydi. Faqat o'chirish istisno: maktabi yozilgan profil yoki XP tarixi bor foydalanuvchini eski kodda butunlay o'chirib bo'lmaydi (FK).
