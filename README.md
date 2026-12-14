@@ -40,6 +40,8 @@ O'yinlar (`/games`, o'yin va so'z API'lari) va reader'dagi «Test» tabi faqat o
 
 Google/Telegram'dan keyin: rol, ism-familiya, viloyat/shahar → tuman → maktab; o'quvchi yana sinf va harfi (A–G, boshqa). Eski foydalanuvchilar keyingi kirishda to'ldiradi. Maktab va sinfni 30 kunda bir marta o'zgartirish mumkin (birinchi to'ldirish va admin rad etgan raqamni qayta yozish hisoblanmaydi).
 
+Emailni tasdiqlash shart emas (panelda eslatma banneri yo'q). Sozlamalar → «Aloqa ma'lumotlari»da foydalanuvchi xohlasa telefon raqami va/yoki emailini yozib qo'yadi (`Profile.contact_phone`, `contact_email`). Bu maydonlar tasdiqlanmaydi va kirish yoki hisob bog'lashda ishlatilmaydi — begona raqam/email yozib birovning hisobiga kirib bo'lmasligi uchun.
+
 - **Viloyat va tumanlar** — `backend/apps/schools/seeds/regions.json` (14 hudud, 206 tuman/shahar). Manba: Davlat statistika qo'mitasi, ma'muriy-hududiy tuzilmalarni belgilash tizimi (MHOBT/SOATO), <https://stat.uz/img/news/soato-20_04_2022_p90343.xlsx> ([klassifikatorlar sahifasi](https://stat.uz/uz/interaktiv-xizmatlar/statistik-klassifikasiyalar)), 2022-04-20 tahriri, 2026-12-14 da olingan. Shu sanadan keyin tuzilgan tumanlar (masalan, Namangan shahrining yangi tumanlari) faylda yo'q.
 - **Maktablar** ro'yxati bo'sh boshlanadi: `/admin/maktablar` da qo'shiladi yoki import qilinadi (`tuman_kodi;raqam;nom`, yoki `manage.py import_schools <fayl> [--dry-run]`; tuman kodi — MHOBT kodi). Ro'yxatda yo'q raqamni o'quvchi o'zi yozadi, admin tasdiqlaydi yoki rad etadi.
 
@@ -68,7 +70,7 @@ Ingliz va rus tili uchun so'z o'yini: `/games` da ikki til kartasi → «O'ynash
 
 **M2 (foydalanuvchi va profil):** backend `/api/v1/me/*` (profil, onboarding, rol, o'chirish, eksport) va frontend `HttpApi` metodlari tayyor. Auth.js (Google) hali backend tokenlariga ulanmagan — http rejimidagi profil oqimi M3 (JWT) dan keyin to'liq ishlaydi; hozir u backend testlari (`cd backend && uv run pytest`) va mock rejimi bilan qoplangan.
 
-**M3 (email + parol autentifikatsiya):** backend `/api/v1/auth/*` (SimpleJWT: access 15 daq, refresh 30 kun, rotation + blacklist; email tasdiqlash, parol tiklash/almashtirish, throttle va bloklash, xatlar Celery orqali uz/ru/en). Frontend: `/kirish` (Kirish / Ro'yxatdan o'tish tablari), `/parolni-unutdim`, `/parolni-tiklash`, `/email-tasdiqlash`, panelda email tasdiqlash banneri, Sozlamalar → Xavfsizlik. Brauzer backend'ga `/api/backend` (BFF) orqali murojaat qiladi — tokenlar brauzerga chiqmaydi.
+**M3 (email + parol autentifikatsiya):** backend `/api/v1/auth/*` (SimpleJWT: access 15 daq, refresh 30 kun, rotation + blacklist; email tasdiqlash, parol tiklash/almashtirish, throttle va bloklash, xatlar Celery orqali uz/ru/en). Frontend: `/kirish` (Kirish / Ro'yxatdan o'tish tablari), `/parolni-unutdim`, `/parolni-tiklash`, `/email-tasdiqlash`, Sozlamalar → Xavfsizlik (panel banneri keyinroq olib tashlangan — email tasdiqlash ixtiyoriy). Brauzer backend'ga `/api/backend` (BFF) orqali murojaat qiladi — tokenlar brauzerga chiqmaydi.
 
 **M4 (Google, Telegram, email kodi):** `POST /api/v1/auth/google|telegram|otp/request|otp/verify/` — hammasi bir User'ga `Identity` orqali bog'lanadi va bir xil `{access, refresh, user, is_new}` qaytaradi; `GET/POST/DELETE /me/identities/…`, `POST /me/password/set/`. Provayderlar `backend/apps/accounts/providers/` da (umumiy interfeys `verify(payload) -> ProviderIdentity`; SMS/Eskiz uchun interfeys tayyor). Bog'lash qoidalari va xavfsizlik qarorlari — `backend/README.md`. Frontend: Google `id_token` Auth.js `signIn` callback'ida backend'ga almashtiriladi (Google'ning o'z sessiyasi ishlatilmaydi), Telegram va email kodi — Credentials provayderlar; `/kirish` (Google / Telegram / «Email'ga kod yuborish»), `/kod` (6 katak, qayta yuborish taymeri), Sozlamalar → Xavfsizlik (ulangan usullar, parol o'rnatish). Eski oqim (`NEXT_PUBLIC_BACKEND_AUTH`, rol cookie'si) olib tashlangan.
 
@@ -76,6 +78,7 @@ Ingliz va rus tili uchun so'z o'yini: `/games` da ikki til kartasi → «O'ynash
 - Telegram: @BotFather da bot oching, `/setdomain` bilan sayt domenini bog'lang (lokal `localhost` widget'da ishlamaydi — tunnel/ngrok domeni kerak); bot username → `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME`, token → backend `TELEGRAM_BOT_TOKEN`.
 
 **Telegram bot orqali kirish (deep-link, Login Widget emas):** "Kirish" tugmasi yagona `AuthModal` ni ochadi (Google, keyin "Telegram bilan kirish"; mobilda bottom-sheet, desktopda 420px karta). Oqim: brauzer `POST /api/auth/telegram/start` (Next route) → backend `POST /api/v1/auth/telegram/start/` (32 baytli bir martalik token, Redis'da 300 s, IP bo'yicha 10/daq) → Next nonce'ni o'z domenidagi httpOnly `tg_nonce` cookie'siga yozadi → panel ochilishi bilan ikki yo'l ko'rinadi (bitta token): QR kod (5:00 sanoq bilan) va "Telegram bilan kirish" — `t.me/<bot>?start=<token>` ni yangi oynada/ilovada ochadi → foydalanuvchi botda Start bosadi → Telegram `POST /api/v1/auth/telegram/webhook/` (`X-Telegram-Bot-Api-Secret-Token` tekshiriladi, javob xabari webhook javobida) → frontend `GET /api/auth/telegram/status` ni 2 s da so'raydi (tab yashirin bo'lsa to'xtaydi; nonce mos kelmasa 403) → `confirmed` bo'lgach `signIn("telegram-bot", {token})` → backend `POST /auth/telegram/complete/` tokenni bir martalik o'chirib `{access, refresh, user, is_new, profile_completed}` beradi (tokenlar faqat Auth.js shifrlangan cookie'sida). Foydalanuvchi `Identity(provider="telegram", uid=<telegram id>)` bo'yicha — widget bilan bir xil akkaunt. Yangi/profilsiz foydalanuvchi `/onboarding` ga (ism, rol, sinf 1–11 chiplari). Mehmon o'qishi login'siz; `useRequireAuth` oynani faqat saqlash kerak bo'lganda ochadi (hozir: qayd qo'shish).
+
 - Sozlash: backend `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` (ixtiyoriy `TELEGRAM_LOGIN_TTL_SECONDS`, `TELEGRAM_START_THROTTLE_RATE`, `TELEGRAM_STATUS_THROTTLE_RATE`), so'ng `uv run python manage.py set_telegram_webhook https://<backend domeni>` (`--delete`, `--drop-pending`). Railway'da webhook har deploy'da `scripts/predeploy.sh` dagi `set_telegram_webhook --auto` bilan qayta o'rnatiladi (manzil `TELEGRAM_WEBHOOK_BASE_URL` yoki `RAILWAY_PUBLIC_DOMAIN`; sozlanmagan bo'lsa o'tkaziladi, Telegram xatosi deploy'ni to'xtatmaydi) — webhook o'chib qolsa sayt orqali Telegram bilan kirish ishlamaydi. Lokal `telegram-poll` shu botni ishlatsa prod webhook bilan to'qnashadi (409): lokal sinov uchun alohida dev-bot ishlating. Webhook va `getUpdates` polling bir vaqtda ishlamaydi — shu token bilan boshqa bot jarayoni polling qilayotgan bo'lsa to'xtating.
 - Telefon bilan kirish (SMS'siz): frontend `NEXT_PUBLIC_TELEGRAM_REQUIRE_PHONE=1` → `start` ga `with_phone: true`; bot `/start` dan keyin «📱 Raqamni yuborish» (`request_contact`) tugmasini beradi, `contact.user_id == from.id` bo'lmasa rad etadi, raqamni `+998XXXXXXXXX` ga keltiradi va `Profile.phone` ga yozadi (shu raqamli profil bor bo'lsa telegram identity unga bog'lanadi). Migratsiya `accounts/0008_auth_phone`. Tafsilot — `BACKEND_CHANGES.md`.
 - Chiqish va sessiya: yagona `useSignOut`, tablar orasida `session-sync` (BroadcastChannel), brauzerda 401 da jim refresh + qayta urinish (`session-recovery`), ruxsatsiz (403) uchun alohida sahifa holati — qarang `frontend/CLAUDE.md`.
@@ -236,17 +239,18 @@ javob serverda `answer_token` bilan tekshiriladi, klaviatura 1–4/A–D. Mavzu 
 **Interaktiv o'yinlar (3-bosqich, o'yin sahnalari):** Sirli quti va Omad charhida to'g'ri javob savol qiyinligiga qarab
 10 / 15 / 20 ball (oson / o'rta / qiyin, `lib/games/scoring.ts` `difficultyPoints`), Arqon tortishda +1. Bonus, Bomba va «×2» yo'q —
 faqat savollar o'ynaladi.
-- *Sirli quti* — 4 ustunli raqamli qutilar, har quti — bitta savol (qutilar soni = kelgan savollar soni); savol modali (vaqt
+
+- _Sirli quti_ — 4 ustunli raqamli qutilar, har quti — bitta savol (qutilar soni = kelgan savollar soni); savol modali (vaqt
   cheklanmagan, ball belgisi bilan); bannerda «Ochilgan: N/M» hisoblagichi; hamma quti ochilsa natija.
-- *Omad charhi* — sektorlar = hali o'ynalmagan savollar (8–24, yozuvi — savol raqami), 4 s aylanish; javobdan keyin tushgan
+- _Omad charhi_ — sektorlar = hali o'ynalmagan savollar (8–24, yozuvi — savol raqami), 4 s aylanish; javobdan keyin tushgan
   sektor charxdan uzilib tushadi va charx qolganlarga bo'linadi (`game.store` `played`, `wheel.ts` `remainingQuestions`);
   ballar tepadagi bannerda (Sirli qutidagi bilan bir xil, `ScoreBanner`); o'ng panelda barcha savollar xaritasi va jarayon;
   savol oynasi Sirli qutidagi bilan bir xil (`QuestionCard.tsx`), vaqt
   cheklanmagan, javobgacha yopilsa savol charxda qoladi; navbat 1→2→3; charxda savol qolmasa natija.
-- *Natija sahifasi* — podium balandligi o'rin bo'yicha (teng ball — bir xil o'rin va balandlik, kubok har bir g'olibda;
+- _Natija sahifasi_ — podium balandligi o'rin bo'yicha (teng ball — bir xil o'rin va balandlik, kubok har bir g'olibda;
   durangda g'oliblar nomi bilan); podium ustuni yoki ro'yxat qatori bosilganda jamoaning batafsil natijasi (o'rin, ball,
   to'g'ri/xato, aniqlik, yetakchidan farq).
-- *Arqon tortish* — ikki jamoa bir vaqtda, har biriga o'z savoli (juft/toq), chap 1–4, o'ng 6–9 klavishlari; xato — 1.5 s blok;
+- _Arqon tortish_ — ikki jamoa bir vaqtda, har biriga o'z savoli (juft/toq), chap 1–4, o'ng 6–9 klavishlari; xato — 1.5 s blok;
   5 qadam yoki 3:00 tugaganda oldindagi jamoa yutadi (teng — durang), g'olib modali. Bolalar rasmi — vaqtinchalik SVG
   (`components/games/RopeScene.tsx`, rasm bilan almashtiriladi).
 
@@ -255,7 +259,7 @@ faqat savollar o'ynaladi.
 (`ImageZoomContext`), Arqonda umumiy 3:00 taymer to'xtaydi (`game.store` `pauseRope`/`resumeRope`).
 
 **Admin «O'yinlar» (`/admin/oyinlar`).** Ikki tab: «Dashboard» (standart) va «Mavzular» (`?bolim=mavzular` yoki filtrlar bilan). Dashboard (`GET /api/v1/admin/games/dashboard/?days=7|30|90`, editor+admin): o'yinlar soni, o'yinchilar, o'rtacha davomiylik, o'ynaladigan mavzular, savollar va «to'liq emas» savollar (variantlar 4 emas, to'g'ri javob 1 emas yoki matn bo'sh); kunlik faollik, o'yin turlari, fanlar va sinflar bo'yicha, eng ko'p o'ynalgan mavzular; «Savollar qamrovi» — sinf → darslik (yoki erkin mavzular) → mavzu: mundarijasi bor har bir darslik ko'rsatiladi (o'yini bo'lmasa ham), darslikda nechta mavzu bor va nechtasida o'yin savollari bor; darslik ochilganda mundarijadagi **barcha** mavzular (boblar va ularning bo'limlari) — savollar, faol, chala, o'yinlar soni va holati; o'yini yo'q (qo'shilmagan yoki savolsiz) mavzu kulrang, qo'shilmagan mavzuni bosish o'yin mavzusini yaratib, uning sahifasini ochadi; har mavzuni «Darslikda ochish» mumkin — modalda faqat shu mavzuning betlari (pdf.js) («Faqat muammolilar» filtri — savoli bor, lekin o'ynalmaydigan yoki chala mavzular). Statistika faqat kirgan foydalanuvchilar o'yinidan (`GameSession`; mehmon o'yini yozilmaydi). O'yin testlari faqat shu bo'limda tahrirlanadi. Mavzu ikki xil:
-*darslik mavzusi* (mundarija bo'limi; `GameTopic.pk == bo'lim id`, eski havolalar ishlaydi) va *erkin mavzu* (darslikka
+_darslik mavzusi_ (mundarija bo'limi; `GameTopic.pk == bo'lim id`, eski havolalar ishlaydi) va _erkin mavzu_ (darslikka
 bog'lanmagan: nom, sinf, ixtiyoriy fan, «O'yinlarda ko'rsatish»). Ro'yxat filtrlari URL'da (`?q=&sinf=&tur=darslik|erkin&sahifa=`),
 har qatorda o'yinga tayyorlik (kamida 8 faol savol). «Yangi mavzu» — tur → darslik uchun sinf → kitob → bo'lim (o'yin mavzusi
 bor bo'limlar belgilangan), erkin uchun forma. Mavzu sahifasi (`/admin/oyinlar/<id>?qaytish=<admin yo'li>`): savollar
@@ -268,21 +272,20 @@ admin URL'ida `?q=&sinf=&fan=&tur=&holat=&sahifa=`); ochiq `/games` erkin mavzul
 
 **Interaktiv o'yinlar: dizayn va ovoz.** Tekis ranglar (gradient, nuqtali naqsh, rangli glow yo'q; charx sektorlari — keskin chegarali `conic-gradient`, `lib/games/wheel.ts` `wheelGradient`). Animatsiyalar `globals.css` da (`game-*`), `prefers-reduced-motion` da o'chadi, ovoz qoladi. Ovoz — `hooks/useSound.ts` (WebAudio, fayllarsiz): tugma har o'yin ekranida, holat `localStorage` `d365-sound`, `AudioContext` birinchi bosishda ochiladi, balandlik 0.35.
 
-| Hodisa | Ovoz |
-| --- | --- |
-| karta/tile tanlash, modal qadami | `tap` |
-| modal yoki quti ochilishi | `open` |
-| to'g'ri / xato javob | `correct` / `wrong` |
-| charx ko'rsatkichi urilishi / charx to'xtadi | `tick` / `land` |
-| arqon tortildi | `pull` |
-| oxirgi 10 s (arqon) | `beep` |
-| g'alaba, o'yin tugadi, natija sahifasi | `win` |
-| Sirli quti: quti ochildi / to'g'ri / xato | `reveal` / `okay` / `oops` |
-| Sirli quti: bonus / jarima kartasi | `powerGood` / `powerBad` |
-| Sirli quti: navbat o'tdi / o'yin tugadi | `next` / `tada` |
+| Hodisa                                       | Ovoz                       |
+| -------------------------------------------- | -------------------------- |
+| karta/tile tanlash, modal qadami             | `tap`                      |
+| modal yoki quti ochilishi                    | `open`                     |
+| to'g'ri / xato javob                         | `correct` / `wrong`        |
+| charx ko'rsatkichi urilishi / charx to'xtadi | `tick` / `land`            |
+| arqon tortildi                               | `pull`                     |
+| oxirgi 10 s (arqon)                          | `beep`                     |
+| g'alaba, o'yin tugadi, natija sahifasi       | `win`                      |
+| Sirli quti: quti ochildi / to'g'ri / xato    | `reveal` / `okay` / `oops` |
+| Sirli quti: bonus / jarima kartasi           | `powerGood` / `powerBad`   |
+| Sirli quti: navbat o'tdi / o'yin tugadi      | `next` / `tada`            |
 
 **Sirli quti — maxsus qutilar** (`lib/games/power-ups.ts`). Savolli qutilardan tashqari ~har 3 savolga bitta savolsiz quti (4 tadan kam savolda yo'q), to'rda tasodifiy joyda. Karta quti ochilgan paytda tanlanadi va saqlanadi (yangilansa o'zgarmaydi): yetakchi jamoaga 75% jarima, oxirgisiga 75% bonus, aks holda 50/50; befoyda karta (masalan, 0 ballda bomba) tushmaydi. Bonuslar: Xazina +50, Sovg'a +15, Raketa (yetakchi bilan ball almashish), Bo'ron (boshqalar −15), Magnit (tanlangan jamoadan 5–25 ball olish). Jarimalar: Bomba −10, Banan po'chog'i (oxirgi bilan almashish), Almashuv (tanlangan jamoa bilan), Saxiylik (5–25 ball berish), Bo'sh quti. Ball 0 dan pastga tushmaydi; karta yopilmaydi — albatta qo'llanadi, so'ng navbat o'tadi.
-
 
 **Prezentatsiyalar (1-bosqich, backend: `apps/presentations`).** Mavzu (mundarija bo'limi) uchun interaktiv slaydlar to'plami:
 shablon (12–14 slayd, qo'lda yoki JSON import) yoki PDF (5-bosqich). Hech qanday AI/LLM integratsiyasi yo'q — kontent qo'lda yoki

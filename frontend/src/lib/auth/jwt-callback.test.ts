@@ -45,6 +45,9 @@ const me = (overrides: Partial<Me> = {}): Me => ({
     school_locked_until: null,
     needs_school: false,
     onboarded_at: "2026-01-02T00:00:00Z",
+    phone: "",
+    contact_phone: "",
+    contact_email: "",
   },
   ...overrides,
 });

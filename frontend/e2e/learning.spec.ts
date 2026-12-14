@@ -57,12 +57,11 @@ test.describe.serial("O'qish jarayoni", () => {
       .poll(() => page.evaluate(() => localStorage.getItem("maktab365-guest-pdf")))
       .not.toContain(bookId);
 
-    // Kabinet bosh sahifasi dashboard'dan: davom ettirish + ko'rsatkichlar + fan.
+    // Kabinet bosh sahifasi dashboard'dan: davom ettirish + saqlanganlar tabidagi son.
     await page.goto("/uz/kabinet");
     await expect(page.getByTestId("continue-card")).toContainText(TITLE);
     await expect(page.getByTestId("continue-card")).toContainText(`4 / ${PAGES}`);
-    await expect(page.getByTestId("stat-saved")).toHaveText("1");
-    await expect(page.getByTestId("stat-week-opened")).toHaveText("1");
+    await expect(page.getByTestId("tab-count-saved")).toHaveText("1");
   });
 
   test("boshqa brauzerda kirib 'Davom ettirish' o'sha betga olib boradi", async ({ browser }) => {
@@ -128,16 +127,17 @@ test.describe.serial("O'qish jarayoni", () => {
   test("rejalar: qo'shish, bajarish, qayta yuklagach saqlanadi", async ({ page }) => {
     await signIn(page, readerEmail, password);
     await page.goto("/uz/kabinet");
+    await page.getByRole("tab", { name: /Rejalar/ }).click();
 
     await page.getByLabel("Reja nomi").fill("Algebra 1-bobni tugatish");
     await page.getByRole("button", { name: "Qo'shish" }).click();
     const list = page.getByTestId("goals-list");
     await expect(list).toContainText("Algebra 1-bobni tugatish");
-    await expect(page.getByTestId("stat-goals")).toHaveText("1");
+    await expect(page.getByTestId("tab-count-goals")).toHaveText("1");
 
     await list.getByRole("checkbox", { name: /bajarildi deb belgilash/ }).click();
     await expect(list.getByRole("checkbox")).toHaveAttribute("aria-checked", "true");
-    await expect(page.getByTestId("stat-goals")).toHaveText("0");
+    await expect(page.getByTestId("tab-count-goals")).toHaveCount(0);
 
     await page.reload();
     await expect(page.getByTestId("goals-list").getByRole("checkbox")).toHaveAttribute(

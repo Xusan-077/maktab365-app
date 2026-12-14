@@ -589,7 +589,24 @@
     "cancel": "Bekor qilish",
     "signOutTitle": "Akkauntdan chiqasizmi?",
     "signOutText": "Bu qurilmadagi sessiya yopiladi. Qayta kirish uchun kirish usulingiz kerak bo'ladi.",
-    "confirmSignOut": "Ha, chiqish"
+    "confirmSignOut": "Ha, chiqish",
+    "contact": {
+      "title": "Aloqa ma'lumotlari",
+      "row": "Telefon va email",
+      "notSet": "Qo'shilmagan",
+      "hint": "Ixtiyoriy. Xohlasangiz telefon raqamingiz yoki emailingizni qoldiring, tasdiqlash shart emas. Bo'sh qoldirsangiz, o'chadi.",
+      "phone": "Telefon raqami",
+      "email": "Email",
+      "emailPlaceholder": "siz@example.com",
+      "verifiedPhone": "Telegram orqali",
+      "loginEmail": "Kirish emaili",
+      "save": "Saqlash",
+      "failed": "Saqlab bo'lmadi. Qayta urinib ko'ring.",
+      "errors": {
+        "phone": "Raqamni +998 90 123 45 67 ko'rinishida kiriting",
+        "email": "Email manzili noto'g'ri"
+      }
+    }
   },
   "cabinet": {
     "title": "Kabinet",
@@ -609,7 +626,6 @@
     },
     "home": {
       "lead": "Mavzuni o'qing, testini yeching va unvoningizni oshiring.",
-      "myLevel": "Darajam",
       "quickLabel": "Tezkor bo'limlar",
       "textbooks": "Darsliklar",
       "textbooksNote": "Mavzular xaritasi",
@@ -618,7 +634,9 @@
       "rating": "Reyting",
       "ratingNote": "Kim oldinda?",
       "level": "Daraja",
-      "levelNote": "{xp} XP to'plandi"
+      "levelNote": "{xp} XP to'plandi",
+      "libraryLabel": "Kutubxonam bo'limlari",
+      "myLevel": "Darajam"
     }
   },
   "teacher": {
@@ -893,12 +911,7 @@
       "continue": "Davom etish",
       "goToLogin": "Kirish",
       "failedTitle": "Emailni tasdiqlab bo'lmadi",
-      "failedHint": "Kirganingizdan keyin paneldagi bannerdan yangi havola so'rashingiz mumkin."
-    },
-    "banner": {
-      "text": "Emailingiz hali tasdiqlanmagan. Xatdagi havolani bosing.",
-      "resend": "Qayta yuborish",
-      "sent": "Tasdiqlash xati qayta yuborildi"
+      "failedHint": "Havola eskirgan yoki allaqachon ishlatilgan bo'lishi mumkin. Bu saytdan foydalanishga xalaqit bermaydi."
     },
     "telegram": "Telegram bilan davom etish",
     "emailCodeSubmit": "Kod yuborish",

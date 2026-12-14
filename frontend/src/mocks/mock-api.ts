@@ -3,6 +3,7 @@ import { ApiError, type HealthStatus, type MaktabApi } from "@/lib/api/types";
 import type { SupportInput, SupportMessage } from "@/types/support";
 import type {
   AccountExport,
+  ContactInfo,
   ProfileDraft,
   ProfileInput,
   SchoolInput,
@@ -18,6 +19,7 @@ export const MOCK_DB_STORAGE_KEY = "maktab365-mock-db";
 interface AccountDb {
   user: User | null;
   school?: SchoolInput;
+  contact?: ContactInfo;
   support: SupportMessage[];
 }
 
@@ -97,7 +99,8 @@ export class MockApi implements MaktabApi {
   getProfileDraft(): Promise<ProfileDraft | null> {
     return this.respond(() => {
       if (!(this.options.session ?? getApiSession)()) return null;
-      return this.withAccount(({ user, school }) => ({
+      return this.withAccount(({ user, school, contact }) => ({
+        contact: contact ?? { phone: "", email: "" },
         subjects: [],
         grades: [],
         ...school,
@@ -139,6 +142,12 @@ export class MockApi implements MaktabApi {
       return this.withAccount((db) => {
         const user = db.user;
         if (!user) throw new ApiError("Profil topilmadi", 404);
+        const contact = db.contact ?? { phone: "", email: "" };
+        db.contact = {
+          ...contact,
+          ...(input.contactPhone !== undefined && { phone: input.contactPhone.trim() }),
+          ...(input.contactEmail !== undefined && { email: input.contactEmail.trim() }),
+        };
         db.user =
           user.role === "student"
             ? {
@@ -210,6 +219,9 @@ export class MockApi implements MaktabApi {
             school_locked_until: null,
             needs_school: false,
             onboarded_at: user ? new Date(0).toISOString() : null,
+            phone: "",
+            contact_phone: db.contact?.phone ?? "",
+            contact_email: db.contact?.email ?? "",
           },
           identities: [],
           auth_events: [],
