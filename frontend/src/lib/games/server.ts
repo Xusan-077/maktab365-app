@@ -77,3 +77,21 @@ export async function getTextbookGameTopics(textbook: {
   const topics = await getGameTopics({ grade: textbook.grade, subject: textbook.subject });
   return topics.filter((topic) => topic.textbook?.slug === textbook.slug);
 }
+
+async function cachedStats(): Promise<CachedResult<{ total: number; grades: number[] }>> {
+  "use cache";
+  return captureResult(async () => {
+    try {
+      const facets = await new GamesApi().facets({ q: "", grade: undefined, subject: "" });
+      return { total: facets.total, grades: facets.grades.map((item) => item.grade) };
+    } catch (error) {
+      if (offlineAtBuild(error)) return { total: 0, grades: [] };
+      throw error;
+    }
+  }, HOOKS);
+}
+
+/** Bosh sahifa: o'ynasa bo'ladigan mavzular soni va ularning sinflari. */
+export async function getGameStats() {
+  return unwrapResult(await cachedStats());
+}

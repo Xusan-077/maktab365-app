@@ -2197,3 +2197,60 @@ html[data-reader-open] body {
   --ds-deep: #1e3a8a;
   --ds-ok: #10b981;
 }
+
+/* Bosh sahifa: o'yin panellari (`.expand` — kursor/fokus borgani kengayadi) va yelpig'ich qator
+   (`.fan`; `--o` — markazdan uzoqlik, `components/home/curve.ts`). Tor ekranda oddiy to'r. */
+@media (min-width: 1024px) {
+  .expand > * {
+    flex: 1 1 0;
+    transition: flex-grow 0.45s ease;
+  }
+  .expand:not(:hover, :focus-within) > :first-child,
+  .expand > :hover,
+  .expand > :focus-within {
+    flex-grow: 2.1;
+  }
+}
+@media (min-width: 1024px) {
+  .fan > * {
+    transform: translateY(calc(var(--o) * var(--o) * 0.5rem)) rotate(calc(var(--o) * 2.5deg));
+    transition: transform 0.3s ease;
+  }
+  .fan > *:hover,
+  .fan > *:focus-within {
+    transform: translateY(-0.75rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .expand > *,
+  .fan > * {
+    transition: none;
+  }
+}
+
+/* Ustoz ekrani: scroll bilan qiyshiq holatdan tekislanadi (qo'llamaydigan brauzerda — tekis). */
+@keyframes scroll-tilt {
+  from {
+    transform: rotateX(24deg) scale(0.92);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes tab-timer {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tab-timer {
+    animation: tab-timer 6s linear both;
+  }
+  @supports (animation-timeline: view()) {
+    .scroll-tilt {
+      animation: scroll-tilt linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 42%;
+    }
+  }
+}

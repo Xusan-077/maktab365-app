@@ -10,41 +10,6 @@
     "tagline": "1–11-sinf darsliklari — onlayn o'qing, bepul, o'quvchi va o'qituvchi uchun."
   },
   "home": {
-    "hero": {
-      "title": "Darslikni o'qing, mavzuni o'yinda mustahkamlang",
-      "subtitle": "1–11-sinf darsliklari, mavzu bo'yicha testlar va butun sinf bilan o'ynaladigan o'yinlar bitta joyda. Hammasi bepul, telefonda ham ishlaydi.",
-      "how": "Qanday ishlaydi?",
-      "searchLabel": "Darslik yoki mavzu bo'yicha qidirish",
-      "searchPlaceholder": "Masalan: kvadrat tenglama",
-      "searchExamples": {
-        "a": "Algebra 9",
-        "b": "Biologiya 7",
-        "c": "Tarix 8",
-        "d": "Fizika 10",
-        "e": "Ona tili 5"
-      },
-      "search": "Qidirish",
-      "gradesLabel": "Sinfni tanlang",
-      "samples": {
-        "algebra": "Algebra",
-        "biologiya": "Biologiya",
-        "tarix": "Tarix"
-      },
-      "badge": "Bepul · Ro'yxatdan o'tmasdan",
-      "trustLabel": "Platforma raqamlarda",
-      "trust": {
-        "books": "{count, plural, other {ta darslik}}",
-        "grades": "sinf bo'yicha",
-        "games": "xil sinf o'yini",
-        "freeValue": "Bepul",
-        "free": "ro'yxatdan o'tmasdan"
-      },
-      "points": {
-        "official": "Rasmiy maktab darsliklari",
-        "free": "Bepul, ro'yxatdan o'tmasdan",
-        "devices": "Telefon va kompyuterda ishlaydi"
-      }
-    },
     "audience": {
       "title": "O'quvchilar va o'qituvchilar uchun",
       "student": {
@@ -61,23 +26,6 @@
           "a": "Dars uchun kerakli darsliklarni topib, «Saqlash» bilan to'plang.",
           "b": "Sahifa raqami havolada: kerakli betni sinfga ulashing.",
           "c": "Hammasi bepul, ro'yxatdan o'tish shart emas."
-        }
-      }
-    },
-    "how": {
-      "title": "Qanday ishlaydi?",
-      "steps": {
-        "one": {
-          "title": "Sinfni tanlang",
-          "text": "Darslikni sinf va fan bo'yicha toping yoki nomi bilan qidiring."
-        },
-        "two": {
-          "title": "Mavzuni o'qing",
-          "text": "Darslikni o'qing va «Mavzu» panelidagi test bilan o'zingizni tekshiring. Oxirgi bet eslab qolinadi."
-        },
-        "three": {
-          "title": "O'yinda mustahkamlang",
-          "text": "Shu mavzu savollari bo'yicha sinfdoshlar bilan jamoa bo'lib bellashing."
         }
       }
     },
@@ -154,13 +102,6 @@
       "recent": "Oxirgi ko'rilganlar",
       "clear": "Tozalash"
     },
-    "continue": {
-      "title": "O'qishni davom ettiring",
-      "cardLabel": "Davom ettirish"
-    },
-    "grades": {
-      "title": "Sinf bo'yicha"
-    },
     "groups": {
       "title": "Fan yo'nalishlari",
       "all": "Barcha fanlar →"
@@ -175,24 +116,6 @@
       "title": "Darsliklarni Telegram'da ham toping",
       "text": "Botga fan va sinfni yozing — darslik havolasi darhol keladi.",
       "cta": "Botni ochish"
-    },
-    "offer": {
-      "title": "Bu yerda nima qilsa bo'ladi",
-      "books": {
-        "title": "Darsliklarni o'qing",
-        "text": "1–11-sinfning rasmiy darsliklari. Qaysi betda to'xtaganingizni sayt o'zi eslab qoladi.",
-        "count": "{count} ta darslik",
-        "cta": "Darsliklarni ochish"
-      },
-      "games": {
-        "title": "Sinf bilan o'ynang",
-        "text": "Mavzu savollari bo'yicha 3 xil o'yin: 1–3 jamoa, proyektorda butun sinf bilan.",
-        "cta": "O'yinni tanlash"
-      },
-      "test": {
-        "title": "Mavzu bo'yicha o'zingizni tekshiring",
-        "text": "O'qish oynasidagi «Mavzu» → «Test»: savollarga javob berasiz, har javobdan keyin to'g'risini ko'rasiz, oxirida xatolaringiz tahlili chiqadi."
-      }
     },
     "play": {
       "tabsLabel": "O'yin turi",
@@ -272,10 +195,76 @@
         }
       }
     },
-    "presentations": {
-      "title": "Interaktiv taqdimotlar",
-      "lead": "Darslik mavzularini jonli slaydlarda ko'ring: grafiklarni suring, formulalarni sinang, kartalarni ag'daring va testda o'zingizni tekshiring.",
-      "all": "Barcha taqdimotlar"
+    "hero": {
+      "title": "Hamma darsliklaringiz bitta joyda",
+      "subtitle": "1–11-sinfning {count} ta darsligi. Sinfni tanlang va o'qing: bepul, ro'yxatdan o'tmasdan.",
+      "subtitleNoCount": "1–11-sinf darsliklari. Sinfni tanlang va o'qing: bepul, ro'yxatdan o'tmasdan.",
+      "searchLabel": "Darslik yoki mavzu bo'yicha qidirish",
+      "searchPlaceholder": "Masalan: kvadrat tenglama",
+      "search": "Qidirish",
+      "gradesLabel": "Sinfni tanlang",
+      "grade": "{grade}-sinf darsliklari"
+    },
+    "games": {
+      "title": "Butun sinf bilan o'ynang",
+      "lead": "Jamoalarga bo'ling, proyektorga chiqaring va mavzuni bellashuv bilan mustahkamlang.",
+      "topics": "{count} ta o'yin mavzusi",
+      "topicsOneGrade": "{count} ta o'yin mavzusi, hozircha {grade}-sinf uchun",
+      "items": {
+        "box": "Qutini oching: savol, bonus yoki kutilmagan jarima.",
+        "wheel": "Charxni aylantiring va tushgan savolga javob bering.",
+        "rope": "Tez va to'g'ri javob bergan jamoa arqonni tortadi."
+      },
+      "cta": "O'yinni tanlash",
+      "words": "So'z o'yini"
+    },
+    "student": {
+      "title": "Kirsangiz, o'qish o'yinga aylanadi",
+      "lead": "Mavzu testlarini yeching, XP to'plang va bronzadan afsonagacha ko'tariling.",
+      "join": "Bepul kirish",
+      "panel": "Panelimga o'tish",
+      "ranksLabel": "Unvonlar",
+      "perks": {
+        "xp": {
+          "title": "Har javob uchun XP",
+          "text": "Oson savol {easy}, o'rtacha {medium}, qiyin {hard} XP beradi."
+        },
+        "rating": {
+          "title": "Reyting",
+          "text": "Maktabingiz, hududingiz va butun sayt bo'yicha o'rningizni ko'ring."
+        },
+        "mistakes": {
+          "title": "Xatolar ustida ishlash",
+          "text": "Noto'g'ri javoblar yig'iladi, ularni qayta yechib o'rganasiz."
+        }
+      }
+    },
+    "teacher": {
+      "title": "O'qituvchi uchun",
+      "lead": "Darsga tayyorlanish uchun alohida panel.",
+      "all": "Barcha taqdimotlar",
+      "points": {
+        "upload": "O'z taqdimotingizni PDF qilib yuklang va darsda to'liq ekranda ko'rsating.",
+        "games": "O'z savollaringizdan o'yin tuzing.",
+        "catalog": "Kerakli betning havolasini sinfga yuboring."
+      },
+      "join": "Ustoz sifatida kirish",
+      "panel": "Panelimga o'tish",
+      "tabsLabel": "Ustoz imkoniyatlari",
+      "tabs": {
+        "games": "Jamoaviy o'yin",
+        "upload": "Taqdimot",
+        "catalog": "Darslik mavzusi"
+      },
+      "screens": {
+        "games": "Sirli quti o'yinidagi savol ekrani",
+        "upload": "To'liq ekrandagi taqdimot slaydi",
+        "catalog": "Darslik mundarijasi"
+      }
+    },
+    "wall": {
+      "label": "Darsliklar devori",
+      "open": "{title}, {grade}-sinf — o'qish"
     }
   },
   "ui": {

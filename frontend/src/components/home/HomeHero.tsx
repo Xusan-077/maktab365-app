@@ -1,127 +1,105 @@
-import { Check, Search } from "lucide-react";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { Search } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { BookCover } from "@/components/site/BookCover";
 import { buttonVariants } from "@/components/ui/Button";
-import { Reveal } from "@/components/ui/reveal";
-import { GAME_IDS } from "@/lib/games/config";
-import { Link, getPathname } from "@/lib/i18n/navigation";
-import { ROUTES } from "@/lib/utils/routes";
+import type { Locale } from "@/lib/i18n/config";
+import { getLocalized } from "@/lib/i18n/localized";
+import { getPathname, Link } from "@/lib/i18n/navigation";
+import { gradePath, readerPath, ROUTES } from "@/lib/utils/routes";
 import { GRADES } from "@/types/catalog";
-import { HomeBrandPanel } from "./HomeBrandPanel";
+import { CurvedWall } from "./CurvedWall";
+import { wallOffset, type WallBook } from "./wall";
 
-const POINTS = ["official", "free", "devices"] as const;
-
-/**
- * Hero: chapda sarlavha, qidiruv, ikki tugma va ishonch belgilari; o'ngda «Qanday ishlaydi» brend paneli
- * (faqat `lg+`). Ostida haqiqiy raqamlar: darsliklar soni, sinflar, o'yinlar, bepulligi.
- */
-export function HomeHero({ bookCount }: { bookCount: number | null }) {
+/** Hero: markazda sarlavha, qidiruv va sinflar; ostida muqovalar devori (kitoblar yuklanmasa — yo'q). */
+export function HomeHero({ bookCount, books }: { bookCount: number | null; books: WallBook[] }) {
   const t = useTranslations("home.hero");
-  const to = useTranslations("home.offer");
-  const locale = useLocale();
-  const format = useFormatter();
+  const tw = useTranslations("home.wall");
+  const locale = useLocale() as Locale;
   const action = getPathname({ href: ROUTES.textbooks, locale });
 
-  const stats = [
-    ...(bookCount
-      ? [
-          {
-            key: "books",
-            value: format.number(bookCount),
-            label: t("trust.books", { count: bookCount }),
-          },
-        ]
-      : []),
-    { key: "grades", value: `${GRADES[0]}–${GRADES[GRADES.length - 1]}`, label: t("trust.grades") },
-    { key: "games", value: String(GAME_IDS.length), label: t("trust.games") },
-    { key: "free", value: t("trust.freeValue"), label: t("trust.free") },
-  ];
-
   return (
-    <section aria-labelledby="hero-title" className="p-3 pt-6">
-      <div className="max-w-site mx-auto flex flex-col gap-6">
-        <div className="grid gap-6 lg:grid-cols-[1.06fr_0.94fr]">
-          <div className="flex flex-col justify-center gap-6 px-1 py-10 sm:px-5 lg:py-16 xl:px-10">
-            <Reveal immediate>
-              <span className="border-border text-muted inline-flex h-8 items-center gap-2 rounded-full border px-3.5 text-xs font-semibold">
-                <span aria-hidden className="bg-primary-600 size-1.5 rounded-full" />
-                {t("badge")}
-              </span>
-            </Reveal>
-            <Reveal immediate index={1}>
-              <h1
-                id="hero-title"
-                className="max-w-[38rem] text-4xl leading-[1.08] font-light tracking-[-0.035em] text-balance sm:text-5xl lg:text-[3.5rem]"
-              >
-                {t("title")}
-              </h1>
-            </Reveal>
-            <Reveal immediate index={2}>
-              <p className="text-muted max-w-[34rem] text-sm leading-relaxed sm:text-base">
-                {t("subtitle")}
-              </p>
-            </Reveal>
-
-            <Reveal immediate index={3}>
-              <form role="search" action={action} method="get" className="flex max-w-[32rem] gap-2">
-                <div className="border-input-border bg-field focus-within:ring-ring/40 flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg border px-3.5 focus-within:ring-4">
-                  <label htmlFor="hero-q" className="text-muted flex">
-                    <Search className="size-4" aria-label={t("searchLabel")} role="img" />
-                  </label>
-                  <input
-                    id="hero-q"
-                    type="search"
-                    name="q"
-                    placeholder={t("searchPlaceholder")}
-                    className="placeholder:text-placeholder min-w-0 flex-1 bg-transparent text-sm outline-none"
-                  />
-                </div>
-                <button type="submit" className={buttonVariants({ className: "px-5" })}>
-                  {t("search")}
-                </button>
-              </form>
-            </Reveal>
-
-            <Reveal immediate index={4} className="flex flex-wrap gap-3">
-              <Link href={ROUTES.textbooks} className={buttonVariants({ variant: "secondary" })}>
-                {to("books.cta")}
-              </Link>
-              <Link href={ROUTES.games} className={buttonVariants({ variant: "secondary" })}>
-                {to("games.cta")}
-              </Link>
-            </Reveal>
-
-            <Reveal immediate index={5}>
-              <ul className="text-muted flex flex-wrap gap-x-5 gap-y-2 text-sm">
-                {POINTS.map((point) => (
-                  <li key={point} className="flex items-center gap-2">
-                    <Check className="text-primary-600 size-4 shrink-0" aria-hidden />
-                    {t(`points.${point}`)}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          </div>
-
-          <HomeBrandPanel />
-        </div>
-
-        <Reveal index={1}>
-          <dl
-            aria-label={t("trustLabel")}
-            data-testid="hero-trust"
-            className="border-border bg-border grid grid-cols-2 gap-px overflow-hidden rounded-2xl border lg:grid-cols-4"
+    <section aria-labelledby="hero-title" className="w-full overflow-hidden pt-14 lg:pt-20">
+      <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 px-4 text-center">
+        <h1
+          id="hero-title"
+          className="text-4xl leading-[1.05] font-medium tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl"
+        >
+          {t("title")}
+        </h1>
+        <p className="text-muted max-w-[34rem] text-base leading-relaxed text-balance sm:text-lg">
+          {bookCount ? t("subtitle", { count: bookCount }) : t("subtitleNoCount")}
+        </p>
+        <form
+          role="search"
+          action={action}
+          method="get"
+          className="border-input-border bg-field focus-within:ring-ring/40 flex w-full max-w-[34rem] items-center gap-2.5 rounded-full border py-1.5 pr-1.5 pl-5 shadow-[0_24px_48px_-28px_rgb(21_84_209/0.45)] focus-within:ring-4"
+        >
+          <label htmlFor="hero-q" className="text-muted flex">
+            <Search className="size-5" aria-label={t("searchLabel")} role="img" />
+          </label>
+          <input
+            id="hero-q"
+            type="search"
+            name="q"
+            placeholder={t("searchPlaceholder")}
+            className="placeholder:text-placeholder min-w-0 flex-1 bg-transparent text-base outline-none"
+          />
+          <button
+            type="submit"
+            className={buttonVariants({ size: "lg", className: "rounded-full px-6" })}
           >
-            {stats.map((stat) => (
-              <div key={stat.key} className="bg-surface flex flex-col gap-1 px-5 py-5 sm:px-6">
-                <dt className="text-3xl font-light tracking-[-0.035em] tabular-nums sm:text-4xl">
-                  {stat.value}
-                </dt>
-                <dd className="text-muted text-sm">{stat.label}</dd>
-              </div>
+            {t("search")}
+          </button>
+        </form>
+        <nav aria-label={t("gradesLabel")}>
+          <ul className="flex flex-wrap items-center justify-center gap-1.5">
+            {GRADES.map((grade) => (
+              <li key={grade}>
+                <Link
+                  href={gradePath(grade)}
+                  aria-label={t("grade", { grade })}
+                  className="border-border hover:border-primary-600 hover:text-link focus-visible:ring-ring/40 flex size-10 items-center justify-center rounded-full border text-sm font-semibold tabular-nums transition-colors focus-visible:ring-4 focus-visible:outline-none"
+                >
+                  {grade}
+                </Link>
+              </li>
             ))}
-          </dl>
-        </Reveal>
+          </ul>
+        </nav>
       </div>
+      {books.length > 0 && (
+        <CurvedWall
+          label={tw("label")}
+          data-testid="cover-wall"
+          className="h-[calc(var(--card)*2.3)] [--card:6.5rem] sm:[--card:8rem] lg:[--card:9.5rem]"
+          items={books.map((book, index) => {
+            const subject = getLocalized(book.subjectTitle, locale);
+            const repeated = books.findIndex((item) => item.id === book.id) !== index;
+            return (
+              <Link
+                key={book.id}
+                href={readerPath(book)}
+                aria-hidden={repeated || undefined}
+                tabIndex={repeated ? -1 : undefined}
+                aria-label={tw("open", { title: subject, grade: book.grade })}
+                draggable={false}
+                className="rounded-cover focus-visible:ring-ring/60 block focus-visible:ring-4 focus-visible:outline-none"
+              >
+                <BookCover
+                  grade={book.grade}
+                  title={subject}
+                  group={book.group}
+                  src={book.cover}
+                  srcSmall={book.coverSmall}
+                  sizes="(min-width: 1024px) 220px, 180px"
+                  priority={Math.abs(wallOffset(index, 0, books.length)) <= 3}
+                />
+              </Link>
+            );
+          })}
+        />
+      )}
     </section>
   );
 }
