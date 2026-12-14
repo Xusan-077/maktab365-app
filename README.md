@@ -26,7 +26,7 @@ PDF yuklangach `pages` navbati (`docker compose up -d pages-worker`, `--concurre
 
 ## Kitob xaritasi
 
-O'quvchi paneli «Darsliklar» (`/kabinet/darsliklar`, faqat login bilan): faqat o'quvchi sinfidagi darsliklar, filtrsiz; darslik tanlansa mundarijasi xarita bo'lib ochiladi (fon — chizilgan o'lka rasmi), boblar alohida hudud, mavzular yo'l bo'ylab kartalar — «O'qish», «Taqdimot» (bor bo'lsa), «O'yin» (o'yini bor bo'lsa). Holatlar: boshlanmagan, o'qilgan (barcha betlari o'qilib, oxirgi betiga yetilganda), testdan o'tgan (o'qish oynasidagi mavzu testida eng yaxshi natija ≥ 70%); keyingi tavsiya etilgan mavzu ajralib turadi, hech biri qulflanmaydi; tepada kitob bo'yicha foiz. Serverda `learning.TopicProgress` (user + mavzu: `read_at`, `best_score`), API `GET/POST /me/topic-progress/` va `POST /me/topic-progress/test/`. Ochiq saytda xarita yo'q: katalog kartasi to'g'ridan-to'g'ri o'qish oynasini oxirgi o'qilgan betdan ochadi, eski `/xarita` manzili `/oqish` ga 308. Admin kitob tahririda har mavzuga fon rasmi yuklaydi (bo'sh — standart SVG); mundarijani «Ommaviy kiritish» orqali JSON bilan ham kiritsa bo'ladi: `[{"title": "…", "page": 5, "children": […]}]`.
+O'quvchi paneli «Darsliklar» (`/kabinet/darsliklar`, faqat login bilan): sinf va fan tanlanadi (standart — o'z sinfi); darslik mundarijasi xarita bo'lib ochiladi, mavzular yo'l bo'ylab — «O'qish», «Taqdimot» (bor bo'lsa), «Test» (5+ savol). Holatlar: boshlanmagan, o'qilgan, o'tilgan (1+ yulduz); hech biri qulflanmaydi. Test: 10 savol, 3 jon, yulduz (0/1/2 xato — 3/2/1), XP (10/15/20; avval xato — 5; oldin yechilgan — 0), javobni server tekshiradi. XP bo'yicha 33 darajali unvon (Bronza I … Afsona III, n-daraja — `50·n·(n−1)` XP). Ochiq saytda xarita yo'q: katalog kartasi to'g'ridan-to'g'ri o'qish oynasini ochadi. Admin kitob tahririda har mavzuga fon rasmi yuklaydi (bo'sh — standart SVG); mundarijani «Ommaviy kiritish» orqali JSON bilan ham kiritsa bo'ladi: `[{"title": "…", "page": 5, "children": […]}]`.
 
 ## So'z o'yini
 
@@ -196,7 +196,7 @@ PDF kitoblarga moslab bajarildi. Backend `apps/learning` (hammasi login talab qi
   (`contracts/fixtures/merge-pdf-read-status.json`, backend va frontend testlari).
 - Mashq/"mashqdan o'tdim" va `last_block_id` PDF'da yo'q (mashq yo'q; "davom ettirish" oxirgi betga — `?page=N` — olib boradi).
 
-Frontend: kabinet `/kabinet` (dashboard), `/kabinet/darsliklar`, `/kabinet/taqdimotlar` va `/kabinet/oyinlar` (saytdagi taqdimot va o'yinlar — faqat o'quvchining sinfi); Fanlarim, Natijalar va Saqlanganlar sahifalari olib tashlangan (eski yo'llar panel bosh sahifasiga); ustoz `/ustoz`
+Frontend: kabinet `/kabinet` (dashboard), `/kabinet/darsliklar`, `/kabinet/taqdimotlar` (saytdagi taqdimotlar — faqat o'quvchining sinfi); Fanlarim, Natijalar va Saqlanganlar sahifalari olib tashlangan (eski yo'llar panel bosh sahifasiga); ustoz `/ustoz`
 (teacher dashboard). Katalog/saqlanganlardagi "O'qilgan" belgisi serverdan (mehmonda oxirgi betga yetilganidan).
 Yozuvlar (sahifa, xatcho'p, hodisa) `lib/offline/write-queue.ts` orqali: TanStack Query optimistic update, internet yo'q/sekin bo'lsa
 brauzerda (`maktab365-writes:<user>`) navbatga tushadi va internet qaytganda/taymerda qayta yuboriladi, 4xx bo'lsa o'zgarish qaytariladi.

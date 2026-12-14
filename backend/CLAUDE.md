@@ -71,7 +71,8 @@ Bitta Django monolit: Python 3.12 · Django 5.2 · DRF · drf-spectacular · sim
   `learning.pdf_bookmarks` va `learning.goals` ni beradi.
 - Testlar: `apps/learning/tests/` (`conftest.py` — `api`, `other_api`; `Catalog` — `apps/content/tests/conftest.py`).
 
-- Kitob xaritasi: `GET /pdf-books/{id}/map/` (`content/book_map.py` — rasm, taqdimot va o'yin bor mavzular); mavzu holati `TopicProgress` (unique user+mavzu: `read_at` — betlari to'liq o'qilgan, `best_score` — eng yaxshi test %, `tested_at`): `GET /me/topic-progress/?book=` (`chapter_ids` — o'qilganlar, `topics`), `POST /me/topic-progress/` (o'qilgan deb belgilash, idempotent), `POST /me/topic-progress/test/` (`{chapter_id, correct, total}` — faqat oshsa yoziladi; yashirin/noma'lum mavzu jim o'tkaziladi). `delete_account` ularni o'chiradi.
+- Kitob xaritasi: `GET /pdf-books/{id}/map/` (faqat kirganlar, `private, no-store`; `content/book_map.py` — rasm, taqdimot, o'yin va test bor mavzular, `test_available` — 5+ faol savol); mavzu holati `TopicProgress` (unique user+mavzu: `read_at`, `best_score`, `best_stars`): `GET /me/topic-progress/?book=` (`chapter_ids` — o'qilganlar, `topics`), `POST /me/topic-progress/` (o'qilgan deb belgilash, idempotent).
+- Mavzu testi va XP (`learning/services/quiz.py`): `POST /me/quiz/sessions/` (boshlash yoki davom ettirish; 10 savol: yangi → xato qilingan → qolgani; 3 jon), `POST /me/quiz/sessions/{id}/answer/` (server tekshiradi, takroriy javob saqlangan natijani qaytaradi), `GET /me/xp/`. XP: 10/15/20, avval xato bo'lgan 5, oldin yechilgan 0 (`QuestionProgress`, unique user+savol). JSON import savolni `id` yoki `text.uz` bo'yicha yangilaydi (ID saqlanadi, o'chirmaydi). `delete_account` barchasini o'chiradi.
 
 ## `apps/support`
 
