@@ -98,8 +98,8 @@ OTP_COPY = {
 
 # Frontend yo'llari (`frontend/src/lib/utils/routes.ts` bilan bir xil).
 FRONTEND_PATHS = {
-    TokenPurpose.EMAIL_VERIFY: "/email-tasdiqlash",
-    TokenPurpose.PASSWORD_RESET: "/parolni-tiklash",
+    TokenPurpose.EMAIL_VERIFY: "/verify-email",
+    TokenPurpose.PASSWORD_RESET: "/reset-password",
 }
 
 

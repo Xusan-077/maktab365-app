@@ -596,7 +596,7 @@ class TestEmails:
         register(client, locale="ru")
         message = mail.outbox[0]
         assert message.subject == "darslik365: подтвердите email"
-        assert "http://frontend.test/ru/email-tasdiqlash?token=" in message.body
+        assert "http://frontend.test/ru/verify-email?token=" in message.body
         html, mimetype = message.alternatives[0]
         assert mimetype == "text/html"
         assert "Подтвердить email" in html
@@ -605,7 +605,7 @@ class TestEmails:
         register(client, locale="uz-Cyrl")
         message = mail.outbox[0]
         assert message.subject == "darslik365: emailingizni tasdiqlang"
-        assert "/uz-Cyrl/email-tasdiqlash?token=" in message.body
+        assert "/uz-Cyrl/verify-email?token=" in message.body
 
     def test_reset_email_english(self, client):
         user = User.objects.create_user(email="en@example.com", password=PASSWORD)
@@ -613,7 +613,7 @@ class TestEmails:
         client.post("password/forgot/", {"email": "EN@example.com"})
         message = mail.outbox[0]
         assert message.subject == "darslik365: reset your password"
-        assert "/en/parolni-tiklash?token=" in message.body
+        assert "/en/reset-password?token=" in message.body
 
 
 # --- parolni tiklash va almashtirish ---
