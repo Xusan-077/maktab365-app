@@ -97,7 +97,7 @@ class TopicProgress(UUIDModel):
     best_score = models.PositiveSmallIntegerField(null=True, blank=True)
     tested_at = models.DateTimeField(null=True, blank=True)
     # Test sessiyasidagi eng yaxshi yulduz (0 — hali o'tilmagan, 1–3).
-    best_stars = models.PositiveSmallIntegerField(default=0)
+    best_stars = models.PositiveSmallIntegerField(default=0, db_default=0)
 
     class Meta:
         constraints = [
