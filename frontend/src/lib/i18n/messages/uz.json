@@ -984,7 +984,8 @@
       "templates": "Shablonlar",
       "decks": "Taqdimotlar",
       "vocabulary": "So'zlar bazasi",
-      "more": "Yana"
+      "more": "Yana",
+      "schools": "Maktablar"
     },
     "roles": {
       "student": "O'quvchi",
@@ -1237,7 +1238,8 @@
         "ocr_in_progress": "OCR allaqachon navbatda yoki bajarilmoqda.",
         "processing_in_progress": "Sahifalar hozir tayyorlanmoqda. Tugashini kuting.",
         "system_type": "Tizim turini o'chirib yoki yashirib bo'lmaydi.",
-        "theme_pending": "Shablon temasi hali tayyorlanmoqda — birozdan so'ng qayta urinib ko'ring."
+        "theme_pending": "Shablon temasi hali tayyorlanmoqda — birozdan so'ng qayta urinib ko'ring.",
+        "school_in_use": "Maktabda foydalanuvchilar bor: o'chirib bo'lmaydi."
       },
       "fields": {
         "invalid": "Noto'g'ri qiymat",
@@ -2435,6 +2437,38 @@
       "kind": "Turi",
       "year": "Nashr yili",
       "yearHint": "Ixtiyoriy: {min}–{max}"
+    },
+    "schools": {
+      "title": "Maktablar",
+      "description": "Ro'yxatda yo'q raqamlarni tasdiqlang, maktab qo'shing yoki import qiling.",
+      "pending": "Tasdiq kutayotganlar",
+      "noPending": "Tasdiq kutayotgan raqam yo'q.",
+      "numbered": "{number}-maktab",
+      "users": "{count} ta foydalanuvchi",
+      "approve": "Tasdiqlash",
+      "reject": "Rad etish",
+      "number": "Raqami",
+      "name": "Nomi (ixtiyoriy)",
+      "add": "Qo'shish",
+      "saved": "Saqlandi",
+      "importLabel": "Ro'yxatni import qilish",
+      "importHint": "Har qatorda: tuman_kodi;raqam;nom",
+      "importHintDistrict": "Har qatorda: raqam;nom (tanlangan tumanga)",
+      "check": "Tekshirish",
+      "import": "Import",
+      "line": "{line}-qator",
+      "result": "Yangi: {created}, mavjud: {updated}",
+      "school": "Maktab",
+      "usersColumn": "Foydalanuvchilar",
+      "empty": "Maktablar hali qo'shilmagan.",
+      "deleteTitle": "Maktabni o'chirasizmi?",
+      "deleteLabel": "{number}-maktabni o'chirish",
+      "errors": {
+        "district_invalid": "tuman kodi noto'g'ri",
+        "number_invalid": "maktab raqami noto'g'ri",
+        "name_too_long": "nom juda uzun",
+        "too_many_lines": "2000 qatordan ko'p"
+      }
     }
   },
   "pdfBooks": {
