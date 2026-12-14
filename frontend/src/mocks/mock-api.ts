@@ -1,7 +1,15 @@
 import { getApiSession, type ApiSession } from "@/lib/api/session";
 import { ApiError, type HealthStatus, type MaktabApi } from "@/lib/api/types";
 import type { SupportInput, SupportMessage } from "@/types/support";
-import type { AccountExport, ProfileInput, UpdateProfileInput, User, UserRole } from "@/types/user";
+import type {
+  AccountExport,
+  ProfileDraft,
+  ProfileInput,
+  SchoolInput,
+  UpdateProfileInput,
+  User,
+  UserRole,
+} from "@/types/user";
 
 /** `MaktabApi` ning xotiradagi amalga oshirilishi (akkaunt va murojaat). Holat jarayon xotirasida turadi. */
 export const MOCK_DB_STORAGE_KEY = "maktab365-mock-db";
@@ -9,6 +17,7 @@ export const MOCK_DB_STORAGE_KEY = "maktab365-mock-db";
 /** Bitta akkauntning mock ma'lumotlari. */
 interface AccountDb {
   user: User | null;
+  school?: SchoolInput;
   support: SupportMessage[];
 }
 
@@ -85,6 +94,21 @@ export class MockApi implements MaktabApi {
     });
   }
 
+  getProfileDraft(): Promise<ProfileDraft | null> {
+    return this.respond(() => {
+      if (!(this.options.session ?? getApiSession)()) return null;
+      return this.withAccount(({ user, school }) => ({
+        subjects: [],
+        grades: [],
+        ...school,
+        ...user,
+        role: user?.role ?? "student",
+        name: user?.name ?? "",
+        onboarded: Boolean(user),
+      }));
+    });
+  }
+
   saveProfile(input: ProfileInput): Promise<User> {
     return this.respond(() => {
       const name = input.name.trim();
@@ -101,6 +125,8 @@ export class MockApi implements MaktabApi {
                 grades: input.grades,
               };
         db.user = user;
+        const { district, schoolId, schoolNumber } = input;
+        db.school = { district, schoolId, schoolNumber };
         return user;
       });
     });
@@ -177,6 +203,12 @@ export class MockApi implements MaktabApi {
             grade: user?.role === "student" ? (user.grade ?? null) : null,
             subjects: user?.role === "teacher" ? (user.subjects ?? []) : [],
             grades: user?.role === "teacher" ? (user.grades ?? []) : [],
+            district: null,
+            school: null,
+            school_number: db.school?.schoolNumber ?? null,
+            class_letter: "",
+            school_locked_until: null,
+            needs_school: false,
             onboarded_at: user ? new Date(0).toISOString() : null,
           },
           identities: [],

@@ -28,6 +28,17 @@ class Provider(models.TextChoices):
     EMAIL_OTP = "email_otp", "Email OTP"
 
 
+class ClassLetter(models.TextChoices):
+    A = "A", "A"
+    B = "B", "B"
+    C = "C", "C"
+    D = "D", "D"
+    E = "E", "E"
+    F = "F", "F"
+    G = "G", "G"
+    OTHER = "other", "Other"
+
+
 class UserManager(BaseUserManager):
     """Default manager: o'chirilgan (anonimlashtirilgan) akkauntlarni ko'rsatmaydi."""
 
@@ -111,6 +122,23 @@ class Profile(UUIDModel):
     grade = models.PositiveSmallIntegerField(null=True, blank=True)
     subjects = models.JSONField(default=list, blank=True)
     grades = models.JSONField(default=list, blank=True)
+    district = models.ForeignKey(
+        "schools.District", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    school = models.ForeignKey(
+        "schools.School",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="profiles",
+    )
+    # Ro'yxatda yo'q maktab raqami: admin tasdiqlaguncha `school` bo'sh turadi.
+    school_number = models.PositiveSmallIntegerField(null=True, blank=True)
+    class_letter = models.CharField(
+        max_length=8, choices=ClassLetter.choices, blank=True, default="", db_default=""
+    )
+    # Maktab yoki sinf oxirgi o'zgartirilgan vaqt (birinchi to'ldirish hisobga olinmaydi).
+    school_changed_at = models.DateTimeField(null=True, blank=True)
     # null — onboarding tugamagan
     onboarded_at = models.DateTimeField(null=True, blank=True)
     # Telegram bot `request_contact` orqali tasdiqlangan raqam (+998XXXXXXXXX); bo'sh — yo'q.

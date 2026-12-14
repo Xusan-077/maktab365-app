@@ -1,0 +1,49 @@
+/* Test yo'li: nuqtalar xarita palitrasida (`--mw-*`, `book-map.css`). */
+.quiz-dot {
+  translate: -50% -50%;
+  background: var(--mw-card);
+  border: 2px solid var(--mw-stone);
+}
+
+.quiz-dot[data-state="right"] {
+  background: var(--mw-leaf);
+  border-color: var(--mw-card);
+}
+
+.quiz-dot[data-state="wrong"] {
+  background: var(--color-danger);
+  border-color: var(--mw-card);
+}
+
+.quiz-dot[data-state="current"] {
+  background: var(--mw-sun);
+  border-color: var(--mw-card);
+}
+
+.quiz-marker {
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* «Olov»: ketma-ket 3 to'g'ri javob. */
+.quiz-fire {
+  animation: quiz-flicker 0.7s ease-in-out infinite alternate;
+  transform-origin: 50% 100%;
+}
+
+@keyframes quiz-flicker {
+  from {
+    transform: scale(1) rotate(-3deg);
+  }
+  to {
+    transform: scale(1.18) rotate(4deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-marker {
+    transition: none;
+  }
+  .quiz-fire {
+    animation: none;
+  }
+}

@@ -3,9 +3,10 @@ from math import ceil
 from django.db.models import Count
 from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import NotFound
-from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from apps.core.permissions import IsGamePlayer
 
 from . import game, words
 from .models import VocabularyWord
@@ -22,7 +23,7 @@ TAG = ["vocabulary"]
 
 
 class SummaryView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsGamePlayer]
 
     @extend_schema(
         operation_id="vocabulary_summary",
@@ -52,7 +53,7 @@ def _set_chunks(request) -> list[list]:
 
 
 class SetListView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsGamePlayer]
 
     @extend_schema(
         operation_id="vocabulary_sets",
@@ -67,7 +68,7 @@ class SetListView(APIView):
 
 
 class SetDetailView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsGamePlayer]
 
     @extend_schema(
         operation_id="vocabulary_set",
@@ -86,7 +87,7 @@ class SetDetailView(APIView):
 
 
 class RoundView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsGamePlayer]
 
     @extend_schema(
         operation_id="vocabulary_round",

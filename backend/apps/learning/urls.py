@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import mistake_views, quiz_views, rating_views, views
 
 urlpatterns = [
     path("me/pdf-progress/", views.PdfProgressListView.as_view(), name="me-pdf-progress"),
@@ -16,10 +16,24 @@ urlpatterns = [
         name="me-pdf-bookmark",
     ),
     path("me/topic-progress/", views.TopicProgressView.as_view(), name="me-topic-progress"),
+    path("me/quiz/sessions/", quiz_views.QuizStartView.as_view(), name="me-quiz-start"),
     path(
-        "me/topic-progress/test/",
-        views.TopicTestResultView.as_view(),
-        name="me-topic-progress-test",
+        "me/quiz/sessions/<uuid:pk>/answer/",
+        quiz_views.QuizAnswerView.as_view(),
+        name="me-quiz-answer",
+    ),
+    path("me/xp/", quiz_views.XpView.as_view(), name="me-xp"),
+    path("rating/", rating_views.RatingView.as_view(), name="rating"),
+    path("me/mistakes/", mistake_views.MistakeSummaryView.as_view(), name="me-mistakes"),
+    path(
+        "me/mistakes/practice/",
+        mistake_views.MistakePracticeView.as_view(),
+        name="me-mistakes-practice",
+    ),
+    path(
+        "me/mistakes/answer/",
+        mistake_views.MistakeAnswerView.as_view(),
+        name="me-mistakes-answer",
     ),
     path("me/events/", views.EventView.as_view(), name="me-events"),
     path("me/recent/", views.RecentView.as_view(), name="me-recent"),

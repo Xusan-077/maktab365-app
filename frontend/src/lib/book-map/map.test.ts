@@ -6,7 +6,6 @@ import {
   coveredTopics,
   currentTopicId,
   newlyCompleted,
-  PASS_SCORE,
   REGION_CHUNK,
   topicStatus,
 } from "./map";
@@ -64,8 +63,8 @@ describe("currentTopicId", () => {
 describe("topicStatus", () => {
   const read = new Set(["a"]);
   const scores = new Map([
-    ["b", PASS_SCORE],
-    ["c", PASS_SCORE - 1],
+    ["b", 1],
+    ["c", 0],
   ]);
 
   it("passes from 70%, otherwise falls back to reading", () => {

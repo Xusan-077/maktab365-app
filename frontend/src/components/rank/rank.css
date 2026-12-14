@@ -1,0 +1,94 @@
+/*
+ * Unvon nishonining ranglari: har unvonda 4 ton (yorug' → eng to'q). Ikkala temada bir xil.
+ */
+.rank-badge {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+.rank-badge[data-tier="bronze"] {
+  --r1: oklch(84% 0.08 60);
+  --r2: oklch(68% 0.11 55);
+  --r3: oklch(54% 0.1 48);
+  --r4: oklch(38% 0.07 45);
+}
+
+.rank-badge[data-tier="silver"] {
+  --r1: oklch(96% 0.008 250);
+  --r2: oklch(82% 0.02 250);
+  --r3: oklch(66% 0.028 250);
+  --r4: oklch(45% 0.03 255);
+}
+
+.rank-badge[data-tier="gold"] {
+  --r1: oklch(95% 0.1 95);
+  --r2: oklch(83% 0.16 85);
+  --r3: oklch(68% 0.14 70);
+  --r4: oklch(47% 0.1 60);
+}
+
+.rank-badge[data-tier="platinum"] {
+  --r1: oklch(95% 0.04 190);
+  --r2: oklch(82% 0.08 195);
+  --r3: oklch(65% 0.09 210);
+  --r4: oklch(43% 0.07 220);
+}
+
+.rank-badge[data-tier="emerald"] {
+  --r1: oklch(89% 0.13 155);
+  --r2: oklch(72% 0.17 155);
+  --r3: oklch(56% 0.14 160);
+  --r4: oklch(37% 0.09 165);
+}
+
+.rank-badge[data-tier="ruby"] {
+  --r1: oklch(82% 0.11 15);
+  --r2: oklch(63% 0.21 18);
+  --r3: oklch(50% 0.19 18);
+  --r4: oklch(33% 0.12 15);
+}
+
+.rank-badge[data-tier="sapphire"] {
+  --r1: oklch(84% 0.09 255);
+  --r2: oklch(62% 0.18 260);
+  --r3: oklch(48% 0.18 265);
+  --r4: oklch(32% 0.12 268);
+}
+
+.rank-badge[data-tier="diamond"] {
+  --r1: oklch(97% 0.04 220);
+  --r2: oklch(86% 0.1 230);
+  --r3: oklch(70% 0.13 260);
+  --r4: oklch(46% 0.13 285);
+}
+
+.rank-badge[data-tier="master"] {
+  --r1: oklch(87% 0.09 310);
+  --r2: oklch(66% 0.19 310);
+  --r3: oklch(51% 0.2 305);
+  --r4: oklch(33% 0.13 300);
+}
+
+.rank-badge[data-tier="grandmaster"] {
+  --r1: oklch(89% 0.1 40);
+  --r2: oklch(68% 0.2 32);
+  --r3: oklch(53% 0.19 28);
+  --r4: oklch(34% 0.11 25);
+}
+
+.rank-badge[data-tier="legend"] {
+  --r1: oklch(96% 0.11 90);
+  --r2: oklch(78% 0.18 65);
+  --r3: oklch(60% 0.22 35);
+  --r4: oklch(36% 0.15 20);
+}
+
+/* Hali olinmagan unvon: kulrang soya (filtrsiz — sust qurilmada arzon). */
+.rank-badge[data-locked] {
+  --r1: oklch(70% 0 0);
+  --r2: oklch(62% 0 0);
+  --r3: oklch(54% 0 0);
+  --r4: oklch(46% 0 0);
+  opacity: 0.45;
+}

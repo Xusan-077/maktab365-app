@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -8,9 +10,11 @@ from apps.learning.serializers import (
     PdfProgressSerializer,
 )
 from apps.presentations.serializers import PresentationProgressSerializer
+from apps.schools.models import SCHOOL_NUMBER_MAX, District, School
+from apps.schools.serializers import ProfileDistrictSerializer, SchoolSerializer
 
 from . import services
-from .models import Locale, Profile, Role, User
+from .models import ClassLetter, Locale, Profile, Role, User
 
 MAX_LIST = 30
 ONBOARDING_ROLES = [Role.STUDENT, Role.TEACHER]
@@ -42,6 +46,21 @@ class ProfileSerializer(serializers.ModelSerializer):
     # JSONField'lar sxemada `unknown` bo'lmasligi uchun aniq tip bilan e'lon qilinadi.
     subjects = serializers.ListField(child=serializers.CharField(), read_only=True)
     grades = serializers.ListField(child=serializers.IntegerField(), read_only=True)
+    district = ProfileDistrictSerializer(read_only=True, allow_null=True)
+    school = SchoolSerializer(read_only=True, allow_null=True)
+    class_letter = serializers.ChoiceField(
+        choices=ClassLetter.choices, allow_blank=True, read_only=True
+    )
+    school_locked_until = serializers.SerializerMethodField()
+    needs_school = serializers.SerializerMethodField(
+        help_text="Maktab ma'lumotini to'ldirish kerak"
+    )
+
+    def get_school_locked_until(self, profile) -> datetime | None:
+        return services.school_locked_until(profile)
+
+    def get_needs_school(self, profile) -> bool:
+        return services.needs_school(profile.user, profile)
 
     class Meta:
         model = Profile
@@ -52,6 +71,12 @@ class ProfileSerializer(serializers.ModelSerializer):
             "grade",
             "subjects",
             "grades",
+            "district",
+            "school",
+            "school_number",
+            "class_letter",
+            "school_locked_until",
+            "needs_school",
             "onboarded_at",
         ]
         read_only_fields = fields
@@ -90,11 +115,38 @@ class OnboardingSerializer(serializers.Serializer):
     grade = serializers.IntegerField(min_value=1, max_value=11, required=False)
     subjects = IdListField(required=False)
     grades = GradeListField(required=False)
+    district = serializers.PrimaryKeyRelatedField(queryset=District.objects.all())
+    school_id = serializers.PrimaryKeyRelatedField(
+        queryset=School.objects.all(), source="school", required=False, allow_null=True
+    )
+    school_number = serializers.IntegerField(
+        min_value=1,
+        max_value=SCHOOL_NUMBER_MAX,
+        required=False,
+        allow_null=True,
+        help_text="Maktab ro'yxatda bo'lmasa",
+    )
+    class_letter = serializers.ChoiceField(choices=ClassLetter.choices, required=False)
+
+    def _resolve_school(self, attrs):
+        """Ro'yxatdagi maktab yoki (yo'q bo'lsa) raqam."""
+        school, number = attrs.get("school"), attrs.get("school_number")
+        if school and school.district_id != attrs["district"].pk:
+            raise serializers.ValidationError({"school_id": ["school_not_in_district"]})
+        if not school:
+            if not number:
+                raise serializers.ValidationError({"school_id": ["school_required"]})
+            school = School.objects.filter(district=attrs["district"], number=number).first()
+        attrs["school"], attrs["school_number"] = school, None if school else number
 
     def validate(self, attrs):
+        self._resolve_school(attrs)
         if attrs["role"] == Role.STUDENT:
-            if "grade" not in attrs:
-                raise serializers.ValidationError({"grade": "This field is required."})
+            for field in ("grade", "class_letter"):
+                if field not in attrs:
+                    raise serializers.ValidationError({field: "This field is required."})
+            if len(attrs["display_name"].split()) < 2:
+                raise serializers.ValidationError({"display_name": ["full_name_required"]})
         else:
             for field in ("subjects", "grades"):
                 if not attrs.get(field):

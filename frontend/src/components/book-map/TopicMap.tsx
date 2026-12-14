@@ -1,10 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { BookOpen } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { GameStartModal } from "@/components/games/GameStartModal";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/site/Breadcrumbs";
 import { useBookPosition } from "@/hooks/useBookPosition";
 import { useTopicProgress } from "@/hooks/useTopicProgress";
@@ -15,18 +14,15 @@ import {
   coveredTopics,
   currentTopicId,
   topicStatus,
-  type MapTopic,
   type TopicStatus,
 } from "@/lib/book-map/map";
-import type { GameTopic } from "@/lib/games/api";
-import { gameQueries } from "@/lib/games/queries";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { Link } from "@/lib/i18n/navigation";
 import type { PdfBookDetail } from "@/lib/pdf-books/api";
 import { pdfQueries } from "@/lib/pdf-books/queries";
 import { toSubjectGroup } from "@/lib/subject-colors";
-import { gameTopicSlug, readerPath } from "@/lib/utils/routes";
+import { readerPath } from "@/lib/utils/routes";
 import { MapRegionSection } from "./MapRegionSection";
 
 /** Darslik mundarijasi — mavzular xaritasi (Gemini fonida egri yo'l). */
@@ -39,7 +35,6 @@ export function TopicMap({
 }) {
   const t = useTranslations("studentMap");
   const locale = useLocale() as Locale;
-  const queryClient = useQueryClient();
   const group = toSubjectGroup(book.subject_group) ?? "exact";
   const bookRef = { grade: book.grade, slug: book.slug };
   const regions = useMemo(
@@ -52,25 +47,17 @@ export function TopicMap({
     () => new Map((map.data ?? []).map((item) => [item.chapter_id, item])),
     [map.data],
   );
-  const { done, scores, ready } = useTopicProgress(book.id);
+  const { done, stars, ready } = useTopicProgress(book.id);
   const position = useBookPosition(book.id);
   const statuses = useMemo(
-    () => new Map<string, TopicStatus>(topics.map((t) => [t.id, topicStatus(t.id, done, scores)])),
-    [topics, done, scores],
+    () => new Map<string, TopicStatus>(topics.map((t) => [t.id, topicStatus(t.id, done, stars)])),
+    [topics, done, stars],
   );
-  const covered = useMemo(() => coveredTopics(topics, done, scores), [topics, done, scores]);
+  const covered = useMemo(() => coveredTopics(topics, done, stars), [topics, done, stars]);
   const nextId = ready && position.ready ? currentTopicId(topics, covered, position.page) : null;
   const read = topics.filter((topic) => done.has(topic.id)).length;
   const passed = [...statuses.values()].filter((s) => s === "passed").length;
   const percent = bookPercent(topics.length, covered.size);
-
-  const [playing, setPlaying] = useState<GameTopic | null>(null);
-  const play = (topic: MapTopic) => {
-    void queryClient
-      .query(gameQueries.topic(gameTopicSlug(topic.id)))
-      .then((game) => game && setPlaying(game))
-      .catch(() => undefined);
-  };
 
   return (
     // Fon butun ish maydonida: `<main>` padding'i manfiy chekka bilan bekor qilinadi, ichida qaytariladi.
@@ -129,14 +116,11 @@ export function TopicMap({
             group={group}
             extras={extras}
             statuses={statuses}
-            scores={scores}
+            stars={stars}
             nextId={nextId}
-            onPlay={play}
           />
         ))}
       </div>
-
-      {playing && <GameStartModal topic={playing} onClose={() => setPlaying(null)} />}
     </div>
   );
 }

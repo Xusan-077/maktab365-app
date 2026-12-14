@@ -12,8 +12,12 @@ export const ROUTES = {
   /** O'quvchi paneli ichidagi darsliklar katalogi; kitob tanlansa mundarija xaritasi. */
   cabinetTextbooks: "/kabinet/darsliklar",
   cabinetHelp: "/kabinet/yordam",
-  /** O'quvchi paneli: saytdagi o'yinlar va taqdimotlar — faqat o'z sinfi. */
-  cabinetGames: "/kabinet/oyinlar",
+  /** «Mening xatolarim» va xatolar ustida ishlash. */
+  cabinetMistakes: "/kabinet/xatolar",
+  cabinetRating: "/kabinet/reyting",
+  teacherRating: "/ustoz/reyting",
+  cabinetMistakesPractice: "/kabinet/xatolar/mashq",
+  /** O'quvchi paneli: saytdagi taqdimotlar — faqat o'z sinfi. */
   cabinetPresentations: "/kabinet/taqdimotlar",
   teacher: "/ustoz",
   teacherHelp: "/ustoz/yordam",
@@ -118,6 +122,10 @@ export const deckPath = (id: string, slide?: number) =>
 /** Mavzu taqdimoti: `/darsliklar/9/9-sinf-algebra/taqdimot/<mavzu id>[?slayd=N]`. */
 export const presentationPath = (book: BookRef, topicId: string, slide?: number) =>
   `${pdfBookPath(book)}/taqdimot/${topicId}${slide && slide > 1 ? `?slayd=${slide}` : ""}`;
+
+/** Mavzu testi (faqat o'quvchi paneli): `/kabinet/darsliklar/9/9-sinf-algebra/test/<mavzu id>`. */
+export const topicTestPath = (book: BookRef, chapterId: string) =>
+  `${pdfBookPath(book, "kabinet")}/test/${chapterId}`;
 
 /** Panel ichidagi Yordam sahifasi (rolga mos). */
 export const helpPath = (base: PanelBase) =>

@@ -32,6 +32,7 @@ export interface ImportParseResult {
 }
 
 const LETTERS = ["a", "b", "c", "d"];
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const DIFFICULTY_ALIASES: Record<string, QuestionDifficulty> = {
   easy: "easy",
   oson: "easy",
@@ -84,6 +85,8 @@ const tooLong = (text: LocalizedText, max: number) =>
   Object.values(text).some((value) => (value ?? "").length > max);
 
 interface RawQuestion {
+  /** Eksport/avvalgi faylda bo'lsa — shu savol yangilanadi. */
+  id?: unknown;
   question: unknown;
   options: unknown[];
   answer: unknown;
@@ -110,12 +113,13 @@ export function buildRow(line: number, raw: RawQuestion): ImportRow {
     errors.add("tooLong");
   }
 
+  // Berilmagan maydon yuborilmaydi: mavjud savolniki saqlanadi (yangisida server standarti).
   const item: QuestionImportItem | null =
     errors.size === 0
       ? {
+          ...(typeof raw.id === "string" && UUID.test(raw.id) ? { id: raw.id } : {}),
           text,
-          difficulty: difficulty ?? "medium",
-          is_active: true,
+          ...(difficulty && String(raw.difficulty ?? "").trim() ? { difficulty } : {}),
           options: options.map((option, index) => ({ text: option, is_correct: index === answer })),
         }
       : null;
@@ -164,6 +168,7 @@ function parseJson(input: string): ImportParseResult {
         : ""
       : first(value, ["togri_javob", "to'g'ri_javob", "answer", "correct", "javob"]);
     return buildRow(index + 1, {
+      id: value.id,
       question: first(value, ["text", "savol", "question"]),
       options: isApiShape ? apiOptions!.map((option) => option.text) : options,
       answer,

@@ -1,5 +1,6 @@
 import { ClipboardCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { TeacherOnly } from "@/components/games/TeacherOnly";
 import { BookCover } from "@/components/site/BookCover";
 import { buttonVariants } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/reveal";
@@ -38,7 +39,7 @@ export function HomeOffer({ books, bookCount }: { books: PdfBook[]; bookCount: n
   return (
     <Section id="offer" title={t("title")}>
       <div className="flex flex-col gap-6">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.25fr_1fr]">
+        <div className="grid grid-cols-1 gap-6 lg:has-[>:nth-child(2)]:grid-cols-[1.25fr_1fr]">
           <Reveal className="h-full min-w-0">
             <Link href={ROUTES.textbooks} data-testid="offer-textbooks" className={featureCard}>
               <div className="flex min-w-0 flex-1 flex-col gap-3">
@@ -76,48 +77,50 @@ export function HomeOffer({ books, bookCount }: { books: PdfBook[]; bookCount: n
             </Link>
           </Reveal>
 
-          <Reveal index={1} className="h-full min-w-0">
-            <Link
-              href={ROUTES.games}
-              data-game="box"
-              data-testid="offer-games"
-              className={featureCard}
-            >
-              <div className="flex flex-col gap-3">
-                <h3 className="text-xl font-medium tracking-tight sm:text-2xl">
-                  {t("games.title")}
-                </h3>
-                <p className="text-muted max-w-[26rem] text-sm leading-relaxed">
-                  {t("games.text")}
-                </p>
-              </div>
-              <ul className="grid grid-cols-3 gap-2">
-                {GAME_IDS.map((id) => (
-                  <li
-                    key={id}
-                    data-game={GAME_KEYS[id]}
-                    className="border-border bg-subtle flex flex-col items-center gap-1.5 rounded-lg border px-2 pt-3 pb-2.5"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element -- siqilgan WebP, bezak */}
-                    <img
-                      src={`/games/covers/${id}.webp`}
-                      alt=""
-                      aria-hidden
-                      loading="lazy"
-                      draggable={false}
-                      className="h-14 w-full object-contain sm:h-16"
-                    />
-                    <span className="text-center text-xs leading-tight font-medium">
-                      {tg(`${GAME_KEYS[id]}.name`)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <span className={buttonVariants({ className: "mt-auto self-start" })} aria-hidden>
-                {t("games.cta")}
-              </span>
-            </Link>
-          </Reveal>
+          <TeacherOnly>
+            <Reveal index={1} className="h-full min-w-0">
+              <Link
+                href={ROUTES.games}
+                data-game="box"
+                data-testid="offer-games"
+                className={featureCard}
+              >
+                <div className="flex flex-col gap-3">
+                  <h3 className="text-xl font-medium tracking-tight sm:text-2xl">
+                    {t("games.title")}
+                  </h3>
+                  <p className="text-muted max-w-[26rem] text-sm leading-relaxed">
+                    {t("games.text")}
+                  </p>
+                </div>
+                <ul className="grid grid-cols-3 gap-2">
+                  {GAME_IDS.map((id) => (
+                    <li
+                      key={id}
+                      data-game={GAME_KEYS[id]}
+                      className="border-border bg-subtle flex flex-col items-center gap-1.5 rounded-lg border px-2 pt-3 pb-2.5"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element -- siqilgan WebP, bezak */}
+                      <img
+                        src={`/games/covers/${id}.webp`}
+                        alt=""
+                        aria-hidden
+                        loading="lazy"
+                        draggable={false}
+                        className="h-14 w-full object-contain sm:h-16"
+                      />
+                      <span className="text-center text-xs leading-tight font-medium">
+                        {tg(`${GAME_KEYS[id]}.name`)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <span className={buttonVariants({ className: "mt-auto self-start" })} aria-hidden>
+                  {t("games.cta")}
+                </span>
+              </Link>
+            </Reveal>
+          </TeacherOnly>
         </div>
 
         <Reveal

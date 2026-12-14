@@ -48,7 +48,6 @@ describe("parseQuestionImport — CSV", () => {
     expect(first.item).toEqual({
       text: { uz: "2+2?" },
       difficulty: "easy",
-      is_active: true,
       options: [
         { text: { uz: "3" }, is_correct: false },
         { text: { uz: "4" }, is_correct: true },
@@ -57,7 +56,7 @@ describe("parseQuestionImport — CSV", () => {
       ],
     });
     expect(second.preview).toBe("Poytaxt; qaysi?");
-    expect(second.item?.difficulty).toBe("medium");
+    expect(second.item?.difficulty).toBeUndefined();
     expect(second.item?.options[0].is_correct).toBe(true);
   });
 

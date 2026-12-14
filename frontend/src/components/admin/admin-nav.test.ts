@@ -14,6 +14,7 @@ describe("adminNavFor", () => {
       "presentations",
       "messages",
       "subjects",
+      "schools",
       "users",
     ]);
     expect(keys("editor")).toEqual([
@@ -24,6 +25,7 @@ describe("adminNavFor", () => {
       "presentations",
       "messages",
       "subjects",
+      "schools",
     ]);
   });
 

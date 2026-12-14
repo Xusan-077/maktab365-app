@@ -72,15 +72,24 @@ describe("HttpApi: profil", () => {
 
   it("saveProfile onboarding'ga snake_case tana yuboradi", async () => {
     const { api, fetchMock } = setup(() => json(meBody("teacher", { subjects: ["math"] })));
-    await api.saveProfile({ role: "teacher", name: " Vali ", subjects: ["math"], grades: [5] });
+    await api.saveProfile({
+      role: "teacher",
+      name: " Vali Aliyev ",
+      subjects: ["math"],
+      grades: [5],
+      district: 1703202,
+      schoolNumber: 12,
+    });
     const request = fetchMock.mock.calls[0]![0];
     expect(request.method).toBe("POST");
     expect(new URL(request.url).pathname).toBe("/api/v1/me/onboarding/");
     expect(await request.clone().json()).toEqual({
       role: "teacher",
-      display_name: "Vali",
+      display_name: "Vali Aliyev",
       subjects: ["math"],
       grades: [5],
+      district: 1703202,
+      school_number: 12,
     });
   });
 

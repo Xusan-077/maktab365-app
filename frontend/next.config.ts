@@ -46,6 +46,7 @@ const MOVED: { source: string; destination: string }[] = [
   { source: `/${LOCALE}/kabinet/fanlar/:path*`, destination: "/:locale/kabinet" },
   { source: `/${LOCALE}/kabinet/natijalar`, destination: "/:locale/kabinet" },
   { source: `/${LOCALE}/kabinet/saqlanganlar`, destination: "/:locale/kabinet" },
+  { source: `/${LOCALE}/kabinet/oyinlar`, destination: "/:locale/kabinet" },
   { source: `/${LOCALE}/ustoz/saqlanganlar`, destination: "/:locale/ustoz" },
   { source: `/${LOCALE}/ustoz/fanlar/:path*`, destination: "/:locale/darsliklar" },
   { source: `/${LOCALE}/ustoz/mavzular`, destination: "/:locale/ustoz" },

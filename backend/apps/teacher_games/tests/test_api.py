@@ -159,5 +159,5 @@ def test_admin_games_untouched(teacher):
     create(teacher)
     assert teacher.get("/api/v1/teacher-games/").data[0]["title"] == "Tarix o'yini"
     assert (GameTopic.objects.count(), Question.objects.count()) == (1, 8)
-    public = APIClient().get("/api/v1/games/topics/").data
+    public = teacher.get("/api/v1/games/topics/").data
     assert [t["title"] for t in public["results"]] == ["Admin mavzusi"]

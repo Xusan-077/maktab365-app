@@ -15,10 +15,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.core.file_access import FILE_URL_THROTTLES, check_origin, log_file_url
+from apps.core.permissions import IsLearner
 
 from . import pdf_storage as storage
 from .book_map import map_items
-from .cache import is_staff, public_cached
+from .cache import public_cached
 from .models import BookKind, BookLanguage, PdfBook, PdfBookChapter, Subject, SubjectGroup
 from .pdf_serializers import (
     BookMapSerializer,
@@ -185,8 +186,11 @@ class PdfBookDetailView(PublicView, APIView):
         return Response(PdfBookDetailSerializer(book, context={"request": request}).data)
 
 
-class PdfBookMapView(PublicView, APIView):
-    """Redis'da keshlanmaydi: savollar va taqdimot nashri kontent versiyasini almashtirmaydi."""
+class PdfBookMapView(APIView):
+    """Faqat kirgan foydalanuvchiga. Keshlanmaydi: savollar va taqdimot nashri kontent versiyasini
+    almashtirmaydi."""
+
+    permission_classes = [IsLearner]
 
     @extend_schema(
         operation_id="pdf_books_map",
@@ -197,11 +201,7 @@ class PdfBookMapView(PublicView, APIView):
     def get(self, request, pk):
         book = _visible_book_or_404(request, pk)
         response = Response(BookMapSerializer({"items": map_items(book)}).data)
-        # Staff yashirin kitobni ham ko'radi — bu javob umumiy keshga tushmasin.
-        response["Cache-Control"] = (
-            "private, no-store" if is_staff(request.user) else "public, max-age=60"
-        )
-        response["Vary"] = "Authorization"
+        response["Cache-Control"] = "private, no-store"
         return response
 
 

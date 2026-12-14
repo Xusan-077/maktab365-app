@@ -7,6 +7,7 @@ export const API_MODE: ApiMode = process.env.NEXT_PUBLIC_API_MODE === "http" ? "
 /** Akkaunt (profil, onboarding, rol, o'chirish, eksport) va murojaat (support) metodlari. */
 export const ACCOUNT_METHODS = [
   "getMe",
+  "getProfileDraft",
   "saveProfile",
   "updateProfile",
   "setRole",

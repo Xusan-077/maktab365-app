@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "storages",
     "apps.core",
     "apps.accounts",
+    "apps.schools",
     "apps.content",
     "apps.learning",
     "apps.support",

@@ -13,6 +13,7 @@ export const ADMIN_ROUTES = {
   newLibraryBook: `${ROUTES.admin}/kutubxona/yangi`,
   libraryTypes: `${ROUTES.admin}/kutubxona/turlar`,
   subjects: `${ROUTES.admin}/fanlar`,
+  schools: `${ROUTES.admin}/maktablar`,
   /** «Kitoblar → Analitika» tabi. */
   stats: `${ROUTES.admin}/kitoblar?bolim=analitika`,
   users: `${ROUTES.admin}/foydalanuvchilar`,

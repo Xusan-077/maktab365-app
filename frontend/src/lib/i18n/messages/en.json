@@ -102,7 +102,7 @@
         },
         "games": {
           "q": "How do the games work?",
-          "a": "Games are free and open without sign-up. On the Games page pick a subject and grade, open a topic and play in teams with the whole class — it works well on a projector too."
+          "a": "Games are for teachers: sign in with a teacher account, pick a subject and grade on the Games page, open a topic and play as teams with the whole class — works well on a projector."
         },
         "offline": {
           "q": "Can I read without internet?",
@@ -470,7 +470,7 @@
     "roleStudentHint": "I read textbooks",
     "roleTeacher": "I am a teacher",
     "roleTeacherHint": "I look for textbooks for lessons",
-    "nameLabel": "Your name",
+    "nameLabel": "First and last name",
     "gradeLabel": "Your grade",
     "gradePlaceholder": "Choose a grade",
     "gradeOption": "Grade {grade}",
@@ -484,10 +484,28 @@
       "nameTooLong": "Name must be at most 60 characters",
       "gradeRequired": "Choose a grade",
       "subjectsRequired": "Choose at least one subject",
-      "gradesRequired": "Choose at least one grade"
+      "gradesRequired": "Choose at least one grade",
+      "fullNameRequired": "Enter your first and last name",
+      "districtRequired": "Choose a region and district",
+      "schoolRequired": "Choose a school or enter its number",
+      "classLetterRequired": "Choose a class letter"
     },
     "subjectsPlaceholder": "Choose subjects",
-    "gradesPlaceholder": "Choose grades"
+    "gradesPlaceholder": "Choose grades",
+    "nameHint": "The rating shows your first name and last initial.",
+    "schoolText": "Please add your school too — we ask only once.",
+    "regionLabel": "Region or city",
+    "districtLabel": "District or city",
+    "choose": "Choose",
+    "schoolLabel": "Your school",
+    "schoolNumbered": "School No. {number}",
+    "schoolOther": "Not in the list",
+    "schoolNumberLabel": "School number",
+    "schoolNumberHint": "It appears in the list once an admin approves it.",
+    "classLetterLabel": "Class letter",
+    "classLetterOther": "Other",
+    "regionsFailed": "Couldn't load the regions. Reload the page.",
+    "locked": "School and class can't be changed until {date}."
   },
   "settings": {
     "title": "Settings",
@@ -585,7 +603,8 @@
       "subjects": "My subjects",
       "results": "Results",
       "presentations": "Presentations",
-      "games": "Games"
+      "mistakes": "My mistakes",
+      "rating": "Rating"
     }
   },
   "teacher": {
@@ -600,7 +619,8 @@
       "games": "Games",
       "presentations": "Presentations",
       "mine": "Mine",
-      "site": "From the website"
+      "site": "From the website",
+      "rating": "Rating"
     }
   },
   "panel": {
@@ -966,7 +986,8 @@
       "templates": "Templates",
       "decks": "Presentations",
       "vocabulary": "Word base",
-      "more": "More"
+      "more": "More",
+      "schools": "Schools"
     },
     "roles": {
       "student": "Student",
@@ -1219,7 +1240,8 @@
         "ocr_in_progress": "OCR is already queued or running.",
         "processing_in_progress": "Pages are being prepared right now. Wait until it finishes.",
         "system_type": "A system type cannot be deleted or disabled.",
-        "theme_pending": "The template theme is still being prepared — try again shortly."
+        "theme_pending": "The template theme is still being prepared — try again shortly.",
+        "school_in_use": "Users are attached to this school, so it can't be deleted."
       },
       "fields": {
         "invalid": "Invalid value",
@@ -1659,7 +1681,7 @@
         "line": "Line {line}",
         "skipInvalid": "Rows with errors will be skipped — fix them and import again.",
         "submit": "Add {n} questions",
-        "done": "{n} questions added",
+        "done": "Added: {n}, updated: {updated}",
         "errors": {
           "invalidJson": "Invalid JSON: an array of questions is expected",
           "empty": "No questions found",
@@ -2417,6 +2439,38 @@
       "kind": "Type",
       "year": "Publication year",
       "yearHint": "Optional: {min}–{max}"
+    },
+    "schools": {
+      "title": "Schools",
+      "description": "Approve unlisted numbers, add or import schools.",
+      "pending": "Waiting for approval",
+      "noPending": "Nothing to approve.",
+      "numbered": "School No. {number}",
+      "users": "{count} users",
+      "approve": "Approve",
+      "reject": "Reject",
+      "number": "Number",
+      "name": "Name (optional)",
+      "add": "Add",
+      "saved": "Saved",
+      "importLabel": "Import a list",
+      "importHint": "One per line: district_code;number;name",
+      "importHintDistrict": "One per line: number;name (into the chosen district)",
+      "check": "Check",
+      "import": "Import",
+      "line": "Line {line}",
+      "result": "New: {created}, existing: {updated}",
+      "school": "School",
+      "usersColumn": "Users",
+      "empty": "No schools yet.",
+      "deleteTitle": "Delete this school?",
+      "deleteLabel": "Delete school No. {number}",
+      "errors": {
+        "district_invalid": "wrong district code",
+        "number_invalid": "wrong school number",
+        "name_too_long": "name is too long",
+        "too_many_lines": "more than 2000 lines"
+      }
     }
   },
   "pdfBooks": {
@@ -2685,14 +2739,7 @@
       "sameGrade": "More textbooks for grade {grade}",
       "all": "All",
       "shareMore": "More apps…",
-      "quickActions": "Quick actions",
-      "games": {
-        "title": "Games for this textbook's topics",
-        "lead": "Pick a topic and play with the class: Mystery box, Wheel of luck, Tug of war.",
-        "questions": "{count} questions",
-        "all": "All games",
-        "more": "{count} more topics"
-      }
+      "quickActions": "Quick actions"
     },
     "controls": {
       "label": "Reading settings",
@@ -3689,7 +3736,8 @@
       "howStep3": "Correct answers earn points; the winning team is revealed at the end.",
       "relatedTitle": "More topics in this subject",
       "allGames": "All games",
-      "metaTitleShort": "{topic} — quiz game"
+      "metaTitleShort": "{topic} — quiz game",
+      "loadError": "Couldn't load the topic. Try reloading the page."
     },
     "groups": {
       "freeTitle": "Free topics",
@@ -3699,6 +3747,11 @@
       "showLess": "Show less",
       "topicsPartial": "{count}+ topics",
       "chapter": "Chapter"
+    },
+    "gate": {
+      "title": "For teachers",
+      "text": "Games and tests are open to teacher accounts only.",
+      "login": "Sign in as a teacher"
     }
   },
   "books": {
@@ -5461,11 +5514,10 @@
     "next": "Next",
     "read": "Read",
     "presentation": "Presentation",
-    "game": "Game",
     "status": {
       "new": "Not started",
       "read": "Read",
-      "passed": "Test: {score}%"
+      "passed": "Stars: {stars}"
     },
     "textbooks": {
       "title": "Textbooks",
@@ -5473,10 +5525,109 @@
       "noGrade": "Your grade isn't set. Choose it in Settings and your textbooks will appear here.",
       "setGrade": "Choose grade",
       "empty": "There are no textbooks for grade {grade} yet.",
-      "loadError": "Couldn't load the textbooks. Try refreshing the page."
+      "loadError": "Couldn't load the textbooks. Try refreshing the page.",
+      "gradeLabel": "Grade",
+      "subjectLabel": "Subject",
+      "allSubjects": "All subjects"
     },
     "noGrade": "Your grade isn't set. Choose it in Settings and materials for your grade will appear here.",
-    "gamesLead": "Games for grade {grade} topics. Pick a topic and play.",
-    "presentationsLead": "Interactive presentations for grade {grade} topics."
+    "presentationsLead": "Interactive presentations for grade {grade} topics.",
+    "test": "Test"
+  },
+  "quiz": {
+    "title": "Topic test",
+    "back": "Back to the map",
+    "retry": "Try again",
+    "notEnough": "This topic does not have enough questions for a test yet.",
+    "loadError": "Could not load the test.",
+    "lives": "Lives left: {lives}",
+    "fire": "On fire! {count} in a row",
+    "sound": "Sound",
+    "progress": "{current} of {total} answered",
+    "correct": "Correct!",
+    "wrong": "Wrong.",
+    "plusXp": "+{xp} XP",
+    "checkError": "Could not send the answer. Tap once more.",
+    "next": "Next question",
+    "finish": "See the result",
+    "result": {
+      "passed": "Topic passed!",
+      "failed": "Out of lives",
+      "stars": "Stars: {stars} of 3",
+      "score": "Correct answers: {correct}/{total}",
+      "xp": "+{xp} XP",
+      "restart": "Try again"
+    }
+  },
+  "rank": {
+    "level": "Level {level}",
+    "progress": "To the next level",
+    "toNext": "{xp} / {next} XP",
+    "max": "{xp} XP · top level",
+    "upcoming": "Upcoming ranks",
+    "need": "{xp} XP",
+    "levelUp": "New level:",
+    "tier": {
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold",
+      "platinum": "Platinum",
+      "emerald": "Emerald",
+      "ruby": "Ruby",
+      "sapphire": "Sapphire",
+      "diamond": "Diamond",
+      "master": "Master",
+      "grandmaster": "Grandmaster",
+      "legend": "Legend"
+    }
+  },
+  "mistakes": {
+    "title": "My mistakes",
+    "lead": "Questions you answered wrong. Get one right and it leaves the list.",
+    "total": "Questions: {count}",
+    "practiceAll": "Practise mistakes",
+    "practiceSubject": "Practise this subject",
+    "grade": "Grade {grade}",
+    "empty": "No mistakes yet. Try the topic tests.",
+    "toTextbooks": "Go to textbooks",
+    "loadError": "Couldn't load. Try again.",
+    "retry": "Try again",
+    "back": "My mistakes",
+    "progress": "{current}/{total}",
+    "correct": "Correct!",
+    "wrong": "Wrong. The right answer is marked.",
+    "plusXp": "+{xp} XP",
+    "checkError": "Couldn't check the answer. Tap again.",
+    "next": "Next",
+    "finish": "Finish",
+    "doneTitle": "Practice finished",
+    "score": "{right} of {total} correct.",
+    "remaining": "Left in the list: {count}",
+    "again": "Practise again"
+  },
+  "rating": {
+    "title": "Rating",
+    "lead": "From region to class. Schools and classes count their best 20 students, districts and regions their best 100.",
+    "period": "Period",
+    "month": "This month",
+    "all": "All time",
+    "country": "Uzbekistan",
+    "path": "Levels",
+    "school": "School No. {number}",
+    "class": "Class {grade}-{letter}",
+    "anonymous": "Student",
+    "you": "You",
+    "students": "Students: {count}",
+    "xp": "{xp} XP",
+    "myPlace": "My place",
+    "myClass": "My class",
+    "mySchool": "My school",
+    "empty": "Nobody here yet.",
+    "loadError": "Couldn't load. Try again.",
+    "retry": "Try again",
+    "pagination": "Pages",
+    "prev": "Previous",
+    "next": "Next",
+    "pageOf": "{page} / {pages}"
   }
 }

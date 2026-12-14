@@ -339,7 +339,14 @@ class TestComplete:
         api.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")
         response = api.post(
             "/api/v1/me/onboarding/",
-            {"role": "student", "display_name": "Vali", "grade": 7},
+            {
+                "role": "student",
+                "display_name": "Vali Aliyev",
+                "grade": 7,
+                "class_letter": "B",
+                "district": 1703202,
+                "school_number": 3,
+            },
             format="json",
         )
         assert response.status_code == 200

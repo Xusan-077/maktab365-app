@@ -9,6 +9,7 @@ import {
   Library,
   ListChecks,
   Presentation,
+  School,
   SpellCheck,
   Users,
   type LucideIcon,
@@ -168,6 +169,13 @@ const ITEMS: AdminNavItem[] = [
     href: ADMIN_ROUTES.subjects,
     icon: Library,
     isActive: within(ADMIN_ROUTES.subjects),
+    allowed: () => true,
+  },
+  {
+    key: "schools",
+    href: ADMIN_ROUTES.schools,
+    icon: School,
+    isActive: within(ADMIN_ROUTES.schools),
     allowed: () => true,
   },
   {

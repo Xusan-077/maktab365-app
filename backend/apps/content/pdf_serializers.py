@@ -369,6 +369,7 @@ class BookMapItemSerializer(serializers.Serializer):
     image = serializers.CharField(allow_null=True, help_text="Karta foni (ommaviy URL)")
     has_game = serializers.BooleanField()
     has_presentation = serializers.BooleanField()
+    test_available = serializers.BooleanField()
 
 
 class BookMapSerializer(serializers.Serializer):

@@ -16,10 +16,33 @@ export type TeacherUser = UserBase & {
 
 export type User = StudentUser | TeacherUser;
 
+export type ClassLetter = NonNullable<components["schemas"]["OnboardingRequest"]["class_letter"]>;
+
+/** Maktab: ro'yxatdan (`schoolId`) yoki ro'yxatda bo'lmasa raqami. */
+export type SchoolInput = { district: number; schoolId?: string; schoolNumber?: number };
+
 /** Onboarding va sozlamalar formasi natijasi: rolga qarab to'liq profil. */
-export type ProfileInput =
-  | { role: "student"; name: string; grade: Grade }
-  | { role: "teacher"; name: string; subjects: string[]; grades: Grade[] };
+export type ProfileInput = SchoolInput &
+  (
+    | { role: "student"; name: string; grade: Grade; classLetter: ClassLetter }
+    | { role: "teacher"; name: string; subjects: string[]; grades: Grade[] }
+  );
+
+/** Formani to'ldirish uchun saqlangan profil (onboarding tugamagan bo'lsa ham). */
+export type ProfileDraft = Partial<Omit<SchoolInput, "district">> & {
+  role: UserRole;
+  name: string;
+  grade?: Grade;
+  classLetter?: ClassLetter;
+  subjects: string[];
+  grades: Grade[];
+  region?: number;
+  district?: number;
+  /** Shu vaqtgacha maktab va sinfni o'zgartirib bo'lmaydi (ISO). */
+  lockedUntil?: string;
+  /** Oldin onboarding'dan o'tgan (endi faqat maktab so'raladi). */
+  onboarded: boolean;
+};
 
 /** Profilni qisman yangilash; rolga mos kelmaydigan maydonlar e'tiborga olinmaydi. */
 export type UpdateProfileInput = {

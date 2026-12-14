@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { PdfBookCard } from "@/components/pdf/PdfBookCard";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { RankPanel } from "@/components/rank/RankPanel";
 import { PAGE_STACK } from "@/components/layout/containers";
 import { buttonVariants } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -169,6 +170,8 @@ export function LibraryHome({ base }: { base: PanelBase }) {
   return (
     <div className={PAGE_STACK}>
       <PageHeader title={t("greeting", { name: me?.name ?? "" })} description={t("lead")} />
+
+      {!teacher && <RankPanel />}
 
       {query.isPending ? (
         <Skeleton className="h-44 w-full rounded-xl" />

@@ -1,4 +1,13 @@
-import { BookOpen, FileText, Gamepad2, House, Presentation, type LucideIcon } from "lucide-react";
+import {
+  BookOpen,
+  FileText,
+  Gamepad2,
+  House,
+  Presentation,
+  RotateCcw,
+  Trophy,
+  type LucideIcon,
+} from "lucide-react";
 import { ROUTES, type PanelBase } from "@/lib/utils/routes";
 
 export interface AppNavItem {
@@ -22,7 +31,7 @@ const exact = (href: string) => (pathname: string) => pathname === href;
 const within = (href: string) => (pathname: string) =>
   pathname === href || pathname.startsWith(`${href}/`);
 
-/** O'quvchi: Bosh sahifa · Darsliklar · Taqdimotlar · O'yinlar. */
+/** O'quvchi: Bosh sahifa · Darsliklar · Taqdimotlar. */
 const STUDENT_NAV: AppNavItem[] = [
   {
     labelKey: "cabinet.nav.home",
@@ -43,10 +52,16 @@ const STUDENT_NAV: AppNavItem[] = [
     isActive: within(ROUTES.cabinetPresentations),
   },
   {
-    labelKey: "cabinet.nav.games",
-    href: ROUTES.cabinetGames,
-    icon: Gamepad2,
-    isActive: within(ROUTES.cabinetGames),
+    labelKey: "cabinet.nav.mistakes",
+    href: ROUTES.cabinetMistakes,
+    icon: RotateCcw,
+    isActive: within(ROUTES.cabinetMistakes),
+  },
+  {
+    labelKey: "cabinet.nav.rating",
+    href: ROUTES.cabinetRating,
+    icon: Trophy,
+    isActive: within(ROUTES.cabinetRating),
   },
 ];
 
@@ -102,6 +117,12 @@ const TEACHER_NAV: AppNavItem[] = [
         isActive: within(ROUTES.teacherGameCatalog),
       },
     ],
+  },
+  {
+    labelKey: "teacher.nav.rating",
+    href: ROUTES.teacherRating,
+    icon: Trophy,
+    isActive: within(ROUTES.teacherRating),
   },
 ];
 
