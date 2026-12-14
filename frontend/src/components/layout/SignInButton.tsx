@@ -10,7 +10,7 @@ export interface SignInButtonProps extends Pick<ButtonProps, "variant" | "size" 
 
 /**
  * "Kirish" tugmasi: yagona "Kirish" oynasini (`AuthModal`, Telegram bot) ochadi. Boshqa usullar
- * (email, Google) oynadagi havola orqali `/kirish` sahifasida.
+ * (email, Google) oynadagi havola orqali `/login` sahifasida.
  */
 export function SignInButton({ children, variant, size, className }: SignInButtonProps) {
   const openModal = useAuthModalStore((state) => state.openModal);

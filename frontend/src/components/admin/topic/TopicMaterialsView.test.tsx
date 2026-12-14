@@ -17,7 +17,7 @@ vi.mock("@/lib/admin/api", () => ({ getAdminApi: () => admin }));
 vi.mock("./PresentationEditor", () => ({ PresentationEditor: () => null }));
 vi.mock("@/lib/i18n/navigation", () => ({
   useRouter: () => router,
-  usePathname: () => "/admin/kitoblar/b1/mavzu/c1",
+  usePathname: () => "/admin/books/b1/topic/c1",
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
     <a href={href} {...rest}>
       {children}
@@ -78,7 +78,7 @@ describe("TopicMaterialsView", () => {
     await waitFor(() => expect(admin.createGameTopic).toHaveBeenCalledWith({ chapter_id: "c1" }));
     await waitFor(() =>
       expect(router.push).toHaveBeenCalledWith(
-        "/admin/oyinlar/c1?qaytish=%2Fadmin%2Fkitoblar%2Fb1%2Fmavzu%2Fc1",
+        "/admin/games/c1?qaytish=%2Fadmin%2Fbooks%2Fb1%2Ftopic%2Fc1",
       ),
     );
   });

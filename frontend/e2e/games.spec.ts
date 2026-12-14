@@ -219,7 +219,7 @@ test.describe("Interaktiv o'yinlar", () => {
     expect(powers).toBe(2);
 
     await page.getByTestId("box-end").getByTestId("game-see-result").click();
-    await expect(page).toHaveURL(new RegExp(`/uz/games/${SLUG}/natija$`));
+    await expect(page).toHaveURL(new RegExp(`/uz/games/${SLUG}/result$`));
     await expect(page.getByTestId("game-ranking").getByRole("listitem")).toHaveCount(2);
     await expect(page.getByTestId("game-headline")).toBeVisible();
   });
@@ -263,7 +263,7 @@ test.describe("Interaktiv o'yinlar", () => {
         await expect(page.getByTestId("wheel-sector-label").first()).toHaveText("2");
       }
     }
-    await expect(page).toHaveURL(new RegExp(`/uz/games/${SLUG}/natija$`));
+    await expect(page).toHaveURL(new RegExp(`/uz/games/${SLUG}/result$`));
     // Ko'k: 4 × 10 = 40, Qizil: 3 × 10 = 30.
     await expect(page.getByTestId("game-headline")).toHaveText("Ko'k jamoa g'olib!");
     // Natijalar interaktiv: o'rinlar to'g'ri, jamoani bosganda batafsil natijasi.
@@ -304,7 +304,7 @@ test.describe("Interaktiv o'yinlar", () => {
     const winner = page.getByTestId("rope-winner");
     await expect(winner.getByTestId("game-headline")).toHaveText("Ko'k jamoa g'olib!");
     await winner.getByTestId("rope-see-result").click();
-    await expect(page).toHaveURL(new RegExp(`/uz/games/${SLUG}/natija$`));
+    await expect(page).toHaveURL(new RegExp(`/uz/games/${SLUG}/result$`));
     await expect(page.getByTestId("game-headline")).toHaveText("Ko'k jamoa g'olib!");
   });
 });

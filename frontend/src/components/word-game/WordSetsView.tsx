@@ -11,7 +11,7 @@ import type { WordLanguage, WordLevel } from "@/lib/word-game/logic";
 import { WordSetModal } from "./WordSetModal";
 import { WordSetPicker } from "./WordSetPicker";
 
-/** `/games/soz-oyini/<til>/<daraja>`: shu darajaning to'plamlari. */
+/** `/games/word-game/<til>/<daraja>`: shu darajaning to'plamlari. */
 export function WordSetsView({ language, level }: { language: WordLanguage; level: WordLevel }) {
   const t = useTranslations("wordGame");
   const query = useQuery(wordGameQueries.sets(language, level));

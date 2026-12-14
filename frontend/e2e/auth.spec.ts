@@ -39,7 +39,7 @@ test.describe.serial("email + parol", () => {
   test("kirish sahifasi: tabsiz, ikkinchi qadamda email matn va 'Boshqa email'", async ({
     page,
   }) => {
-    await page.goto("/uz/kirish");
+    await page.goto("/uz/login");
     await expect(page.getByRole("tablist")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Google bilan davom etish" })).toBeVisible();
 
@@ -58,18 +58,18 @@ test.describe.serial("email + parol", () => {
   });
 
   test("chiqish: panel yana kirishni talab qiladi", async ({ page }) => {
-    await page.goto("/uz/kirish");
+    await page.goto("/uz/login");
     await submitLogin(page);
-    await expect(page).toHaveURL(/\/uz\/kabinet$/);
+    await expect(page).toHaveURL(/\/uz\/student$/);
 
     await signOut(page);
-    await page.goto("/uz/kabinet");
-    await expect(page).toHaveURL(/\/uz\/kirish\?callbackUrl=%2Fuz%2Fkabinet$/);
+    await page.goto("/uz/student");
+    await expect(page).toHaveURL(/\/uz\/login\?callbackUrl=%2Fuz%2Fstudent$/);
   });
 
   test("kirish: noto'g'ri parol, keyin to'g'ri parol bilan callbackUrl'ga", async ({ page }) => {
-    await page.goto("/uz/sozlamalar");
-    await expect(page).toHaveURL(/\/uz\/kirish\?callbackUrl=/);
+    await page.goto("/uz/settings");
+    await expect(page).toHaveURL(/\/uz\/login\?callbackUrl=/);
 
     await submitLogin(page, "notogri-parol-1");
     await expect(page.getByTestId("login-form").getByRole("alert")).toContainText(
@@ -77,11 +77,11 @@ test.describe.serial("email + parol", () => {
     );
 
     await submitLogin(page);
-    await expect(page).toHaveURL(/\/uz\/sozlamalar$/);
+    await expect(page).toHaveURL(/\/uz\/settings$/);
     await expect(page.getByRole("heading", { name: "Xavfsizlik" })).toBeVisible();
 
-    // Kirgan foydalanuvchi /kirish ga qaytsa — o'z paneliga.
-    await page.goto("/uz/kirish");
-    await expect(page).toHaveURL(/\/uz\/kabinet$/);
+    // Kirgan foydalanuvchi /login ga qaytsa — o'z paneliga.
+    await page.goto("/uz/login");
+    await expect(page).toHaveURL(/\/uz\/student$/);
   });
 });

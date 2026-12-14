@@ -32,9 +32,9 @@ const PASSWORD_PANEL = "login-panel-password";
 const TELEGRAM_PANEL = "login-panel-telegram";
 
 /**
- * Boshqaruv paneliga kirish (`/kirish`, prod'da `admin.darslik365.uz`). Ko'rinish —
+ * Boshqaruv paneliga kirish (`/login`, prod'da `admin.darslik365.uz`). Ko'rinish —
  * `ui/auth-section-3`; bu yerda faqat mantiq: email+parol yoki Telegram (bot havolasi / QR).
- * O'quvchi/ustoz bu yerda kirmaydi (ular — `AuthModal`): staff bo'lmagan hisob bilan kirilsa sessiya
+ * O'quvchi/teacher bu yerda kirmaydi (ular — `AuthModal`): staff bo'lmagan hisob bilan kirilsa sessiya
  * darhol yopiladi (`not_staff`).
  */
 export function AdminLoginView() {

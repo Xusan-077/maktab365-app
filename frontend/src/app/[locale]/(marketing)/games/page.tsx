@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { GamesView } from "@/components/games/GamesView";
+import { SectionJsonLd } from "@/components/seo/SectionJsonLd";
 import { routing } from "@/lib/i18n/routing";
 import { buildMetadata, splitKeywords } from "@/lib/seo/metadata";
 import { ROUTES } from "@/lib/utils/routes";
@@ -21,7 +22,6 @@ export async function generateMetadata({
     title: t("title"),
     description: t("description"),
     keywords: splitKeywords(tm("keywords")),
-    noindex: true,
   });
 }
 
@@ -31,8 +31,15 @@ export default async function GamesPage({ params }: PageProps<"/[locale]/games">
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   return (
-    <Suspense>
-      <GamesView />
-    </Suspense>
+    <>
+      <SectionJsonLd
+        locale={locale}
+        name={(await getTranslations({ locale, namespace: "games.meta" }))("title")}
+        path={ROUTES.games}
+      />
+      <Suspense>
+        <GamesView />
+      </Suspense>
+    </>
   );
 }

@@ -3,23 +3,19 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ContinueSection } from "@/components/home/ContinueSection";
 import { HomeHero } from "@/components/home/HomeHero";
-import { HomeOffer } from "@/components/home/HomeOffer";
+import { GamesBand, type GameStats } from "@/components/home/GamesBand";
 import { HomeSkeleton } from "@/components/home/HomeSkeleton";
-import { PresentationsSection } from "@/components/home/PresentationsSection";
-import {
-  GradesSection,
-  GroupsSection,
-  LatestSection,
-  TelegramBand,
-} from "@/components/home/HomeSections";
+import { GroupsSection, LatestSection, TelegramBand } from "@/components/home/HomeSections";
+import { wallBooks } from "@/components/home/wall";
+import { StudentSection } from "@/components/home/StudentSection";
+import { TeacherSection } from "@/components/home/TeacherSection";
 import { JsonLd } from "@/components/pdf/JsonLd";
 import { routing } from "@/lib/i18n/routing";
 import { SITE_URL } from "@/lib/i18n/seo";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 import { buildMetadata, splitKeywords } from "@/lib/seo/metadata";
-import { countBooksByGrade } from "@/lib/pdf/grade-groups";
+import { getGameStats } from "@/lib/games/server";
 import { getAllBooks, getLatestBooks, getSubjects } from "@/lib/pdf-books/server";
 import { getFeaturedPresentations, MIN_FEATURED_PRESENTATIONS } from "@/lib/presentations/server";
 import { ROUTES } from "@/lib/utils/routes";
@@ -38,9 +34,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]">): Prom
   });
 }
 
-/** Ro'yxatga 6 ta; "nima qilsa bo'ladi" paneli muqovasi borlarini birinchi tanlaydi, shuning uchun ko'proq olinadi. */
 const LATEST_COUNT = 6;
-const POOL_COUNT = 12;
 const PRESENTATIONS_COUNT = 3;
 
 /** Backend javob bermasa sahifa baribir chiziladi: bo'limlar o'z xato/bo'sh holatini ko'rsatadi. */
@@ -66,13 +60,15 @@ async function HomeContent({ params }: Pick<PageProps<"/[locale]">, "params">) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  const [books, subjects, allBooks, presentations] = await Promise.all([
-    settled(getLatestBooks(POOL_COUNT)),
+  const [books, subjects, allBooks, presentations, games] = await Promise.all([
+    settled(getLatestBooks(LATEST_COUNT)),
     settled(getSubjects()),
     settled(getAllBooks()),
     settled(getFeaturedPresentations(PRESENTATIONS_COUNT)),
+    settled<GameStats>(getGameStats()),
   ]);
-  const gradeCounts = allBooks ? countBooksByGrade(allBooks) : null;
+  const featured =
+    presentations && presentations.length >= MIN_FEATURED_PRESENTATIONS ? presentations : [];
   const tm = await getTranslations({ locale, namespace: "meta" });
   const brand = await getTranslations({ locale, namespace: "brand" });
 
@@ -80,18 +76,12 @@ async function HomeContent({ params }: Pick<PageProps<"/[locale]">, "params">) {
     <>
       <JsonLd data={organizationJsonLd(SITE_URL, brand("name"), tm("description"))} />
       <JsonLd data={websiteJsonLd(SITE_URL, locale, brand("name"))} />
-      <HomeHero bookCount={allBooks?.length ?? null} />
-      {/* O'qishni boshlagan foydalanuvchiga: hero'dan keyin darhol. Bo'lmasa bo'sh va yashirin. */}
-      <div className="max-w-site mx-auto w-full px-4 pt-8 empty:hidden sm:px-8">
-        <ContinueSection />
-      </div>
-      <HomeOffer books={books ?? []} bookCount={allBooks?.length ?? null} />
-      <GradesSection gradeCounts={gradeCounts} />
-      {(presentations?.length ?? 0) >= MIN_FEATURED_PRESENTATIONS && (
-        <PresentationsSection items={presentations?.slice(0, PRESENTATIONS_COUNT) ?? null} />
-      )}
+      <HomeHero bookCount={allBooks?.length ?? null} books={wallBooks(allBooks ?? [])} />
+      <GamesBand stats={games} />
+      <StudentSection />
+      <TeacherSection items={featured} />
       <GroupsSection subjects={subjects} />
-      <LatestSection books={books?.slice(0, LATEST_COUNT) ?? null} />
+      <LatestSection books={books} />
       <TelegramBand />
     </>
   );

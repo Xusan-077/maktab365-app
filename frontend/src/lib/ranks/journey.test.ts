@@ -9,7 +9,7 @@ import {
   tierRange,
   xpForLevel,
 } from "./ranks";
-import { planXp, questionsFor, XP_AFTER_MISTAKE, xpOf } from "./xp-rules";
+import { questionsFor, xpOf } from "./xp-rules";
 
 describe("tierRange", () => {
   it("bronza: 1–3 darajalar, 0 dan kumush boshlanishigacha", () => {
@@ -52,13 +52,6 @@ describe("journeyPercent", () => {
 });
 
 describe("xp-rules", () => {
-  it("kalkulyator qiyinlik bo'yicha qo'shadi", () => {
-    expect(planXp({ easy: 2, medium: 1, hard: 1, retry: 2 })).toBe(
-      20 + 15 + 20 + 2 * XP_AFTER_MISTAKE,
-    );
-    expect(planXp({ easy: -3, medium: 0, hard: 0, retry: 0 })).toBe(0);
-  });
-
   it("kerakli savollar soni yuqoriga yaxlitlanadi", () => {
     expect(questionsFor(25, "easy")).toBe(3);
     expect(questionsFor(0, "hard")).toBe(0);

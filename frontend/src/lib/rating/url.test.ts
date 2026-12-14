@@ -4,12 +4,12 @@ import { ratingHref, ratingParams } from "./url";
 describe("reyting URL", () => {
   it("sukut: shu oy, viloyatlar (bellashuv tabi)", () => {
     expect(ratingParams(new URLSearchParams())).toMatchObject({ period: "month" });
-    expect(ratingHref("/kabinet/reyting", "month")).toBe("/kabinet/reyting?bolim=bellashuv");
+    expect(ratingHref("/student/rating", "month")).toBe("/student/rating?bolim=bellashuv");
   });
 
   it("sinf bitta parametr bo'lib yuradi", () => {
-    const href = ratingHref("/kabinet/reyting", "all", { maktab: "s-1", sinf: "5-other" });
-    expect(href).toBe("/kabinet/reyting?bolim=bellashuv&maktab=s-1&sinf=5-other&davr=all");
+    const href = ratingHref("/student/rating", "all", { maktab: "s-1", sinf: "5-other" });
+    expect(href).toBe("/student/rating?bolim=bellashuv&maktab=s-1&sinf=5-other&davr=all");
     expect(ratingParams(new URLSearchParams(href.split("?")[1]))).toMatchObject({
       period: "all",
       school: "s-1",

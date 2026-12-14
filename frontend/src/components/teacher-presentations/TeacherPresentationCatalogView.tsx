@@ -43,7 +43,7 @@ interface Props {
   lead?: string;
 }
 
-/** `/ustoz/taqdimotlar/katalog`: ochiq taqdimotlar katalogi (panel uslubi; `?q=&sinf=&fan=`). */
+/** `/teacher/presentations/catalog`: ochiq taqdimotlar katalogi (panel uslubi; `?q=&sinf=&fan=`). */
 export function TeacherPresentationCatalogView({
   path = ROUTES.teacherPresentationCatalog,
   grade,

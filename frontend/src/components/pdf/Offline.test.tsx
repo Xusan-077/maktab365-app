@@ -139,7 +139,7 @@ describe("OfflineManager", () => {
     expect(usage.textContent).toContain("2 ta kitob");
     expect(usage.textContent).toContain("3 MB");
     const link = screen.getByRole("link", { name: "Kitob a" });
-    expect(link.getAttribute("href")).toBe("/darsliklar/9/9-sinf-a/oqish");
+    expect(link.getAttribute("href")).toBe("/textbooks/9/9-sinf-a/read");
 
     cache.readRegistry.mockReturnValue([saved("b", 2 * 1024 * 1024)]);
     fireEvent.click(screen.getByRole("button", { name: /Kitob a ni oflayn xotiradan/ }));

@@ -7,7 +7,7 @@ import uz from "@/lib/i18n/messages/uz.json";
 import type { PdfBook } from "@/lib/pdf-books/api";
 
 vi.mock("@/lib/i18n/navigation", () => ({
-  usePathname: () => "/darsliklar",
+  usePathname: () => "/textbooks",
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
     <a href={href} {...rest}>
       {children}

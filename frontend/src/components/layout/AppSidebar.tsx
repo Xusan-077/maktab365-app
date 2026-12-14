@@ -18,7 +18,7 @@ const linkClasses =
 const idleClasses = "text-muted hover:bg-subtle hover:text-foreground";
 const activeClasses = "bg-primary-soft text-primary-soft-foreground";
 
-/** Desktopdagi chap sidebar: logo, rolga mos menyu, pastda yordam/sozlamalar/profil/chiqish. */
+/** Desktopdagi chap sidebar: logo, rolga mos menyu, pastda yordam/settings/profil/chiqish. */
 export function AppSidebar({ panel }: { panel: PanelBase }) {
   const t = useTranslations();
   const pathname = usePathname();

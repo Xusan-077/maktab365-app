@@ -7,7 +7,7 @@ export interface RedirectSession {
 }
 
 export interface RedirectInput {
-  /** Til prefiksisiz yo'l (`/kabinet/darsliklar`). */
+  /** Til prefiksisiz yo'l (`/student/textbooks`). */
   path: string;
   /** Kirishdan keyin qaytish uchun to'liq yo'l (til prefiksi va query bilan). */
   returnTo: string;
@@ -19,14 +19,14 @@ const isProtected = (path: string) => PROTECTED_ROUTES.some((route) => isUnder(p
 
 /**
  * Proxy yo'naltirishi (til prefiksisiz natija yoki `null`):
- * - kirmagan: `/admin` → admin kirish sahifasi `/kirish?callbackUrl=…`; o'quvchi/ustoz sahifalari va
+ * - kirmagan: `/admin` → admin kirish sahifasi `/login?callbackUrl=…`; o'quvchi/teacher sahifalari va
  *   onboarding → bosh sahifa + kirish modali (`/?kirish=1&callbackUrl=…`);
  * - xodim (admin yoki muharrir): `/admin` onboarding'siz ochiladi, kirish sahifasidan → `/admin` (aks
  *   holda admin subdomenidan asosiy saytga chiqib ketadi, u yerda esa sessiya yo'q);
  * - admin (`staff: "admin"`): ochiq sayt yo'naltirilmaydi (saytni oddiy foydalanuvchidek ko'radi);
- *   o'quvchi/ustoz panellari, sozlamalar va onboarding → `/admin`;
+ *   o'quvchi/teacher panellari, sozlamalar va onboarding → `/admin`;
  * - sessiya (`onboarded`/`role` sessiyada): onboarding tugamagan → `/onboarding`;
- *   tugagan → kirish/kod/onboarding sahifasidan va boshqa rol paneli → o'z paneli (`/kabinet` | `/ustoz`).
+ *   tugagan → kirish/kod/onboarding sahifasidan va boshqa rol paneli → o'z paneli (`/student` | `/teacher`).
  */
 export function resolveAuthRedirect({ path, returnTo, session }: RedirectInput): string | null {
   if (!session) {

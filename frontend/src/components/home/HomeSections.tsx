@@ -1,7 +1,6 @@
 import { useTranslations } from "next-intl";
 import { BookCard } from "@/components/site/BookCard";
 import { BookCardSkeleton } from "@/components/site/BookCardSkeleton";
-import { GradeTile } from "@/components/site/GradeTile";
 import { GroupCard } from "@/components/site/GroupCard";
 import { buttonVariants } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/reveal";
@@ -9,35 +8,13 @@ import { Section, sectionLinkClass } from "@/components/ui/Section";
 import { TELEGRAM_BOT_USERNAME } from "@/lib/auth/config";
 import { Link } from "@/lib/i18n/navigation";
 import type { PdfBook, PdfSubject } from "@/lib/pdf-books/api";
+import { cn } from "@/lib/utils/cn";
 import { GROUP_URL, groupSubjects, SUBJECT_GROUPS } from "@/lib/pdf/grade-groups";
 import { ROUTES } from "@/lib/utils/routes";
-import { GRADES } from "@/types/catalog";
+import { curveOffset } from "./curve";
 
 const booksGrid =
   "grid grid-cols-2 gap-x-5 gap-y-6 min-[560px]:grid-cols-3 md:grid-cols-4 lg:grid-cols-6";
-
-/**
- * "Sinf bo'yicha": 1–11-sinf kartalari va har birida nashr qilingan kitoblar soni; kitobi yo'q sinf
- * "Tez orada" (kulrang). Sonlar yuklanmasa (`null`) ko'rsatilmaydi.
- */
-export function GradesSection({ gradeCounts }: { gradeCounts: Record<number, number> | null }) {
-  const t = useTranslations("home.grades");
-  return (
-    <Section id="home-grades" title={t("title")}>
-      <div className="grid grid-cols-2 gap-3 min-[480px]:grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(9.375rem,1fr))]">
-        {GRADES.map((grade, index) => (
-          <Reveal key={grade} index={index % 6} className="flex">
-            <GradeTile
-              grade={grade}
-              bookCount={gradeCounts ? (gradeCounts[grade] ?? 0) : undefined}
-              className="w-full"
-            />
-          </Reveal>
-        ))}
-      </div>
-    </Section>
-  );
-}
 
 /** "Fan yo'nalishlari": 5 guruh; har birida kitobi bor haqiqiy fanlar (nomlari va soni) API'dan. */
 export function GroupsSection({ subjects }: { subjects: PdfSubject[] | null }) {
@@ -45,6 +22,7 @@ export function GroupsSection({ subjects }: { subjects: PdfSubject[] | null }) {
   return (
     <Section
       id="home-groups"
+      centered
       title={t("title")}
       action={
         <Link href={ROUTES.textbooks} className={sectionLinkClass}>
@@ -52,16 +30,16 @@ export function GroupsSection({ subjects }: { subjects: PdfSubject[] | null }) {
         </Link>
       }
     >
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(13.75rem,1fr))]">
+      <div className="fan grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:pb-10">
         {SUBJECT_GROUPS.map((group, index) => (
-          <Reveal key={group} index={index % 5} className="flex">
+          <div key={group} style={curveOffset(index, SUBJECT_GROUPS.length)} className="flex">
             <GroupCard
               group={group}
               subjects={subjects ? groupSubjects(subjects, group) : null}
               href={`${ROUTES.textbooks}?guruh=${GROUP_URL[group]}`}
               className="w-full"
             />
-          </Reveal>
+          </div>
         ))}
       </div>
     </Section>
@@ -74,6 +52,7 @@ export function LatestSection({ books }: { books: PdfBook[] | null }) {
   return (
     <Section
       id="home-latest"
+      centered
       title={t("title")}
       action={
         <Link href={ROUTES.textbooks} className={sectionLinkClass}>
@@ -88,15 +67,15 @@ export function LatestSection({ books }: { books: PdfBook[] | null }) {
       ) : books.length === 0 ? (
         <p className="text-muted text-sm">{t("empty")}</p>
       ) : (
-        <div className={booksGrid}>
+        <div className={cn(booksGrid, "fan lg:pb-16")}>
           {books.map((book, index) => (
-            <Reveal key={book.id} index={index}>
+            <div key={book.id} style={curveOffset(index, books.length)}>
               <BookCard
                 book={book}
                 priority={index < 2}
                 sizes="(min-width: 1024px) 190px, (min-width: 560px) 30vw, 45vw"
               />
-            </Reveal>
+            </div>
           ))}
         </div>
       )}
@@ -121,9 +100,11 @@ export function TelegramBand() {
   if (!TELEGRAM_BOT_USERNAME) return null;
   return (
     <div className="max-w-site mx-auto w-full px-4 pb-12 sm:px-8 lg:pb-20">
-      <Reveal className="border-border bg-surface flex flex-wrap items-center justify-between gap-6 rounded-2xl border px-6 py-9 shadow-[0_24px_64px_-24px_rgb(0_0_0/0.18)] sm:px-12 sm:py-11 dark:shadow-none">
-        <div className="flex max-w-[38.75rem] flex-col gap-2">
-          <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">{t("title")}</h2>
+      <Reveal className="border-border bg-surface flex flex-col items-center gap-6 rounded-2xl border px-6 py-9 text-center shadow-[0_24px_64px_-24px_rgb(0_0_0/0.18)] sm:px-12 sm:py-11 dark:shadow-none">
+        <div className="flex max-w-[38.75rem] flex-col items-center gap-2">
+          <h2 className="text-3xl font-medium tracking-[-0.03em] text-balance sm:text-5xl">
+            {t("title")}
+          </h2>
           <p className="text-muted text-sm leading-relaxed sm:text-base">{t("text")}</p>
         </div>
         <a

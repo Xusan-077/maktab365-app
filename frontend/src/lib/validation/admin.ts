@@ -1,7 +1,7 @@
 import { boolean, number, object, string } from "yup";
 import { PASSWORD_MAX, PASSWORD_MIN } from "./auth";
 
-/** Kitob/bob/mavzu slug'i: kichik lotin harflari, raqamlar va tire. */
+/** Kitob/bob/topic slug'i: kichik lotin harflari, raqamlar va tire. */
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const SLUG_MAX = 50;
 export const YEAR_MIN = 1990;

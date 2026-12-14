@@ -2,7 +2,7 @@ import { array, boolean, mixed, object, string, type InferType } from "yup";
 import { DIFFICULTIES, TEACHER_GAME_LIMITS } from "@/lib/teacher-games/types";
 
 /**
- * Ustoz o'yini formasi (`/ustoz/oyinlarim/yangi`, `…/tahrirlash`). Xabar kalitlari —
+ * Ustoz o'yini formasi (`/teacher/my-games/new`, `…/edit`). Xabar kalitlari —
  * `teacherGames.form.errors.*`. Savol shakli admin savolidagi bilan bir xil: 4 variant, 1 to'g'ri.
  */
 const optionSchema = object({

@@ -36,18 +36,18 @@ const detail = (over: Partial<PdfBookDetail> = {}): PdfBookDetail => ({
 
 describe("jsonld", () => {
   it("absoluteUrl tilni qo'shadi", () => {
-    expect(absoluteUrl(SITE, "uz", "/darsliklar/9")).toBe("https://maktab365.uz/uz/darsliklar/9");
+    expect(absoluteUrl(SITE, "uz", "/textbooks/9")).toBe("https://maktab365.uz/uz/textbooks/9");
     expect(absoluteUrl(SITE, "ru", "/")).toBe("https://maktab365.uz/ru");
   });
 
   it("BreadcrumbList pozitsiyalari 1 dan", () => {
     const data = breadcrumbList(SITE, "uz", [
       { name: "Bosh sahifa", path: "/" },
-      { name: "Darsliklar", path: "/darsliklar" },
+      { name: "Darsliklar", path: "/textbooks" },
     ]);
     expect(data["@type"]).toBe("BreadcrumbList");
     expect(data.itemListElement.map((x) => x.position)).toEqual([1, 2]);
-    expect(data.itemListElement[1].item).toBe("https://maktab365.uz/uz/darsliklar");
+    expect(data.itemListElement[1].item).toBe("https://maktab365.uz/uz/textbooks");
   });
 
   it("ItemList kitoblarni tilga mos nom va to'liq URL bilan beradi", () => {
@@ -55,7 +55,7 @@ describe("jsonld", () => {
     expect(data.numberOfItems).toBe(1);
     expect(data.itemListElement[0]).toMatchObject({
       name: "Алгебра",
-      url: "https://maktab365.uz/ru/darsliklar/9/9-sinf-algebra",
+      url: "https://maktab365.uz/ru/textbooks/9/9-sinf-algebra",
     });
   });
 
@@ -124,7 +124,7 @@ describe("jsonld: Organization, WebSite, kutubxona kitobi", () => {
       educationalLevel: "9",
       image: "https://cdn/x.webp",
       author: { "@type": "Person", name: "Abdulla Qodiriy" },
-      url: "https://maktab365.uz/uz/kutubxona/otkan-kunlar",
+      url: "https://maktab365.uz/uz/library/otkan-kunlar",
     });
     expect("description" in full).toBe(false);
     const bare = libraryBookJsonLd(SITE, "uz", {
@@ -140,5 +140,49 @@ describe("jsonld: Organization, WebSite, kutubxona kitobi", () => {
     const text = serializeJsonLd({ name: "</script><b>" });
     expect(text).not.toContain("<");
     expect(JSON.parse(text).name).toBe("</script><b>");
+  });
+});
+
+describe("jsonld: o'yin mavzusi", () => {
+  it("LearningResource: darslik mavzusi darslikka bog'lanadi, erkin mavzuda isPartOf/about yo'q", async () => {
+    const { gameTopicJsonLd } = await import("./jsonld");
+    const topic = {
+      id: "t1",
+      slug: "kasrlar-000000000001",
+      kind: "textbook" as const,
+      title: "Kasrlar",
+      subject: { slug: "matematika", title: { uz: "Matematika" } },
+      grade: 5,
+      textbook: { id: "b1", slug: "5-matematika", title: { uz: "Matematika 5" } },
+      question_count: 12,
+      chapter_level: 0,
+      parent_chapter: null,
+    };
+    const full = gameTopicJsonLd(SITE, "uz", topic, {
+      description: "Tavsif",
+      subject: "Matematika",
+      textbookPath: "/darsliklar/5/5-matematika",
+    });
+    expect(full).toMatchObject({
+      "@type": "LearningResource",
+      name: "Kasrlar",
+      url: "https://maktab365.uz/uz/games/kasrlar-000000000001",
+      educationalLevel: "5",
+      isAccessibleForFree: true,
+      about: { name: "Matematika" },
+      isPartOf: { "@type": "Book", url: "https://maktab365.uz/uz/darsliklar/5/5-matematika" },
+      publisher: { "@id": "https://maktab365.uz/#organization" },
+    });
+    const free = gameTopicJsonLd(
+      SITE,
+      "uz",
+      { ...topic, kind: "free", subject: null, textbook: null },
+      {
+        description: "Tavsif",
+        subject: null,
+        textbookPath: null,
+      },
+    );
+    expect("isPartOf" in free || "about" in free).toBe(false);
   });
 });

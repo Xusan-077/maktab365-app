@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useMe } from "@/hooks/useMe";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { Link, usePathname, useRouter } from "@/lib/i18n/navigation";
@@ -48,12 +49,18 @@ export function PanelSearch({
   const q = useDebouncedValue(input.trim(), SEARCH_DEBOUNCE_MS);
   const enabled = q.length >= SEARCH_MIN_LENGTH;
 
-  const books = useQuery({ ...pdfQueries.list({ q }), enabled });
+  // O'quvchi panelida faqat o'z sinfi qidiriladi.
+  const me = useMe();
+  const ownGrade =
+    base === "kabinet" && me.data?.role === "student" ? (me.data.grade ?? undefined) : undefined;
+  const books = useQuery({ ...pdfQueries.list({ q, grade: ownGrade }), enabled });
   const chapters = useQuery({ ...pdfQueries.chapterSearch(q), enabled });
-  const subjects = useQuery({ ...pdfQueries.subjects(), enabled });
-  const grades = matchGrades(input);
+  const subjects = useQuery({ ...pdfQueries.subjects(ownGrade), enabled });
+  const grades = ownGrade === undefined ? matchGrades(input) : [];
   const subjectHits = matchSubjects(subjects.data ?? [], q).slice(0, 4);
-  const sectionHits = chapters.data ?? [];
+  const sectionHits = (chapters.data ?? []).filter(
+    (hit) => ownGrade === undefined || hit.book.grade === ownGrade,
+  );
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

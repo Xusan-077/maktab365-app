@@ -1,7 +1,7 @@
 import { ROUTES, safeCallbackPath } from "@/lib/utils/routes";
 
 /**
- * O'quvchi/ustoz uchun alohida kirish sahifasi yo'q: kirish — `AuthModal` (Google + Telegram).
+ * O'quvchi/teacher uchun alohida kirish sahifasi yo'q: kirish — `AuthModal` (Google + Telegram).
  * Sahifadan tashqaridan (proxy, sessiya tugashi, Google xatosi) uni ochish uchun bosh sahifaga
  * `?kirish=1[&callbackUrl=…][&authError=…]` bilan yuboriladi; `AuthModalUrlOpener` parametrlarni o'qib,
  * modalni ochadi va URL'dan olib tashlaydi.

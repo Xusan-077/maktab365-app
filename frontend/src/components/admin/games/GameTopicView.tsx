@@ -155,7 +155,7 @@ function DangerZone({ topic, onDeleted }: { topic: AdminGameTopic; onDeleted: ()
 }
 
 /**
- * Admin: bitta o'yin mavzusi (`/admin/oyinlar/<id>`). Savollar — mavjud `QuestionsEditor`;
+ * Admin: bitta o'yin mavzusi (`/admin/games/<id>`). Savollar — mavjud `QuestionsEditor`;
  * o'ngda tayyorlik, sozlamalar (erkin) yoki darslik ma'lumoti, xavfli zona.
  * «Orqaga» — `?qaytish=` (faqat admin ichidagi yo'l), bo'lmasa O'yinlar ro'yxati.
  */

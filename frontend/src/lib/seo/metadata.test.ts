@@ -23,7 +23,7 @@ describe("clamp", () => {
 describe("buildMetadata", () => {
   const base = {
     locale: "uz" as const,
-    path: "/darsliklar",
+    path: "/textbooks",
     title: "Darsliklar",
     description: "x",
   };
@@ -39,7 +39,7 @@ describe("buildMetadata", () => {
 
   it("canonical, barcha tillar + x-default, OG locale, Twitter va rasm bor", () => {
     const meta = buildMetadata({ ...base, keywords: ["maktab darsliklari"] });
-    expect(meta.alternates?.canonical).toBe("/uz/darsliklar");
+    expect(meta.alternates?.canonical).toBe("/uz/textbooks");
     expect(Object.keys(meta.alternates?.languages ?? {}).sort()).toEqual(
       ["en", "ru", "uz", "uz-Cyrl", "x-default"].sort(),
     );
@@ -48,7 +48,7 @@ describe("buildMetadata", () => {
       type: "website",
       siteName: "darslik365",
     });
-    expect((meta.openGraph as { url: string }).url).toMatch(/\/uz\/darsliklar$/);
+    expect((meta.openGraph as { url: string }).url).toMatch(/\/uz\/textbooks$/);
     expect(meta.twitter).toMatchObject({ card: "summary_large_image" });
     expect((meta.openGraph as { images: { width: number }[] }).images[0].width).toBe(1200);
     expect(meta.keywords).toEqual(["maktab darsliklari"]);

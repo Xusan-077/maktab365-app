@@ -246,13 +246,13 @@ describe("PdfBookEditView: nusxalash va oldindan ko'rish", () => {
     setup();
     fireEvent.click(await screen.findByRole("button", { name: uz.admin.pdfEdit.duplicate }));
     await waitFor(() => expect(api.duplicatePdfBook).toHaveBeenCalledWith("book-1"));
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin/kitoblar/copy-1"));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin/books/copy-1"));
   });
 
   it("fayli bor kitobda o'quvchi ko'rinishiga havola bor, fayli yo'qda yo'q", async () => {
     setup();
     const link = await screen.findByRole("link", { name: uz.admin.pdfEdit.preview });
-    expect(link.getAttribute("href")).toBe("/admin/kitoblar/book-1/korish");
+    expect(link.getAttribute("href")).toBe("/admin/books/book-1/preview");
     cleanup();
     setup({ has_file: false });
     await screen.findByRole("button", { name: uz.admin.pdfEdit.duplicate });

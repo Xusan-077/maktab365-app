@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { Check, Lock, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { BadgeStage } from "@/components/rank/BadgeStage";
 import { RankBadge } from "@/components/rank/RankBadge";
 import { useRankName } from "@/components/rank/rank-ui";
-import { AnimatePresence, m } from "@/components/ui/motion";
 import {
   rankOf,
   ROMAN,
@@ -45,22 +45,7 @@ export function BadgesTab({ xp }: { xp: number }) {
         aria-live="polite"
         className="rank-theme relative flex flex-col items-center gap-4 overflow-hidden rounded-3xl border border-[var(--rt-line)] bg-[var(--rt-wash)] p-6 text-center lg:sticky lg:top-20 lg:self-start"
       >
-        <span
-          aria-hidden
-          className="absolute -right-20 -bottom-24 size-64 rounded-full bg-[var(--r2)] opacity-20"
-        />
-        <AnimatePresence mode="wait" initial={false}>
-          <m.div
-            key={`${tier}-${division}`}
-            initial={{ opacity: 0, scale: 0.85, rotate: -6 }}
-            animate={{ opacity: 1, scale: 1, rotate: 0 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            transition={{ type: "spring", stiffness: 260, damping: 20 }}
-            className="relative"
-          >
-            <RankBadge tier={tier} division={division} size={188} animated assemble />
-          </m.div>
-        </AnimatePresence>
+        <BadgeStage tier={tier} division={division} size={200} className="w-full" />
         <div className="relative flex flex-col gap-1">
           <h2 className="text-2xl font-semibold text-[var(--rt-ink)]" data-testid="badge-name">
             {rankName(tier, division)}
@@ -131,13 +116,19 @@ export function BadgesTab({ xp }: { xp: number }) {
                   data-tier={item.tier}
                   data-testid={`badge-${item.tier}`}
                   className={cn(
-                    "rank-theme flex w-full flex-col items-center gap-1.5 rounded-2xl border p-3 transition-[transform,border-color] duration-200 hover:-translate-y-0.5",
+                    "rank-theme rank-tile flex w-full flex-col items-center gap-1.5 rounded-2xl border p-3 transition-[transform,border-color] duration-200 hover:-translate-y-0.5",
                     selected
                       ? "border-[var(--rt-fill)] bg-[var(--rt-wash)]"
                       : "border-border bg-surface",
                   )}
                 >
-                  <RankBadge tier={item.tier} division={1} size={56} locked={!reached} />
+                  <RankBadge
+                    tier={item.tier}
+                    division={1}
+                    size={56}
+                    animated={selected}
+                    locked={!reached}
+                  />
                   <span
                     className={cn(
                       "text-xs font-semibold",

@@ -43,7 +43,7 @@ export interface SeoImage {
 
 export interface PageSeo {
   locale: Locale;
-  /** Tilsiz yo'l (`/darsliklar`, `/` — bosh sahifa). */
+  /** Tilsiz yo'l (`/textbooks`, `/` — bosh sahifa). */
   path: string;
   title: string;
   description: string;

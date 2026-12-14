@@ -33,7 +33,7 @@ import { FilterBar, FilterSearch } from "@/components/admin/FilterBar";
 import { formatDate } from "@/lib/utils/format-date";
 import { GRADES } from "@/types/catalog";
 
-/** Tizim turi: maktab darsliklari o'z bo'limida (`/admin/kitoblar`), bu yerda ko'rsatilmaydi. */
+/** Tizim turi: maktab darsliklari o'z bo'limida (`/admin/books`), bu yerda ko'rsatilmaydi. */
 const TEXTBOOK_TYPE = "maktab-darsliklari";
 const ALL = "all";
 const LANGUAGES = ["uz", "ru", "en"] as const;
@@ -153,8 +153,8 @@ function Filters({
 }
 
 /**
- * Admin "Kutubxona": faqat kutubxona kitoblari (darsliklar — `/admin/kitoblar`). Filtrlar URL'da.
- * Turlarni admin boshqaradi (`/admin/kutubxona/turlar`).
+ * Admin "Kutubxona": faqat kutubxona kitoblari (darsliklar — `/admin/books`). Filtrlar URL'da.
+ * Turlarni admin boshqaradi (`/admin/library/types`).
  */
 export function LibraryView({ nav }: { nav?: ReactNode } = {}) {
   const t = useTranslations("admin.library");

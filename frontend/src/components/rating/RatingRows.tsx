@@ -10,6 +10,7 @@ import { rankOf } from "@/lib/ranks/ranks";
 import type { Rating, RatingRow } from "@/lib/rating/api";
 import { ratingHref } from "@/lib/rating/url";
 import { cn } from "@/lib/utils/cn";
+import { ScoreBar } from "./ScoreBar";
 
 export function RatingRows({ base, data }: { base: string; data: Rating }) {
   const t = useTranslations("rating");
@@ -39,6 +40,8 @@ export function RatingRows({ base, data }: { base: string; data: Rating }) {
     return ratingHref(base, period, place);
   };
 
+  const top = Math.max(0, ...data.results.map((row) => row.score));
+
   return (
     <ol className="flex flex-col gap-2" data-testid={`rating-${scope}`}>
       {data.results.map((row, index) => {
@@ -62,10 +65,11 @@ export function RatingRows({ base, data }: { base: string; data: Rating }) {
                   )}
                 </span>
                 {row.students !== null && (
-                  <span className="text-muted text-xs">
+                  <span className="text-muted block text-xs">
                     {t("students", { count: row.students })}
                   </span>
                 )}
+                <ScoreBar score={row.score} max={top} />
               </span>
               <span className="flex-none text-sm font-semibold tabular-nums">
                 {t("xp", { xp: row.score })}

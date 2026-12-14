@@ -63,7 +63,7 @@ export function Avatar({
 }
 
 /**
- * Marketing headerida: "Kirish" yoki avatar menyusi (kabinet/ustoz paneliga o'tish menyuning birinchi bandi).
+ * Marketing headerida: "Kirish" yoki avatar menyusi (kabinet/teacher paneliga o'tish menyuning birinchi bandi).
  * Panel topbar'ida (`variant="panel"`): avatar menyusi (sozlamalar, yordam, chiqish).
  */
 export function UserMenu({
@@ -143,7 +143,7 @@ export function UserMenu({
 
   const panel = variant === "panel";
   const staff = sessionUser.staff;
-  // Admin o'quvchi/ustoz panelidan foydalanmaydi (u yerdan /admin ga qaytariladi).
+  // Admin o'quvchi/teacher panelidan foydalanmaydi (u yerdan /admin ga qaytariladi).
   const learner = staff !== "admin";
 
   return (

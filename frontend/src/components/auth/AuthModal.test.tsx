@@ -169,7 +169,7 @@ describe("AuthModal", () => {
 
 describe("AuthModalUrlOpener", () => {
   it("?kirish=1: oynani xato bilan ochadi, parametrlarni olib tashlaydi, kirgach callbackUrl'ga", async () => {
-    search.value = "kirish=1&callbackUrl=%2Fuz%2Fkabinet&authError=network_error&q=a";
+    search.value = "kirish=1&callbackUrl=%2Fuz%2Fstudent&authError=network_error&q=a";
     const replace = vi.spyOn(window.history, "replaceState");
     getSession.mockResolvedValue({ user: { onboarded: true } });
     render(
@@ -180,9 +180,9 @@ describe("AuthModalUrlOpener", () => {
     );
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(replace.mock.lastCall?.[2]).toBe("/uz?q=a");
-    expect(useAuthModalStore.getState().returnTo).toBe("/uz/kabinet");
+    expect(useAuthModalStore.getState().returnTo).toBe("/uz/student");
     await userEvent.click(screen.getByRole("button", { name: "signed-in" }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/uz/kabinet"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/uz/student"));
     replace.mockRestore();
   });
 

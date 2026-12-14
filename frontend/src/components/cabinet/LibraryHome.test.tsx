@@ -15,7 +15,7 @@ const api = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/i18n/navigation", () => ({
-  usePathname: () => "/ustoz",
+  usePathname: () => "/teacher",
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
     <a href={href} {...rest}>
       {children}
@@ -96,7 +96,7 @@ describe("LibraryHome", () => {
     expect(card.textContent).toContain("Algebra 9");
     expect(card.textContent).toContain("12 / 100-bet");
     const action = screen.getByRole("link", { name: /Algebra 9/ });
-    expect(action.getAttribute("href")).toBe("/darsliklar/9/9-sinf-algebra/oqish?page=12");
+    expect(action.getAttribute("href")).toBe("/textbooks/9/9-sinf-algebra/read?page=12");
   });
 
   it("o'quvchi bo'limlari tablarda, sonlari bilan; ko'rsatkichlar bloki yo'q", async () => {
@@ -147,7 +147,7 @@ describe("LibraryHome", () => {
 
     expect(await screen.findByText(t.continue.emptyTitle)).toBeTruthy();
     const link = screen.getByRole("link", { name: t.continue.browse });
-    expect(link.getAttribute("href")).toBe("/kabinet/darsliklar?sinf=7");
+    expect(link.getAttribute("href")).toBe("/student/textbooks?sinf=7");
     expect(screen.queryByTestId("continue-card")).toBeNull();
   });
 

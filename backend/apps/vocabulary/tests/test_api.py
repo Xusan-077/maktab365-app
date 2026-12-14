@@ -178,20 +178,19 @@ def test_stats_and_summary():
     assert client_as("editor").get(f"{ADMIN}stats/").json() == [
         {"language": "en", "level": "A1", "total": 2, "active": 1}
     ]
-    assert client_as("teacher", email="t1@example.com").get(
-        "/api/v1/vocabulary/summary/"
-    ).json() == [{"language": "en", "level": "A1", "total": 1, "active": 1, "sets": 1}]
+    assert client_as().get("/api/v1/vocabulary/summary/").json() == [
+        {"language": "en", "level": "A1", "total": 1, "active": 1, "sets": 1}
+    ]
 
 
 def test_seed_and_round():
     call_command("seed_vocabulary", stdout=io.StringIO())
     call_command("seed_vocabulary", stdout=io.StringIO())
     assert VocabularyWord.objects.count() == 120
-    teacher = client_as("teacher")
 
     for language in ("en", "ru"):
         for mode in ("scramble", "missing"):
-            response = teacher.get(
+            response = client_as().get(
                 ROUND,
                 {"language": language, "levels": "A1,A2,C2", "mode": mode, "count": 30},
             )
@@ -214,11 +213,7 @@ def test_seed_and_round():
 def test_round_ignores_inactive_and_returns_what_exists():
     make("apple")
     make("pear", is_active=False)
-    items = (
-        client_as("teacher", email="t3@example.com")
-        .get(ROUND, {"language": "en", "levels": "A1"})
-        .json()["items"]
-    )
+    items = client_as().get(ROUND, {"language": "en", "levels": "A1"}).json()["items"]
     assert [item["word"] for item in items] == ["apple"]
 
 
@@ -227,7 +222,7 @@ def test_round_ignores_inactive_and_returns_what_exists():
     [{"levels": "A1"}, {"language": "en", "levels": "Z1"}, {"language": "en", "levels": ""}],
 )
 def test_round_validation(params):
-    assert client_as("teacher", email="t3@example.com").get(ROUND, params).status_code == 400
+    assert client_as().get(ROUND, params).status_code == 400
 
 
 SETS = "/api/v1/vocabulary/sets/"
@@ -248,7 +243,7 @@ def test_sets_list_and_detail_keep_creation_order():
     created = make_many(31)
     make("hidden", is_active=False)
     make("other", level="A2")
-    client = client_as("teacher")
+    client = client_as(None)
     query = "?language=en&level=A1"
     assert client.get(f"{SETS}{query}").json() == [
         {"number": 1, "start": 1, "end": 30, "count": 30},
@@ -266,7 +261,7 @@ def test_sets_list_and_detail_keep_creation_order():
 
 def test_round_by_sets():
     created = make_many(65)
-    client = client_as("teacher")
+    client = client_as(None)
     base = f"{ROUND}?language=en&levels=A1"
     one = client.get(f"{base}&sets=3").json()["items"]
     assert {row["word"] for row in one} == {row.word for row in created[60:]}
@@ -282,6 +277,6 @@ def test_round_by_sets():
 
 def test_summary_counts_sets():
     make_many(31)
-    assert client_as("teacher", email="t2@example.com").get(
-        "/api/v1/vocabulary/summary/"
-    ).json() == [{"language": "en", "level": "A1", "total": 31, "active": 31, "sets": 2}]
+    assert client_as(None).get("/api/v1/vocabulary/summary/").json() == [
+        {"language": "en", "level": "A1", "total": 31, "active": 31, "sets": 2}
+    ]

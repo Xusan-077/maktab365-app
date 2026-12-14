@@ -17,7 +17,7 @@ const SUBJECT_TITLE = `E2E fan ${stamp}`;
 const RENAMED = `E2E fan (yangi nom) ${stamp}`;
 
 async function signIn(page: Page, email: string) {
-  await page.goto("/uz/kirish");
+  await page.goto("/uz/login");
   const form = page.getByTestId("login-form");
   const step = page.getByTestId("email-step");
   // Gidratsiyadan oldingi bosish yo'qolishi mumkin — ikkinchi qadam chiqquncha takrorlanadi.
@@ -44,7 +44,7 @@ test("oddiy foydalanuvchi uchun /admin mavjud emas (404)", async ({ page }) => {
   await registerUser(page, studentEmail, password, "E2E Muharrir");
   await page.goto("/uz/admin");
   await expect(page.getByRole("heading", { name: "Sahifa topilmadi" })).toBeVisible();
-  await page.goto("/uz/admin/fanlar");
+  await page.goto("/uz/admin/subjects");
   await expect(page.getByRole("heading", { name: "Sahifa topilmadi" })).toBeVisible();
   const api = await page.request.get("/api/backend/api/v1/admin/subjects/");
   expect(api.status()).toBe(403);
@@ -70,11 +70,11 @@ test("editor: qobiq, fan qo'shadi va nomini o'zgartiradi (o'chira olmaydi)", asy
   await expect(nav.getByRole("link")).toContainText(["Bosh sahifa", "Kitoblar", "Fanlar"]);
   await expect(nav.getByRole("link", { name: "Foydalanuvchilar" })).toHaveCount(0);
 
-  await page.goto("/uz/admin/foydalanuvchilar");
+  await page.goto("/uz/admin/users");
   await expect(page.getByRole("heading", { name: "Sahifa topilmadi" })).toBeVisible();
 
   // --- Fan qo'shish: slug nomdan taklif qilinadi, qo'lda aniqlashtiramiz.
-  await page.goto("/uz/admin/fanlar");
+  await page.goto("/uz/admin/subjects");
   await page.getByRole("button", { name: "Fan qo'shish" }).first().click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("O'zbekcha (majburiy)").fill(SUBJECT_TITLE);
@@ -123,10 +123,10 @@ test("O'yinlar: erkin mavzu yaratiladi, savollar import qilinadi, «Orqaga» fil
     .getByRole("navigation", { name: "Admin menyusi" })
     .getByRole("link", { name: "O'yinlar" })
     .click();
-  await expect(page).toHaveURL(/\/uz\/admin\/oyinlar$/);
+  await expect(page).toHaveURL(/\/uz\/admin\/games$/);
   await page.getByRole("combobox", { name: "Sinf bo'yicha" }).click();
   await page.getByRole("option", { name: "6-sinf" }).click();
-  await expect(page).toHaveURL(/\/uz\/admin\/oyinlar\?sinf=6$/);
+  await expect(page).toHaveURL(/\/uz\/admin\/games\?sinf=6$/);
 
   // --- Yangi mavzu → Erkin → nom va sinf.
   await page.getByRole("button", { name: "Mavzu qo'shish" }).first().click();
@@ -135,7 +135,7 @@ test("O'yinlar: erkin mavzu yaratiladi, savollar import qilinadi, «Orqaga» fil
   await dialog.getByLabel("Mavzu nomi").fill(title);
   await dialog.getByRole("group").getByRole("button", { name: "6", exact: true }).click();
   await dialog.getByRole("button", { name: "Mavzuni yaratish" }).click();
-  await expect(page).toHaveURL(/\/uz\/admin\/oyinlar\/[0-9a-f-]{36}\?qaytish=/);
+  await expect(page).toHaveURL(/\/uz\/admin\/games\/[0-9a-f-]{36}\?qaytish=/);
   await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
   await expect(page.getByRole("button", { name: "O'yinni sinab ko'rish" })).toBeDisabled();
 
@@ -152,6 +152,6 @@ test("O'yinlar: erkin mavzu yaratiladi, savollar import qilinadi, «Orqaga» fil
 
   // --- «Orqaga» → ro'yxat 6-sinf filtri bilan, yangi mavzu ro'yxatda.
   await page.getByRole("link", { name: "Orqaga" }).click();
-  await expect(page).toHaveURL(/\/uz\/admin\/oyinlar\?sinf=6$/);
+  await expect(page).toHaveURL(/\/uz\/admin\/games\?sinf=6$/);
   await expect(page.getByRole("link", { name: new RegExp(title) })).toBeVisible();
 });

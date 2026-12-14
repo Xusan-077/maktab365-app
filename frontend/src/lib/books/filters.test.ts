@@ -41,9 +41,9 @@ describe("bookQuery / booksHref", () => {
 
   it("filtr o'zgarsa sahifa 1 ga qaytadi, sahifa o'zgarsa saqlanadi", () => {
     const filters = { type: "badiiy", page: 4 };
-    expect(booksHref("/kitoblar", filters, { grade: 6 })).toBe("/kitoblar?tur=badiiy&sinf=6");
-    expect(booksHref("/kitoblar", filters, { page: 5 })).toBe("/kitoblar?tur=badiiy&bet=5");
-    expect(booksHref("/kitoblar", filters, { type: undefined })).toBe("/kitoblar");
+    expect(booksHref("/books", filters, { grade: 6 })).toBe("/books?tur=badiiy&sinf=6");
+    expect(booksHref("/books", filters, { page: 5 })).toBe("/books?tur=badiiy&bet=5");
+    expect(booksHref("/books", filters, { type: undefined })).toBe("/books");
   });
 
   it("faol filtrlarni sanaydi (tur hisobga olinmaydi: u tab)", () => {

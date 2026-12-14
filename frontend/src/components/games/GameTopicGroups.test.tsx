@@ -93,7 +93,7 @@ describe("GameTopicGroups", () => {
       within(books[1])
         .getByRole("link", { name: /Darslik/ })
         .getAttribute("href"),
-    ).toBe("/darsliklar/6/6-matematika");
+    ).toBe("/textbooks/6/6-matematika");
     expect(
       within(groups[1]).getByRole("heading", { name: uz.games.groups.freeTitle }),
     ).toBeTruthy();

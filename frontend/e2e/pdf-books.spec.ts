@@ -49,10 +49,10 @@ test.describe.serial("PDF darsliklar", () => {
     await signIn(page, adminEmail, adminPassword);
 
     // --- Sinf → fan → nom va PDF (ketma-ket qadamlar).
-    await page.goto("/uz/admin/kitoblar");
+    await page.goto("/uz/admin/books");
     await expect(page.getByRole("navigation", { name: "Admin menyusi" })).toContainText("Kitoblar");
     await page.getByRole("link", { name: "Darslik qo'shish" }).first().click();
-    await expect(page).toHaveURL(/\/uz\/admin\/kitoblar\/yangi$/);
+    await expect(page).toHaveURL(/\/uz\/admin\/books\/new$/);
 
     const next = page.getByRole("button", { name: "Davom etish" });
     await expect(next).toBeDisabled(); // sinf tanlanmaguncha
@@ -82,7 +82,7 @@ test.describe.serial("PDF darsliklar", () => {
     await page.getByRole("button", { name: "Yuklash va saqlash" }).click();
 
     // --- Yuklangach kitob sahifasiga o'tadi: betlar soni aniqlangan, muqova 1-sahifadan.
-    await expect(page).toHaveURL(/\/uz\/admin\/kitoblar\/[0-9a-f-]{36}$/, { timeout: 60_000 });
+    await expect(page).toHaveURL(/\/uz\/admin\/books\/[0-9a-f-]{36}$/, { timeout: 60_000 });
     bookId = new URL(page.url()).pathname.split("/").pop()!;
     await expect(page.getByRole("heading", { name: TITLE, level: 1 })).toBeVisible();
     await expect(page.getByTestId("pdf-details")).toContainText(String(PAGES));
@@ -109,7 +109,7 @@ test.describe.serial("PDF darsliklar", () => {
     // --- Nashr: yashirin → ochiq.
     await page.getByRole("button", { name: "Nashr qilish" }).click();
     await expect(page.getByRole("button", { name: "Yashirish" })).toBeVisible();
-    await page.goto("/uz/admin/kitoblar");
+    await page.goto("/uz/admin/books");
     await expect(page.getByTestId("pdf-books-table")).toContainText(TITLE);
   });
 
@@ -118,7 +118,7 @@ test.describe.serial("PDF darsliklar", () => {
   }) => {
     await registerUser(page, studentEmail, userPassword);
 
-    await page.goto("/uz/darsliklar?sinf=9&fan=algebra");
+    await page.goto("/uz/textbooks?sinf=9&fan=algebra");
     const card = page
       .getByTestId("pdf-book-card")
       .filter({ hasText: TITLE })
@@ -127,7 +127,7 @@ test.describe.serial("PDF darsliklar", () => {
 
     // --- Katalog kartasi to'g'ridan-to'g'ri o'qish oynasini ochadi (kitob sahifasisiz).
     // --- Ochilganda 1-sahifa, URL'da ?page=1, «1 / 8».
-    await expect(page).toHaveURL(/\/oqish\?page=1$/);
+    await expect(page).toHaveURL(/\/read\?page=1$/);
     await expect(page.locator(CURRENT_PAGE)).toBeVisible();
     await expect(page.getByTestId("pdf-page-total")).toHaveText(`/ ${PAGES}`);
 
@@ -172,20 +172,20 @@ test.describe.serial("PDF darsliklar", () => {
     await expect.poll(() => savedPage(page), { timeout: 15_000 }).toBe(5);
 
     // --- Qayta ochilganda (sahifasiz URL) 5-sahifadan davom etadi; katalogda belgi bor.
-    await page.goto(`/uz/darsliklar/${bookId}`);
+    await page.goto(`/uz/textbooks/${bookId}`);
     await expect(page).toHaveURL(/\?page=5$/);
     await expect(page.getByTestId("pdf-page-input")).toHaveValue("5");
-    await page.goto("/uz/darsliklar?sinf=9");
+    await page.goto("/uz/textbooks?sinf=9");
     await expect(page.getByRole("link").filter({ hasText: TITLE })).toContainText("5-bet");
 
     // --- URL'dagi sahifa saqlangandan ustun.
-    await page.goto(`/uz/darsliklar/${bookId}?page=2`);
+    await page.goto(`/uz/textbooks/${bookId}?page=2`);
     await expect(page.getByTestId("pdf-page-input")).toHaveValue("2");
   });
 
   test("mehmon pozitsiyasi ro'yxatdan o'tganda akkauntga qo'shiladi", async ({ page }) => {
     // Mehmon: 4-sahifagacha o'qiydi (brauzerda saqlanadi).
-    await page.goto(`/uz/darsliklar/${bookId}?page=4`);
+    await page.goto(`/uz/textbooks/${bookId}?page=4`);
     await expect(page.locator(CURRENT_PAGE)).toHaveAttribute("data-page", "4");
     await expect
       .poll(() => page.evaluate(() => localStorage.getItem("maktab365-guest-pdf")))
@@ -203,7 +203,7 @@ test.describe.serial("PDF darsliklar", () => {
       .not.toContain(bookId);
 
     // Kitob 4-sahifadan ochiladi, saqlangan holda.
-    await page.goto(`/uz/darsliklar/${bookId}`);
+    await page.goto(`/uz/textbooks/${bookId}`);
     await expect(page).toHaveURL(/\?page=4$/);
     await expect(page.getByTestId("pdf-bookmark")).toHaveAttribute("aria-pressed", "true");
   });
@@ -212,22 +212,22 @@ test.describe.serial("PDF darsliklar", () => {
     page,
   }) => {
     await signIn(page, studentEmail, userPassword);
-    await page.goto(`/uz/darsliklar/${bookId}?page=3`);
+    await page.goto(`/uz/textbooks/${bookId}?page=3`);
     await expect(page.locator(CURRENT_PAGE)).toHaveAttribute("data-page", "3");
     await page.getByTestId("pdf-bookmark").click();
     await expect.poll(() => savedBookIds(page)).toContain(bookId);
     await expect.poll(() => savedPage(page), { timeout: 15_000 }).toBe(3);
 
     // Kabinet: oxirgi ochilgan kitob shu betga qaytaradi.
-    await page.goto("/uz/kabinet");
+    await page.goto("/uz/student");
     const card = page.getByTestId("continue-card");
     await expect(card).toContainText(TITLE);
     await expect(card).toContainText(`3 / ${PAGES}`);
     await card.getByRole("link", { name: "Davom ettirish" }).click();
-    await expect(page).toHaveURL(/\/oqish\?page=3$/);
+    await expect(page).toHaveURL(/\/read\?page=3$/);
 
     // Saqlanganlar (bosh sahifa paneli); o'quvchi menyusi `app-nav.ts` bilan bir xil.
-    await page.goto("/uz/kabinet");
+    await page.goto("/uz/student");
     await expect(page.getByTestId("saved-books")).toContainText(TITLE);
     const menu = page
       .locator("[data-app-sidebar]")
@@ -242,17 +242,17 @@ test.describe.serial("PDF darsliklar", () => {
     ]);
 
     // Saqlashni bekor qilish.
-    await page.goto(`/uz/darsliklar/${bookId}`);
+    await page.goto(`/uz/textbooks/${bookId}`);
     await page.getByTestId("pdf-bookmark").click();
     await expect.poll(() => savedBookIds(page)).not.toContain(bookId);
   });
 
   test("qidiruv: katalogda nom bo'yicha va Ctrl+K orqali", async ({ page }) => {
-    await page.goto(`/uz/darsliklar?q=${encodeURIComponent(TITLE)}`);
+    await page.goto(`/uz/textbooks?q=${encodeURIComponent(TITLE)}`);
     await expect(page.getByTestId("pdf-book-card").filter({ hasText: TITLE })).toHaveCount(1);
     await expect(page.getByRole("searchbox", { name: "Darslik qidirish" })).toHaveValue(TITLE);
 
-    await page.goto("/uz/darsliklar?q=mavjud-bo'lmagan-kitob");
+    await page.goto("/uz/textbooks?q=mavjud-bo'lmagan-kitob");
     await expect(page.getByRole("status")).toContainText("Darslik topilmadi");
 
     await signIn(page, studentEmail, userPassword);
@@ -262,33 +262,33 @@ test.describe.serial("PDF darsliklar", () => {
       .getByRole("dialog")
       .getByRole("link", { name: new RegExp(TITLE) })
       .click();
-    await expect(page).toHaveURL(/\/uz\/darsliklar\/\d+\/[^/]+(\/oqish)?$/);
+    await expect(page).toHaveURL(/\/uz\/textbooks\/\d+\/[^/]+(\/read)?$/);
   });
 
   test("viewer'dan xato yuboriladi va yordam sahifasida ko'rinadi", async ({ page }) => {
     await signIn(page, studentEmail, userPassword);
-    await page.goto(`/uz/darsliklar/${bookId}?page=2`);
+    await page.goto(`/uz/textbooks/${bookId}?page=2`);
     await page.getByRole("button", { name: "Xato topdingizmi?" }).click();
     const dialog = page.getByRole("dialog", { name: "Xato haqida xabar" });
     await dialog.getByLabel("Xabaringiz").fill("Ikkinchi betdagi rasm noto'g'ri joylashgan.");
     await dialog.getByRole("button", { name: "Yuborish" }).click();
     await expect(dialog.getByTestId("support-sent")).toBeVisible();
 
-    await page.goto("/uz/kabinet/yordam");
+    await page.goto("/uz/student/help");
     await expect(page.getByTestId("my-support")).toContainText("Ikkinchi betdagi rasm");
   });
 
   test("eski manzillar yangi joyga yo'naltiriladi", async ({ page }) => {
     await page.goto(`/uz/pdf-kitoblar/${bookId}`);
-    await expect(page).toHaveURL(/\/uz\/darsliklar\/\d+\/[^/]+\/oqish$/);
-    await page.goto("/uz/fanlar/algebra");
-    await expect(page).toHaveURL(/\/uz\/darsliklar\?fan=algebra$/);
-    await page.goto("/uz/darsliklar/algebra-9/diskriminant");
-    await expect(page).toHaveURL(/\/uz\/darsliklar$/);
-    await page.goto("/uz/darsliklar/algebra-9");
-    await expect(page).toHaveURL(/\/uz\/darsliklar$/);
+    await expect(page).toHaveURL(/\/uz\/textbooks\/\d+\/[^/]+\/read$/);
+    await page.goto("/uz/subjects/algebra");
+    await expect(page).toHaveURL(/\/uz\/textbooks\?fan=algebra$/);
+    await page.goto("/uz/textbooks/algebra-9/diskriminant");
+    await expect(page).toHaveURL(/\/uz\/textbooks$/);
+    await page.goto("/uz/textbooks/algebra-9");
+    await expect(page).toHaveURL(/\/uz\/textbooks$/);
     await page.goto("/uz/admin/pdf-kitoblar");
-    await expect(page).toHaveURL(/\/uz\/(admin\/kitoblar|kirish)/);
+    await expect(page).toHaveURL(/\/uz\/(admin\/books|kirish)/);
   });
 
   test("oddiy foydalanuvchi admin PDF API'siga kira olmaydi", async ({ page }) => {
@@ -308,7 +308,7 @@ test.describe.serial("PDF darsliklar", () => {
       { data: { to: "draft" } },
     );
     expect(publish.status()).toBe(403);
-    await page.goto("/uz/admin/kitoblar");
+    await page.goto("/uz/admin/books");
     await expect(page.getByRole("heading", { name: "Sahifa topilmadi" })).toBeVisible();
   });
 });

@@ -128,7 +128,7 @@ describe("AdminLoginView", () => {
   });
 
   it("staff: admin panelga (admin ichidagi callbackUrl saqlanadi)", async () => {
-    search.value = "callbackUrl=%2Fuz%2Fadmin%2Foyinlar";
+    search.value = "callbackUrl=%2Fuz%2Fadmin%2Fgames";
     setup();
     await fill();
     expect(signIn).toHaveBeenCalledWith("password", {
@@ -137,7 +137,7 @@ describe("AdminLoginView", () => {
       email: "admin@darslik365.uz",
       password: "parol12345",
     });
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/uz/admin/oyinlar"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/uz/admin/games"));
     expect(screen.getByTestId("login-card").dataset.phase).toBe("success");
     expect(screen.getByText(uz.login.success)).toBeTruthy();
   });
@@ -160,7 +160,7 @@ describe("AdminLoginView", () => {
   });
 
   it("admin'dan tashqari callbackUrl e'tiborsiz → /uz/admin", async () => {
-    search.value = "callbackUrl=%2Fuz%2Fkabinet";
+    search.value = "callbackUrl=%2Fuz%2Fstudent";
     setup();
     await fill();
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/uz/admin"));

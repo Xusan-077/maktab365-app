@@ -10,21 +10,41 @@ export interface SectionProps {
   action?: ReactNode;
   children: ReactNode;
   className?: string;
+  /** Sarlavha markazda va katta (bosh sahifa); `action` sarlavha ostida. */
+  centered?: boolean;
 }
 
 /** Konteyner + vertikal ritm (`py-12 lg:py-20`); sarlavha `aria-labelledby` bilan bog'lanadi. */
-export function Section({ id, title, description, action, children, className }: SectionProps) {
+export function Section({
+  id,
+  title,
+  description,
+  action,
+  children,
+  className,
+  centered = false,
+}: SectionProps) {
   return (
     <section
       id={id}
       aria-labelledby={`${id}-title`}
       className={cn("max-w-site mx-auto w-full px-4 py-12 sm:px-8 lg:py-20", className)}
     >
-      <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4 sm:mb-10">
+      <Reveal
+        className={cn(
+          "mb-8 flex gap-4 sm:mb-10",
+          centered
+            ? "flex-col items-center px-4 text-center"
+            : "flex-wrap items-end justify-between",
+        )}
+      >
         <div className="max-w-2xl">
           <h2
             id={`${id}-title`}
-            className="text-3xl font-medium tracking-tight text-balance sm:text-4xl"
+            className={cn(
+              "font-medium tracking-tight text-balance",
+              centered ? "text-4xl tracking-[-0.03em] sm:text-5xl" : "text-3xl sm:text-4xl",
+            )}
           >
             {title}
           </h2>

@@ -646,6 +646,36 @@ body {
     transform: translateY(10px);
   }
 }
+/* Onboarding qadamlari: oldinga — o'ngdan, orqaga — chapdan. */
+@keyframes wizard-next {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes wizard-back {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+/* Reyting: podium ustuni va XP chizig'i. */
+@keyframes podium-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes score-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* Mashq natijasi halqasi. */
+@keyframes ring-fill {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
 @keyframes ui-pop-in {
   from {
     opacity: 0;
@@ -2166,4 +2196,61 @@ html[data-reader-open] body {
   --ds-accent-line: rgb(59 130 246 / 0.4);
   --ds-deep: #1e3a8a;
   --ds-ok: #10b981;
+}
+
+/* Bosh sahifa: o'yin panellari (`.expand` — kursor/fokus borgani kengayadi) va yelpig'ich qator
+   (`.fan`; `--o` — markazdan uzoqlik, `components/home/curve.ts`). Tor ekranda oddiy to'r. */
+@media (min-width: 1024px) {
+  .expand > * {
+    flex: 1 1 0;
+    transition: flex-grow 0.45s ease;
+  }
+  .expand:not(:hover, :focus-within) > :first-child,
+  .expand > :hover,
+  .expand > :focus-within {
+    flex-grow: 2.1;
+  }
+}
+@media (min-width: 1024px) {
+  .fan > * {
+    transform: translateY(calc(var(--o) * var(--o) * 0.5rem)) rotate(calc(var(--o) * 2.5deg));
+    transition: transform 0.3s ease;
+  }
+  .fan > *:hover,
+  .fan > *:focus-within {
+    transform: translateY(-0.75rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .expand > *,
+  .fan > * {
+    transition: none;
+  }
+}
+
+/* Ustoz ekrani: scroll bilan qiyshiq holatdan tekislanadi (qo'llamaydigan brauzerda — tekis). */
+@keyframes scroll-tilt {
+  from {
+    transform: rotateX(24deg) scale(0.92);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes tab-timer {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tab-timer {
+    animation: tab-timer 6s linear both;
+  }
+  @supports (animation-timeline: view()) {
+    .scroll-tilt {
+      animation: scroll-tilt linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 42%;
+    }
+  }
 }

@@ -29,7 +29,7 @@ async function requestCode(page: Page, email: string) {
 test.describe("email kodi bilan kirish", () => {
   test("kod so'rash → 6 katak → onboarding", async ({ page, request }) => {
     const email = `otp-${Date.now()}@example.com`;
-    await page.goto("/uz/kirish");
+    await page.goto("/uz/login");
     await requestCode(page, email);
 
     await expect(page).toHaveURL(/\/uz\/kod\?email=/);
@@ -53,7 +53,7 @@ test.describe("email kodi bilan kirish", () => {
     await page.getByRole("combobox", { name: "Sinfingiz" }).click();
     await page.getByRole("option", { name: "8-sinf" }).click();
     await page.getByRole("button", { name: "Davom etish" }).click();
-    await expect(page).toHaveURL(/\/uz\/kabinet$/);
+    await expect(page).toHaveURL(/\/uz\/student$/);
     await expect(page.getByTestId("email-verify-banner")).toHaveCount(0);
   });
 
@@ -62,7 +62,7 @@ test.describe("email kodi bilan kirish", () => {
     request,
   }) => {
     const email = `otp-set-${Date.now()}@example.com`;
-    await page.goto("/uz/kirish");
+    await page.goto("/uz/login");
     await requestCode(page, email);
     await expect(page).toHaveURL(/\/uz\/kod\?email=/);
     // Kataklar gidratsiyadan keyin fokus oladi — shundan keyin yozamiz.
@@ -75,9 +75,9 @@ test.describe("email kodi bilan kirish", () => {
     await page.getByRole("combobox", { name: "Sinfingiz" }).click();
     await page.getByRole("option", { name: "7-sinf" }).click();
     await page.getByRole("button", { name: "Davom etish" }).click();
-    await expect(page).toHaveURL(/\/uz\/kabinet$/);
+    await expect(page).toHaveURL(/\/uz\/student$/);
 
-    await page.goto("/uz/sozlamalar");
+    await page.goto("/uz/settings");
     await page.getByTestId("settings-methods").click();
     const methods = page.getByTestId("linked-identities");
     await expect(methods.getByText("Email kodi")).toBeVisible();
@@ -101,7 +101,7 @@ test.describe("email kodi bilan kirish", () => {
   });
 
   test("Telegram tugmasi konteyneri kirish sahifasida bor", async ({ page }) => {
-    await page.goto("/uz/kirish");
+    await page.goto("/uz/login");
     await expect(page.getByTestId("telegram-login")).toBeAttached();
     await expect(page.getByRole("button", { name: "Google bilan davom etish" })).toBeVisible();
   });

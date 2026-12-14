@@ -61,7 +61,7 @@ export function SiteShowcase() {
                 slug: `${group}-${i}`,
                 title: { uz: `Fan ${i + 1}` },
               }))}
-              href="/darsliklar"
+              href="/textbooks"
             />
           ))}
         </div>
@@ -69,7 +69,7 @@ export function SiteShowcase() {
           {SHOWCASE_BOOKS.map((book) => (
             <SubjectCard
               key={book.id}
-              href="/darsliklar"
+              href="/textbooks"
               name={book.title.uz}
               group={book.subject_group}
               grades={[7, 8, 9, 10, 11]}
@@ -79,18 +79,18 @@ export function SiteShowcase() {
       </Block>
       <Block title={ts("chips")}>
         <div role="tablist" aria-label={t("menu")} className="flex flex-wrap gap-2">
-          <FilterChip href="/darsliklar" selected>
+          <FilterChip href="/textbooks" selected>
             {t("groupName.exact")}
           </FilterChip>
-          <FilterChip href="/darsliklar">{t("groupName.natural")}</FilterChip>
-          <FilterChip href="/darsliklar">{t("groupName.language")}</FilterChip>
+          <FilterChip href="/textbooks">{t("groupName.natural")}</FilterChip>
+          <FilterChip href="/textbooks">{t("groupName.language")}</FilterChip>
         </div>
         <div className="flex flex-wrap gap-2">
-          <ActiveFilterChip label={t("gradeLabel", { grade: 9 })} removeHref="/darsliklar" />
-          <ActiveFilterChip label={t("groupName.exact")} removeHref="/darsliklar" />
+          <ActiveFilterChip label={t("gradeLabel", { grade: 9 })} removeHref="/textbooks" />
+          <ActiveFilterChip label={t("groupName.exact")} removeHref="/textbooks" />
         </div>
-        <Pagination page={5} pageCount={10} hrefFor={(page) => `/darsliklar?page=${page}`} />
-        <Pagination page={1} pageCount={3} hrefFor={(page) => `/darsliklar?page=${page}`} />
+        <Pagination page={5} pageCount={10} hrefFor={(page) => `/textbooks?page=${page}`} />
+        <Pagination page={1} pageCount={3} hrefFor={(page) => `/textbooks?page=${page}`} />
       </Block>
       <Block title={ts("loading")}>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-5 gap-y-6">
