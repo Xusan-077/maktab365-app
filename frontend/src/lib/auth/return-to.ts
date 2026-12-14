@@ -20,11 +20,11 @@ const defaultStore = (): Store | null => {
 };
 
 /** Kirish/onboarding sahifasidan qaytish ma'nosiz: shundan chiqib ketilgan. */
-const AUTH_PATH = /^\/(?:[^/]+\/)?(?:kirish|royxatdan-otish|kod|onboarding)(?:\/|\?|$)/;
+const AUTH_PATH = /^\/(?:[^/]+\/)?(?:login|kirish|royxatdan-otish|kod|onboarding)(?:\/|\?|$)/;
 
 /**
  * Bosh sahifa (`/`, `/uz`): «Kirish» odatda shu yerdan bosiladi — kirgach foydalanuvchi o'z paneliga
- * (`/kabinet` | `/ustoz`) tushishi kerak, ochiq saytning bosh sahifasiga qaytarilmasin.
+ * (`/student` | `/teacher`) tushishi kerak, ochiq saytning bosh sahifasiga qaytarilmasin.
  */
 const HOME_PATH = /^\/(?:[A-Za-z-]+)?\/?(?:\?.*)?$/;
 
@@ -65,5 +65,5 @@ export function takeReturnTo(
 /** Google'dan qaytib tushadigan sahifalar (til prefiksisiz): shu yerdagina saqlangan yo'lga qaytariladi. */
 export function isReturnLanding(pathname: string): boolean {
   const path = pathname.replace(/^\/[^/]+(?=\/)/, "") || "/";
-  return path === "/kabinet" || path === "/ustoz";
+  return path === "/student" || path === "/teacher";
 }

@@ -1,4 +1,4 @@
-/** `/admin/kitoblar` bo'limlari (tablar): `?bolim=kutubxona|analitika`, standart — maktab darsliklari. */
+/** `/admin/books` bo'limlari (tablar): `?bolim=kutubxona|analitika`, standart — maktab darsliklari. */
 export type BooksAdminSection = "textbooks" | "library" | "analytics";
 export const BOOKS_SECTION_PARAM = "bolim";
 const SECTION_TO_URL: Record<Exclude<BooksAdminSection, "textbooks">, string> = {

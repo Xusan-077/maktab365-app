@@ -62,13 +62,7 @@ const fakeDoc = (numPages: number) => ({
 function setup(props: Partial<Parameters<typeof PdfDeckViewer>[0]> = {}) {
   return render(
     <NextIntlClientProvider locale="uz" messages={uz}>
-      <PdfDeckViewer
-        src={SRC}
-        pageCount={5}
-        title="14-mavzu"
-        backHref="/oqish?page=40"
-        {...props}
-      />
+      <PdfDeckViewer src={SRC} pageCount={5} title="14-mavzu" backHref="/read?page=40" {...props} />
     </NextIntlClientProvider>,
   );
 }
@@ -156,7 +150,7 @@ describe("PdfDeckViewer", () => {
     fireEvent.keyDown(window, { key: "ArrowLeft" });
     expect(shown()).toBe("4");
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(pdf.push).toHaveBeenCalledWith("/oqish?page=40");
+    expect(pdf.push).toHaveBeenCalledWith("/read?page=40");
   });
 
   it("eskizlar paneli: barcha sahifalar, bosilgani ochiladi", async () => {
@@ -177,6 +171,6 @@ describe("PdfDeckViewer", () => {
     expect(screen.getByRole("alert").textContent).toContain(t.pdfError);
     fireEvent.click(screen.getByTestId("pdf-deck-retry"));
     expect(reload).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId("pdf-deck-error-back").getAttribute("href")).toBe("/oqish?page=40");
+    expect(screen.getByTestId("pdf-deck-error-back").getAttribute("href")).toBe("/read?page=40");
   });
 });

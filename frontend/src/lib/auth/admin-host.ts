@@ -5,7 +5,7 @@ import { ROUTES } from "@/lib/utils/routes";
  * `ADMIN_URL` bo'sh bo'lsa (lokal, preview) hech narsa o'zgarmaydi — admin shu domenda ishlaydi.
  *
  * - admin domenida: `/` → `/<til>/admin`; admin hududidan tashqari yo'l → asosiy saytga;
- * - asosiy saytda: admin hududi (`/admin`, `/kirish`, parolni tiklash) → admin domeniga.
+ * - asosiy saytda: admin hududi (`/admin`, `/login`, parolni tiklash) → admin domeniga.
  * Sessiya cookie'si domenga bog'liq: admin faqat admin domenida kiradi.
  */
 const ADMIN_AREA = [

@@ -3,7 +3,7 @@ import { normalizeSearchText } from "@/lib/i18n/translit";
 import { SUBJECT_GROUPS, type SubjectGroup } from "./grade-groups";
 import { toSubjectGroup } from "@/lib/subject-colors";
 
-/** `/fanlar` bo'limi: backend guruhi, yoki guruhi bo'sh/noma'lum fanlar uchun `other`. */
+/** `/subjects` bo'limi: backend guruhi, yoki guruhi bo'sh/noma'lum fanlar uchun `other`. */
 export type SubjectSectionKey = SubjectGroup | "other";
 
 export interface SubjectSection {

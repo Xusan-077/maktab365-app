@@ -13,16 +13,16 @@ describe("staff", () => {
 
   it("isAdminPath faqat /admin va ichkilarini topadi", () => {
     expect(isAdminPath("/admin")).toBe(true);
-    expect(isAdminPath("/admin/kitoblar/1")).toBe(true);
+    expect(isAdminPath("/admin/books/1")).toBe(true);
     expect(isAdminPath("/administrator")).toBe(false);
-    expect(isAdminPath("/kabinet")).toBe(false);
+    expect(isAdminPath("/student")).toBe(false);
   });
 
   it("isAdminDenied: aniq staff=null yopiladi, editor/admin va eski sessiya o'tadi", () => {
-    expect(isAdminDenied("/admin/kitoblar", null)).toBe(true);
+    expect(isAdminDenied("/admin/books", null)).toBe(true);
     expect(isAdminDenied("/admin", "editor")).toBe(false);
     expect(isAdminDenied("/admin", "admin")).toBe(false);
     expect(isAdminDenied("/admin", undefined)).toBe(false);
-    expect(isAdminDenied("/kabinet", null)).toBe(false);
+    expect(isAdminDenied("/student", null)).toBe(false);
   });
 });

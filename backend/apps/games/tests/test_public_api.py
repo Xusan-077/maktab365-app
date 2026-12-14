@@ -1,11 +1,12 @@
 import pytest
 from django.core import signing
+from rest_framework.test import APIClient
 
 from apps.content.models import Subject
 from apps.games import services
 from apps.games.models import Option
 
-from .conftest import client_as, make_question
+from .conftest import make_question
 
 pytestmark = pytest.mark.django_db
 
@@ -14,9 +15,8 @@ CHECK = "/api/v1/games/check/"
 
 
 @pytest.fixture
-def anon(db):
-    """O'yin API'si faqat ustozga: oddiy o'quvchi oqimi ustoz akkaunti bilan."""
-    return client_as("teacher")
+def anon():
+    return APIClient()
 
 
 def results(response):

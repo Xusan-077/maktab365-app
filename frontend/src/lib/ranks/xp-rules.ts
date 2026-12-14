@@ -10,12 +10,6 @@ export const XP_SOURCES: readonly XpSource[] = ["easy", "medium", "hard", "retry
 export const xpOf = (source: XpSource) =>
   source === "retry" ? XP_AFTER_MISTAKE : XP_BY_DIFFICULTY[source];
 
-export type XpPlan = Record<XpSource, number>;
-
-/** Kalkulyator: shuncha savol yechilsa qancha XP to'planadi. */
-export const planXp = (plan: XpPlan) =>
-  XP_SOURCES.reduce((sum, source) => sum + Math.max(0, plan[source]) * xpOf(source), 0);
-
 /** `need` XP uchun eng kamida nechta savol kerak (`source` turidagi). */
 export const questionsFor = (need: number, source: XpSource) =>
   Math.max(0, Math.ceil(need / xpOf(source)));

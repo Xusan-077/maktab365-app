@@ -48,7 +48,7 @@ describe("BookStickyBar (mobil)", () => {
     expect(bar.className).toContain("safe-area-inset-bottom");
     expect(screen.getByTestId("book-resume-link").textContent).toBe(t.read);
     expect(screen.getByTestId("book-resume-link").getAttribute("href")).toBe(
-      "/darsliklar/9/9-sinf-algebra/oqish",
+      "/textbooks/9/9-sinf-algebra/read",
     );
     expect(screen.queryByTestId("book-resume-progress")).toBeNull();
   });
@@ -57,7 +57,7 @@ describe("BookStickyBar (mobil)", () => {
     setup({ b1: { page: 32, status: null } });
     const link = screen.getByTestId("book-resume-link");
     expect(link.textContent).toBe(t.resume.replace("{page}", "32"));
-    expect(link.getAttribute("href")).toBe("/darsliklar/9/9-sinf-algebra/oqish?page=32");
+    expect(link.getAttribute("href")).toBe("/textbooks/9/9-sinf-algebra/read?page=32");
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("13");
   });
 });

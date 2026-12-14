@@ -95,7 +95,7 @@ describe("ChapterSlides", () => {
     setup({ slides: SLIDES, manage: false });
     expect(screen.getByTestId("slides-info").textContent).toContain("algebra-slaydlar.pdf");
     expect(screen.getByTestId("topic-materials-link").getAttribute("href")).toContain(
-      "/admin/kitoblar/book-1/mavzu/ch-1",
+      "/admin/books/book-1/topic/ch-1",
     );
     expect(screen.queryByTestId("slides-input")).toBeNull();
     expect(screen.queryByRole("button", { name: t.replaceFor.replace("{n}", "2") })).toBeNull();

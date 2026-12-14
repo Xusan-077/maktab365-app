@@ -31,7 +31,6 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { Dialog } from "@/components/ui/Dialog";
 import { OverflowMenu, type OverflowMenuItem } from "@/components/ui/OverflowMenu";
 import type { TopicTab } from "@/components/topic/TopicPanel";
-import { useCanPlay } from "@/hooks/useCanPlay";
 import { useMe } from "@/hooks/useMe";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useReaderProtection } from "@/hooks/useReaderProtection";
@@ -177,7 +176,6 @@ export function PdfReader({
   const isLibrary = library !== undefined;
   const textbook = useQuery({ ...pdfQueries.book(bookId), enabled: !isLibrary });
   const { data: me } = useMe();
-  const canPlay = useCanPlay();
   const libraryData = useMemo(() => (library ? libraryAsPdfBook(library) : undefined), [library]);
   const book = (
     isLibrary
@@ -1144,7 +1142,7 @@ export function PdfReader({
           onGo={goTo}
           pageInput={navPageInput}
           exercisePage={exercisePage}
-          onTest={canPlay && currentItem && !isLibrary ? () => openTopic("test") : undefined}
+          onTest={currentItem && !isLibrary ? () => openTopic("test") : undefined}
         />
       )}
 

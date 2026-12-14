@@ -2,6 +2,7 @@
 
 import { ArrowRight, Check, Lock, Route } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { BadgeStage } from "@/components/rank/BadgeStage";
 import { RankBadge } from "@/components/rank/RankBadge";
 import { CountUp, TierBar, useRankName } from "@/components/rank/rank-ui";
 import { Button, buttonVariants } from "@/components/ui/Button";
@@ -45,13 +46,12 @@ export function OverviewTab({ xp, onShowLevels }: { xp: number; onShowLevels: ()
         aria-label={rankName(rank.tier, rank.division)}
         className="rank-theme relative flex flex-col items-center gap-6 overflow-hidden rounded-3xl border border-[var(--rt-line)] bg-[var(--rt-wash)] p-6 md:flex-row md:p-8"
       >
-        <span
-          aria-hidden
-          className="absolute -top-24 -left-24 size-72 rounded-full bg-[var(--r1)] opacity-25"
+        <BadgeStage
+          tier={rank.tier}
+          division={rank.division}
+          size={196}
+          className="w-full md:w-auto md:p-8"
         />
-        <div className="relative">
-          <RankBadge tier={rank.tier} division={rank.division} size={196} animated assemble />
-        </div>
         <div className="relative flex w-full min-w-0 flex-1 flex-col gap-3 text-center md:text-left">
           <p className="text-muted text-sm font-medium">{tr("level", { level: rank.level })}</p>
           <h2 className="text-3xl font-semibold tracking-tight text-[var(--rt-ink)] sm:text-4xl">

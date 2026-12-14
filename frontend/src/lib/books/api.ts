@@ -58,7 +58,7 @@ export class BooksApi {
     return unwrap(await this.client.GET("/api/v1/books/{id}/", { params: { path: { id } } }));
   }
 
-  /** Kitob slug bo'yicha (`/kutubxona/<slug>`). */
+  /** Kitob slug bo'yicha (`/library/<slug>`). */
   async bookBySlug(slug: string): Promise<BookDetail> {
     const result = await this.client.GET("/api/v1/books/by-slug/{slug}/", {
       params: { path: { slug } },

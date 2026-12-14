@@ -1,14 +1,24 @@
 "use client";
 
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { BookOpen, MapPin, School, Trophy, UserRound } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import {
+  ArrowDownToLine,
+  BookOpen,
+  ChevronDown,
+  MapPin,
+  School,
+  Trophy,
+  Globe2,
+  UsersRound,
+  UserRound,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { RankBadge } from "@/components/rank/RankBadge";
 import { Button, buttonVariants } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { listItem, m } from "@/components/ui/motion";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
@@ -25,8 +35,18 @@ import { cn } from "@/lib/utils/cn";
 import { ROUTES } from "@/lib/utils/routes";
 import { classLetter, MY_ROW } from "./leader-labels";
 import { LeaderAvatar } from "./LeaderAvatar";
+import { LeaderDetails } from "./LeaderDetails";
 import { LeaderPodium } from "./LeaderPodium";
 import { LeaderStanding } from "./LeaderStanding";
+import { ScoreBar } from "./ScoreBar";
+
+const SCOPE_ICONS = {
+  country: Globe2,
+  region: MapPin,
+  district: MapPin,
+  school: School,
+  class: UsersRound,
+} as const;
 
 const PROFILE_HREF = `${ROUTES.settings}?tahrir=profil`;
 
@@ -43,7 +63,11 @@ export function LeadersBoard({
   onScope: (scope: LeadersScope) => void;
 }) {
   const t = useTranslations("rating");
-  const { data, isPending, isError, refetch } = useQuery(ratingQueries.leaders(scope, period));
+  // Doira almashganda tanlov chiplari joyida qoladi, eski ro'yxat xiralashib turadi.
+  const { data, isPending, isError, isPlaceholderData, refetch } = useQuery({
+    ...ratingQueries.leaders(scope, period),
+    placeholderData: keepPreviousData,
+  });
 
   if (isPending) return <Skeleton className="h-[28rem] w-full rounded-2xl" />;
   if (isError || !data) {
@@ -63,7 +87,12 @@ export function LeadersBoard({
       {visible.length > 1 && (
         <ScopePicker scopes={visible} value={scope} home={data.home} onChange={onScope} />
       )}
-      <Board data={data} />
+      <div
+        aria-busy={isPlaceholderData}
+        className={cn("transition-opacity", isPlaceholderData && "opacity-50")}
+      >
+        <Board key={`${data.scope}:${data.period}`} data={data} />
+      </div>
     </div>
   );
 }
@@ -92,17 +121,22 @@ function ScopePicker({
         : null,
   };
   return (
-    <SegmentedControl
-      legend={t("scopeLabel")}
-      hideLegend
-      value={value}
-      onChange={onChange}
-      options={scopes.map((id) => ({
-        value: id,
-        label: <span className="block truncate">{names[id] ?? t(`scopes.${id}`)}</span>,
-        testId: `rating-scope-${id}`,
-      }))}
-    />
+    <div role="group" aria-label={t("scopeLabel")} className="flex flex-wrap gap-2">
+      {scopes.map((id) => {
+        const Icon = SCOPE_ICONS[id];
+        return (
+          <Chip
+            key={id}
+            selected={id === value}
+            onClick={() => onChange(id)}
+            data-testid={`rating-scope-${id}`}
+          >
+            <Icon className="size-4" aria-hidden />
+            {names[id] ?? t(`scopes.${id}`)}
+          </Chip>
+        );
+      })}
+    </div>
   );
 }
 
@@ -110,6 +144,28 @@ function Board({ data }: { data: Leaders }) {
   const t = useTranslations("rating");
   const locale = useLocale() as Locale;
   const [flash, setFlash] = useState(false);
+  const [open, setOpen] = useState<number | null>(null);
+  const [pinned, setPinned] = useState(false);
+  const standingRef = useRef<HTMLDivElement>(null);
+  const listed = data.results.some((row) => row.is_mine);
+
+  // O'rin kartasi ham, o'z qatorim ham ko'rinmasa — pastda suzuvchi tugma chiqadi.
+  useEffect(() => {
+    const targets = [standingRef.current, document.getElementById(MY_ROW)].filter(
+      (node) => node !== null,
+    );
+    if (targets.length < 2 || typeof IntersectionObserver === "undefined") return;
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) visible.add(target);
+        else visible.delete(target);
+      }
+      setPinned(visible.size === 0);
+    });
+    targets.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [data]);
 
   if (data.missing) return <Missing missing={data.missing} />;
   if (data.results.length === 0) {
@@ -134,33 +190,64 @@ function Board({ data }: { data: Leaders }) {
     if (row.grade) return t("class", { grade: row.grade, letter: classLetter(row.class_letter) });
     return null;
   };
-  const mineListed = data.results.some((row) => row.is_mine);
   const showMe = () => {
     document.getElementById(MY_ROW)?.scrollIntoView({ behavior: "smooth", block: "center" });
     setFlash(true);
     window.setTimeout(() => setFlash(false), 1600);
   };
+  const toggle = (index: number) => setOpen((current) => (current === index ? null : index));
+  const me = data.me;
+  const myScore = me?.score ?? null;
+  const top = data.results[0]!.score;
   const rest = data.results.slice(3);
 
   return (
     <div className="flex flex-col gap-5">
-      {data.me && (
-        <LeaderStanding me={data.me} count={data.count} onShow={mineListed ? showMe : undefined} />
+      {me && (
+        <div ref={standingRef}>
+          <LeaderStanding
+            me={me}
+            count={data.count}
+            ahead={data.results.find((row) => !row.is_mine && row.rank === me.rank - 1)}
+            label={label}
+            canQuiz={data.home.is_student}
+            onShow={listed ? showMe : undefined}
+          />
+        </div>
       )}
-      <LeaderPodium key={`${data.scope}:${data.period}`} rows={data.results} label={label} />
+      <LeaderPodium
+        rows={data.results}
+        label={label}
+        myScore={myScore}
+        open={open}
+        onToggle={toggle}
+      />
       {rest.length > 0 && (
         <ol aria-label={t("list")} className="flex flex-col gap-2" data-testid="rating-leaders">
           {rest.map((row, index) => (
             <LeaderItem
-              key={`${data.scope}:${data.period}:${row.rank}:${index}`}
+              key={`${row.rank}:${index}`}
               row={row}
               index={index}
               label={label(row)}
               detail={detail(row)}
+              top={top}
+              myScore={myScore}
+              open={open === index + 3}
+              onToggle={() => toggle(index + 3)}
               flash={row.is_mine && flash}
             />
           ))}
         </ol>
+      )}
+      {pinned && me && (
+        <Button
+          onClick={showMe}
+          className="sticky bottom-20 z-10 self-center shadow-xl lg:bottom-4"
+        >
+          <ArrowDownToLine className="size-4" aria-hidden />
+          {t("standing.pinned", { rank: me.rank })}
+        </Button>
       )}
     </div>
   );
@@ -171,16 +258,25 @@ function LeaderItem({
   index,
   label,
   detail,
+  top,
+  myScore,
+  open,
+  onToggle,
   flash,
 }: {
   row: LeaderRow;
   index: number;
   label: string;
   detail: string | null;
+  top: number;
+  myScore: number | null;
+  open: boolean;
+  onToggle: () => void;
   flash: boolean;
 }) {
   const t = useTranslations("rating");
   const rank = rankOf(row.total_xp);
+  const detailsId = `rating-details-${index}`;
   return (
     <m.li
       id={row.is_mine ? MY_ROW : undefined}
@@ -188,28 +284,42 @@ function LeaderItem({
       initial="hidden"
       animate="show"
       custom={index}
-      className={cn(
-        "border-border bg-surface flex min-h-16 items-center gap-3 rounded-xl border p-3 transition-shadow",
-        row.is_mine && "border-primary-600 bg-primary-soft",
-        flash && "ring-primary-600 ring-2",
-      )}
+      className="flex flex-col gap-2"
       data-mine={row.is_mine || undefined}
     >
-      <span className="text-muted w-8 flex-none text-center font-bold tabular-nums">
-        {row.rank}
-      </span>
-      <LeaderAvatar title={row.title} className="size-10 text-sm" />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate font-medium">
-          {label}
-          {row.is_mine && <span className="text-link ml-2 text-xs font-bold">{t("you")}</span>}
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-controls={open ? detailsId : undefined}
+        className={cn(
+          "border-border bg-surface hover:border-primary-300 flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-xl border p-3 text-left transition-[border-color,box-shadow] hover:shadow-md",
+          row.is_mine && "border-primary-600 bg-primary-soft",
+          flash && "ring-primary-600 ring-2",
+        )}
+      >
+        <span className="text-muted w-8 flex-none text-center font-bold tabular-nums">
+          {row.rank}
         </span>
-        {detail && <span className="text-muted block truncate text-xs">{detail}</span>}
-      </span>
-      <RankBadge tier={rank.tier} division={rank.division} size={32} />
-      <span className="w-20 flex-none text-right text-sm font-semibold tabular-nums">
-        {t("xp", { xp: row.score })}
-      </span>
+        <LeaderAvatar title={row.title} className="size-10 text-sm" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-medium">
+            {label}
+            {row.is_mine && <span className="text-link ml-2 text-xs font-bold">{t("you")}</span>}
+          </span>
+          {detail && <span className="text-muted block truncate text-xs">{detail}</span>}
+          <ScoreBar score={row.score} max={top} />
+        </span>
+        <RankBadge tier={rank.tier} division={rank.division} size={32} />
+        <span className="w-16 flex-none text-right text-sm font-semibold tabular-nums sm:w-20">
+          {t("xp", { xp: row.score })}
+        </span>
+        <ChevronDown
+          aria-hidden
+          className={cn("text-muted size-4 flex-none transition-transform", open && "rotate-180")}
+        />
+      </button>
+      {open && <LeaderDetails id={detailsId} row={row} myScore={myScore} />}
     </m.li>
   );
 }

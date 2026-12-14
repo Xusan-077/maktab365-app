@@ -109,8 +109,3 @@ def admin(db):
 @pytest.fixture
 def student(db):
     return client_as("student")
-
-
-@pytest.fixture
-def teacher(db):
-    return client_as("teacher")

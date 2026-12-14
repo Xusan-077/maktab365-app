@@ -120,7 +120,7 @@ function setup() {
   render(
     <NextIntlClientProvider locale="uz" messages={uz}>
       <QueryClientProvider client={client}>
-        <GamesDashboard returnTo="/admin/oyinlar" />
+        <GamesDashboard returnTo="/admin/games" />
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
@@ -212,14 +212,14 @@ describe("GamesDashboard", () => {
     expect(all.map((row) => row.dataset.game)).toEqual(["yes", "yes", "no", "no"]);
     expect(within(all[2]).getByText(t.coverage.noGame)).toBeTruthy();
     expect(all[3].querySelector("a")?.getAttribute("href")).toBe(
-      "/admin/oyinlar/Bo'lim 2.1?qaytish=%2Fadmin%2Foyinlar",
+      "/admin/games/Bo'lim 2.1?qaytish=%2Fadmin%2Fgames",
     );
 
     fireEvent.click(screen.getByTestId("coverage-only-problems"));
     const rows = screen.getAllByTestId("coverage-topic");
     expect(rows).toHaveLength(1);
     expect(rows[0].querySelector("a")?.getAttribute("href")).toBe(
-      "/admin/oyinlar/Tenglamalar?qaytish=%2Fadmin%2Foyinlar",
+      "/admin/games/Tenglamalar?qaytish=%2Fadmin%2Fgames",
     );
     expect(admin.gameDashboardTopics).toHaveBeenCalledTimes(1);
   });
@@ -262,7 +262,7 @@ describe("GamesDashboard", () => {
       screen.getByRole("button", { name: "«Bob 2» mavzusiga o'yin savollari qo'shish" }),
     );
     await vi.waitFor(() =>
-      expect(push).toHaveBeenCalledWith("/admin/oyinlar/Bob 2?qaytish=%2Fadmin%2Foyinlar"),
+      expect(push).toHaveBeenCalledWith("/admin/games/Bob 2?qaytish=%2Fadmin%2Fgames"),
     );
     expect(admin.createGameTopic).toHaveBeenCalledWith({ chapter_id: "Bob 2" });
   });

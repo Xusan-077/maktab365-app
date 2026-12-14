@@ -9,8 +9,8 @@ const isSettingsPath = (pathname: string) =>
   pathname === ROUTES.settings || pathname.startsWith(`${ROUTES.settings}/`);
 
 /**
- * Havolalar qaysi bazaga ketishi: `/kabinet/**` → kabinet, `/ustoz/**` → ustoz.
- * `/sozlamalar` ikkala rol uchun umumiy, shuning uchun baza profil roliga qarab olinadi.
+ * Havolalar qaysi bazaga ketishi: `/student/**` → kabinet, `/teacher/**` → ustoz.
+ * `/settings` ikkala rol uchun umumiy, shuning uchun baza profil roliga qarab olinadi.
  */
 export function useAppBase(): AppBase {
   const pathname = usePathname();
@@ -26,7 +26,7 @@ export function useAppBase(): AppBase {
   return "marketing";
 }
 
-/** Faqat yo'ldan (profilsiz): `/ustoz/**` → ustoz, `/kabinet/**` → kabinet, qolgani → marketing. */
+/** Faqat yo'ldan (profilsiz): `/teacher/**` → ustoz, `/student/**` → kabinet, qolgani → marketing. */
 export function usePathBase(): AppBase {
   return appBaseOfPath(usePathname()) ?? "marketing";
 }

@@ -14,7 +14,7 @@ const search = vi.hoisted(() => ({ value: "sinf=5&tur=erkin" }));
 vi.mock("@/lib/admin/api", () => ({ getAdminApi: () => admin }));
 vi.mock("@/lib/i18n/navigation", () => ({
   useRouter: () => router,
-  usePathname: () => "/admin/oyinlar",
+  usePathname: () => "/admin/games",
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
     <a href={href} {...rest}>
       {children}
@@ -78,14 +78,14 @@ describe("GameTopicsView", () => {
     await screen.findByText("Poytaxtlar");
     fireEvent.click(gradeSelect());
     fireEvent.click(screen.getByRole("option", { name: "7-sinf" }));
-    expect(router.replace).toHaveBeenCalledWith("/admin/oyinlar?sinf=7");
+    expect(router.replace).toHaveBeenCalledWith("/admin/games?sinf=7");
   });
 
   it("qator havolasi qaytish manzilini olib yuradi", async () => {
     setup();
     const link = (await screen.findByText("Poytaxtlar")).closest("a")!;
     expect(link.getAttribute("href")).toBe(
-      "/admin/oyinlar/t1?qaytish=%2Fadmin%2Foyinlar%3Fsinf%3D5%26tur%3Derkin",
+      "/admin/games/t1?qaytish=%2Fadmin%2Fgames%3Fsinf%3D5%26tur%3Derkin",
     );
   });
 
@@ -117,8 +117,6 @@ describe("GameTopicsView", () => {
     setup();
     await screen.findByText(t.emptyFiltered);
     fireEvent.click(screen.getAllByRole("button", { name: t.filters.clear })[0]);
-    await waitFor(() =>
-      expect(router.replace).toHaveBeenCalledWith("/admin/oyinlar?bolim=mavzular"),
-    );
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/admin/games?bolim=mavzular"));
   });
 });

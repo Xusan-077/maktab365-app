@@ -26,7 +26,7 @@ export interface CatalogFiltersProps {
   /** Filtr qo'llangandan keyin (sheet'ni yopish uchun). */
   onApplied?: () => void;
   className?: string;
-  /** Katalog sahifasi yo'li (panelda `/ustoz/darsliklar`); standart — ochiq katalog. */
+  /** Katalog sahifasi yo'li (panelda `/teacher/textbooks`); standart — ochiq katalog. */
   basePath?: string;
 }
 

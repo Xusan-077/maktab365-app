@@ -7,8 +7,8 @@ const router = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const LINKS = `
-  <a href="/uz/admin/xabarlar">ichki</a>
-  <a href="/uz/admin/fanlar" target="_blank">yangi oyna</a>
+  <a href="/uz/admin/messages">ichki</a>
+  <a href="/uz/admin/subjects" target="_blank">yangi oyna</a>
   <a href="https://example.com/x">tashqi</a>
   <a href="/uz/fayl.pdf" download>yuklab olish</a>
 `;
@@ -35,7 +35,7 @@ describe("useUnsavedChangesGuard", () => {
     const guard = guardFor(true);
     const event = click("ichki");
     expect(event.defaultPrevented).toBe(true);
-    expect(guard.current.pendingHref).toBe("/uz/admin/xabarlar");
+    expect(guard.current.pendingHref).toBe("/uz/admin/messages");
   });
 
   it("«Qolish» — hech qayerga o'tmaydi", () => {
@@ -50,7 +50,7 @@ describe("useUnsavedChangesGuard", () => {
     const guard = guardFor(true);
     click("ichki");
     act(() => guard.current.leave());
-    expect(router.push).toHaveBeenCalledWith("/uz/admin/xabarlar");
+    expect(router.push).toHaveBeenCalledWith("/uz/admin/messages");
     expect(guard.current.pendingHref).toBeNull();
   });
 

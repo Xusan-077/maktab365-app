@@ -59,7 +59,7 @@ export interface Slide {
   /** 480px eni. */
   thumb_url: string;
   alt: string;
-  /** Ustoz eslatmasi: faqat staff/ustoz javobida; o'quvchiga `null`. */
+  /** Ustoz eslatmasi: faqat staff/teacher javobida; o'quvchiga `null`. */
   note: string | null;
   hidden: boolean;
 }

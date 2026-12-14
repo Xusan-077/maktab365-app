@@ -29,9 +29,9 @@ describe("parseCatalogFilters", () => {
 
 describe("catalogHref", () => {
   it("bo'shlarni tashlaydi, tartib barqaror", () => {
-    expect(catalogHref({})).toBe("/taqdimotlar");
+    expect(catalogHref({})).toBe("/presentations");
     expect(catalogHref({ subject: "bio", grade: 6, q: "hujayra" })).toBe(
-      "/taqdimotlar?q=hujayra&sinf=6&fan=bio",
+      "/presentations?q=hujayra&sinf=6&fan=bio",
     );
   });
 

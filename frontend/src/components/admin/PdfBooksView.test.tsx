@@ -23,7 +23,7 @@ vi.mock("./AdminRoleProvider", () => ({ useAdminIdentity: () => identity }));
 vi.mock("@/hooks/useToast", () => ({ useToast: () => ({ toast }) }));
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(nav.query) }));
 vi.mock("@/lib/i18n/navigation", () => ({
-  usePathname: () => "/admin/kitoblar",
+  usePathname: () => "/admin/books",
   useRouter: () => ({ replace: nav.replace }),
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
     <a href={href} {...rest}>
@@ -134,7 +134,7 @@ describe("PdfBooksView (admin)", () => {
     const table = await screen.findByTestId("pdf-books-table");
 
     const edit = within(table).getByRole("link", { name: label(t.editLabel, "Algebra 9") });
-    expect(edit.getAttribute("href")).toBe("/admin/kitoblar/b1");
+    expect(edit.getAttribute("href")).toBe("/admin/books/b1");
     expect(
       within(table).getByRole("button", { name: label(t.deleteLabel, "Fizika 8") }),
     ).toBeTruthy();

@@ -18,7 +18,7 @@ const api = vi.hoisted(() => ({
 vi.mock("next/navigation", () => ({ useSearchParams: () => nav.params }));
 vi.mock("@/lib/admin/api", () => ({ getAdminApi: () => api }));
 vi.mock("@/lib/i18n/navigation", () => ({
-  usePathname: () => "/admin/xabarlar",
+  usePathname: () => "/admin/messages",
   useRouter: () => ({ replace: nav.replace }),
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
     <a href={href} {...rest}>
@@ -91,7 +91,7 @@ describe("MessagesView", () => {
   it("xabarda kitob va bet: o'qish oynasi shu betda (yangi oynada) ochiladi", async () => {
     setup();
     const link = await screen.findByTestId("message-book-link");
-    expect(link.getAttribute("href")).toBe("/darsliklar/9/9-sinf-algebra/oqish?page=45");
+    expect(link.getAttribute("href")).toBe("/textbooks/9/9-sinf-algebra/read?page=45");
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.textContent).toContain("Algebra, 9-sinf · 45-bet");
     expect(screen.getByText("24-okt, 23:03")).toBeTruthy();

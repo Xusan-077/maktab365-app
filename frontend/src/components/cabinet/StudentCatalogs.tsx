@@ -5,7 +5,7 @@ import { TeacherPresentationCatalogView } from "@/components/teacher-presentatio
 import { ROUTES } from "@/lib/utils/routes";
 import { StudentGradeGate } from "./StudentGradeGate";
 
-/** `/kabinet/taqdimotlar`: saytdagi taqdimotlar — faqat o'quvchining sinfi. */
+/** `/student/presentations`: saytdagi taqdimotlar — faqat o'quvchining sinfi. */
 export function StudentPresentations() {
   const t = useTranslations("studentMap");
   const tp = useTranslations("presentationsCatalog");

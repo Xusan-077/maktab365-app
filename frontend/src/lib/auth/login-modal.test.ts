@@ -4,8 +4,8 @@ import { loginModalPath, readLoginModalRequest, withoutLoginModalParams } from "
 describe("kirish modali havolasi", () => {
   it("yo'l: callbackUrl va xato bilan; begona callback tashlanadi", () => {
     expect(loginModalPath()).toBe("/?kirish=1");
-    expect(loginModalPath({ callbackUrl: "/uz/kabinet" })).toBe(
-      "/?kirish=1&callbackUrl=%2Fuz%2Fkabinet",
+    expect(loginModalPath({ callbackUrl: "/uz/student" })).toBe(
+      "/?kirish=1&callbackUrl=%2Fuz%2Fstudent",
     );
     expect(loginModalPath({ callbackUrl: "//evil.com", authError: "network_error" })).toBe(
       "/?kirish=1&authError=network_error",
@@ -13,8 +13,8 @@ describe("kirish modali havolasi", () => {
   });
 
   it("URL'dan o'qish va tozalash", () => {
-    const params = new URLSearchParams("kirish=1&callbackUrl=%2Fuz%2Fustoz&authError=x&q=a");
-    expect(readLoginModalRequest(params)).toEqual({ callbackUrl: "/uz/ustoz", authError: "x" });
+    const params = new URLSearchParams("kirish=1&callbackUrl=%2Fuz%2Fteacher&authError=x&q=a");
+    expect(readLoginModalRequest(params)).toEqual({ callbackUrl: "/uz/teacher", authError: "x" });
     expect(readLoginModalRequest(new URLSearchParams("q=a"))).toBeNull();
     expect(
       readLoginModalRequest(new URLSearchParams("kirish=1&callbackUrl=https://x.com")),

@@ -101,7 +101,7 @@ describe("game dashboard", () => {
     expect(gamesAdminSection(new URLSearchParams(""))).toBe("dashboard");
     expect(gamesAdminSection(new URLSearchParams("bolim=mavzular"))).toBe("topics");
     expect(gamesAdminSection(new URLSearchParams("sinf=5"))).toBe("topics");
-    expect(gameTopicsListHref("/admin/oyinlar", {})).toBe("/admin/oyinlar?bolim=mavzular");
-    expect(gameTopicsListHref("/admin/oyinlar", { grade: 5 })).toBe("/admin/oyinlar?sinf=5");
+    expect(gameTopicsListHref("/admin/games", {})).toBe("/admin/games?bolim=mavzular");
+    expect(gameTopicsListHref("/admin/games", { grade: 5 })).toBe("/admin/games?sinf=5");
   });
 });

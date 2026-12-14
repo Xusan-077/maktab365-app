@@ -53,14 +53,14 @@ describe("BookActions", () => {
   it("«Onlayn o'qish» o'qish oynasiga olib boradi", () => {
     setup();
     const link = screen.getByRole("link", { name: t.read });
-    expect(link.getAttribute("href")).toBe("/darsliklar/9/9-sinf-algebra/oqish");
+    expect(link.getAttribute("href")).toBe("/textbooks/9/9-sinf-algebra/read");
   });
 
   it("o'qishni boshlagan foydalanuvchiga «N-betdan davom ettirish» ko'rinadi", () => {
     progress.map = { b1: { page: 45, status: null } };
     setup();
     const link = screen.getByRole("link", { name: "45-betdan davom ettirish" });
-    expect(link.getAttribute("href")).toBe("/darsliklar/9/9-sinf-algebra/oqish?page=45");
+    expect(link.getAttribute("href")).toBe("/textbooks/9/9-sinf-algebra/read?page=45");
   });
 
   it("oxirgi betga yetgan yoki 1-betdagi kitobda oddiy «Onlayn o'qish»", () => {

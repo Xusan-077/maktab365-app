@@ -83,11 +83,9 @@ describe("catalogQuery / catalogHref", () => {
 
   it("filtr o'zgarganda sahifa 1 ga qaytadi", () => {
     const filters = parseCatalogFilters({ sinf: "5", bet: "4" });
-    expect(catalogHref("/darsliklar", filters, { language: "uz" })).toBe(
-      "/darsliklar?sinf=5&til=uz",
-    );
-    expect(catalogHref("/darsliklar", filters, { page: 5 })).toBe("/darsliklar?sinf=5&bet=5");
-    expect(catalogHref("/darsliklar", EMPTY_FILTERS)).toBe("/darsliklar");
+    expect(catalogHref("/textbooks", filters, { language: "uz" })).toBe("/textbooks?sinf=5&til=uz");
+    expect(catalogHref("/textbooks", filters, { page: 5 })).toBe("/textbooks?sinf=5&bet=5");
+    expect(catalogHref("/textbooks", EMPTY_FILTERS)).toBe("/textbooks");
   });
 });
 

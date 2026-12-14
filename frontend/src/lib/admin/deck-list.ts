@@ -3,7 +3,7 @@ import type { DeckSource, DeckStatus } from "@/lib/template-decks/types";
 
 type Raw = { get(name: string): string | null };
 
-/** `/admin/taqdimotlar` bo'limlari (tablar): `?bolim=shablonlar|analitika`, standart — ro'yxat. */
+/** `/admin/presentations` bo'limlari (tablar): `?bolim=shablonlar|analitika`, standart — ro'yxat. */
 export type DeckAdminSection = "list" | "templates" | "analytics";
 export const DECK_SECTION_PARAM = "bolim";
 const SECTION_TO_URL: Record<Exclude<DeckAdminSection, "list">, string> = {

@@ -12,7 +12,7 @@ import { newTeacherGameValues, teacherGameToFormValues } from "@/lib/teacher-gam
 import { teacherGameQueries } from "@/lib/teacher-games/queries";
 import { TeacherGameForm } from "./TeacherGameForm";
 
-/** `/ustoz/oyinlarim/yangi` (id yo'q) va `/ustoz/oyinlarim/[id]/tahrirlash`. */
+/** `/teacher/my-games/new` (id yo'q) va `/teacher/my-games/[id]/edit`. */
 export function TeacherGameFormView({ gameId }: { gameId?: string }) {
   const t = useTranslations("teacherGames.form");
   const game = useQuery({ ...teacherGameQueries.detail(gameId ?? ""), enabled: Boolean(gameId) });

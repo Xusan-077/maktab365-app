@@ -41,7 +41,7 @@ function SectionNav({ current }: { current: DeckAdminSection }) {
 }
 
 /**
- * `/admin/taqdimotlar`: «Taqdimotlar» (standart; filtrlar URL'da), «Shablonlar»
+ * `/admin/presentations`: «Taqdimotlar» (standart; filtrlar URL'da), «Shablonlar»
  * (`?bolim=shablonlar` — PPTX shablonlar va AI prompt) va «Analitika» (`?bolim=analitika`).
  */
 export function DecksAdminView() {

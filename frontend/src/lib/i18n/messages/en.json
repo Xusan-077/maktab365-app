@@ -10,41 +10,6 @@
     "tagline": "Grade 1–11 textbooks — read online, free, for students and teachers."
   },
   "home": {
-    "hero": {
-      "title": "Read the textbook, practise the topic in a game",
-      "subtitle": "Grade 1–11 textbooks, topic tests and games for the whole class in one place. Everything is free and works on your phone.",
-      "how": "How does it work?",
-      "searchLabel": "Search textbooks or topics",
-      "searchPlaceholder": "For example: quadratic equation",
-      "searchExamples": {
-        "a": "Algebra 9",
-        "b": "Biology 7",
-        "c": "History 8",
-        "d": "Physics 10",
-        "e": "English 5"
-      },
-      "search": "Search",
-      "gradesLabel": "Pick a grade",
-      "samples": {
-        "algebra": "Algebra",
-        "biologiya": "Biology",
-        "tarix": "History"
-      },
-      "badge": "Free · No sign-up",
-      "trustLabel": "The platform in numbers",
-      "trust": {
-        "books": "{count, plural, one {textbook} other {textbooks}}",
-        "grades": "grades covered",
-        "games": "classroom games",
-        "freeValue": "Free",
-        "free": "no sign-up needed"
-      },
-      "points": {
-        "official": "Official school textbooks",
-        "free": "Free, no sign-up",
-        "devices": "Works on phone and computer"
-      }
-    },
     "audience": {
       "title": "For students and teachers",
       "student": {
@@ -61,23 +26,6 @@
           "a": "Find the textbooks you need for a lesson and collect them with “Save”.",
           "b": "The page number is in the link: share the exact page with the class.",
           "c": "Everything is free, no sign-up required."
-        }
-      }
-    },
-    "how": {
-      "title": "How does it work?",
-      "steps": {
-        "one": {
-          "title": "Pick your grade",
-          "text": "Find a textbook by grade and subject, or search by name."
-        },
-        "two": {
-          "title": "Read the topic",
-          "text": "Read the textbook and check yourself with the test in the Topic panel. Your last page is remembered."
-        },
-        "three": {
-          "title": "Practise in a game",
-          "text": "Compete with classmates in teams on questions from that topic."
         }
       }
     },
@@ -102,7 +50,7 @@
         },
         "games": {
           "q": "How do the games work?",
-          "a": "Games are for teachers: sign in with a teacher account, pick a subject and grade on the Games page, open a topic and play as teams with the whole class — works well on a projector."
+          "a": "Games are free and open without sign-up. On the Games page pick a subject and grade, open a topic and play in teams with the whole class — it works well on a projector too."
         },
         "offline": {
           "q": "Can I read without internet?",
@@ -154,13 +102,6 @@
       "recent": "Recently viewed",
       "clear": "Clear"
     },
-    "continue": {
-      "title": "Continue reading",
-      "cardLabel": "Continue"
-    },
-    "grades": {
-      "title": "By grade"
-    },
     "groups": {
       "title": "Subject areas",
       "all": "All subjects →"
@@ -175,24 +116,6 @@
       "title": "Find textbooks on Telegram too",
       "text": "Message the bot a subject and grade — the textbook link arrives right away.",
       "cta": "Open the bot"
-    },
-    "offer": {
-      "title": "What you can do here",
-      "books": {
-        "title": "Read textbooks",
-        "text": "Official textbooks for grades 1–11. The site remembers the page where you stopped.",
-        "count": "{count, plural, one {# textbook} other {# textbooks}}",
-        "cta": "Open textbooks"
-      },
-      "games": {
-        "title": "Play with your class",
-        "text": "3 games built on topic questions: 1–3 teams, on a projector with the whole class.",
-        "cta": "Choose a game"
-      },
-      "test": {
-        "title": "Check yourself on a topic",
-        "text": "In the reader, open Topic → Test: answer the questions, see the right answer after each one, and review your mistakes at the end."
-      }
     },
     "play": {
       "tabsLabel": "Game type",
@@ -272,10 +195,76 @@
         }
       }
     },
-    "presentations": {
-      "title": "Interactive presentations",
-      "lead": "See textbook topics on live slides: drag graphs, try formulas, flip cards and check yourself with a quiz.",
-      "all": "All presentations"
+    "hero": {
+      "title": "All your textbooks in one place",
+      "subtitle": "{count} textbooks for grades 1–11. Pick a grade and read: free, no sign-up.",
+      "subtitleNoCount": "Textbooks for grades 1–11. Pick a grade and read: free, no sign-up.",
+      "searchLabel": "Search by textbook or topic",
+      "searchPlaceholder": "For example: quadratic equation",
+      "search": "Search",
+      "gradesLabel": "Pick a grade",
+      "grade": "Grade {grade} textbooks"
+    },
+    "games": {
+      "title": "Play with the whole class",
+      "lead": "Split into teams, put it on the projector and lock in the topic with a contest.",
+      "topics": "{count} game topics",
+      "topicsOneGrade": "{count} game topics, grade {grade} only for now",
+      "items": {
+        "box": "Open a box: a question, a bonus or a surprise penalty.",
+        "wheel": "Spin the wheel and answer the question it lands on.",
+        "rope": "The team that answers fast and right pulls the rope."
+      },
+      "cta": "Choose a game",
+      "words": "Word game"
+    },
+    "student": {
+      "title": "Sign in and studying becomes a game",
+      "lead": "Take topic tests, collect XP and climb from bronze to legend.",
+      "join": "Sign in free",
+      "panel": "Go to my panel",
+      "ranksLabel": "Ranks",
+      "perks": {
+        "xp": {
+          "title": "XP for every answer",
+          "text": "An easy question gives {easy}, medium {medium}, hard {hard} XP."
+        },
+        "rating": {
+          "title": "Rating",
+          "text": "See where you stand in your school, region and across the site."
+        },
+        "mistakes": {
+          "title": "Fix your mistakes",
+          "text": "Wrong answers are collected so you can solve them again."
+        }
+      }
+    },
+    "teacher": {
+      "title": "For teachers",
+      "lead": "A separate panel for preparing lessons.",
+      "all": "All presentations",
+      "points": {
+        "upload": "Upload your own presentation as a PDF and show it full screen.",
+        "games": "Build a game from your own questions.",
+        "catalog": "Send your class a link to the exact page."
+      },
+      "join": "Sign in as a teacher",
+      "panel": "Go to my panel",
+      "tabsLabel": "What teachers get",
+      "tabs": {
+        "games": "Team game",
+        "upload": "Presentation",
+        "catalog": "Textbook topic"
+      },
+      "screens": {
+        "games": "A question screen from the mystery box game",
+        "upload": "A presentation slide in full screen",
+        "catalog": "A textbook table of contents"
+      }
+    },
+    "wall": {
+      "label": "Textbook wall",
+      "open": "Read {title}, grade {grade}"
     }
   },
   "ui": {
@@ -505,7 +494,35 @@
     "classLetterLabel": "Class letter",
     "classLetterOther": "Other",
     "regionsFailed": "Couldn't load the regions. Reload the page.",
-    "locked": "School and class can't be changed until {date}."
+    "locked": "School and class can't be changed until {date}.",
+    "wizard": {
+      "progressLabel": "Sign-up steps",
+      "stepRole": "Role",
+      "stepName": "Name",
+      "stepSchool": "School",
+      "stepClass": "Class",
+      "stepTeaching": "Lessons",
+      "nameTitle": "What's your name?",
+      "schoolTitle": "Which school are you from?",
+      "classTitle": "Which grade are you in?",
+      "teachingTitle": "What do you teach?",
+      "studentPerk1": "Read your textbooks",
+      "studentPerk2": "Take tests and earn XP",
+      "studentPerk3": "Compete in the school rating",
+      "teacherPerk1": "Find textbooks for lessons",
+      "teacherPerk2": "Show presentations",
+      "teacherPerk3": "Play games with your class",
+      "ratingPreview": "This is how you appear in the rating: {name}",
+      "next": "Next",
+      "back": "Back",
+      "finish": "Done, let's start",
+      "cardLabel": "Your card",
+      "cardName": "Full name",
+      "cardSchool": "Your school",
+      "cardClass": "Grade",
+      "cardSubjects": "Subjects",
+      "cardGrades": "Grades"
+    }
   },
   "settings": {
     "title": "Settings",
@@ -2766,7 +2783,14 @@
       "sameGrade": "More textbooks for grade {grade}",
       "all": "All",
       "shareMore": "More apps…",
-      "quickActions": "Quick actions"
+      "quickActions": "Quick actions",
+      "games": {
+        "title": "Games for this textbook's topics",
+        "lead": "Pick a topic and play with the class: Mystery box, Wheel of luck, Tug of war.",
+        "questions": "{count} questions",
+        "all": "All games",
+        "more": "{count} more topics"
+      }
     },
     "controls": {
       "label": "Reading settings",
@@ -3409,7 +3433,10 @@
       "mistakesTitle": "Mistakes ({count})",
       "yourAnswer": "Your answer: {answer}",
       "rightAnswer": "Right answer: {answer}",
-      "restart": "Try again with new questions"
+      "restart": "Try again with new questions",
+      "loginLead": "Sign in to take the test and earn XP.",
+      "login": "Sign in",
+      "quizLead": "3 lives, stars and XP · the map test"
     }
   },
   "presentation": {
@@ -3763,8 +3790,7 @@
       "howStep3": "Correct answers earn points; the winning team is revealed at the end.",
       "relatedTitle": "More topics in this subject",
       "allGames": "All games",
-      "metaTitleShort": "{topic} — quiz game",
-      "loadError": "Couldn't load the topic. Try reloading the page."
+      "metaTitleShort": "{topic} — quiz game"
     },
     "groups": {
       "freeTitle": "Free topics",
@@ -3774,11 +3800,6 @@
       "showLess": "Show less",
       "topicsPartial": "{count}+ topics",
       "chapter": "Chapter"
-    },
-    "gate": {
-      "title": "For teachers",
-      "text": "Games and tests are open to teacher accounts only.",
-      "login": "Sign in as a teacher"
     }
   },
   "books": {
@@ -5553,7 +5574,6 @@
       "setGrade": "Choose grade",
       "empty": "There are no textbooks for grade {grade} yet.",
       "loadError": "Couldn't load the textbooks. Try refreshing the page.",
-      "gradeLabel": "Grade",
       "subjectLabel": "Subject",
       "allSubjects": "All subjects"
     },
@@ -5606,14 +5626,14 @@
       "master": "Master",
       "grandmaster": "Grandmaster",
       "legend": "Legend"
-    }
+    },
+    "replay": "Replay animation"
   },
   "mistakes": {
     "title": "My mistakes",
     "lead": "Questions you answered wrong. Get one right and it leaves the list.",
     "total": "Questions: {count}",
     "practiceAll": "Practise mistakes",
-    "practiceSubject": "Practise this subject",
     "grade": "Grade {grade}",
     "empty": "No mistakes yet. Try the topic tests.",
     "toTextbooks": "Go to textbooks",
@@ -5630,7 +5650,27 @@
     "doneTitle": "Practice finished",
     "score": "{right} of {total} correct.",
     "remaining": "Left in the list: {count}",
-    "again": "Practise again"
+    "again": "Practise again",
+    "heroTitle": "{count, plural, one {# question is} other {# questions are}} waiting for you",
+    "heroRounds": "Up to 10 questions per round",
+    "howAnswer": "Answer each question again",
+    "howRemove": "Get it right and it leaves the list",
+    "howXp": "Earn XP too",
+    "filterLabel": "Filter by subject",
+    "filterAll": "All",
+    "start": "Start",
+    "keys": "You can also choose with keys 1–4 or A–D",
+    "streak": "{count} in a row!",
+    "removed": "This question left the list.",
+    "kept": "This question stays on the list.",
+    "resultPerfect": "Perfect! All correct",
+    "resultGood": "Good result",
+    "resultTry": "Have another go",
+    "quit": "Leave practice",
+    "allScope": "All mistakes",
+    "recap": "Question by question",
+    "recapRight": "Correct",
+    "recapWrong": "Wrong"
   },
   "rating": {
     "title": "Rating",
@@ -5675,7 +5715,10 @@
       "of": "among {count} students",
       "gap": "{xp} XP to the next place",
       "first": "You're at the top!",
-      "show": "Show in list"
+      "show": "Show in list",
+      "target": "Ahead of you: {name}",
+      "quiz": "Take a test and pass them",
+      "pinned": "My place: #{rank}"
     },
     "podium": "Top three",
     "list": "Student list",
@@ -5687,7 +5730,18 @@
     },
     "fillProfile": "Complete profile",
     "emptyBoard": "No one has earned XP yet. Solve a textbook quiz and be the first!",
-    "startQuiz": "Go to textbooks"
+    "startQuiz": "Go to textbooks",
+    "details": {
+      "total": "{xp} XP in total",
+      "ahead": "{xp} XP ahead of you",
+      "behind": "{xp} XP behind you",
+      "equal": "Level with you"
+    },
+    "tabHints": {
+      "global": "All of Uzbekistan",
+      "school": "My school and class",
+      "contest": "Schools compete"
+    }
   },
   "level": {
     "title": "Level system",
@@ -5749,16 +5803,7 @@
       "points": "+{xp} XP",
       "once": "Each question gives XP only once.",
       "mistakes": "Solving a question in My mistakes correctly also gives +5 XP.",
-      "levelsRule": "Each next level asks for a bit more XP than the last.",
-      "calcTitle": "XP calculator",
-      "calcLead": "How many questions until your next rank?",
-      "less": "Decrease: {label}",
-      "more": "Increase: {label}",
-      "count": "{label}: {count}",
-      "total": "+{xp} XP",
-      "reach": "Result: {name}, level {level}",
-      "same": "You'd stay at your current level for now",
-      "reset": "Reset"
+      "levelsRule": "Each next level asks for a bit more XP than the last."
     }
   }
 }

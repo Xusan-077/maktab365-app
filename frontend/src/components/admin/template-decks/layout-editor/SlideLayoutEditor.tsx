@@ -70,7 +70,7 @@ import { TypeRail } from "./TypeRail";
 import { useLayoutHistory } from "./useLayoutHistory";
 
 /**
- * «Slayd maketi» studiyasi (`/admin/shablon-maketi`): yuqorida asboblar paneli, chapda slayd
+ * «Slayd maketi» studiyasi (`/admin/template-layout`): yuqorida asboblar paneli, chapda slayd
  * turlari (jonli eskizlar), markazda sahna (foydalanuvchi ko'radigan `SlideRenderer`), o'ngda
  * elementlar va inspektor. Maket shablonda saqlanadi (`PUT templates/{id}/layouts/`); mavzu
  * JSON'i faqat matnni beradi.

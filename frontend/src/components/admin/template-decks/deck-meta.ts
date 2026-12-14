@@ -1,7 +1,7 @@
 import type { DeckAdmin } from "@/lib/template-decks/types";
 import { deckPath, presentationPath } from "@/lib/utils/routes";
 
-/** Saytdagi manzil: darslik mavzusi — pleer, erkin mavzu — `/taqdimot/<id>`. */
+/** Saytdagi manzil: darslik mavzusi — pleer, erkin mavzu — `/presentation/<id>`. */
 export const deckSiteHref = (deck: DeckAdmin) =>
   deck.book && deck.chapter_id ? presentationPath(deck.book, deck.chapter_id) : deckPath(deck.id);
 

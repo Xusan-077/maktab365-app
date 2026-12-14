@@ -12,7 +12,7 @@ describe("robots.txt", () => {
     const config = robots();
     const rule = Array.isArray(config.rules) ? config.rules[0] : config.rules;
     const disallow = [rule.disallow].flat();
-    for (const path of ["/api/", "/*/admin", "/*/kabinet", "/*/ustoz", "/*/kirish", "/*/oqish"]) {
+    for (const path of ["/api/", "/*/admin", "/*/student", "/*/teacher", "/*/login", "/*/read"]) {
       expect(disallow).toContain(path);
     }
     expect(disallow).toEqual(ROBOTS_DISALLOW);
@@ -23,17 +23,17 @@ describe("robots.txt", () => {
 
 describe("noindex sahifalar", () => {
   const NOINDEX_PAGES = [
-    "(reader)/darsliklar/[sinf]/[slug]/oqish/page.tsx",
-    "(reader)/darsliklar/[sinf]/[slug]/taqdimot/[mavzu]/page.tsx",
-    "(reader)/kutubxona/[ref]/oqish/page.tsx",
-    "(login)/kirish/page.tsx",
+    "(reader)/textbooks/[sinf]/[slug]/read/page.tsx",
+    "(reader)/textbooks/[sinf]/[slug]/presentation/[mavzu]/page.tsx",
+    "(reader)/library/[ref]/read/page.tsx",
+    "(login)/login/page.tsx",
     "(auth)/onboarding/page.tsx",
-    "(auth)/email-tasdiqlash/page.tsx",
-    "(auth)/parolni-tiklash/page.tsx",
-    "(auth)/parolni-unutdim/page.tsx",
-    "(app)/kabinet/page.tsx",
-    "(app)/ustoz/page.tsx",
-    "(app)/sozlamalar/page.tsx",
+    "(auth)/verify-email/page.tsx",
+    "(auth)/reset-password/page.tsx",
+    "(auth)/forgot-password/page.tsx",
+    "(app)/student/page.tsx",
+    "(app)/teacher/page.tsx",
+    "(app)/settings/page.tsx",
     "(play)/games/[topicSlug]/[game]/page.tsx",
   ];
 
@@ -48,15 +48,15 @@ describe("noindex sahifalar", () => {
   it("ommaviy sahifalar noindex emas", () => {
     for (const path of [
       "(marketing)/page.tsx",
-      "(marketing)/kutubxona/page.tsx",
-      "(marketing)/kutubxona/[ref]/page.tsx",
+      "(marketing)/library/page.tsx",
+      "(marketing)/library/[ref]/page.tsx",
     ]) {
       expect(source(path)).not.toMatch(/noindex|index:\s*false|NOINDEX/);
     }
   });
 
   it("katalog faqat qidiruv natijasida (`?q=`) va bo'sh natijada noindex,follow", () => {
-    expect(source("(marketing)/darsliklar/page.tsx")).toMatch(
+    expect(source("(marketing)/textbooks/page.tsx")).toMatch(
       /noindex = q \|\| \(await isEmptyResult\(filters\)\) \? \("follow" as const\) : undefined/,
     );
   });

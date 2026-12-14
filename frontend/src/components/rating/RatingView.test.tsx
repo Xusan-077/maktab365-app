@@ -95,7 +95,7 @@ function setup(search = "") {
         client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
       >
         <MotionProvider>
-          <RatingView base="/kabinet/reyting" />
+          <RatingView base="/student/rating" />
         </MotionProvider>
       </QueryClientProvider>
     </NextIntlClientProvider>,
@@ -112,9 +112,9 @@ describe("RatingView", () => {
   it("uchta tab; Global — O'zbekiston, o'z hududi nomlari bilan", async () => {
     setup();
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
-      t.tabs.global,
-      t.tabs.school,
-      t.tabs.contest,
+      t.tabs.global + t.tabHints.global,
+      t.tabs.school + t.tabHints.school,
+      t.tabs.contest + t.tabHints.contest,
     ]);
     const podium = await screen.findByTestId("rating-podium");
     expect(podium.textContent).toContain("Ali V.");
@@ -133,14 +133,28 @@ describe("RatingView", () => {
     expect(screen.getByRole("button", { name: new RegExp(t.standing.show) })).toBeTruthy();
   });
 
+  it("qator va podium bosilsa tafsilot ochiladi, oldindagi o'quvchi ko'rsatiladi", async () => {
+    setup();
+    const standing = await screen.findByTestId("rating-standing");
+    expect(standing.textContent).toContain("Oldinda: Olim K.");
+    fireEvent.click(screen.getByRole("button", { name: /Ali V\./ }));
+    expect(screen.getByTestId("rating-details").textContent).toContain("Sizdan 3 XP oldinda");
+    const mine = screen.getByTestId("rating-leaders").querySelector("button")!;
+    fireEvent.click(mine);
+    expect(mine.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByTestId("rating-details").textContent).toContain("Jami 500 XP");
+    fireEvent.click(mine);
+    expect(screen.queryByTestId("rating-details")).toBeNull();
+  });
+
   it("doira va tab URL'ga yoziladi, davr saqlanadi", async () => {
     setup("davr=all");
-    fireEvent.click(await screen.findByLabelText("Chilonzor tumani"));
-    expect(state.replace).toHaveBeenLastCalledWith("/kabinet/reyting?davr=all&doira=tuman", {
+    fireEvent.click(await screen.findByRole("button", { name: "Chilonzor tumani" }));
+    expect(state.replace).toHaveBeenLastCalledWith("/student/rating?davr=all&doira=tuman", {
       scroll: false,
     });
     fireEvent.click(screen.getByTestId("rating-tab-school"));
-    expect(state.replace).toHaveBeenLastCalledWith("/kabinet/reyting?davr=all&bolim=maktab", {
+    expect(state.replace).toHaveBeenLastCalledWith("/student/rating?davr=all&bolim=maktab", {
       scroll: false,
     });
   });
@@ -168,7 +182,7 @@ describe("RatingView", () => {
     setup("doira=viloyat");
     expect(await screen.findByText(t.missing.district)).toBeTruthy();
     expect(screen.getByRole("link", { name: t.fillProfile }).getAttribute("href")).toBe(
-      "/sozlamalar?tahrir=profil",
+      "/settings?tahrir=profil",
     );
   });
 
@@ -215,7 +229,7 @@ describe("RatingView", () => {
     setup("bolim=bellashuv");
     const rows = await screen.findByTestId("rating-regions");
     expect(rows.querySelector("a")?.getAttribute("href")).toBe(
-      "/kabinet/reyting?bolim=bellashuv&viloyat=1726",
+      "/student/rating?bolim=bellashuv&viloyat=1726",
     );
     expect(state.leaders).not.toHaveBeenCalled();
   });

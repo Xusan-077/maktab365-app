@@ -1,14 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { safeAdminReturn } from "./return-to";
 
-const FALLBACK = "/admin/oyinlar";
+const FALLBACK = "/admin/games";
 
 describe("safeAdminReturn", () => {
   it("admin ichidagi nisbiy yo'lni (query bilan) qaytaradi", () => {
-    expect(safeAdminReturn("/admin/oyinlar?sinf=5", FALLBACK)).toBe("/admin/oyinlar?sinf=5");
-    expect(safeAdminReturn("/admin/kitoblar/b1/mavzu/c1", FALLBACK)).toBe(
-      "/admin/kitoblar/b1/mavzu/c1",
-    );
+    expect(safeAdminReturn("/admin/games?sinf=5", FALLBACK)).toBe("/admin/games?sinf=5");
+    expect(safeAdminReturn("/admin/books/b1/topic/c1", FALLBACK)).toBe("/admin/books/b1/topic/c1");
     expect(safeAdminReturn("/admin", FALLBACK)).toBe("/admin");
   });
 
@@ -19,7 +17,7 @@ describe("safeAdminReturn", () => {
       "/\evil.com",
       "/games",
       "/adminx",
-      "admin/oyinlar",
+      "admin/games",
       "javascript:alert(1)",
       "",
       null,

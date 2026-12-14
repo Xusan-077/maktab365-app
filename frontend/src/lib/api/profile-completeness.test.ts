@@ -30,13 +30,13 @@ const redirect = (path: string, needsSchool: boolean) =>
 describe("maktabi so'ralayotgan eski foydalanuvchi", () => {
   it("sessiya ham, `me` ham bir xil xulosa beradi: halqa bo'lmaydi", () => {
     expect(toOnboardedUser(me(true))).toBeNull();
-    expect(redirect("/kabinet", true)).toBe("/onboarding");
+    expect(redirect("/student", true)).toBe("/onboarding");
     expect(redirect("/onboarding", true)).toBeNull();
   });
 
   it("to'ldirgach panelga qaytadi", () => {
     expect(toOnboardedUser(me(false))).not.toBeNull();
-    expect(redirect("/kabinet", false)).toBeNull();
-    expect(redirect("/onboarding", false)).toBe("/kabinet");
+    expect(redirect("/student", false)).toBeNull();
+    expect(redirect("/onboarding", false)).toBe("/student");
   });
 });

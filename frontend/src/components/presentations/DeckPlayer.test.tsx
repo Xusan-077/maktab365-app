@@ -33,7 +33,7 @@ vi.mock("next/image", () => ({
   },
 }));
 vi.mock("@/lib/i18n/navigation", () => ({
-  usePathname: () => "/darsliklar/9/algebra-9/taqdimot/t1",
+  usePathname: () => "/textbooks/9/algebra-9/presentation/t1",
   useRouter: () => ({ replace: nav.replace, push: nav.push }),
   Link: ({ href, children, ...props }: { href: string; children: ReactNode }) => (
     <a href={href} {...props}>
@@ -73,7 +73,7 @@ function setup(query = "") {
           chapterId="t1"
           topicTitle="Kvadrat tenglama"
           bookTitle="Algebra 9"
-          backHref="/darsliklar/9/algebra-9/oqish?page=40"
+          backHref="/textbooks/9/algebra-9/read?page=40"
         />
       </QueryClientProvider>
     </NextIntlClientProvider>,
@@ -132,7 +132,7 @@ describe("DeckPlayer", () => {
     setup();
     await position();
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(nav.push).toHaveBeenCalledWith("/darsliklar/9/algebra-9/oqish?page=40");
+    expect(nav.push).toHaveBeenCalledWith("/textbooks/9/algebra-9/read?page=40");
   });
 
   it("prezentatsiya yo'q — bo'sh holat va qaytish havolasi", async () => {
@@ -155,7 +155,7 @@ describe("DeckPlayer", () => {
       const viewer = await screen.findByTestId("pdf-viewer-mock");
       expect(viewer.dataset.src).toBe("https://cdn.test/presentations/p/deck.pdf");
       expect(viewer.dataset.count).toBe("3");
-      expect(viewer.dataset.back).toBe("/darsliklar/9/algebra-9/oqish?page=40");
+      expect(viewer.dataset.back).toBe("/textbooks/9/algebra-9/read?page=40");
       await act(async () => {
         await vi.advanceTimersByTimeAsync(10_000);
       });

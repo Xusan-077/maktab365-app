@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCanPlay } from "@/hooks/useCanPlay";
 import { Link, usePathname } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { ROUTES } from "@/lib/utils/routes";
@@ -32,14 +31,12 @@ export function SiteNav({
 }: SiteNavProps) {
   const t = useTranslations("nav");
   const pathname = usePathname();
-  const canPlay = useCanPlay();
 
   return (
     <nav aria-label={t("main")} className={className}>
       <ul className={cn("flex gap-1", orientation === "vertical" && "flex-col")}>
-        {ITEMS.filter(({ key }) => showPresentations || key !== "presentations")
-          .filter(({ key }) => canPlay || key !== "games")
-          .map(({ key, href }) => {
+        {ITEMS.filter(({ key }) => showPresentations || key !== "presentations").map(
+          ({ key, href }) => {
             const active =
               href === ROUTES.home
                 ? pathname === href
@@ -61,7 +58,8 @@ export function SiteNav({
                 </Link>
               </li>
             );
-          })}
+          },
+        )}
       </ul>
     </nav>
   );

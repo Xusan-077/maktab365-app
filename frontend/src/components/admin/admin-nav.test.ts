@@ -31,42 +31,42 @@ describe("adminNavFor", () => {
 
   it("«Kitoblar» darslik va Kutubxona sahifalarida faol", () => {
     const books = item("books");
-    expect(books.href).toBe("/admin/kitoblar");
-    expect(books.isActive("/admin/kitoblar")).toBe(true);
-    expect(books.isActive("/admin/kitoblar/abc/mavzu/x")).toBe(true);
-    expect(books.isActive("/admin/kutubxona/turlar")).toBe(true);
-    expect(books.isActive("/admin/kutubxona/abc")).toBe(true);
-    expect(books.isActive("/admin/fanlar")).toBe(false);
+    expect(books.href).toBe("/admin/books");
+    expect(books.isActive("/admin/books")).toBe(true);
+    expect(books.isActive("/admin/books/abc/topic/x")).toBe(true);
+    expect(books.isActive("/admin/library/types")).toBe(true);
+    expect(books.isActive("/admin/library/abc")).toBe(true);
+    expect(books.isActive("/admin/subjects")).toBe(false);
     expect(books.isActive("/admin")).toBe(false);
   });
 
   it("O'yinlar bo'limi o'z sahifalarida faol", () => {
     const games = item("games");
-    expect(games.href).toBe("/admin/oyinlar");
-    expect(games.isActive("/admin/oyinlar/abc")).toBe(true);
-    expect(games.isActive("/admin/kitoblar")).toBe(false);
+    expect(games.href).toBe("/admin/games");
+    expect(games.isActive("/admin/games/abc")).toBe(true);
+    expect(games.isActive("/admin/books")).toBe(false);
   });
 
   it("bo'limlar (ilgari tablar) asosiy band ostida", () => {
     const params = (query: string) => new URLSearchParams(query);
     const books = item("books").children!;
     expect(books.map((child) => child.key)).toEqual(["textbooks", "library", "booksAnalytics"]);
-    expect(books[0].isActive("/admin/kitoblar", params(""))).toBe(true);
-    expect(books[1].isActive("/admin/kitoblar", params("bolim=kutubxona"))).toBe(true);
-    expect(books[1].isActive("/admin/kutubxona/abc", params(""))).toBe(true);
-    expect(books[2].isActive("/admin/kitoblar", params("bolim=kutubxona"))).toBe(false);
+    expect(books[0].isActive("/admin/books", params(""))).toBe(true);
+    expect(books[1].isActive("/admin/books", params("bolim=kutubxona"))).toBe(true);
+    expect(books[1].isActive("/admin/library/abc", params(""))).toBe(true);
+    expect(books[2].isActive("/admin/books", params("bolim=kutubxona"))).toBe(false);
 
     const decks = item("presentations");
-    expect(decks.isActive("/admin/shablon-maketi")).toBe(true);
+    expect(decks.isActive("/admin/template-layout")).toBe(true);
     const sections = decks.children!;
     expect(sections.map((child) => child.key)).toEqual(["decks", "templates", "decksAnalytics"]);
-    expect(sections[1].isActive("/admin/taqdimotlar", params("bolim=shablonlar"))).toBe(true);
-    expect(sections[1].isActive("/admin/shablon-maketi", params("shablon=x"))).toBe(true);
-    expect(sections[0].isActive("/admin/taqdimotlar", params(""))).toBe(true);
-    expect(sections[2].isActive("/admin/taqdimotlar", params("bolim=analitika"))).toBe(true);
+    expect(sections[1].isActive("/admin/presentations", params("bolim=shablonlar"))).toBe(true);
+    expect(sections[1].isActive("/admin/template-layout", params("shablon=x"))).toBe(true);
+    expect(sections[0].isActive("/admin/presentations", params(""))).toBe(true);
+    expect(sections[2].isActive("/admin/presentations", params("bolim=analitika"))).toBe(true);
 
     const games = item("games").children!;
-    expect(games[0].isActive("/admin/oyinlar", params(""))).toBe(true);
-    expect(games[1].isActive("/admin/oyinlar", params("bolim=mavzular"))).toBe(true);
+    expect(games[0].isActive("/admin/games", params(""))).toBe(true);
+    expect(games[1].isActive("/admin/games", params("bolim=mavzular"))).toBe(true);
   });
 });

@@ -70,6 +70,8 @@ Ingliz va rus tili uchun so'z o'yini: `/games` da ikki til kartasi → «O'ynash
 
 ## Deploy
 
+Sahifa manzillari inglizcha (`/student`, `/teacher`, `/textbooks`, `…/read`, `/library`). Eski o'zbekcha havolalar `frontend/src/lib/utils/legacy-paths.ts` orqali 308 bilan yo'naltiriladi. Quyidagi matnda eski nomlar uchrasa, yangisi shu jadvalda.
+
 - **To'liq qo'llanma: [`DEPLOY.md`](DEPLOY.md)** — oqim (main = prod, PR → preview), tartib (backend → frontend), env ro'yxati, qo'lda sozlamalar va zaxira.
 - **Vercel:** Project Settings → General → **Root Directory = `frontend`**, Production Branch = `main`. Build buyrug'i avtomatik (`vercel-build`: avval backend tayyorligini kutadi, keyin `next build`).
 - **Railway:** servis Root Directory = `backend`; `backend/railway.json` (web: pre-deploy `migrate` + `seed_subjects`, health-check `/api/v1/health/`) va `backend/railway.worker.json` (Celery).

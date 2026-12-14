@@ -24,7 +24,7 @@ interface Props {
   gameId?: string;
 }
 
-/** O'yin yaratish/tahrirlash formasi (RHF + Yup): avval tur, so'ng shu o'yinning savollari. */
+/** O'yin yaratish/edit formasi (RHF + Yup): avval tur, so'ng shu o'yinning savollari. */
 export function TeacherGameForm({ initial, gameId }: Props) {
   const t = useTranslations("teacherGames.form");
   const router = useRouter();

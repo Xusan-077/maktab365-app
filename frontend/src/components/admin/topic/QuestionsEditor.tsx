@@ -167,7 +167,7 @@ function QuestionRow({
 }
 
 /**
- * Admin: mavzu testlari — savollar ro'yxati, sudrab tartiblash, faol/nofaol, qo'shish/tahrirlash,
+ * Admin: mavzu testlari — savollar ro'yxati, sudrab tartiblash, faol/nofaol, qo'shish/edit,
  * o'chirish (faqat admin) va ommaviy import. Mavzu o'yinlarda kamida `MIN_GAME_QUESTIONS` faol
  * savol bo'lganda chiqadi.
  */

@@ -294,7 +294,7 @@ export const useGameStore = create<GameState>()(
   ),
 );
 
-/** O'yin/natija sahifalari: `sessionStorage` dan tiklanguncha `false` (SSR va birinchi render). */
+/** O'yin/result sahifalari: `sessionStorage` dan tiklanguncha `false` (SSR va birinchi render). */
 export function useGameHydrated(): boolean {
   // Serverda `sessionStorage` yo'q — persist middleware `persist` API'sini qo'shmaydi.
   const [hydrated, setHydrated] = useState(() => useGameStore.persist?.hasHydrated() ?? false);
