@@ -4732,6 +4732,75 @@ paths:
               schema:
                 $ref: '#/components/schemas/Xp'
           description: ''
+  /api/v1/me/mistakes/:
+    get:
+      operationId: me_mistakes
+      tags:
+      - learning
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MistakeSummary'
+          description: ''
+  /api/v1/me/mistakes/practice/:
+    get:
+      operationId: me_mistakes_practice
+      summary: 'Xatolar ustida ishlash: ko''pi bilan 10 savol (to''g''ri javobsiz)'
+      parameters:
+      - in: query
+        name: chapter_id
+        schema:
+          type: string
+          format: uuid
+        description: Mavzu (mundarija bo'limi)
+      - in: query
+        name: subject
+        schema:
+          type: string
+          minLength: 1
+          pattern: ^[-a-zA-Z0-9_]+$
+        description: Fan slug'i
+      tags:
+      - learning
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MistakePractice'
+          description: ''
+  /api/v1/me/mistakes/answer/:
+    post:
+      operationId: me_mistakes_answer
+      tags:
+      - learning
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuizAnswerRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/QuizAnswerRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QuizAnswerRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MistakeAnswer'
+          description: ''
   /api/v1/me/events/:
     post:
       operationId: me_events_create
@@ -5099,7 +5168,6 @@ paths:
       - games
       security:
       - jwtAuth: []
-      - {}
       responses:
         '200':
           content:
@@ -5132,7 +5200,6 @@ paths:
       - games
       security:
       - jwtAuth: []
-      - {}
       responses:
         '200':
           content:
@@ -5154,7 +5221,6 @@ paths:
       - games
       security:
       - jwtAuth: []
-      - {}
       responses:
         '200':
           content:
@@ -5181,7 +5247,6 @@ paths:
       - games
       security:
       - jwtAuth: []
-      - {}
       responses:
         '200':
           content:
@@ -5208,7 +5273,6 @@ paths:
         required: true
       security:
       - jwtAuth: []
-      - {}
       responses:
         '200':
           content:
@@ -6663,7 +6727,6 @@ paths:
       - vocabulary
       security:
       - jwtAuth: []
-      - {}
       responses:
         '200':
           content:
@@ -6714,7 +6777,6 @@ paths:
       - vocabulary
       security:
       - jwtAuth: []
-      - {}
       responses:
         '200':
           content:
@@ -6770,7 +6832,6 @@ paths:
       - vocabulary
       security:
       - jwtAuth: []
-      - {}
       responses:
         '200':
           content:
@@ -6840,7 +6901,6 @@ paths:
       - vocabulary
       security:
       - jwtAuth: []
-      - {}
       responses:
         '200':
           content:
@@ -10877,6 +10937,83 @@ components:
       - failed
       - pdf_bookmarks
       - pdf_progress
+    MistakeAnswer:
+      type: object
+      properties:
+        correct:
+          type: boolean
+        correct_option_id:
+          type: string
+          format: uuid
+        xp:
+          type: integer
+        total_xp:
+          type: integer
+        remaining:
+          type: integer
+          description: Ro'yxatda qolgan savollar
+      required:
+      - correct
+      - correct_option_id
+      - remaining
+      - total_xp
+      - xp
+    MistakePractice:
+      type: object
+      properties:
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionPublic'
+      required:
+      - questions
+    MistakeSubject:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          $ref: '#/components/schemas/LocalizedText'
+        count:
+          type: integer
+        topics:
+          type: array
+          items:
+            $ref: '#/components/schemas/MistakeTopic'
+      required:
+      - count
+      - slug
+      - title
+      - topics
+    MistakeSummary:
+      type: object
+      properties:
+        total:
+          type: integer
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/MistakeSubject'
+      required:
+      - subjects
+      - total
+    MistakeTopic:
+      type: object
+      properties:
+        chapter_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        grade:
+          type: integer
+        count:
+          type: integer
+      required:
+      - chapter_id
+      - count
+      - grade
+      - title
     NullEnum:
       enum:
       - null

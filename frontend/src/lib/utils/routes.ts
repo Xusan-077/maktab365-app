@@ -12,6 +12,9 @@ export const ROUTES = {
   /** O'quvchi paneli ichidagi darsliklar katalogi; kitob tanlansa mundarija xaritasi. */
   cabinetTextbooks: "/kabinet/darsliklar",
   cabinetHelp: "/kabinet/yordam",
+  /** «Mening xatolarim» va xatolar ustida ishlash. */
+  cabinetMistakes: "/kabinet/xatolar",
+  cabinetMistakesPractice: "/kabinet/xatolar/mashq",
   /** O'quvchi paneli: saytdagi taqdimotlar — faqat o'z sinfi. */
   cabinetPresentations: "/kabinet/taqdimotlar",
   teacher: "/ustoz",

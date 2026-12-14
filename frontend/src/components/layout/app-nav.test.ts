@@ -7,6 +7,7 @@ describe("appNavFor", () => {
       "/kabinet",
       "/kabinet/darsliklar",
       "/kabinet/taqdimotlar",
+      "/kabinet/xatolar",
     ]);
     expect(appNavFor("ustoz").map((item) => item.href)).toEqual([
       "/ustoz",

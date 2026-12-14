@@ -130,14 +130,42 @@ class QuestionProgress(UUIDModel, TimeStampedModel):
     wrong_count = models.PositiveIntegerField(default=0)
     solved_at = models.DateTimeField(null=True, blank=True)
     xp = models.PositiveSmallIntegerField(default=0)
+    # «Mening xatolarim»: oxirgi xato javob vaqti; to'g'ri topilganda `null`.
+    mistake_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["user", "question"], name="question_progress_once")
         ]
+        indexes = [
+            models.Index(
+                fields=["user", "mistake_at"],
+                condition=models.Q(mistake_at__isnull=False),
+                name="question_progress_mistakes",
+            )
+        ]
 
     def __str__(self):
         return f"{self.user_id}/{self.question_id}"
+
+
+class XpEvent(UUIDModel):
+    """XP tarixi (reytingning «shu oy» bo'limi uchun). Har yozuv — bitta savoldan olingan XP."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="xp_events"
+    )
+    amount = models.PositiveSmallIntegerField()
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["user", "created_at"]),
+            models.Index(fields=["created_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.user_id}/+{self.amount}"
 
 
 class QuizStatus(models.TextChoices):

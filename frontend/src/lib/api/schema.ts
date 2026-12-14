@@ -2341,6 +2341,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/mistakes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me_mistakes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/mistakes/practice/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Xatolar ustida ishlash: ko'pi bilan 10 savol (to'g'ri javobsiz) */
+        get: operations["me_mistakes_practice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/mistakes/answer/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["me_mistakes_answer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/events/": {
         parameters: {
             query?: never;
@@ -5024,6 +5073,35 @@ export interface components {
             pdf_progress: number;
             pdf_bookmarks: number;
             failed: string[];
+        };
+        MistakeAnswer: {
+            correct: boolean;
+            /** Format: uuid */
+            correct_option_id: string;
+            xp: number;
+            total_xp: number;
+            /** @description Ro'yxatda qolgan savollar */
+            remaining: number;
+        };
+        MistakePractice: {
+            questions: components["schemas"]["QuestionPublic"][];
+        };
+        MistakeSubject: {
+            slug: string;
+            title: components["schemas"]["LocalizedText"];
+            count: number;
+            topics: components["schemas"]["MistakeTopic"][];
+        };
+        MistakeSummary: {
+            total: number;
+            subjects: components["schemas"]["MistakeSubject"][];
+        };
+        MistakeTopic: {
+            /** Format: uuid */
+            chapter_id: string;
+            title: string;
+            grade: number;
+            count: number;
         };
         /** @enum {unknown} */
         NullEnum: null;
@@ -11475,6 +11553,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Xp"];
+                };
+            };
+        };
+    };
+    me_mistakes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MistakeSummary"];
+                };
+            };
+        };
+    };
+    me_mistakes_practice: {
+        parameters: {
+            query?: {
+                /** @description Mavzu (mundarija bo'limi) */
+                chapter_id?: string;
+                /** @description Fan slug'i */
+                subject?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MistakePractice"];
+                };
+            };
+        };
+    };
+    me_mistakes_answer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizAnswerRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["QuizAnswerRequestRequest"];
+                "multipart/form-data": components["schemas"]["QuizAnswerRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MistakeAnswer"];
                 };
             };
         };

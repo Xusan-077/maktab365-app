@@ -584,7 +584,8 @@
       "saved": "Saqlanganlar",
       "subjects": "Fanlarim",
       "results": "Natijalar",
-      "presentations": "Taqdimotlar"
+      "presentations": "Taqdimotlar",
+      "mistakes": "Xatolarim"
     }
   },
   "teacher": {
@@ -5525,5 +5526,29 @@
       "grandmaster": "Grandmaster",
       "legend": "Afsona"
     }
+  },
+  "mistakes": {
+    "title": "Mening xatolarim",
+    "lead": "Testlarda xato javob bergan savollaringiz. To'g'ri topsangiz, ro'yxatdan chiqadi.",
+    "total": "{count} ta savol",
+    "practiceAll": "Xatolar ustida ishlash",
+    "practiceSubject": "Shu fan bo'yicha ishlash",
+    "grade": "{grade}-sinf",
+    "empty": "Hozircha xato yo'q. Mavzu testlarini yechib ko'ring.",
+    "toTextbooks": "Darsliklarga o'tish",
+    "loadError": "Yuklab bo'lmadi. Qayta urinib ko'ring.",
+    "retry": "Qayta urinish",
+    "back": "Xatolarim",
+    "progress": "{current}/{total}",
+    "correct": "To'g'ri!",
+    "wrong": "Xato. To'g'ri javob belgilandi.",
+    "plusXp": "+{xp} XP",
+    "checkError": "Javobni tekshirib bo'lmadi. Qayta bosing.",
+    "next": "Keyingisi",
+    "finish": "Yakunlash",
+    "doneTitle": "Mashq tugadi",
+    "score": "{total} tadan {right} tasi to'g'ri.",
+    "remaining": "Ro'yxatda qoldi: {count}",
+    "again": "Yana ishlash"
   }
 }

@@ -584,7 +584,8 @@
       "saved": "Saved",
       "subjects": "My subjects",
       "results": "Results",
-      "presentations": "Presentations"
+      "presentations": "Presentations",
+      "mistakes": "My mistakes"
     }
   },
   "teacher": {
@@ -5525,5 +5526,29 @@
       "grandmaster": "Grandmaster",
       "legend": "Legend"
     }
+  },
+  "mistakes": {
+    "title": "My mistakes",
+    "lead": "Questions you answered wrong. Get one right and it leaves the list.",
+    "total": "Questions: {count}",
+    "practiceAll": "Practise mistakes",
+    "practiceSubject": "Practise this subject",
+    "grade": "Grade {grade}",
+    "empty": "No mistakes yet. Try the topic tests.",
+    "toTextbooks": "Go to textbooks",
+    "loadError": "Couldn't load. Try again.",
+    "retry": "Try again",
+    "back": "My mistakes",
+    "progress": "{current}/{total}",
+    "correct": "Correct!",
+    "wrong": "Wrong. The right answer is marked.",
+    "plusXp": "+{xp} XP",
+    "checkError": "Couldn't check the answer. Tap again.",
+    "next": "Next",
+    "finish": "Finish",
+    "doneTitle": "Practice finished",
+    "score": "{right} of {total} correct.",
+    "remaining": "Left in the list: {count}",
+    "again": "Practise again"
   }
 }

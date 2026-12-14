@@ -1,4 +1,12 @@
-import { BookOpen, FileText, Gamepad2, House, Presentation, type LucideIcon } from "lucide-react";
+import {
+  BookOpen,
+  FileText,
+  Gamepad2,
+  House,
+  Presentation,
+  RotateCcw,
+  type LucideIcon,
+} from "lucide-react";
 import { ROUTES, type PanelBase } from "@/lib/utils/routes";
 
 export interface AppNavItem {
@@ -41,6 +49,12 @@ const STUDENT_NAV: AppNavItem[] = [
     href: ROUTES.cabinetPresentations,
     icon: Presentation,
     isActive: within(ROUTES.cabinetPresentations),
+  },
+  {
+    labelKey: "cabinet.nav.mistakes",
+    href: ROUTES.cabinetMistakes,
+    icon: RotateCcw,
+    isActive: within(ROUTES.cabinetMistakes),
   },
 ];
 

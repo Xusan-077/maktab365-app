@@ -16,6 +16,7 @@ import { retryUnlessClientError } from "@/lib/api/retry";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { Link } from "@/lib/i18n/navigation";
+import { mistakeQueries } from "@/lib/mistakes/api";
 import { quizApi, quizQueries, type QuizAnswerResult, type QuizSession } from "@/lib/quiz/api";
 import { streakOf } from "@/lib/quiz/streak";
 import { rankOf } from "@/lib/ranks/ranks";
@@ -110,6 +111,7 @@ function QuizRun({
       if (result.session.status !== "active") {
         void queryClient.invalidateQueries({ queryKey: ["pdf-topic-progress"] });
         void queryClient.invalidateQueries({ queryKey: quizQueries.xp().queryKey });
+        void queryClient.invalidateQueries({ queryKey: mistakeQueries.root });
       }
     },
     // Boshqa oynada javob berilgan: serverdagi holat qayta olinadi.

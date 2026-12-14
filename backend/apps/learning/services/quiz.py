@@ -15,7 +15,14 @@ from rest_framework.exceptions import APIException, NotFound, ValidationError
 
 from apps.games.models import QUIZ_MIN_QUESTIONS, Difficulty, Question
 
-from ..models import QuestionProgress, QuizAnswer, QuizSession, QuizStatus, TopicProgress
+from ..models import (
+    QuestionProgress,
+    QuizAnswer,
+    QuizSession,
+    QuizStatus,
+    TopicProgress,
+    XpEvent,
+)
 from .topics import record_test, visible_chapters
 
 QUIZ_SIZE = 10
@@ -109,21 +116,26 @@ def start_quiz(user, chapter_id) -> QuizState:
     return quiz_state(session)
 
 
-def _award(user, question: Question, correct: bool) -> int:
+def award(user, question: Question, correct: bool) -> int:
+    """Javobni savol holatiga yozadi va olingan XP'ni qaytaradi (tranzaksiya ichida chaqiriladi)."""
     progress, _ = QuestionProgress.objects.select_for_update().get_or_create(
         user=user, question=question
     )
-    if progress.solved_at:
-        return 0
     if not correct:
         progress.wrong_count += 1
-        progress.save(update_fields=["wrong_count", "updated_at"])
+        progress.mistake_at = timezone.now()
+        progress.save(update_fields=["wrong_count", "mistake_at", "updated_at"])
+        return 0
+    progress.mistake_at = None
+    if progress.solved_at:
+        progress.save(update_fields=["mistake_at", "updated_at"])
         return 0
     progress.xp = (
         XP_AFTER_MISTAKE if progress.wrong_count else XP_BY_DIFFICULTY[question.difficulty]
     )
     progress.solved_at = timezone.now()
-    progress.save(update_fields=["xp", "solved_at", "updated_at"])
+    progress.save(update_fields=["xp", "solved_at", "mistake_at", "updated_at"])
+    XpEvent.objects.create(user=user, amount=progress.xp, created_at=progress.solved_at)
     return progress.xp
 
 
@@ -156,7 +168,7 @@ def answer_quiz(user, session_id, question_id, option_id) -> tuple[QuizAnswer, Q
     if option_id not in options:
         raise ValidationError({"option_id": ["invalid_option"]})
     correct = options[option_id]
-    xp = _award(user, question, correct)
+    xp = award(user, question, correct)
     answer = QuizAnswer.objects.create(
         session=session,
         question_id=question.pk,
