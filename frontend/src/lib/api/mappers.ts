@@ -1,7 +1,7 @@
 import type { components } from "./schema";
 import { GRADES, type Grade } from "@/types/catalog";
 import type { SupportInput, SupportMessage } from "@/types/support";
-import type { ProfileInput, UpdateProfileInput, User } from "@/types/user";
+import type { ProfileDraft, ProfileInput, UpdateProfileInput, User } from "@/types/user";
 
 type Me = components["schemas"]["Me"];
 type OnboardingRequest = components["schemas"]["OnboardingRequest"];
@@ -35,19 +35,39 @@ export function toUser(me: Me): User {
   };
 }
 
-/** Onboarding tugamagan bo'lsa `null` (frontend shu bilan `/onboarding` ga yo'naltiradi). */
-export const toOnboardedUser = (me: Me): User | null =>
-  me.profile.onboarded_at ? toUser(me) : null;
+/** Onboarding tugagan va maktab ma'lumoti to'liq: aks holda `/onboarding` so'raladi. */
+export const isProfileComplete = ({ profile }: Me): boolean =>
+  Boolean(profile.onboarded_at) && !profile.needs_school;
+
+export const toOnboardedUser = (me: Me): User | null => (isProfileComplete(me) ? toUser(me) : null);
+
+export function toProfileDraft(me: Me): ProfileDraft {
+  const { profile } = me;
+  return {
+    role: me.role === "student" ? "student" : "teacher",
+    name: profile.display_name,
+    grade: profile.grade !== null && isGrade(profile.grade) ? profile.grade : undefined,
+    classLetter: profile.class_letter || undefined,
+    subjects: profile.subjects,
+    grades: profile.grades.filter(isGrade),
+    region: profile.district?.region.code,
+    district: profile.district?.code,
+    schoolId: profile.school?.id,
+    schoolNumber: profile.school_number ?? undefined,
+    lockedUntil: profile.school_locked_until ?? undefined,
+    onboarded: Boolean(profile.onboarded_at),
+  };
+}
 
 export function toOnboardingRequest(input: ProfileInput): OnboardingRequest {
+  const common = {
+    display_name: input.name.trim(),
+    district: input.district,
+    ...(input.schoolId ? { school_id: input.schoolId } : { school_number: input.schoolNumber }),
+  };
   return input.role === "student"
-    ? { role: "student", display_name: input.name.trim(), grade: input.grade }
-    : {
-        role: "teacher",
-        display_name: input.name.trim(),
-        subjects: input.subjects,
-        grades: input.grades,
-      };
+    ? { ...common, role: "student", grade: input.grade, class_letter: input.classLetter }
+    : { ...common, role: "teacher", subjects: input.subjects, grades: input.grades };
 }
 
 export function toProfileUpdateRequest(input: UpdateProfileInput): ProfileUpdateRequest {

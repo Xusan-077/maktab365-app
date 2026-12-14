@@ -4183,6 +4183,206 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/admin/schools/:
+    get:
+      operationId: admin_schools_list
+      parameters:
+      - in: query
+        name: district
+        schema:
+          type: integer
+        description: Tuman kodi
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminSchoolList'
+          description: ''
+    post:
+      operationId: admin_schools_create
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SchoolWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SchoolWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SchoolWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSchool'
+          description: ''
+  /api/v1/admin/schools/import/:
+    post:
+      operationId: admin_schools_import
+      summary: 'Qatorlar: `raqam[;nom]` (tuman berilsa) yoki `tuman_kodi;raqam[;nom]`'
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SchoolImportRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SchoolImportRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SchoolImportRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SchoolImportResult'
+          description: ''
+  /api/v1/admin/schools/pending/:
+    get:
+      operationId: admin_schools_pending
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PendingSchool'
+          description: ''
+  /api/v1/admin/schools/pending/approve/:
+    post:
+      operationId: admin_schools_approve
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PendingDecisionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PendingDecisionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PendingDecisionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSchool'
+          description: ''
+  /api/v1/admin/schools/pending/reject/:
+    post:
+      operationId: admin_schools_reject
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PendingDecisionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PendingDecisionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PendingDecisionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Affected'
+          description: ''
+  /api/v1/admin/schools/{id}/:
+    patch:
+      operationId: admin_schools_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSchoolNameRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSchoolNameRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSchoolNameRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSchool'
+          description: ''
+    delete:
+      operationId: admin_schools_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/bot/books/:
     get:
       operationId: bot_books_search
@@ -6908,6 +7108,46 @@ paths:
               schema:
                 $ref: '#/components/schemas/Round'
           description: ''
+  /api/v1/regions/:
+    get:
+      operationId: regions_list
+      summary: Viloyatlar va tumanlar
+      tags:
+      - schools
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Region'
+          description: ''
+  /api/v1/districts/{code}/schools/:
+    get:
+      operationId: district_schools_list
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: integer
+        required: true
+      tags:
+      - schools
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/School'
+          description: ''
 components:
   schemas:
     ActionEnum:
@@ -6978,6 +7218,33 @@ components:
       - previous
       - subjects
       - totals
+    AdminSchool:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        district:
+          allOf:
+          - $ref: '#/components/schemas/ProfileDistrict'
+          readOnly: true
+        number:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        name:
+          type: string
+          maxLength: 200
+        students:
+          type: integer
+          readOnly: true
+          description: Bog'langan foydalanuvchilar
+      required:
+      - district
+      - id
+      - number
+      - students
     AdminSubjectRef:
       type: object
       properties:
@@ -7000,6 +7267,13 @@ components:
       required:
       - id
       - title
+    Affected:
+      type: object
+      properties:
+        users:
+          type: integer
+      required:
+      - users
     Attempt:
       type: object
       properties:
@@ -8420,6 +8694,26 @@ components:
       - r
       title: CircleShape
       type: object
+    ClassLetterEnum:
+      enum:
+      - A
+      - B
+      - C
+      - D
+      - E
+      - F
+      - G
+      - other
+      type: string
+      description: |-
+        * `A` - A
+        * `B` - B
+        * `C` - C
+        * `D` - D
+        * `E` - E
+        * `F` - F
+        * `G` - G
+        * `other` - Other
     Colors:
       additionalProperties: false
       properties:
@@ -8853,6 +9147,27 @@ components:
         * `easy` - Easy
         * `medium` - Medium
         * `hard` - Hard
+    District:
+      type: object
+      properties:
+        code:
+          type: integer
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        kind:
+          $ref: '#/components/schemas/DistrictKindEnum'
+      required:
+      - code
+      - kind
+      - name
+    DistrictKindEnum:
+      enum:
+      - district
+      - city
+      type: string
+      description: |-
+        * `district` - District
+        * `city` - City
     Edges:
       additionalProperties: false
       properties:
@@ -11014,6 +11329,16 @@ components:
       - count
       - grade
       - title
+    NamedPlace:
+      type: object
+      properties:
+        code:
+          type: integer
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+      required:
+      - code
+      - name
     NullEnum:
       enum:
       - null
@@ -11075,8 +11400,25 @@ components:
             maximum: 11
             minimum: 1
           maxItems: 11
+        district:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        school_id:
+          type: string
+          format: uuid
+          nullable: true
+        school_number:
+          type: integer
+          maximum: 9999
+          minimum: 1
+          nullable: true
+          description: Maktab ro'yxatda bo'lmasa
+        class_letter:
+          $ref: '#/components/schemas/ClassLetterEnum'
       required:
       - display_name
+      - district
       - role
     OnboardingRoleEnum:
       enum:
@@ -11326,6 +11668,29 @@ components:
           type: integer
       required:
       - queued
+    PaginatedAdminSchoolList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminSchool'
     PaginatedBookAdminList:
       type: object
       required:
@@ -12026,6 +12391,12 @@ components:
       properties:
         role:
           $ref: '#/components/schemas/RoleEnum'
+    PatchedSchoolNameRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 200
     PatchedSubjectAdminRequest:
       type: object
       description: Slug yaratishda beriladi, keyin o'zgarmaydi (u kitob/fan identifikatorlariga
@@ -12698,6 +13069,36 @@ components:
       description: |-
         * `direct` - direct
         * `proxy` - proxy
+    PendingDecisionRequest:
+      type: object
+      properties:
+        district:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        number:
+          type: integer
+          maximum: 9999
+          minimum: 1
+        name:
+          type: string
+          maxLength: 200
+      required:
+      - district
+      - number
+    PendingSchool:
+      type: object
+      properties:
+        district:
+          $ref: '#/components/schemas/ProfileDistrict'
+        number:
+          type: integer
+        users:
+          type: integer
+      required:
+      - district
+      - number
+      - users
     PolygonShape:
       additionalProperties: false
       properties:
@@ -14126,6 +14527,34 @@ components:
           items:
             type: integer
           readOnly: true
+        district:
+          allOf:
+          - $ref: '#/components/schemas/ProfileDistrict'
+          readOnly: true
+          nullable: true
+        school:
+          allOf:
+          - $ref: '#/components/schemas/School'
+          readOnly: true
+          nullable: true
+        school_number:
+          type: integer
+          readOnly: true
+          nullable: true
+        class_letter:
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/ClassLetterEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        school_locked_until:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        needs_school:
+          type: boolean
+          readOnly: true
+          description: Maktab ma'lumotini to'ldirish kerak
         onboarded_at:
           type: string
           format: date-time
@@ -14133,12 +14562,33 @@ components:
           nullable: true
       required:
       - avatar_url
+      - class_letter
       - display_name
+      - district
       - grade
       - grades
       - locale
+      - needs_school
       - onboarded_at
+      - school
+      - school_locked_until
+      - school_number
       - subjects
+    ProfileDistrict:
+      type: object
+      properties:
+        code:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        region:
+          $ref: '#/components/schemas/NamedPlace'
+      required:
+      - code
+      - name
+      - region
     ProviderEnum:
       enum:
       - password
@@ -15063,6 +15513,23 @@ components:
           minLength: 1
       required:
       - refresh
+    Region:
+      type: object
+      properties:
+        code:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        districts:
+          type: array
+          items:
+            $ref: '#/components/schemas/District'
+      required:
+      - code
+      - districts
+      - name
     RegisterRequest:
       type: object
       properties:
@@ -15169,6 +15636,82 @@ components:
       required:
       - content
       - title
+    School:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        name:
+          type: string
+          maxLength: 200
+      required:
+      - id
+      - number
+    SchoolImportError:
+      type: object
+      properties:
+        line:
+          type: integer
+        code:
+          type: string
+      required:
+      - code
+      - line
+    SchoolImportRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 200000
+        district:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        dry_run:
+          type: boolean
+          default: false
+      required:
+      - text
+    SchoolImportResult:
+      type: object
+      properties:
+        created:
+          type: integer
+        updated:
+          type: integer
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/SchoolImportError'
+      required:
+      - created
+      - errors
+      - updated
+    SchoolWriteRequest:
+      type: object
+      properties:
+        district:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        number:
+          type: integer
+          maximum: 9999
+          minimum: 1
+        name:
+          type: string
+          maxLength: 200
+      required:
+      - district
+      - number
     SessionFinishRequestRequest:
       type: object
       properties:

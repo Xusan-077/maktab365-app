@@ -6,23 +6,30 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { Controller, useForm, useWatch, type Resolver } from "react-hook-form";
 import { GraduationCap, UserRound } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { MultiSelect } from "@/components/ui/Select";
 import { useToast } from "@/hooks/useToast";
-import { getApi } from "@/lib/api";
+import { ApiError, getApi } from "@/lib/api";
 import { queryKeys } from "@/lib/api/query-keys";
 import { pdfQueries } from "@/lib/pdf-books/queries";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
-import { profileSchema, toProfileInput, type ProfileFormValues } from "@/lib/validation/profile";
-import type { User } from "@/types/user";
+import {
+  OTHER_SCHOOL,
+  profileSchema,
+  toProfileInput,
+  type ProfileFormValues,
+} from "@/lib/validation/profile";
+import type { ProfileDraft, User } from "@/types/user";
+import { ClassLetterChips } from "./ClassLetterChips";
 import { GradeChips } from "./GradeChips";
+import { SchoolFields } from "./SchoolFields";
 
 export interface ProfileFormProps {
-  /** Mavjud profil (sozlamalar) yoki `null` (onboarding). */
-  initial?: User | null;
+  /** Saqlangan qiymatlar; yangi foydalanuvchida `null` bo'lishi mumkin. */
+  initial?: ProfileDraft | null;
   /** Profil yo'q bo'lsa ism uchun boshlang'ich qiymat (Google ismi). */
   defaultName?: string;
   submitLabel: string;
@@ -33,21 +40,22 @@ export interface ProfileFormProps {
 const cardClasses =
   "border-border bg-surface hover:bg-subtle has-[:checked]:border-primary-600 has-[:checked]:bg-primary-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--ring)] flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors";
 
-function defaultsFor(initial: User | null | undefined, defaultName: string): ProfileFormValues {
-  if (initial?.role === "teacher") {
-    return {
-      role: "teacher",
-      name: initial.name,
-      subjects: initial.subjects ?? [],
-      grades: (initial.grades ?? []).map(String),
-    };
-  }
+function defaultsFor(
+  initial: ProfileDraft | null | undefined,
+  defaultName: string,
+): ProfileFormValues {
+  const listed = initial?.schoolId;
   return {
-    role: "student",
-    name: initial?.name ?? defaultName,
-    grade: initial?.role === "student" ? initial.grade : undefined,
-    subjects: [],
-    grades: [],
+    role: initial?.role ?? "student",
+    name: initial?.name || defaultName,
+    region: initial?.region ? String(initial.region) : "",
+    district: initial?.district ? String(initial.district) : "",
+    schoolId: listed ?? (initial?.schoolNumber ? OTHER_SCHOOL : ""),
+    schoolNumber: initial?.schoolNumber ? String(initial.schoolNumber) : "",
+    grade: initial?.grade,
+    classLetter: initial?.classLetter,
+    subjects: initial?.subjects ?? [],
+    grades: (initial?.grades ?? []).map(String),
   };
 }
 
@@ -68,15 +76,19 @@ export function ProfileForm({ initial, defaultName = "", submitLabel, onSaved }:
     [subjects, locale],
   );
 
+  const form = useForm<ProfileFormValues>({
+    resolver: yupResolver(profileSchema) as unknown as Resolver<ProfileFormValues>,
+    defaultValues: defaultsFor(initial, defaultName),
+  });
   const {
     register,
     handleSubmit,
     control,
     formState: { errors },
-  } = useForm<ProfileFormValues>({
-    resolver: yupResolver(profileSchema) as unknown as Resolver<ProfileFormValues>,
-    defaultValues: defaultsFor(initial, defaultName),
-  });
+  } = form;
+  const format = useFormatter();
+  const lockedUntil =
+    initial?.lockedUntil && format.dateTime(new Date(initial.lockedUntil), { dateStyle: "long" });
   const role = useWatch({ control, name: "role" });
 
   const save = useMutation({
@@ -89,9 +101,14 @@ export function ProfileForm({ initial, defaultName = "", submitLabel, onSaved }:
     },
     onSuccess: (user) => {
       queryClient.setQueryData(queryKeys.me(), user);
+      queryClient.removeQueries({ queryKey: queryKeys.profileDraft() });
       onSaved?.(user);
     },
-    onError: () => toast({ variant: "error", title: t("saveFailed") }),
+    onError: (error) => {
+      const locked = error instanceof ApiError && error.code === "school_change_locked";
+      const title = locked ? t("locked", { date: lockedUntil || "" }) : t("saveFailed");
+      toast({ variant: "error", title });
+    },
   });
 
   const fieldError = (message?: string) =>
@@ -127,25 +144,42 @@ export function ProfileForm({ initial, defaultName = "", submitLabel, onSaved }:
 
       <Input
         label={t("nameLabel")}
+        hint={t("nameHint")}
         autoComplete="name"
         error={fieldError(errors.name?.message)}
         {...register("name")}
       />
 
+      {lockedUntil && <p className="text-muted text-sm">{t("locked", { date: lockedUntil })}</p>}
+      <SchoolFields form={form} />
+
       {role === "student" ? (
-        <Controller
-          control={control}
-          name="grade"
-          render={({ field }) => (
-            <GradeChips
-              label={t("gradeLabel")}
-              value={field.value}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              error={fieldError(errors.grade?.message)}
-            />
-          )}
-        />
+        <>
+          <Controller
+            control={control}
+            name="grade"
+            render={({ field }) => (
+              <GradeChips
+                label={t("gradeLabel")}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                error={fieldError(errors.grade?.message)}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name="classLetter"
+            render={({ field }) => (
+              <ClassLetterChips
+                value={field.value}
+                onChange={field.onChange}
+                error={fieldError(errors.classLetter?.message)}
+              />
+            )}
+          />
+        </>
       ) : (
         <>
           <Controller

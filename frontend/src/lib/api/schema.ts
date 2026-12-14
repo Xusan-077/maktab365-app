@@ -2026,6 +2026,103 @@ export interface paths {
         patch: operations["admin_vocabulary_update"];
         trace?: never;
     };
+    "/api/v1/admin/schools/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin_schools_list"];
+        put?: never;
+        post: operations["admin_schools_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/schools/import/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Qatorlar: `raqam[;nom]` (tuman berilsa) yoki `tuman_kodi;raqam[;nom]` */
+        post: operations["admin_schools_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/schools/pending/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin_schools_pending"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/schools/pending/approve/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin_schools_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/schools/pending/reject/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin_schools_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/schools/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["admin_schools_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["admin_schools_update"];
+        trace?: never;
+    };
     "/api/v1/bot/books/": {
         parameters: {
             query?: never;
@@ -3444,6 +3541,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/regions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Viloyatlar va tumanlar */
+        get: operations["regions_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/districts/{code}/schools/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["district_schools_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3473,6 +3603,15 @@ export interface components {
             content: components["schemas"]["OverviewContent"][];
             subjects: components["schemas"]["OverviewSubject"][];
         };
+        AdminSchool: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly district: components["schemas"]["ProfileDistrict"];
+            number: number;
+            name?: string;
+            /** @description Bog'langan foydalanuvchilar */
+            readonly students: number;
+        };
         AdminSubjectRef: {
             slug: string;
             title: components["schemas"]["LocalizedText"];
@@ -3481,6 +3620,9 @@ export interface components {
             /** Format: uuid */
             id: string;
             title: components["schemas"]["LocalizedText"];
+        };
+        Affected: {
+            users: number;
         };
         Attempt: {
             /** Format: uuid */
@@ -4028,6 +4170,18 @@ export interface components {
             /** R */
             r: number;
         };
+        /**
+         * @description * `A` - A
+         *     * `B` - B
+         *     * `C` - C
+         *     * `D` - D
+         *     * `E` - E
+         *     * `F` - F
+         *     * `G` - G
+         *     * `other` - Other
+         * @enum {string}
+         */
+        ClassLetterEnum: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "other";
         /** Colors */
         Colors: {
             title?: components["schemas"]["KindColors"];
@@ -4212,6 +4366,17 @@ export interface components {
          * @enum {string}
          */
         DifficultyEnum: "easy" | "medium" | "hard";
+        District: {
+            code: number;
+            name: components["schemas"]["LocalizedText"];
+            kind: components["schemas"]["DistrictKindEnum"];
+        };
+        /**
+         * @description * `district` - District
+         *     * `city` - City
+         * @enum {string}
+         */
+        DistrictKindEnum: "district" | "city";
         /** Edges */
         Edges: {
             /** Left */
@@ -5103,6 +5268,10 @@ export interface components {
             grade: number;
             count: number;
         };
+        NamedPlace: {
+            code: number;
+            name: components["schemas"]["LocalizedText"];
+        };
         /** @enum {unknown} */
         NullEnum: null;
         /**
@@ -5130,6 +5299,12 @@ export interface components {
             grade?: number;
             subjects?: string[];
             grades?: number[];
+            district: number;
+            /** Format: uuid */
+            school_id?: string | null;
+            /** @description Maktab ro'yxatda bo'lmasa */
+            school_number?: number | null;
+            class_letter?: components["schemas"]["ClassLetterEnum"];
         };
         /**
          * @description * `student` - student
@@ -5234,6 +5409,21 @@ export interface components {
         };
         PagesQueued: {
             queued: number;
+        };
+        PaginatedAdminSchoolList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["AdminSchool"][];
         };
         PaginatedBookAdminList: {
             /** @example 123 */
@@ -5624,6 +5814,9 @@ export interface components {
         PatchedRoleRequest: {
             role?: components["schemas"]["RoleEnum"];
         };
+        PatchedSchoolNameRequest: {
+            name?: string;
+        };
         /** @description Slug yaratishda beriladi, keyin o'zgarmaydi (u kitob/fan identifikatorlariga kiradi). */
         PatchedSubjectAdminRequest: {
             slug?: string;
@@ -5892,6 +6085,16 @@ export interface components {
          * @enum {string}
          */
         PdfUploadPlanModeEnum: "direct" | "proxy";
+        PendingDecisionRequest: {
+            district: number;
+            number: number;
+            name?: string;
+        };
+        PendingSchool: {
+            district: components["schemas"]["ProfileDistrict"];
+            number: number;
+            users: number;
+        };
         /** PolygonShape */
         PolygonShape: {
             /**
@@ -6473,8 +6676,21 @@ export interface components {
             readonly grade: number | null;
             readonly subjects: string[];
             readonly grades: number[];
+            readonly district: components["schemas"]["ProfileDistrict"] | null;
+            readonly school: components["schemas"]["School"] | null;
+            readonly school_number: number | null;
+            readonly class_letter: components["schemas"]["ClassLetterEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: date-time */
+            readonly school_locked_until: string | null;
+            /** @description Maktab ma'lumotini to'ldirish kerak */
+            readonly needs_school: boolean;
             /** Format: date-time */
             readonly onboarded_at: string | null;
+        };
+        ProfileDistrict: {
+            code: number;
+            name: components["schemas"]["LocalizedText"];
+            region: components["schemas"]["NamedPlace"];
         };
         /**
          * @description * `password` - Password
@@ -6837,6 +7053,11 @@ export interface components {
         RefreshRequest: {
             refresh: string;
         };
+        Region: {
+            code: number;
+            name: components["schemas"]["LocalizedText"];
+            districts: components["schemas"]["District"][];
+        };
         RegisterRequest: {
             /** Format: email */
             email: string;
@@ -6879,6 +7100,32 @@ export interface components {
         SafeAreasRequest: {
             title: components["schemas"]["EdgesRequest"];
             content: components["schemas"]["EdgesRequest"];
+        };
+        School: {
+            /** Format: uuid */
+            readonly id: string;
+            number: number;
+            name?: string;
+        };
+        SchoolImportError: {
+            line: number;
+            code: string;
+        };
+        SchoolImportRequest: {
+            text: string;
+            district?: number | null;
+            /** @default false */
+            dry_run: boolean;
+        };
+        SchoolImportResult: {
+            created: number;
+            updated: number;
+            errors: components["schemas"]["SchoolImportError"][];
+        };
+        SchoolWriteRequest: {
+            district: number;
+            number: number;
+            name?: string;
         };
         SessionFinishRequestRequest: {
             game_type?: string;
@@ -11097,6 +11344,198 @@ export interface operations {
             };
         };
     };
+    admin_schools_list: {
+        parameters: {
+            query?: {
+                /** @description Tuman kodi */
+                district?: number;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAdminSchoolList"];
+                };
+            };
+        };
+    };
+    admin_schools_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SchoolWriteRequest"];
+                "multipart/form-data": components["schemas"]["SchoolWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSchool"];
+                };
+            };
+        };
+    };
+    admin_schools_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolImportRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SchoolImportRequest"];
+                "multipart/form-data": components["schemas"]["SchoolImportRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolImportResult"];
+                };
+            };
+        };
+    };
+    admin_schools_pending: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingSchool"][];
+                };
+            };
+        };
+    };
+    admin_schools_approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PendingDecisionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PendingDecisionRequest"];
+                "multipart/form-data": components["schemas"]["PendingDecisionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSchool"];
+                };
+            };
+        };
+    };
+    admin_schools_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PendingDecisionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PendingDecisionRequest"];
+                "multipart/form-data": components["schemas"]["PendingDecisionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Affected"];
+                };
+            };
+        };
+    };
+    admin_schools_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_schools_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSchoolNameRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSchoolNameRequest"];
+                "multipart/form-data": components["schemas"]["PatchedSchoolNameRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSchool"];
+                };
+            };
+        };
+    };
     bot_books_search: {
         parameters: {
             query?: {
@@ -13470,6 +13909,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Round"];
+                };
+            };
+        };
+    };
+    regions_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Region"][];
+                };
+            };
+        };
+    };
+    district_schools_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["School"][];
                 };
             };
         };

@@ -13,7 +13,9 @@ import {
   Moon,
   ShieldCheck,
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
+import { apiQueries } from "@/lib/api/queries";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { useIdentities } from "@/hooks/useIdentities";
@@ -66,6 +68,7 @@ export function SettingsView({ googleClientId }: { googleClientId?: string }) {
   const ts = useTranslations("settings.security");
   const locale = useLocale() as Locale;
   const { data: me } = useMe();
+  const draft = useQuery({ ...apiQueries.profileDraft(), enabled: Boolean(me) });
   const { data: identities } = useIdentities();
   const { toast } = useToast();
   const router = useRouter();
@@ -199,17 +202,19 @@ export function SettingsView({ googleClientId }: { googleClientId?: string }) {
 
       {/* Profil */}
       <SettingsDialog open={dialog === "profile"} onOpenChange={close} title={t("profile")}>
-        {/* key: rol almashganda forma yangi profil qiymatlari bilan qayta quriladi */}
-        <ProfileForm
-          key={me ? `${me.role}-${me.name}` : "empty"}
-          initial={me}
-          submitLabel={t("save")}
-          onSaved={(user) => {
-            toast({ variant: "success", title: t("saved") });
-            setDialog(null);
-            if (me && user.role !== me.role) router.replace(dashboardPath(user.role));
-          }}
-        />
+        {/* Forma boshlang'ich qiymatlarni bir marta oladi: profil kelgach quriladi. */}
+        {draft.data && (
+          <ProfileForm
+            key={`${draft.data.role}-${draft.data.name}`}
+            initial={draft.data}
+            submitLabel={t("save")}
+            onSaved={(user) => {
+              toast({ variant: "success", title: t("saved") });
+              setDialog(null);
+              if (me && user.role !== me.role) router.replace(dashboardPath(user.role));
+            }}
+          />
+        )}
       </SettingsDialog>
 
       {/* Til */}

@@ -1,6 +1,13 @@
 import type { components } from "./schema";
 import type { SupportInput, SupportMessage } from "@/types/support";
-import type { AccountExport, ProfileInput, UpdateProfileInput, User, UserRole } from "@/types/user";
+import type {
+  AccountExport,
+  ProfileDraft,
+  ProfileInput,
+  UpdateProfileInput,
+  User,
+  UserRole,
+} from "@/types/user";
 
 /** Backend bilan shartnoma: akkaunt va murojaat (katalog va o'qish — `lib/pdf-books`). */
 export interface MaktabApi {
@@ -8,6 +15,8 @@ export interface MaktabApi {
   health(): Promise<HealthStatus>;
   /** Kirmagan yoki profili (onboarding) hali to'ldirilmagan foydalanuvchi uchun `null`. */
   getMe(): Promise<User | null>;
+  /** Profil formasi uchun saqlangan qiymatlar; kirmagan bo'lsa `null`. */
+  getProfileDraft(): Promise<ProfileDraft | null>;
   /** Profilni yaratadi yoki to'liq almashtiradi (rol ham o'zgarishi mumkin). */
   saveProfile(input: ProfileInput): Promise<User>;
   updateProfile(input: UpdateProfileInput): Promise<User>;

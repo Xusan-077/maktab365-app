@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { profileSchema, toProfileInput } from "./profile";
 
+const school = { district: "1703202", schoolNumber: "12" };
+const student = { role: "student", classLetter: "A", ...school };
+const teacher = { role: "teacher", ...school };
+
 const errors = async (values: object) => {
   try {
     await profileSchema.validate(values, { abortEarly: false });
@@ -12,19 +16,30 @@ const errors = async (values: object) => {
 
 describe("profileSchema", () => {
   it("o'quvchi: ism va sinf kerak, fanlar kerak emas", async () => {
-    expect(await errors({ role: "student", name: " ", grade: undefined })).toEqual(
+    expect(await errors({ ...student, name: " ", grade: undefined })).toEqual(
       expect.arrayContaining(["nameRequired", "gradeRequired"]),
     );
-    expect(await errors({ role: "student", name: "Aziza", grade: 9 })).toEqual([]);
+    expect(await errors({ ...student, name: "Aziza Karimova", grade: 9 })).toEqual([]);
   });
 
   it("o'qituvchi: kamida bitta fan va sinf kerak", async () => {
-    expect(await errors({ role: "teacher", name: "Ali", subjects: [], grades: [] })).toEqual(
+    expect(await errors({ ...teacher, name: "Ali Valiyev", subjects: [], grades: [] })).toEqual(
       expect.arrayContaining(["subjectsRequired", "gradesRequired"]),
     );
     expect(
-      await errors({ role: "teacher", name: "Ali", subjects: ["math"], grades: [9, 10] }),
+      await errors({ ...teacher, name: "Ali Valiyev", subjects: ["math"], grades: [9, 10] }),
     ).toEqual([]);
+  });
+
+  it("ism-familiya, tuman, maktab va sinf harfi majburiy", async () => {
+    expect(await errors({ role: "student", name: "Aziza", grade: 9 })).toEqual(
+      expect.arrayContaining([
+        "fullNameRequired",
+        "districtRequired",
+        "schoolRequired",
+        "classLetterRequired",
+      ]),
+    );
   });
 
   it("noma'lum rolni rad etadi", async () => {
@@ -33,18 +48,45 @@ describe("profileSchema", () => {
 });
 
 describe("toProfileInput", () => {
+  const common = { district: 1703202 };
+
   it("rolga mos maydonlarni oladi", () => {
     expect(
       toProfileInput({
+        ...student,
         role: "student",
         name: " Aziza ",
         grade: 9,
         subjects: ["math"],
         grades: [],
       }),
-    ).toEqual({ role: "student", name: "Aziza", grade: 9 });
+    ).toEqual({
+      ...common,
+      schoolNumber: 12,
+      role: "student",
+      name: "Aziza",
+      grade: 9,
+      classLetter: "A",
+    });
+  });
+
+  it("ro'yxatdagi maktab id bilan yuboriladi", () => {
     expect(
-      toProfileInput({ role: "teacher", name: "Ali", subjects: ["math"], grades: [10, 9] }),
-    ).toEqual({ role: "teacher", name: "Ali", subjects: ["math"], grades: [9, 10] });
+      toProfileInput({
+        ...teacher,
+        role: "teacher",
+        name: "Ali",
+        schoolId: "s-1",
+        subjects: ["math"],
+        grades: [10, 9],
+      }),
+    ).toEqual({
+      ...common,
+      schoolId: "s-1",
+      role: "teacher",
+      name: "Ali",
+      subjects: ["math"],
+      grades: [9, 10],
+    });
   });
 });

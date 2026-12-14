@@ -2,6 +2,7 @@ import { createHttpClient, toApiError, unwrap, type HttpClient } from "./http-cl
 import {
   toOnboardedUser,
   toOnboardingRequest,
+  toProfileDraft,
   toProfileUpdateRequest,
   toSupportMessage,
   toSupportRequest,
@@ -9,7 +10,14 @@ import {
 } from "./mappers";
 import type { HealthStatus, MaktabApi } from "./types";
 import type { SupportInput, SupportMessage } from "@/types/support";
-import type { AccountExport, ProfileInput, UpdateProfileInput, User, UserRole } from "@/types/user";
+import type {
+  AccountExport,
+  ProfileDraft,
+  ProfileInput,
+  UpdateProfileInput,
+  User,
+  UserRole,
+} from "@/types/user";
 
 /** DRF klienti: health, akkaunt va murojaatlar. */
 export class HttpApi implements MaktabApi {
@@ -28,6 +36,12 @@ export class HttpApi implements MaktabApi {
     const result = await this.client.GET("/api/v1/me/");
     if (result.response.status === 401) return null;
     return toOnboardedUser(unwrap(result));
+  }
+
+  async getProfileDraft(): Promise<ProfileDraft | null> {
+    const result = await this.client.GET("/api/v1/me/");
+    if (result.response.status === 401) return null;
+    return toProfileDraft(unwrap(result));
   }
 
   async saveProfile(input: ProfileInput): Promise<User> {

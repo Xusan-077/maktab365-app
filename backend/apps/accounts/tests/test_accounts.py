@@ -179,12 +179,21 @@ class TestMe:
 
 # --- onboarding ---
 
+# Seed'dagi birinchi tuman; maktab ro'yxatda yo'q, raqami yoziladi.
+SCHOOL = {"district": 1703202, "school_number": 12}
+
 
 class TestOnboarding:
     def test_student(self, api):
         response = api.post(
             "/api/v1/me/onboarding/",
-            {"role": "student", "display_name": "Ali", "grade": 5},
+            {
+                "role": "student",
+                "display_name": "Ali Valiyev",
+                "grade": 5,
+                **SCHOOL,
+                "class_letter": "A",
+            },
             format="json",
         )
         assert response.status_code == 200
@@ -196,7 +205,13 @@ class TestOnboarding:
     def test_teacher(self, api):
         response = api.post(
             "/api/v1/me/onboarding/",
-            {"role": "teacher", "display_name": "Vali", "subjects": ["math"], "grades": [6, 5]},
+            {
+                "role": "teacher",
+                "display_name": "Vali Aliyev",
+                "subjects": ["math"],
+                "grades": [6, 5],
+                **SCHOOL,
+            },
             format="json",
         )
         assert response.status_code == 200
@@ -209,10 +224,10 @@ class TestOnboarding:
     @pytest.mark.parametrize(
         ("payload", "field"),
         [
-            ({"role": "student", "display_name": "Ali"}, "grade"),
-            ({"role": "teacher", "display_name": "V", "grades": [5]}, "subjects"),
-            ({"role": "teacher", "display_name": "V", "subjects": ["math"]}, "grades"),
-            ({"role": "student", "grade": 5}, "display_name"),
+            ({"role": "student", "display_name": "Ali Valiyev", **SCHOOL}, "grade"),
+            ({"role": "teacher", "display_name": "V A", "grades": [5], **SCHOOL}, "subjects"),
+            ({"role": "teacher", "display_name": "V A", "subjects": ["math"], **SCHOOL}, "grades"),
+            ({"role": "student", "grade": 5, **SCHOOL}, "display_name"),
         ],
     )
     def test_missing_fields(self, api, payload, field):
@@ -230,12 +245,24 @@ class TestOnboarding:
         assert response.status_code == 400
 
     def test_repeat_keeps_first_onboarded_at_and_switches_role(self, api, user):
-        payload = {"role": "student", "display_name": "Ali", "grade": 5}
+        payload = {
+            "role": "student",
+            "display_name": "Ali Valiyev",
+            "grade": 5,
+            **SCHOOL,
+            "class_letter": "A",
+        }
         api.post("/api/v1/me/onboarding/", payload, format="json")
         first = Profile.objects.get(user=user).onboarded_at
         api.post(
             "/api/v1/me/onboarding/",
-            {"role": "teacher", "display_name": "Ali", "subjects": ["math"], "grades": [5]},
+            {
+                "role": "teacher",
+                "display_name": "Ali Valiyev",
+                "subjects": ["math"],
+                "grades": [5],
+                **SCHOOL,
+            },
             format="json",
         )
         profile = Profile.objects.get(user=user)
@@ -253,7 +280,13 @@ class TestDeletion:
         Identity.objects.create(user=user, provider="google", provider_uid="g-1", email="a@b.uz")
         api.post(
             "/api/v1/me/onboarding/",
-            {"role": "student", "display_name": "Ali", "grade": 5},
+            {
+                "role": "student",
+                "display_name": "Ali Valiyev",
+                "grade": 5,
+                **SCHOOL,
+                "class_letter": "A",
+            },
             format="json",
         )
         response = api.delete("/api/v1/me/")
@@ -289,7 +322,13 @@ class TestExport:
         Identity.objects.create(user=user, provider="google", provider_uid="g-1", email="a@b.uz")
         api.post(
             "/api/v1/me/onboarding/",
-            {"role": "student", "display_name": "Ali", "grade": 5},
+            {
+                "role": "student",
+                "display_name": "Ali Valiyev",
+                "grade": 5,
+                **SCHOOL,
+                "class_letter": "A",
+            },
             format="json",
         )
         response = api.get("/api/v1/me/export/")
@@ -298,7 +337,7 @@ class TestExport:
         body = response.json()
         assert body["user"]["email"] == "ali@example.com"
         assert body["user"]["id"] == str(user.pk)
-        assert body["profile"]["display_name"] == "Ali"
+        assert body["profile"]["display_name"] == "Ali Valiyev"
         assert body["identities"][0]["provider"] == "google"
         assert {e["type"] for e in body["auth_events"]} >= {"onboarded"}
         assert "password" not in str(body)

@@ -13,7 +13,13 @@ const { saveProfile, update, toast } = vi.hoisted(() => ({
 }));
 
 vi.mock("next-auth/react", () => ({ useSession: () => ({ update }) }));
-vi.mock("@/lib/api", () => ({ getApi: () => ({ saveProfile }) }));
+vi.mock("@/lib/api", () => ({ ApiError: class extends Error {}, getApi: () => ({ saveProfile }) }));
+vi.mock("@/lib/schools/api", () => ({
+  schoolQueries: {
+    regions: () => ({ queryKey: ["regions"], queryFn: async () => [] }),
+    district: (code: number) => ({ queryKey: ["district", code], queryFn: async () => [] }),
+  },
+}));
 vi.mock("@/hooks/useToast", () => ({ useToast: () => ({ toast }) }));
 vi.mock("@/lib/pdf-books/queries", () => ({
   pdfQueries: { subjects: () => ({ queryKey: ["subjects"], queryFn: async () => [] }) },
@@ -23,12 +29,28 @@ import { ProfileForm } from "./ProfileForm";
 
 const t = uz.onboarding;
 
+/** Hudud tanlovi oldindan to'ldirilgan: maktab ro'yxati bo'sh, raqam yoziladi. */
+const draft = {
+  role: "student" as const,
+  name: "",
+  subjects: [],
+  grades: [],
+  region: 1703,
+  district: 1703202,
+  onboarded: false,
+};
+
 function setup(defaultName = "") {
   const onSaved = vi.fn();
   render(
     <QueryClientProvider client={new QueryClient()}>
       <NextIntlClientProvider locale="uz" messages={uz}>
-        <ProfileForm defaultName={defaultName} submitLabel={t.submit} onSaved={onSaved} />
+        <ProfileForm
+          initial={draft}
+          defaultName={defaultName}
+          submitLabel={t.submit}
+          onSaved={onSaved}
+        />
       </NextIntlClientProvider>
     </QueryClientProvider>,
   );
@@ -68,6 +90,16 @@ describe("ProfileForm (onboarding)", () => {
     expect(saveProfile).not.toHaveBeenCalled();
   });
 
+  it("familiyasiz ism, maktab raqami va sinf harfisiz yuborilmaydi", async () => {
+    const { user } = setup("Vali");
+    await user.click(gradeChip(7));
+    await user.click(submit());
+    expect(await screen.findByText(t.errors.fullNameRequired)).toBeTruthy();
+    expect(screen.getByText(t.errors.schoolRequired)).toBeTruthy();
+    expect(screen.getByText(t.errors.classLetterRequired)).toBeTruthy();
+    expect(saveProfile).not.toHaveBeenCalled();
+  });
+
   it("60 belgidan uzun ism rad etiladi", async () => {
     const { user } = setup("a".repeat(61));
     await user.click(gradeChip(7));
@@ -77,12 +109,21 @@ describe("ProfileForm (onboarding)", () => {
   });
 
   it("o'quvchi: ism + sinf chipi → saqlanadi va sessiya yangilanadi", async () => {
-    const { user, onSaved } = setup("Vali");
+    const { user, onSaved } = setup("Vali Aliyev");
+    await user.type(screen.getByLabelText(t.schoolNumberLabel), "12");
+    await user.click(screen.getByRole("button", { name: "B" }));
     await user.click(gradeChip(7));
     expect(gradeChip(7).getAttribute("aria-pressed")).toBe("true");
     await user.click(submit());
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    expect(saveProfile).toHaveBeenCalledWith({ role: "student", name: "Vali", grade: 7 });
+    expect(saveProfile).toHaveBeenCalledWith({
+      role: "student",
+      name: "Vali Aliyev",
+      district: 1703202,
+      schoolNumber: 12,
+      grade: 7,
+      classLetter: "B",
+    });
     expect(update).toHaveBeenCalledWith({ refresh: "account" });
   });
 

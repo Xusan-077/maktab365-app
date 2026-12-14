@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api/schema";
+import { isProfileComplete } from "@/lib/api/mappers";
 
 type Me = components["schemas"]["Me"];
 
@@ -52,7 +53,7 @@ export function toAccountState(me: Me): AccountState {
     role: me.role === "student" ? "student" : "teacher",
     staff: staffRoleOf(me.role),
     // Admin faqat admin panel bilan ishlaydi: o'quvchi/o'qituvchi onboarding'i unga kerak emas.
-    onboarded: me.role === "admin" || Boolean(me.profile.onboarded_at),
+    onboarded: me.role === "admin" || isProfileComplete(me),
     emailVerified: me.email_verified,
   };
 }
