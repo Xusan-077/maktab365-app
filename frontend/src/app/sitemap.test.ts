@@ -16,7 +16,7 @@ vi.mock("@/lib/games/server", () => ({
 import sitemap from "./sitemap";
 
 describe("sitemap", () => {
-  it("barcha sahifa 4 tilda, har yozuvda alternates; yashirin kitob yo'q", async () => {
+  it("bo'lim sahifalari 4 tilda, har yozuvda 4 til alternates; yashirin kitob yo'q", async () => {
     const entries = await sitemap();
     const urls = entries.map((entry) => entry.url);
     expect(urls.some((url) => url.endsWith("/uz/textbooks/9/9-sinf-algebra"))).toBe(true);
@@ -32,10 +32,17 @@ describe("sitemap", () => {
     expect(lib?.alternates?.languages?.["x-default"]).toMatch(/\/uz\/library\/otkan-kunlar$/);
   });
 
-  it("o'yin mavzulari sitemap'da (4 tilda)", async () => {
+  it("kitob, kutubxona va o'yin sahifalari faqat uz va ru'da", async () => {
     const urls = (await sitemap()).map((entry) => entry.url);
-    const topic = urls.filter((url) => url.endsWith("/games/1-kvadrat-funksiya-30b4b657799d"));
-    expect(topic).toHaveLength(4);
+    for (const path of [
+      "/games/1-kvadrat-funksiya-30b4b657799d",
+      "/textbooks/9/9-sinf-algebra",
+      "/library/otkan-kunlar",
+    ]) {
+      const found = urls.filter((url) => url.endsWith(path));
+      expect(found.map((url) => new URL(url).pathname.split("/")[1]).sort()).toEqual(["ru", "uz"]);
+    }
+    expect(urls.some((url) => url.endsWith("/en/games"))).toBe(true);
   });
 
   it("faqat kitobi bor sinflar sitemap'da", async () => {
