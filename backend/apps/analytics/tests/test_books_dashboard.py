@@ -52,7 +52,6 @@ def test_totals_top_attention_and_coverage(catalog):
         "fizika": 0,
     }
     assert {row["grade"]: row["books"] for row in data["by_grade"]}[9] == 2
-    assert data["library"]["total"] == 0
 
 
 def test_invalid_period_falls_back(catalog):

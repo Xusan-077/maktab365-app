@@ -131,35 +131,6 @@ class BooksCoverageGradeSerializer(serializers.Serializer):
     subjects = BooksCoverageSubjectSerializer(many=True)
 
 
-class LibraryTypeStatSerializer(serializers.Serializer):
-    id = serializers.UUIDField(allow_null=True)
-    name = LocalizedField(allow_null=True)
-    books = serializers.IntegerField()
-    published = serializers.IntegerField()
-
-
-class LibraryLanguageStatSerializer(serializers.Serializer):
-    language = serializers.CharField()
-    books = serializers.IntegerField()
-
-
-class LibraryTopBookSerializer(serializers.Serializer):
-    id = serializers.UUIDField()
-    title = serializers.CharField()
-    author = serializers.CharField()
-    readers = serializers.IntegerField()
-
-
-class LibraryDashboardSerializer(serializers.Serializer):
-    total = serializers.IntegerField()
-    published = serializers.IntegerField()
-    readers = serializers.IntegerField()
-    bookmarks = serializers.IntegerField()
-    by_type = LibraryTypeStatSerializer(many=True)
-    by_language = LibraryLanguageStatSerializer(many=True)
-    top = LibraryTopBookSerializer(many=True)
-
-
 class BooksDashboardSerializer(serializers.Serializer):
     days = serializers.IntegerField()
     totals = BooksDashboardTotalsSerializer()
@@ -170,7 +141,6 @@ class BooksDashboardSerializer(serializers.Serializer):
     top_pages = BooksDashboardPageSerializer(many=True)
     attention = BooksDashboardAttentionSerializer(many=True)
     coverage = BooksCoverageGradeSerializer(many=True)
-    library = LibraryDashboardSerializer()
 
 
 # --- Admin bosh sahifasi (`GET admin/dashboard/overview/`) ---

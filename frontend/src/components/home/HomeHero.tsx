@@ -5,7 +5,7 @@ import { buttonVariants } from "@/components/ui/Button";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { getPathname, Link } from "@/lib/i18n/navigation";
-import { gradePath, readerPath, ROUTES } from "@/lib/utils/routes";
+import { gradePath, pdfBookPath, ROUTES } from "@/lib/utils/routes";
 import { GRADES } from "@/types/catalog";
 import { CurvedWall } from "./CurvedWall";
 import { wallOffset, type WallBook } from "./wall";
@@ -79,7 +79,7 @@ export function HomeHero({ bookCount, books }: { bookCount: number | null; books
             return (
               <Link
                 key={book.id}
-                href={readerPath(book)}
+                href={pdfBookPath(book)}
                 aria-hidden={repeated || undefined}
                 tabIndex={repeated ? -1 : undefined}
                 aria-label={tw("open", { title: subject, grade: book.grade })}

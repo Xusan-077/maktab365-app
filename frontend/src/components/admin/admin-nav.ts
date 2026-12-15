@@ -1,6 +1,5 @@
 import {
   BarChart3,
-  BookMarked,
   BookOpen,
   Gamepad2,
   Inbox,
@@ -60,13 +59,12 @@ const ITEMS: AdminNavItem[] = [
     allowed: () => true,
   },
   {
-    // Maktab darsliklari, Kutubxona va kitoblar analitikasi — bitta sahifaning tablari.
+    // Maktab darsliklari va kitoblar analitikasi — bitta sahifaning tablari.
     key: "books",
     primary: true,
     href: ADMIN_ROUTES.pdfBooks,
     icon: BookOpen,
-    isActive: (pathname) =>
-      within(ADMIN_ROUTES.pdfBooks)(pathname) || within(ADMIN_ROUTES.library)(pathname),
+    isActive: within(ADMIN_ROUTES.pdfBooks),
     allowed: () => true,
     children: [
       {
@@ -75,14 +73,6 @@ const ITEMS: AdminNavItem[] = [
         href: ADMIN_ROUTES.pdfBooks,
         isActive: (pathname, params) =>
           pathname === ADMIN_ROUTES.pdfBooks && booksAdminSection(params) === "textbooks",
-      },
-      {
-        key: "library",
-        icon: BookMarked,
-        href: `${ADMIN_ROUTES.pdfBooks}${booksSectionQuery("library")}`,
-        isActive: (pathname, params) =>
-          within(ADMIN_ROUTES.library)(pathname) ||
-          (pathname === ADMIN_ROUTES.pdfBooks && booksAdminSection(params) === "library"),
       },
       {
         key: "booksAnalytics",

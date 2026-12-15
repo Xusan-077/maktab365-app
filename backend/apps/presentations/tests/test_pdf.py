@@ -285,7 +285,7 @@ def test_upload_optimizes_pdf_for_range_loading(
 def test_upload_keeps_original_when_optimize_fails(
     pdf_deck, editor, django_capture_on_commit_callbacks, monkeypatch
 ):
-    monkeypatch.setattr("apps.books.pdfmeta.optimize", lambda handle, dest: False)
+    monkeypatch.setattr("apps.content.pdfmeta.optimize", lambda handle, dest: False)
     upload(editor, pdf_deck, django_capture_on_commit_callbacks, pages=2)
     pdf_deck.refresh_from_db()
     assert _stored(pdf_deck).startswith(b"%PDF-")

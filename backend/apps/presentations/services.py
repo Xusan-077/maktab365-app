@@ -18,7 +18,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 from rest_framework.exceptions import APIException, NotFound, ValidationError
 
-from apps.books import pdfmeta
+from apps.content import pdfmeta
 from apps.content.admin_services import UploadError, sniff_mime
 from apps.content.cache import is_staff
 from apps.content.models import PdfBookChapter, Subject
@@ -407,7 +407,7 @@ def _inspect_stored_pdf(key: str) -> tuple[int, int]:
 
 
 def optimize_stored_pdf(presentation_id, key: str) -> tuple[str, int] | None:
-    """PDF'ni pdf.js Range bilan tez ochiladigan shaklda qayta yozadi (`books.pdfmeta.optimize`:
+    """PDF'ni pdf.js Range bilan tez ochiladigan shaklda qayta yozadi (`pdfmeta.optimize`:
     qpdf, object streams; mazmun o'zgarmaydi) va yangi kalit bilan saqlaydi: `(kalit, hajm)`.
 
     Asl fayllarda sahifa obyektlari fayl bo'ylab sochilgan bo'ladi va pdf.js hujjatni ochishning

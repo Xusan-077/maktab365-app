@@ -5,7 +5,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
   ArrowDownRight,
   ArrowUpRight,
-  BookMarked,
   BookOpen,
   Download,
   Files,
@@ -292,7 +291,6 @@ function UsersPanel({ data }: { data: AdminOverview }) {
 
 const CONTENT_META = {
   textbooks: { icon: BookOpen, href: ADMIN_ROUTES.pdfBooks },
-  library: { icon: BookMarked, href: ADMIN_ROUTES.libraryList },
   presentations: { icon: Presentation, href: ADMIN_ROUTES.presentations },
   games: { icon: Gamepad2, href: ADMIN_ROUTES.games },
 } as const;

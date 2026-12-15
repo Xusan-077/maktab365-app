@@ -51,9 +51,6 @@ export function SiteFooter({ showPresentations = true }: { showPresentations?: b
               {tn("presentations")}
             </Link>
           )}
-          <Link href={ROUTES.books} className={linkClasses}>
-            {t("library")}
-          </Link>
           <Link href={ROUTES.games} className={linkClasses}>
             {tn("games")}
           </Link>

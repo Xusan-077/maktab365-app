@@ -1,12 +1,11 @@
 """Admin «Kitoblar → Analitika»: darsliklar (anonim ochilish/yuklab olish/bet sanagichlari,
-o'quvchilar jarayoni, kontent holati, sinf × fan qamrovi) va Kutubxona. Faqat o'qiydi."""
+o'quvchilar jarayoni, kontent holati, sinf × fan qamrovi). Faqat o'qiydi."""
 
 from collections import defaultdict
 from datetime import timedelta
 
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Sum
 
-from apps.books.models import Book, Bookmark, UserBookProgress
 from apps.content.models import PdfBook, PdfBookChapter, PdfBookStatus, Subject
 from apps.learning.models import PdfBookmark, PdfReadProgress
 
@@ -18,7 +17,6 @@ DEFAULT_PERIOD = 30
 TOP_BOOKS = 10
 TOP_PAGES = 10
 ATTENTION_LIMIT = 20
-LIBRARY_TOP = 5
 GRADES = range(1, 12)
 # Kamchilik kodlari (`book_problems` tartibi bilan; OpenAPI'da `BookProblemEnum`).
 PROBLEMS = (
@@ -93,53 +91,6 @@ def _coverage(books: list[PdfBook]) -> list[dict]:
             }
         )
     return result
-
-
-def _library(start) -> dict:
-    books = Book.objects.select_related("book_type")
-    total = books.count()
-    by_type = (
-        books.values("book_type_id", "book_type__name")
-        .annotate(n=Count("id"), published=Count("id", filter=Q(is_published=True)))
-        .order_by("-n", "book_type__name")
-    )
-    by_language = books.values("language").annotate(n=Count("id")).order_by("-n", "language")
-    readers = dict(
-        UserBookProgress.objects.values("book_id")
-        .annotate(n=Count("user_id", distinct=True))
-        .values_list("book_id", "n")
-    )
-    top_ids = sorted(readers, key=lambda pk: (-readers[pk], str(pk)))[:LIBRARY_TOP]
-    top_books = {book.pk: book for book in books.filter(pk__in=top_ids)}
-    return {
-        "total": total,
-        "published": books.filter(is_published=True).count(),
-        "readers": UserBookProgress.objects.filter(updated_at__date__gte=start)
-        .values("user_id")
-        .distinct()
-        .count(),
-        "bookmarks": Bookmark.objects.count(),
-        "by_type": [
-            {
-                "id": row["book_type_id"],
-                "name": row["book_type__name"],
-                "books": row["n"],
-                "published": row["published"],
-            }
-            for row in by_type
-        ],
-        "by_language": [{"language": row["language"], "books": row["n"]} for row in by_language],
-        "top": [
-            {
-                "id": pk,
-                "title": top_books[pk].title,
-                "author": top_books[pk].author,
-                "readers": readers[pk],
-            }
-            for pk in top_ids
-            if pk in top_books
-        ],
-    }
 
 
 def dashboard(days: int = DEFAULT_PERIOD) -> dict:
@@ -263,5 +214,4 @@ def dashboard(days: int = DEFAULT_PERIOD) -> dict:
         ],
         "attention": [_book_row(book, problems=problems[book.pk]) for book in attention],
         "coverage": _coverage(books),
-        "library": _library(start),
     }

@@ -10,7 +10,6 @@ describe("englishPath", () => {
       "/student/textbooks/9/9-sinf-algebra/test/abc",
     ],
     ["/darsliklar/9/9-sinf-algebra/oqish", "/textbooks/9/9-sinf-algebra/read"],
-    ["/kutubxona/otkan-kunlar/oqish/", "/library/otkan-kunlar/read"],
     ["/parolni-tiklash", "/reset-password"],
     ["/email-tasdiqlash", "/verify-email"],
     ["/games/soz-oyini/en/a1", "/games/word-game/en/a1"],

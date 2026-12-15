@@ -13,10 +13,9 @@ import {
   legacyBookTarget,
   legacyGradeRedirect,
 } from "@/lib/pdf/legacy-redirect";
-import { libraryPageRef, parseBookRef } from "@/lib/books/ref";
 import { GRADES } from "@/types/catalog";
 import { englishPath } from "@/lib/utils/legacy-paths";
-import { libraryBookPath, pdfBookPath } from "@/lib/utils/routes";
+import { pdfBookPath } from "@/lib/utils/routes";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -60,38 +59,6 @@ async function bookPageCheck(
     if (book.grade !== ref.grade) {
       return NextResponse.redirect(new URL(`/${locale}${pdfBookPath(book)}`, origin), 308);
     }
-  } catch {
-    // Backend javob bermadi: tekshiruvsiz davom etamiz (sahifa o'zi notFound() qiladi).
-  }
-  return null;
-}
-
-/**
- * Kutubxona kitobi sahifasi (`/library/<ref>`) uchun haqiqiy HTTP holati (sahifa streaming bilan
- * keladi — o'zi status bera olmaydi): yo'q kitob — 404, eski UUID havola — slug manziliga 308.
- * Backend javob bermasa (tarmoq, 5xx) so'rov sahifaga o'tadi.
- */
-async function libraryPageCheck(
-  ref: string,
-  locale: string,
-  origin: string,
-): Promise<NextResponse | null> {
-  const notFoundResponse = () =>
-    NextResponse.rewrite(new URL(`/${locale}/not-found-library`, origin));
-  const parsed = parseBookRef(ref);
-  if (!parsed) return notFoundResponse();
-  const endpoint =
-    parsed.kind === "id"
-      ? `/api/v1/books/${parsed.value}/`
-      : `/api/v1/books/by-slug/${encodeURIComponent(parsed.value)}/`;
-  try {
-    const response = await fetch(`${resolveBaseUrl()}${endpoint}`, {
-      signal: AbortSignal.timeout(3000),
-    });
-    if (response.status === 404) return notFoundResponse();
-    if (!response.ok || parsed.kind === "slug") return null;
-    const book = (await response.json()) as { slug: string };
-    return NextResponse.redirect(new URL(`/${locale}${libraryBookPath(book.slug)}`, origin), 308);
   } catch {
     // Backend javob bermadi: tekshiruvsiz davom etamiz (sahifa o'zi notFound() qiladi).
   }
@@ -163,11 +130,6 @@ export default auth(async (request) => {
   const bookRef = bookPageRef(bare);
   if (bookRef) {
     const checked = await bookPageCheck(bookRef, locale, origin);
-    if (checked) return checked;
-  }
-  const libraryRef = libraryPageRef(bare);
-  if (libraryRef) {
-    const checked = await libraryPageCheck(libraryRef, locale, origin);
     if (checked) return checked;
   }
   const gameTopic = GAME_TOPIC_PATH.exec(bare);

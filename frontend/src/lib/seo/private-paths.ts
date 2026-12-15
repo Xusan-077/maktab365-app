@@ -16,7 +16,7 @@ export const PRIVATE_PATHS = [
   "/offline",
 ] as const;
 
-/** O'qish oynalari: `/textbooks/N/<slug>/read`, `/library/<slug>/read`, taqdimot, o'yin natijasi. */
+/** O'qish oynalari: `/textbooks/N/<slug>/read`, taqdimot, o'yin natijasi. */
 export const PRIVATE_PATTERNS = ["/*/read", "/*/presentation/", "/*/result"] as const;
 
 export const ROBOTS_DISALLOW = [

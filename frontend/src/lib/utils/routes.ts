@@ -47,8 +47,6 @@ export const ROUTES = {
   presentations: "/presentations",
   /** Taqdimot sahifasi bazasi (`/presentation/<id>`); katalog — `presentations`, `/presentation` unga 308. */
   decks: "/presentation",
-  /** Kutubxona (maktab darsliklaridan boshqa barcha kitoblar). */
-  books: "/library",
 } as const;
 
 /** Faqat shu yo'llar (va ichkilari) sessiya talab qiladi; qolgan hamma sahifa ochiq. */
@@ -177,18 +175,6 @@ export const teacherGamePaths = {
   edit: (id: string) => `${ROUTES.teacherGames}/${id}/edit`,
   play: (id: string) => `${ROUTES.teacherGames}/${id}/play`,
 };
-
-/** Kutubxona kitobi: `/library/<slug>`. */
-export const libraryBookPath = (slug: string) => `${ROUTES.books}/${slug}`;
-
-/** Kutubxona o'qish oynasi: `/library/<slug>/read[?bet=N]`. */
-export const libraryReaderPath = (slug: string, page?: number) =>
-  `${libraryBookPath(slug)}/read${page && page > 1 ? `?bet=${page}` : ""}`;
-
-/** Id bilan havola (kitob slug'i qo'lda bo'lmagan joylar: yozuvlar, o'qish paneli); sahifa slug'ga yo'naltiradi. */
-export const bookPath = (idOrSlug: string) => `${ROUTES.books}/${idOrSlug}`;
-export const bookReaderPath = (idOrSlug: string, page?: number) =>
-  libraryReaderPath(idOrSlug, page);
 
 /** So'z o'yinidan qaytish: `/games` dagi oyna; to'plam o'yinida — to'plamlar qadami. */
 export const wordReturnPath = (settings: {

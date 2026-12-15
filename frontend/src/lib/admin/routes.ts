@@ -6,12 +6,6 @@ export const ADMIN_ROUTES = {
   pdfBooks: `${ROUTES.admin}/books`,
   newPdfBook: `${ROUTES.admin}/books/new`,
   bulkPdfBooks: `${ROUTES.admin}/books/bulk`,
-  /** Kutubxona kitoblari yo'llari prefiksi (`/new`, `/types`, `/<id>`); ro'yxat — `libraryList`. */
-  library: `${ROUTES.admin}/library`,
-  /** «Kitoblar → Kutubxona» tabi. */
-  libraryList: `${ROUTES.admin}/books?bolim=kutubxona`,
-  newLibraryBook: `${ROUTES.admin}/library/new`,
-  libraryTypes: `${ROUTES.admin}/library/types`,
   subjects: `${ROUTES.admin}/subjects`,
   schools: `${ROUTES.admin}/schools`,
   /** «Kitoblar → Analitika» tabi. */
@@ -34,9 +28,6 @@ export const adminPdfBookPreviewPath = (id: string) => `${adminPdfBookPath(id)}/
 /** Mavzu (mundarija bo'limi) materiallari: Xulosa, Taqdimot… */
 export const adminTopicPath = (bookId: string, topicId: string) =>
   `${adminPdfBookPath(bookId)}/topic/${topicId}`;
-
-/** Kutubxona (kitoblar bo'limi) kitobi: `/admin/library/<id>`. */
-export const adminLibraryBookPath = (id: string) => `${ADMIN_ROUTES.library}/${id}`;
 
 /** O'yin mavzusi: `/admin/games/<id>`; `returnTo` — "Orqaga" manzili (`?qaytish=`). */
 export const adminGameTopicPath = (id: string, returnTo?: string) =>

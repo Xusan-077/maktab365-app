@@ -201,17 +201,6 @@ OCR_LANGUAGES = env("OCR_LANGUAGES", default="uzb+rus")  # tesseract: uzb, uzb_c
 # Admin yuklash endpointlari (init/upload/complete): foydalanuvchi bo'yicha.
 PDF_UPLOAD_THROTTLE_RATE = env("PDF_UPLOAD_THROTTLE_RATE", default="60/hour")
 
-# Kitoblar kutubxonasi (`apps/books`): PDF hajmi chegarasi. PDF yuklash tugagach so'rov ichida
-# sinxron tekshiriladi, shuning uchun cheksiz emas.
-BOOK_PDF_MAX_BYTES = env.int("BOOK_PDF_MAX_BYTES", default=200 * 1024 * 1024)
-# Yuklashda PDF qayta yoziladi (qpdf/pikepdf, object streams): sahifa lug'atlari bir joyga yig'iladi
-# va PDF.js Range bilan faqat kerakli bo'laklarni oladi. (Linearize QILINMAYDI: PDF.js hint
-# jadvallaridan foydalanmaydi va linearize qilingan faylni deyarli to'liq yuklaydi.) MAX dan kattasi
-# so'rov vaqt chegarasi (gunicorn) uchun qayta yozilmaydi; optimallashtirilmagan va WARN dan katta
-# kitob uchun adminga ogohlantirish chiqadi.
-BOOK_OPTIMIZE_MAX_BYTES = env.int("BOOK_OPTIMIZE_MAX_BYTES", default=120 * 1024 * 1024)
-BOOK_OPTIMIZE_WARN_BYTES = env.int("BOOK_OPTIMIZE_WARN_BYTES", default=20 * 1024 * 1024)
-
 # --- Ochiq kontent API ---
 # Ochiq ro'yxatlar doim faqat nashr qilingan kitoblar (`PdfBook.objects.published()`); draft'ni
 # ochiq ko'rsatish sozlamasi yo'q (avvalgi `SHOW_DRAFTS_PUBLICLY` olib tashlangan).
@@ -339,9 +328,7 @@ SPECTACULAR_SETTINGS = {
         "GameTopicKindEnum": "apps.games.models.TopicKind.choices",
         "SupportKindEnum": "apps.support.models.Kind.choices",
         "SupportStatusEnum": "apps.support.models.Status.choices",
-        "ReadingModeEnum": "apps.books.models.ReadingMode.choices",
         "FontEnum": "apps.presentations.pptx_rules.FONT_CHOICES",
-        "BookStatusEnum": "apps.books.models.BookStatus.choices",
         "BookProblemEnum": "apps.analytics.dashboard.PROBLEMS",
         "OverviewSectionEnum": "apps.analytics.overview.SECTIONS",
         "PresentationThemeEnum": "apps.presentations.models.ThemeChoices.choices",

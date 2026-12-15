@@ -2,8 +2,7 @@
   "meta": {
     "title": "darslik365 — textbooks for grades 1–11",
     "description": "Read grade 1–11 textbooks online, page by page. Free, for students and teachers.",
-    "keywords": "school textbooks, grade 1-11 textbooks, free online textbooks, math textbook, study notes, tests, IDC",
-    "libraryKeywords": "online library, free books, study aids, test collections, read books online"
+    "keywords": "school textbooks, grade 1-11 textbooks, free online textbooks, math textbook, study notes, tests, IDC"
   },
   "brand": {
     "name": "darslik365",
@@ -296,7 +295,6 @@
     "goToCabinet": "Go to dashboard",
     "goToTeacher": "Go to teacher panel",
     "games": "Games",
-    "books": "Library",
     "presentations": "Presentations"
   },
   "search": {
@@ -757,10 +755,6 @@
         "title": "Classroom games",
         "text": "Mystery Box, Wheel of Fortune and Tug of War — compete in teams with the whole class."
       },
-      "library": {
-        "title": "Library",
-        "text": "A collection of books for extra reading beyond the textbooks."
-      },
       "offline": {
         "title": "Offline reading",
         "text": "Save the textbook you need to your device and open it without internet."
@@ -1003,7 +997,6 @@
     "nav": {
       "sections": {
         "textbooks": "School textbooks",
-        "library": "Library",
         "booksAnalytics": "Analytics",
         "gamesDashboard": "Analytics",
         "gameTopics": "Topics",
@@ -1023,7 +1016,6 @@
       "openSite": "Open site",
       "newMessages": "{count, plural, one {# new message} other {# new messages}}",
       "textbooks": "School textbooks",
-      "library": "Library",
       "games": "Games",
       "presentations": "Presentations",
       "deckAdd": "Add presentation",
@@ -1789,138 +1781,6 @@
         "invalid": "Invalid value"
       }
     },
-    "library": {
-      "title": "Library",
-      "description": "Fiction, maths, test and other books. Upload a PDF and the pages are turned into images.",
-      "metaTitle": "Library",
-      "add": "Add a book",
-      "searchLabel": "Search by title or author",
-      "filters": {
-        "allTypes": "All types",
-        "allStatuses": "All statuses",
-        "typesLabel": "Book types",
-        "clear": "Clear filters"
-      },
-      "empty": "No books yet. Add the first one.",
-      "emptyFiltered": "No books match these filters.",
-      "edit": "Edit",
-      "untitled": "Untitled",
-      "statusLabel": "Status",
-      "status": {
-        "ready": "Ready",
-        "failed": "Failed",
-        "noFile": "No PDF uploaded"
-      },
-      "errors": {
-        "no_file": "No PDF uploaded.",
-        "invalid_pdf": "The PDF is damaged or cannot be opened. Upload another file."
-      },
-      "form": {
-        "newTitle": "New book",
-        "editTitle": "Edit book",
-        "back": "Back to the library",
-        "details": "Details",
-        "titleLabel": "Title",
-        "authorLabel": "Author",
-        "typeLabel": "Type",
-        "gradeLabel": "Grade",
-        "noGrade": "No grade",
-        "languageLabel": "Language",
-        "descriptionLabel": "Description",
-        "save": "Save",
-        "saveAndContinue": "Save and upload PDF",
-        "saved": "Saved",
-        "created": "Book created. Now upload the PDF.",
-        "titleRequired": "Required field",
-        "titleTooLong": "Up to 255 characters",
-        "authorTooLong": "Up to 255 characters",
-        "descriptionTooLong": "Up to 4000 characters",
-        "chapterTitleRequired": "Enter a section title",
-        "chapterTitleTooLong": "Up to 200 characters",
-        "chapterPageInvalid": "Page numbers start at 1",
-        "readingModeLabel": "Reading mode",
-        "readingModes": {
-          "standard": "Standard",
-          "fiction": "Fiction text",
-          "math": "Math (solutions)",
-          "test": "Test collection (key)"
-        },
-        "requiredHint": "Required field",
-        "typeHint": "If not selected, the book goes to “Other”"
-      },
-      "file": {
-        "title": "PDF file",
-        "choose": "Choose PDF",
-        "replace": "Replace PDF",
-        "uploading": "Uploading… {percent}%",
-        "cancel": "Cancel",
-        "uploaded": "PDF uploaded and checked.",
-        "ready": "{pages} pages · {size}",
-        "hint": "PDF only, up to 200 MB. Page count and cover are detected automatically after upload.",
-        "notPdf": "Choose a PDF file.",
-        "slowOpen": "This PDF is very large or has a non-standard structure, so it wasn't optimized for fast opening and pages may open slowly. Reduce its size (e.g. lower the image quality), re-save it and upload it again.",
-        "processingTimeout": "Checking the file took too long: the PDF is too large. Reduce its size (e.g. lower image quality) and upload it again."
-      },
-      "cover": {
-        "title": "Cover",
-        "auto": "Automatic, from the first page",
-        "upload": "Upload an image",
-        "useAuto": "Automatic cover",
-        "hint": "JPG, PNG or WebP, up to 5 MB. A 2:3 ratio works best.",
-        "invalid": "Only a JPG, PNG or WebP image up to 5 MB.",
-        "pendingImage": "New image selected — applied when you save.",
-        "pendingAuto": "On save, the cover will be taken from page 1 of the PDF."
-      },
-      "chapters": {
-        "title": "Contents",
-        "add": "Add a section",
-        "remove": "Remove section",
-        "titleLabel": "Section title",
-        "pageLabel": "Starting page",
-        "empty": "No contents yet. Sections let readers jump straight to a place.",
-        "bulkHint": "One per line: the title with its starting page at the end — “1. Introduction ........ 5”. You can paste the contents from a PDF or document; lines are added to the end of the list.",
-        "bulkPlaceholder": "Introduction ........ 3\nChapter I. Basic ideas ... 7\n1.1. Definitions ... 8\nChapter II. Exercises ... 24"
-      },
-      "publish": {
-        "title": "Publishing",
-        "published": "The book is visible on the site.",
-        "draft": "The book is not visible on the site yet.",
-        "notReady": "To publish, upload a PDF and wait until the pages are ready.",
-        "publish": "Publish",
-        "unpublish": "Unpublish",
-        "publishedToast": "Book published",
-        "unpublishedToast": "Book unpublished"
-      },
-      "delete": {
-        "button": "Delete book",
-        "title": "Delete this book?",
-        "description": "“{title}” and all its pages will be removed. This cannot be undone.",
-        "confirm": "Delete",
-        "done": "Book deleted"
-      },
-      "manageTypes": "Manage types",
-      "types": {
-        "metaTitle": "Book types",
-        "title": "Book types",
-        "description": "Catalog groups for books. An empty type can be deleted; the system type cannot.",
-        "back": "Back to library",
-        "add": "Add type",
-        "createTitle": "New type",
-        "editTitle": "Edit type",
-        "name": "Name",
-        "nameRequired": "Required field",
-        "order": "Order",
-        "orderHint": "Lower numbers appear first.",
-        "active": "Visible on the site",
-        "activeHint": "If off, the type and its books are hidden from the catalog.",
-        "system": "System type",
-        "systemHint": "A system type cannot be deleted",
-        "inactive": "hidden",
-        "meta": "{count} books · order {order}",
-        "deleteTitle": "Delete type",
-        "deleteText": "The type “{name}” will be deleted. This cannot be undone."
-      }
-    },
     "downloads": {
       "pdf": "Download PDF",
       "cover": "Download cover",
@@ -2155,7 +2015,6 @@
     "booksTabs": {
       "label": "Book sections",
       "textbooks": "School textbooks",
-      "library": "Library",
       "analytics": "Analytics"
     },
     "booksDashboard": {
@@ -2236,31 +2095,6 @@
         "draftOnly": "draft only",
         "missing": "no textbook",
         "noSubjects": "No subjects assigned to this grade."
-      },
-      "library": {
-        "title": "Library",
-        "subtitle": "Fiction, test and other books",
-        "total": "Books",
-        "totalHint": "{published} on site",
-        "readers": "Readers",
-        "readersHint": "Read in the period",
-        "bookmarks": "Bookmarks",
-        "bookmarksHint": "All time",
-        "types": "Types",
-        "typesHint": "Types with books",
-        "byType": "By type",
-        "byLanguage": "By language",
-        "top": "Most readers",
-        "topEmpty": "No books read yet.",
-        "empty": "No books yet.",
-        "noType": "No type",
-        "typeValue": "{books} · {published} on site",
-        "readersCount": "{count} readers",
-        "languages": {
-          "uz": "Uzbek",
-          "ru": "Russian",
-          "en": "English"
-        }
       }
     },
     "overview": {
@@ -2322,7 +2156,6 @@
         "barLabel": "{section}: {ready} ready, {problems} with issues, {draft} not ready",
         "sections": {
           "textbooks": "School textbooks",
-          "library": "Library",
           "presentations": "Presentations",
           "games": "Game topics"
         },
@@ -2331,7 +2164,6 @@
           "problems": "With issues",
           "draft": "Not ready",
           "problems_textbooks": "No contents or text layer",
-          "problems_library": "With issues",
           "problems_presentations": "Render failed",
           "problems_games": "Not enough questions"
         }
@@ -3221,7 +3053,6 @@
       "terms": "Terms of use",
       "privacy": "Privacy policy",
       "legal": "Legal",
-      "library": "Library",
       "grades": "By grade",
       "top": "Back to top"
     },
@@ -3801,89 +3632,6 @@
       "topicsPartial": "{count}+ topics",
       "chapter": "Chapter"
     }
-  },
-  "books": {
-    "metaTitle": "Library — free books online",
-    "metaDescription": "Study aids, math and test collections. Read online, take notes and draw on the pages. Free.",
-    "title": "Books",
-    "searchLabel": "Search by title or author",
-    "searchPlaceholder": "Title or author",
-    "typesLabel": "Book type",
-    "types": {
-      "all": "All",
-      "textbook": "Textbooks",
-      "fiction": "Fiction",
-      "math": "Maths",
-      "test": "Tests",
-      "other": "Other"
-    },
-    "typeName": {
-      "textbook": "Textbook",
-      "fiction": "Fiction",
-      "math": "Maths",
-      "test": "Test collection",
-      "other": "Other"
-    },
-    "grade": "Grade",
-    "allGrades": "All grades",
-    "gradeLabel": "Grade {grade}",
-    "language": "Language",
-    "allLanguages": "All languages",
-    "languages": {
-      "uz": "Uzbek",
-      "ru": "Russian",
-      "en": "English"
-    },
-    "count": "{count, plural, one {# book} other {# books}}",
-    "results": "Results",
-    "emptyTitle": "No books found",
-    "emptyText": "Change the filters or clear them all.",
-    "emptyAll": "Books will be added soon.",
-    "reset": "Clear filters",
-    "errorText": "Could not load the books. Check your connection and try again.",
-    "retry": "Try again",
-    "pages": "{count, plural, one {# page} other {# pages}}",
-    "cover": "Cover of {title}",
-    "detail": {
-      "metaDescription": "{title} by {author}. Read online.",
-      "by": "By {author}",
-      "start": "Start reading",
-      "about": "About this book",
-      "contents": "Contents",
-      "contentsPage": "page {page}",
-      "noContents": "This book has no table of contents.",
-      "facts": "Book details",
-      "notFoundTitle": "Book not found",
-      "notFoundText": "The book was removed or the link is wrong.",
-      "backToList": "All books",
-      "loadError": "Could not load the book. Try again.",
-      "resumeAt": "Continue (page {page})",
-      "read": "Read again",
-      "progress": "{percent}% read"
-    },
-    "reader": {
-      "emptyTitle": "This book isn't ready yet",
-      "emptyText": "Its pages are still being prepared, or it was unpublished."
-    },
-    "card": {
-      "progress": "{percent}% read",
-      "continue": "Page {page}"
-    },
-    "workspace": {
-      "colors": {
-        "ink": "Black (adapts to the background)",
-        "e5484d": "Red",
-        "3b82f6": "Blue",
-        "30a46c": "Green",
-        "f59e0b": "Orange",
-        "8e4ec6": "Purple",
-        "fde047": "Yellow",
-        "86efac": "Light green",
-        "f9a8d4": "Pink",
-        "93c5fd": "Light blue"
-      }
-    },
-    "intro": "Study aids, test collections and other books — read online for free."
   },
   "deck": {
     "loading": "Loading the presentation",

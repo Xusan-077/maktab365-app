@@ -65,15 +65,6 @@ const data = {
           ]
         : [],
   })),
-  library: {
-    total: 3,
-    published: 2,
-    readers: 1,
-    bookmarks: 1,
-    by_type: [{ id: "t1", name: { uz: "Badiiy" }, books: 3, published: 2 }],
-    by_language: [{ language: "uz", books: 3 }],
-    top: [{ id: "l1", title: "O'tkan kunlar", author: "A. Qodiriy", readers: 1 }],
-  },
 } as unknown as Dashboard;
 
 const booksDashboard = vi.fn(async () => data);
@@ -99,7 +90,7 @@ function setup() {
 }
 
 describe("BooksDashboard — kitoblar analitikasi", () => {
-  it("ko'rsatkichlar, top, kamchiliklar, qamrov va Kutubxona; davr almashadi", async () => {
+  it("ko'rsatkichlar, top, kamchiliklar, qamrov; davr almashadi", async () => {
     setup();
     await screen.findByTestId("books-dashboard");
     expect(booksDashboard).toHaveBeenLastCalledWith(30);
@@ -113,8 +104,6 @@ describe("BooksDashboard — kitoblar analitikasi", () => {
     const coverage = screen.getByTestId("books-coverage");
     expect(within(coverage).getByText("1 / 2 fan")).toBeTruthy();
     expect(within(coverage).getByText(t.coverage.missing)).toBeTruthy();
-    expect(screen.getByText("O'tkan kunlar")).toBeTruthy();
-    expect(within(screen.getByTestId("books-library")).getByText("3")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: t.lastDays.replace("{days}", "90") }));
     await waitFor(() => expect(booksDashboard).toHaveBeenLastCalledWith(90));

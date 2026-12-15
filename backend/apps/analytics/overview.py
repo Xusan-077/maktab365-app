@@ -12,7 +12,6 @@ from django.db.models.functions import Coalesce, TruncDate
 from django.utils import timezone
 
 from apps.accounts.models import Role, User
-from apps.books.models import Book
 from apps.content.models import PdfBook, PdfBookChapter, PdfBookStatus, Subject
 from apps.games.models import GameSession, GameTopic, Question
 from apps.games.services import playable_topics
@@ -31,7 +30,7 @@ TOP_SUBJECTS = 8
 # Kunlik qatorlar (frontend diagrammasi seriyalari shu tartibda).
 SERIES = ("book_opens", "deck_opens", "game_sessions", "downloads", "signups")
 # Kontent bo'limlari (OpenAPI'da `OverviewSectionEnum`).
-SECTIONS = ("textbooks", "library", "presentations", "games")
+SECTIONS = ("textbooks", "presentations", "games")
 
 
 def _window(days: int):
@@ -94,9 +93,6 @@ def _content() -> list[dict]:
     published = books.filter(status=PdfBookStatus.PUBLISHED).exclude(file="")
     textbooks_problems = published.filter(Q(has_text_layer=False) | ~Q(pk__in=with_toc)).count()
 
-    library = Book.objects.all()
-    library_ready = library.filter(is_published=True).count()
-
     decks = Presentation.objects.all()
     decks_ready = public_presentations().count()
     decks_failed = decks.filter(render_status="failed").count()
@@ -110,7 +106,6 @@ def _content() -> list[dict]:
     )
     rows = [
         ("textbooks", books.count(), published.count() - textbooks_problems, textbooks_problems),
-        ("library", library.count(), library_ready, 0),
         ("presentations", decks.count(), decks_ready, decks_failed),
         ("games", topics.count(), topics_ready, topics_partial),
     ]

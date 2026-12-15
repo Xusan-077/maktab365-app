@@ -60,7 +60,6 @@ const MOVED: { source: string; destination: string }[] = [
   { source: `/${LOCALE}/presentation`, destination: "/:locale/presentations" },
   { source: `/${LOCALE}/admin/presentation`, destination: "/:locale/admin/presentations" },
   { source: `/${LOCALE}/admin/presentations/:id`, destination: "/:locale/admin/presentations" },
-  { source: `/${LOCALE}/admin/library`, destination: "/:locale/admin/books?bolim=kutubxona" },
   // Admin: PDF kitoblar `/admin/kitoblar` ga ko'chdi, mavzu sahifalari yo'q
   { source: `/${LOCALE}/admin/pdf-kitoblar/yangi`, destination: "/:locale/admin/books/new" },
   { source: `/${LOCALE}/admin/pdf-kitoblar/:path*`, destination: "/:locale/admin/books/:path*" },
@@ -72,11 +71,6 @@ const MOVED: { source: string; destination: string }[] = [
   // Ikkinchi (shablonli) taqdimotlar katalogi yagona `/taqdimotlar` ga birlashdi; taqdimot
   // sahifasi `/taqdimot/<id>` qoladi.
   { source: `/${LOCALE}/taqdimot`, destination: "/:locale/presentations" },
-  // Kutubxona va Statistika — endi «Kitoblar» sahifasining tablari (`/kutubxona/<id>` qoladi).
-  {
-    source: `/${LOCALE}/admin/kutubxona`,
-    destination: "/:locale/admin/books?bolim=kutubxona",
-  },
   {
     source: `/${LOCALE}/admin/statistika`,
     destination: "/:locale/admin/books?bolim=analitika",
@@ -88,11 +82,6 @@ const MOVED: { source: string; destination: string }[] = [
   },
 ];
 
-/**
- * Kitoblar bo'limi "Kutubxona"ga birlashdi: eski `/kitoblar/...` havolalari 301 bilan (saqlangan
- * havolalar va qidiruv indeksi uchun). Query (`?bet=`) saqlanadi; `/kitoblar/<uuid>` sahifaning
- * o'zida slug'ga yo'naltiriladi.
- */
 /**
  * Bitta kanonik domen: `www` bilan ishlasak, `www`siz domen 301 bilan `www`ga o'tadi (https ni
  * Vercel o'zi majburlaydi). Domen `NEXT_PUBLIC_SITE_URL` dan; lokal/preview'da qoida yo'q.
@@ -119,12 +108,6 @@ function canonicalHostRedirects() {
   ];
 }
 
-const MOVED_301: { source: string; destination: string }[] = [
-  { source: `/${LOCALE}/kitoblar`, destination: "/:locale/library" },
-  { source: `/${LOCALE}/kitoblar/:ref/oqish`, destination: "/:locale/library/:ref/read" },
-  { source: `/${LOCALE}/kitoblar/:path*`, destination: "/:locale/library/:path*" },
-];
-
 const nextConfig: NextConfig = {
   /**
    * `cacheComponents` (PPR) O'CHIQ: Cloudflare Workers'da (OpenNext 1.20, Next 16.4) kesh eskirganda
@@ -145,7 +128,6 @@ const nextConfig: NextConfig = {
   },
   redirects: async () => [
     ...canonicalHostRedirects(),
-    ...MOVED_301.map((rule) => ({ ...rule, statusCode: 301 as const })),
     ...MOVED.map((rule) => ({ ...rule, permanent: true })),
   ],
   // Kirish sahifalari brauzer keshida turmasin: kirgan foydalanuvchini proxy har safar o'z paneliga

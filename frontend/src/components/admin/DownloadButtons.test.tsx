@@ -17,7 +17,7 @@ function setup(role: "admin" | "editor") {
   render(
     <NextIntlClientProvider locale="uz" messages={uz}>
       <AdminRoleProvider identity={{ role } as unknown as StaffIdentity}>
-        <DownloadButtons target={{ kind: "library", id: "b1" }} title="Kitob" hasFile hasCover />
+        <DownloadButtons target={{ kind: "textbook", id: "b1" }} title="Kitob" hasFile hasCover />
       </AdminRoleProvider>
     </NextIntlClientProvider>,
   );

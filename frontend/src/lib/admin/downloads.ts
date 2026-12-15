@@ -4,10 +4,9 @@ import { BFF_PREFIX } from "@/lib/auth/config";
  * FAQAT admin: PDF va muqovaning asl faylini yuklab olish. Foydalanuvchi interfeysida yuklab
  * olish yo'q; bu endpoint'lar backend'da `IsAdmin` bilan himoyalangan (editor/begona — 403).
  */
-export type DownloadTarget = { kind: "library" | "textbook"; id: string };
+export type DownloadTarget = { kind: "textbook"; id: string };
 
-const base = (target: DownloadTarget) =>
-  `${BFF_PREFIX}/api/v1/admin/${target.kind === "library" ? "books" : "pdf-books"}/${target.id}`;
+const base = (target: DownloadTarget) => `${BFF_PREFIX}/api/v1/admin/pdf-books/${target.id}`;
 
 export class DownloadError extends Error {
   constructor(readonly status: number) {

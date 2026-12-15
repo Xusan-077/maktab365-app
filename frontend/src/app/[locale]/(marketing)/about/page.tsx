@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BookOpen, Gamepad2, Library, Presentation, WifiOff } from "lucide-react";
+import { BookOpen, Gamepad2, Presentation, WifiOff } from "lucide-react";
 import { hasLocale, useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
@@ -20,7 +20,6 @@ const OFFER = [
   { key: "books", icon: BookOpen },
   { key: "presentations", icon: Presentation },
   { key: "games", icon: Gamepad2 },
-  { key: "library", icon: Library },
   { key: "offline", icon: WifiOff },
 ] as const;
 const AUDIENCE_KEYS = ["student", "teacher", "parent"] as const;

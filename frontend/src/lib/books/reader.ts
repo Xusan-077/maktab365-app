@@ -3,8 +3,6 @@
  * (Bet raqami, swipe va zoom uchun `lib/pdf/{page-nav,swipe,zoom}` qayta ishlatiladi.)
  */
 
-import type { BookChapter } from "./api";
-
 /** Joriy betdan keyingi nechta bet rasmi oldindan yuklanadi. */
 export const PREFETCH_AHEAD = 2;
 
@@ -24,7 +22,7 @@ export function resumeState(lastPage: number | null, total: number): ResumeState
 }
 
 /** Betga to'g'ri keladigan bo'lim: boshlanish beti shu betdan oshmagan oxirgisi. */
-export function currentChapter<T extends Pick<BookChapter, "start_page">>(
+export function currentChapter<T extends { start_page: number }>(
   chapters: readonly T[],
   page: number,
 ): T | null {

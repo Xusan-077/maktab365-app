@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { Link } from "@/lib/i18n/navigation";
 import type { PdfBook } from "@/lib/pdf-books/api";
-import { pdfBookPath, readerPath, type AppBase } from "@/lib/utils/routes";
+import { pdfBookPath, type AppBase } from "@/lib/utils/routes";
 import { BookCover } from "./BookCover";
 import { BookCoverProgress, BookMetaProgress } from "./BookProgress";
 
@@ -78,7 +78,7 @@ export function BookCard({ book, priority, sizes, base, showPages }: BookCardPro
   return (
     <div className="group flex flex-col gap-3 rounded-lg" data-testid="pdf-book-card">
       <Link
-        href={readerPath(book)}
+        href={pdfBookPath(book)}
         aria-label={t("readBook", { title })}
         className="rounded-lg"
         data-testid="pdf-book-card-read"
