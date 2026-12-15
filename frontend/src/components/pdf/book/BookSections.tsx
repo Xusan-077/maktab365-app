@@ -102,7 +102,7 @@ export function SameGradeList({
       </ul>
       <Link
         href={gradePath(current.grade, base)}
-        className="text-link text-sm font-semibold hover:underline"
+        className="text-link inline-flex min-h-11 items-center text-sm font-semibold hover:underline"
       >
         {t("all")} →
       </Link>
@@ -131,7 +131,7 @@ export function SimilarBooks({
         </h2>
         <Link
           href={gradePath(current.grade, base)}
-          className="text-link font-semibold hover:underline"
+          className="text-link inline-flex min-h-11 items-center font-semibold hover:underline"
         >
           {t("all")} →
         </Link>

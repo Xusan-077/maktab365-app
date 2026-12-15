@@ -11,7 +11,7 @@ import { GRADES } from "@/types/catalog";
 export const COPYRIGHT_YEAR = 2026;
 
 const linkClasses =
-  "text-muted hover:text-foreground flex min-h-9 items-center rounded-md text-sm transition-colors";
+  "text-muted hover:text-foreground flex min-h-11 items-center rounded-md text-sm transition-colors sm:min-h-9";
 const headingClasses = "text-xs font-semibold";
 
 /** Barcha ochiq sahifalarda bir xil: brend + 3 ustun, pastda © va huquqiy havolalar. */
@@ -62,16 +62,20 @@ export function SiteFooter({ showPresentations = true }: { showPresentations?: b
           </Link>
         </nav>
 
-        <nav aria-labelledby="site-footer-grades" className="flex flex-col gap-3">
+        <nav
+          aria-labelledby="site-footer-grades"
+          className="col-span-2 flex flex-col gap-3 lg:col-span-1"
+        >
           <span id="site-footer-grades" className={headingClasses}>
             {t("grades")}
           </span>
-          <ul className="grid grid-cols-4 gap-2">
+          <ul className="grid grid-cols-6 gap-2 sm:grid-cols-4">
+            {/* mobilda 6 ustun: 11 ta sinf 2 qatorga sig'adi, har tugma ≥44px */}
             {GRADES.map((grade) => (
               <li key={grade}>
                 <Link
                   href={gradePath(grade)}
-                  className="border-input-border text-muted hover:text-foreground hover:bg-subtle flex h-10 items-center justify-center rounded-lg border text-sm tabular-nums transition-colors"
+                  className="border-input-border text-muted hover:text-foreground hover:bg-subtle flex h-11 items-center justify-center rounded-lg border text-sm tabular-nums transition-colors"
                 >
                   {grade}
                 </Link>
@@ -104,7 +108,7 @@ export function SiteFooter({ showPresentations = true }: { showPresentations?: b
           <p>{t("copyright", { year: COPYRIGHT_YEAR })}</p>
           <a
             href="#"
-            className="hover:text-foreground flex min-h-9 items-center gap-1.5 rounded-md transition-colors"
+            className="hover:text-foreground flex min-h-11 items-center gap-1.5 rounded-md transition-colors sm:min-h-9"
           >
             <ArrowUp className="size-4" aria-hidden />
             {t("top")}

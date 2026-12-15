@@ -468,7 +468,7 @@ function SelectBase({
         data-invalid={invalid || undefined}
         className={cn(
           controlClasses,
-          "flex h-auto min-h-10 items-center gap-2 py-1 pr-2",
+          "flex h-auto min-h-10 items-center gap-2 py-1 pr-2 max-sm:min-h-11 max-sm:py-0",
           "focus-within:border-primary-300 data-[invalid=true]:border-danger",
           disabled && "hover:border-border cursor-not-allowed opacity-50",
           className,
@@ -496,7 +496,7 @@ function SelectBase({
           onClick={() => (open ? closePopup(false) : openPopup())}
           onKeyDown={onTriggerKeyDown}
           className={cn(
-            "flex min-h-8 min-w-16 flex-1 cursor-pointer items-center justify-between gap-2 text-left text-sm disabled:cursor-not-allowed",
+            "flex min-h-8 min-w-16 flex-1 cursor-pointer items-center justify-between gap-2 text-left text-sm disabled:cursor-not-allowed max-sm:min-h-11",
             display === null && "text-muted",
           )}
         >
