@@ -22,7 +22,7 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
                 {item.href && !last ? (
                   <Link
                     href={item.href}
-                    className="hover:text-foreground rounded-md hover:underline"
+                    className="hover:text-foreground -my-2.5 inline-block rounded-md py-2.5 hover:underline sm:my-0 sm:py-0"
                   >
                     {item.label}
                   </Link>

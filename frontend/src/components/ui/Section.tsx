@@ -59,4 +59,4 @@ export function Section({
 
 /** Bo'lim sarlavhasidagi «Barchasi →» havolasi uchun yagona stil. */
 export const sectionLinkClass =
-  "text-muted hover:text-foreground rounded-lg text-sm font-medium transition-colors";
+  "text-muted hover:text-foreground relative rounded-lg text-sm font-medium transition-colors max-sm:after:absolute max-sm:after:-inset-y-3 max-sm:after:-inset-x-2 max-sm:after:content-['']";

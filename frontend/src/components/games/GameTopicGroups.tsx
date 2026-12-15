@@ -215,7 +215,7 @@ function BookHeading({ group, query }: { group: GameTopicGroup; query?: string }
       {group.textbook && (
         <Link
           href={pdfBookPath({ grade: group.grade, slug: group.textbook.slug })}
-          className="text-link flex flex-none items-center gap-1 text-xs font-medium hover:underline"
+          className="text-link relative flex flex-none items-center gap-1 text-xs font-medium after:absolute after:-inset-x-2 after:-inset-y-3 after:content-[''] hover:underline"
         >
           <BookOpen className="size-3.5" aria-hidden />
           {t("groups.textbook")}
