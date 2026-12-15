@@ -264,6 +264,9 @@
     "wall": {
       "label": "Darsliklar devori",
       "open": "{title}, {grade}-sinf — o'qish"
+    },
+    "ring": {
+      "loadingLabel": "Darsliklar yuklanmoqda"
     }
   },
   "ui": {

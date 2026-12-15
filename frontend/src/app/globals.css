@@ -2254,3 +2254,39 @@ html[data-reader-open] body {
     }
   }
 }
+
+/* Bosh sahifa halqasi (`components/home/HeroIntro`). `html[data-ring]`: `on` — WebGL bor, `live` — halqa
+   ishlayapti (eski devor yashirin, joyi qoladi); `data-intro`: `skip` | `done` — kirish animatsiyasi
+   yo'q/tugagan, halqa hero'dagi karusel o'rnida sahifa bilan birga suriladi. JS ishlamasa qoplama va
+   yashirin devor 20 soniyadan keyin o'zi ochiladi. */
+.intro-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--color-background);
+  animation: intro-cover-failsafe 0s 20s forwards;
+}
+html[data-intro] .intro-cover {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  background: transparent;
+  animation: none;
+}
+html[data-ring="on"] .hero-wall-slot > * {
+  visibility: hidden;
+  animation: ring-wall-failsafe 0s 20s forwards;
+}
+html[data-ring="live"] .hero-wall-slot > * {
+  visibility: hidden;
+}
+@keyframes intro-cover-failsafe {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes ring-wall-failsafe {
+  to {
+    visibility: visible;
+  }
+}

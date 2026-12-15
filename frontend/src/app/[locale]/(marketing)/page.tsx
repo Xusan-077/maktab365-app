@@ -8,6 +8,7 @@ import { GamesBand } from "@/components/home/GamesBand";
 import { HomeSkeleton } from "@/components/home/HomeSkeleton";
 import { GroupsSection, LatestSection, TelegramBand } from "@/components/home/HomeSections";
 import { wallBooks } from "@/components/home/wall";
+import { HERO_BOOK_SLUGS } from "@/lib/hero-covers";
 import { StudentSection } from "@/components/home/StudentSection";
 import { TeacherSection } from "@/components/home/TeacherSection";
 import { JsonLd } from "@/components/pdf/JsonLd";
@@ -69,7 +70,10 @@ async function HomeContent({ params }: Pick<PageProps<"/[locale]">, "params">) {
     <>
       <JsonLd data={organizationJsonLd(SITE_URL, brand("name"), tm("description"))} />
       <JsonLd data={websiteJsonLd(SITE_URL, locale, brand("name"))} />
-      <HomeHero bookCount={allBooks?.length ?? null} books={wallBooks(allBooks ?? [])} />
+      <HomeHero
+        bookCount={allBooks?.length ?? null}
+        books={wallBooks(allBooks ?? [], HERO_BOOK_SLUGS)}
+      />
       <GamesBand />
       <StudentSection />
       <TeacherSection />

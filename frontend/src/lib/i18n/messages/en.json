@@ -264,6 +264,9 @@
     "wall": {
       "label": "Textbook wall",
       "open": "Read {title}, grade {grade}"
+    },
+    "ring": {
+      "loadingLabel": "Loading textbooks"
     }
   },
   "ui": {
