@@ -18,8 +18,6 @@ import * as THREE from "three";
  * functions in the `timeline` region below, so it can be tested as shipped.
  */
 
-const SITE = "https://kedhar-components.pages.dev/halo-ring-hero/";
-
 export type HaloRingStat = { value: number; decimals?: number; suffix?: string; label: string };
 export type HaloRingWord = { text: string; underline?: boolean };
 
@@ -31,7 +29,7 @@ export type HaloRingHeroProps = {
   /** Written in after the short name once it reaches the nav. */
   nameSuffix?: string;
   /** Portrait (9:16) images for the ring. 16 to 32 work best. */
-  cards?: string[];
+  cards: string[];
   /** Background shown once the ring closes. */
   sky?: string;
   /** Nav links. */
@@ -59,39 +57,6 @@ export type HaloRingHeroProps = {
   onIntroEnd?: () => void;
   className?: string;
 };
-
-const DEFAULT_CARDS = Array.from(
-  { length: 24 },
-  (_, i) => SITE + "card-" + String(i + 1).padStart(2, "0") + ".webp",
-);
-
-const DEFAULT_HEADLINE: HaloRingWord[][] = [
-  [
-    { text: "I build interfaces for " },
-    { text: "founders", underline: true },
-    { text: ", components for " },
-    { text: "developers", underline: true },
-  ],
-  [
-    { text: "and free kits for " },
-    { text: "students", underline: true },
-    { text: ". Or just " },
-    { text: "say hello", underline: true },
-    { text: "." },
-  ],
-];
-
-const DEFAULT_STATS: HaloRingStat[] = [
-  { value: 296, suffix: "+", label: "Components" },
-  { value: 84.6, decimals: 1, suffix: "K", label: "Installs" },
-  { value: 12.4, decimals: 1, suffix: "K", label: "Followers" },
-];
-
-const DEFAULT_LINKS = [
-  { label: "Work", href: "#work" },
-  { label: "Components", href: "#components" },
-  { label: "Notes", href: "#notes" },
-];
 
 // #region timeline
 // Seconds from the moment the pictures are ready. Read off the reference at 60 fps.
@@ -368,16 +333,16 @@ const reducedMotion = () =>
 
 export function HaloRingHero({
   height = "100svh",
-  name = "Kedhar",
-  nameSuffix = " Naidu",
-  cards = DEFAULT_CARDS,
-  sky = SITE + "sky.webp",
-  links = DEFAULT_LINKS,
-  headline = DEFAULT_HEADLINE,
-  stats = DEFAULT_STATS,
-  loadingLabel = "Loading work",
-  replayLabel = "Replay",
-  navLabel = "Primary",
+  name = "",
+  nameSuffix = "",
+  cards,
+  sky = "",
+  links = [],
+  headline = [],
+  stats = [],
+  loadingLabel = "",
+  replayLabel = "",
+  navLabel,
   chrome = true,
   paused = false,
   instant = false,
@@ -389,7 +354,7 @@ export function HaloRingHero({
   const canvasRef = React.useRef(null as HTMLCanvasElement | null);
   const skyRef = React.useRef(null as HTMLDivElement | null);
   const coverRef = React.useRef(null as HTMLDivElement | null);
-  const markRef = React.useRef(null as HTMLHeadingElement | null);
+  const markRef = React.useRef(null as HTMLDivElement | null);
   const countRef = React.useRef(null as HTMLDivElement | null);
   const navRef = React.useRef(null as HTMLDivElement | null);
   const barRef = React.useRef(null as HTMLDivElement | null);
@@ -841,7 +806,7 @@ export function HaloRingHero({
       </div>
 
       <div className="hrh-ui">
-        <h1 ref={markRef} className="hrh-mark" aria-label={name + nameSuffix}>
+        <div ref={markRef} className="hrh-mark" aria-hidden="true">
           {mark.map((ch, i) => (
             <span key={"m" + i} aria-hidden="true">
               <i data-l="">{ch === " " ? " " : ch}</i>
@@ -857,7 +822,7 @@ export function HaloRingHero({
           <span aria-hidden="true">
             <i data-l="">.</i>
           </span>
-        </h1>
+        </div>
 
         <div ref={countRef} className="hrh-count" aria-hidden="true" style={{ opacity: 0 }}>
           <small>{loadingLabel}</small>

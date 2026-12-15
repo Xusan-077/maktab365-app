@@ -44,3 +44,6 @@ design-ref/
 
 # test shablonlari (katta fayllar, commit qilinmaydi)
 test-templates/
+
+# Ildizdagi vaqtinchalik skrinshotlar
+/*.png
