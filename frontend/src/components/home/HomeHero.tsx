@@ -18,7 +18,10 @@ export function HomeHero({ bookCount, books }: { bookCount: number | null; books
   const action = getPathname({ href: ROUTES.textbooks, locale });
 
   return (
-    <section aria-labelledby="hero-title" className="w-full overflow-hidden pt-14 lg:pt-20">
+    <section
+      aria-labelledby="hero-title"
+      className="w-full overflow-hidden pt-14 pb-16 sm:pb-20 lg:pt-20 lg:pb-28"
+    >
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 px-4 text-center">
         <h1
           id="hero-title"
@@ -69,36 +72,38 @@ export function HomeHero({ bookCount, books }: { bookCount: number | null; books
         </nav>
       </div>
       {books.length > 0 && (
-        <CurvedWall
-          label={tw("label")}
-          data-testid="cover-wall"
-          className="h-[calc(var(--card)*2.3)] [--card:6.5rem] sm:[--card:8rem] lg:[--card:9.5rem]"
-          items={books.map((book, index) => {
-            const subject = getLocalized(book.subjectTitle, locale);
-            const repeated = books.findIndex((item) => item.id === book.id) !== index;
-            return (
-              <Link
-                key={book.id}
-                href={pdfBookPath(book)}
-                aria-hidden={repeated || undefined}
-                tabIndex={repeated ? -1 : undefined}
-                aria-label={tw("open", { title: subject, grade: book.grade })}
-                draggable={false}
-                className="rounded-cover focus-visible:ring-ring/60 block focus-visible:ring-4 focus-visible:outline-none"
-              >
-                <BookCover
-                  grade={book.grade}
-                  title={subject}
-                  group={book.group}
-                  src={book.cover}
-                  srcSmall={book.coverSmall}
-                  sizes="(min-width: 1024px) 220px, 180px"
-                  priority={Math.abs(wallOffset(index, 0, books.length)) <= 3}
-                />
-              </Link>
-            );
-          })}
-        />
+        <div data-ring-slot className="hero-wall-slot">
+          <CurvedWall
+            label={tw("label")}
+            data-testid="cover-wall"
+            className="h-[calc(var(--card)*3.0)] [--card:6.5rem] sm:[--card:8rem] lg:[--card:9.5rem]"
+            items={books.map((book, index) => {
+              const subject = getLocalized(book.subjectTitle, locale);
+              const repeated = books.findIndex((item) => item.id === book.id) !== index;
+              return (
+                <Link
+                  key={book.id}
+                  href={pdfBookPath(book)}
+                  aria-hidden={repeated || undefined}
+                  tabIndex={repeated ? -1 : undefined}
+                  aria-label={tw("open", { title: subject, grade: book.grade })}
+                  draggable={false}
+                  className="rounded-cover focus-visible:ring-ring/60 block focus-visible:ring-4 focus-visible:outline-none"
+                >
+                  <BookCover
+                    grade={book.grade}
+                    title={subject}
+                    group={book.group}
+                    src={book.cover}
+                    srcSmall={book.coverSmall}
+                    sizes="(min-width: 1024px) 220px, 180px"
+                    priority={Math.abs(wallOffset(index, 0, books.length)) <= 3}
+                  />
+                </Link>
+              );
+            })}
+          />
+        </div>
       )}
     </section>
   );

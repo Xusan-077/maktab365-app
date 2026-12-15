@@ -1,8 +1,7 @@
 import type { PdfBook } from "@/lib/pdf-books/api";
 
-/** Devor uzilmay aylanishi uchun eng kam va eng ko'p muqova soni. */
+/** Devor uzilmay aylanishi uchun eng kam muqova soni. */
 const MIN_CARDS = 14;
-const MAX_CARDS = 18;
 
 /** Qo'shni kartalar orasidagi burchak (gradus). */
 const STEP = 16;
@@ -22,29 +21,26 @@ export interface WallBook {
 }
 
 /**
- * Devordagi muqovalar: rasmlilari birinchi, sinflar aralash (har sinfdan navbat bilan); kitob kam
- * bo'lsa ro'yxat takrorlanadi.
+ * Devordagi muqovalar: kirish animatsiyasidagi halqa bilan bir xil kitoblar va bir xil tartibda
+ * (`slugs` — `HERO_BOOK_SLUGS`); serverda topilmaganlari tashlanadi, kam bo'lsa ro'yxat takrorlanadi.
  */
-export function wallBooks(books: readonly PdfBook[]): WallBook[] {
-  const seen = new Map<string, number>();
-  const ranked = books
-    .map((book) => {
-      const key = `${book.grade}:${Boolean(book.cover)}`;
-      const turn = seen.get(key) ?? 0;
-      seen.set(key, turn + 1);
-      return { book, turn };
-    })
-    .sort((a, b) => Number(!!b.book.cover) - Number(!!a.book.cover) || a.turn - b.turn)
-    .slice(0, MAX_CARDS)
-    .map(({ book }) => ({
-      id: book.id,
-      slug: book.slug,
-      grade: book.grade,
-      subjectTitle: book.subject_title,
-      group: book.subject_group,
-      cover: book.cover,
-      coverSmall: book.cover_small,
-    }));
+export function wallBooks(books: readonly PdfBook[], slugs: readonly string[]): WallBook[] {
+  const bySlug = new Map(books.map((book) => [book.slug, book]));
+  const ranked = slugs.flatMap((slug) => {
+    const book = bySlug.get(slug);
+    if (!book) return [];
+    return [
+      {
+        id: book.id,
+        slug: book.slug,
+        grade: book.grade,
+        subjectTitle: book.subject_title,
+        group: book.subject_group,
+        cover: book.cover,
+        coverSmall: book.cover_small,
+      },
+    ];
+  });
   if (ranked.length === 0) return [];
   const length = Math.max(MIN_CARDS, ranked.length);
   return Array.from({ length }, (_, index) => ranked[index % ranked.length]!);

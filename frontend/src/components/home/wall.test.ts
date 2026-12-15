@@ -2,22 +2,24 @@ import { describe, expect, it } from "vitest";
 import type { PdfBook } from "@/lib/pdf-books/api";
 import { wallBooks, wallOffset, wallStyle } from "./wall";
 
-const book = (id: string, grade: number, cover: string | null) =>
-  ({ id, slug: id, grade, cover, subject_title: { uz: id } }) as unknown as PdfBook;
+const book = (slug: string, grade: number) =>
+  ({
+    id: `id-${slug}`,
+    slug,
+    grade,
+    cover: `/${slug}`,
+    subject_title: { uz: slug },
+  }) as unknown as PdfBook;
 
 describe("wallBooks", () => {
-  it("rasmlilar birinchi, sinflar navbat bilan; kam bo'lsa takrorlanadi", () => {
-    const list = wallBooks([
-      book("x", 1, null),
-      book("a", 9, "/a"),
-      book("b", 9, "/b"),
-      book("c", 5, "/c"),
-    ]);
-    expect(list.slice(0, 4).map((item) => item.id)).toEqual(["a", "c", "b", "x"]);
+  it("faqat berilgan kitoblar, berilgan tartibda; kam bo'lsa takrorlanadi", () => {
+    const list = wallBooks([book("a", 1), book("b", 7), book("c", 9)], ["c", "missing", "b"]);
+    expect(list.slice(0, 3).map((item) => item.slug)).toEqual(["c", "b", "c"]);
+    expect(list.every((item) => item.grade !== 1)).toBe(true);
     expect(list).toHaveLength(14);
   });
 
-  it("kitob yo'q — devor yo'q", () => expect(wallBooks([])).toEqual([]));
+  it("kitob yo'q — devor yo'q", () => expect(wallBooks([], ["a"])).toEqual([]));
 });
 
 describe("devor joylashuvi", () => {
