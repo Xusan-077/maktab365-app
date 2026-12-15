@@ -11,7 +11,6 @@ import { BookActions, BookActionsFallback } from "@/components/pdf/book/BookActi
 import { OfflineButton } from "@/components/pdf/OfflineButton";
 import { BookStickyBar, BookStickyBarFallback } from "@/components/book/BookStickyBar";
 import { BookGames } from "@/components/pdf/book/BookGames";
-import { BookPreview } from "@/components/pdf/book/BookPreview";
 import { BookContents } from "@/components/pdf/book/contents/BookContents";
 import { ChapterMastery } from "@/components/pdf/book/contents/ChapterMastery";
 import { ContentsResumeCard } from "@/components/pdf/book/contents/ContentsResumeCard";
@@ -175,9 +174,6 @@ export async function BookPageContent({
           </aside>
         </div>
 
-        <Reveal>
-          <BookPreview bookId={book.id} pageCount={book.page_count} />
-        </Reveal>
         {/* Desktop'da shu sinf kitoblari o'ng ustunda; mobilda — kartalar to'ri. */}
         <div className="md:hidden">
           <SimilarBooks current={book} gradeBooks={gradeBooks} base={base} />

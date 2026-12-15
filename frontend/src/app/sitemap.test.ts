@@ -6,9 +6,6 @@ vi.mock("@/lib/pdf-books/server", () => ({
     { slug: "yashirin", grade: 9, unverified: true, published_at: null },
   ],
 }));
-vi.mock("@/lib/books/server", () => ({
-  getAllLibraryBooks: async () => [{ slug: "otkan-kunlar", created_at: "2026-09-01T00:00:00Z" }],
-}));
 vi.mock("@/lib/games/server", () => ({
   getGameTopics: async () => [{ slug: "1-kvadrat-funksiya-30b4b657799d" }],
 }));
@@ -20,25 +17,22 @@ describe("sitemap", () => {
     const entries = await sitemap();
     const urls = entries.map((entry) => entry.url);
     expect(urls.some((url) => url.endsWith("/uz/textbooks/9/9-sinf-algebra"))).toBe(true);
-    expect(urls.some((url) => url.endsWith("/ru/library/otkan-kunlar"))).toBe(true);
-    expect(urls.some((url) => url.endsWith("/uz-Cyrl/library"))).toBe(true);
+    expect(urls.some((url) => url.endsWith("/uz-Cyrl/textbooks"))).toBe(true);
     expect(urls.some((url) => url.includes("yashirin"))).toBe(false);
     expect(new Set(urls).size).toBe(urls.length);
-    const lib = entries.find((entry) => entry.url.endsWith("/uz/library/otkan-kunlar"));
-    expect(lib?.lastModified).toBe("2026-09-01T00:00:00Z");
-    expect(Object.keys(lib?.alternates?.languages ?? {}).sort()).toEqual(
+    const book = entries.find((entry) => entry.url.endsWith("/uz/textbooks/9/9-sinf-algebra"));
+    expect(book?.lastModified).toBe("2026-10-01T00:00:00Z");
+    expect(Object.keys(book?.alternates?.languages ?? {}).sort()).toEqual(
       ["en", "ru", "uz", "uz-Cyrl", "x-default"].sort(),
     );
-    expect(lib?.alternates?.languages?.["x-default"]).toMatch(/\/uz\/library\/otkan-kunlar$/);
+    expect(book?.alternates?.languages?.["x-default"]).toMatch(
+      /\/uz\/textbooks\/9\/9-sinf-algebra$/,
+    );
   });
 
-  it("kitob, kutubxona va o'yin sahifalari faqat uz va ru'da", async () => {
+  it("kitob va o'yin sahifalari faqat uz va ru'da", async () => {
     const urls = (await sitemap()).map((entry) => entry.url);
-    for (const path of [
-      "/games/1-kvadrat-funksiya-30b4b657799d",
-      "/textbooks/9/9-sinf-algebra",
-      "/library/otkan-kunlar",
-    ]) {
+    for (const path of ["/games/1-kvadrat-funksiya-30b4b657799d", "/textbooks/9/9-sinf-algebra"]) {
       const found = urls.filter((url) => url.endsWith(path));
       expect(found.map((url) => new URL(url).pathname.split("/")[1]).sort()).toEqual(["ru", "uz"]);
     }

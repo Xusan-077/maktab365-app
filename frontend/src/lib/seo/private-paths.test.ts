@@ -25,7 +25,6 @@ describe("noindex sahifalar", () => {
   const NOINDEX_PAGES = [
     "(reader)/textbooks/[sinf]/[slug]/read/page.tsx",
     "(reader)/textbooks/[sinf]/[slug]/presentation/[mavzu]/page.tsx",
-    "(reader)/library/[ref]/read/page.tsx",
     "(login)/login/page.tsx",
     "(auth)/onboarding/page.tsx",
     "(auth)/verify-email/page.tsx",
@@ -46,11 +45,7 @@ describe("noindex sahifalar", () => {
   });
 
   it("ommaviy sahifalar noindex emas", () => {
-    for (const path of [
-      "(marketing)/page.tsx",
-      "(marketing)/library/page.tsx",
-      "(marketing)/library/[ref]/page.tsx",
-    ]) {
+    for (const path of ["(marketing)/page.tsx"]) {
       expect(source(path)).not.toMatch(/noindex|index:\s*false|NOINDEX/);
     }
   });

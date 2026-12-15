@@ -8,7 +8,6 @@ import { getLocalized } from "@/lib/i18n/localized";
 import type { PdfBookDetail } from "@/lib/pdf-books/api";
 import { catalogHref, EMPTY_FILTERS } from "@/lib/pdf/catalog-filters";
 import { SUBJECT_GROUPS, type SubjectGroup } from "@/lib/pdf/grade-groups";
-import { formatBytes } from "@/lib/utils/bytes";
 import { cn } from "@/lib/utils/cn";
 import { formatDate } from "@/lib/utils/format-date";
 import { textbooksOf, type AppBase } from "@/lib/utils/routes";
@@ -121,12 +120,6 @@ export function BookHero({
                 label={t("passport.pages")}
                 value={t("passport.pagesValue", { count: book.page_count })}
               />
-              {book.size_bytes > 0 && (
-                <Fact
-                  label={t("passport.size")}
-                  value={`${formatBytes(book.size_bytes)} · ${t("badges.pdf")}`}
-                />
-              )}
               {languageLabel && (
                 <Fact label={t("passport.language")} value={t(`passport.languages.${language}`)} />
               )}

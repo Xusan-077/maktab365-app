@@ -65,10 +65,10 @@ describe("BookCard", () => {
     expect(screen.queryByText(/Nashr/)).toBeNull();
   });
 
-  it("asosiy saytda muqova reader'ga, nom kitob sahifasiga; panelda butun karta kitob sahifasiga", () => {
+  it("asosiy saytda muqova ham, nom ham kitob sahifasiga; panelda butun karta kitob sahifasiga", () => {
     setup();
     const read = screen.getByTestId("pdf-book-card-read");
-    expect(read.getAttribute("href")).toBe("/textbooks/9/9-sinf-algebra/read");
+    expect(read.getAttribute("href")).toBe("/textbooks/9/9-sinf-algebra");
     expect(read.getAttribute("aria-label")).toBe("Algebra — o'qish");
     expect(screen.getByTestId("pdf-book-card-page").getAttribute("href")).toBe(
       "/textbooks/9/9-sinf-algebra",

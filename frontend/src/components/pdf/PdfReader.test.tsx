@@ -36,10 +36,6 @@ vi.mock("@/hooks/useBookStats", () => ({ useBookStats: vi.fn() }));
 vi.mock("@/hooks/useAuth", () => ({
   useAuth: () => ({ status: "unauthenticated", signedIn: false, sessionUser: null }),
 }));
-// Kutubxona kitobi (`library`) yo'li bu testlarda ishlatilmaydi.
-vi.mock("@/hooks/useBookProgress", () => ({
-  useBookProgress: () => ({ ready: true, lastPage: null, position: null, save: vi.fn() }),
-}));
 // Kirgan foydalanuvchi: saqlash amallari darhol bajariladi.
 vi.mock("@/hooks/useRequireAuth", () => ({
   useRequireAuth: () => (action?: () => void) => {
@@ -69,7 +65,6 @@ vi.mock("./usePdfDocument", () => ({
       ? { doc: null, loading: false, error: docFailure.error, reload: docFailure.reload }
       : { doc: pdfDoc, loading: false, error: null, reload: vi.fn() },
   useSlidesDocument: () => ({ doc: { numPages: 8 }, loading: false, error: null, reload: vi.fn() }),
-  useLibraryBookDocument: () => ({ doc: null, loading: false, error: null, reload: vi.fn() }),
 }));
 vi.mock("./PdfPageCanvas", () => ({
   PdfPageCanvas: ({

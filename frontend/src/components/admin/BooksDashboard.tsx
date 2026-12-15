@@ -4,7 +4,6 @@ import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   AlertTriangle,
-  BookMarked,
   BookOpen,
   CheckCircle2,
   ChevronRight,
@@ -25,7 +24,7 @@ import { Chip } from "@/components/ui/Chip";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { sharePercent } from "@/lib/admin/game-dashboard";
 import { adminQueries } from "@/lib/admin/queries";
-import { adminLibraryBookPath, adminPdfBookPath } from "@/lib/admin/routes";
+import { adminPdfBookPath } from "@/lib/admin/routes";
 import type {
   BooksCoverageGrade,
   BooksDashboard as Dashboard,
@@ -449,108 +448,9 @@ function Coverage({ data }: { data: Dashboard }) {
   );
 }
 
-function Library({ data }: { data: Dashboard }) {
-  const t = useTranslations(`${NS}.library`);
-  const locale = useLocale() as Locale;
-  const { library } = data;
-  return (
-    <Panel id="books-library" title={t("title")} subtitle={t("subtitle")} className="lg:col-span-3">
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="books-library">
-        <Kpi
-          icon={BookMarked}
-          label={t("total")}
-          value={library.total}
-          hint={t("totalHint", { published: library.published })}
-          testId="kpi-library-total"
-        />
-        <Kpi
-          icon={Users}
-          label={t("readers")}
-          value={library.readers}
-          hint={t("readersHint")}
-          color="var(--chart-5)"
-          testId="kpi-library-readers"
-        />
-        <Kpi
-          icon={BookOpen}
-          label={t("bookmarks")}
-          value={library.bookmarks}
-          hint={t("bookmarksHint")}
-          color="var(--chart-4)"
-          testId="kpi-library-bookmarks"
-        />
-        <Kpi
-          icon={FileText}
-          label={t("types")}
-          value={library.by_type.length}
-          hint={t("typesHint")}
-          testId="kpi-library-types"
-        />
-      </dl>
-      <div className="grid gap-6 lg:grid-cols-3">
-        <section className="flex flex-col gap-3">
-          <h3 className="font-semibold">{t("byType")}</h3>
-          {library.by_type.length === 0 ? (
-            <p className="text-muted text-sm">{t("empty")}</p>
-          ) : (
-            <BarList
-              data={library.by_type.map((row) => ({
-                key: row.id ?? "none",
-                label: row.name ? getLocalized(row.name as LocalizedText, locale) : t("noType"),
-                value: row.books,
-                valueLabel: t("typeValue", { books: row.books, published: row.published }),
-              }))}
-            />
-          )}
-        </section>
-        <section className="flex flex-col gap-3">
-          <h3 className="font-semibold">{t("byLanguage")}</h3>
-          {library.by_language.length === 0 ? (
-            <p className="text-muted text-sm">{t("empty")}</p>
-          ) : (
-            <BarList
-              data={library.by_language.map((row) => ({
-                key: row.language,
-                label: t.has(`languages.${row.language}`)
-                  ? t(`languages.${row.language}`)
-                  : row.language,
-                value: row.books,
-                valueLabel: `${row.books} · ${sharePercent(row.books, library.total)}%`,
-              }))}
-            />
-          )}
-        </section>
-        <section className="flex flex-col gap-3">
-          <h3 className="font-semibold">{t("top")}</h3>
-          {library.top.length === 0 ? (
-            <p className="text-muted text-sm">{t("topEmpty")}</p>
-          ) : (
-            <ol className="flex flex-col gap-2 text-sm">
-              {library.top.map((book) => (
-                <li key={book.id} className="flex items-center gap-3">
-                  <Link
-                    href={adminLibraryBookPath(book.id)}
-                    className="text-link min-w-0 flex-1 truncate underline-offset-4 hover:underline"
-                  >
-                    {book.title}
-                    {book.author && <span className="text-muted"> · {book.author}</span>}
-                  </Link>
-                  <span className="text-muted shrink-0 tabular-nums">
-                    {t("readersCount", { count: book.readers })}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </section>
-      </div>
-    </Panel>
-  );
-}
-
 /**
  * «Kitoblar → Analitika»: davr (7/30/90 kun), ko'rsatkichlar, kunlik ochilishlar, fanlar va
- * sinflar, eng ko'p o'qilgan darsliklar va betlar, kamchiliklar, sinf × fan qamrovi, Kutubxona.
+ * sinflar, eng ko'p o'qilgan darsliklar va betlar, kamchiliklar va sinf × fan qamrovi.
  */
 export function BooksDashboard({ nav }: { nav?: ReactNode }) {
   const t = useTranslations(NS);
@@ -589,7 +489,6 @@ export function BooksDashboard({ nav }: { nav?: ReactNode }) {
             <ByGrade data={data} />
             <TopPages data={data} />
             <Coverage data={data} />
-            <Library data={data} />
           </div>
         </div>
       )}

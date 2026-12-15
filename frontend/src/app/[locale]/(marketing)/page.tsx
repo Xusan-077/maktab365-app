@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { HomeHero } from "@/components/home/HomeHero";
-import { GamesBand, type GameStats } from "@/components/home/GamesBand";
+import { GamesBand } from "@/components/home/GamesBand";
 import { HomeSkeleton } from "@/components/home/HomeSkeleton";
 import { GroupsSection, LatestSection, TelegramBand } from "@/components/home/HomeSections";
 import { wallBooks } from "@/components/home/wall";
@@ -15,9 +15,7 @@ import { routing } from "@/lib/i18n/routing";
 import { SITE_URL } from "@/lib/i18n/seo";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 import { buildMetadata, splitKeywords } from "@/lib/seo/metadata";
-import { getGameStats } from "@/lib/games/server";
 import { getAllBooks, getLatestBooks, getSubjects } from "@/lib/pdf-books/server";
-import { getFeaturedPresentations, MIN_FEATURED_PRESENTATIONS } from "@/lib/presentations/server";
 import { ROUTES } from "@/lib/utils/routes";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
@@ -35,7 +33,6 @@ export async function generateMetadata({ params }: PageProps<"/[locale]">): Prom
 }
 
 const LATEST_COUNT = 6;
-const PRESENTATIONS_COUNT = 3;
 
 /** Backend javob bermasa sahifa baribir chiziladi: bo'limlar o'z xato/bo'sh holatini ko'rsatadi. */
 async function settled<T>(promise: Promise<T>): Promise<T | null> {
@@ -60,15 +57,11 @@ async function HomeContent({ params }: Pick<PageProps<"/[locale]">, "params">) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  const [books, subjects, allBooks, presentations, games] = await Promise.all([
+  const [books, subjects, allBooks] = await Promise.all([
     settled(getLatestBooks(LATEST_COUNT)),
     settled(getSubjects()),
     settled(getAllBooks()),
-    settled(getFeaturedPresentations(PRESENTATIONS_COUNT)),
-    settled<GameStats>(getGameStats()),
   ]);
-  const featured =
-    presentations && presentations.length >= MIN_FEATURED_PRESENTATIONS ? presentations : [];
   const tm = await getTranslations({ locale, namespace: "meta" });
   const brand = await getTranslations({ locale, namespace: "brand" });
 
@@ -77,9 +70,9 @@ async function HomeContent({ params }: Pick<PageProps<"/[locale]">, "params">) {
       <JsonLd data={organizationJsonLd(SITE_URL, brand("name"), tm("description"))} />
       <JsonLd data={websiteJsonLd(SITE_URL, locale, brand("name"))} />
       <HomeHero bookCount={allBooks?.length ?? null} books={wallBooks(allBooks ?? [])} />
-      <GamesBand stats={games} />
+      <GamesBand />
       <StudentSection />
-      <TeacherSection items={featured} />
+      <TeacherSection />
       <GroupsSection subjects={subjects} />
       <LatestSection books={books} />
       <TelegramBand />

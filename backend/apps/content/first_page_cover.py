@@ -9,7 +9,7 @@ import structlog
 from django.core.files.base import ContentFile
 from django.db import transaction
 
-from apps.books import pdfmeta
+from apps.content import pdfmeta
 
 from . import cover_variants
 from . import pdf_storage as storage

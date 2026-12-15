@@ -1,8 +1,7 @@
-/** `/admin/books` bo'limlari (tablar): `?bolim=kutubxona|analitika`, standart — maktab darsliklari. */
-export type BooksAdminSection = "textbooks" | "library" | "analytics";
+/** `/admin/books` bo'limlari (tablar): `?bolim=analitika`, standart — maktab darsliklari. */
+export type BooksAdminSection = "textbooks" | "analytics";
 export const BOOKS_SECTION_PARAM = "bolim";
 const SECTION_TO_URL: Record<Exclude<BooksAdminSection, "textbooks">, string> = {
-  library: "kutubxona",
   analytics: "analitika",
 };
 
@@ -10,7 +9,6 @@ type Raw = { get(name: string): string | null };
 
 export function booksAdminSection(params: Raw): BooksAdminSection {
   const raw = params.get(BOOKS_SECTION_PARAM);
-  if (raw === SECTION_TO_URL.library) return "library";
   if (raw === SECTION_TO_URL.analytics) return "analytics";
   return "textbooks";
 }
@@ -22,7 +20,7 @@ export function booksSectionQuery(section: BooksAdminSection): string {
 
 /**
  * Ro'yxat filtrlari query'siga joriy bo'limni qo'shadi (filtr o'zgarganda tab yo'qolmasin).
- * `query` — `?` siz (`serializeBookParams` / `serializeLibraryParams` natijasi).
+ * `query` — `?` siz (`serializeBookParams` natijasi).
  */
 export function withBooksSection(params: Raw, query: string): string {
   const section = params.get(BOOKS_SECTION_PARAM);

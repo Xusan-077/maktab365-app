@@ -198,10 +198,6 @@ export function GamesView({ basePath = ROUTES.games }: { basePath?: string }) {
       <Reveal immediate>
         <header className="flex flex-wrap items-end justify-between gap-5">
           <div className="flex max-w-[680px] flex-col gap-3">
-            <span className="bg-game-banner text-game-brand-ink inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium">
-              <Gamepad2 className="size-4" strokeWidth={2.4} aria-hidden />
-              {facets.data ? t("badge", { count: facets.data.total }) : t("badgeLoading")}
-            </span>
             <h1 className="text-[32px] leading-[1.05] font-medium tracking-[-1.2px] sm:text-[44px] sm:tracking-[-1.5px]">
               {t("title")}
             </h1>

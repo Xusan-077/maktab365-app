@@ -32,7 +32,6 @@ const data = {
   daily: [day("2026-12-06", 8), day("2026-12-07", 12)],
   content: [
     { key: "textbooks", total: 10, ready: 7, problems: 1, draft: 2 },
-    { key: "library", total: 4, ready: 4, problems: 0, draft: 0 },
     { key: "presentations", total: 5, ready: 3, problems: 1, draft: 1 },
     { key: "games", total: 6, ready: 2, problems: 2, draft: 2 },
   ],

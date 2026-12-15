@@ -29,13 +29,11 @@ describe("adminNavFor", () => {
     ]);
   });
 
-  it("«Kitoblar» darslik va Kutubxona sahifalarida faol", () => {
+  it("«Kitoblar» darslik sahifalarida faol", () => {
     const books = item("books");
     expect(books.href).toBe("/admin/books");
     expect(books.isActive("/admin/books")).toBe(true);
     expect(books.isActive("/admin/books/abc/topic/x")).toBe(true);
-    expect(books.isActive("/admin/library/types")).toBe(true);
-    expect(books.isActive("/admin/library/abc")).toBe(true);
     expect(books.isActive("/admin/subjects")).toBe(false);
     expect(books.isActive("/admin")).toBe(false);
   });
@@ -50,11 +48,10 @@ describe("adminNavFor", () => {
   it("bo'limlar (ilgari tablar) asosiy band ostida", () => {
     const params = (query: string) => new URLSearchParams(query);
     const books = item("books").children!;
-    expect(books.map((child) => child.key)).toEqual(["textbooks", "library", "booksAnalytics"]);
+    expect(books.map((child) => child.key)).toEqual(["textbooks", "booksAnalytics"]);
     expect(books[0].isActive("/admin/books", params(""))).toBe(true);
-    expect(books[1].isActive("/admin/books", params("bolim=kutubxona"))).toBe(true);
-    expect(books[1].isActive("/admin/library/abc", params(""))).toBe(true);
-    expect(books[2].isActive("/admin/books", params("bolim=kutubxona"))).toBe(false);
+    expect(books[1].isActive("/admin/books", params("bolim=analitika"))).toBe(true);
+    expect(books[1].isActive("/admin/books", params(""))).toBe(false);
 
     const decks = item("presentations");
     expect(decks.isActive("/admin/template-layout")).toBe(true);

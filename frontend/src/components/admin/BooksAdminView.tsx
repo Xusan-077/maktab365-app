@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, BookMarked, BookOpen } from "lucide-react";
+import { BarChart3, BookOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { SectionTabs } from "@/components/admin/SectionTabs";
@@ -10,12 +10,10 @@ import {
   type BooksAdminSection,
 } from "@/lib/admin/books-section";
 import { BooksDashboard } from "./BooksDashboard";
-import { LibraryView } from "./library/LibraryView";
 import { PdfBooksView } from "./PdfBooksView";
 
 const SECTIONS = [
   { id: "textbooks", icon: BookOpen },
-  { id: "library", icon: BookMarked },
   { id: "analytics", icon: BarChart3 },
 ] as const satisfies readonly { id: BooksAdminSection; icon: unknown }[];
 
@@ -37,13 +35,11 @@ function SectionNav({ current }: { current: BooksAdminSection }) {
 }
 
 /**
- * `/admin/books`: «Maktab darsliklari» (standart), «Kutubxona» (`?bolim=kutubxona`) va
- * «Analitika» (`?bolim=analitika`). Har tabning filtrlari URL'da, bo'lim parametri saqlanadi.
+ * `/admin/books`: «Maktab darsliklari» (standart) va «Analitika» (`?bolim=analitika`). Har tabning filtrlari URL'da, bo'lim parametri saqlanadi.
  */
 export function BooksAdminView() {
   const section = booksAdminSection(useSearchParams());
   const nav = <SectionNav current={section} />;
-  if (section === "library") return <LibraryView nav={nav} />;
   if (section === "analytics") return <BooksDashboard nav={nav} />;
   return <PdfBooksView nav={nav} />;
 }

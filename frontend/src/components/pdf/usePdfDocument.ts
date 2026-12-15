@@ -11,7 +11,6 @@ import {
   type PDFDocumentLoadingTask,
   type PDFDocumentProxy,
 } from "@/lib/pdf/pdfjs";
-import { bookQueries } from "@/lib/books/queries";
 import { pdfQueries } from "@/lib/pdf-books/queries";
 
 /** Bir so'rovda shuncha bayt (HTTP Range): kitob to'liq yuklanishini kutmaydi. */
@@ -137,19 +136,6 @@ export function usePdfDocument(bookId: string, enabled = true) {
       if (saved) return { data: saved };
       return queryClient.fetchQuery(pdfQueries.fileUrl(bookId));
     },
-    enabled,
-  );
-}
-
-/**
- * Kutubxona kitobi (`/books`): shu mexanizm, lekin imzolangan URL `books/<id>/file-url/` dan.
- * Oflayn nusxa yo'q.
- */
-export function useLibraryBookDocument(bookId: string, enabled = true) {
-  const queryClient = useQueryClient();
-  return usePdfFromUrl(
-    `library:${bookId}`,
-    () => queryClient.fetchQuery(bookQueries.fileUrl(bookId)),
     enabled,
   );
 }

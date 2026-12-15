@@ -71,7 +71,7 @@ import { DEFAULT_ZOOM } from "@/lib/pdf/zoom";
 import { browserStorage, loadBookZoom, saveBookZoom } from "@/lib/pdf/zoom-memory";
 import { pdfQueries } from "@/lib/pdf-books/queries";
 import { cn } from "@/lib/utils/cn";
-import { bookPath, pdfBookPath, ROUTES } from "@/lib/utils/routes";
+import { pdfBookPath, ROUTES } from "@/lib/utils/routes";
 import { useReaderPrefsStore } from "@/stores/reader-prefs.store";
 import { useTopicNotesStore } from "@/stores/topic-notes.store";
 import { ReportErrorLink } from "@/components/support/ReportErrorLink";
@@ -104,10 +104,6 @@ import { PdfLoadError } from "./reader/PdfLoadError";
 import { useReaderDocument } from "./useReaderDocument";
 import { isImageDocument } from "@/lib/pdf/image-document";
 import { PageImage } from "./PageImage";
-import { useBookProgress } from "@/hooks/useBookProgress";
-import type { BookDetail } from "@/lib/books/api";
-import { libraryAsPdfBook } from "@/lib/reader/library-adapter";
-import type { PdfPosition } from "@/lib/pdf/progress";
 
 const isTypingTarget = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
@@ -150,12 +146,9 @@ export function PdfReader({
   bookId,
   backHref,
   preview = false,
-  library,
   expectImages,
 }: {
   bookId: string;
-  /** Kutubxona kitobi: shu oynada o'qiladi (darslikka xos imkoniyatlar yashiriladi). */
-  library?: BookDetail;
   backHref?: string;
   /** Admin oldindan ko'rishi: progress, statistika va "oxirgi ko'rilganlar" yuborilmaydi. */
   preview?: boolean;
@@ -173,30 +166,11 @@ export function PdfReader({
   const locale = useLocale() as Locale;
   const searchParams = useSearchParams();
   const { toast } = useToast();
-  const isLibrary = library !== undefined;
-  const textbook = useQuery({ ...pdfQueries.book(bookId), enabled: !isLibrary });
+  const book = useQuery(pdfQueries.book(bookId));
   const { data: me } = useMe();
-  const libraryData = useMemo(() => (library ? libraryAsPdfBook(library) : undefined), [library]);
-  const book = (
-    isLibrary
-      ? { data: libraryData, error: null, refetch: async () => undefined, isPending: false }
-      : textbook
-  ) as typeof textbook;
   const total = book.data?.page_count ?? 0;
-  const textbookProgress = usePdfProgress(bookId, total, { track: !preview && !isLibrary });
-  const libraryProgress = useBookProgress(bookId, isLibrary);
-  const lastPage = libraryProgress.lastPage;
-  const progress = (
-    isLibrary
-      ? {
-          ready: libraryProgress.ready,
-          position: (lastPage ? { page: lastPage } : null) as PdfPosition | null,
-          resume: lastPage ? clampPage(lastPage, total) : 1,
-          record: libraryProgress.save,
-        }
-      : textbookProgress
-  ) as typeof textbookProgress;
-  const document = useReaderDocument(bookId, { isLibrary, detail: book.data, expectImages });
+  const progress = usePdfProgress(bookId, total, { track: !preview });
+  const document = useReaderDocument(bookId, { detail: book.data, expectImages });
   // Rasm yo'li: joriy bet tayyor bo'lguncha qo'shni betlar yuklanmaydi.
   const [settled, setSettled] = useState<ReadonlySet<number>>(() => new Set());
   const settle = (pageNumber: number) =>
@@ -326,7 +300,7 @@ export function PdfReader({
   }, []);
 
   // Admin oldindan ko'rishi statistika va "oxirgi ko'rilganlar"ga yozilmaydi.
-  const counted = book.data && !book.data.unverified && !preview && !isLibrary;
+  const counted = book.data && !book.data.unverified && !preview;
   useBookStats(counted ? bookId : undefined, page);
 
   // Boshqa parametrlar (`slides`, `slide`) saqlanadi: sahifa almashganda ko'rgich yopilmaydi.
@@ -608,21 +582,15 @@ export function PdfReader({
   const subjectTitle = book.data ? getLocalized(book.data.subject_title, locale) : "";
   const subtitle =
     currentItem?.title ??
-    (isLibrary
-      ? (library?.author ?? "")
-      : book.data
-        ? tc("meta", { grade: book.data.grade, subject: subjectTitle })
-        : "");
+    (book.data ? tc("meta", { grade: book.data.grade, subject: subjectTitle }) : "");
   const percent = page !== null && total > 0 ? Math.max(1, Math.round((page / total) * 100)) : 0;
   const backLink =
     backHref ??
-    (library
-      ? bookPath(library.slug)
-      : book.data
-        ? pdfBookPath(book.data, me?.role === "teacher" ? "ustoz" : undefined)
-        : me?.role === "teacher"
-          ? ROUTES.teacherTextbooks
-          : ROUTES.textbooks);
+    (book.data
+      ? pdfBookPath(book.data, me?.role === "teacher" ? "ustoz" : undefined)
+      : me?.role === "teacher"
+        ? ROUTES.teacherTextbooks
+        : ROUTES.textbooks);
   // Matnli kitobda (backend `has_text_layer` — `false` emas) betlar ustida tanlanadigan matn qatlami.
   const textLayer = book.data?.has_text_layer !== false;
   const renderPage = (
@@ -701,7 +669,7 @@ export function PdfReader({
     }
   };
   const offlineBook =
-    book.data && !backHref && !isLibrary
+    book.data && !backHref
       ? {
           id: bookId,
           slug: book.data.slug,
@@ -751,7 +719,7 @@ export function PdfReader({
     setDrawing(false);
     draw.toggle();
   };
-  const showTopic = Boolean(currentItem) && !isLibrary;
+  const showTopic = Boolean(currentItem);
 
   const allMoreItems: OverflowMenuItem[] = [
     ...(searchable && !desktop
@@ -852,10 +820,7 @@ export function PdfReader({
         ]
       : []),
   ];
-  // Belgilash (to'rtburchak) darslik yozuvlari bilan bog'liq: kutubxona kitobida yo'q.
-  const moreItems = isLibrary
-    ? allMoreItems.filter((item) => item.id !== "highlight")
-    : allMoreItems;
+  const moreItems = allMoreItems;
 
   return (
     <div
@@ -986,7 +951,7 @@ export function PdfReader({
                 <span className="max-lg:sr-only">{t("topic")}</span>
               </button>
             )}
-            {book.data && !isLibrary && <PdfBookmarkButton bookId={bookId} compact />}
+            {book.data && <PdfBookmarkButton bookId={bookId} compact />}
             <OverflowMenu items={moreItems} label={t("more")} testId="pdf-more" />
           </div>
         </div>
@@ -1041,7 +1006,7 @@ export function PdfReader({
               <Skeleton className="aspect-[1/1.4] h-full max-h-[calc(100%-4.5rem)]" />
             </div>
           )}
-          {book.data && !isLibrary && (
+          {book.data && (
             <div className="absolute bottom-[4.75rem] left-3 z-10 max-sm:hidden">
               <ReportErrorLink topicId={bookId} page={page ?? undefined} />
             </div>
@@ -1104,7 +1069,7 @@ export function PdfReader({
             )}
           </div>
 
-          {book.data && !isLibrary && (
+          {book.data && (
             <div className="mx-auto mt-6 max-w-[53.75rem]">
               <ReportErrorLink topicId={bookId} page={page ?? undefined} />
             </div>
@@ -1142,11 +1107,11 @@ export function PdfReader({
           onGo={goTo}
           pageInput={navPageInput}
           exercisePage={exercisePage}
-          onTest={currentItem && !isLibrary ? () => openTopic("test") : undefined}
+          onTest={currentItem ? () => openTopic("test") : undefined}
         />
       )}
 
-      {textLayer && document.doc && !isLibrary && (
+      {textLayer && document.doc && (
         <SelectionMenu
           areaRef={pageBoxRef}
           onSolution={() => openTopic("slides")}
@@ -1173,7 +1138,7 @@ export function PdfReader({
         />
       )}
 
-      {currentItem && book.data && !isLibrary && topicWanted && (
+      {currentItem && book.data && topicWanted && (
         <TopicPanel
           open={topicOpen}
           onOpenChange={setTopicOpen}

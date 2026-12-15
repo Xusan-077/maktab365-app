@@ -1,9 +1,8 @@
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
-import type { BookDetail } from "@/lib/books/api";
 import type { GameTopic } from "@/lib/games/api";
 import type { PdfBook, PdfBookDetail } from "@/lib/pdf-books/api";
-import { gameTopicPath, gradePath, libraryBookPath, pdfBookPath, ROUTES } from "@/lib/utils/routes";
+import { gameTopicPath, gradePath, pdfBookPath, ROUTES } from "@/lib/utils/routes";
 
 export interface Crumb {
   name: string;
@@ -152,27 +151,6 @@ export function websiteJsonLd(site: string, locale: Locale, name: string) {
     url: absoluteUrl(site, locale, ROUTES.home),
     inLanguage: locale === "uz-Cyrl" ? "uz-Cyrl" : locale,
     publisher: { "@id": `${root}/#organization` },
-  };
-}
-
-/** Kutubxona kitobi (`Book`): faqat haqiqiy maydonlar; muallif/tavsif/rasm bo'sh bo'lsa yozilmaydi. */
-export function libraryBookJsonLd(site: string, locale: Locale, book: BookDetail) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Book",
-    name: book.title,
-    url: absoluteUrl(site, locale, libraryBookPath(book.slug)),
-    inLanguage: book.language,
-    bookFormat: "https://schema.org/EBook",
-    numberOfPages: book.page_count,
-    isAccessibleForFree: true,
-    genre: getLocalized(book.book_type.name, locale),
-    ...(book.author ? { author: { "@type": "Person", name: book.author } } : {}),
-    ...(book.grade_level ? { educationalLevel: String(book.grade_level) } : {}),
-    ...(book.description ? { description: book.description } : {}),
-    ...(book.cover ? { image: book.cover } : {}),
-    datePublished: book.created_at,
-    isPartOf: { "@type": "CollectionPage", url: absoluteUrl(site, locale, ROUTES.books) },
   };
 }
 

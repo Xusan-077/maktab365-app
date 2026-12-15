@@ -1,17 +1,16 @@
 import type { MetadataRoute } from "next";
 import { defaultLocale, locales, type Locale } from "@/lib/i18n/config";
 import { SITE_URL } from "@/lib/i18n/seo";
-import { getAllLibraryBooks } from "@/lib/books/server";
 import { getGameTopics } from "@/lib/games/server";
 import { getAllBooks } from "@/lib/pdf-books/server";
 import { absoluteUrl } from "@/lib/seo/jsonld";
 import { GRADES } from "@/types/catalog";
-import { gameTopicPath, gradePath, libraryBookPath, pdfBookPath, ROUTES } from "@/lib/utils/routes";
+import { gameTopicPath, gradePath, pdfBookPath, ROUTES } from "@/lib/utils/routes";
 
 type Entry = { path: string; lastModified?: string; priority: number; only?: readonly Locale[] };
 
 /**
- * Kitob, kutubxona va o'yin sahifalarining matni (nomi, tavsifi, PDF) o'zbekcha: `en` va `uz-Cyrl`
+ * Kitob va o'yin sahifalarining matni (nomi, tavsifi, PDF) o'zbekcha: `en` va `uz-Cyrl`
  * nusxalari deyarli takror, Google ularni "Crawled, not indexed" qoldiradi va crawl byudjetini yeydi.
  * Sitemap'ga faqat `uz` va `ru` kiradi; sahifalar o'zi va `<head>` dagi hreflang o'zgarmaydi.
  */
@@ -35,9 +34,8 @@ function localized({ path, lastModified, priority, only }: Entry): MetadataRoute
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [books, libraryBooks, gameTopics] = await Promise.all([
+  const [books, gameTopics] = await Promise.all([
     getAllBooks(),
-    getAllLibraryBooks(),
     // O'yinlar backend'i javob bermasa ham sitemap'ning qolgani chiqsin.
     getGameTopics().catch(() => []),
   ]);
@@ -49,7 +47,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: ROUTES.textbooks, priority: 0.9 },
     { path: ROUTES.games, priority: 0.7 },
     { path: ROUTES.presentations, priority: 0.7 },
-    { path: ROUTES.books, priority: 0.8 },
     { path: ROUTES.about, priority: 0.3 },
     { path: ROUTES.help, priority: 0.3 },
     // Sinf sahifasi yo'q — kanonik manzil katalog filtri (`/textbooks?sinf=N`).
@@ -62,13 +59,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       path: pdfBookPath(book),
       lastModified: book.published_at ?? undefined,
       priority: 0.7,
-      only: CONTENT_LOCALES,
-    })),
-    // Kutubxona kitoblari (faqat nashr qilinganlar); lastModified — yaratilgan sana.
-    ...libraryBooks.map((book) => ({
-      path: libraryBookPath(book.slug),
-      lastModified: book.created_at,
-      priority: 0.6,
       only: CONTENT_LOCALES,
     })),
     // O'yin mavzulari (faqat o'ynasa bo'ladiganlar — API shularni beradi).

@@ -1,3 +1,5 @@
+> **Eskirgan:** Kutubxona (`apps/books`, `/kutubxona`, `/admin/kutubxona`, `BOOK_PDF_MAX_BYTES`, `BOOK_OPTIMIZE_*`) olib tashlangan (`books 0010_remove_library`). Quyidagi Kutubxona haqidagi bo'limlar amal qilmaydi; sahifa rasmlari (`pages-worker`) va darsliklar PDF'iga oid qismlar o'z kuchida.
+
 # Kitoblar bo'limini deploy qilish (Railway + Vercel + R2)
 
 Umumiy deploy qoidalari: [`DEPLOY.md`](DEPLOY.md). Bu fayl faqat **Kitoblar** (`apps/books`, `/kitoblar`,

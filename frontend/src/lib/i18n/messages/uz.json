@@ -2,8 +2,7 @@
   "meta": {
     "title": "darslik365 — 1–11-sinf darsliklari",
     "description": "1–11-sinf darsliklarini sahifa-sahifa onlayn o'qing. Bepul, o'quvchi va o'qituvchi uchun.",
-    "keywords": "maktab darsliklari, 1-11 sinf darsliklari, bepul onlayn darsliklar, matematika darsligi, konspekt, test, IDC",
-    "libraryKeywords": "kutubxona, onlayn kitoblar, bepul kitoblar, o'quv qo'llanma, test to'plami, PDF kitob o'qish"
+    "keywords": "maktab darsliklari, 1-11 sinf darsliklari, bepul onlayn darsliklar, matematika darsligi, konspekt, test, IDC"
   },
   "brand": {
     "name": "darslik365",
@@ -296,7 +295,6 @@
     "goToCabinet": "Kabinetga o'tish",
     "goToTeacher": "Ustoz paneliga o'tish",
     "games": "O'yinlar",
-    "books": "Kutubxona",
     "presentations": "Taqdimotlar"
   },
   "search": {
@@ -757,10 +755,6 @@
         "title": "Sinf o'yinlari",
         "text": "Sirli quti, Omad charhi va Arqon tortish — butun sinf bilan jamoa bo'lib bellashish."
       },
-      "library": {
-        "title": "Kutubxona",
-        "text": "Darslikdan tashqari qo'shimcha o'qish uchun kitoblar to'plami."
-      },
       "offline": {
         "title": "Oflayn o'qish",
         "text": "Kerakli darslikni qurilmaga saqlab, internetsiz ham ochish mumkin."
@@ -1003,7 +997,6 @@
     "nav": {
       "sections": {
         "textbooks": "Maktab darsliklari",
-        "library": "Kutubxona",
         "booksAnalytics": "Analitika",
         "gamesDashboard": "Analitika",
         "gameTopics": "Mavzular",
@@ -1023,7 +1016,6 @@
       "openSite": "Saytni ochish",
       "newMessages": "{count} ta yangi xabar",
       "textbooks": "Maktab darsliklari",
-      "library": "Kutubxona",
       "games": "O'yinlar",
       "presentations": "Taqdimotlar",
       "deckAdd": "Taqdimot qo'shish",
@@ -1789,138 +1781,6 @@
         "invalid": "Qiymat noto‘g‘ri"
       }
     },
-    "library": {
-      "title": "Kutubxona",
-      "description": "Badiiy, matematika, test va boshqa kitoblar. PDF yuklanadi, sahifalar rasmga aylantiriladi.",
-      "metaTitle": "Kutubxona",
-      "add": "Kitob qo'shish",
-      "searchLabel": "Kitob yoki muallif qidirish",
-      "filters": {
-        "allTypes": "Barcha turlar",
-        "allStatuses": "Barcha holatlar",
-        "typesLabel": "Kitob turlari",
-        "clear": "Filtrlarni tozalash"
-      },
-      "empty": "Hali kitob yo'q. Birinchi kitobni qo'shing.",
-      "emptyFiltered": "Bu filtrlarga mos kitob yo'q.",
-      "edit": "Tahrirlash",
-      "untitled": "Nomsiz",
-      "statusLabel": "Holat",
-      "status": {
-        "ready": "Tayyor",
-        "failed": "Xato",
-        "noFile": "PDF yuklanmagan"
-      },
-      "errors": {
-        "no_file": "PDF yuklanmagan.",
-        "invalid_pdf": "PDF fayl buzilgan yoki ochilmadi. Boshqa fayl yuklang."
-      },
-      "form": {
-        "newTitle": "Yangi kitob",
-        "editTitle": "Kitobni tahrirlash",
-        "back": "Kutubxonaga qaytish",
-        "details": "Ma'lumotlar",
-        "titleLabel": "Nomi",
-        "authorLabel": "Muallif",
-        "typeLabel": "Turi",
-        "gradeLabel": "Sinf",
-        "noGrade": "Sinfsiz",
-        "languageLabel": "Til",
-        "descriptionLabel": "Tavsif",
-        "save": "Saqlash",
-        "saveAndContinue": "Saqlash va PDF yuklash",
-        "saved": "Saqlandi",
-        "created": "Kitob yaratildi. Endi PDF yuklang.",
-        "titleRequired": "Majburiy maydon",
-        "titleTooLong": "Nom 255 belgidan oshmasin",
-        "authorTooLong": "Muallif 255 belgidan oshmasin",
-        "descriptionTooLong": "Tavsif 4000 belgidan oshmasin",
-        "chapterTitleRequired": "Bo'lim nomini kiriting",
-        "chapterTitleTooLong": "Bo'lim nomi 200 belgidan oshmasin",
-        "chapterPageInvalid": "Bet raqami 1 dan boshlanadi",
-        "readingModeLabel": "O'qish rejimi",
-        "readingModes": {
-          "standard": "Oddiy",
-          "fiction": "Badiiy matn",
-          "math": "Matematika (yechimlar)",
-          "test": "Test to'plami (kalit)"
-        },
-        "requiredHint": "Majburiy maydon",
-        "typeHint": "Tanlanmasa, «Boshqa» turiga qo'shiladi"
-      },
-      "file": {
-        "title": "PDF fayl",
-        "choose": "PDF tanlash",
-        "replace": "PDF almashtirish",
-        "uploading": "Yuklanmoqda… {percent}%",
-        "cancel": "Bekor qilish",
-        "uploaded": "PDF yuklandi va tekshirildi.",
-        "ready": "{pages} bet · {size}",
-        "hint": "Faqat PDF, 200 MB gacha. Yuklangach sahifalar soni va muqova avtomatik aniqlanadi.",
-        "notPdf": "Faqat PDF fayl tanlang.",
-        "slowOpen": "Bu PDF juda katta yoki tuzilmasi nostandart bo'lgani uchun tez ochish uchun optimallashtirilmadi: sahifalar sekin ochilishi mumkin. Rasm sifatini kamaytirib (hajmini qisqartirib) qayta saqlang va yangidan yuklang.",
-        "processingTimeout": "Faylni tekshirish vaqt chegarasidan oshdi: PDF juda katta. Rasm sifatini kamaytirib (hajmini qisqartirib) qayta yuklang."
-      },
-      "cover": {
-        "title": "Muqova",
-        "auto": "Birinchi betdan avtomatik",
-        "upload": "Rasm yuklash",
-        "useAuto": "Avtomatik muqova",
-        "hint": "JPG, PNG yoki WebP, 5 MB gacha. Nisbat 2:3 bo'lsa yaxshi.",
-        "invalid": "Faqat JPG, PNG yoki WebP rasm, 5 MB gacha.",
-        "pendingImage": "Yangi rasm tanlandi — saqlanganda qo'llanadi.",
-        "pendingAuto": "Saqlanganda muqova PDF'ning 1-betidan olinadi."
-      },
-      "chapters": {
-        "title": "Mundarija",
-        "add": "Bo'lim qo'shish",
-        "remove": "Bo'limni o'chirish",
-        "titleLabel": "Bo'lim nomi",
-        "pageLabel": "Boshlanish beti",
-        "empty": "Mundarija bo'sh. Bo'limlar o'quvchiga tez o'tish uchun kerak.",
-        "bulkHint": "Har qatorga bittadan: nomi va oxirida boshlanish beti — «1. Kirish ........ 5». Mundarijani PDF yoki hujjatdan nusxalab qo'yish mumkin; qatorlar ro'yxat oxiriga qo'shiladi.",
-        "bulkPlaceholder": "Kirish ........ 3\nI bob. Asosiy tushunchalar ... 7\n1.1. Ta'riflar ... 8\nII bob. Mashqlar ... 24"
-      },
-      "publish": {
-        "title": "Nashr",
-        "published": "Kitob saytda ko'rinadi.",
-        "draft": "Kitob hali saytda ko'rinmaydi.",
-        "notReady": "Nashr qilish uchun PDF yuklab, sahifalar tayyor bo'lishini kuting.",
-        "publish": "Nashr qilish",
-        "unpublish": "Nashrdan qaytarish",
-        "publishedToast": "Kitob nashr qilindi",
-        "unpublishedToast": "Kitob nashrdan qaytarildi"
-      },
-      "delete": {
-        "button": "Kitobni o'chirish",
-        "title": "Kitob o'chirilsinmi?",
-        "description": "«{title}» va uning barcha sahifalari o'chadi. Buni qaytarib bo'lmaydi.",
-        "confirm": "O'chirish",
-        "done": "Kitob o'chirildi"
-      },
-      "manageTypes": "Turlarni boshqarish",
-      "types": {
-        "metaTitle": "Kitob turlari",
-        "title": "Kitob turlari",
-        "description": "Kitoblar katalogdagi guruhlari. Bo'sh turni o'chirish mumkin; tizim turi o'chirilmaydi.",
-        "back": "Kutubxonaga qaytish",
-        "add": "Tur qo'shish",
-        "createTitle": "Yangi tur",
-        "editTitle": "Turni tahrirlash",
-        "name": "Nomi",
-        "nameRequired": "Majburiy maydon",
-        "order": "Tartib raqami",
-        "orderHint": "Kichik raqam oldinda ko'rinadi.",
-        "active": "Saytda ko'rinsin",
-        "activeHint": "O'chirilsa, tur va uning kitoblari katalogda chiqmaydi.",
-        "system": "Tizim turi",
-        "systemHint": "Tizim turini o'chirib bo'lmaydi",
-        "inactive": "yashirin",
-        "meta": "{count} ta kitob · tartib {order}",
-        "deleteTitle": "Turni o'chirish",
-        "deleteText": "«{name}» turi o'chiriladi. Bu amalni qaytarib bo'lmaydi."
-      }
-    },
     "downloads": {
       "pdf": "PDF yuklab olish",
       "cover": "Muqovani yuklab olish",
@@ -2155,7 +2015,6 @@
     "booksTabs": {
       "label": "Kitoblar bo'limlari",
       "textbooks": "Maktab darsliklari",
-      "library": "Kutubxona",
       "analytics": "Analitika"
     },
     "booksDashboard": {
@@ -2236,31 +2095,6 @@
         "draftOnly": "faqat qoralama",
         "missing": "darslik yo'q",
         "noSubjects": "Bu sinfga fan belgilanmagan."
-      },
-      "library": {
-        "title": "Kutubxona",
-        "subtitle": "Badiiy, test va boshqa kitoblar",
-        "total": "Kitoblar",
-        "totalHint": "{published} ta saytda",
-        "readers": "O'quvchilar",
-        "readersHint": "Davrda o'qiganlar",
-        "bookmarks": "Xatcho'plar",
-        "bookmarksHint": "Jami",
-        "types": "Turlar",
-        "typesHint": "Kitobi bor turlar",
-        "byType": "Turlar bo'yicha",
-        "byLanguage": "Tillar bo'yicha",
-        "top": "Eng ko'p o'quvchili",
-        "topEmpty": "Hali o'qilgan kitob yo'q.",
-        "empty": "Hali kitob yo'q.",
-        "noType": "Tursiz",
-        "typeValue": "{books} ta · {published} ta saytda",
-        "readersCount": "{count} o'quvchi",
-        "languages": {
-          "uz": "O'zbekcha",
-          "ru": "Ruscha",
-          "en": "Inglizcha"
-        }
       }
     },
     "overview": {
@@ -2322,7 +2156,6 @@
         "barLabel": "{section}: {ready} tayyor, {problems} kamchilikli, {draft} tayyor emas",
         "sections": {
           "textbooks": "Maktab darsliklari",
-          "library": "Kutubxona",
           "presentations": "Taqdimotlar",
           "games": "O'yin mavzulari"
         },
@@ -2331,7 +2164,6 @@
           "problems": "Kamchilikli",
           "draft": "Tayyor emas",
           "problems_textbooks": "Mundarija yoki matn qatlami yo'q",
-          "problems_library": "Kamchilikli",
           "problems_presentations": "Tayyorlashda xato",
           "problems_games": "Savollar yetarli emas"
         }
@@ -3221,7 +3053,6 @@
       "terms": "Foydalanish shartlari",
       "privacy": "Maxfiylik siyosati",
       "legal": "Huquqiy ma'lumot",
-      "library": "Kutubxona",
       "grades": "Sinf bo'yicha",
       "top": "Yuqoriga"
     },
@@ -3801,89 +3632,6 @@
       "topicsPartial": "{count}+ ta mavzu",
       "chapter": "Bob"
     }
-  },
-  "books": {
-    "metaTitle": "Kutubxona — bepul onlayn kitoblar",
-    "metaDescription": "O'quv qo'llanmalar, matematika va test to'plamlari. Onlayn o'qing, yon daftarga yozing, sahifa ustiga chizing. Bepul.",
-    "title": "Kitoblar",
-    "searchLabel": "Kitob yoki muallif qidirish",
-    "searchPlaceholder": "Kitob yoki muallif",
-    "typesLabel": "Kitob turi",
-    "types": {
-      "all": "Barchasi",
-      "textbook": "Darsliklar",
-      "fiction": "Badiiy",
-      "math": "Matematika",
-      "test": "Testlar",
-      "other": "Boshqa"
-    },
-    "typeName": {
-      "textbook": "Darslik",
-      "fiction": "Badiiy kitob",
-      "math": "Matematika",
-      "test": "Test to'plami",
-      "other": "Boshqa"
-    },
-    "grade": "Sinf",
-    "allGrades": "Barcha sinflar",
-    "gradeLabel": "{grade}-sinf",
-    "language": "Til",
-    "allLanguages": "Barcha tillar",
-    "languages": {
-      "uz": "O'zbekcha",
-      "ru": "Ruscha",
-      "en": "Inglizcha"
-    },
-    "count": "{count, plural, other {# ta kitob}}",
-    "results": "Natijalar",
-    "emptyTitle": "Kitob topilmadi",
-    "emptyText": "Filtrlarni o'zgartirib ko'ring yoki barchasini tozalang.",
-    "emptyAll": "Kitoblar tez orada qo'shiladi.",
-    "reset": "Filtrlarni tozalash",
-    "errorText": "Kitoblarni yuklab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.",
-    "retry": "Qayta urinish",
-    "pages": "{count, plural, other {# bet}}",
-    "cover": "{title} muqovasi",
-    "detail": {
-      "metaDescription": "{title} — {author}. Onlayn o'qing.",
-      "by": "Muallif: {author}",
-      "start": "O'qishni boshlash",
-      "about": "Kitob haqida",
-      "contents": "Mundarija",
-      "contentsPage": "{page}-bet",
-      "noContents": "Bu kitobda mundarija yo'q.",
-      "facts": "Kitob ma'lumotlari",
-      "notFoundTitle": "Kitob topilmadi",
-      "notFoundText": "Kitob olib tashlangan yoki havola noto'g'ri.",
-      "backToList": "Barcha kitoblar",
-      "loadError": "Kitobni yuklab bo'lmadi. Qayta urinib ko'ring.",
-      "resumeAt": "Davom ettirish ({page}-bet)",
-      "read": "Qayta o'qish",
-      "progress": "{percent}% o'qilgan"
-    },
-    "reader": {
-      "emptyTitle": "Kitob hali tayyor emas",
-      "emptyText": "Sahifalar tayyorlanmoqda yoki kitob olib tashlangan."
-    },
-    "card": {
-      "progress": "{percent}% o'qilgan",
-      "continue": "{page}-bet"
-    },
-    "workspace": {
-      "colors": {
-        "ink": "Qora (fonga moslashadi)",
-        "e5484d": "Qizil",
-        "3b82f6": "Ko'k",
-        "30a46c": "Yashil",
-        "f59e0b": "To'q sariq",
-        "8e4ec6": "Binafsha",
-        "fde047": "Sariq",
-        "86efac": "Och yashil",
-        "f9a8d4": "Pushti",
-        "93c5fd": "Och ko'k"
-      }
-    },
-    "intro": "O'quv qo'llanmalar, test to'plamlari va boshqa kitoblar — onlayn va bepul o'qing."
   },
   "deck": {
     "loading": "Taqdimot yuklanmoqda",
