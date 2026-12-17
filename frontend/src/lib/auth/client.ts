@@ -45,6 +45,11 @@ export const authClient = {
     );
   },
 
+  /** Telegram Mini App'ni shu akkauntga ulash uchun bir martalik kod (5 daqiqa). */
+  async createTelegramLinkCode() {
+    return unwrap(await api().POST("/api/v1/me/telegram-link-code/"));
+  },
+
   async listIdentities() {
     return unwrap(await api().GET("/api/v1/me/identities/"));
   },

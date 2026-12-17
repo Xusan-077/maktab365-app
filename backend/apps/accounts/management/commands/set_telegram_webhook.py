@@ -69,6 +69,21 @@ class Command(BaseCommand):
             },
         )
         self.stdout.write(f"Webhook ulandi: {url}")
+        self._set_menu_button(token)
+
+    def _set_menu_button(self, token: str) -> None:
+        """Chat menu tugmasi Mini App'ni ochadi (`MINI_APP_URL` berilmasa tegilmaydi)."""
+        mini_app_url = settings.MINI_APP_URL
+        if not mini_app_url.startswith("https://"):
+            self.stdout.write("Menu tugmasi: MINI_APP_URL (https) berilmagan, o'tkazib yuborildi.")
+            return
+        menu_button = {
+            "type": "web_app",
+            "text": "Darslik365",
+            "web_app": {"url": mini_app_url},
+        }
+        self._call(token, "setChatMenuButton", {"menu_button": menu_button})
+        self.stdout.write(f"Menu tugmasi ulandi: {mini_app_url}")
 
     def _auto(self, options) -> None:
         """Deploy (Railway predeploy): webhook har deploy'da qayta ulanadi — qo'lda o'chirilsa ham

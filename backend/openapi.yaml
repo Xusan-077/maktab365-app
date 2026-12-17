@@ -388,6 +388,109 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/auth/telegram/webapp/:
+    post:
+      operationId: auth_telegram_webapp
+      description: 'Kirmagan foydalanuvchi uchun: eskirgan `Authorization` sarlavhasi
+        so''rovni buzmasin.'
+      summary: Mini App initData bilan kirish (ulanmagan bo'lsa needs_link)
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelegramWebAppRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TelegramWebAppRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TelegramWebAppRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelegramWebAppAuth'
+          description: ''
+  /api/v1/auth/telegram/webapp/signup/:
+    post:
+      operationId: auth_telegram_webapp_signup
+      description: 'Kirmagan foydalanuvchi uchun: eskirgan `Authorization` sarlavhasi
+        so''rovni buzmasin.'
+      summary: 'Mini App: Telegram bilan yangi akkaunt ochish'
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelegramWebAppRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TelegramWebAppRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TelegramWebAppRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelegramWebAppAuth'
+          description: ''
+  /api/v1/auth/telegram/webapp/link/:
+    post:
+      operationId: auth_telegram_webapp_link
+      description: 'Kirmagan foydalanuvchi uchun: eskirgan `Authorization` sarlavhasi
+        so''rovni buzmasin.'
+      summary: 'Mini App: Telegram''ni mavjud akkauntga ulash (bir martalik kod yoki
+        email+parol)'
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelegramWebAppLinkRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TelegramWebAppLinkRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TelegramWebAppLinkRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelegramWebAppAuth'
+          description: ''
+  /api/v1/me/telegram-link-code/:
+    post:
+      operationId: me_telegram_link_code
+      summary: Mini App'ni shu akkauntga ulash uchun bir martalik kod (5 daqiqa)
+      tags:
+      - me
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelegramLinkCode'
+          description: ''
   /api/v1/auth/otp/request/:
     post:
       operationId: auth_otp_request
@@ -10612,6 +10715,16 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/WordAdmin'
+    PanelEnum:
+      enum:
+      - site
+      - admin
+      - any
+      type: string
+      description: |-
+        * `site` - site
+        * `admin` - admin
+        * `any` - any
     Param:
       additionalProperties: false
       description: 'Slayder: `key` ifodada o''zgaruvchi nomi (`a`, `t0`), `label`
@@ -15732,6 +15845,16 @@ components:
       - first_name
       - hash
       - id
+    TelegramLinkCode:
+      type: object
+      properties:
+        code:
+          type: string
+        expires_in:
+          type: integer
+      required:
+      - code
+      - expires_in
     TelegramLoginCompleteRequest:
       type: object
       properties:
@@ -15805,6 +15928,70 @@ components:
         * `pending` - pending
         * `confirmed` - confirmed
         * `expired` - expired
+    TelegramWebAppAuth:
+      type: object
+      description: '`needs_link=true` — Telegram hech qaysi akkauntga ulanmagan (sessiya
+        maydonlari yo''q).'
+      properties:
+        needs_link:
+          type: boolean
+        access:
+          type: string
+        refresh:
+          type: string
+        user:
+          $ref: '#/components/schemas/Me'
+        is_new:
+          type: boolean
+      required:
+      - needs_link
+    TelegramWebAppLinkRequest:
+      type: object
+      description: 'Mavjud akkauntga ulash: brauzerdan olingan bir martalik `code`
+        YOKI `email`+`password`.'
+      properties:
+        locale:
+          $ref: '#/components/schemas/LocaleEnum'
+        init_data:
+          type: string
+          minLength: 1
+          maxLength: 8192
+        panel:
+          allOf:
+          - $ref: '#/components/schemas/PanelEnum'
+          default: site
+        code:
+          type: string
+          minLength: 1
+          maxLength: 32
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 128
+      required:
+      - init_data
+    TelegramWebAppRequest:
+      type: object
+      description: 'Mini App `initData`: xom query string (imzo `providers/telegram_webapp.py`).'
+      properties:
+        locale:
+          $ref: '#/components/schemas/LocaleEnum'
+        init_data:
+          type: string
+          minLength: 1
+          maxLength: 8192
+        panel:
+          allOf:
+          - $ref: '#/components/schemas/PanelEnum'
+          default: site
+      required:
+      - init_data
     TemplateAutofillRequest:
       type: object
       properties:

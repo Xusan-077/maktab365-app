@@ -256,6 +256,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/telegram/webapp/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mini App initData bilan kirish (ulanmagan bo'lsa needs_link)
+         * @description Kirmagan foydalanuvchi uchun: eskirgan `Authorization` sarlavhasi so'rovni buzmasin.
+         */
+        post: operations["auth_telegram_webapp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/telegram/webapp/signup/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mini App: Telegram bilan yangi akkaunt ochish
+         * @description Kirmagan foydalanuvchi uchun: eskirgan `Authorization` sarlavhasi so'rovni buzmasin.
+         */
+        post: operations["auth_telegram_webapp_signup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/telegram/webapp/link/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mini App: Telegram'ni mavjud akkauntga ulash (bir martalik kod yoki email+parol)
+         * @description Kirmagan foydalanuvchi uchun: eskirgan `Authorization` sarlavhasi so'rovni buzmasin.
+         */
+        post: operations["auth_telegram_webapp_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/telegram-link-code/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mini App'ni shu akkauntga ulash uchun bir martalik kod (5 daqiqa) */
+        post: operations["me_telegram_link_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/otp/request/": {
         parameters: {
             query?: never;
@@ -5027,6 +5104,13 @@ export interface components {
             results: components["schemas"]["WordAdmin"][];
         };
         /**
+         * @description * `site` - site
+         *     * `admin` - admin
+         *     * `any` - any
+         * @enum {string}
+         */
+        PanelEnum: "site" | "admin" | "any";
+        /**
          * Param
          * @description Slayder: `key` ifodada o'zgaruvchi nomi (`a`, `t0`), `label` — ekrandagi nomi.
          */
@@ -7055,6 +7139,10 @@ export interface components {
             auth_date: number;
             hash: string;
         };
+        TelegramLinkCode: {
+            code: string;
+            expires_in: number;
+        };
         TelegramLoginCompleteRequest: {
             locale?: components["schemas"]["LocaleEnum"];
             token: string;
@@ -7089,6 +7177,32 @@ export interface components {
          * @enum {string}
          */
         TelegramLoginStatusStatusEnum: "pending" | "confirmed" | "expired";
+        /** @description `needs_link=true` — Telegram hech qaysi akkauntga ulanmagan (sessiya maydonlari yo'q). */
+        TelegramWebAppAuth: {
+            needs_link: boolean;
+            access?: string;
+            refresh?: string;
+            user?: components["schemas"]["Me"];
+            is_new?: boolean;
+        };
+        /** @description Mavjud akkauntga ulash: brauzerdan olingan bir martalik `code` YOKI `email`+`password`. */
+        TelegramWebAppLinkRequest: {
+            locale?: components["schemas"]["LocaleEnum"];
+            init_data: string;
+            /** @default site */
+            panel: components["schemas"]["PanelEnum"];
+            code?: string;
+            /** Format: email */
+            email?: string;
+            password?: string;
+        };
+        /** @description Mini App `initData`: xom query string (imzo `providers/telegram_webapp.py`). */
+        TelegramWebAppRequest: {
+            locale?: components["schemas"]["LocaleEnum"];
+            init_data: string;
+            /** @default site */
+            panel: components["schemas"]["PanelEnum"];
+        };
         TemplateAutofillRequest: {
             /**
              * Format: uuid
@@ -7689,6 +7803,100 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    auth_telegram_webapp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TelegramWebAppRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TelegramWebAppRequest"];
+                "multipart/form-data": components["schemas"]["TelegramWebAppRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelegramWebAppAuth"];
+                };
+            };
+        };
+    };
+    auth_telegram_webapp_signup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TelegramWebAppRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TelegramWebAppRequest"];
+                "multipart/form-data": components["schemas"]["TelegramWebAppRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelegramWebAppAuth"];
+                };
+            };
+        };
+    };
+    auth_telegram_webapp_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TelegramWebAppLinkRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TelegramWebAppLinkRequest"];
+                "multipart/form-data": components["schemas"]["TelegramWebAppLinkRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelegramWebAppAuth"];
+                };
+            };
+        };
+    };
+    me_telegram_link_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelegramLinkCode"];
                 };
             };
         };

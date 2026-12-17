@@ -2254,3 +2254,15 @@ html[data-reader-open] body {
     }
   }
 }
+
+/* Telegram Mini App (`MiniAppBoot` `data-tma` qo'yadi): faqat shu muhitda. Gorizontal scroll yo'q,
+   bosishda kulrang yaltirash yo'q (pastki inset har panelning o'zida hisobga olinadi). */
+html[data-tma] {
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html[data-tma] body {
+  overflow-x: clip;
+}

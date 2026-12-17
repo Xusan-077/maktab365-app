@@ -5553,5 +5553,49 @@
       "mistakes": "Solving a question in My mistakes correctly also gives +5 XP.",
       "levelsRule": "Each next level asks for a bit more XP than the last."
     }
+  },
+  "miniApp": {
+    "loading": "Signing in…",
+    "outside": {
+      "title": "Open inside Telegram",
+      "text": "This page is for the Telegram Mini App. Open the bot in Telegram and tap “🚀 Open Darslik365”."
+    },
+    "retry": "Try again",
+    "back": "Back",
+    "errors": {
+      "provider_auth_expired": "The Telegram session has expired. Close the Mini App and open it again.",
+      "provider_auth_invalid": "Telegram data could not be verified. Reopen the Mini App.",
+      "provider_not_configured": "Sign-in with Telegram is currently off.",
+      "not_staff": "This Telegram is not linked to an administrator account. Link it in the browser first.",
+      "invalid_credentials": "Wrong email or password.",
+      "login_locked": "Too many failed attempts. Try again in 15 minutes.",
+      "link_code_invalid": "The code is wrong or has expired. Get a new code on the site.",
+      "identity_taken": "This Telegram is linked to another account.",
+      "provider_already_linked": "Another Telegram is already linked to this account.",
+      "throttled": "Too many requests. Try again in a minute.",
+      "unknown": "Could not sign in. Please try again."
+    },
+    "link": {
+      "title": "Choose an account",
+      "text": "This Telegram is not linked to any account yet.",
+      "existing": "I have an account",
+      "create": "Create a new account",
+      "codeTitle": "Link with a code from the site",
+      "codeHint": "Sign in in your browser: Settings → Security → “Telegram Mini App” tap “Get code”. The 8-character code is valid for 5 minutes.",
+      "codeLabel": "One-time code",
+      "passwordTitle": "With email and password",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Link",
+      "oneTime": "You won't be asked to sign in next time."
+    },
+    "linkCode": {
+      "title": "Telegram Mini App",
+      "text": "Get a one-time code to sign in to this account when you open Darslik365 in Telegram.",
+      "get": "Get code",
+      "code": "Code: {code}",
+      "expires": "Valid for {minutes} minutes, works once.",
+      "failed": "Could not get a code. Please try again."
+    }
   }
 }

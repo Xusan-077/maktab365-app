@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import type { components } from "@/lib/api/schema";
 import { isLocale } from "@/lib/i18n/config";
 import {
+  authTelegramWebApp,
   clientInfoFrom,
   completeTelegramLogin,
   loginWithOtp,
@@ -10,7 +11,12 @@ import {
   type ClientInfo,
   type loginWithGoogle,
 } from "./backend";
-import { OTP_PROVIDER, TELEGRAM_BOT_PROVIDER, TELEGRAM_PROVIDER } from "./config";
+import {
+  OTP_PROVIDER,
+  TELEGRAM_BOT_PROVIDER,
+  TELEGRAM_PROVIDER,
+  TELEGRAM_WEBAPP_PROVIDER,
+} from "./config";
 import { accountClaims } from "./jwt-callback";
 import { loginModalPath } from "./login-modal";
 import { signInErrorCode } from "./sign-in-errors";
@@ -115,6 +121,70 @@ export async function authorizeTelegramBot(
     throw new BackendSignInError(signInErrorCode(error));
   }
 }
+
+const WEBAPP_ACTIONS = ["login", "signup", "link"] as const;
+const WEBAPP_PANELS = ["site", "admin", "any"] as const;
+
+function pick<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
+  return allowed.find((item) => item === value) ?? fallback;
+}
+
+/**
+ * Mini App: `initData` + amal (`login` | `signup` | `link`). `needs_link` sessiya emas — klientga
+ * `telegram_needs_link` kodi bilan qaytadi. Rol hech qachon klientdan olinmaydi.
+ */
+export async function authorizeTelegramWebApp(
+  credentials: Credentials,
+  headers: Headers,
+): Promise<User> {
+  const initData = text(credentials.initData);
+  if (!initData) throw new BackendSignInError("provider_auth_invalid");
+  const action = pick(credentials.action, WEBAPP_ACTIONS, "login");
+  const panel = pick(credentials.panel, WEBAPP_PANELS, "site");
+  const locale = localeOf(credentials.locale);
+  const base = { init_data: initData, panel, ...(locale && { locale }) };
+  const code = text(credentials.code);
+  const email = text(credentials.email).trim();
+  const password = text(credentials.password);
+  try {
+    const session = await authTelegramWebApp(
+      action === "link"
+        ? {
+            action,
+            body: { ...base, ...(code ? { code } : { email, password }) },
+          }
+        : { action, body: base },
+      clientInfoFrom(headers),
+    );
+    if (session.needs_link || !session.access || !session.refresh || !session.user) {
+      throw new BackendSignInError("telegram_needs_link");
+    }
+    return userFromSession({
+      access: session.access,
+      refresh: session.refresh,
+      user: session.user,
+      is_new: session.is_new ?? false,
+    });
+  } catch (error) {
+    if (error instanceof BackendSignInError) throw error;
+    throw new BackendSignInError(signInErrorCode(error));
+  }
+}
+
+export const telegramWebAppProvider = Credentials({
+  id: TELEGRAM_WEBAPP_PROVIDER,
+  name: "Telegram Mini App",
+  credentials: {
+    initData: {},
+    action: {},
+    panel: {},
+    code: {},
+    email: {},
+    password: {},
+    locale: {},
+  },
+  authorize: (credentials, request) => authorizeTelegramWebApp(credentials, request.headers),
+});
 
 export const telegramBotProvider = Credentials({
   id: TELEGRAM_BOT_PROVIDER,

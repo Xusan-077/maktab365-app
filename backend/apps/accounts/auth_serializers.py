@@ -149,3 +149,41 @@ class TelegramLoginCompleteSerializer(_LocaleMixin):
 
 class TelegramLoginSessionSerializer(AuthSessionSerializer):
     profile_completed = serializers.BooleanField()
+
+
+class TelegramWebAppSerializer(_LocaleMixin):
+    """Mini App `initData`: xom query string (imzo `providers/telegram_webapp.py`)."""
+
+    init_data = serializers.CharField(max_length=8192)
+    # site — o'quvchi/ustoz domeni; admin — faqat bog'langan xodim; any — bitta domenli muhit.
+    panel = serializers.ChoiceField(choices=["site", "admin", "any"], default="site")
+
+
+class TelegramWebAppLinkSerializer(TelegramWebAppSerializer):
+    """Mavjud akkauntga ulash: brauzerdan olingan bir martalik `code` YOKI `email`+`password`."""
+
+    code = serializers.CharField(max_length=32, required=False)
+    email = serializers.EmailField(max_length=254, required=False)
+    password = password_field(required=False)
+
+    def validate(self, attrs):
+        by_code = "code" in attrs
+        by_password = "email" in attrs and "password" in attrs
+        if by_code == by_password or (not by_code and ("email" in attrs) != ("password" in attrs)):
+            raise serializers.ValidationError({"code": ["link_method_required"]})
+        return attrs
+
+
+class TelegramWebAppAuthSerializer(serializers.Serializer):
+    """`needs_link=true` — Telegram hech qaysi akkauntga ulanmagan (sessiya maydonlari yo'q)."""
+
+    needs_link = serializers.BooleanField()
+    access = serializers.CharField(required=False)
+    refresh = serializers.CharField(required=False)
+    user = MeSerializer(required=False)
+    is_new = serializers.BooleanField(required=False)
+
+
+class TelegramLinkCodeSerializer(serializers.Serializer):
+    code = serializers.CharField()
+    expires_in = serializers.IntegerField()

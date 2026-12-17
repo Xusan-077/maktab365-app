@@ -51,6 +51,11 @@ PHONE_FOREIGN_TEXT = "Faqat o'zingizning raqamingizni yuborishingiz mumkin (tugm
 PHONE_INVALID_TEXT = "Faqat O'zbekiston raqamlari (+998…) qabul qilinadi."
 PHONE_NONE_TEXT = "Kutilayotgan kirish topilmadi. Saytdan qayta urinib ko'ring."
 HINT_TEXT = "Kirish uchun saytda «Telegram bilan kirish» tugmasini bosing."
+WELCOME_TEXT = (
+    "Assalomu alaykum! 📚 Darslik365 — 1–11-sinf darsliklari, taqdimotlar va testlar, bepul.\n"
+    "Boshlash uchun pastdagi tugmani bosing."
+)
+OPEN_APP_TEXT = "🚀 Darslik365 ni ochish"
 
 log = structlog.get_logger()
 
@@ -226,6 +231,20 @@ def _handle_contact(message: Mapping[str, Any], sender: Mapping[str, Any], chat_
     return reply(PHONE_DONE_TEXT, remove_keyboard=True)
 
 
+def welcome_reply(chat_id: Any) -> dict:
+    """`/start` (tokensiz): salomlashuv va Mini App'ni ochadigan inline `web_app` tugmasi."""
+    return {
+        "method": "sendMessage",
+        "chat_id": chat_id,
+        "text": WELCOME_TEXT,
+        "reply_markup": {
+            "inline_keyboard": [
+                [{"text": OPEN_APP_TEXT, "web_app": {"url": settings.MINI_APP_URL}}]
+            ]
+        },
+    }
+
+
 def handle_update(update: Mapping[str, Any]) -> dict | None:
     """Telegram update → webhook javobida bajariladigan `sendMessage` (yoki `None` — javobsiz)."""
     message = update.get("message") if isinstance(update, Mapping) else None
@@ -243,6 +262,8 @@ def handle_update(update: Mapping[str, Any]) -> dict | None:
         return None
     token = match.group(1)
     if token is None:
+        if settings.MINI_APP_URL:
+            return welcome_reply(chat["id"])
         reply = HINT_TEXT
     else:
         state = confirm(token, sender)

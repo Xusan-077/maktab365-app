@@ -18,6 +18,7 @@ import {
   otpProvider,
   telegramBotProvider,
   telegramProvider,
+  telegramWebAppProvider,
 } from "@/lib/auth/social-providers";
 
 const jwtDeps: JwtDeps = {
@@ -45,6 +46,7 @@ export const authConfig = {
     passwordProvider,
     telegramProvider,
     telegramBotProvider,
+    telegramWebAppProvider,
     otpProvider,
   ],
   session: { strategy: "jwt" },

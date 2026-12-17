@@ -7,6 +7,8 @@ export const ROUTES = {
   forgotPassword: "/forgot-password",
   resetPassword: "/reset-password",
   verifyEmail: "/verify-email",
+  /** Telegram Mini App kirish sahifasi (har ikki domenda: o'quvchi/ustoz va admin). */
+  miniApp: "/tg",
   onboarding: "/onboarding",
   cabinet: "/student",
   /** O'quvchi paneli ichidagi darsliklar katalogi; kitob tanlansa mundarija xaritasi. */
