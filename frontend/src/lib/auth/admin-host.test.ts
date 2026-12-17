@@ -15,6 +15,13 @@ const go = (host: string, bare: string, search = "", adminUrl = ADMIN) =>
     siteUrl: SITE,
   });
 
+describe("Mini App kirishi", () => {
+  it("`/tg` ikkala domenda ham joyida qoladi", () => {
+    expect(go("admin.darslik365.uz", "/tg")).toBeNull();
+    expect(go("www.darslik365.uz", "/tg")).toBeNull();
+  });
+});
+
 describe("admin subdomeni", () => {
   it("ADMIN_URL bo'sh — hech narsa o'zgarmaydi", () => {
     expect(go("www.darslik365.uz", "/login", "", "")).toBeNull();

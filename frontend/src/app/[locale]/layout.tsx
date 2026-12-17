@@ -6,6 +6,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AuthModal, AuthModalUrlOpener } from "@/components/auth/AuthModal";
 import { AuthProvider } from "@/components/layout/AuthProvider";
+import { MiniAppBoot } from "@/components/telegram/MiniAppBoot";
 import { PreferencesProvider } from "@/components/layout/PreferencesProvider";
 import { QueryProvider } from "@/components/layout/QueryProvider";
 import { ServiceWorkerRegister } from "@/components/layout/ServiceWorkerRegister";
@@ -132,6 +133,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
           <QueryProvider>
             <AuthProvider>
               <PreferencesProvider />
+              <MiniAppBoot />
               <SkipLink />
               <ServiceWorkerRegister />
               {children}

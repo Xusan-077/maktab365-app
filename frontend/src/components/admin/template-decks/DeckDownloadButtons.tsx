@@ -5,11 +5,13 @@ import { Download } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/hooks/useToast";
+import { saveViaTelegram } from "@/lib/telegram/save-file";
 import { getTemplateDecksAdminApi } from "@/lib/template-decks/admin-api";
 import type { DeckAdmin, DeckFileKind } from "@/lib/template-decks/types";
 
 /** Fayl nomi bilan yuklab olish (R2'da `attachment` bilan imzolangan havola). */
 function save(url: string, filename: string) {
+  if (saveViaTelegram(url, filename)) return;
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;

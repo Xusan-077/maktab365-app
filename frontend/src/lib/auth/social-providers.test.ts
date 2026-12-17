@@ -8,12 +8,14 @@ vi.mock("./backend", async (importOriginal) => ({
   loginWithTelegram: vi.fn(),
   loginWithOtp: vi.fn(),
   loginWithGoogle: vi.fn(),
+  authTelegramWebApp: vi.fn(),
 }));
 
-import { loginWithGoogle, loginWithOtp, loginWithTelegram } from "./backend";
+import { authTelegramWebApp, loginWithGoogle, loginWithOtp, loginWithTelegram } from "./backend";
 import {
   authorizeOtp,
   authorizeTelegram,
+  authorizeTelegramWebApp,
   BackendSignInError,
   googleSignIn,
   telegramBody,
@@ -214,5 +216,67 @@ describe("googleSignIn", () => {
     vi.mocked(loginWithGoogle).mockRejectedValue(apiError(0, "network_error"));
     const result = await googleSignIn({ user: {} as User, account: google }, deps());
     expect(result).toBe("/?kirish=1&authError=network_error");
+  });
+});
+
+describe("authorizeTelegramWebApp (Mini App)", () => {
+  it("initData bo'sh bo'lsa backend'ga bormaydi", async () => {
+    await expect(authorizeTelegramWebApp({ initData: "" }, headers)).rejects.toMatchObject({
+      code: "provider_auth_invalid",
+    });
+    expect(authTelegramWebApp).not.toHaveBeenCalled();
+  });
+
+  it("login: initData va panel backend'ga, rol klientdan olinmaydi", async () => {
+    vi.mocked(authTelegramWebApp).mockResolvedValue({ needs_link: false, ...session() });
+    const user = await authorizeTelegramWebApp(
+      { initData: "auth_date=1&hash=a", panel: "admin", role: "admin", locale: "ru" },
+      headers,
+    );
+    expect(user.id).toBe("u-1");
+    const [call] = vi.mocked(authTelegramWebApp).mock.calls[0];
+    expect(call).toEqual({
+      action: "login",
+      body: { init_data: "auth_date=1&hash=a", panel: "admin", locale: "ru" },
+    });
+  });
+
+  it("noma'lum panel/amal xavfsiz qiymatga tushadi", async () => {
+    vi.mocked(authTelegramWebApp).mockResolvedValue({ needs_link: false, ...session() });
+    await authorizeTelegramWebApp({ initData: "x", panel: "root", action: "drop" }, headers);
+    const [call] = vi.mocked(authTelegramWebApp).mock.calls[0];
+    expect(call).toMatchObject({ action: "login", body: { panel: "site" } });
+  });
+
+  it("ulanmagan Telegram — sessiya yo'q, `telegram_needs_link`", async () => {
+    vi.mocked(authTelegramWebApp).mockResolvedValue({ needs_link: true });
+    await expect(authorizeTelegramWebApp({ initData: "x" }, headers)).rejects.toMatchObject({
+      code: "telegram_needs_link",
+    });
+  });
+
+  it("ulash: kod yoki email+parol", async () => {
+    vi.mocked(authTelegramWebApp).mockResolvedValue({ needs_link: false, ...session() });
+    await authorizeTelegramWebApp({ initData: "x", action: "link", code: "ABCD2345" }, headers);
+    expect(vi.mocked(authTelegramWebApp).mock.calls[0][0]).toMatchObject({
+      action: "link",
+      body: { code: "ABCD2345" },
+    });
+    await authorizeTelegramWebApp(
+      { initData: "x", action: "link", email: " a@b.uz ", password: "p" },
+      headers,
+    );
+    expect(vi.mocked(authTelegramWebApp).mock.calls[1][0]).toMatchObject({
+      body: { email: "a@b.uz", password: "p" },
+    });
+  });
+
+  it("backend xato kodi klientga o'tadi", async () => {
+    vi.mocked(authTelegramWebApp).mockImplementation(async () => {
+      throw apiError(403, "staff_use_admin_panel");
+    });
+    expect(await failedWith(authorizeTelegramWebApp({ initData: "x" }, headers))).toBe(
+      "staff_use_admin_panel",
+    );
   });
 });

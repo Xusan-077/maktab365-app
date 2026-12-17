@@ -38,6 +38,7 @@ REST_FRAMEWORK = {  # noqa: F405
         "file_url_user": "1000/min",
         "telegram_start": "1000/min",
         "telegram_status": "1000/min",
+        "telegram_webapp": "1000/min",
     },
 }
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"

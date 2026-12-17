@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.urls import path
 
-from . import auth_views, social_views, telegram_login_views
+from . import auth_views, social_views, telegram_login_views, telegram_webapp_views
 from .views import ExportView, MeView, OnboardingView, RoleView
 
 urlpatterns = [
@@ -42,6 +42,26 @@ urlpatterns = [
         "auth/telegram/webhook/",
         telegram_login_views.TelegramWebhookView.as_view(),
         name="auth-telegram-webhook",
+    ),
+    path(
+        "auth/telegram/webapp/",
+        telegram_webapp_views.TelegramWebAppView.as_view(),
+        name="auth-telegram-webapp",
+    ),
+    path(
+        "auth/telegram/webapp/signup/",
+        telegram_webapp_views.TelegramWebAppSignupView.as_view(),
+        name="auth-telegram-webapp-signup",
+    ),
+    path(
+        "auth/telegram/webapp/link/",
+        telegram_webapp_views.TelegramWebAppLinkView.as_view(),
+        name="auth-telegram-webapp-link",
+    ),
+    path(
+        "me/telegram-link-code/",
+        telegram_webapp_views.TelegramLinkCodeView.as_view(),
+        name="me-telegram-link-code",
     ),
     path("auth/otp/request/", social_views.OtpRequestView.as_view(), name="auth-otp-request"),
     path("auth/otp/verify/", social_views.OtpVerifyView.as_view(), name="auth-otp-verify"),

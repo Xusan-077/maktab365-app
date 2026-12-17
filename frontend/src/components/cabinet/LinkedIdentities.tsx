@@ -25,6 +25,7 @@ import {
 import { TELEGRAM_BOT_USERNAME } from "@/lib/auth/config";
 import { forgotPasswordSchema, type ForgotPasswordValues } from "@/lib/validation/auth";
 import { GoogleLinkButton } from "./GoogleLinkButton";
+import { MiniAppLinkCode } from "./MiniAppLinkCode";
 
 type Identity = IdentityList["identities"][number];
 
@@ -220,6 +221,7 @@ export function LinkedIdentities({ googleClientId }: { googleClientId?: string }
               onAuth={(user: TelegramUser) => void link("telegram", user)}
             />
           )}
+          {!linked.has("telegram") && <MiniAppLinkCode />}
           {!linked.has("email_otp") && <OtpLinkForm onLinked={() => void refresh()} />}
         </div>
       )}

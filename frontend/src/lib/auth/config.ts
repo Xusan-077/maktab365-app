@@ -9,6 +9,8 @@ export const TELEGRAM_PROVIDER = "telegram";
 export const OTP_PROVIDER = "otp";
 /** Telegram bot orqali kirish (deep-link + polling); `telegram` — eski Login Widget (bog'lash uchun). */
 export const TELEGRAM_BOT_PROVIDER = "telegram-bot";
+/** Telegram Mini App: `Telegram.WebApp.initData` backend'da tekshiriladi (kirish, ulash, yangi akkaunt). */
+export const TELEGRAM_WEBAPP_PROVIDER = "telegram-webapp";
 
 /** Telegram Login Widget boti (faqat Sozlamalar → kirish usullarini bog'lash; domen `/setdomain`). */
 export const TELEGRAM_BOT_USERNAME = process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? "";

@@ -5556,5 +5556,49 @@
       "mistakes": "«Xatolarim»da xato savolni to'g'ri yechsangiz ham +5 XP olasiz.",
       "levelsRule": "Har keyingi daraja oldingisidan biroz ko'proq XP so'raydi."
     }
+  },
+  "miniApp": {
+    "loading": "Kirilmoqda…",
+    "outside": {
+      "title": "Telegram ichida oching",
+      "text": "Bu sahifa Telegram Mini App uchun. Botni Telegramda oching va «🚀 Darslik365 ni ochish» tugmasini bosing."
+    },
+    "retry": "Qayta urinish",
+    "back": "Orqaga",
+    "errors": {
+      "provider_auth_expired": "Telegram sessiyasi eskirgan. Mini App'ni yopib, qayta oching.",
+      "provider_auth_invalid": "Telegram ma'lumoti tasdiqlanmadi. Mini App'ni qayta oching.",
+      "provider_not_configured": "Telegram orqali kirish hozircha o'chiq.",
+      "not_staff": "Bu Telegram administrator akkauntiga ulanmagan. Avval brauzerda administrator akkauntiga ulang.",
+      "invalid_credentials": "Email yoki parol noto'g'ri.",
+      "login_locked": "Juda ko'p noto'g'ri urinish. 15 daqiqadan keyin qayta urinib ko'ring.",
+      "link_code_invalid": "Kod noto'g'ri yoki muddati tugagan. Saytdan yangi kod oling.",
+      "identity_taken": "Bu Telegram boshqa akkauntga ulangan.",
+      "provider_already_linked": "Bu akkauntga boshqa Telegram ulangan.",
+      "throttled": "So'rovlar juda ko'p. Bir daqiqadan keyin qayta urinib ko'ring.",
+      "unknown": "Kirib bo'lmadi. Qayta urinib ko'ring."
+    },
+    "link": {
+      "title": "Akkauntni tanlang",
+      "text": "Bu Telegram hali hech qaysi akkauntga ulanmagan.",
+      "existing": "Akkauntim bor",
+      "create": "Yangi akkaunt ochish",
+      "codeTitle": "Saytdagi kod bilan ulash",
+      "codeHint": "Brauzerda kiring: Sozlamalar → Xavfsizlik → «Telegram Mini App» bo'limida «Kod olish» ni bosing. 8 belgili kod 5 daqiqa amal qiladi.",
+      "codeLabel": "Bir martalik kod",
+      "passwordTitle": "Email va parol bilan",
+      "email": "Email",
+      "password": "Parol",
+      "submit": "Ulash",
+      "oneTime": "Keyingi safar kirish so'ralmaydi."
+    },
+    "linkCode": {
+      "title": "Telegram Mini App",
+      "text": "Telegram ilovasida Darslik365 ni ochganda shu akkauntga kirish uchun bir martalik kod oling.",
+      "get": "Kod olish",
+      "code": "Kod: {code}",
+      "expires": "{minutes} daqiqa amal qiladi, bir marta ishlaydi.",
+      "failed": "Kod olib bo'lmadi. Qayta urinib ko'ring."
+    }
   }
 }

@@ -57,6 +57,9 @@ export function adminHostRedirect({
 }: AdminHostInput): string | null {
   const admin = parseOrigin(adminUrl);
   if (!admin || !host) return null;
+  // Mini App kirishi har ikki domenda: sessiya cookie'si domenga bog'liq, shuning uchun admin
+  // `/tg` ni o'z domenida ochadi.
+  if (bare === ROUTES.miniApp) return null;
   const onAdminHost = host.toLowerCase() === admin.host.toLowerCase();
   if (onAdminHost) {
     if (bare === "/") return `${admin.origin}/${locale}${ROUTES.admin}`;

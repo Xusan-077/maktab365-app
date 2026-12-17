@@ -247,6 +247,7 @@ REST_FRAMEWORK = {
         # Telegram bot orqali kirish: yangi havola (IP) va holatni 2 s da so'rash (IP).
         "telegram_start": env("TELEGRAM_START_THROTTLE_RATE", default="10/min"),
         "telegram_status": env("TELEGRAM_STATUS_THROTTLE_RATE", default="60/min"),
+        "telegram_webapp": env("TELEGRAM_WEBAPP_THROTTLE_RATE", default="60/min"),
     },
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "apps.core.exceptions.api_exception_handler",
@@ -293,6 +294,13 @@ TELEGRAM_WEBHOOK_SECRET = env("TELEGRAM_WEBHOOK_SECRET", default="")
 # Deploy'da webhook manzili (`set_telegram_webhook --auto`); bo'sh — `RAILWAY_PUBLIC_DOMAIN`.
 TELEGRAM_WEBHOOK_BASE_URL = env("TELEGRAM_WEBHOOK_BASE_URL", default="").rstrip("/")
 TELEGRAM_LOGIN_TTL_SECONDS = env.int("TELEGRAM_LOGIN_TTL_SECONDS", default=300)
+# Mini App (`initData`): `auth_date` shundan eski bo'lsa rad etiladi. initData butun ishga tushirish
+# davomida bir xil (bir martalik emas), shuning uchun muddat qisqa.
+TELEGRAM_WEBAPP_AUTH_MAX_AGE_SECONDS = env.int("TELEGRAM_WEBAPP_AUTH_MAX_AGE_SECONDS", default=3600)
+# Brauzerda olingan bir martalik ulash kodi (Mini App'ni mavjud akkauntga ulash).
+TELEGRAM_LINK_CODE_TTL_SECONDS = env.int("TELEGRAM_LINK_CODE_TTL_SECONDS", default=300)
+# Mini App kirish manzili (https://.../tg): botning `/start` tugmasi va chat menu tugmasi.
+MINI_APP_URL = env("MINI_APP_URL", default="").rstrip("/")
 OTP_TTL = timedelta(minutes=env.int("OTP_TTL_MINUTES", default=10))
 OTP_MAX_ATTEMPTS = env.int("OTP_MAX_ATTEMPTS", default=5)
 OTP_RESEND_COOLDOWN_SECONDS = env.int("OTP_RESEND_COOLDOWN_SECONDS", default=60)

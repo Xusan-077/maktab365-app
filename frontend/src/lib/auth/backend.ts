@@ -128,6 +128,29 @@ export async function startTelegramLogin(info?: ClientInfo, withPhone = false, s
   return unwrap(result);
 }
 
+type WebAppRequest = components["schemas"]["TelegramWebAppRequest"];
+type WebAppLinkRequest = components["schemas"]["TelegramWebAppLinkRequest"];
+export type WebAppCall =
+  { action: "login" | "signup"; body: WebAppRequest } | { action: "link"; body: WebAppLinkRequest };
+
+/** Mini App `initData` → sessiya yoki `needs_link` (imzo, muddat va rol backend'da). */
+export async function authTelegramWebApp(call: WebAppCall, info?: ClientInfo) {
+  const headers = forwardHeaders(info);
+  const result =
+    call.action === "login"
+      ? await backend().POST("/api/v1/auth/telegram/webapp/", { body: call.body, headers })
+      : call.action === "signup"
+        ? await backend().POST("/api/v1/auth/telegram/webapp/signup/", {
+            body: call.body,
+            headers,
+          })
+        : await backend().POST("/api/v1/auth/telegram/webapp/link/", {
+            body: call.body,
+            headers,
+          });
+  return unwrap(result);
+}
+
 const nonceHeader = (nonce: string) => ({ "X-Telegram-Nonce": nonce });
 
 export async function telegramLoginStatus(token: string, nonce: string, info?: ClientInfo) {

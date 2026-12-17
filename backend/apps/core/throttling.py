@@ -90,6 +90,13 @@ class TelegramStartThrottle(_ClientIpMixin, _LiveRateMixin, AnonRateThrottle):
         return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
 
 
+class TelegramWebAppThrottle(TelegramStartThrottle):
+    """Mini App kirishi (`/tg` har ochilganda): imzolangan initData taxmin qilinmaydi, shuning
+    uchun parol yo'llaridan ancha yumshoq (maktab Wi-Fi, mobil CGNAT): `telegram_webapp`."""
+
+    scope = "telegram_webapp"
+
+
 class TelegramStatusThrottle(TelegramStartThrottle):
     """Kirish holatini so'rash (frontend 2 s da polling qiladi): IP bo'yicha (`telegram_status`)."""
 
