@@ -29,6 +29,8 @@ class Provider(models.TextChoices):
 
 
 class ClassLetter(models.TextChoices):
+    """O'zbek lotin alifbosi tartibida (C — eski profillar uchun qoldirilgan)."""
+
     A = "A", "A"
     B = "B", "B"
     C = "C", "C"
@@ -36,6 +38,29 @@ class ClassLetter(models.TextChoices):
     E = "E", "E"
     F = "F", "F"
     G = "G", "G"
+    H = "H", "H"
+    I = "I", "I"  # noqa: E741
+    J = "J", "J"
+    K = "K", "K"
+    L = "L", "L"
+    M = "M", "M"
+    N = "N", "N"
+    O = "O", "O"  # noqa: E741
+    P = "P", "P"
+    Q = "Q", "Q"
+    R = "R", "R"
+    S = "S", "S"
+    T = "T", "T"
+    U = "U", "U"
+    V = "V", "V"
+    X = "X", "X"
+    Y = "Y", "Y"
+    Z = "Z", "Z"
+    O_ = "O'", "O'"
+    G_ = "G'", "G'"
+    SH = "Sh", "Sh"
+    CH = "Ch", "Ch"
+    NG = "Ng", "Ng"
     OTHER = "other", "Other"
 
 

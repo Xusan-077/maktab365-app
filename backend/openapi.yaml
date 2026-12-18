@@ -4539,6 +4539,29 @@ paths:
           - E
           - F
           - G
+          - H
+          - I
+          - J
+          - K
+          - L
+          - M
+          - N
+          - O
+          - P
+          - Q
+          - R
+          - S
+          - T
+          - U
+          - V
+          - X
+          - Y
+          - Z
+          - O'
+          - G'
+          - Sh
+          - Ch
+          - Ng
           - other
           type: string
           minLength: 1
@@ -4550,6 +4573,29 @@ paths:
           * `E` - E
           * `F` - F
           * `G` - G
+          * `H` - H
+          * `I` - I
+          * `J` - J
+          * `K` - K
+          * `L` - L
+          * `M` - M
+          * `N` - N
+          * `O` - O
+          * `P` - P
+          * `Q` - Q
+          * `R` - R
+          * `S` - S
+          * `T` - T
+          * `U` - U
+          * `V` - V
+          * `X` - X
+          * `Y` - Y
+          * `Z` - Z
+          * `O'` - O'
+          * `G'` - G'
+          * `Sh` - Sh
+          * `Ch` - Ch
+          * `Ng` - Ng
           * `other` - Other
       - in: query
         name: district
@@ -7438,6 +7484,29 @@ components:
       - E
       - F
       - G
+      - H
+      - I
+      - J
+      - K
+      - L
+      - M
+      - N
+      - O
+      - P
+      - Q
+      - R
+      - S
+      - T
+      - U
+      - V
+      - X
+      - Y
+      - Z
+      - O'
+      - G'
+      - Sh
+      - Ch
+      - Ng
       - other
       type: string
       description: |-
@@ -7448,6 +7517,29 @@ components:
         * `E` - E
         * `F` - F
         * `G` - G
+        * `H` - H
+        * `I` - I
+        * `J` - J
+        * `K` - K
+        * `L` - L
+        * `M` - M
+        * `N` - N
+        * `O` - O
+        * `P` - P
+        * `Q` - Q
+        * `R` - R
+        * `S` - S
+        * `T` - T
+        * `U` - U
+        * `V` - V
+        * `X` - X
+        * `Y` - Y
+        * `Z` - Z
+        * `O'` - O'
+        * `G'` - G'
+        * `Sh` - Sh
+        * `Ch` - Ch
+        * `Ng` - Ng
         * `other` - Other
     Colors:
       additionalProperties: false
