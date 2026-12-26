@@ -125,7 +125,9 @@ describe("DecksDashboard — taqdimotlar analitikasi", () => {
       within(screen.getByTestId("decks-coverage")).getAllByText("3 / 10 mavzu").length,
     ).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByRole("button", { name: t.lastDays.replace("{days}", "7") }));
+    fireEvent.click(
+      screen.getByRole("button", { name: uz.admin.common.lastDays.replace("{days}", "7") }),
+    );
     await waitFor(() => expect(dashboard).toHaveBeenLastCalledWith(7));
   });
 

@@ -18,10 +18,10 @@ import {
 } from "lucide-react";
 import { subjectTone } from "@/lib/games/subject-tone";
 import { useLocale, useTranslations } from "next-intl";
+import { PeriodPicker } from "@/components/admin/PeriodPicker";
 import { QueryError } from "@/components/admin/QueryError";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Badge } from "@/components/ui/Badge";
-import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
@@ -52,8 +52,6 @@ import { formatDate } from "@/lib/utils/format-date";
 import { BarList, ColumnChart } from "./DashboardCharts";
 import { Kpi, Panel, SimpleTable } from "./DashboardParts";
 import { Button } from "@/components/ui/Button";
-
-const PERIODS: readonly GameDashboardPeriod[] = [7, 30, 90];
 
 /** O'yin turi ranglari (identity; tartib qat'iy — validatsiyadan o'tgan: box → wheel → rope). */
 const GAME_BAR: Record<"box" | "wheel" | "rope", string> = {
@@ -673,16 +671,10 @@ export function GamesDashboard({ nav, returnTo }: { nav?: ReactNode; returnTo: s
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t("dashboard.title")} description={t("description")} />
+      <PageHeader title={t("dashboard.title")} description={t("dashboard.description")} />
       {nav}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label={t("dashboard.period")} className="flex gap-2">
-          {PERIODS.map((period) => (
-            <Chip key={period} selected={days === period} onClick={() => setDays(period)}>
-              {t("dashboard.lastDays", { days: period })}
-            </Chip>
-          ))}
-        </div>
+        <PeriodPicker value={days} onChange={setDays} />
         <p className="text-muted max-w-xl text-sm">{t("dashboard.guestNote")}</p>
       </div>
       {error ? (

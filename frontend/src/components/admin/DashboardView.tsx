@@ -3,14 +3,12 @@
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowDownRight,
-  ArrowUpRight,
   BookOpen,
   Download,
   Files,
   Gamepad2,
+  Inbox,
   Layers,
-  Minus,
   Plus,
   Presentation,
   RefreshCw,
@@ -29,12 +27,12 @@ import {
   SeriesLegend,
   StackedBar,
 } from "@/components/admin/overview/OverviewCharts";
+import { TrendBadge } from "@/components/admin/overview/TrendBadge";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button, buttonVariants } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { OVERVIEW_SERIES, seriesColor, trend, type OverviewSeries } from "@/lib/admin/overview";
+import { OVERVIEW_SERIES, seriesColor, type OverviewSeries } from "@/lib/admin/overview";
 import { adminQueries } from "@/lib/admin/queries";
 import { ADMIN_ROUTES } from "@/lib/admin/routes";
 import type { AdminDashboard, AdminOverview, AdminOverviewPeriod } from "@/lib/admin/types";
@@ -44,41 +42,10 @@ import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { formatDate } from "@/lib/utils/format-date";
 import type { LocalizedText } from "@/types/i18n";
+import { PeriodPicker } from "./PeriodPicker";
 import { QueryError } from "./QueryError";
 
-const PERIODS: readonly AdminOverviewPeriod[] = [7, 30, 90];
 const NS = "admin.overview";
-
-function TrendBadge({ current, previous }: { current: number; previous: number }) {
-  const t = useTranslations(`${NS}.trend`);
-  const value = trend(current, previous);
-  const Icon: LucideIcon =
-    value.kind === "up" || value.kind === "new"
-      ? ArrowUpRight
-      : value.kind === "down"
-        ? ArrowDownRight
-        : Minus;
-  const text =
-    value.kind === "up" || value.kind === "down"
-      ? t(value.kind, { percent: value.percent })
-      : t(value.kind);
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-medium",
-        value.kind === "up" || value.kind === "new"
-          ? "bg-success-soft text-success-soft-foreground"
-          : value.kind === "down"
-            ? "bg-danger-soft text-danger-soft-foreground"
-            : "bg-subtle text-muted",
-      )}
-      title={t("vsPrevious")}
-    >
-      <Icon aria-hidden className="size-3.5" />
-      {text}
-    </span>
-  );
-}
 
 /** Ko'rsatkich: chapda seriya rangidagi belgi (diagramma bilan bir xil identifikatsiya). */
 function KpiTile({
@@ -118,7 +85,7 @@ function KpiTile({
       </span>
       <span className="flex flex-col gap-0.5">
         <span className="text-muted text-sm">{label}</span>
-        <span className="text-3xl font-bold tabular-nums">{value}</span>
+        <span className="text-3xl font-bold">{value}</span>
         <span className="text-muted text-xs">{hint}</span>
       </span>
     </Link>
@@ -454,7 +421,7 @@ function RecentMessages({ data }: { data: AdminDashboard }) {
       }
     >
       {data.recent_messages.length === 0 ? (
-        <p className="text-muted text-sm">{t("noMessages")}</p>
+        <EmptyState icon={Inbox}>{t("noMessages")}</EmptyState>
       ) : (
         <ul className="divide-border divide-y">
           {data.recent_messages.map((message) => (
@@ -538,13 +505,7 @@ export function DashboardView() {
         }
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label={to("period")} className="flex gap-2">
-          {PERIODS.map((period) => (
-            <Chip key={period} selected={days === period} onClick={() => setDays(period)}>
-              {to("lastDays", { days: period })}
-            </Chip>
-          ))}
-        </div>
+        <PeriodPicker value={days} onChange={setDays} />
         <QuickActions />
       </div>
 

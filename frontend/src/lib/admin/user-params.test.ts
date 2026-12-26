@@ -33,6 +33,13 @@ describe("serializeUserParams", () => {
     );
   });
 
+  it("tartib: standart (yangilari) yozilmaydi, noto'g'risi tashlanadi", () => {
+    expect(serializeUserParams({ sort: "newest" })).toBe("");
+    expect(serializeUserParams({ sort: "active" })).toBe("sort=active");
+    expect(raw("sort=active").sort).toBe("active");
+    expect(raw("sort=email").sort).toBeUndefined();
+  });
+
   it("parse bilan aylanma mos keladi", () => {
     const params = { search: "vali", role: "editor" as const, page: 4 };
     expect(raw(serializeUserParams(params))).toMatchObject(params);

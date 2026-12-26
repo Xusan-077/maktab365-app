@@ -36,11 +36,14 @@ import {
   type UploadKind,
   type UploadResult,
   type UserListParams,
+  type UsersDashboard,
+  type UsersDashboardPeriod,
   type AdminSupportMessage,
   type AdminSupportPatch,
   type AdminSupportSummary,
   type SupportListParams,
 } from "./types";
+import { USER_ORDERING } from "./user-params";
 
 const MAX_PAGE_SIZE = 100;
 
@@ -292,6 +295,8 @@ export class AdminApi {
           search: params.search || undefined,
           role: params.role,
           status: params.status,
+          ordering: params.sort && USER_ORDERING[params.sort],
+          school: params.school,
         },
       },
     });
@@ -313,6 +318,13 @@ export class AdminApi {
   async deleteUser(id: string): Promise<void> {
     this.assertDeleted(
       await this.client.DELETE("/api/v1/admin/users/{id}/", { params: { path: { id } } }),
+    );
+  }
+
+  /** «Foydalanuvchilar → Analitika» (faqat admin). */
+  async usersDashboard(days: UsersDashboardPeriod): Promise<UsersDashboard> {
+    return unwrap(
+      await this.client.GET("/api/v1/admin/dashboard/users/", { params: { query: { days } } }),
     );
   }
 

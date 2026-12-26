@@ -18,6 +18,7 @@ import { deckAdminSection, deckSectionQuery } from "@/lib/admin/deck-list";
 import { gamesAdminSection, TOPICS_SECTION } from "@/lib/admin/game-topics";
 import { canSeeUsers } from "@/lib/admin/permissions";
 import { ADMIN_ROUTES } from "@/lib/admin/routes";
+import { USERS_ANALYTICS_QUERY, usersAdminSection } from "@/lib/admin/user-params";
 import type { StaffRole } from "@/lib/auth/tokens";
 
 type Params = { get(name: string): string | null };
@@ -174,6 +175,22 @@ const ITEMS: AdminNavItem[] = [
     icon: Users,
     isActive: within(ADMIN_ROUTES.users),
     allowed: canSeeUsers,
+    children: [
+      {
+        key: "usersList",
+        icon: Users,
+        href: ADMIN_ROUTES.users,
+        isActive: (pathname, params) =>
+          pathname === ADMIN_ROUTES.users && usersAdminSection(params) === "list",
+      },
+      {
+        key: "usersAnalytics",
+        icon: BarChart3,
+        href: `${ADMIN_ROUTES.users}${USERS_ANALYTICS_QUERY}`,
+        isActive: (pathname, params) =>
+          pathname === ADMIN_ROUTES.users && usersAdminSection(params) === "analytics",
+      },
+    ],
   },
 ];
 

@@ -35,11 +35,11 @@ export function MapImageField({ row, position, disabled, onChange }: MapImageFie
     <div className="flex flex-wrap items-center gap-2 text-sm">
       {row.mapImageUrl && (
         // eslint-disable-next-line @next/next/no-img-element -- kichik admin eskizi
-        <img src={row.mapImageUrl} alt={t("label")} className="h-11 w-16 rounded-md object-cover" />
+        <img src={row.mapImageUrl} alt={t("label")} className="h-9 w-14 rounded-md object-cover" />
       )}
       <label
         htmlFor={inputId}
-        className="text-link inline-flex min-h-11 cursor-pointer items-center gap-1.5 font-medium has-[:disabled]:opacity-50"
+        className="text-link inline-flex min-h-11 cursor-pointer items-center gap-1.5 font-medium has-[:disabled]:opacity-50 sm:min-h-8"
       >
         <ImagePlus className="size-4" aria-hidden />
         {row.mapImageUrl ? t("replace") : t("label")}
@@ -62,7 +62,7 @@ export function MapImageField({ row, position, disabled, onChange }: MapImageFie
           type="button"
           disabled={busy}
           onClick={() => onChange({ mapImage: "", mapImageUrl: null })}
-          className="text-muted hover:text-danger inline-flex min-h-11 items-center gap-1.5"
+          className="text-muted hover:text-danger inline-flex min-h-11 items-center gap-1.5 sm:min-h-8"
         >
           <Trash2 className="size-4" aria-hidden />
           {t("remove")}

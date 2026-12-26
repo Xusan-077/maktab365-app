@@ -9,6 +9,13 @@ export type PendingSchool = components["schemas"]["PendingSchool"];
 /** Ro'yxatda yo'q raqam: tasdiqlash yoki rad etish. */
 export type PendingKey = { district: number; number: number };
 
+export interface SchoolListParams {
+  page: number;
+  search?: string;
+  region?: number;
+  district?: number;
+}
+
 const KEY = [...ADMIN_ROOT_KEY, "schools"] as const;
 
 export const adminSchoolsApi = {
@@ -40,13 +47,13 @@ export const adminSchoolsApi = {
 
 export const adminSchoolQueries = {
   root: KEY,
-  list: (page: number, district?: number) =>
+  list: (params: SchoolListParams) =>
     queryOptions({
-      queryKey: [...KEY, "list", page, district ?? null] as const,
+      queryKey: [...KEY, "list", params] as const,
       queryFn: async () =>
         unwrap(
           await createHttpClient().GET("/api/v1/admin/schools/", {
-            params: { query: { page, district } },
+            params: { query: { ...params, ordering: "-students" } },
           }),
         ),
       placeholderData: keepPreviousData,

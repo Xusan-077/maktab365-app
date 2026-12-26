@@ -8,6 +8,7 @@ import type {
   GameDashboardPeriod,
   SupportListParams,
   UserListParams,
+  UsersDashboardPeriod,
 } from "./types";
 
 /** Sidebar'dagi yangi xabarlar soni shu oraliqda yangilanadi. */
@@ -29,6 +30,7 @@ export const adminKeys = {
   supportSummary: () => [...ADMIN_ROOT_KEY, "support", "summary"] as const,
   pdfBook: (id: string) => [...ADMIN_ROOT_KEY, "pdf-book", id] as const,
   users: (params: UserListParams) => [...ADMIN_ROOT_KEY, "users", params] as const,
+  usersDashboard: (days: number) => [...ADMIN_ROOT_KEY, "users-dashboard", days] as const,
   topicQuestions: (topicId: string) => [...ADMIN_ROOT_KEY, "topic-questions", topicId] as const,
   gameTopics: (params: GameTopicListParams) => [...ADMIN_ROOT_KEY, "game-topics", params] as const,
   gameTopicsAll: () => [...ADMIN_ROOT_KEY, "game-topics"] as const,
@@ -98,6 +100,12 @@ export const adminQueries = {
     queryOptions({
       queryKey: adminKeys.topicQuestions(topicId),
       queryFn: () => getAdminApi().topicQuestions(topicId),
+    }),
+  usersDashboard: (days: UsersDashboardPeriod) =>
+    queryOptions({
+      queryKey: adminKeys.usersDashboard(days),
+      queryFn: () => getAdminApi().usersDashboard(days),
+      placeholderData: (previous) => previous,
     }),
   users: (params: UserListParams) =>
     queryOptions({

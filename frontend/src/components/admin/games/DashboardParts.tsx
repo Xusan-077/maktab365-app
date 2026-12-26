@@ -87,7 +87,7 @@ export function Kpi({
       <dd className="flex flex-col gap-0.5">
         <span
           className={cn(
-            "font-bold tabular-nums",
+            "font-bold",
             typeof value === "number" ? "text-3xl" : "text-2xl whitespace-nowrap",
           )}
         >

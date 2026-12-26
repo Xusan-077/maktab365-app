@@ -99,7 +99,9 @@ describe("DashboardView — admin bosh sahifasi", () => {
     expect(within(screen.getByTestId("overview-subjects")).getByText("Algebra")).toBeTruthy();
     expect(within(screen.getByTestId("overview-users")).getByText(t.users.students)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: t.lastDays.replace("{days}", "7") }));
+    fireEvent.click(
+      screen.getByRole("button", { name: uz.admin.common.lastDays.replace("{days}", "7") }),
+    );
     await waitFor(() => expect(overview).toHaveBeenLastCalledWith(7));
   });
 

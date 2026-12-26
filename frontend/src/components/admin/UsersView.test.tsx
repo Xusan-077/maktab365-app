@@ -48,6 +48,11 @@ const user = (over: Partial<AdminUser>): AdminUser => ({
   is_active: true,
   is_env_admin: false,
   date_joined: "2026-01-02T00:00:00Z",
+  avatar_url: "",
+  phone: "",
+  grade: null,
+  school: null,
+  last_active_at: null,
   ...over,
 });
 const USERS = [
@@ -152,6 +157,15 @@ describe("UsersView", () => {
     fireEvent.click(screen.getAllByRole("button", { name: t.actions.delete }).at(-1)!);
     await waitFor(() => expect(api.deleteUser).toHaveBeenCalledWith("ali"));
     expect(await screen.findByText(uz.admin.errors.codes.last_admin)).toBeTruthy();
+  });
+
+  it("emailsiz foydalanuvchi: qatorda va tasdiqlashda telefoni ko'rinadi", async () => {
+    setup([user({ id: "tg", email: null, display_name: "", phone: "+998901234567" })]);
+    await rows();
+    fireEvent.click(
+      screen.getByRole("button", { name: fill(t.actions.blockFor, "+998901234567") }),
+    );
+    expect(await screen.findByText(fill(t.blockDialog.description, "+998901234567"))).toBeTruthy();
   });
 
   it("rolni o'zgartirish: yangi rol tanlanmaguncha tugma o'chiq", async () => {

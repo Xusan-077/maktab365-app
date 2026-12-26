@@ -13,10 +13,11 @@ def district_field(**kwargs):
 class AdminSchoolSerializer(serializers.ModelSerializer):
     district = ProfileDistrictSerializer(read_only=True)
     students = serializers.IntegerField(read_only=True, help_text="Bog'langan foydalanuvchilar")
+    teachers = serializers.IntegerField(read_only=True, help_text="Ulardan o'qituvchilar")
 
     class Meta:
         model = School
-        fields = ["id", "district", "number", "name", "students"]
+        fields = ["id", "district", "number", "name", "students", "teachers"]
 
 
 class SchoolWriteSerializer(serializers.Serializer):

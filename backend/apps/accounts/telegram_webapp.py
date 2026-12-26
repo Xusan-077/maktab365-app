@@ -21,7 +21,6 @@ from .admin_user_services import STAFF_ROLES
 from .models import Identity, Provider, User
 from .providers import ProviderIdentity
 
-PANELS = ("site", "admin", "any")
 # 0/O, 1/I chalkashmasin.
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 CODE_LENGTH = 8

@@ -14,6 +14,7 @@ import { Select } from "@/components/ui/Select";
 import { getAdminApi } from "@/lib/admin/api";
 import { ADMIN_ROOT_KEY } from "@/lib/admin/queries";
 import type { AdminUser, AdminUserCreated, UserRole } from "@/lib/admin/types";
+import { userLabel } from "@/lib/admin/user-label";
 import { USER_ROLES } from "@/lib/admin/user-params";
 import { createUserSchema } from "@/lib/validation/admin";
 import { useAdminErrorText, useAdminFieldErrorText } from "./useAdminErrorText";
@@ -229,6 +230,7 @@ export function RoleDialog({ user, onClose }: { user: AdminUser | null; onClose:
 
 function RoleForm({ user, onClose }: { user: AdminUser; onClose: () => void }) {
   const t = useTranslations("admin.users.role");
+  const tu = useTranslations("admin.users");
   const tr = useTranslations("admin.roles");
   const tc = useTranslations("admin.common");
   const queryClient = useQueryClient();
@@ -247,7 +249,7 @@ function RoleForm({ user, onClose }: { user: AdminUser; onClose: () => void }) {
   return (
     <div className="flex flex-col gap-4" data-testid="role-form">
       <p className="text-muted text-sm">
-        {t("description", { email: user.email ?? "", role: tr(user.role) })}
+        {t("description", { name: userLabel(user, tu("unnamed")), role: tr(user.role) })}
       </p>
       <Select
         label={t("label")}

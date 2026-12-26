@@ -177,6 +177,39 @@ class TestAdmin:
         deleted = admin.delete(f"/api/v1/admin/schools/{approved['id']}/")
         assert deleted.status_code == 409 and deleted.json()["code"] == "school_in_use"
 
+    def test_list_counts_search_and_users(self, district, other_district):
+        admin, _ = client_for(Role.ADMIN, "adm@x.uz")
+        empty = School.objects.create(district=district, number=1)
+        full = School.objects.create(district=other_district, number=349, name="Ziyo")
+        for email, role in (("a@x.uz", Role.STUDENT), ("b@x.uz", Role.TEACHER)):
+            user = User.objects.create_user(email=email, role=role)
+            Profile.objects.update_or_create(
+                user=user, defaults={"district": other_district, "school": full}
+            )
+        url = "/api/v1/admin/schools/"
+
+        def ids(**params):
+            return [row["id"] for row in admin.get(url, params).json()["results"]]
+
+        assert ids(ordering="-students") == [str(full.pk), str(empty.pk)]
+        row = admin.get(url, {"search": "349-maktab"}).json()["results"][0]
+        assert (row["students"], row["teachers"]) == (2, 1)
+        assert ids(search="ziyo") == ids(region=other_district.region_id) == [str(full.pk)]
+        assert ids(search=f"1 {district.name['uz']}") == [str(empty.pk)]
+
+        users = "/api/v1/admin/users/"
+        found = admin.get(users, {"school": full.pk}).json()["results"]
+        assert {r["email"] for r in found} == {"a@x.uz", "b@x.uz"}
+        assert admin.get(users, {"school": empty.pk}).json()["count"] == 0
+        assert admin.get(users, {"school": "x"}).status_code == 400
+
+    def test_search_apostrophe(self):
+        admin, _ = client_for(Role.ADMIN, "adm@x.uz")
+        sirgali = District.objects.get(name__uz__startswith="Sirg")
+        School.objects.create(district=sirgali, number=7)
+        found = admin.get("/api/v1/admin/schools/", {"search": "sirg'ali"}).json()
+        assert found["count"] == 1
+
     def test_crud_and_import(self, district):
         admin, _ = client_for(Role.ADMIN, "adm@x.uz")
         created = admin.post(

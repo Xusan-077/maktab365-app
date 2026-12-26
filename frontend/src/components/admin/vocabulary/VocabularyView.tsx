@@ -402,7 +402,9 @@ export function VocabularyView() {
                       </span>
                     </td>
                     <td className="px-4 py-2 max-sm:hidden">{word.translation}</td>
-                    <td className="px-4 py-2 max-sm:hidden">{tw(`languages.${word.language}`)}</td>
+                    <td className="px-4 py-2 whitespace-nowrap max-sm:hidden">
+                      {tw(`languages.${word.language}`)}
+                    </td>
                     <td className="px-4 py-2 max-sm:hidden">{word.level}</td>
                     <td className="text-muted px-4 py-2 max-sm:hidden">
                       {!word.part_of_speech

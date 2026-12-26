@@ -43,10 +43,6 @@ def record_open(book_id) -> None:
     _bump(BookDailyStat, {"book_id": book_id, "day": _today()}, "opens")
 
 
-def record_download(book_id) -> None:
-    _bump(BookDailyStat, {"book_id": book_id, "day": _today()}, "downloads")
-
-
 def record_page(book_id, page: int) -> None:
     _bump(PageDailyStat, {"book_id": book_id, "day": _today(), "page": page}, "views")
 

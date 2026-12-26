@@ -93,10 +93,13 @@ export function ColumnChart({
         </div>
       </div>
       <div aria-hidden className="text-muted ml-9 flex text-xs">
-        {data.map((item) => (
+        {data.map((item, index) => (
           <span
             key={item.key}
-            className="flex min-w-0 flex-1 justify-center overflow-visible whitespace-nowrap tabular-nums"
+            className={cn(
+              "flex min-w-0 flex-1 overflow-visible whitespace-nowrap tabular-nums",
+              data.length > 12 && index === data.length - 1 ? "justify-end" : "justify-center",
+            )}
           >
             {item.axisLabel}
           </span>

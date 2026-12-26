@@ -8,12 +8,13 @@ from apps.content.pdf_services import public_pdf_books
 from apps.core.permissions import IsRole
 from apps.core.throttling import StatsThrottle
 
-from . import dashboard, overview, services
+from . import dashboard, overview, services, users
 from .serializers import (
     AdminOverviewSerializer,
     BooksDashboardSerializer,
     StatEventSerializer,
     StatsSummarySerializer,
+    UsersDashboardSerializer,
 )
 
 
@@ -99,3 +100,22 @@ class AdminOverviewView(APIView):
         return Response(
             AdminOverviewSerializer(overview.overview(days or overview.DEFAULT_PERIOD)).data
         )
+
+
+class AdminUsersDashboardView(APIView):
+    """«Foydalanuvchilar → Analitika» — shaxsiy ma'lumot bor, shuning uchun faqat admin."""
+
+    permission_classes = [IsRole(Role.ADMIN)]
+
+    @extend_schema(
+        operation_id="admin_users_dashboard",
+        parameters=[OpenApiParameter("days", int, enum=list(users.PERIODS))],
+        responses=UsersDashboardSerializer,
+        summary="Foydalanuvchilar analitikasi: o'sish, kunlik faollik, rol, kirish usuli, sinf, "
+        "viloyat, maktablar, bo'limlardan foydalanish va eng faol foydalanuvchilar",
+        tags=["admin"],
+    )
+    def get(self, request):
+        raw = request.query_params.get("days", "")
+        days = int(raw) if raw.isdigit() and int(raw) in users.PERIODS else users.DEFAULT_PERIOD
+        return Response(UsersDashboardSerializer(users.dashboard(days)).data)

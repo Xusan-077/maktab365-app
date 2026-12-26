@@ -50,7 +50,7 @@ function setup() {
   );
 }
 
-const backLink = () => screen.getByRole("link", { name: new RegExp(t.back) });
+const backLink = () => screen.getByRole("link", { name: new RegExp(`${t.back}|${t.toList}`) });
 
 beforeEach(() => {
   vi.clearAllMocks();

@@ -79,7 +79,10 @@ function AdminSidebar() {
               <Link
                 href={href}
                 aria-current={active && !children ? "page" : undefined}
-                className={cn(linkClasses, active ? activeClasses : idleClasses)}
+                className={cn(
+                  linkClasses,
+                  !active ? idleClasses : children ? "text-link hover:bg-subtle" : activeClasses,
+                )}
               >
                 <Icon className="size-5 shrink-0" aria-hidden />
                 {t(`nav.${key}`)}

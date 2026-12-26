@@ -63,6 +63,30 @@ interface RowFieldsProps {
   footer?: ReactNode;
 }
 
+/** Qator ostidagi ixtiyoriy narsalar bitta ixcham qatorda: xarita rasmi va mavzu materiallari. */
+function RowExtras({
+  row,
+  position,
+  slides,
+  disabled,
+  onChange,
+}: {
+  row: ChapterRow;
+  position: string;
+  slides?: SlidesContext;
+  disabled?: boolean;
+  onChange: (patch: Partial<ChapterRow>) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-4 px-1">
+      <MapImageField row={row} position={position} disabled={disabled} onChange={onChange} />
+      {slides && (
+        <ChapterSlides context={slides} row={row} position={position} disabled={disabled} />
+      )}
+    </div>
+  );
+}
+
 function RowFields({
   row,
   position,
@@ -291,22 +315,13 @@ export function ChaptersEditor({
                   disabled={disabled}
                   onChange={(patch) => patchTop(index, patch)}
                   footer={
-                    <>
-                      <MapImageField
-                        row={draft}
-                        position={String(index + 1)}
-                        disabled={disabled}
-                        onChange={(patch) => patchTop(index, patch)}
-                      />
-                      {slides && (
-                        <ChapterSlides
-                          context={slides}
-                          row={draft}
-                          position={String(index + 1)}
-                          disabled={disabled}
-                        />
-                      )}
-                    </>
+                    <RowExtras
+                      row={draft}
+                      position={String(index + 1)}
+                      slides={slides}
+                      disabled={disabled}
+                      onChange={(patch) => patchTop(index, patch)}
+                    />
                   }
                   actions={
                     <>
@@ -377,22 +392,13 @@ export function ChaptersEditor({
                     disabled={disabled}
                     onChange={(patch) => patchChild(index, childIndex, patch)}
                     footer={
-                      <>
-                        <MapImageField
-                          row={child}
-                          position={`${index + 1}.${childIndex + 1}`}
-                          disabled={disabled}
-                          onChange={(patch) => patchChild(index, childIndex, patch)}
-                        />
-                        {slides && (
-                          <ChapterSlides
-                            context={slides}
-                            row={child}
-                            position={`${index + 1}.${childIndex + 1}`}
-                            disabled={disabled}
-                          />
-                        )}
-                      </>
+                      <RowExtras
+                        row={child}
+                        position={`${index + 1}.${childIndex + 1}`}
+                        slides={slides}
+                        disabled={disabled}
+                        onChange={(patch) => patchChild(index, childIndex, patch)}
+                      />
                     }
                     actions={
                       <>

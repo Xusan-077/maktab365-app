@@ -44,7 +44,7 @@ export function PageHeader({ title, description, action, back, className }: Page
           <p className="text-muted text-sm text-pretty sm:text-base">{description}</p>
         )}
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && <div className="max-w-full">{action}</div>}
     </header>
   );
 }

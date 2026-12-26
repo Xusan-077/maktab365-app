@@ -251,6 +251,7 @@ export function PdfBooksView({ nav }: { nav?: ReactNode } = {}) {
           <Button
             variant="ghost"
             size="icon"
+            className="max-sm:hidden"
             aria-label={tp("rerenderLabel", { title })}
             title={tp(book.pages_status === "none" ? "render" : "rerender")}
             disabled={renderPages.isPending}
@@ -435,7 +436,7 @@ export function PdfBooksView({ nav }: { nav?: ReactNode } = {}) {
                         scope="col"
                         className={cn(
                           "px-4 py-2.5 text-left font-medium",
-                          HIDDEN_ON_SMALL.includes(column) && "hidden md:table-cell",
+                          HIDDEN_ON_SMALL.includes(column) && "hidden xl:table-cell",
                           HIDDEN_ON_PHONE.includes(column) && "max-sm:hidden",
                         )}
                       >
@@ -498,16 +499,16 @@ export function PdfBooksView({ nav }: { nav?: ReactNode } = {}) {
                       <td className="px-4 py-3 max-sm:hidden">
                         {subjectTitles.get(book.subject) ?? book.subject}
                       </td>
-                      <td className="hidden px-4 py-3 tabular-nums md:table-cell">
+                      <td className="hidden px-4 py-3 tabular-nums xl:table-cell">
                         {book.has_file ? book.page_count : "—"}
                       </td>
-                      <td className="hidden px-4 py-3 whitespace-nowrap tabular-nums md:table-cell">
+                      <td className="hidden px-4 py-3 whitespace-nowrap tabular-nums xl:table-cell">
                         {book.has_file ? formatBytes(book.size_bytes) : "—"}
                       </td>
                       <td className="px-4 py-3 max-sm:hidden">
                         <BookStatusBadge published={book.status === "published"} />
                       </td>
-                      <td className="text-muted hidden px-4 py-3 whitespace-nowrap md:table-cell">
+                      <td className="text-muted hidden px-4 py-3 whitespace-nowrap xl:table-cell">
                         <time dateTime={book.updated_at}>
                           {formatDate(book.updated_at, locale, "date")}
                         </time>

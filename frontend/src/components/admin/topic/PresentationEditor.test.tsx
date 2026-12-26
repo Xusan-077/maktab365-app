@@ -61,7 +61,7 @@ describe("PresentationEditor", () => {
     expect(screen.getByRole("button", { name: ts.addFor.replace("{n}", "1") })).toBeTruthy();
     expect(screen.getByTestId("slides-input")).toBeTruthy();
     expect(screen.queryAllByTestId("slide-tile")).toHaveLength(0);
-    // Mavzu sahifasining o'zida «Xulosa va taqdimot» havolasi kerak emas.
+    // Mavzu sahifasining o'zida «Materiallar» havolasi kerak emas.
     expect(screen.queryByTestId("topic-materials-link")).toBeNull();
   });
 

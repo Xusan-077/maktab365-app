@@ -52,19 +52,6 @@ export function fieldErrorCode(error: unknown, field: string): string | undefine
   return Array.isArray(messages) ? messages[0] : undefined;
 }
 
-/** Forma maydonlari, backend xatosi kelganda ko'rsatiladigan joy. */
-export function fieldErrors(error: unknown): Record<string, string> {
-  if (!(error instanceof ApiError) || error.code !== "validation_error" || !error.details) {
-    return {};
-  }
-  const result: Record<string, string> = {};
-  for (const [field, messages] of Object.entries(error.details)) {
-    const first = Array.isArray(messages) ? messages[0] : undefined;
-    if (first) result[field] = first;
-  }
-  return result;
-}
-
 /** `grade_has_books` 409: `details.conflicts` = `["7:3"]` (sinf:kitoblar soni). */
 export function gradeConflicts(error: unknown): { grade: number; count: number }[] {
   if (!(error instanceof ApiError) || error.code !== "grade_has_books") return [];

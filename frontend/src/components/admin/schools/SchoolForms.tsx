@@ -12,19 +12,13 @@ import { adminSchoolQueries, adminSchoolsApi } from "@/lib/admin/schools";
 import { useAdminErrorText } from "../useAdminErrorText";
 
 /** Tanlangan tumanga bitta maktab qo'shish yoki ro'yxatni matndan import qilish. */
-export function SchoolForms({
-  region,
-  district,
-  onDistrict,
-}: {
-  region: string;
-  district: string;
-  onDistrict: (region: string, district: string) => void;
-}) {
+export function SchoolForms() {
   const t = useTranslations("admin.schools");
   const { toast } = useToast();
   const errorText = useAdminErrorText();
   const queryClient = useQueryClient();
+  const [region, setRegion] = useState("");
+  const [district, setDistrict] = useState("");
   const [number, setNumber] = useState("");
   const [name, setName] = useState("");
   const [text, setText] = useState("");
@@ -59,8 +53,15 @@ export function SchoolForms({
   const result = load.data;
 
   return (
-    <div className="border-border bg-surface flex flex-col gap-5 rounded-xl border p-4">
-      <DistrictSelect region={region} district={district} onChange={onDistrict} />
+    <div className="flex flex-col gap-5">
+      <DistrictSelect
+        region={region}
+        district={district}
+        onChange={(nextRegion, nextDistrict) => {
+          setRegion(nextRegion);
+          setDistrict(nextDistrict);
+        }}
+      />
       <form
         className="grid items-end gap-3 sm:grid-cols-[8rem_1fr_auto]"
         onSubmit={(event) => {
@@ -85,7 +86,7 @@ export function SchoolForms({
           {t("add")}
         </Button>
       </form>
-      <div className="flex flex-col gap-3">
+      <div className="border-border flex flex-col gap-3 border-t pt-5">
         <Textarea
           label={t("importLabel")}
           hint={t(district ? "importHintDistrict" : "importHint")}

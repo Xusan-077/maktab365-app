@@ -105,7 +105,9 @@ describe("BooksDashboard — kitoblar analitikasi", () => {
     expect(within(coverage).getByText("1 / 2 fan")).toBeTruthy();
     expect(within(coverage).getByText(t.coverage.missing)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: t.lastDays.replace("{days}", "90") }));
+    fireEvent.click(
+      screen.getByRole("button", { name: uz.admin.common.lastDays.replace("{days}", "90") }),
+    );
     await waitFor(() => expect(booksDashboard).toHaveBeenLastCalledWith(90));
   });
 });

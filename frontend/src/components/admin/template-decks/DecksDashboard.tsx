@@ -16,10 +16,10 @@ import { subjectTone } from "@/lib/games/subject-tone";
 import { useLocale, useTranslations } from "next-intl";
 import { BarList, ColumnChart } from "@/components/admin/games/DashboardCharts";
 import { Kpi, MoreButton, Panel, SimpleTable } from "@/components/admin/games/DashboardParts";
+import { PeriodPicker } from "@/components/admin/PeriodPicker";
 import { QueryError } from "@/components/admin/QueryError";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Badge } from "@/components/ui/Badge";
-import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { sharePercent } from "@/lib/admin/game-dashboard";
@@ -37,8 +37,6 @@ import { cn } from "@/lib/utils/cn";
 import { formatDate } from "@/lib/utils/format-date";
 import type { LocalizedText } from "@/types/i18n";
 import { DeckPreviewDialog } from "./DeckPreviewDialog";
-
-const PERIODS: readonly DeckDashboardPeriod[] = [7, 30, 90];
 
 /** Tur ranglari (identity; tartib serverdan — ko'pidan kamiga). */
 const SOURCE_BAR: Record<string, string> = {
@@ -454,16 +452,10 @@ export function DecksDashboard({ nav }: { nav?: ReactNode }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t("dashboard.title")} description={t("decks.lead")} />
+      <PageHeader title={t("dashboard.title")} description={t("dashboard.description")} />
       {nav}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label={t("dashboard.period")} className="flex gap-2">
-          {PERIODS.map((period) => (
-            <Chip key={period} selected={days === period} onClick={() => setDays(period)}>
-              {t("dashboard.lastDays", { days: period })}
-            </Chip>
-          ))}
-        </div>
+        <PeriodPicker value={days} onChange={setDays} />
         <p className="text-muted max-w-xl text-sm">{t("dashboard.note")}</p>
       </div>
       {error ? (

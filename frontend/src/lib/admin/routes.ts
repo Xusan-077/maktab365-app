@@ -32,6 +32,3 @@ export const adminTopicPath = (bookId: string, topicId: string) =>
 /** O'yin mavzusi: `/admin/games/<id>`; `returnTo` — "Orqaga" manzili (`?qaytish=`). */
 export const adminGameTopicPath = (id: string, returnTo?: string) =>
   `${ADMIN_ROUTES.games}/${id}${returnTo ? `?qaytish=${encodeURIComponent(returnTo)}` : ""}`;
-
-/** Interaktiv prezentatsiya muharriri: `/admin/presentations/<id>`. */
-export const adminPresentationPath = (id: string) => `${ADMIN_ROUTES.presentations}/${id}`;

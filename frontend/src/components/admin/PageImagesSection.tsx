@@ -11,6 +11,7 @@ import { getAdminApi } from "@/lib/admin/api";
 import { ADMIN_ROOT_KEY, adminKeys, adminQueries } from "@/lib/admin/queries";
 import type { AdminPdfBook } from "@/lib/admin/types";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { ASIDE_CARD } from "./edit/aside-card";
 import { useAdminErrorText } from "./useAdminErrorText";
 
 /** Navbatda/aylantirilayotganda holat shu oraliqda qayta so'raladi. */
@@ -38,7 +39,11 @@ export function PagesBadge({ book }: { book: AdminPdfBook }) {
     return <Badge variant="neutral">{t("status.closed")}</Badge>;
   }
   return (
-    <Badge variant={STATUS_VARIANT[book.pages_status]} data-testid="pages-status">
+    <Badge
+      variant={STATUS_VARIANT[book.pages_status]}
+      className="self-start whitespace-nowrap"
+      data-testid="pages-status"
+    >
       {t(`status.${book.pages_status}`, { done: book.pages_done, total: book.page_count })}
     </Badge>
   );
@@ -119,12 +124,8 @@ export function PageImagesSection({ book: initial }: { book: AdminPdfBook }) {
     : t("errors.generic");
 
   return (
-    <section
-      className="flex flex-col gap-3"
-      aria-labelledby="pdf-pages"
-      data-testid="pages-section"
-    >
-      <h2 id="pdf-pages" className="text-lg font-semibold">
+    <section className={ASIDE_CARD} aria-labelledby="pdf-pages" data-testid="pages-section">
+      <h2 id="pdf-pages" className="font-semibold">
         {t("title")}
       </h2>
       <p className="text-muted text-sm">
@@ -137,6 +138,7 @@ export function PageImagesSection({ book: initial }: { book: AdminPdfBook }) {
       {book.pages_eligible && (
         <div>
           <Button
+            size="sm"
             variant="secondary"
             data-testid="render-pages"
             loading={render.isPending}

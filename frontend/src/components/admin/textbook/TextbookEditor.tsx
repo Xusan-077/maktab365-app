@@ -303,6 +303,7 @@ export function TextbookEditor({ book }: { book: AdminPdfBook }) {
               name="cover"
               render={({ field }) => (
                 <CoverPicker
+                  hideLabel
                   value={field.value}
                   onChange={(next) => {
                     field.onChange(next);
