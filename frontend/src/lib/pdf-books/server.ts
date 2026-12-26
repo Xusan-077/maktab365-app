@@ -112,16 +112,6 @@ export async function getBookBySlug(slug: string): Promise<PdfBookDetail | null>
   return unwrapResult(await cachedBookBySlug(slug));
 }
 
-async function cachedBookById(id: string): Promise<CachedResult<PdfBookDetail | null>> {
-  "use cache";
-  return captureResult(() => detailOrNull(() => new PdfBooksApi().book(id)), HOOKS);
-}
-
-/** Kitob id bo'yicha (eski `/textbooks/<uuid>` havolalarini yo'naltirish uchun). */
-export async function getBookById(id: string): Promise<PdfBookDetail | null> {
-  return unwrapResult(await cachedBookById(id));
-}
-
 async function cachedAllBooks(): Promise<CachedResult<PdfBook[]>> {
   "use cache";
   return captureResult(async () => {

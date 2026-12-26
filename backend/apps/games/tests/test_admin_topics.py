@@ -1,4 +1,6 @@
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 
 from apps.accounts.models import AuditLog
 from apps.games.models import GameTopic, Question
@@ -86,6 +88,22 @@ def test_chapter_position(editor, topics):
     topics.chapter(book=parent.book, title="Bo'lim 0", page=2, parent=parent, order=0)
     data = editor.post(URL, {"chapter_id": str(child.pk)}, format="json").json()
     assert data["chapter_position"] == "1.2"
+
+
+def test_list_positions_do_not_add_queries(editor, topics, django_assert_max_num_queries):
+    first = topics.playable(title="A", page=1)
+    editor.get(URL)
+    with CaptureQueriesContext(connection) as single:
+        editor.get(URL)
+        baseline = len(single)
+    parent = topics.chapter(title="1-bob", page=1)
+    for n in range(4):
+        child = topics.chapter(book=parent.book, title=f"B{n}", page=n + 2, parent=parent, order=n)
+        editor.post(URL, {"chapter_id": str(child.pk)}, format="json")
+    with django_assert_max_num_queries(baseline):
+        data = rows(editor.get(URL))
+    positions = {row["title"]: row["chapter_position"] for row in data}
+    assert positions == {first.display_title: "1", **{f"B{n}": f"1.{n + 1}" for n in range(4)}}
 
 
 def test_list_counts_and_playable(editor, topics):

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { ScopedMessages } from "@/components/layout/ScopedMessages";
 import { MotionProvider } from "@/components/ui/motion";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
@@ -14,10 +15,12 @@ export default async function LoginLayout({ children, params }: LayoutProps<"/[l
   setRequestLocale(locale);
 
   return (
-    <MotionProvider>
-      <div data-layout="login" className={cn("bg-auth-bg text-auth-text min-h-dvh font-sans")}>
-        {children}
-      </div>
-    </MotionProvider>
+    <ScopedMessages scope="login">
+      <MotionProvider>
+        <div data-layout="login" className={cn("bg-auth-bg text-auth-text min-h-dvh font-sans")}>
+          {children}
+        </div>
+      </MotionProvider>
+    </ScopedMessages>
   );
 }

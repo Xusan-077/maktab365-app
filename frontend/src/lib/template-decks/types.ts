@@ -22,7 +22,6 @@ export type PptxTemplate = Omit<
   /** Tur bo'yicha fon (bo'sh — hamma tur shablonning o'z foni). */
   readonly slide_backgrounds: SlideBackgrounds;
 };
-export type TemplateKind = Schemas["PptxTemplateKindEnum"];
 /** Yangi tizim shabloni sozlamasi: fon manbasi, xavfsiz hudud, matn ohangi, ajratilgan rang. */
 export type TemplateDesign = Schemas["DesignSettings"];
 export type TemplateDesignPatch = Schemas["PatchedPptxTemplateDesignUpdateRequest"];
@@ -30,11 +29,6 @@ export type TemplateDesignPatch = Schemas["PatchedPptxTemplateDesignUpdateReques
 export type TemplateThemePreviewPatch = Schemas["PptxTemplateThemePreviewRequest"];
 /** HTML renderer temasi (`html_theme`): fon rasmlari, uslub, xavfsiz hudud. */
 export type TemplateHtmlTheme = Schemas["HtmlTheme"];
-export type SafeAreaEdges = Schemas["Edges"];
-export type TextTone = Schemas["TextToneEnum"];
-/** Fon turi: titul yoki oddiy slayd. */
-export type BackgroundKind = Schemas["SlideBackgroundEnum"];
-
 /** Slayd type'lari (registry): namuna JSON va maydon chegaralari. */
 export type SlideTypes = Schemas["SlideTypes"];
 export type SlideTypeInfo = Schemas["SlideType"];
@@ -42,8 +36,6 @@ export type SlideFieldLimit = Schemas["SlideFieldLimit"];
 /** Saqlamasdan ko'rish (`POST admin/presentations/preview/`). */
 export type DeckPreview = Schemas["DeckPreview"];
 export type DeckPreviewWarning = Schemas["DeckPreviewWarning"];
-export type DeckRenderStatus = Schemas["DeckRenderStatusEnum"];
-
 /** Admin «Analitika» (`GET admin/presentations/dashboard/`). */
 export type DeckDashboard = Schemas["PresentationDashboard"];
 export type DeckDashboardPeriod = 7 | 30 | 90;

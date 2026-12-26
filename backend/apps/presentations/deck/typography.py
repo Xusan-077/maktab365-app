@@ -31,11 +31,8 @@ CARD_TITLE = ref(32)  # karta / ustun / qator sarlavhasi
 BODY_MAX = ref(30)  # asosiy matn (karta, ro'yxat)
 BODY = ref(26)
 LEAD = ref(32)  # uzun abzats va kichik sarlavha (`subtitle_description`, `definition`)
-LARGE = ref(40)  # bitta asosiy fikr (`key_takeaway`, `quote`, savol)
 
 NUMBER = ref(80)  # statistika qiymati (katta, accent)
 DATE = ref(40)  # timeline sanasi (katta, accent)
-DATE_MIN = ref(28)
 
-TABLE_MIN = ref(24)  # jadval katagi
 BADGE_MAX = ref(30)  # raqam doirasi ichidagi belgi

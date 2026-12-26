@@ -1,6 +1,6 @@
 /**
  * Slayd JSON'i (backend `deck/kinds/*.py` sxemasi — o'zgarmaydi; tekshiruv serverda). Renderer
- * `SUPPORTED_TYPES` ni chizadi, qolganlari uchun «hali yo'q» belgisi (type'lar guruhlab qo'shiladi).
+ * `SupportedType` larni chizadi, qolganlari uchun «hali yo'q» belgisi (type'lar guruhlab qo'shiladi).
  */
 
 import type { SlideBackground } from "./theme";
@@ -309,56 +309,6 @@ export type SupportedType = SupportedSlide["type"];
 export interface AnySlide {
   type: string;
   [key: string]: unknown;
-}
-
-/** `ending` renderer'da titul sifatida chiziladi (`toSupported`). */
-export const SUPPORTED_TYPES: readonly (SupportedType | "ending")[] = [
-  "title",
-  "ending",
-  "plan",
-  "cards_4",
-  "timeline",
-  "summary",
-  "cards_2x2",
-  "cards_3",
-  "facts",
-  "did_you_know",
-  "points",
-  "key_takeaway",
-  "vocabulary",
-  "discussion",
-  "comparison_2",
-  "comparison_3",
-  "pros_cons",
-  "before_after",
-  "cause_effect",
-  "vertical_timeline",
-  "process_steps",
-  "cycle",
-  "pyramid",
-  "subtitle_description",
-  "definition",
-  "quote",
-  "formula",
-  "solution_steps",
-  "task",
-  "code",
-  "quiz",
-  "true_false",
-  "fill_blanks",
-  "statistics",
-  "bar_chart",
-  "line_chart",
-  "pie_chart",
-  "image_text",
-  "full_image",
-  "image_gallery",
-  "person_profile",
-  "labeled_diagram",
-];
-
-export function isSupported(slide: AnySlide): boolean {
-  return (SUPPORTED_TYPES as readonly string[]).includes(slide.type);
 }
 
 const str = (value: unknown): string =>

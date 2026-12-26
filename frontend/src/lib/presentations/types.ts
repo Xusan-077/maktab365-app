@@ -11,8 +11,6 @@ export type PresentationTheme = Schemas["PresentationThemeEnum"];
 
 export type Slide = Schemas["PresentationSlides"][number];
 export type SlideType = Slide["type"];
-export type SlideOf<T extends SlideType> = Extract<Slide, { type: T }>;
-
 export type TitleSlideData = Schemas["TitleSlide"];
 export type BulletsSlideData = Schemas["BulletsSlide"];
 export type GlossarySlideData = Schemas["GlossarySlide"];

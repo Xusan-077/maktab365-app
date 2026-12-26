@@ -1,11 +1,11 @@
 # Mavzu materiallari API: Xulosa va Taqdimot
 
-Bu hujjat backend (Django + DRF) uchun shartnoma. Frontend unga moslab yozilgan va hozircha mock bilan ishlaydi.
+Bu hujjat backend (Django + DRF) uchun shartnoma. Backend ham, frontend ham hali yozilmagan.
 
 - **Mavzu** (`topic`) — kitob mundarijasidagi bo'lim, ya'ni `chapters[].id` yoki `chapters[].children[].id` (UUID). Alohida model shart emas: `TopicSummary` va `Presentation` bo'limga `OneToOne` bog'lanadi.
 - Prefiks loyiha konventsiyasiga ko'ra `/api/v1` (`/api/topics/...` emas). JSON kalitlari `snake_case`.
 - Xato formati umumiy: `{ "code": "validation_error", "message": "...", "details": { "field": ["..."] } }`.
-- Endpoint'lar `backend/openapi.yaml` ga qo'shilgach, `make schema && make types` ishga tushiriladi. Shundan keyin frontend'dagi vaqtinchalik tiplar (`frontend/src/lib/topic-materials/types.ts`) `components["schemas"][…]` aliaslariga almashtiriladi. Maydon nomlari pastdagidek qolsin.
+- Endpoint'lar `backend/openapi.yaml` ga qo'shilgach, `make schema && make types` ishga tushiriladi. Maydon nomlari pastdagidek qolsin.
 
 ## Rollar
 
@@ -33,7 +33,7 @@ Xulosa — tipli bloklar ro'yxati. Erkin HTML yo'q: barcha matn oddiy matn sifat
 { "type": "example", "text": "..." }
 ```
 
-Chegaralar (frontend `lib/validation/topic-materials.ts` bilan bir xil bo'lishi kerak):
+Chegaralar:
 
 | Maydon                         | Chegara                         |
 | ------------------------------ | ------------------------------- |
@@ -214,7 +214,5 @@ O'qish oynasidagi mundarija joriy bo'lim ichidagi mashq/masala boshlanishlarini 
 
 ## Frontend tomoni (ma'lumot uchun)
 
-- API qatlami: `frontend/src/lib/topic-materials/api.ts`. U `TopicMaterialsApi` interfeysi va `HttpTopicMaterialsApi` dan iborat. `HttpTopicMaterialsApi` `openapi-fetch` klienti bilan bir xil `fetch` ishlatadi (timeout, `X-Request-ID`, BFF).
-- `NEXT_PUBLIC_TOPIC_MATERIALS_API=http` bo'lsa backend ishlatiladi. Aks holda (standart) `src/mocks/topic-materials.ts` dagi xotiradagi mock ishlaydi: namunaviy xulosa, 8 slayd, yuklash/konvertatsiya simulyatsiyasi (nomida «xato» bo'lgan fayl → `failed`).
-- So'rovlar `topicQueries` (`lib/topic-materials/queries.ts`) orqali ketadi. Sof mantiq: `blocks.ts`, `slides.ts`. Validatsiya: `lib/validation/topic-materials.ts`.
+- Eski mock'li API qatlami (`lib/topic-materials/`, `mocks/topic-materials.ts`) ishlatilmagani uchun olib tashlangan; backend tayyor bo'lganda generatsiya tiplari bilan qayta yoziladi (eski kod git tarixida).
 - «Konspekt» (o'qish oynasida belgilangan matn) hozircha faqat brauzerda saqlanadi (`stores/topic-notes.store.ts`). Akkauntga sinxronlash uchun keyingi versiyada `/api/v1/me/notes/` kerak bo'ladi.

@@ -302,10 +302,6 @@ class PdfBookChapter(UUIDModel):
         return f"{self.title} ({self.page})"
 
     @property
-    def has_slides(self) -> bool:
-        return bool(self.slides_file)
-
-    @property
     def slides_info(self) -> dict | None:
         """Prezentatsiya haqida qisqa ma'lumot (fayl kaliti hech qachon chiqmaydi) yoki `None`."""
         if not self.slides_file:

@@ -108,35 +108,6 @@ export function drawHighlightRects(
   ctx.restore();
 }
 
-/** Qatlam turi: highlight alohida canvas'da (CSS `multiply`), chiziqlar — alohida. */
-export function renderHighlights(
-  ctx: CanvasRenderingContext2D,
-  items: readonly Annotation[],
-  size: CanvasSize,
-  theme: BookTheme,
-  hidden?: ReadonlySet<string>,
-): void {
-  ctx.clearRect(0, 0, size.width, size.height);
-  for (const item of items) {
-    if (item.type === "highlight" && !hidden?.has(item.id)) {
-      drawHighlightRects(ctx, item.data.color, item.data.rects, size, theme);
-    }
-  }
-}
-
-export function renderStrokes(
-  ctx: CanvasRenderingContext2D,
-  items: readonly Annotation[],
-  size: CanvasSize,
-  theme: BookTheme,
-  hidden?: ReadonlySet<string>,
-): void {
-  ctx.clearRect(0, 0, size.width, size.height);
-  for (const item of items) {
-    if (item.type === "drawing" && !hidden?.has(item.id)) drawStroke(ctx, item.data, size, theme);
-  }
-}
-
 /** Canvas'ni CSS o'lchamiga va qurilma piksel zichligiga moslaydi (zoom/to'liq ekranda xira bo'lmasin). */
 export function fitCanvas(
   canvas: HTMLCanvasElement,

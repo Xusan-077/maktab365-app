@@ -26,12 +26,6 @@ class SoftDeleteQuerySet(models.QuerySet):
     def hard_delete(self):
         return super().delete()
 
-    def alive(self):
-        return self.filter(deleted_at__isnull=True)
-
-    def dead(self):
-        return self.filter(deleted_at__isnull=False)
-
 
 class SoftDeleteManager(models.Manager.from_queryset(SoftDeleteQuerySet)):
     """Default manager: o'chirilgan yozuvlarni ko'rsatmaydi."""

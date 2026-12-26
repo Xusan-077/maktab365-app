@@ -7,7 +7,7 @@
  */
 
 import type { CSSProperties } from "react";
-import { css, CONTRAST_TEXT, isHex, mix, readable } from "./contrast";
+import { css, isHex, mix } from "./contrast";
 import { backgroundOf, type AnySlide } from "./slides";
 import type { ResolvedTheme, SlideBackground } from "./theme";
 
@@ -260,7 +260,3 @@ export function toPayload(backgrounds: SlideBackgrounds): SlideBackgrounds {
   }
   return out;
 }
-
-/** Matn rangini fonda o'qiladigan qilib suradi (mavjud `readable` mantig'i). */
-export const readableOn = (color: string, surface: string): string =>
-  css(readable(color, surface, CONTRAST_TEXT));

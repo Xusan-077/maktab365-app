@@ -8,7 +8,6 @@ export type WordLanguage = (typeof WORD_LANGUAGES)[number];
 export const WORD_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 export type WordLevel = (typeof WORD_LEVELS)[number];
 export const WORD_MODES = ["scramble", "missing"] as const;
-export type WordMode = (typeof WORD_MODES)[number];
 /** To'plam o'yinida «aralash» ham bor: har so'z turi tasodifiy. */
 export const WORD_ROUND_MODES = [...WORD_MODES, "mixed"] as const;
 export type WordRoundMode = (typeof WORD_ROUND_MODES)[number];

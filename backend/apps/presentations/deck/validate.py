@@ -22,8 +22,6 @@ ADAPTER: TypeAdapter = TypeAdapter(DESIGN_SLIDE)
 
 # Faqat yangi tizimdagi type'lar (eski shablonda chizilmaydi).
 NEW_ONLY = frozenset(REGISTRY) - frozenset(DECK_SLIDE_TYPES)
-# Faqat eski shablondagi type'lar (yangi shablonda hali yo'q).
-LEGACY_ONLY = frozenset(DECK_SLIDE_TYPES) - frozenset(REGISTRY)
 
 
 def _type_of(slide: Any) -> str | None:

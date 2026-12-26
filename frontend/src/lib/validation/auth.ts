@@ -53,7 +53,6 @@ export const changePasswordSchema = object({
 });
 
 export type LoginValues = { email: string; password: string };
-export type RegisterValues = { email: string; password: string; passwordConfirm: string };
 export type ForgotPasswordValues = { email: string };
 export type ResetPasswordValues = { password: string; passwordConfirm: string };
 export type SetPasswordValues = { newPassword: string; passwordConfirm: string };

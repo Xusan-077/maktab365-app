@@ -33,9 +33,6 @@ async function cachedFeatured(count: number): Promise<CachedResult<PresentationC
   }, HOOKS);
 }
 
-/** Taqdimotlar bo'limi menyu va bosh sahifada shundan ko'p bo'lganda ko'rsatiladi. */
-export const MIN_FEATURED_PRESENTATIONS = 3;
-
 /**
  * Katalogda kamida bitta taqdimot bormi: sarlavha va footer havolasi uchun (sahifaning o'zi
  * bitta-ikkita taqdimot bilan ham ishlaydi). Backend javob bermasa — `false`.
@@ -43,19 +40,6 @@ export const MIN_FEATURED_PRESENTATIONS = 3;
 export async function hasAnyPresentations(): Promise<boolean> {
   try {
     return (await getFeaturedPresentations(1)).length >= 1;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Katalogda kamida `MIN_FEATURED_PRESENTATIONS` ta taqdimot bormi (bitta-ikkita bo'lsa bo'lim va
- * va'da ko'rsatilmaydi). Backend javob bermasa — `false`.
- */
-export async function hasFeaturedPresentations(): Promise<boolean> {
-  try {
-    const items = await getFeaturedPresentations(MIN_FEATURED_PRESENTATIONS);
-    return items.length >= MIN_FEATURED_PRESENTATIONS;
   } catch {
     return false;
   }

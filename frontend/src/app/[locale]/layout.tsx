@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Inter, Manrope, Nunito, Onest, Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
 import { notFound } from "next/navigation";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { hasLocale } from "next-intl";
+import { ScopedMessages } from "@/components/layout/ScopedMessages";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AuthModal, AuthModalUrlOpener } from "@/components/auth/AuthModal";
 import { AuthProvider } from "@/components/layout/AuthProvider";
@@ -30,6 +31,8 @@ const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
   display: "swap",
+  // Zaxira: brauzer faqat Onest'da yo'q harf uchrasa yuklaydi.
+  preload: false,
 });
 
 /**
@@ -129,7 +132,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
         <script dangerouslySetInnerHTML={{ __html: PREFERENCES_INIT_SCRIPT }} />
       </head>
       <body className="bg-background text-foreground min-h-full font-sans antialiased">
-        <NextIntlClientProvider locale={locale}>
+        <ScopedMessages scope="root">
           <QueryProvider>
             <AuthProvider>
               <PreferencesProvider />
@@ -144,7 +147,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
               </Suspense>
             </AuthProvider>
           </QueryProvider>
-        </NextIntlClientProvider>
+        </ScopedMessages>
       </body>
     </html>
   );

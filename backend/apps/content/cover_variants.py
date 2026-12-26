@@ -44,10 +44,6 @@ def _open(key: str) -> Image.Image:
     return image.convert("RGBA" if "A" in image.getbands() or image.mode == "P" else "RGB")
 
 
-def has_variants(book: PdfBook) -> bool:
-    return bool(book.cover_small and book.cover_large)
-
-
 def clear_variants(book: PdfBook) -> list[str]:
     """Maydonlarni bo'shatadi; saqlashdan o'chirilishi kerak kalitlarni qaytaradi."""
     old = [name for name in (book.cover_small.name, book.cover_large.name) if name]

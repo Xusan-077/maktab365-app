@@ -7,7 +7,7 @@ umumiy holatlar `contracts/fixtures/template-deck-rules.json`. Matn oddiy matn: 
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel, StrictInt, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StringConstraints
 
 MIN_SLIDES = 10
 MAX_SLIDES = 16
@@ -107,7 +107,3 @@ DeckSlide = Annotated[
     Field(discriminator="type"),
 ]
 DECK_SLIDE_TYPES = ("title", "plan", "definition", "points", "facts", "table", "quiz", "summary")
-
-
-class DeckSlides(RootModel[list[DeckSlide]]):
-    """OpenAPI uchun: slaydlar ro'yxati (discriminated union)."""

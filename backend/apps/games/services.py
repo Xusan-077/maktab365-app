@@ -38,12 +38,6 @@ class SessionFinished(APIException):
     default_detail = "This game session is already finished."
 
 
-class NotEnoughQuestions(APIException):
-    status_code = status.HTTP_409_CONFLICT
-    default_code = "not_enough_questions"
-    default_detail = "The topic does not have enough active questions for a game."
-
-
 # --- Mavzular ---
 
 

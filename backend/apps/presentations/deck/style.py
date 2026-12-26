@@ -77,11 +77,6 @@ def readable_on(fill: str) -> str:
     return DARK_TEXT if luminance(fill) > 0.42 else LIGHT_TEXT
 
 
-def family(name: str) -> str:
-    """«Inter Semi-Bold» → «Inter» (qalinlik shrift oilasidan emas, `b` bilan beriladi)."""
-    return WEIGHTS.sub("", (name or "").strip()) or name
-
-
 @dataclass(frozen=True)
 class Style:
     heading_font: str

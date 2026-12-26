@@ -265,11 +265,6 @@ class Canvas:
         shape.name = "formula"
         return placed
 
-    def formula_size(self, latex: str, pt: float) -> tuple[float, float]:
-        """Formulaning `pt` o'lchamdagi eni va bo'yi (slayd ulushida)."""
-        image = render_formula(latex, self.style.text, round(self.pt(pt), 1))
-        return image.width_pt / Emu(self.width).pt, image.height_pt / Emu(self.height).pt
-
     # --- Matn ---
 
     def text(

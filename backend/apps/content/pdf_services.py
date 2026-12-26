@@ -332,8 +332,3 @@ def delete_book(book: PdfBook) -> None:
     except Exception as exc:  # noqa: BLE001 — boto/OS xatolari turli; mijozga bitta kod
         raise storage.PdfError("storage_error", 502) from exc
     book.delete()
-
-
-def purge_files(*keys: str) -> None:
-    for key in keys:
-        storage.delete(key)
