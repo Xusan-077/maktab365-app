@@ -300,6 +300,16 @@ describe("PdfReader", () => {
     expect(document.body.textContent).not.toContain("PDFni yangi oynada");
   });
 
+  it("«Qayta urinish» kitob tafsilotini ham yangilaydi (bet rasmlarining yangi versiyasi uchun)", async () => {
+    docFailure.error = Object.assign(new Error("x"), { name: "InvalidPDFException" });
+    setup("page=5");
+    await screen.findByTestId("pdf-load-error");
+    const before = api.book.mock.calls.length;
+    fireEvent.click(screen.getByTestId("pdf-load-retry"));
+    expect(docFailure.reload).toHaveBeenCalled();
+    await waitFor(() => expect(api.book.mock.calls.length).toBeGreaterThan(before));
+  });
+
   it("PDF juda uzoq yuklansa — «sekin internet» xabari", async () => {
     const { PdfLoadTimeoutError } = await import("@/lib/pdf/load-error");
     docFailure.error = new PdfLoadTimeoutError();

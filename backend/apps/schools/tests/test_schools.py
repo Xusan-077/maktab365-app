@@ -82,11 +82,18 @@ class TestOnboardingSchool:
         response = client.post(ONBOARDING, data, format="json")
         assert "school_id" in response.json()["details"]
 
+    @pytest.mark.parametrize("letter", ["Z", "O'", "G'", "Sh", "Ch", "Ng"])
+    def test_uzbek_alphabet_letters(self, district, letter):
+        client, user = client_for()
+        response = client.post(ONBOARDING, payload(district, class_letter=letter), format="json")
+        assert response.status_code == 200, response.json()
+        assert Profile.objects.get(user=user).class_letter == letter
+
     @pytest.mark.parametrize(
         ("extra", "field"),
         [
             ({"school_number": None}, "school_id"),
-            ({"class_letter": "Z"}, "class_letter"),
+            ({"class_letter": "W"}, "class_letter"),
             ({"display_name": "Ali"}, "display_name"),
             ({"district": 1}, "district"),
         ],

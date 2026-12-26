@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { profileSchema, toProfileInput } from "./profile";
+import { CLASS_LETTERS, profileSchema, toProfileInput } from "./profile";
 
 const school = { district: "1703202", schoolNumber: "12" };
 const student = { role: "student", classLetter: "A", ...school };
@@ -88,5 +88,13 @@ describe("toProfileInput", () => {
       subjects: ["math"],
       grades: [9, 10],
     });
+  });
+});
+
+describe("CLASS_LETTERS", () => {
+  it("o'zbek lotin alifbosining barcha harflari bor", () => {
+    const uzbek = "A B D E F G H I J K L M N O P Q R S T U V X Y Z O' G' Sh Ch Ng".split(" ");
+    expect(CLASS_LETTERS).toEqual(expect.arrayContaining([...uzbek, "C", "other"]));
+    expect(CLASS_LETTERS).toHaveLength(uzbek.length + 2);
   });
 });
