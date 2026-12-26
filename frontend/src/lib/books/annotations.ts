@@ -80,10 +80,6 @@ export interface AnnotationItem {
 
 export const MAX_STROKE_POINTS = 5000;
 export const MAX_PER_PAGE = 300;
-export const MAX_TEXT_LENGTH = 2000;
-export const NOTE_MAX_LENGTH = 20000;
-export const SOLUTION_TITLE_MAX = 80;
-export const SOLUTION_BODY_MAX = 4000;
 const DEFAULT_PRESSURE = 0.5;
 
 // --- Koordinatalar ---
@@ -369,7 +365,6 @@ export function rectFromDrag(
 /** "ink" — fon rejimiga moslashadigan asosiy rang (qog'ozda qora, tunda och). */
 export const INK = "ink";
 export const PEN_COLORS = [INK, "#e5484d", "#3b82f6", "#30a46c", "#f59e0b", "#8e4ec6"] as const;
-export const HIGHLIGHT_COLORS = ["#fde047", "#86efac", "#f9a8d4", "#93c5fd"] as const;
 /** Marker ranglari (6 ta, och — yarim shaffof chiziladi). */
 export const MARKER_COLORS = [
   "#fde047",
@@ -386,12 +381,6 @@ export const PEN_WIDTHS = [0.0025, 0.0045, 0.008] as const;
 export const MARKER_WIDTHS = [0.012, 0.02, 0.032] as const;
 /** Marker shaffofligi (qog'ozda matn ko'rinib tursin). */
 export const MARKER_ALPHA = 0.38;
-export const TEXT_SIZES = [0.018, 0.026, 0.038] as const;
-
-export const DEFAULT_PEN_COLOR = INK;
-export const DEFAULT_HIGHLIGHT_COLOR = HIGHLIGHT_COLORS[0];
-export const DEFAULT_TEXT_COLOR = INK;
-
 const INK_BY_THEME: Record<BookTheme, string> = {
   paper: "#1c1b18",
   sepia: "#3b2c1b",
@@ -507,13 +496,6 @@ export function parseAnnotations(
 export function toItem(annotation: Annotation): AnnotationItem {
   const data: unknown = annotation.data;
   return { id: annotation.id, type: annotation.type, data: data as Record<string, unknown> };
-}
-
-/** Annotatsiyalarni sahifa raqami bo'yicha guruhlaydi (bir so'rovda ko'p bet kelganda). */
-export function groupByPage<T extends { page: number }>(rows: readonly T[]): Map<number, T[]> {
-  const groups = new Map<number, T[]>();
-  for (const row of rows) groups.set(row.page, [...(groups.get(row.page) ?? []), row]);
-  return groups;
 }
 
 /** Yangi annotatsiya uchun noyob id (server ham UUID kutadi). */

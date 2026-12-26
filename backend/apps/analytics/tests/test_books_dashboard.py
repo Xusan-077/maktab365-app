@@ -4,6 +4,7 @@ import pytest
 from rest_framework.test import APIClient
 
 from apps.analytics import services
+from apps.analytics.models import BookDailyStat
 from apps.content.models import PdfBookChapter
 from apps.content.tests.test_admin_api import client_as
 
@@ -26,7 +27,7 @@ def test_totals_top_attention_and_coverage(catalog):
     draft = catalog.pdf_book(algebra, status="draft", file="")
     for _ in range(3):
         services.record_open(good.pk)
-    services.record_download(good.pk)
+    BookDailyStat.objects.filter(book=good).update(downloads=1)
     services.record_page(good.pk, 7)
 
     data = client_as("editor").get(URL, {"days": 7}).json()

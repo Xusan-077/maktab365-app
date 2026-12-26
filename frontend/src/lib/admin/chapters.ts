@@ -18,7 +18,6 @@ export interface ChapterDraft extends ChapterRow {
 
 /** Chegaralar backend (`pdf_services`, `models`) bilan bir xil. */
 export const CHAPTER_TITLE_MAX = 200;
-export const CHAPTERS_MAX = 500;
 export const CHAPTER_PAGE_MAX = 100_000;
 export const DESCRIPTION_MAX = 2000;
 

@@ -7,6 +7,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.content.cache import public_cached
 from apps.content.views import GRADE_PARAM, SUBJECT_PARAM, _int_param
 from apps.core.permissions import IsLearner
 
@@ -69,6 +70,7 @@ class GameTopicListView(ListAPIView):
             ),
         ],
     )
+    @public_cached
     def get(self, request, *args, **kwargs):
         return super().get(request, *args, **kwargs)
 
@@ -90,6 +92,7 @@ class GameTopicFacetsView(APIView):
         parameters=TOPIC_FILTER_PARAMS,
         responses=GameTopicFacetsSerializer,
     )
+    @public_cached
     def get(self, request):
         return Response(
             GameTopicFacetsSerializer(services.topic_facets(**_topic_filters(request))).data
@@ -105,6 +108,7 @@ class GameTopicDetailView(APIView):
         responses=GameTopicSerializer,
         summary="Bitta o'yin mavzusi va savollar soni (o'ynab bo'lmasa — 404)",
     )
+    @public_cached
     def get(self, request, slug):
         topic = services.get_playable_topic(slug)
         return Response(GameTopicSerializer(topic, context={"request": request}).data)

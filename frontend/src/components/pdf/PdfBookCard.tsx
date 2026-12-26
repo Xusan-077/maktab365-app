@@ -3,7 +3,6 @@
 import { Check } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/Badge";
-import { Skeleton } from "@/components/ui/Skeleton";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { Link } from "@/lib/i18n/navigation";
@@ -118,16 +117,5 @@ export function PdfBookCard({
         )}
       </div>
     </Link>
-  );
-}
-
-/** Yuklanish holati: kartaning o'zi bilan bir xil o'lcham (layout sakramasin). */
-export function PdfBookCardSkeleton() {
-  return (
-    <div className="flex flex-col gap-3.5">
-      <Skeleton className="aspect-[2/3] w-full" />
-      <Skeleton className="h-4 w-4/5" />
-      <Skeleton className="h-3.5 w-3/5" />
-    </div>
   );
 }

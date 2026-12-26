@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ScopedMessages } from "@/components/layout/ScopedMessages";
 import { MotionProvider } from "@/components/ui/motion";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -37,12 +38,14 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
   setRequestLocale(locale);
 
   return (
-    <MotionProvider>
-      <Suspense fallback={<GateSkeleton />}>
-        <StaffGate>
-          <AdminShell>{children}</AdminShell>
-        </StaffGate>
-      </Suspense>
-    </MotionProvider>
+    <ScopedMessages scope="admin">
+      <MotionProvider>
+        <Suspense fallback={<GateSkeleton />}>
+          <StaffGate>
+            <AdminShell>{children}</AdminShell>
+          </StaffGate>
+        </Suspense>
+      </MotionProvider>
+    </ScopedMessages>
   );
 }

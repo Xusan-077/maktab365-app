@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { ScopedMessages } from "@/components/layout/ScopedMessages";
 import { MotionProvider } from "@/components/ui/motion";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
@@ -18,16 +19,18 @@ export default async function MarketingLayout({ children, params }: LayoutProps<
   const showPresentations = await hasAnyPresentations();
 
   return (
-    <MotionProvider>
-      <div data-layout="marketing" className="flex min-h-dvh flex-col">
-        <HeroIntro />
-        <SmoothScroll />
-        <SiteHeader showPresentations={showPresentations} />
-        <main id={MAIN_CONTENT_ID} tabIndex={-1} className="flex-1 focus:outline-none">
-          {children}
-        </main>
-        <SiteFooter showPresentations={showPresentations} />
-      </div>
-    </MotionProvider>
+    <ScopedMessages scope="marketing">
+      <MotionProvider>
+        <div data-layout="marketing" className="flex min-h-dvh flex-col">
+          <HeroIntro />
+          <SmoothScroll />
+          <SiteHeader showPresentations={showPresentations} />
+          <main id={MAIN_CONTENT_ID} tabIndex={-1} className="flex-1 focus:outline-none">
+            {children}
+          </main>
+          <SiteFooter showPresentations={showPresentations} />
+        </div>
+      </MotionProvider>
+    </ScopedMessages>
   );
 }

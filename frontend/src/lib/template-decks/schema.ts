@@ -8,9 +8,6 @@ import { z } from "zod";
  */
 export const MIN_SLIDES = 10;
 export const MAX_SLIDES = 16;
-/** Slayd sahifaga sig'masa bo'linadi (`split.ts`). */
-export const SPLIT_ITEMS = 4;
-export const SPLIT_ROWS = 6;
 export const MAX_ITEMS = 8;
 export const MAX_ROWS = 12;
 
@@ -78,8 +75,6 @@ export const slideSchema = z.discriminatedUnion("type", [
 ]);
 
 export type DeckSlide = z.infer<typeof slideSchema>;
-export type SlideOf<T extends DeckSlideType> = Extract<DeckSlide, { type: T }>;
-
 /** Yo'l (`slides.4.items`) → barqaror xato kodlari (backend bilan bir xil). */
 export type DeckErrors = Record<string, string[]>;
 

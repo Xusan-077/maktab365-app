@@ -264,9 +264,6 @@
     "wall": {
       "label": "Textbook wall",
       "open": "Read {title}, grade {grade}"
-    },
-    "ring": {
-      "loadingLabel": "Loading textbooks"
     }
   },
   "ui": {
@@ -330,14 +327,6 @@
   "menu": {
     "title": "Menu",
     "appearance": "Appearance"
-  },
-  "footer": {
-    "platform": "Platform",
-    "help": "Help and contact",
-    "helpCenter": "Help centre",
-    "contact": "Contact us",
-    "note": "All textbooks are free.",
-    "offline": "Offline books"
   },
   "devApi": {
     "title": "API status",
@@ -1005,7 +994,9 @@
         "gameTopics": "Topics",
         "decks": "All presentations",
         "templates": "Templates",
-        "decksAnalytics": "Analytics"
+        "decksAnalytics": "Analytics",
+        "usersList": "List",
+        "usersAnalytics": "Analytics"
       },
       "main": "Admin menu",
       "mobile": "Admin bottom menu",
@@ -1057,7 +1048,9 @@
         "grid": "Cards"
       },
       "showMore": "{count} more",
-      "showLess": "Show less"
+      "showLess": "Show less",
+      "period": "Period",
+      "lastDays": "{days} days"
     },
     "bookStatus": {
       "draft": "Hidden",
@@ -1115,7 +1108,8 @@
         "cover_remove": "removed the cover of",
         "download_pdf": "downloaded the PDF of",
         "slides_upload": "uploaded slides for",
-        "slides_delete": "deleted slides of"
+        "slides_delete": "deleted slides of",
+        "render_pages": "converted pages to images:"
       },
       "targets": {
         "book": "book",
@@ -1132,7 +1126,10 @@
         "pdf_book_slides": "textbook slides",
         "presentation": "presentation",
         "question": "question",
-        "vocabulary_word": "word"
+        "vocabulary_word": "word",
+        "school": "school",
+        "school_import": "school list",
+        "pending_school": "school awaiting approval"
       }
     },
     "books": {
@@ -1155,12 +1152,11 @@
     },
     "users": {
       "title": "Users",
-      "description": "Add users, change their roles, block or delete them.",
-      "search": "Search by name or email",
+      "description": "Find users, change their roles, block or delete them.",
+      "search": "Name, email or phone",
       "loading": "Loading users",
       "empty": "No users yet.",
       "emptyFiltered": "No users match these filters.",
-      "noEmail": "No email",
       "new": "Add user",
       "envBadge": "Main admin",
       "selfBadge": "You",
@@ -1177,6 +1173,8 @@
       "columns": {
         "user": "User",
         "role": "Role",
+        "place": "School",
+        "lastActive": "Last active",
         "joined": "Joined",
         "status": "Status",
         "actions": "Actions"
@@ -1197,15 +1195,15 @@
       },
       "blockDialog": {
         "title": "Block this user?",
-        "description": "{email} will not be able to sign in and all their sessions will end. You can unblock them later."
+        "description": "{name} will not be able to sign in and all their sessions will end. You can unblock them later."
       },
       "unblockDialog": {
         "title": "Unblock this user?",
-        "description": "{email} will be able to sign in again."
+        "description": "{name} will be able to sign in again."
       },
       "deleteDialog": {
         "title": "Delete this user?",
-        "description": "The account {email} and its personal data will be deleted. This cannot be undone."
+        "description": "The account {name} and its personal data will be deleted. This cannot be undone."
       },
       "toast": {
         "blocked": "User blocked",
@@ -1228,9 +1226,30 @@
       },
       "role": {
         "title": "Change role",
-        "description": "Current role of {email}: {role}.",
+        "description": "Current role of {name}: {role}.",
         "label": "New role",
         "confirm": "Change role to “{role}”"
+      },
+      "unnamed": "Unnamed user",
+      "count": "{count, plural, one {# user} other {# users}}",
+      "clearFilters": "Clear filters",
+      "sort": {
+        "label": "Order",
+        "newest": "Newest first",
+        "oldest": "Oldest first",
+        "active": "Recently active first",
+        "inactive": "Longest inactive first"
+      },
+      "lastActive": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "daysAgo": "{days} days ago",
+        "never": "Never signed in"
+      },
+      "place": {
+        "grade": "Grade {grade}",
+        "school": "School No. {number}",
+        "gradeLetter": "Grade {grade}"
       }
     },
     "validation": {
@@ -1335,7 +1354,7 @@
     },
     "subjects": {
       "title": "Subjects",
-      "description": "Catalogue subjects. They are chosen when adding a book or a PDF.",
+      "description": "Subjects are picked from this list when adding a textbook. A subject with books cannot be deleted.",
       "new": "Add subject",
       "loading": "Loading subjects",
       "empty": "No subjects yet.",
@@ -1354,7 +1373,6 @@
       "slugLocked": "The slug is fixed.",
       "editLabel": "Edit subject {name}",
       "deleteLabel": "Delete subject {name}",
-      "hasBooks": "This subject has {count} book(s), so it can’t be deleted. Move or delete the books first.",
       "deleteTitle": "Delete this subject?",
       "deleteDescription": "The subject “{name}” will be deleted. This cannot be undone.",
       "deleted": "Subject deleted",
@@ -1375,7 +1393,9 @@
       "gradeChip": "Grade {grade}",
       "gradeFilter": "By grade",
       "allGrades": "All grades",
-      "emptyFiltered": "No subjects in this grade."
+      "emptyFiltered": "No subjects match this filter.",
+      "search": "Subject name",
+      "count": "{count} subjects"
     },
     "pdfBooks": {
       "title": "School textbooks",
@@ -1550,8 +1570,8 @@
       "addFor": "Add a presentation to section {n}",
       "replaceFor": "Replace the presentation of section {n}",
       "removeFor": "Delete the presentation of section {n}",
-      "materials": "Summary & slides",
-      "materialsFor": "Section {n} materials: summary, slides"
+      "materials": "Materials",
+      "materialsFor": "Section {n} materials: slides and game tests"
     },
     "cover": {
       "label": "Cover",
@@ -1653,7 +1673,7 @@
       "notePlaceholder": "Internal note (not visible to the user)",
       "saveNote": "Save note",
       "noteSaved": "Note saved",
-      "empty": "No messages for this filter."
+      "empty": "No messages here yet."
     },
     "topic": {
       "metaTitle": "Topic materials",
@@ -1923,8 +1943,6 @@
         "topics": "Topics"
       },
       "dashboard": {
-        "period": "Period",
-        "lastDays": "{days} days",
         "guestNote": "Only games of signed-in users are counted — guest games are not recorded.",
         "kpi": {
           "sessions": "Games",
@@ -2011,7 +2029,8 @@
           }
         },
         "table": "Table view",
-        "title": "Games analytics"
+        "title": "Games analytics",
+        "description": "Which games and topics are played most and where questions are missing."
       },
       "topicsTitle": "Game topics"
     },
@@ -2022,9 +2041,7 @@
     },
     "booksDashboard": {
       "title": "Books analytics",
-      "description": "Textbooks and Library: reading, downloads, content health and coverage by grade.",
-      "period": "Period",
-      "lastDays": "Last {days} days",
+      "description": "How textbooks are read and what is missing by grade and subject.",
       "note": "Opens, downloads and pages come from an anonymous counter (numbers only). Readers are signed-in users.",
       "table": "Table view",
       "grade": "Grade {grade}",
@@ -2102,8 +2119,6 @@
     },
     "overview": {
       "description": "Key platform numbers, activity and content health.",
-      "period": "Period",
-      "lastDays": "Last {days} days",
       "table": "Table view",
       "series": {
         "book_opens": "Textbook opens",
@@ -2209,7 +2224,7 @@
       "stats": "Word counts by language and level",
       "total": "Total",
       "statsCell": "{language}, {level}: {count} words",
-      "search": "Search word or translation",
+      "search": "Word or translation",
       "allLanguages": "All languages",
       "allLevels": "All levels",
       "allStates": "Any status",
@@ -2292,7 +2307,7 @@
       "draft": "The book is not published yet: images are prepared after publishing.",
       "closed": "Downloading is off: pages are not put in public storage and the book opens as a PDF.",
       "status": {
-        "none": "No images",
+        "none": "No page images",
         "queued": "Queued",
         "processing": "Converting {done}/{total}",
         "done": "Images ready",
@@ -2321,9 +2336,8 @@
     },
     "schools": {
       "title": "Schools",
-      "description": "Approve unlisted numbers, add or import schools.",
-      "pending": "Waiting for approval",
-      "noPending": "Nothing to approve.",
+      "description": "See who uses the site from each school. Select a school to show its users. A school with users cannot be deleted.",
+      "pending": "Waiting for approval: {count}",
       "numbered": "School No. {number}",
       "users": "{count} users",
       "approve": "Approve",
@@ -2339,8 +2353,6 @@
       "import": "Import",
       "line": "Line {line}",
       "result": "New: {created}, existing: {updated}",
-      "school": "School",
-      "usersColumn": "Users",
       "empty": "No schools yet.",
       "deleteTitle": "Delete this school?",
       "deleteLabel": "Delete school No. {number}",
@@ -2349,6 +2361,96 @@
         "number_invalid": "wrong school number",
         "name_too_long": "name is too long",
         "too_many_lines": "more than 2000 lines"
+      },
+      "pendingHint": "Schools that users entered but that are not on the list.",
+      "addSchool": "Add school",
+      "search": "Number, name or district",
+      "region": "Region",
+      "district": "District",
+      "allRegions": "All regions",
+      "allDistricts": "All districts",
+      "count": "{count, plural, one {# school} other {# schools}}",
+      "teachers": "{count} of them teachers",
+      "noUsers": "No users",
+      "emptyFiltered": "No schools match these filters.",
+      "clearFilters": "Clear filters"
+    },
+    "usersDashboard": {
+      "title": "User analytics",
+      "description": "How the user base is growing, who the users are and how often they visit.",
+      "note": "Active means the person used the site with their account in this period. Guests are not counted.",
+      "table": "Table view",
+      "empty": "No data for this period.",
+      "users": "Users",
+      "people": "{count}",
+      "share": "{count} · {percent}%",
+      "usersActive": "{users} · {active} active",
+      "kpi": {
+        "users": "Total",
+        "usersHint": "{blocked} blocked (not included)",
+        "signups": "New",
+        "active": "Active",
+        "daily": "Daily active",
+        "dailyHint": "Average per day",
+        "onboarded": "Profile complete",
+        "onboardedHint": "{done} of {total} students and teachers"
+      },
+      "activity": {
+        "title": "Daily activity",
+        "subtitle": "Select a name to hide or show its line",
+        "label": "Active and new users in the last {days} days",
+        "day": "Day",
+        "active": "Active",
+        "signups": "New",
+        "empty": "No activity in this period."
+      },
+      "roles": {
+        "title": "Roles",
+        "subtitle": "All users"
+      },
+      "features": {
+        "title": "What they use",
+        "subtitle": "Used in this period, share of all users",
+        "reading": "Reading textbooks",
+        "quizzes": "Topic quizzes",
+        "games": "Games",
+        "presentations": "Presentations"
+      },
+      "frequency": {
+        "title": "How often they visit",
+        "subtitle": "Days visited by active users",
+        "days": "Days: {range}"
+      },
+      "methods": {
+        "title": "Sign-in methods",
+        "subtitle": "One person can have several",
+        "telegram": "Telegram",
+        "google": "Google",
+        "email_otp": "Email code",
+        "password": "Password"
+      },
+      "grades": {
+        "title": "Grades",
+        "subtitle": "Number of students; “—” means no grade selected",
+        "grade": "Grade {grade}",
+        "none": "No grade selected"
+      },
+      "regions": {
+        "title": "Regions",
+        "subtitle": "Students and teachers",
+        "none": "No region selected"
+      },
+      "schools": {
+        "title": "Most active schools",
+        "subtitle": "By active users in this period",
+        "school": "School No. {number}",
+        "empty": "No active schools in this period."
+      },
+      "top": {
+        "title": "Most active users",
+        "subtitle": "Visited on the most days. Select one to open it in the list",
+        "days": "{count, plural, one {# day} other {# days}}",
+        "xp": "{xp} XP"
       }
     }
   },
@@ -2958,21 +3060,6 @@
     "meta": "Grade {grade} · {size}",
     "clearAll": "Remove all",
     "unsupported": "This browser does not support offline saving."
-  },
-  "subjectsPage": {
-    "title": "Subjects",
-    "description": "All school subjects, grouped by area.",
-    "metaTitle": "Subjects",
-    "metaDescription": "Grade 1–11 subjects: find textbooks for each subject and read them online. Free.",
-    "searchLabel": "Search subjects",
-    "searchPlaceholder": "Type a subject name",
-    "tabsLabel": "Subject areas",
-    "all": "All",
-    "other": "Other subjects",
-    "empty": "No subjects yet.",
-    "error": "Couldn't load subjects. Please try again later.",
-    "noResults": "No subjects found for “{query}”.",
-    "clear": "Clear filters"
   },
   "login": {
     "pageTitle": "Sign in to the admin panel",
@@ -3712,395 +3799,6 @@
     "thumbnails": "Slide list",
     "goToSlide": "Go to slide {n}"
   },
-  "deckEditor": {
-    "metaTitle": "Presentation editor",
-    "back": "Presentations",
-    "backToTopic": "Back to topic",
-    "list": {
-      "metaTitle": "Presentations",
-      "title": "Interactive presentations",
-      "description": "Topic presentations: slides, quizzes and interactive exercises.",
-      "search": "Presentation title",
-      "status": "Status",
-      "statusAll": "All statuses",
-      "subject": "Subject",
-      "subjectAll": "All subjects",
-      "empty": "No presentations yet. Create one with «New presentation» by picking a topic.",
-      "slides": "{count, plural, one {# slide} other {# slides}}",
-      "updated": "Updated: {date}",
-      "open": "Edit",
-      "grade": "Grade {grade}",
-      "grades": "By grade",
-      "allGrades": "All grades",
-      "theme": "Theme",
-      "themeAll": "All themes",
-      "clear": "Clear filters",
-      "emptyFiltered": "No presentations match these filters.",
-      "create": "New presentation"
-    },
-    "status": {
-      "draft": "Draft",
-      "published": "Published"
-    },
-    "themes": {
-      "math": "Mathematics",
-      "bio": "Biology",
-      "tarix": "History",
-      "geo": "Geography",
-      "default": "General"
-    },
-    "types": {
-      "title": "Title",
-      "bullets": "List",
-      "glossary": "Symbol glossary",
-      "steps": "Steps",
-      "image": "Image",
-      "compare": "Comparison",
-      "quiz": "Quiz",
-      "recap": "Recap cards",
-      "goodbye": "Goodbye",
-      "graph": "Graph",
-      "formulaLab": "Formula lab",
-      "hotspots": "Image hotspots",
-      "timeline": "Timeline",
-      "flipcards": "Flip cards",
-      "match": "Matching"
-    },
-    "settings": {
-      "title": "Settings",
-      "name": "Title",
-      "subject": "Subject",
-      "theme": "Theme",
-      "themeAuto": "By subject",
-      "topic": "Topic: {title}"
-    },
-    "slides": {
-      "title": "Slides",
-      "listLabel": "Slide list",
-      "add": "Add slide",
-      "addTitle": "Choose a slide type",
-      "interactive": "Interactive",
-      "untitled": "Untitled",
-      "position": "Slide {n}",
-      "moveUp": "Move up",
-      "moveDown": "Move down",
-      "duplicate": "Duplicate",
-      "remove": "Delete",
-      "errors": "{count, plural, one {# error} other {# errors}}",
-      "empty": "No slides yet. Add one, import JSON or load a sample."
-    },
-    "form": {
-      "richHint": "**bold**, *italic*, $x^2$ — formula",
-      "idHint": "Lowercase Latin letters, digits and hyphens. Student progress is tied to it.",
-      "add": "Add",
-      "remove": "Remove",
-      "moveUp": "Move up",
-      "moveDown": "Move down",
-      "item": "{n}",
-      "optional": "optional",
-      "min": "min",
-      "max": "max",
-      "slideErrors": "Slide errors",
-      "exprGraph": "Variable x and parameter keys, e.g. a*x^2 + b*x + c",
-      "exprInputs": "Input keys, e.g. a*b/100",
-      "exprDemo": "Variable n, e.g. n^2",
-      "templateHint": "Placeholders:",
-      "points": "“x,y” pairs separated by spaces, in percent (0–100)",
-      "coords": "Coordinates in percent of the image size (0–100).",
-      "link": "Site path (/games) or an https:// link",
-      "image": "Site path (/presentations/…) or an https:// image URL",
-      "final": "Final result (highlighted)",
-      "demo": "Live example with a slider",
-      "signLabels": "Sign names (negative / zero / positive)",
-      "correct": "Correct answer",
-      "option": "Option {n}",
-      "shapes": {
-        "circle": "Circle",
-        "rect": "Rectangle",
-        "polygon": "Polygon"
-      },
-      "preview": "Preview",
-      "previewHint": "This is what students see",
-      "previewUnavailable": "Preview unavailable — fill in the fields."
-    },
-    "fields": {
-      "id": "ID",
-      "type": "Type",
-      "kicker": "Kicker",
-      "title": "Title",
-      "intro": "Introduction",
-      "goals": "Goals",
-      "heading": "Heading",
-      "items": "Items",
-      "symbol": "Symbol",
-      "name": "Name",
-      "rule": "Rule",
-      "example": "Example",
-      "demo": "Live example",
-      "label": "Label",
-      "min": "Minimum",
-      "max": "Maximum",
-      "step": "Step",
-      "value": "Initial value",
-      "expr": "Expression",
-      "template": "Result text",
-      "sign_labels": "Sign names",
-      "negative": "Negative",
-      "zero": "Zero",
-      "positive": "Positive",
-      "steps": "Steps",
-      "body": "Text",
-      "final": "Final",
-      "questions": "Questions",
-      "question": "Question",
-      "options": "Options",
-      "answer": "Correct answer",
-      "explanation": "Explanation",
-      "cards": "Cards",
-      "big": "Big text",
-      "text": "Text",
-      "summary": "Summary",
-      "practice_link": "Practice link",
-      "next_topic_link": "Next topic link",
-      "farewell": "Farewell text",
-      "image_url": "Image URL",
-      "alt": "Image description (alt)",
-      "caption": "Caption",
-      "left_title": "Left column",
-      "right_title": "Right column",
-      "rows": "Rows",
-      "left": "Left",
-      "right": "Right",
-      "params": "Parameters",
-      "key": "Key",
-      "unit": "Unit",
-      "x_range": "X range",
-      "y_range": "Y range",
-      "show_roots": "Roots button",
-      "show_vertex": "Vertex button",
-      "formula_latex": "Formula (LaTeX)",
-      "inputs": "Inputs",
-      "result": "Result",
-      "decimals": "Decimal places",
-      "regions": "Hotspots",
-      "area": "Shape",
-      "shape": "Shape type",
-      "cx": "Center X",
-      "cy": "Center Y",
-      "r": "Radius",
-      "x": "X",
-      "y": "Y",
-      "w": "Width",
-      "h": "Height",
-      "points": "Points",
-      "events": "Events",
-      "year": "Year",
-      "front": "Front",
-      "back": "Back",
-      "pairs": "Pairs",
-      "term": "Term",
-      "definition": "Definition",
-      "slides": "Slides",
-      "format": "Format",
-      "version": "Version",
-      "subject": "Subject"
-    },
-    "errors": {
-      "required": "Required",
-      "too_long": "Too long",
-      "too_few": "Too few items",
-      "too_many": "Too many items",
-      "unknown_field": "Unknown field",
-      "unknown_type": "Unknown slide type",
-      "type_required": "Slide type is missing",
-      "invalid_type": "Wrong value type",
-      "invalid_choice": "Value not allowed",
-      "invalid_format": "Invalid format",
-      "out_of_range": "Out of the allowed range",
-      "too_many_words": "Too many words on the slide (120 max)",
-      "duplicate_id": "Duplicate ID",
-      "duplicate_key": "Duplicate keys",
-      "answer_out_of_range": "Correct answer is not one of the options",
-      "invalid_link": "Only a site path or an https:// link",
-      "math_unbalanced": "Unpaired $ signs",
-      "range_invalid": "Minimum must be less than maximum",
-      "value_out_of_range": "Initial value is out of range",
-      "param_key_reserved": "Reserved name (a function or x)",
-      "expr_empty": "Expression is empty",
-      "expr_invalid_char": "Invalid character in the expression",
-      "expr_syntax": "Expression syntax error",
-      "expr_too_long": "Expression is too long",
-      "expr_unknown_name": "Unknown name in the expression",
-      "deck_too_short": "Publishing needs at least 12 slides",
-      "deck_too_long": "Publishing allows at most 14 slides",
-      "first_slide_must_be_title": "The first slide must be a “Title” slide",
-      "last_slide_must_be_goodbye": "The last slide must be a “Goodbye” slide",
-      "title_only_first": "“Title” can only be first",
-      "goodbye_only_last": "“Goodbye” can only be last",
-      "interactive_required": "At least one interactive slide is required",
-      "quiz_required": "At least one “Quiz” slide is required",
-      "unknown_format": "Unknown file format",
-      "unsupported_version": "Unsupported file version",
-      "invalid_json": "Could not read JSON: syntax error",
-      "presentation_exists": "This topic already has a presentation",
-      "invalid": "Invalid value",
-      "generic": "Something went wrong. Please try again."
-    },
-    "check": {
-      "title": "Check result",
-      "deck": "Whole presentation",
-      "slide": "Slide {n} · {type}",
-      "ok": "No errors — ready to publish",
-      "count": "{count, plural, one {# error} other {# errors}}",
-      "whole": "Slide"
-    },
-    "actions": {
-      "title": "Actions",
-      "status": "Status",
-      "publish": "Publish",
-      "unpublish": "Unpublish",
-      "publishHint": "Publishing rules: 12–14 slides, “Title” first, “Goodbye” last, at least one interactive slide and a quiz.",
-      "saveFirst": "Save your changes first",
-      "unpublishAdminOnly": "Only an administrator can unpublish",
-      "validate": "Check",
-      "validated": "No errors — ready to publish",
-      "import": "Import JSON",
-      "export": "Export JSON",
-      "exportHint": "Unsaved changes are included in the export.",
-      "sample": "Load a sample",
-      "preview": "Student view",
-      "delete": "Delete presentation",
-      "deleteTitle": "Delete the presentation?",
-      "deleteText": "Slides and student progress will be deleted permanently.",
-      "published": "Presentation published",
-      "unpublished": "Presentation moved back to drafts",
-      "saved": "Saved",
-      "deleted": "Presentation deleted",
-      "publishedAt": "Published: {date}",
-      "saveFailed": "Not saved: errors are marked in the slide list."
-    },
-    "import": {
-      "title": "Import JSON",
-      "description": "An export file or a list of slides. It is checked first, then applied to the draft — saving is a separate step.",
-      "file": "Choose file",
-      "text": "JSON text",
-      "check": "Check",
-      "apply": "Apply",
-      "valid": "{count, plural, one {# slide} other {# slides}} — no errors",
-      "invalid": "Fix the errors and check again.",
-      "replaceWarning": "Current slides will be replaced.",
-      "empty": "Paste JSON or choose a file.",
-      "applied": "Import applied. Don't forget to save."
-    },
-    "sample": {
-      "title": "Load a sample",
-      "description": "A ready 13-slide presentation for the subject is loaded into the draft. Current slides are replaced; until you save, “Discard” brings them back.",
-      "subject": "Sample subject",
-      "load": "Load",
-      "loaded": "Sample loaded. Don't forget to save."
-    },
-    "topicCard": {
-      "title": "PDF presentation",
-      "description": "A PDF file: each page is shown as a slide — students open it from the topic panel.",
-      "none": "This topic has no interactive presentation yet.",
-      "create": "Create presentation",
-      "edit": "Open in editor"
-    },
-    "create": {
-      "title": "New presentation",
-      "description": "Choose a grade, textbook and topic — a PDF presentation draft is created, then upload the file.",
-      "existsDraft": "Exists · draft",
-      "existsPublished": "Exists · published",
-      "failed": "Couldn't create the presentation. Please try again."
-    },
-    "html": {
-      "title": "HTML file",
-      "empty": "No file uploaded yet. Upload the ready presentation (.html) and a cover image.",
-      "current": "Uploaded: {slides} slides, {size}",
-      "coverAlt": "Presentation cover",
-      "file": "Presentation file (.html)",
-      "cover": "Cover (JPG/PNG/WebP, optional)",
-      "hint": "The file must be self-contained (fonts and images inside). Slides are counted by <section class=\"slide\">. The old file is replaced.",
-      "upload": "Upload",
-      "replace": "Replace",
-      "uploaded": "File uploaded",
-      "saveTitle": "Save title",
-      "publishHint": "File uploaded — ready to publish.",
-      "errors": {
-        "html_missing": "Upload the HTML file first.",
-        "no_slides": "No slides found in the file (<section class=\"slide\">).",
-        "file_too_large": "The file is too large (up to 10 MB).",
-        "unsupported_type": "Wrong file type: a UTF-8 HTML file starting with <!DOCTYPE html>, or a JPG/PNG/WebP cover, is required.",
-        "file_empty": "The file is empty.",
-        "generic": "Upload failed. Please try again."
-      }
-    },
-    "pdf": {
-      "title": "PDF file",
-      "empty": "No file uploaded yet. Upload the presentation as a PDF.",
-      "current": "Uploaded: {pages} pages, {size}",
-      "file": "Presentation file (.pdf)",
-      "hint": "Only .pdf, up to 50 MB. Each page is shown as a separate slide. The old file is replaced.",
-      "upload": "Upload",
-      "replace": "Replace",
-      "uploaded": "File uploaded",
-      "save": "Save",
-      "publishHint": "PDF uploaded — ready to publish.",
-      "errors": {
-        "pdf_missing": "Upload the PDF file first.",
-        "invalid_pdf": "The PDF is damaged or cannot be read.",
-        "pdf_encrypted": "The PDF is password-protected — upload an unprotected file.",
-        "file_too_large": "File is too large (up to 50 MB).",
-        "unsupported_type": "Wrong file type: only .pdf files are accepted.",
-        "file_empty": "The file is empty.",
-        "generic": "Upload failed. Please try again."
-      },
-      "progress": "Uploading",
-      "cancel": "Cancel",
-      "download": "Download PDF",
-      "view": {
-        "open": "View slides"
-      },
-      "cover": {
-        "title": "Cover (catalog card)",
-        "auto": "The first page is used as the cover. You can upload your own image (screenshot).",
-        "custom": "Your uploaded image is used as the cover.",
-        "none": "The cover is taken from page 1 of the PDF automatically. Or upload your own image.",
-        "file": "Cover image (JPG, PNG or WebP, up to 5 MB)",
-        "upload": "Upload cover",
-        "reset": "Use first page",
-        "uploaded": "Cover updated",
-        "removed": "Cover reset to the first page",
-        "alt": "Presentation cover",
-        "errors": {
-          "file_too_large": "The image is too large (up to 5 MB).",
-          "unsupported_type": "Only JPG, PNG or WebP images."
-        }
-      },
-      "steps": {
-        "title": "Readiness",
-        "file": "PDF file uploaded",
-        "fileMissing": "No PDF file yet",
-        "cover": "Cover: first page of the presentation",
-        "coverCustom": "Cover: your image",
-        "coverNone": "No cover yet",
-        "published": "Published on the site",
-        "draft": "Not visible on the site yet (draft)",
-        "next": {
-          "upload": "Next step: upload the PDF in the “Slides” section below.",
-          "publish": "All set — click “Publish” on the right.",
-          "done": "The presentation is live on the site."
-        }
-      },
-      "slides": {
-        "title": "Slides",
-        "openAt": "Open slide {n}",
-        "more": "{count} more",
-        "replace": "Replace with another PDF",
-        "note": "Students view the PDF on the site slide by slide — it opens right after upload."
-      }
-    }
-  },
   "presentationsCatalog": {
     "meta": {
       "title": "Interactive presentations",
@@ -4634,8 +4332,6 @@
         "none": "No finished file yet"
       },
       "dashboard": {
-        "period": "Period",
-        "lastDays": "Last {days} days",
         "note": "Opens are counted anonymously: once per presentation per session.",
         "empty": "No presentations yet — add the first one in the Presentations section.",
         "table": "Table view",
@@ -4715,7 +4411,8 @@
           "draftBook": "Textbook hidden",
           "books": "{count} textbooks"
         },
-        "title": "Presentations analytics"
+        "title": "Presentations analytics",
+        "description": "How often presentations are opened and which topics have none yet."
       },
       "slideTypes": {
         "title": "Sample JSON and limits",

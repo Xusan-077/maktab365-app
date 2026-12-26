@@ -53,8 +53,6 @@ export async function renderCover(source: CoverSource): Promise<File> {
   }
 }
 
-export const renderCoverFile = (pdf: File): Promise<File> => renderCover({ file: pdf });
-
 /** Yuklangan rasm shu enidan keng bo'lsa kichraytiriladi (kartalar uchun ortiqcha bayt yuklanmasin). */
 export function fitWidth(width: number, max = COVER_WIDTH): number {
   return width > max ? max : width;

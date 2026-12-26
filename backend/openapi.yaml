@@ -857,6 +857,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminOverview'
           description: ''
+  /api/v1/admin/dashboard/users/:
+    get:
+      operationId: admin_users_dashboard
+      description: «Foydalanuvchilar → Analitika» — shaxsiy ma'lumot bor, shuning
+        uchun faqat admin.
+      summary: 'Foydalanuvchilar analitikasi: o''sish, kunlik faollik, rol, kirish
+        usuli, sinf, viloyat, maktablar, bo''limlardan foydalanish va eng faol foydalanuvchilar'
+      parameters:
+      - in: query
+        name: days
+        schema:
+          type: integer
+          enum:
+          - 30
+          - 7
+          - 90
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsersDashboard'
+          description: ''
   /api/v1/admin/stats/:
     get:
       operationId: admin_stats
@@ -1108,6 +1135,12 @@ paths:
           - editor
           - student
           - teacher
+      - in: query
+        name: school
+        schema:
+          type: string
+          format: uuid
+        description: Maktab id
       - name: search
         required: false
         in: query
@@ -3784,6 +3817,12 @@ paths:
         schema:
           type: integer
         description: Tuman kodi
+      - in: query
+        name: ordering
+        schema:
+          type: string
+          enum:
+          - -students
       - name: page
         required: false
         in: query
@@ -3796,6 +3835,16 @@ paths:
         description: Number of results to return per page.
         schema:
           type: integer
+      - in: query
+        name: region
+        schema:
+          type: integer
+        description: Viloyat kodi
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Raqam, nom, tuman yoki viloyat
       tags:
       - admin
       security:
@@ -4539,6 +4588,29 @@ paths:
           - E
           - F
           - G
+          - H
+          - I
+          - J
+          - K
+          - L
+          - M
+          - N
+          - O
+          - P
+          - Q
+          - R
+          - S
+          - T
+          - U
+          - V
+          - X
+          - Y
+          - Z
+          - O'
+          - G'
+          - Sh
+          - Ch
+          - Ng
           - other
           type: string
           minLength: 1
@@ -4550,6 +4622,29 @@ paths:
           * `E` - E
           * `F` - F
           * `G` - G
+          * `H` - H
+          * `I` - I
+          * `J` - J
+          * `K` - K
+          * `L` - L
+          * `M` - M
+          * `N` - N
+          * `O` - O
+          * `P` - P
+          * `Q` - Q
+          * `R` - R
+          * `S` - S
+          * `T` - T
+          * `U` - U
+          * `V` - V
+          * `X` - X
+          * `Y` - Y
+          * `Z` - Z
+          * `O'` - O'
+          * `G'` - G'
+          * `Sh` - Sh
+          * `Ch` - Ch
+          * `Ng` - Ng
           * `other` - Other
       - in: query
         name: district
@@ -6473,6 +6568,18 @@ components:
         * `activate` - activate
         * `deactivate` - deactivate
         * `delete` - delete
+    ActivityFrequencyEnum:
+      enum:
+      - '1'
+      - 2-3
+      - 4-7
+      - 8+
+      type: string
+      description: |-
+        * `1` - 1
+        * `2-3` - 2-3
+        * `4-7` - 4-7
+        * `8+` - 8+
     AdminDashboard:
       type: object
       properties:
@@ -6551,11 +6658,16 @@ components:
           type: integer
           readOnly: true
           description: Bog'langan foydalanuvchilar
+        teachers:
+          type: integer
+          readOnly: true
+          description: Ulardan o'qituvchilar
       required:
       - district
       - id
       - number
       - students
+      - teachers
     AdminSubjectRef:
       type: object
       properties:
@@ -7438,6 +7550,29 @@ components:
       - E
       - F
       - G
+      - H
+      - I
+      - J
+      - K
+      - L
+      - M
+      - N
+      - O
+      - P
+      - Q
+      - R
+      - S
+      - T
+      - U
+      - V
+      - X
+      - Y
+      - Z
+      - O'
+      - G'
+      - Sh
+      - Ch
+      - Ng
       - other
       type: string
       description: |-
@@ -7448,6 +7583,29 @@ components:
         * `E` - E
         * `F` - F
         * `G` - G
+        * `H` - H
+        * `I` - I
+        * `J` - J
+        * `K` - K
+        * `L` - L
+        * `M` - M
+        * `N` - N
+        * `O` - O
+        * `P` - P
+        * `Q` - Q
+        * `R` - R
+        * `S` - S
+        * `T` - T
+        * `U` - U
+        * `V` - V
+        * `X` - X
+        * `Y` - Y
+        * `Z` - Z
+        * `O'` - O'
+        * `G'` - G'
+        * `Sh` - Sh
+        * `Ch` - Ch
+        * `Ng` - Ng
         * `other` - Other
     Colors:
       additionalProperties: false
@@ -11029,13 +11187,6 @@ components:
           type: string
           minLength: 1
           maxLength: 60
-        avatar_url:
-          oneOf:
-          - type: string
-            format: uri
-            maxLength: 500
-          - type: string
-            maxLength: 0
         locale:
           $ref: '#/components/schemas/LocaleEnum'
         grade:
@@ -14705,6 +14856,18 @@ components:
       - id
       - translation
       - word
+    SignInMethodEnum:
+      enum:
+      - telegram
+      - google
+      - email_otp
+      - password
+      type: string
+      description: |-
+        * `telegram` - telegram
+        * `google` - google
+        * `email_otp` - email_otp
+        * `password` - password
     SignLabels:
       additionalProperties: false
       properties:
@@ -16271,9 +16434,25 @@ components:
         display_name:
           type: string
           readOnly: true
+        avatar_url:
+          type: string
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+          description: Tasdiqlangan yoki o'zi yozgan raqam
         role:
           allOf:
           - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        grade:
+          type: integer
+          nullable: true
+          readOnly: true
+        school:
+          allOf:
+          - $ref: '#/components/schemas/UserAdminSchool'
+          nullable: true
           readOnly: true
         is_active:
           type: boolean
@@ -16285,14 +16464,24 @@ components:
           type: string
           format: date-time
           readOnly: true
+        last_active_at:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
       required:
+      - avatar_url
       - date_joined
       - display_name
       - email
+      - grade
       - id
       - is_active
       - is_env_admin
+      - last_active_at
+      - phone
       - role
+      - school
     UserAdminCreateRequest:
       type: object
       properties:
@@ -16328,9 +16517,25 @@ components:
         display_name:
           type: string
           readOnly: true
+        avatar_url:
+          type: string
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+          description: Tasdiqlangan yoki o'zi yozgan raqam
         role:
           allOf:
           - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        grade:
+          type: integer
+          nullable: true
+          readOnly: true
+        school:
+          allOf:
+          - $ref: '#/components/schemas/UserAdminSchool'
+          nullable: true
           readOnly: true
         is_active:
           type: boolean
@@ -16342,6 +16547,11 @@ components:
           type: string
           format: date-time
           readOnly: true
+        last_active_at:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
         temporary_password:
           type: string
           readOnly: true
@@ -16349,14 +16559,291 @@ components:
           description: Parol berilmasa yaratilgan vaqtinchalik parol (faqat shu javobda,
             bir marta).
       required:
+      - avatar_url
       - date_joined
       - display_name
       - email
+      - grade
       - id
       - is_active
       - is_env_admin
+      - last_active_at
+      - phone
       - role
+      - school
       - temporary_password
+    UserAdminSchool:
+      type: object
+      properties:
+        region:
+          $ref: '#/components/schemas/LocalizedText'
+        district:
+          $ref: '#/components/schemas/LocalizedText'
+        number:
+          type: integer
+          nullable: true
+          description: Tasdiqlanmagan raqam ham
+        class_letter:
+          type: string
+      required:
+      - class_letter
+      - district
+      - number
+      - region
+    UserFeatureEnum:
+      enum:
+      - reading
+      - quizzes
+      - games
+      - presentations
+      type: string
+      description: |-
+        * `reading` - reading
+        * `quizzes` - quizzes
+        * `games` - games
+        * `presentations` - presentations
+    UsersDashboard:
+      type: object
+      properties:
+        days:
+          type: integer
+        totals:
+          $ref: '#/components/schemas/UsersDashboardTotals'
+        period:
+          $ref: '#/components/schemas/UsersDashboardPeriod'
+        previous:
+          allOf:
+          - $ref: '#/components/schemas/UsersDashboardPeriod'
+          description: Oldingi teng davr
+        daily:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsersDashboardDay'
+        by_role:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsersDashboardRole'
+        by_method:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsersDashboardMethod'
+        by_feature:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsersDashboardFeature'
+        by_frequency:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsersDashboardFrequency'
+        by_grade:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsersDashboardGrade'
+        by_region:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsersDashboardRegion'
+        top_schools:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsersDashboardSchool'
+        top_users:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsersDashboardTop'
+      required:
+      - by_feature
+      - by_frequency
+      - by_grade
+      - by_method
+      - by_region
+      - by_role
+      - daily
+      - days
+      - period
+      - previous
+      - top_schools
+      - top_users
+      - totals
+    UsersDashboardDay:
+      type: object
+      properties:
+        signups:
+          type: integer
+        active:
+          type: integer
+          description: Davrda saytga kirgan turli foydalanuvchilar
+        day:
+          type: string
+          format: date
+      required:
+      - active
+      - day
+      - signups
+    UsersDashboardFeature:
+      type: object
+      properties:
+        feature:
+          $ref: '#/components/schemas/UserFeatureEnum'
+        users:
+          type: integer
+      required:
+      - feature
+      - users
+    UsersDashboardFrequency:
+      type: object
+      properties:
+        bucket:
+          $ref: '#/components/schemas/ActivityFrequencyEnum'
+        users:
+          type: integer
+      required:
+      - bucket
+      - users
+    UsersDashboardGrade:
+      type: object
+      properties:
+        grade:
+          type: integer
+          nullable: true
+          description: '`null` — sinf tanlanmagan'
+        users:
+          type: integer
+      required:
+      - grade
+      - users
+    UsersDashboardMethod:
+      type: object
+      properties:
+        method:
+          $ref: '#/components/schemas/SignInMethodEnum'
+        users:
+          type: integer
+      required:
+      - method
+      - users
+    UsersDashboardPeriod:
+      type: object
+      properties:
+        signups:
+          type: integer
+        active:
+          type: integer
+          description: Davrda saytga kirgan turli foydalanuvchilar
+      required:
+      - active
+      - signups
+    UsersDashboardRegion:
+      type: object
+      properties:
+        code:
+          type: integer
+          nullable: true
+        name:
+          allOf:
+          - $ref: '#/components/schemas/LocalizedText'
+          nullable: true
+          description: '`null` — hudud tanlanmagan'
+        users:
+          type: integer
+        active:
+          type: integer
+      required:
+      - active
+      - code
+      - name
+      - users
+    UsersDashboardRole:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        users:
+          type: integer
+      required:
+      - role
+      - users
+    UsersDashboardSchool:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        name:
+          type: string
+        district:
+          $ref: '#/components/schemas/LocalizedText'
+        users:
+          type: integer
+        active:
+          type: integer
+      required:
+      - active
+      - district
+      - id
+      - name
+      - number
+      - users
+    UsersDashboardTop:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        email:
+          type: string
+          nullable: true
+        phone:
+          type: string
+        avatar_url:
+          type: string
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        grade:
+          type: integer
+          nullable: true
+        active_days:
+          type: integer
+        xp:
+          type: integer
+          description: Davrda olingan XP
+      required:
+      - active_days
+      - avatar_url
+      - display_name
+      - email
+      - grade
+      - id
+      - phone
+      - role
+      - xp
+    UsersDashboardTotals:
+      type: object
+      properties:
+        users:
+          type: integer
+          description: Bloklanmagan foydalanuvchilar
+        blocked:
+          type: integer
+        learners:
+          type: integer
+          description: O'quvchi va o'qituvchilar
+        onboarded:
+          type: integer
+          description: Ulardan profilini to'ldirganlar
+        avg_daily_active:
+          type: number
+          format: double
+      required:
+      - avg_daily_active
+      - blocked
+      - learners
+      - onboarded
+      - users
     VisibilityEnum:
       enum:
       - private

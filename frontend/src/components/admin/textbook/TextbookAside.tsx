@@ -16,17 +16,17 @@ import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { formatBytes } from "@/lib/utils/bytes";
+import { cn } from "@/lib/utils/cn";
 import { formatDate } from "@/lib/utils/format-date";
 import { useAdminIdentity } from "../AdminRoleProvider";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { DownloadButtons } from "../DownloadButtons";
+import { ASIDE_CARD } from "../edit/aside-card";
 import { OcrSection } from "../OcrSection";
 import { PageImagesSection } from "../PageImagesSection";
 import { PdfFilePicker } from "../PdfFilePicker";
 import { useAdminErrorText } from "../useAdminErrorText";
 import { usePdfUpload } from "../usePdfUpload";
-
-export const ASIDE_CARD = "border-border bg-surface flex flex-col gap-3 rounded-xl border p-4";
 
 function Details({ book }: { book: AdminPdfBook }) {
   const t = useTranslations("admin.pdfEdit");
@@ -76,6 +76,7 @@ function PublishActions({ book, dirty }: { book: AdminPdfBook; dirty: boolean })
         {targets.map((to) => (
           <Button
             key={to}
+            size="sm"
             variant={to === "published" ? "primary" : "secondary"}
             loading={move.isPending && move.variables === to}
             disabled={move.isPending || dirty || (to === "published" && !book.has_file)}
@@ -212,8 +213,8 @@ function DangerZone({ book }: { book: AdminPdfBook }) {
     },
   });
   return (
-    <section className={ASIDE_CARD} aria-labelledby="textbook-danger">
-      <h2 id="textbook-danger" className="text-danger text-sm font-semibold">
+    <section className={cn(ASIDE_CARD, "border-danger/40")} aria-labelledby="textbook-danger">
+      <h2 id="textbook-danger" className="text-danger font-semibold">
         {te("dangerZone")}
       </h2>
       <p className="text-muted text-sm">{te("dangerText")}</p>
@@ -246,14 +247,14 @@ export function TextbookAside({ book, dirty }: { book: AdminPdfBook; dirty: bool
   return (
     <>
       <section className={ASIDE_CARD} aria-labelledby="textbook-status">
-        <h2 id="textbook-status" className="text-sm font-semibold">
+        <h2 id="textbook-status" className="font-semibold">
           {te("actions")}
         </h2>
         <PublishActions book={book} dirty={dirty} />
         <BookTools book={book} />
       </section>
       <section className={ASIDE_CARD} aria-labelledby="textbook-file">
-        <h2 id="textbook-file" className="text-sm font-semibold">
+        <h2 id="textbook-file" className="font-semibold">
           {t(book.has_file ? "replaceTitle" : "uploadTitle")}
         </h2>
         <Details book={book} />

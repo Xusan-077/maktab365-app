@@ -150,6 +150,13 @@ class TestMe:
         assert body["profile"]["onboarded_at"] is None
         assert body["profile"]["locale"] == "uz"
 
+    def test_patch_ignores_avatar_url(self, api):
+        # Rasm faqat Google/Telegram'dan: begona havola admin IP'sini oshkor qilardi.
+        url = "https://evil.example.com/a.png"
+        response = api.patch("/api/v1/me/", {"avatar_url": url}, format="json")
+        assert response.status_code == 200
+        assert response.json()["profile"]["avatar_url"] == ""
+
     def test_patch_profile(self, api):
         response = api.patch(
             "/api/v1/me/",

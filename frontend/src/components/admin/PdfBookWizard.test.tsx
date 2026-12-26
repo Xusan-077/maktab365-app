@@ -15,7 +15,7 @@ const api = vi.hoisted(() => ({
 }));
 const router = vi.hoisted(() => ({ push: vi.fn() }));
 const upload = vi.hoisted(() => ({ uploadPdf: vi.fn() }));
-const cover = vi.hoisted(() => ({ renderCover: vi.fn(), renderCoverFile: vi.fn() }));
+const cover = vi.hoisted(() => ({ renderCover: vi.fn() }));
 
 vi.mock("@/lib/admin/api", () => ({ getAdminApi: () => api }));
 vi.mock("@/lib/i18n/navigation", () => ({

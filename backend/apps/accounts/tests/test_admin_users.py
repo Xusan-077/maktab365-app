@@ -74,6 +74,23 @@ class TestList:
         ]
         assert api.get(URL, {"status": "active"}).json()["count"] == 3
 
+    def test_phone_search_and_last_active_order(self, api):
+        ali, vali = make("ali@example.com"), make("vali@example.com")
+        Profile.objects.update_or_create(
+            user=ali, defaults={"contact_phone": "+998901234567", "grade": 7}
+        )
+        issue_tokens(vali)
+
+        found = api.get(URL, {"search": "90123"}).json()["results"]
+        assert [(r["email"], r["phone"], r["grade"]) for r in found] == [
+            ("ali@example.com", "+998901234567", 7)
+        ]
+        assert found[0]["last_active_at"] is None and found[0]["school"] is None
+
+        for ordering in ("last_active_at", "-last_active_at"):
+            first = api.get(URL, {"ordering": ordering}).json()["results"][0]
+            assert first["email"] == "vali@example.com" and first["last_active_at"]
+
     def test_deleted_users_are_hidden(self, api):
         gone = make("gone@example.com")
         assert api.delete(detail(gone)).status_code == 204

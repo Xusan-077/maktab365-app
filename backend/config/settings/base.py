@@ -338,6 +338,9 @@ SPECTACULAR_SETTINGS = {
         "SupportStatusEnum": "apps.support.models.Status.choices",
         "FontEnum": "apps.presentations.pptx_rules.FONT_CHOICES",
         "BookProblemEnum": "apps.analytics.dashboard.PROBLEMS",
+        "SignInMethodEnum": "apps.analytics.users.METHODS",
+        "UserFeatureEnum": "apps.analytics.users.FEATURES",
+        "ActivityFrequencyEnum": "apps.analytics.users.FREQUENCIES",
         "OverviewSectionEnum": "apps.analytics.overview.SECTIONS",
         "PresentationThemeEnum": "apps.presentations.models.ThemeChoices.choices",
         "TextToneEnum": "apps.presentations.serializers.TONES",
@@ -370,6 +373,8 @@ CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", default=REDIS_URL)
 # Worker'siz lokal ishga tushirish (va e2e) uchun: CELERY_TASK_ALWAYS_EAGER=true
 CELERY_TASK_ALWAYS_EAGER = env.bool("CELERY_TASK_ALWAYS_EAGER", default=False)
 CELERY_TASK_TIME_LIMIT = 60 * 5
+# Natijalarni hech kim o'qimaydi: Redis'ga yozilmasin.
+CELERY_TASK_IGNORE_RESULT = True
 # OCR uzoq va og'ir: alohida navbat (`celery -A config worker -Q ocr`), asosiy worker bo'shroq.
 CELERY_TASK_ROUTES = {
     "apps.content.tasks.ocr_pdf_book": {"queue": "ocr"},

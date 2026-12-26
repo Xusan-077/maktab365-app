@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { ScopedMessages } from "@/components/layout/ScopedMessages";
 import { MotionProvider } from "@/components/ui/motion";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
@@ -12,10 +13,12 @@ export default async function PlayLayout({ children, params }: LayoutProps<"/[lo
   setRequestLocale(locale);
 
   return (
-    <MotionProvider>
-      <main id={MAIN_CONTENT_ID} tabIndex={-1} data-layout="play" className="focus:outline-none">
-        {children}
-      </main>
-    </MotionProvider>
+    <ScopedMessages scope="play">
+      <MotionProvider>
+        <main id={MAIN_CONTENT_ID} tabIndex={-1} data-layout="play" className="focus:outline-none">
+          {children}
+        </main>
+      </MotionProvider>
+    </ScopedMessages>
   );
 }

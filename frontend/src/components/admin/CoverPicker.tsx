@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils/cn";
 const MODES: CoverMode[] = ["auto", "first_page", "custom"];
 
 export interface CoverPickerProps {
+  /** Bo'lim sarlavhasi allaqachon «Muqova» bo'lsa — yozuv faqat ekran o'qigichga. */
+  hideLabel?: boolean;
   value: CoverChoice;
   onChange: (value: CoverChoice) => void;
   disabled?: boolean;
@@ -18,7 +20,13 @@ export interface CoverPickerProps {
 }
 
 /** Muqova tanlovi: avtomatik (generativ), PDF 1-beti yoki o'z rasmi (JPG/PNG/WebP). */
-export function CoverPicker({ value, onChange, disabled, firstPageUnavailable }: CoverPickerProps) {
+export function CoverPicker({
+  value,
+  onChange,
+  disabled,
+  firstPageUnavailable,
+  hideLabel,
+}: CoverPickerProps) {
   const t = useTranslations("admin.cover");
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -31,7 +39,9 @@ export function CoverPicker({ value, onChange, disabled, firstPageUnavailable }:
 
   return (
     <fieldset className="flex flex-col gap-3" disabled={disabled} data-testid="cover-picker">
-      <legend className="text-foreground text-sm font-medium">{t("label")}</legend>
+      <legend className={cn("text-foreground mb-2 text-sm font-medium", hideLabel && "sr-only")}>
+        {t("label")}
+      </legend>
       <div className="grid gap-2 sm:grid-cols-3">
         {MODES.map((mode) => {
           const off = mode === "first_page" && firstPageUnavailable;

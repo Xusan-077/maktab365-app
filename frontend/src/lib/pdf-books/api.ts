@@ -13,7 +13,6 @@ export type GuestPdfProgress = Schemas["GuestPdfProgressRequest"];
 export type PdfBookmark = Schemas["PdfBookmark"];
 export type PdfLibrary = Schemas["PdfLibrary"];
 export type PdfLibraryItem = Schemas["PdfLibraryItem"];
-export type ReadStatus = Schemas["ReadStatusEnum"];
 export type Dashboard = Schemas["Dashboard"];
 export type DashboardSubject = Schemas["DashboardSubject"];
 export type TeacherDashboard = Schemas["TeacherDashboard"];

@@ -602,6 +602,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/dashboard/users/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Foydalanuvchilar analitikasi: o'sish, kunlik faollik, rol, kirish usuli, sinf, viloyat, maktablar, bo'limlardan foydalanish va eng faol foydalanuvchilar
+         * @description «Foydalanuvchilar → Analitika» — shaxsiy ma'lumot bor, shuning uchun faqat admin.
+         */
+        get: operations["admin_users_dashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/stats/": {
         parameters: {
             query?: never;
@@ -3270,6 +3290,14 @@ export interface components {
          * @enum {string}
          */
         ActionEnum: "set_level" | "activate" | "deactivate" | "delete";
+        /**
+         * @description * `1` - 1
+         *     * `2-3` - 2-3
+         *     * `4-7` - 4-7
+         *     * `8+` - 8+
+         * @enum {string}
+         */
+        ActivityFrequencyEnum: "1" | "2-3" | "4-7" | "8+";
         AdminDashboard: {
             pdf_books: components["schemas"]["BookCounts"];
             subjects_count: number;
@@ -3295,6 +3323,8 @@ export interface components {
             name?: string;
             /** @description Bog'langan foydalanuvchilar */
             readonly students: number;
+            /** @description Ulardan o'qituvchilar */
+            readonly teachers: number;
         };
         AdminSubjectRef: {
             slug: string;
@@ -3664,10 +3694,33 @@ export interface components {
          *     * `E` - E
          *     * `F` - F
          *     * `G` - G
+         *     * `H` - H
+         *     * `I` - I
+         *     * `J` - J
+         *     * `K` - K
+         *     * `L` - L
+         *     * `M` - M
+         *     * `N` - N
+         *     * `O` - O
+         *     * `P` - P
+         *     * `Q` - Q
+         *     * `R` - R
+         *     * `S` - S
+         *     * `T` - T
+         *     * `U` - U
+         *     * `V` - V
+         *     * `X` - X
+         *     * `Y` - Y
+         *     * `Z` - Z
+         *     * `O'` - O'
+         *     * `G'` - G'
+         *     * `Sh` - Sh
+         *     * `Ch` - Ch
+         *     * `Ng` - Ng
          *     * `other` - Other
          * @enum {string}
          */
-        ClassLetterEnum: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "other";
+        ClassLetterEnum: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "X" | "Y" | "Z" | "O'" | "G'" | "Sh" | "Ch" | "Ng" | "other";
         /** Colors */
         Colors: {
             title?: components["schemas"]["KindColors"];
@@ -5269,7 +5322,6 @@ export interface components {
         };
         PatchedProfileUpdateRequest: {
             display_name?: string;
-            avatar_url?: string;
             locale?: components["schemas"]["LocaleEnum"];
             grade?: number | null;
             subjects?: string[];
@@ -6707,6 +6759,14 @@ export interface components {
             translation: string;
             part_of_speech?: string;
         };
+        /**
+         * @description * `telegram` - telegram
+         *     * `google` - google
+         *     * `email_otp` - email_otp
+         *     * `password` - password
+         * @enum {string}
+         */
+        SignInMethodEnum: "telegram" | "google" | "email_otp" | "password";
         /** SignLabels */
         SignLabels: {
             /** Negative */
@@ -7327,11 +7387,18 @@ export interface components {
             /** Format: email */
             readonly email: string | null;
             readonly display_name: string;
+            readonly avatar_url: string;
+            /** @description Tasdiqlangan yoki o'zi yozgan raqam */
+            readonly phone: string;
             readonly role: components["schemas"]["RoleEnum"];
+            readonly grade: number | null;
+            readonly school: components["schemas"]["UserAdminSchool"] | null;
             readonly is_active: boolean;
             readonly is_env_admin: boolean;
             /** Format: date-time */
             readonly date_joined: string;
+            /** Format: date-time */
+            readonly last_active_at: string | null;
         };
         UserAdminCreateRequest: {
             /** Format: email */
@@ -7346,13 +7413,124 @@ export interface components {
             /** Format: email */
             readonly email: string | null;
             readonly display_name: string;
+            readonly avatar_url: string;
+            /** @description Tasdiqlangan yoki o'zi yozgan raqam */
+            readonly phone: string;
             readonly role: components["schemas"]["RoleEnum"];
+            readonly grade: number | null;
+            readonly school: components["schemas"]["UserAdminSchool"] | null;
             readonly is_active: boolean;
             readonly is_env_admin: boolean;
             /** Format: date-time */
             readonly date_joined: string;
+            /** Format: date-time */
+            readonly last_active_at: string | null;
             /** @description Parol berilmasa yaratilgan vaqtinchalik parol (faqat shu javobda, bir marta). */
             readonly temporary_password: string | null;
+        };
+        UserAdminSchool: {
+            region: components["schemas"]["LocalizedText"];
+            district: components["schemas"]["LocalizedText"];
+            /** @description Tasdiqlanmagan raqam ham */
+            number: number | null;
+            class_letter: string;
+        };
+        /**
+         * @description * `reading` - reading
+         *     * `quizzes` - quizzes
+         *     * `games` - games
+         *     * `presentations` - presentations
+         * @enum {string}
+         */
+        UserFeatureEnum: "reading" | "quizzes" | "games" | "presentations";
+        UsersDashboard: {
+            days: number;
+            totals: components["schemas"]["UsersDashboardTotals"];
+            period: components["schemas"]["UsersDashboardPeriod"];
+            /** @description Oldingi teng davr */
+            previous: components["schemas"]["UsersDashboardPeriod"];
+            daily: components["schemas"]["UsersDashboardDay"][];
+            by_role: components["schemas"]["UsersDashboardRole"][];
+            by_method: components["schemas"]["UsersDashboardMethod"][];
+            by_feature: components["schemas"]["UsersDashboardFeature"][];
+            by_frequency: components["schemas"]["UsersDashboardFrequency"][];
+            by_grade: components["schemas"]["UsersDashboardGrade"][];
+            by_region: components["schemas"]["UsersDashboardRegion"][];
+            top_schools: components["schemas"]["UsersDashboardSchool"][];
+            top_users: components["schemas"]["UsersDashboardTop"][];
+        };
+        UsersDashboardDay: {
+            signups: number;
+            /** @description Davrda saytga kirgan turli foydalanuvchilar */
+            active: number;
+            /** Format: date */
+            day: string;
+        };
+        UsersDashboardFeature: {
+            feature: components["schemas"]["UserFeatureEnum"];
+            users: number;
+        };
+        UsersDashboardFrequency: {
+            bucket: components["schemas"]["ActivityFrequencyEnum"];
+            users: number;
+        };
+        UsersDashboardGrade: {
+            /** @description `null` — sinf tanlanmagan */
+            grade: number | null;
+            users: number;
+        };
+        UsersDashboardMethod: {
+            method: components["schemas"]["SignInMethodEnum"];
+            users: number;
+        };
+        UsersDashboardPeriod: {
+            signups: number;
+            /** @description Davrda saytga kirgan turli foydalanuvchilar */
+            active: number;
+        };
+        UsersDashboardRegion: {
+            code: number | null;
+            /** @description `null` — hudud tanlanmagan */
+            name: components["schemas"]["LocalizedText"] | null;
+            users: number;
+            active: number;
+        };
+        UsersDashboardRole: {
+            role: components["schemas"]["RoleEnum"];
+            users: number;
+        };
+        UsersDashboardSchool: {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            name: string;
+            district: components["schemas"]["LocalizedText"];
+            users: number;
+            active: number;
+        };
+        UsersDashboardTop: {
+            /** Format: uuid */
+            id: string;
+            display_name: string;
+            email: string | null;
+            phone: string;
+            avatar_url: string;
+            role: components["schemas"]["RoleEnum"];
+            grade: number | null;
+            active_days: number;
+            /** @description Davrda olingan XP */
+            xp: number;
+        };
+        UsersDashboardTotals: {
+            /** @description Bloklanmagan foydalanuvchilar */
+            users: number;
+            blocked: number;
+            /** @description O'quvchi va o'qituvchilar */
+            learners: number;
+            /** @description Ulardan profilini to'ldirganlar */
+            onboarded: number;
+            /** Format: double */
+            avg_daily_active: number;
         };
         /**
          * @description * `private` - Private
@@ -8254,6 +8432,27 @@ export interface operations {
             };
         };
     };
+    admin_users_dashboard: {
+        parameters: {
+            query?: {
+                days?: 30 | 7 | 90;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsersDashboard"];
+                };
+            };
+        };
+    };
     admin_stats: {
         parameters: {
             query?: {
@@ -8455,6 +8654,8 @@ export interface operations {
                 /** @description Number of results to return per page. */
                 page_size?: number;
                 role?: "admin" | "editor" | "student" | "teacher";
+                /** @description Maktab id */
+                school?: string;
                 /** @description A search term. */
                 search?: string;
                 status?: "active" | "blocked";
@@ -10627,10 +10828,15 @@ export interface operations {
             query?: {
                 /** @description Tuman kodi */
                 district?: number;
+                ordering?: "-students";
                 /** @description A page number within the paginated result set. */
                 page?: number;
                 /** @description Number of results to return per page. */
                 page_size?: number;
+                /** @description Viloyat kodi */
+                region?: number;
+                /** @description Raqam, nom, tuman yoki viloyat */
+                search?: string;
             };
             header?: never;
             path?: never;
@@ -11285,9 +11491,32 @@ export interface operations {
                  *     * `E` - E
                  *     * `F` - F
                  *     * `G` - G
+                 *     * `H` - H
+                 *     * `I` - I
+                 *     * `J` - J
+                 *     * `K` - K
+                 *     * `L` - L
+                 *     * `M` - M
+                 *     * `N` - N
+                 *     * `O` - O
+                 *     * `P` - P
+                 *     * `Q` - Q
+                 *     * `R` - R
+                 *     * `S` - S
+                 *     * `T` - T
+                 *     * `U` - U
+                 *     * `V` - V
+                 *     * `X` - X
+                 *     * `Y` - Y
+                 *     * `Z` - Z
+                 *     * `O'` - O'
+                 *     * `G'` - G'
+                 *     * `Sh` - Sh
+                 *     * `Ch` - Ch
+                 *     * `Ng` - Ng
                  *     * `other` - Other
                  */
-                class_letter?: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "other";
+                class_letter?: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "X" | "Y" | "Z" | "O'" | "G'" | "Sh" | "Ch" | "Ng" | "other";
                 district?: number;
                 grade?: number;
                 page?: number;

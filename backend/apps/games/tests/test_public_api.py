@@ -352,3 +352,18 @@ def test_topics_per_subject_preview(anon, topics, catalog):
     assert [row["id"] for row in rows] == [str(t.pk) for t in [*algebra, later]]
 
     assert anon.get(TOPICS, {"per_subject": "x"}).status_code == 400
+
+
+@pytest.mark.parametrize("path", [TOPICS, f"{TOPICS}facets/"])
+def test_topics_cache_follows_questions(
+    anon, topics, path, django_assert_num_queries, django_capture_on_commit_callbacks
+):
+    topic = topics.playable(8)
+    before = anon.get(path).json()
+    with django_assert_num_queries(0):
+        assert anon.get(path).json() == before
+    with django_capture_on_commit_callbacks(execute=True):
+        topic.questions.first().delete()
+    after = anon.get(path).json()
+    assert after != before
+    assert after.get("results", after.get("grades")) == []

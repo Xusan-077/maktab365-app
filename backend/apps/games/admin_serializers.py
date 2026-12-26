@@ -1,5 +1,8 @@
+from collections import Counter
+
 from django.db import transaction
 from django.db.models import Max
+from django.utils.functional import cached_property
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -175,20 +178,24 @@ class QuestionReorderRequestSerializer(serializers.Serializer):
 # --- O'yin mavzulari ---
 
 
-def chapter_position(chapter: PdfBookChapter) -> str:
-    """Mundarijadagi tartib raqami: "2" (bob) yoki "2.1" (bob ichidagi bo'lim)."""
-    siblings = PdfBookChapter.objects.filter(book_id=chapter.book_id)
-    top = list(siblings.filter(parent=None).order_by("order", "page").values_list("pk", flat=True))
-    if chapter.parent_id is None:
-        return str(top.index(chapter.pk) + 1) if chapter.pk in top else ""
-    children = list(
-        siblings.filter(parent_id=chapter.parent_id)
+def chapter_positions(book_ids) -> dict:
+    """Bo'lim id → mundarijadagi tartib raqami: "2" (bob) yoki "2.1" (bob ichidagi bo'lim)."""
+    rows = list(
+        PdfBookChapter.objects.filter(book_id__in=book_ids)
         .order_by("order", "page")
-        .values_list("pk", flat=True)
+        .values_list("pk", "book_id", "parent_id")
     )
-    if chapter.parent_id not in top:
-        return ""
-    return f"{top.index(chapter.parent_id) + 1}.{children.index(chapter.pk) + 1}"
+    counters: Counter = Counter()
+    number = {}
+    for pk, *group in rows:
+        counters[tuple(group)] += 1
+        number[pk] = counters[tuple(group)]
+    top = {pk for pk, _, parent_id in rows if parent_id is None}
+    return {
+        pk: str(number[pk]) if parent_id is None else f"{number[parent_id]}.{number[pk]}"
+        for pk, _, parent_id in rows
+        if parent_id is None or parent_id in top
+    }
 
 
 class AdminSubjectRefSerializer(serializers.Serializer):
@@ -232,7 +239,13 @@ class GameTopicAdminSerializer(serializers.Serializer):
 
     @extend_schema_field(serializers.CharField(allow_null=True))
     def get_chapter_position(self, topic):
-        return chapter_position(topic.chapter) if topic.chapter_id else None
+        return self._chapter_positions.get(topic.chapter_id, "") if topic.chapter_id else None
+
+    @cached_property
+    def _chapter_positions(self) -> dict:
+        """Butun ro'yxat uchun bitta so'rov."""
+        topics = self.parent.instance if self.parent else [self.instance]
+        return chapter_positions({topic.book.pk for topic in topics if topic.chapter_id})
 
     @extend_schema_field(serializers.IntegerField(allow_null=True))
     def get_page(self, topic):

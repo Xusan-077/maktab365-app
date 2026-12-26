@@ -17,7 +17,7 @@ const adminPassword = randomPassword();
 const userEmail = `e2e-managed-${stamp}@example.com`;
 
 async function findUser(page: Page, email: string) {
-  await page.getByRole("searchbox", { name: "Ism yoki email bo'yicha qidirish" }).fill(email);
+  await page.getByRole("searchbox", { name: "Ism, email yoki telefon" }).fill(email);
   const row = page.getByTestId("user-row").filter({ hasText: email });
   await expect(row).toHaveCount(1);
   return row;

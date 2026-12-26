@@ -264,9 +264,6 @@
     "wall": {
       "label": "Darsliklar devori",
       "open": "{title}, {grade}-sinf — o'qish"
-    },
-    "ring": {
-      "loadingLabel": "Darsliklar yuklanmoqda"
     }
   },
   "ui": {
@@ -330,14 +327,6 @@
   "menu": {
     "title": "Menyu",
     "appearance": "Ko'rinish"
-  },
-  "footer": {
-    "platform": "Platforma",
-    "help": "Yordam va aloqa",
-    "helpCenter": "Yordam markazi",
-    "contact": "Biz bilan aloqa",
-    "note": "Barcha darsliklar bepul.",
-    "offline": "Oflayn kitoblar"
   },
   "devApi": {
     "title": "API holati",
@@ -1005,7 +994,9 @@
         "gameTopics": "Mavzular",
         "decks": "Barcha taqdimotlar",
         "templates": "Shablonlar",
-        "decksAnalytics": "Analitika"
+        "decksAnalytics": "Analitika",
+        "usersList": "Ro'yxat",
+        "usersAnalytics": "Analitika"
       },
       "main": "Admin menyusi",
       "mobile": "Adminning pastki menyusi",
@@ -1057,7 +1048,9 @@
         "grid": "Kartalar"
       },
       "showMore": "Yana {count} ta",
-      "showLess": "Kamroq ko'rsatish"
+      "showLess": "Kamroq ko'rsatish",
+      "period": "Davr",
+      "lastDays": "{days} kun"
     },
     "bookStatus": {
       "draft": "Yashirin",
@@ -1115,7 +1108,8 @@
         "cover_remove": "muqovani olib tashladi:",
         "download_pdf": "PDF yuklab oldi:",
         "slides_upload": "slaydlar yukladi:",
-        "slides_delete": "slaydlarni o'chirdi:"
+        "slides_delete": "slaydlarni o'chirdi:",
+        "render_pages": "betlarini rasmga aylantirdi:"
       },
       "targets": {
         "book": "kitob",
@@ -1132,7 +1126,10 @@
         "pdf_book_slides": "darslik slaydlari",
         "presentation": "taqdimot",
         "question": "savol",
-        "vocabulary_word": "so'z"
+        "vocabulary_word": "so'z",
+        "school": "maktab",
+        "school_import": "maktablar ro'yxati",
+        "pending_school": "tasdiq kutayotgan maktab"
       }
     },
     "books": {
@@ -1155,12 +1152,11 @@
     },
     "users": {
       "title": "Foydalanuvchilar",
-      "description": "Foydalanuvchilarni qo'shing, rolini o'zgartiring, bloklang yoki o'chiring.",
-      "search": "Ism yoki email bo'yicha qidirish",
+      "description": "Foydalanuvchilarni toping, rolini o'zgartiring, bloklang yoki o'chiring.",
+      "search": "Ism, email yoki telefon",
       "loading": "Foydalanuvchilar yuklanmoqda",
       "empty": "Hali foydalanuvchi yo'q.",
       "emptyFiltered": "Bu filtrlar bo'yicha foydalanuvchi topilmadi.",
-      "noEmail": "Email yo'q",
       "new": "Foydalanuvchi qo'shish",
       "envBadge": "Asosiy admin",
       "selfBadge": "Siz",
@@ -1177,6 +1173,8 @@
       "columns": {
         "user": "Foydalanuvchi",
         "role": "Rol",
+        "place": "O'qish joyi",
+        "lastActive": "Oxirgi faollik",
         "joined": "Ro'yxatdan o'tgan",
         "status": "Holat",
         "actions": "Amallar"
@@ -1197,15 +1195,15 @@
       },
       "blockDialog": {
         "title": "Foydalanuvchini bloklaysizmi?",
-        "description": "{email} tizimga kira olmaydi va barcha sessiyalari tugatiladi. Keyin blokdan chiqarish mumkin."
+        "description": "{name} tizimga kira olmaydi va barcha sessiyalari tugatiladi. Keyin blokdan chiqarish mumkin."
       },
       "unblockDialog": {
         "title": "Blokdan chiqarasizmi?",
-        "description": "{email} yana tizimga kira oladi."
+        "description": "{name} yana tizimga kira oladi."
       },
       "deleteDialog": {
         "title": "Foydalanuvchini o'chirasizmi?",
-        "description": "{email} akkaunti va shaxsiy ma'lumotlari o'chiriladi. Bu amalni qaytarib bo'lmaydi."
+        "description": "{name} akkaunti va shaxsiy ma'lumotlari o'chiriladi. Bu amalni qaytarib bo'lmaydi."
       },
       "toast": {
         "blocked": "Foydalanuvchi bloklandi",
@@ -1228,9 +1226,30 @@
       },
       "role": {
         "title": "Rolni o'zgartirish",
-        "description": "{email} hozirgi roli: {role}.",
+        "description": "{name} hozirgi roli: {role}.",
         "label": "Yangi rol",
         "confirm": "Rolni «{role}» ga o'zgartirish"
+      },
+      "unnamed": "Ismsiz foydalanuvchi",
+      "count": "{count} ta foydalanuvchi",
+      "clearFilters": "Filtrlarni tozalash",
+      "sort": {
+        "label": "Tartib",
+        "newest": "Avval yangilari",
+        "oldest": "Avval eskilari",
+        "active": "Oxirgi faollar oldin",
+        "inactive": "Uzoq kirmaganlar oldin"
+      },
+      "lastActive": {
+        "today": "Bugun",
+        "yesterday": "Kecha",
+        "daysAgo": "{days} kun oldin",
+        "never": "Hali kirmagan"
+      },
+      "place": {
+        "grade": "{grade}-sinf",
+        "school": "{number}-maktab",
+        "gradeLetter": "{grade} sinf"
       }
     },
     "validation": {
@@ -1335,7 +1354,7 @@
     },
     "subjects": {
       "title": "Fanlar",
-      "description": "Katalogdagi fanlar. Kitob yoki PDF qo'shishda shu ro'yxatdan tanlanadi.",
+      "description": "Darslik qo'shishda fan shu ro'yxatdan tanlanadi. Kitobi bor fanni o'chirib bo'lmaydi.",
       "new": "Fan qo'shish",
       "loading": "Fanlar yuklanmoqda",
       "empty": "Hozircha fan yo'q.",
@@ -1354,7 +1373,6 @@
       "slugLocked": "Slug o'zgarmaydi.",
       "editLabel": "{name} fanini tahrirlash",
       "deleteLabel": "{name} fanini o'chirish",
-      "hasBooks": "Bu fanda {count} ta kitob bor, shuning uchun o'chirib bo'lmaydi. Avval kitoblarni boshqa fanga o'tkazing yoki o'chiring.",
       "deleteTitle": "Fanni o'chirasizmi?",
       "deleteDescription": "«{name}» fani o'chiriladi. Bu amalni qaytarib bo'lmaydi.",
       "deleted": "Fan o'chirildi",
@@ -1375,7 +1393,9 @@
       "gradeChip": "{grade}-sinf",
       "gradeFilter": "Sinf bo'yicha",
       "allGrades": "Barcha sinflar",
-      "emptyFiltered": "Bu sinfda fan yo'q."
+      "emptyFiltered": "Bu filtr bo'yicha fan topilmadi.",
+      "search": "Fan nomi",
+      "count": "{count} ta fan"
     },
     "pdfBooks": {
       "title": "Maktab darsliklari",
@@ -1531,27 +1551,27 @@
       }
     },
     "slides": {
-      "label": "Prezentatsiya",
-      "optional": "Prezentatsiya yo'q (ixtiyoriy)",
-      "add": "Prezentatsiya qo'shish",
+      "label": "Taqdimot",
+      "optional": "Taqdimot yo'q (ixtiyoriy)",
+      "add": "Taqdimot qo'shish",
       "replace": "Almashtirish",
       "info": "{count} slayd · {size}",
       "uploading": "Yuklanmoqda…",
-      "progress": "Prezentatsiya yuklash jarayoni",
+      "progress": "Taqdimot yuklash jarayoni",
       "cancel": "Bekor qilish",
       "retry": "Qayta urinish",
-      "saveBookFirst": "Prezentatsiya kitob saqlangandan keyin, tahrirlash sahifasida qo'shiladi.",
-      "saveRowFirst": "Avval mundarijani saqlang: yangi bo'limga prezentatsiya saqlangandan keyin qo'shiladi.",
-      "uploaded": "Prezentatsiya yuklandi",
-      "deleted": "Prezentatsiya o'chirildi",
-      "deleteTitle": "Prezentatsiyani o'chirish",
-      "deleteDescription": "«{title}» bo'limining prezentatsiyasi va uning fayli o'chiriladi. Buni qaytarib bo'lmaydi.",
-      "choose": "{n}-bo'lim uchun prezentatsiya faylini tanlash",
-      "addFor": "{n}-bo'lim uchun prezentatsiya qo'shish",
-      "replaceFor": "{n}-bo'lim prezentatsiyasini almashtirish",
-      "removeFor": "{n}-bo'lim prezentatsiyasini o'chirish",
-      "materials": "Xulosa va taqdimot",
-      "materialsFor": "{n}-bo‘lim materiallari: xulosa, taqdimot"
+      "saveBookFirst": "Taqdimot kitob saqlangandan keyin, tahrirlash sahifasida qo'shiladi.",
+      "saveRowFirst": "Avval mundarijani saqlang: yangi bo'limga taqdimot saqlangandan keyin qo'shiladi.",
+      "uploaded": "Taqdimot yuklandi",
+      "deleted": "Taqdimot o'chirildi",
+      "deleteTitle": "Taqdimotni o'chirish",
+      "deleteDescription": "«{title}» bo'limining taqdimotsi va uning fayli o'chiriladi. Buni qaytarib bo'lmaydi.",
+      "choose": "{n}-bo'lim uchun taqdimot faylini tanlash",
+      "addFor": "{n}-bo'lim uchun taqdimot qo'shish",
+      "replaceFor": "{n}-bo'lim taqdimotsini almashtirish",
+      "removeFor": "{n}-bo'lim taqdimotsini o'chirish",
+      "materials": "Materiallar",
+      "materialsFor": "{n}-bo'lim materiallari: taqdimot va o'yin testlari"
     },
     "cover": {
       "label": "Muqova",
@@ -1653,7 +1673,7 @@
       "notePlaceholder": "Ichki izoh (foydalanuvchiga ko'rinmaydi)",
       "saveNote": "Izohni saqlash",
       "noteSaved": "Izoh saqlandi",
-      "empty": "Bu filtr bo'yicha xabar yo'q."
+      "empty": "Bu yerda hozircha xabar yo'q."
     },
     "topic": {
       "metaTitle": "Mavzu materiallari",
@@ -1923,8 +1943,6 @@
         "topics": "Mavzular"
       },
       "dashboard": {
-        "period": "Davr",
-        "lastDays": "{days} kun",
         "guestNote": "Faqat tizimga kirgan foydalanuvchilar o'yinlari hisoblanadi — mehmonlar o'yini yozilmaydi.",
         "kpi": {
           "sessions": "O'yinlar",
@@ -1947,7 +1965,7 @@
           "title": "Faollik",
           "subtitle": "Kunlik boshlangan o'yinlar",
           "label": "Oxirgi {days} kundagi kunlik o'yinlar",
-          "tooltip": "{day}: {count, plural, other {# ta o'yin}}",
+          "tooltip": "{day}: {count} ta o'yin",
           "empty": "Bu davrda o'yin o'ynalmagan."
         },
         "games": {
@@ -1962,7 +1980,7 @@
         "grades": {
           "title": "Sinflar bo'yicha",
           "grade": "{grade}-sinf",
-          "tooltip": "{grade}-sinf: {count, plural, other {# ta o'yin}}"
+          "tooltip": "{grade}-sinf: {count} ta o'yin"
         },
         "top": {
           "title": "Eng ko'p o'ynalgan mavzular",
@@ -1970,7 +1988,7 @@
           "plays": "O'yinlar",
           "empty": "Hali o'ynalgan mavzu yo'q."
         },
-        "plays": "{count, plural, other {# ta}}",
+        "plays": "{count} ta",
         "share": "{percent}%",
         "coverage": {
           "title": "Savollar qamrovi",
@@ -1979,7 +1997,7 @@
           "empty": "Hali o'yin mavzusi yo'q.",
           "emptyProblems": "Muammoli mavzu yo'q — hammasi tayyor.",
           "grade": "{grade}-sinf",
-          "gradeSummary": "{topics, plural, other {# ta mavzu}} · {covered, plural, other {# tasida o'yin bor}} · {questions, plural, other {# ta savol}}",
+          "gradeSummary": "{topics} ta mavzu · {covered} tasida o'yin bor · {questions} ta savol",
           "free": "Erkin mavzular",
           "topic": "Mavzu",
           "questions": "Savollar",
@@ -2011,7 +2029,8 @@
           }
         },
         "table": "Jadval ko'rinishi",
-        "title": "O'yinlar analitikasi"
+        "title": "O'yinlar analitikasi",
+        "description": "Qaysi o'yin va mavzular ko'p o'ynalmoqda, qaysi mavzularda savol yetishmaydi."
       },
       "topicsTitle": "O'yin mavzulari"
     },
@@ -2022,9 +2041,7 @@
     },
     "booksDashboard": {
       "title": "Kitoblar analitikasi",
-      "description": "Darsliklar va Kutubxona: o'qilishi, yuklab olinishi, kontent holati va sinflar bo'yicha qamrov.",
-      "period": "Davr",
-      "lastDays": "Oxirgi {days} kun",
+      "description": "Darsliklar qanchalik o'qilmoqda, qaysi sinf va fanlarda nima yetishmaydi.",
       "note": "Ochilish, yuklab olish va betlar — anonim sanagich (faqat son). O'quvchilar — kirgan foydalanuvchilar.",
       "table": "Jadval ko'rinishi",
       "grade": "{grade}-sinf",
@@ -2102,8 +2119,6 @@
     },
     "overview": {
       "description": "Platforma bo'yicha asosiy ko'rsatkichlar, faollik va kontent holati.",
-      "period": "Davr",
-      "lastDays": "Oxirgi {days} kun",
       "table": "Jadval ko'rinishi",
       "series": {
         "book_opens": "Darslik ochilishlari",
@@ -2209,7 +2224,7 @@
       "stats": "Til va daraja bo'yicha so'zlar soni",
       "total": "Jami",
       "statsCell": "{language}, {level}: {count} ta so'z",
-      "search": "So'z yoki tarjima bo'yicha qidirish",
+      "search": "So'z yoki tarjima",
       "allLanguages": "Barcha tillar",
       "allLevels": "Barcha darajalar",
       "allStates": "Barcha holatlar",
@@ -2292,7 +2307,7 @@
       "draft": "Kitob hali nashr qilinmagan: rasmlar nashr qilingandan keyin tayyorlanadi.",
       "closed": "Yuklab olish o'chirilgan: betlar ommaviy saqlashga chiqarilmaydi, kitob PDF ko'rinishida ochiladi.",
       "status": {
-        "none": "Rasm yo'q",
+        "none": "Bet rasmlari yo'q",
         "queued": "Navbatda",
         "processing": "Aylantirilmoqda {done}/{total}",
         "done": "Rasmlar tayyor",
@@ -2321,9 +2336,8 @@
     },
     "schools": {
       "title": "Maktablar",
-      "description": "Ro'yxatda yo'q raqamlarni tasdiqlang, maktab qo'shing yoki import qiling.",
-      "pending": "Tasdiq kutayotganlar",
-      "noPending": "Tasdiq kutayotgan raqam yo'q.",
+      "description": "Qaysi maktabdan kimlar foydalanayotganini ko'ring. Foydalanuvchilarini ochish uchun maktabni bosing. Foydalanuvchisi bor maktab o'chirilmaydi.",
+      "pending": "Tasdiq kutayotganlar: {count}",
       "numbered": "{number}-maktab",
       "users": "{count} ta foydalanuvchi",
       "approve": "Tasdiqlash",
@@ -2339,8 +2353,6 @@
       "import": "Import",
       "line": "{line}-qator",
       "result": "Yangi: {created}, mavjud: {updated}",
-      "school": "Maktab",
-      "usersColumn": "Foydalanuvchilar",
       "empty": "Maktablar hali qo'shilmagan.",
       "deleteTitle": "Maktabni o'chirasizmi?",
       "deleteLabel": "{number}-maktabni o'chirish",
@@ -2349,6 +2361,96 @@
         "number_invalid": "maktab raqami noto'g'ri",
         "name_too_long": "nom juda uzun",
         "too_many_lines": "2000 qatordan ko'p"
+      },
+      "pendingHint": "Foydalanuvchilar yozgan, lekin ro'yxatda yo'q maktablar.",
+      "addSchool": "Maktab qo'shish",
+      "search": "Raqam, nom yoki tuman",
+      "region": "Viloyat",
+      "district": "Tuman",
+      "allRegions": "Barcha viloyatlar",
+      "allDistricts": "Barcha tumanlar",
+      "count": "{count} ta maktab",
+      "teachers": "{count} tasi o'qituvchi",
+      "noUsers": "Foydalanuvchi yo'q",
+      "emptyFiltered": "Bu filtrlar bo'yicha maktab topilmadi.",
+      "clearFilters": "Filtrlarni tozalash"
+    },
+    "usersDashboard": {
+      "title": "Foydalanuvchilar analitikasi",
+      "description": "Foydalanuvchilar soni qanday o'smoqda, kimlar va qanchalik tez-tez foydalanmoqda.",
+      "note": "Faol — shu davrda o'z akkaunti bilan saytdan foydalangan odam. Mehmonlar hisoblanmaydi.",
+      "table": "Jadval ko'rinishi",
+      "empty": "Bu davrda ma'lumot yo'q.",
+      "users": "Foydalanuvchilar",
+      "people": "{count} ta",
+      "share": "{count} ta · {percent}%",
+      "usersActive": "{users} ta · {active} faol",
+      "kpi": {
+        "users": "Jami",
+        "usersHint": "{blocked} tasi bloklangan (jamiga kirmaydi)",
+        "signups": "Yangi",
+        "active": "Faol",
+        "daily": "Kunlik faol",
+        "dailyHint": "O'rtacha bir kunda",
+        "onboarded": "Profili to'liq",
+        "onboardedHint": "{total} o'quvchi va o'qituvchidan {done} tasi"
+      },
+      "activity": {
+        "title": "Kunlik faollik",
+        "subtitle": "Seriyani yashirish yoki ko'rsatish uchun nomini bosing",
+        "label": "Oxirgi {days} kundagi faol va yangi foydalanuvchilar",
+        "day": "Kun",
+        "active": "Faol",
+        "signups": "Yangi",
+        "empty": "Bu davrda faollik bo'lmagan."
+      },
+      "roles": {
+        "title": "Rollar",
+        "subtitle": "Barcha foydalanuvchilar"
+      },
+      "features": {
+        "title": "Nimadan foydalanadi",
+        "subtitle": "Davrda foydalanganlar, jamiga nisbatan",
+        "reading": "Darslik o'qish",
+        "quizzes": "Mavzu testlari",
+        "games": "O'yinlar",
+        "presentations": "Taqdimotlar"
+      },
+      "frequency": {
+        "title": "Qanchalik tez-tez kiradi",
+        "subtitle": "Faollar davrda necha kun kirgani",
+        "days": "{range} kun"
+      },
+      "methods": {
+        "title": "Kirish usullari",
+        "subtitle": "Bitta odamda bir nechta usul bo'lishi mumkin",
+        "telegram": "Telegram",
+        "google": "Google",
+        "email_otp": "Email kodi",
+        "password": "Parol"
+      },
+      "grades": {
+        "title": "Sinflar",
+        "subtitle": "O'quvchilar soni; «—» sinf tanlamaganlar",
+        "grade": "{grade}-sinf",
+        "none": "Sinf tanlanmagan"
+      },
+      "regions": {
+        "title": "Hududlar",
+        "subtitle": "O'quvchi va o'qituvchilar",
+        "none": "Hudud tanlanmagan"
+      },
+      "schools": {
+        "title": "Eng faol maktablar",
+        "subtitle": "Davrdagi faollar soni bo'yicha",
+        "school": "{number}-maktab",
+        "empty": "Bu davrda faol maktab yo'q."
+      },
+      "top": {
+        "title": "Eng faol foydalanuvchilar",
+        "subtitle": "Davrda ko'p kun kirganlar. Bosilsa ro'yxatda ochiladi",
+        "days": "{count} kun",
+        "xp": "{xp} XP"
       }
     }
   },
@@ -2958,21 +3060,6 @@
     "meta": "{grade}-sinf · {size}",
     "clearAll": "Hammasini o'chirish",
     "unsupported": "Bu brauzer oflayn saqlashni qo'llab-quvvatlamaydi."
-  },
-  "subjectsPage": {
-    "title": "Fanlar",
-    "description": "Maktab dasturidagi barcha fanlar — yo'nalish bo'yicha guruhlangan.",
-    "metaTitle": "Fanlar",
-    "metaDescription": "1–11-sinf fanlari: har bir fan bo'yicha darsliklarni toping va onlayn o'qing. Bepul.",
-    "searchLabel": "Fan qidirish",
-    "searchPlaceholder": "Fan nomini yozing",
-    "tabsLabel": "Yo'nalishlar",
-    "all": "Barchasi",
-    "other": "Boshqa fanlar",
-    "empty": "Hozircha fanlar yo'q.",
-    "error": "Fanlarni yuklab bo'lmadi. Keyinroq qayta urinib ko'ring.",
-    "noResults": "«{query}» bo'yicha fan topilmadi.",
-    "clear": "Filtrlarni tozalash"
   },
   "login": {
     "pageTitle": "Boshqaruv paneliga kirish",
@@ -3712,395 +3799,6 @@
     "thumbnails": "Slaydlar ro‘yxati",
     "goToSlide": "{n}-slaydga o‘tish"
   },
-  "deckEditor": {
-    "metaTitle": "Taqdimot muharriri",
-    "back": "Taqdimotlar",
-    "backToTopic": "Mavzuga qaytish",
-    "list": {
-      "metaTitle": "Taqdimotlar",
-      "title": "Interaktiv taqdimotlar",
-      "description": "Mavzu taqdimotlari: slaydlar, testlar va interaktiv mashqlar.",
-      "search": "Taqdimot nomi",
-      "status": "Holat",
-      "statusAll": "Barcha holatlar",
-      "subject": "Fan",
-      "subjectAll": "Barcha fanlar",
-      "empty": "Hali taqdimot yo'q. «Yangi taqdimot» tugmasi bilan mavzuni tanlab yarating.",
-      "slides": "{count, plural, one {# slayd} other {# slayd}}",
-      "updated": "Yangilangan: {date}",
-      "open": "Tahrirlash",
-      "grade": "{grade}-sinf",
-      "grades": "Sinf bo'yicha",
-      "allGrades": "Barcha sinflar",
-      "theme": "Tema",
-      "themeAll": "Barcha temalar",
-      "clear": "Filtrlarni tozalash",
-      "emptyFiltered": "Filtrlarga mos taqdimot topilmadi.",
-      "create": "Yangi taqdimot"
-    },
-    "status": {
-      "draft": "Qoralama",
-      "published": "Nashr qilingan"
-    },
-    "themes": {
-      "math": "Matematika",
-      "bio": "Biologiya",
-      "tarix": "Tarix",
-      "geo": "Geografiya",
-      "default": "Umumiy"
-    },
-    "types": {
-      "title": "Sarlavha",
-      "bullets": "Ro'yxat",
-      "glossary": "Belgilar lug'ati",
-      "steps": "Bosqichlar",
-      "image": "Rasm",
-      "compare": "Taqqoslash",
-      "quiz": "Test",
-      "recap": "Xulosa kartalari",
-      "goodbye": "Xayrlashuv",
-      "graph": "Grafik",
-      "formulaLab": "Formula laboratoriyasi",
-      "hotspots": "Rasmdagi nuqtalar",
-      "timeline": "Vaqt chizig'i",
-      "flipcards": "Ag'dariladigan kartalar",
-      "match": "Juftlash"
-    },
-    "settings": {
-      "title": "Sozlamalar",
-      "name": "Nomi",
-      "subject": "Fan",
-      "theme": "Tema",
-      "themeAuto": "Fan bo'yicha",
-      "topic": "Mavzu: {title}"
-    },
-    "slides": {
-      "title": "Slaydlar",
-      "listLabel": "Slaydlar ro'yxati",
-      "add": "Slayd qo'shish",
-      "addTitle": "Slayd turini tanlang",
-      "interactive": "Interaktiv",
-      "untitled": "Nomsiz",
-      "position": "{n}-slayd",
-      "moveUp": "Yuqoriga",
-      "moveDown": "Pastga",
-      "duplicate": "Nusxalash",
-      "remove": "O'chirish",
-      "errors": "{count, plural, one {# xato} other {# xato}}",
-      "empty": "Slayd yo'q. Qo'shing, JSON import qiling yoki namunani yuklang."
-    },
-    "form": {
-      "richHint": "**qalin**, *kursiv*, $x^2$ — formula",
-      "idHint": "Kichik lotin harflar, raqam va chiziqcha. O'quvchi jarayoni shunga bog'langan.",
-      "add": "Qo'shish",
-      "remove": "Olib tashlash",
-      "moveUp": "Yuqoriga",
-      "moveDown": "Pastga",
-      "item": "{n}",
-      "optional": "ixtiyoriy",
-      "min": "min",
-      "max": "maks",
-      "slideErrors": "Slayd xatolari",
-      "exprGraph": "O'zgaruvchi x va parametr kalitlari, masalan: a*x^2 + b*x + c",
-      "exprInputs": "Kirish kalitlari, masalan: a*b/100",
-      "exprDemo": "O'zgaruvchi n, masalan: n^2",
-      "templateHint": "Qiymat qo'yiladigan o'rinlar:",
-      "points": "«x,y» juftlari bo'sh joy bilan ajratiladi, foizda (0–100)",
-      "coords": "Koordinatalar rasm o'lchamiga nisbatan foizda (0–100).",
-      "link": "Sayt yo'li (/games) yoki https:// havola",
-      "image": "Sayt yo'li (/presentations/…) yoki https:// rasm manzili",
-      "final": "Yakuniy natija (ajratib ko'rsatiladi)",
-      "demo": "Slayder bilan jonli misol",
-      "signLabels": "Ishora nomlari (manfiy / nol / musbat)",
-      "correct": "To'g'ri javob",
-      "option": "{n}-variant",
-      "shapes": {
-        "circle": "Doira",
-        "rect": "To'rtburchak",
-        "polygon": "Ko'pburchak"
-      },
-      "preview": "Ko'rinish",
-      "previewHint": "O'quvchi shunday ko'radi",
-      "previewUnavailable": "Ko'rinishni chizib bo'lmadi — maydonlarni to'ldiring."
-    },
-    "fields": {
-      "id": "ID",
-      "type": "Tur",
-      "kicker": "Ustki yozuv",
-      "title": "Sarlavha",
-      "intro": "Kirish",
-      "goals": "Maqsadlar",
-      "heading": "Sarlavha",
-      "items": "Bandlar",
-      "symbol": "Belgi",
-      "name": "Nomi",
-      "rule": "Qoida",
-      "example": "Misol",
-      "demo": "Jonli misol",
-      "label": "Yorliq",
-      "min": "Minimum",
-      "max": "Maksimum",
-      "step": "Qadam",
-      "value": "Boshlang'ich qiymat",
-      "expr": "Ifoda",
-      "template": "Natija matni",
-      "sign_labels": "Ishora nomlari",
-      "negative": "Manfiy",
-      "zero": "Nol",
-      "positive": "Musbat",
-      "steps": "Bosqichlar",
-      "body": "Matn",
-      "final": "Yakuniy",
-      "questions": "Savollar",
-      "question": "Savol",
-      "options": "Variantlar",
-      "answer": "To'g'ri javob",
-      "explanation": "Izoh",
-      "cards": "Kartalar",
-      "big": "Katta yozuv",
-      "text": "Matn",
-      "summary": "Xulosa",
-      "practice_link": "Mashq havolasi",
-      "next_topic_link": "Keyingi mavzu havolasi",
-      "farewell": "Xayrlashuv matni",
-      "image_url": "Rasm manzili",
-      "alt": "Rasm tavsifi (alt)",
-      "caption": "Izoh",
-      "left_title": "Chap ustun",
-      "right_title": "O'ng ustun",
-      "rows": "Qatorlar",
-      "left": "Chap",
-      "right": "O'ng",
-      "params": "Parametrlar",
-      "key": "Kalit",
-      "unit": "Birlik",
-      "x_range": "X oralig'i",
-      "y_range": "Y oralig'i",
-      "show_roots": "Ildizlar tugmasi",
-      "show_vertex": "Cho'qqi tugmasi",
-      "formula_latex": "Formula (LaTeX)",
-      "inputs": "Kirishlar",
-      "result": "Natija",
-      "decimals": "Kasr xonalari",
-      "regions": "Nuqtalar",
-      "area": "Shakl",
-      "shape": "Shakl turi",
-      "cx": "Markaz X",
-      "cy": "Markaz Y",
-      "r": "Radius",
-      "x": "X",
-      "y": "Y",
-      "w": "Eni",
-      "h": "Bo'yi",
-      "points": "Nuqtalar",
-      "events": "Voqealar",
-      "year": "Yil",
-      "front": "Old tomoni",
-      "back": "Orqa tomoni",
-      "pairs": "Juftlar",
-      "term": "Atama",
-      "definition": "Ta'rif",
-      "slides": "Slaydlar",
-      "format": "Format",
-      "version": "Versiya",
-      "subject": "Fan"
-    },
-    "errors": {
-      "required": "To'ldirilishi shart",
-      "too_long": "Juda uzun",
-      "too_few": "Elementlar juda kam",
-      "too_many": "Elementlar juda ko'p",
-      "unknown_field": "Noma'lum maydon",
-      "unknown_type": "Noma'lum slayd turi",
-      "type_required": "Slayd turi ko'rsatilmagan",
-      "invalid_type": "Qiymat turi noto'g'ri",
-      "invalid_choice": "Ruxsat etilmagan qiymat",
-      "invalid_format": "Format noto'g'ri",
-      "out_of_range": "Ruxsat etilgan oraliqdan tashqarida",
-      "too_many_words": "Slaydda so'z juda ko'p (120 tadan oshmasin)",
-      "duplicate_id": "ID takrorlangan",
-      "duplicate_key": "Kalitlar takrorlangan",
-      "answer_out_of_range": "To'g'ri javob variantlar orasida emas",
-      "invalid_link": "Faqat sayt yo'li yoki https:// havola",
-      "math_unbalanced": "$ belgilari juft emas",
-      "range_invalid": "Minimum maksimumdan kichik bo'lishi kerak",
-      "value_out_of_range": "Boshlang'ich qiymat oraliqdan tashqarida",
-      "param_key_reserved": "Bu nom band (funksiya nomi yoki x)",
-      "expr_empty": "Ifoda bo'sh",
-      "expr_invalid_char": "Ifodada ruxsat etilmagan belgi",
-      "expr_syntax": "Ifoda sintaksisi noto'g'ri",
-      "expr_too_long": "Ifoda juda uzun",
-      "expr_unknown_name": "Ifodada noma'lum nom",
-      "deck_too_short": "Nashr uchun kamida 12 ta slayd kerak",
-      "deck_too_long": "Nashr uchun ko'pi bilan 14 ta slayd",
-      "first_slide_must_be_title": "Birinchi slayd «Sarlavha» bo'lishi kerak",
-      "last_slide_must_be_goodbye": "Oxirgi slayd «Xayrlashuv» bo'lishi kerak",
-      "title_only_first": "«Sarlavha» faqat birinchi bo'ladi",
-      "goodbye_only_last": "«Xayrlashuv» faqat oxirida bo'ladi",
-      "interactive_required": "Kamida bitta interaktiv slayd kerak",
-      "quiz_required": "Kamida bitta «Test» slaydi kerak",
-      "unknown_format": "Fayl formati tanish emas",
-      "unsupported_version": "Fayl versiyasi qo'llab-quvvatlanmaydi",
-      "invalid_json": "JSON o'qilmadi: sintaksis xatosi",
-      "presentation_exists": "Bu mavzuda taqdimot allaqachon bor",
-      "invalid": "Noto'g'ri qiymat",
-      "generic": "Amal bajarilmadi. Qayta urinib ko'ring."
-    },
-    "check": {
-      "title": "Tekshiruv natijasi",
-      "deck": "Butun taqdimot",
-      "slide": "{n}-slayd · {type}",
-      "ok": "Xato yo'q — nashrga tayyor",
-      "count": "{count, plural, one {# ta xato} other {# ta xato}}",
-      "whole": "Slayd"
-    },
-    "actions": {
-      "title": "Amallar",
-      "status": "Holat",
-      "publish": "Nashr qilish",
-      "unpublish": "Nashrdan olish",
-      "publishHint": "Nashr qoidalari: 12–14 slayd, birinchisi «Sarlavha», oxirgisi «Xayrlashuv», kamida bitta interaktiv slayd va test.",
-      "saveFirst": "Avval o'zgarishlarni saqlang",
-      "unpublishAdminOnly": "Nashrdan olish faqat admin uchun",
-      "validate": "Tekshirish",
-      "validated": "Xato topilmadi — nashrga tayyor",
-      "import": "JSON import",
-      "export": "JSON eksport",
-      "exportHint": "Eksportga saqlanmagan o'zgarishlar ham kiradi.",
-      "sample": "Namunani yuklash",
-      "preview": "O'quvchi ko'rinishi",
-      "delete": "Taqdimotni o'chirish",
-      "deleteTitle": "Taqdimot o'chirilsinmi?",
-      "deleteText": "Slaydlar va o'quvchilar jarayoni butunlay o'chadi.",
-      "published": "Taqdimot nashr qilindi",
-      "unpublished": "Taqdimot qoralamaga qaytdi",
-      "saved": "Saqlandi",
-      "deleted": "Taqdimot o'chirildi",
-      "publishedAt": "Nashr qilingan: {date}",
-      "saveFailed": "Saqlanmadi: xatolar slaydlar ro'yxatida belgilangan."
-    },
-    "import": {
-      "title": "JSON import",
-      "description": "Eksport fayli yoki slaydlar ro'yxati. Avval tekshiriladi, so'ng qoralamaga qo'llanadi — saqlash alohida.",
-      "file": "Fayl tanlash",
-      "text": "JSON matni",
-      "check": "Tekshirish",
-      "apply": "Qo'llash",
-      "valid": "{count, plural, one {# slayd} other {# slayd}} — xato yo'q",
-      "invalid": "Xatolarni tuzating va qayta tekshiring.",
-      "replaceWarning": "Joriy slaydlar almashtiriladi.",
-      "empty": "JSON kiriting yoki fayl tanlang.",
-      "applied": "Import qo'llandi. Saqlashni unutmang."
-    },
-    "sample": {
-      "title": "Namunani yuklash",
-      "description": "Fan bo'yicha 13 slaydli tayyor taqdimot qoralamaga yuklanadi. Joriy slaydlar almashtiriladi; saqlanmaguncha «Bekor qilish» bilan qaytarish mumkin.",
-      "subject": "Namuna fani",
-      "load": "Yuklash",
-      "loaded": "Namuna yuklandi. Saqlashni unutmang."
-    },
-    "topicCard": {
-      "title": "PDF taqdimot",
-      "description": "PDF fayl: har bir sahifa slayd bo'lib ko'rsatiladi — o'quvchi mavzu panelidan ochadi.",
-      "none": "Bu mavzuda hali interaktiv taqdimot yo'q.",
-      "create": "Taqdimot yaratish",
-      "edit": "Muharrirda ochish"
-    },
-    "create": {
-      "title": "Yangi taqdimot",
-      "description": "Sinf, darslik va mavzuni tanlang — PDF taqdimot uchun qoralama yaratiladi, so'ng faylni yuklaysiz.",
-      "existsDraft": "Bor · qoralama",
-      "existsPublished": "Bor · nashr qilingan",
-      "failed": "Taqdimotni yaratib bo'lmadi. Qayta urinib ko'ring."
-    },
-    "html": {
-      "title": "HTML fayl",
-      "empty": "Fayl hali yuklanmagan. Tayyor taqdimotni (.html) va muqova rasmini yuklang.",
-      "current": "Yuklangan: {slides} ta slayd, {size}",
-      "coverAlt": "Taqdimot muqovasi",
-      "file": "Taqdimot fayli (.html)",
-      "cover": "Muqova (JPG/PNG/WebP, ixtiyoriy)",
-      "hint": "Fayl o'z-o'zidan ishlashi kerak (shriftlar va rasmlar ichida). Slaydlar <section class=\"slide\"> bo'yicha sanaladi. Eskisi almashtiriladi.",
-      "upload": "Yuklash",
-      "replace": "Almashtirish",
-      "uploaded": "Fayl yuklandi",
-      "saveTitle": "Nomni saqlash",
-      "publishHint": "Fayl yuklangan — nashr qilish mumkin.",
-      "errors": {
-        "html_missing": "Avval HTML faylni yuklang.",
-        "no_slides": "Faylda slayd topilmadi (<section class=\"slide\">).",
-        "file_too_large": "Fayl juda katta (10 MB gacha).",
-        "unsupported_type": "Fayl turi noto'g'ri: <!DOCTYPE html> bilan boshlanadigan UTF-8 HTML yoki JPG/PNG/WebP muqova kerak.",
-        "file_empty": "Fayl bo'sh.",
-        "generic": "Yuklab bo'lmadi. Qayta urinib ko'ring."
-      }
-    },
-    "pdf": {
-      "title": "PDF fayl",
-      "empty": "Fayl hali yuklanmagan. Taqdimotni PDF ko'rinishida yuklang.",
-      "current": "Yuklangan: {pages} ta sahifa, {size}",
-      "file": "Taqdimot fayli (.pdf)",
-      "hint": "Faqat .pdf, 50 MB gacha. Har bir sahifa alohida slayd bo'lib ko'rsatiladi. Eskisi almashtiriladi.",
-      "upload": "Yuklash",
-      "replace": "Almashtirish",
-      "uploaded": "Fayl yuklandi",
-      "save": "Saqlash",
-      "publishHint": "PDF yuklangan — nashr qilish mumkin.",
-      "errors": {
-        "pdf_missing": "Avval PDF faylni yuklang.",
-        "invalid_pdf": "PDF fayl buzilgan yoki o'qib bo'lmaydi.",
-        "pdf_encrypted": "PDF parol bilan himoyalangan — himoyasiz faylni yuklang.",
-        "file_too_large": "Fayl juda katta (50 MB gacha).",
-        "unsupported_type": "Fayl turi noto'g'ri: faqat .pdf fayl qabul qilinadi.",
-        "file_empty": "Fayl bo'sh.",
-        "generic": "Yuklab bo'lmadi. Qayta urinib ko'ring."
-      },
-      "progress": "Yuklanmoqda",
-      "cancel": "Bekor qilish",
-      "download": "PDF'ni yuklab olish",
-      "view": {
-        "open": "Slaydlarni ko'rish"
-      },
-      "cover": {
-        "title": "Muqova (katalog kartasi)",
-        "auto": "Taqdimotning 1-sahifasi muqova sifatida ko'rsatiladi. O'zingiz rasm (screen) yuklashingiz mumkin.",
-        "custom": "Siz yuklagan rasm muqova sifatida ko'rsatilmoqda.",
-        "none": "Muqova PDF'ning 1-sahifasidan avtomatik olinadi. Yoki o'zingiz rasm yuklang.",
-        "file": "Muqova rasmi (JPG, PNG yoki WebP, 5 MB gacha)",
-        "upload": "Muqovani yuklash",
-        "reset": "1-sahifaga qaytarish",
-        "uploaded": "Muqova yangilandi",
-        "removed": "Muqova 1-sahifaga qaytarildi",
-        "alt": "Taqdimot muqovasi",
-        "errors": {
-          "file_too_large": "Rasm juda katta (5 MB gacha).",
-          "unsupported_type": "Faqat JPG, PNG yoki WebP rasm."
-        }
-      },
-      "steps": {
-        "title": "Tayyorlik",
-        "file": "PDF fayl yuklangan",
-        "fileMissing": "PDF fayl yuklanmagan",
-        "cover": "Muqova: taqdimotning 1-sahifasi",
-        "coverCustom": "Muqova: siz yuklagan rasm",
-        "coverNone": "Muqova hali yo'q",
-        "published": "Saytda e'lon qilingan",
-        "draft": "Saytda hali ko'rinmaydi (qoralama)",
-        "next": {
-          "upload": "Keyingi qadam: pastdagi «Slaydlar» bo'limida PDF faylni yuklang.",
-          "publish": "Hammasi tayyor — o'ngdagi «Nashr qilish» tugmasini bosing.",
-          "done": "Taqdimot saytda ko'rinmoqda."
-        }
-      },
-      "slides": {
-        "title": "Slaydlar",
-        "openAt": "{n}-slaydni ko'rish",
-        "more": "Yana {count} ta",
-        "replace": "Boshqa PDF bilan almashtirish",
-        "note": "O'quvchilar PDF faylni saytda slaydma-slayd ko'radi — yuklanishi bilan darrov ochiladi."
-      }
-    }
-  },
   "presentationsCatalog": {
     "meta": {
       "title": "Interaktiv taqdimotlar",
@@ -4634,8 +4332,6 @@
         "none": "Hali tayyor fayl yo'q"
       },
       "dashboard": {
-        "period": "Davr",
-        "lastDays": "Oxirgi {days} kun",
         "note": "Ochilishlar anonim sanaladi: bir sessiyada bitta taqdimot bir marta.",
         "empty": "Hali taqdimot yo'q — birinchisini «Taqdimotlar» bo'limida qo'shing.",
         "table": "Jadval ko'rinishi",
@@ -4715,7 +4411,8 @@
           "draftBook": "Darslik yashirin",
           "books": "{count} ta darslik"
         },
-        "title": "Taqdimotlar analitikasi"
+        "title": "Taqdimotlar analitikasi",
+        "description": "Taqdimotlar qanchalik ochilmoqda va qaysi mavzularda hali taqdimot yo'q."
       },
       "slideTypes": {
         "title": "Namuna JSON va limitlar",

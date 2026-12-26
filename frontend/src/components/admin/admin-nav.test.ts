@@ -62,6 +62,11 @@ describe("adminNavFor", () => {
     expect(sections[0].isActive("/admin/presentations", params(""))).toBe(true);
     expect(sections[2].isActive("/admin/presentations", params("bolim=analitika"))).toBe(true);
 
+    const users = adminNavFor("admin").find((entry) => entry.key === "users")!.children!;
+    expect(users[0].isActive("/admin/users", params("role=teacher"))).toBe(true);
+    expect(users[1].isActive("/admin/users", params("bolim=analitika"))).toBe(true);
+    expect(users[0].isActive("/admin/users", params("bolim=analitika"))).toBe(false);
+
     const games = item("games").children!;
     expect(games[0].isActive("/admin/games", params(""))).toBe(true);
     expect(games[1].isActive("/admin/games", params("bolim=mavzular"))).toBe(true);

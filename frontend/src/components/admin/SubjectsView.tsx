@@ -21,11 +21,20 @@ import { getLocalized } from "@/lib/i18n/localized";
 import { GRADES } from "@/types/catalog";
 import { useAdminIdentity } from "./AdminRoleProvider";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { FilterBar, FilterSearch } from "./FilterBar";
+import { ADMIN_ICON_BUTTON } from "./icon-button";
 import { QueryError } from "./QueryError";
 import { SubjectDialog } from "./SubjectDialog";
 import { ViewToggle, useViewMode } from "./ViewToggle";
 import { useAdminErrorText } from "./useAdminErrorText";
 import { TABLE_HEAD, TableFrame } from "@/components/admin/TableFrame";
+
+/** «O'zbek», «O‘zbek» va «o`zbek» bir xil topilsin. */
+const searchKey = (text: string) =>
+  text
+    .trim()
+    .toLowerCase()
+    .replace(/[`’‘ʻʼ]/g, "'");
 
 type Editing = { kind: "create" } | { kind: "edit"; subject: AdminSubject } | null;
 
@@ -43,8 +52,14 @@ export function SubjectsView() {
   const [deleting, setDeleting] = useState<AdminSubject | null>(null);
   const [gradeFilter, setGradeFilter] = useState("");
   const [view, setView] = useViewMode("subjects");
+  const [search, setSearch] = useState("");
+  const query = searchKey(search);
   const rows = (data ?? []).filter(
-    (subject) => !gradeFilter || subjectHasGrade(subject, Number(gradeFilter)),
+    (subject) =>
+      (!gradeFilter || subjectHasGrade(subject, Number(gradeFilter))) &&
+      [...Object.values(subject.title), subject.slug].some((text) =>
+        searchKey(text ?? "").includes(query),
+      ),
   );
 
   const remove = useMutation({
@@ -82,22 +97,28 @@ export function SubjectsView() {
         </EmptyState>
       ) : (
         <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div className="w-full max-w-xs" data-testid="subjects-grade-filter">
-              <Select
-                label={t("gradeFilter")}
-                value={gradeFilter}
-                onChange={setGradeFilter}
-                searchable={false}
-                options={[
-                  { value: "", label: t("allGrades") },
-                  ...GRADES.map((grade) => ({
-                    value: String(grade),
-                    label: t("gradeChip", { grade }),
-                  })),
-                ]}
-              />
-            </div>
+          <FilterBar
+            active={gradeFilter ? 1 : 0}
+            search={<FilterSearch value={search} onChange={setSearch} label={t("search")} />}
+          >
+            <Select
+              aria-label={t("gradeFilter")}
+              value={gradeFilter}
+              onChange={setGradeFilter}
+              searchable={false}
+              options={[
+                { value: "", label: t("allGrades") },
+                ...GRADES.map((grade) => ({
+                  value: String(grade),
+                  label: t("gradeChip", { grade }),
+                })),
+              ]}
+            />
+          </FilterBar>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-muted text-sm" aria-live="polite">
+              {t("count", { count: rows.length })}
+            </p>
             <ViewToggle value={view} onChange={setView} />
           </div>
           {rows.length === 0 ? (
@@ -132,23 +153,19 @@ export function SubjectsView() {
                     <div className="mt-auto flex justify-end gap-1">
                       <Button
                         variant="ghost"
+                        size="icon"
+                        className={ADMIN_ICON_BUTTON}
                         aria-label={t("editLabel", { name })}
                         onClick={() => setEditing({ kind: "edit", subject })}
                       >
                         <Pencil className="size-4" aria-hidden />
                       </Button>
-                      {canDelete(role) && (
+                      {canDelete(role) && !hasBooks && (
                         <Button
                           variant="ghost"
-                          aria-label={
-                            hasBooks
-                              ? t("hasBooks", { count: subject.pdf_books_count })
-                              : t("deleteLabel", { name })
-                          }
-                          title={
-                            hasBooks ? t("hasBooks", { count: subject.pdf_books_count }) : undefined
-                          }
-                          disabled={hasBooks}
+                          size="icon"
+                          className={cn(ADMIN_ICON_BUTTON, "hover:text-danger")}
+                          aria-label={t("deleteLabel", { name })}
                           onClick={() => {
                             remove.reset();
                             setDeleting(subject);
@@ -174,7 +191,7 @@ export function SubjectsView() {
                         scope="col"
                         className={cn(
                           "px-4 py-2.5 text-left font-medium",
-                          column === "slug" && "hidden sm:table-cell",
+                          (column === "slug" || column === "grades") && "hidden sm:table-cell",
                         )}
                       >
                         {t(`columns.${column}`)}
@@ -191,37 +208,42 @@ export function SubjectsView() {
                     const hasBooks = subject.pdf_books_count > 0;
                     return (
                       <tr key={subject.id} className="hover:bg-subtle/60">
-                        <td className="px-4 py-3 font-medium">{name}</td>
+                        <td className="px-4 py-3 font-medium">
+                          {name}
+                          <span className="text-muted block text-xs font-normal sm:hidden">
+                            {formatGrades(subject.grades ?? [])}
+                          </span>
+                        </td>
                         <td className="text-muted hidden px-4 py-3 sm:table-cell">
                           {subject.slug}
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap" data-testid="subject-grades">
+                        <td
+                          className="hidden px-4 py-3 whitespace-nowrap sm:table-cell"
+                          data-testid="subject-grades"
+                        >
                           {formatGrades(subject.grades ?? [])}
                         </td>
-                        <td className="px-4 py-3 tabular-nums">{subject.pdf_books_count}</td>
+                        <td className="px-4 py-3">{subject.pdf_books_count}</td>
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-1">
                             <Button
                               variant="ghost"
+                              size="icon"
+                              className={ADMIN_ICON_BUTTON}
                               aria-label={t("editLabel", { name })}
                               onClick={() => setEditing({ kind: "edit", subject })}
                             >
                               <Pencil className="size-4" aria-hidden />
                             </Button>
-                            {canDelete(role) && (
+                            {canDelete(role) && hasBooks && (
+                              <span className="w-11 shrink-0 sm:w-10" aria-hidden />
+                            )}
+                            {canDelete(role) && !hasBooks && (
                               <Button
                                 variant="ghost"
-                                aria-label={
-                                  hasBooks
-                                    ? t("hasBooks", { count: subject.pdf_books_count })
-                                    : t("deleteLabel", { name })
-                                }
-                                title={
-                                  hasBooks
-                                    ? t("hasBooks", { count: subject.pdf_books_count })
-                                    : undefined
-                                }
-                                disabled={hasBooks}
+                                size="icon"
+                                className={cn(ADMIN_ICON_BUTTON, "hover:text-danger")}
+                                aria-label={t("deleteLabel", { name })}
                                 onClick={() => {
                                   remove.reset();
                                   setDeleting(subject);

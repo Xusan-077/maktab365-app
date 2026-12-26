@@ -29,7 +29,7 @@ export function LocalizedFields({
   const t = useTranslations("admin.localized");
   return (
     <fieldset className="flex flex-col gap-3" disabled={disabled}>
-      <legend className="text-foreground mb-1 text-sm font-medium">{label}</legend>
+      <legend className="text-foreground mb-2 text-sm font-semibold">{label}</legend>
       <div className="grid gap-3 sm:grid-cols-3">
         {LANGS.map((lang) => (
           <Input

@@ -16,6 +16,7 @@ import { pdfKeys } from "@/lib/pdf-books/queries";
 import { adminTopicPath } from "@/lib/admin/routes";
 import type { AdminSlides } from "@/lib/admin/types";
 import { Link } from "@/lib/i18n/navigation";
+import { cn } from "@/lib/utils/cn";
 import { formatBytes } from "@/lib/utils/bytes";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { useAdminErrorText } from "./useAdminErrorText";
@@ -38,7 +39,7 @@ export interface ChapterSlidesProps {
   disabled?: boolean;
   /**
    * `true` — yuklash, almashtirish va o'chirish (mavzu sahifasining «Taqdimot» tabi). `false`
-   * (mundarija qatori) — faqat holat va «Xulosa va taqdimot» havolasi: prezentatsiya bitta joyda boshqariladi.
+   * (mundarija qatori) — faqat holat va «Materiallar» havolasi: prezentatsiya bitta joyda boshqariladi.
    */
   manage?: boolean;
 }
@@ -131,28 +132,32 @@ export function ChapterSlides({
 
   return (
     <div
-      className="bg-subtle/50 flex flex-col gap-2 rounded-lg px-3 py-2"
+      className={cn("flex min-w-0 flex-col", manage && "bg-subtle/50 gap-2 rounded-lg px-3 py-2")}
       data-testid="chapter-slides"
       data-has-slides={slides ? "true" : "false"}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <Presentation
-          className={slides ? "text-link size-4 shrink-0" : "text-muted size-4 shrink-0"}
-          aria-hidden
-        />
-        <div className="min-w-0 flex-1 text-sm">
-          {slides ? (
-            <p className="truncate" data-testid="slides-info">
-              <span className="font-medium">{slides.name || t("label")}</span>
-              <span className="text-muted">
-                {" · "}
-                {t("info", { count: slides.page_count, size: formatBytes(slides.size_bytes) })}
-              </span>
-            </p>
-          ) : (
-            <p className="text-muted">{t("optional")}</p>
-          )}
-        </div>
+        {(slides || manage) && (
+          <>
+            <Presentation
+              className={slides ? "text-link size-4 shrink-0" : "text-muted size-4 shrink-0"}
+              aria-hidden
+            />
+            <div className="min-w-0 flex-1 text-sm">
+              {slides ? (
+                <p className="truncate" data-testid="slides-info">
+                  <span className="font-medium">{slides.name || t("label")}</span>
+                  <span className="text-muted">
+                    {" · "}
+                    {t("info", { count: slides.page_count, size: formatBytes(slides.size_bytes) })}
+                  </span>
+                </p>
+              ) : (
+                <p className="text-muted">{t("optional")}</p>
+              )}
+            </div>
+          </>
+        )}
         {manage && (
           <input
             ref={inputRef}

@@ -3,7 +3,6 @@ formula maydoni. Har biri bo'sh karta qoldirmaydi va matnni sig'diradi (`fit_pt`
 """
 
 import math
-import random
 from typing import Annotated
 
 from pydantic import AfterValidator, Field, StringConstraints
@@ -356,17 +355,6 @@ def placeholder(ctx: Canvas, box: Box, image: dict) -> None:
     ctx.text(inner, label, max_pt=typo.BODY, min_pt=typo.FLOOR, color=ctx.style.card_muted,
              align="center",
              anchor="middle")  # fmt: skip
-
-
-def shuffled(items: list, seed: str) -> list[int]:
-    """Barqaror aralashtirish (har chizishda bir xil): indekslar tartibi."""
-    order = list(range(len(items)))
-    rng = random.Random(seed)  # noqa: S311 — kriptografiya emas, barqaror tartib
-    for _ in range(5):
-        rng.shuffle(order)
-        if len(order) < 2 or order != sorted(order):
-            break
-    return order
 
 
 LETTERS = "ABCDEFGH"

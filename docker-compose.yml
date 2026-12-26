@@ -27,7 +27,10 @@ services:
       retries: 10
 
   backend: &backend
-    build: ./backend
+    build:
+      context: ./backend
+      args:
+        UV_SYNC_ARGS: ""
     command: sh -c "python manage.py migrate --noinput && python manage.py ensure_admin && python manage.py runserver 0.0.0.0:8000"
     environment: &backend-env
       DJANGO_SETTINGS_MODULE: config.settings.dev

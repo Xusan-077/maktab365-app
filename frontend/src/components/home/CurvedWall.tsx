@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { introLead, playIntro } from "./intro";
 import { wallOffset, wallStyle } from "./wall";
 
 /** O'z-o'zidan aylanish tezligi (karta/soniya). */
@@ -18,6 +19,7 @@ export function CurvedWall({
   label,
   items,
   reverse = false,
+  entrance = false,
   className,
   ...rest
 }: {
@@ -25,17 +27,22 @@ export function CurvedWall({
   items: ReactNode[];
   /** Teskari yo'nalishda aylanadi. */
   reverse?: boolean;
+  /** Sahifaga kirish animatsiyasini shu devor ijro etadi (`intro.ts`). */
+  entrance?: boolean;
   className?: string;
   "data-testid"?: string;
 }) {
   const stage = useRef<HTMLUListElement>(null);
   const state = useRef({ position: 0, speed: 0, held: false, paused: false, x: 0, moved: 0 });
+  const introStart = useRef<number | null>(null);
 
   const paint = () => {
     const cards = stage.current?.children;
     if (!cards) return;
+    const playing = introStart.current !== null && document.documentElement.dataset.intro === "run";
+    const lead = playing ? introLead(performance.now() - introStart.current!) : 0;
     for (let index = 0; index < cards.length; index += 1) {
-      const style = wallStyle(wallOffset(index, state.current.position, cards.length));
+      const style = wallStyle(wallOffset(index, state.current.position + lead, cards.length));
       Object.assign((cards[index] as HTMLElement).style, style);
     }
   };
@@ -69,6 +76,13 @@ export function CurvedWall({
       cancelAnimationFrame(frame);
     };
   }, [reverse]);
+
+  useEffect(() => {
+    if (!entrance || !stage.current) return;
+    return playIntro(stage.current, (startedAt) => {
+      introStart.current = startedAt;
+    });
+  }, [entrance]);
 
   const cardWidth = () =>
     (stage.current?.firstElementChild as HTMLElement | null)?.offsetWidth || 1;

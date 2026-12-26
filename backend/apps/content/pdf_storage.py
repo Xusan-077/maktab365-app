@@ -246,11 +246,6 @@ def key_download_url(key: str, owner: str, local_path: str, filename: str) -> di
     return {**_read_url(key, owner, local_path, filename=filename), "filename": filename}
 
 
-def key_read_url(key: str, owner: str, local_path: str) -> dict:
-    """Ixtiyoriy kalit uchun o'qish URL'i (kitoblar kutubxonasi): `_read_url` bilan bir xil."""
-    return _read_url(key, owner, local_path)
-
-
 def content_disposition(filename: str | None) -> str:
     """`inline` yoki `attachment` (ASCII zaxira + RFC 5987 `filename*` — o'zbekcha harflar)."""
     if not filename:
@@ -300,10 +295,6 @@ def check_key_token(token: str, book_id, key: str) -> bool:
         return False
     # Fayl almashtirilgan bo'lsa eski token yaroqsiz (kalit boshqa).
     return data.get("book") == str(book_id) and data.get("key") == key
-
-
-def check_file_token(token: str, book) -> bool:
-    return check_key_token(token, book.pk, book.file.name)
 
 
 def file_token_key(token: str, book) -> str | None:

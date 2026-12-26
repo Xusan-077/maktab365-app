@@ -1,9 +1,23 @@
-import type { UserListParams, UserRole, UserStatus } from "./types";
+import type { UserListParams, UserRole, UserSort, UserStatus } from "./types";
 
 type Raw = { get(name: string): string | null };
 
 export const USER_ROLES: readonly UserRole[] = ["student", "teacher", "editor", "admin"];
 export const USER_STATUSES: readonly UserStatus[] = ["active", "blocked"];
+export const USER_SORTS: readonly UserSort[] = ["newest", "oldest", "active", "inactive"];
+/** Tartib → API `ordering`. */
+export const USER_ORDERING: Record<UserSort, string> = {
+  newest: "-date_joined",
+  oldest: "date_joined",
+  active: "-last_active_at",
+  inactive: "last_active_at",
+};
+
+/** `/admin/users` bo'limlari: `?bolim=analitika`, standart — ro'yxat. */
+export type UsersAdminSection = "list" | "analytics";
+export const USERS_ANALYTICS_QUERY = "?bolim=analitika";
+export const usersAdminSection = (params: Raw): UsersAdminSection =>
+  params.get("bolim") === "analitika" ? "analytics" : "list";
 
 function positiveInt(value: string | null): number | undefined {
   if (!value || !/^\d+$/.test(value)) return undefined;
@@ -15,11 +29,13 @@ function positiveInt(value: string | null): number | undefined {
 export function parseUserParams(params: Raw): UserListParams {
   const role = params.get("role");
   const status = params.get("status");
+  const sort = params.get("sort");
   return {
     page: positiveInt(params.get("page")),
     search: params.get("q")?.trim() || undefined,
     role: USER_ROLES.find((r) => r === role),
     status: USER_STATUSES.find((s) => s === status),
+    sort: USER_SORTS.find((s) => s === sort),
   };
 }
 
@@ -29,6 +45,7 @@ export function serializeUserParams(params: UserListParams): string {
   if (params.search) query.set("q", params.search);
   if (params.role) query.set("role", params.role);
   if (params.status) query.set("status", params.status);
+  if (params.sort && params.sort !== "newest") query.set("sort", params.sort);
   if (params.page && params.page > 1) query.set("page", String(params.page));
   return query.toString();
 }

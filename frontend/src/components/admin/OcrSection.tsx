@@ -10,6 +10,7 @@ import { adminKeys, adminQueries } from "@/lib/admin/queries";
 import type { AdminPdfBook } from "@/lib/admin/types";
 import type { Locale } from "@/lib/i18n/config";
 import { formatDate } from "@/lib/utils/format-date";
+import { ASIDE_CARD } from "./edit/aside-card";
 import { useAdminErrorText } from "./useAdminErrorText";
 
 /** OCR navbatda/bajarilayotganda holat shu oraliqda qayta so'raladi. */
@@ -63,8 +64,8 @@ export function OcrSection({ book: initial }: { book: AdminPdfBook }) {
     : t("errors.generic");
 
   return (
-    <section className="flex flex-col gap-3" aria-labelledby="pdf-ocr" data-testid="ocr-section">
-      <h2 id="pdf-ocr" className="text-lg font-semibold">
+    <section className={ASIDE_CARD} aria-labelledby="pdf-ocr" data-testid="ocr-section">
+      <h2 id="pdf-ocr" className="font-semibold">
         {t("title")}
       </h2>
       <p className="text-sm" data-testid="text-layer-status">
@@ -90,6 +91,7 @@ export function OcrSection({ book: initial }: { book: AdminPdfBook }) {
       {book.has_text_layer === false && (
         <div className="flex flex-wrap items-center gap-3">
           <Button
+            size="sm"
             variant="secondary"
             data-testid="ocr-request"
             loading={request.isPending}

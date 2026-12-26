@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ban, CircleCheck, ShieldCheck, Trash2, UserPlus, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { Avatar } from "@/components/layout/UserMenu";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -16,20 +17,25 @@ import { useToast } from "@/hooks/useToast";
 import { getAdminApi } from "@/lib/admin/api";
 import { ADMIN_ROOT_KEY, adminQueries } from "@/lib/admin/queries";
 import { PAGE_SIZE, type AdminUser, type UserListParams } from "@/lib/admin/types";
+import { userContact, userLabel } from "@/lib/admin/user-label";
 import {
   parseUserParams,
   serializeUserParams,
   USER_ROLES,
+  USER_SORTS,
   USER_STATUSES,
   withUserFilter,
 } from "@/lib/admin/user-params";
 import type { Locale } from "@/lib/i18n/config";
+import { getLocalized } from "@/lib/i18n/localized";
 import { usePathname, useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { FilterBar, FilterSearch } from "@/components/admin/FilterBar";
 import { formatDate } from "@/lib/utils/format-date";
+import type { LocalizedText } from "@/types/i18n";
 import { useAdminIdentity } from "./AdminRoleProvider";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { LastActive } from "./LastActive";
 import { Pagination } from "./Pagination";
 import { QueryError } from "./QueryError";
 import { CreateUserDialog, RoleDialog } from "./UserDialogs";
@@ -39,6 +45,16 @@ import { ADMIN_ICON_BUTTON } from "./icon-button";
 import { TABLE_HEAD, TableFrame } from "@/components/admin/TableFrame";
 
 const ALL = "all";
+const COLUMNS = ["user", "role", "place", "lastActive", "joined", "status"] as const;
+/** Tor ekranda ikkinchi darajali ustunlar yashirinadi (telefonda hammasi ism ostida). */
+const COLUMN_HIDDEN: Record<(typeof COLUMNS)[number], string> = {
+  user: "",
+  role: "max-sm:hidden",
+  place: "max-xl:hidden",
+  lastActive: "max-sm:hidden",
+  joined: "max-lg:hidden",
+  status: "max-sm:hidden",
+};
 type Dialog =
   | { kind: "create" }
   | { kind: "role"; user: AdminUser }
@@ -86,7 +102,39 @@ function Filters({
         searchable={false}
         onChange={(value) => update({ status: USER_STATUSES.find((status) => status === value) })}
       />
+      <Select
+        aria-label={t("sort.label")}
+        value={params.sort ?? "newest"}
+        options={USER_SORTS.map((sort) => ({ value: sort, label: t(`sort.${sort}`) }))}
+        searchable={false}
+        onChange={(value) => update({ sort: USER_SORTS.find((sort) => sort === value) })}
+      />
     </FilterBar>
+  );
+}
+
+/** O'qish joyi: «7-A sinf» va ostida «12-maktab, Chilonzor tumani» (bori ko'rsatiladi). */
+function Place({ user }: { user: AdminUser }) {
+  const t = useTranslations("admin.users.place");
+  const locale = useLocale() as Locale;
+  const { grade, school } = user;
+  const letter = school?.class_letter && school.class_letter !== "other" ? school.class_letter : "";
+  const where = school && [
+    school.number ? t("school", { number: school.number }) : "",
+    getLocalized(school.district as LocalizedText, locale),
+  ];
+  if (!grade && !where) return <span className="text-muted">—</span>;
+  return (
+    <div className="flex min-w-0 flex-col">
+      {grade && (
+        <span>
+          {letter ? t("gradeLetter", { grade: `${grade}-${letter}` }) : t("grade", { grade })}
+        </span>
+      )}
+      {where && (
+        <span className="text-muted truncate text-xs">{where.filter(Boolean).join(", ")}</span>
+      )}
+    </div>
   );
 }
 
@@ -104,7 +152,7 @@ function UserRow({
   const t = useTranslations("admin.users");
   const tr = useTranslations("admin.roles");
   const locale = useLocale() as Locale;
-  const label = user.display_name || user.email || "";
+  const label = userLabel(user, t("unnamed"));
   const envProtected = user.is_env_admin;
   const lockedReason = envProtected ? t("protected.env") : isSelf ? t("protected.self") : undefined;
 
@@ -118,18 +166,25 @@ function UserRow({
       className={cn(!user.is_active && "bg-subtle/50")}
     >
       <td className="px-4 py-3">
-        <div className="flex min-w-0 flex-col">
-          <span className="truncate font-medium">{user.display_name || "—"}</span>
-          <span className="text-muted truncate text-xs">{user.email ?? t("noEmail")}</span>
-          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:hidden">
-            <span>{tr(user.role)}</span>
-            {envProtected && <Badge variant="accent">{t("envBadge")}</Badge>}
-            {isSelf && !envProtected && <Badge variant="neutral">{t("selfBadge")}</Badge>}
-            <Badge variant={user.is_active ? "success" : "danger"}>
-              {t(user.is_active ? "status.active" : "status.blocked")}
-            </Badge>
-            <span className="text-muted">{formatDate(user.date_joined, locale, "date")}</span>
-          </span>
+        <div className="flex min-w-0 items-start gap-3 sm:items-center">
+          <Avatar name={label} image={user.avatar_url} className="shrink-0" />
+          <div className="flex min-w-0 flex-col">
+            <span className="font-medium break-words sm:max-w-64 sm:truncate">{label}</span>
+            <span className="text-muted text-xs break-all sm:max-w-64 sm:truncate">
+              {userContact(user)}
+            </span>
+            <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:hidden">
+              <span>{tr(user.role)}</span>
+              {envProtected && <Badge variant="accent">{t("envBadge")}</Badge>}
+              {isSelf && !envProtected && <Badge variant="neutral">{t("selfBadge")}</Badge>}
+              <Badge variant={user.is_active ? "success" : "danger"}>
+                {t(user.is_active ? "status.active" : "status.blocked")}
+              </Badge>
+              <span className="text-muted">
+                <LastActive value={user.last_active_at} />
+              </span>
+            </span>
+          </div>
         </div>
       </td>
       <td className="px-4 py-3 max-sm:hidden">
@@ -139,7 +194,13 @@ function UserRow({
           {isSelf && !envProtected && <Badge variant="neutral">{t("selfBadge")}</Badge>}
         </div>
       </td>
+      <td className="max-w-56 px-4 py-3 max-xl:hidden">
+        <Place user={user} />
+      </td>
       <td className="text-muted px-4 py-3 whitespace-nowrap max-sm:hidden">
+        <LastActive value={user.last_active_at} />
+      </td>
+      <td className="text-muted px-4 py-3 whitespace-nowrap max-lg:hidden">
         {formatDate(user.date_joined, locale, "date")}
       </td>
       <td className="px-4 py-3 max-sm:hidden">
@@ -195,7 +256,7 @@ function UserRow({
 }
 
 /** Foydalanuvchilar: qidiruv, filtr, qo'shish, rol, bloklash, o'chirish (har amal tasdiqlanadi). */
-export function UsersView() {
+export function UsersView({ nav }: { nav?: ReactNode }) {
   const t = useTranslations("admin.users");
   const router = useRouter();
   const pathname = usePathname();
@@ -250,6 +311,7 @@ export function UsersView() {
           </Button>
         }
       />
+      {nav}
       <Filters params={params} update={update} />
 
       {error ? (
@@ -264,7 +326,11 @@ export function UsersView() {
         <EmptyState
           icon={Users}
           action={
-            filtered ? undefined : (
+            filtered ? (
+              <Button variant="secondary" onClick={() => navigate({ sort: params.sort })}>
+                {t("clearFilters")}
+              </Button>
+            ) : (
               <Button onClick={() => openDialog({ kind: "create" })}>{t("new")}</Button>
             )
           }
@@ -272,20 +338,20 @@ export function UsersView() {
           {filtered ? t("emptyFiltered") : t("empty")}
         </EmptyState>
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3">
+          <p className="text-muted text-sm" aria-live="polite">
+            {t("count", { count: data.count })}
+          </p>
           <TableFrame>
             <table className="w-full text-sm sm:min-w-[44rem]">
               <caption className="sr-only">{t("title")}</caption>
               <thead className={TABLE_HEAD}>
                 <tr>
-                  {(["user", "role", "joined", "status"] as const).map((column) => (
+                  {COLUMNS.map((column) => (
                     <th
                       key={column}
                       scope="col"
-                      className={cn(
-                        "px-4 py-2.5 text-left font-medium",
-                        column !== "user" && "max-sm:hidden",
-                      )}
+                      className={cn("px-4 py-2.5 text-left font-medium", COLUMN_HIDDEN[column])}
                     >
                       {t(`columns.${column}`)}
                     </th>
@@ -335,7 +401,7 @@ export function UsersView() {
           blockTarget?.is_active === false
             ? "unblockDialog.description"
             : "blockDialog.description",
-          { email: blockTarget?.email ?? "" },
+          { name: blockTarget ? userLabel(blockTarget, t("unnamed")) : "" },
         )}
         confirmLabel={t(blockTarget?.is_active === false ? "actions.unblock" : "actions.block")}
         pending={toggleBlock.isPending}
@@ -346,7 +412,9 @@ export function UsersView() {
         open={deleteTarget !== null}
         onOpenChange={(open) => !open && setDialog(null)}
         title={t("deleteDialog.title")}
-        description={t("deleteDialog.description", { email: deleteTarget?.email ?? "" })}
+        description={t("deleteDialog.description", {
+          name: deleteTarget ? userLabel(deleteTarget, t("unnamed")) : "",
+        })}
         confirmLabel={t("actions.delete")}
         pending={remove.isPending}
         error={remove.isError ? errorText(remove.error) : undefined}

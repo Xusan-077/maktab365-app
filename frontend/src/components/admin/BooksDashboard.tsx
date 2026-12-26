@@ -17,10 +17,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { BarList, ColumnChart } from "@/components/admin/games/DashboardCharts";
 import { Kpi, MoreButton, Panel, SimpleTable } from "@/components/admin/games/DashboardParts";
 import { ChartTable, LineChart, SeriesLegend } from "@/components/admin/overview/OverviewCharts";
+import { PeriodPicker } from "@/components/admin/PeriodPicker";
 import { QueryError } from "@/components/admin/QueryError";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Badge } from "@/components/ui/Badge";
-import { Chip } from "@/components/ui/Chip";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { sharePercent } from "@/lib/admin/game-dashboard";
 import { adminQueries } from "@/lib/admin/queries";
@@ -38,7 +38,6 @@ import { cn } from "@/lib/utils/cn";
 import { formatDate } from "@/lib/utils/format-date";
 import type { LocalizedText } from "@/types/i18n";
 
-const PERIODS: readonly BooksDashboardPeriod[] = [7, 30, 90];
 const NS = "admin.booksDashboard";
 
 function Kpis({ data }: { data: Dashboard }) {
@@ -462,13 +461,7 @@ export function BooksDashboard({ nav }: { nav?: ReactNode }) {
       <PageHeader title={t("title")} description={t("description")} />
       {nav}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label={t("period")} className="flex gap-2">
-          {PERIODS.map((period) => (
-            <Chip key={period} selected={days === period} onClick={() => setDays(period)}>
-              {t("lastDays", { days: period })}
-            </Chip>
-          ))}
-        </div>
+        <PeriodPicker value={days} onChange={setDays} />
         <p className="text-muted max-w-xl text-sm">{t("note")}</p>
       </div>
       {error ? (

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { ScopedMessages } from "@/components/layout/ScopedMessages";
 import { MotionProvider } from "@/components/ui/motion";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
@@ -11,8 +12,10 @@ export default async function AppLayout({ children, params }: LayoutProps<"/[loc
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   return (
-    <MotionProvider>
-      <AppShell>{children}</AppShell>
-    </MotionProvider>
+    <ScopedMessages scope="app">
+      <MotionProvider>
+        <AppShell>{children}</AppShell>
+      </MotionProvider>
+    </ScopedMessages>
   );
 }

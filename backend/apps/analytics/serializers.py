@@ -1,8 +1,9 @@
 from rest_framework import serializers
 
+from apps.accounts.models import Role
 from apps.content.serializers import LocalizedField
 
-from . import dashboard, overview
+from . import dashboard, overview, users
 
 
 class StatEventSerializer(serializers.Serializer):
@@ -197,3 +198,92 @@ class AdminOverviewSerializer(serializers.Serializer):
     daily = OverviewDaySerializer(many=True)
     content = OverviewContentSerializer(many=True)
     subjects = OverviewSubjectSerializer(many=True)
+
+
+# --- «Foydalanuvchilar → Analitika» (`GET admin/dashboard/users/`) ---
+
+
+class UsersDashboardTotalsSerializer(serializers.Serializer):
+    users = serializers.IntegerField(help_text="Bloklanmagan foydalanuvchilar")
+    blocked = serializers.IntegerField()
+    learners = serializers.IntegerField(help_text="O'quvchi va o'qituvchilar")
+    onboarded = serializers.IntegerField(help_text="Ulardan profilini to'ldirganlar")
+    avg_daily_active = serializers.FloatField()
+
+
+class UsersDashboardPeriodSerializer(serializers.Serializer):
+    signups = serializers.IntegerField()
+    active = serializers.IntegerField(help_text="Davrda saytga kirgan turli foydalanuvchilar")
+
+
+class UsersDashboardDaySerializer(UsersDashboardPeriodSerializer):
+    day = serializers.DateField()
+
+
+class UsersDashboardRoleSerializer(serializers.Serializer):
+    role = serializers.ChoiceField(choices=Role.choices)
+    users = serializers.IntegerField()
+
+
+class UsersDashboardMethodSerializer(serializers.Serializer):
+    method = serializers.ChoiceField(choices=users.METHODS)
+    users = serializers.IntegerField()
+
+
+class UsersDashboardFeatureSerializer(serializers.Serializer):
+    feature = serializers.ChoiceField(choices=users.FEATURES)
+    users = serializers.IntegerField()
+
+
+class UsersDashboardFrequencySerializer(serializers.Serializer):
+    bucket = serializers.ChoiceField(choices=users.FREQUENCIES)
+    users = serializers.IntegerField()
+
+
+class UsersDashboardGradeSerializer(serializers.Serializer):
+    grade = serializers.IntegerField(allow_null=True, help_text="`null` — sinf tanlanmagan")
+    users = serializers.IntegerField()
+
+
+class UsersDashboardRegionSerializer(serializers.Serializer):
+    code = serializers.IntegerField(allow_null=True)
+    name = LocalizedField(allow_null=True, help_text="`null` — hudud tanlanmagan")
+    users = serializers.IntegerField()
+    active = serializers.IntegerField()
+
+
+class UsersDashboardSchoolSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    number = serializers.IntegerField()
+    name = serializers.CharField(allow_blank=True)
+    district = LocalizedField()
+    users = serializers.IntegerField()
+    active = serializers.IntegerField()
+
+
+class UsersDashboardTopSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    display_name = serializers.CharField(allow_blank=True)
+    email = serializers.CharField(allow_null=True)
+    phone = serializers.CharField(allow_blank=True)
+    avatar_url = serializers.CharField(allow_blank=True)
+    role = serializers.ChoiceField(choices=Role.choices)
+    grade = serializers.IntegerField(allow_null=True)
+    active_days = serializers.IntegerField()
+    xp = serializers.IntegerField(help_text="Davrda olingan XP")
+
+
+class UsersDashboardSerializer(serializers.Serializer):
+    days = serializers.IntegerField()
+    totals = UsersDashboardTotalsSerializer()
+    period = UsersDashboardPeriodSerializer()
+    previous = UsersDashboardPeriodSerializer(help_text="Oldingi teng davr")
+    daily = UsersDashboardDaySerializer(many=True)
+    by_role = UsersDashboardRoleSerializer(many=True)
+    by_method = UsersDashboardMethodSerializer(many=True)
+    by_feature = UsersDashboardFeatureSerializer(many=True)
+    by_frequency = UsersDashboardFrequencySerializer(many=True)
+    by_grade = UsersDashboardGradeSerializer(many=True)
+    by_region = UsersDashboardRegionSerializer(many=True)
+    top_schools = UsersDashboardSchoolSerializer(many=True)
+    top_users = UsersDashboardTopSerializer(many=True)

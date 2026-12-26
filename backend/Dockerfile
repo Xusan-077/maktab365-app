@@ -35,7 +35,9 @@ COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
 WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-install-project
+# Prod image'ga test va lint paketlari kirmaydi; docker-compose `UV_SYNC_ARGS=` bilan ularni ham o'rnatadi.
+ARG UV_SYNC_ARGS=--no-dev
+RUN uv sync --frozen --no-install-project ${UV_SYNC_ARGS}
 
 COPY . .
 

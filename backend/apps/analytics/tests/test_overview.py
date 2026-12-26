@@ -4,6 +4,7 @@ import pytest
 from rest_framework.test import APIClient
 
 from apps.analytics import services
+from apps.analytics.models import BookDailyStat
 from apps.content.tests.test_admin_api import client_as
 
 URL = "/api/v1/admin/dashboard/overview/"
@@ -21,7 +22,7 @@ def test_activity_content_and_subjects(catalog):
     catalog.pdf_book(algebra, status="draft", file="")
     services.record_open(book.pk)
     services.record_open(book.pk)
-    services.record_download(book.pk)
+    BookDailyStat.objects.filter(book=book).update(downloads=1)
 
     data = client_as("editor").get(URL, {"days": 7}).json()
 

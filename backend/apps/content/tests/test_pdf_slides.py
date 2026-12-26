@@ -112,7 +112,7 @@ def test_upload_attaches_slides_and_audits(admin, book):
     assert slides["name"] == "slaydlar.pdf" and slides["page_count"] == 5
     assert slides["size_bytes"] > 0 and slides["updated_at"]
     chapter = PdfBookChapter.objects.get(pk=book["chapters"][0]["id"])
-    assert chapter.slides_file.startswith("pdf-slides/") and chapter.has_slides
+    assert chapter.slides_file.startswith("pdf-slides/")
     assert resp.json()["chapters"][1]["slides"] is None  # boshqa bo'lim o'zgarmadi
     entry = AuditLog.objects.get(action="slides_upload")
     assert entry.target_id == book["chapters"][0]["id"] and "I bob" in entry.target_label

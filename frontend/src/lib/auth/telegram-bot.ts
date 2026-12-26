@@ -27,8 +27,6 @@ function nonceCookie(value: string, maxAge: number) {
   return `${TELEGRAM_NONCE_COOKIE}=${encodeURIComponent(value)}; Path=${NONCE_COOKIE_PATH}; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${secure}`;
 }
 
-export const clearNonceCookie = () => nonceCookie("", 0);
-
 function backendErrorResponse(error: unknown): Response {
   if (error instanceof ApiError && error.status > 0) {
     return Response.json(

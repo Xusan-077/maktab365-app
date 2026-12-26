@@ -91,7 +91,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("ChapterSlides", () => {
-  it("mundarija qatori: faqat holat va «Xulosa va taqdimot» havolasi — yuklash mavzu sahifasida", () => {
+  it("mundarija qatori: faqat holat va «Materiallar» havolasi — yuklash mavzu sahifasida", () => {
     setup({ slides: SLIDES, manage: false });
     expect(screen.getByTestId("slides-info").textContent).toContain("algebra-slaydlar.pdf");
     expect(screen.getByTestId("topic-materials-link").getAttribute("href")).toContain(

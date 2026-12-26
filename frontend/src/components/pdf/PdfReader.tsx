@@ -176,6 +176,13 @@ export function PdfReader({
   const settle = (pageNumber: number) =>
     setSettled((current) => (current.has(pageNumber) ? current : new Set(current).add(pageNumber)));
   const [renderFailed, setRenderFailed] = useState(false);
+  // Hujjat almashsa (masalan, tafsilot yangilanib bet rasmlarining yangi versiyasi kelsa) —
+  // avvalgi hujjatning chizish xatosi yangisiga o'tmaydi.
+  const [failedDoc, setFailedDoc] = useState(document.doc);
+  if (failedDoc !== document.doc) {
+    setFailedDoc(document.doc);
+    if (renderFailed) setRenderFailed(false);
+  }
   const desktop = useMediaQuery("(min-width: 1024px)");
   // Tor ekran: sarlavhaga hamma tugma sig'maydi — chizish va «Mavzu» «⋯» ga, zoom — pinch va «Aa».
   const narrow = useMediaQuery("(max-width: 767px)");
@@ -543,16 +550,25 @@ export function PdfReader({
     // Uzluksiz rejimda barmoq harakati — oddiy scroll (swipe yo'q); kitobda — `BookView`.
   };
 
+  /**
+   * Hujjatni qayta yuklash bilan birga kitob tafsilotini ham yangilaydi: bet rasmlari qayta
+   * aylantirilgan bo'lsa eski tafsilotdagi `page_images.base_url` o'chirilgan versiyaga ishora
+   * qiladi va faqat yangi tafsilot (yangi versiya) bilan ochiladi.
+   */
+  const reloadDocument = () => {
+    document.reload();
+    void book.refetch();
+  };
   const retry = () => {
     reloads.current = 0;
     setRenderFailed(false);
-    document.reload();
+    reloadDocument();
   };
   const ignoreRenderError = () => undefined;
   const onRenderError = () => {
     if (reloads.current < MAX_AUTO_RELOADS) {
       reloads.current += 1;
-      document.reload();
+      reloadDocument();
     } else {
       setRenderFailed(true);
     }

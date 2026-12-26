@@ -1,22 +1,20 @@
-import { HomeRingHero } from "./HomeRingHero";
+import { useTranslations } from "next-intl";
 
 /**
- * `data-ring="on"` — WebGL bor: hero'dagi karusel o'rnini halqa sahnasi egallaydi (CSS eski devorni
- * yashiradi; WebGL yo'q bo'lsa devor qoladi). `data-intro="skip"` — kirish animatsiyasi o'tkazib
- * yuboriladi: sessiyadagi birinchi kirish bosh sahifa bo'lmasa, qaytganlarga, reduced-motion'da,
- * WebGL yo'qda.
+ * `data-intro="play"` — kirish animatsiyasi o'ynaydi (`intro.ts`): faqat sessiyadagi birinchi kirish
+ * bosh sahifa bo'lsa va reduced-motion so'ralmagan bo'lsa.
  */
-const GATE_SCRIPT = `try{var d=document.documentElement,s=sessionStorage,ok=false;try{var c=document.createElement("canvas");ok=!!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){}if(ok)d.dataset.ring="on";var h=location.pathname.replace(/^\\/(uz-Cyrl|uz|ru|en)(?=\\/|$)/,"")||"/";if(!ok||h!=="/"||s.getItem("hero-intro")||matchMedia("(prefers-reduced-motion: reduce)").matches){s.setItem("hero-intro","1");d.dataset.intro="skip"}}catch(e){}`;
+const GATE_SCRIPT = `try{var s=sessionStorage,h=location.pathname.replace(/^\\/(uz-Cyrl|uz|ru|en)(?=\\/|$)/,"")||"/";if(h==="/"&&!s.getItem("hero-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="play";s.setItem("hero-intro","1")}catch(e){}`;
 
-/** Skript HTML'ga birinchi paintdan oldin yoziladi — qoplama va devor miltillamaydi. */
+/** Skript va fon layout'da: hero keyinroq stream bo'lsa ham sahifa miltillamaydi. */
 export function HeroIntro() {
+  const brand = useTranslations("brand");
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: GATE_SCRIPT }} />
-      <noscript>
-        <style>{".intro-cover{display:none!important}"}</style>
-      </noscript>
-      <HomeRingHero />
+      <div className="hero-intro-backdrop" aria-hidden>
+        <span>{brand("name")}</span>
+      </div>
     </>
   );
 }

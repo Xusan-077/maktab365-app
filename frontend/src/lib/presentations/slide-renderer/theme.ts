@@ -6,9 +6,6 @@ export type HtmlTheme = components["schemas"]["HtmlTheme"];
 export type HtmlThemeKind = components["schemas"]["HtmlThemeKind"];
 export type SlideBackground = "title" | "content";
 
-/** 20 × 11.25" slayd pt'i → 1920 px sahna (1pt = 4/3 px). */
-export const PT = 1920 / (20 * 72);
-
 /** Kontrast tekshiruvida o'zgargan rang (admin ogohlantirishi uchun). */
 export interface ColorFix {
   kind: SlideBackground;

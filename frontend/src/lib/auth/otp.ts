@@ -1,9 +1,6 @@
 /** Email kodi (OTP) uchun sof yordamchilar (komponent va testlar umumiy ishlatadi). */
 
 export const OTP_LENGTH = 6;
-/** Backend qayta so'rash cooldown'i bilan bir xil (`OTP_RESEND_COOLDOWN_SECONDS`). */
-export const OTP_RESEND_SECONDS = 60;
-
 export type OtpCells = string[];
 
 export const emptyCells = (): OtpCells => Array.from({ length: OTP_LENGTH }, () => "");

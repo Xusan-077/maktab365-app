@@ -186,8 +186,7 @@ describe("SubjectsView", () => {
   it("kitobi bor fanni o'chirib bo'lmaydi, kitobsizini tasdiqlagach o'chiradi", async () => {
     setup();
     await screen.findByTestId("subjects-table");
-    const withBooks = screen.getByRole("button", { name: t.hasBooks.replace("{count}", "2") });
-    expect((withBooks as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: label(t.deleteLabel, "Algebra") })).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: label(t.deleteLabel, "Fizika") }));
     fireEvent.click(await screen.findByRole("button", { name: uz.admin.common.delete }));
@@ -201,6 +200,16 @@ describe("SubjectsView", () => {
     fireEvent.click(screen.getByRole("button", { name: label(t.deleteLabel, "Fizika") }));
     fireEvent.click(await screen.findByRole("button", { name: uz.admin.common.delete }));
     expect(await screen.findByText(uz.admin.errors.codes.has_dependents)).toBeTruthy();
+  });
+
+  it("qidiruv nom bo'yicha saralaydi", async () => {
+    setup();
+    await screen.findByTestId("subjects-table");
+    fireEvent.change(screen.getByRole("searchbox", { name: t.search }), {
+      target: { value: "fiz" },
+    });
+    expect(screen.getByText("Fizika")).toBeTruthy();
+    expect(screen.queryByText("Algebra")).toBeNull();
   });
 
   it("editor o'chirish tugmasini ko'rmaydi", async () => {

@@ -42,6 +42,7 @@ export function GradeTile({
     return (
       <Link
         href={href}
+        prefetch={false}
         aria-label={t("gradeLabel", { grade })}
         className={cn(
           "bg-field border-input-border text-foreground hover:bg-subtle flex size-11 items-center justify-center rounded-lg border text-sm font-medium transition-colors",
@@ -74,6 +75,7 @@ export function GradeTile({
   return (
     <Link
       href={href}
+      prefetch={false}
       className={cn(
         tileClass,
         "border-border bg-surface text-foreground hover:bg-subtle transition-colors",

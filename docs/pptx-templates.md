@@ -76,7 +76,7 @@ Xatolar `details.file` da barqaror kodlar sifatida qaytadi:
 
 Shablondagi shriftlar ham tekshiriladi. Serverda yo'q shriftlar (`missing_fonts`) haqida
 ogohlantiriladi: PDF'da o'xshash shrift bilan chiqadi. Serverdagi shriftlar ro'yxati
-`SERVER_FONTS` da va `Dockerfile.worker` bilan mos bo'lishi kerak.
+`SERVER_FONTS` da va `Dockerfile` bilan mos bo'lishi kerak.
 
 ## Fonda tayyorlash
 
@@ -100,8 +100,7 @@ saqlash → render_status=queued (yangi render_token)
 
 ## LibreOffice va worker
 
-LibreOffice faqat worker image'iga o'rnatiladi (`backend/Dockerfile.worker`).
-`railway.worker.json` shu faylni ishlatadi, web servis eski `Dockerfile` bilan qoladi.
+LibreOffice backend image'iga o'rnatiladi (`backend/Dockerfile`), alohida worker image'i yo'q.
 
 Lokal o'lchovlar (Debian 13, LibreOffice 26.8, `libreoffice-impress-nogui` + shriftlar):
 
@@ -129,8 +128,6 @@ Sozlamalar:
 docker compose -f docker-compose.yml -f docker-compose.pptx.yml up -d --build backend worker
 ```
 
-- Worker `Dockerfile.worker` bilan (LibreOffice bor), aks holda tayyorlash `converter_unavailable`
-  bilan tugaydi.
 - `COVERS_BUCKET_NAME=""` — shablon, PPTX, PDF va muqovalar R2'ga emas, `backend/media/` ga
   yoziladi; `MEDIA_PUBLIC_URL=http://localhost:8000/media/` ularning URL'ini to'liq qiladi
   (frontend boshqa portda, nisbiy `/media/…` ochilmaydi).

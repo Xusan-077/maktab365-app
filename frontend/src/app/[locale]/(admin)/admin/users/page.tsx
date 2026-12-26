@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AdminOnly } from "@/components/admin/AdminOnly";
-import { UsersView } from "@/components/admin/UsersView";
+import { UsersAdminView } from "@/components/admin/UsersAdminView";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { routing } from "@/lib/i18n/routing";
 
@@ -24,7 +24,7 @@ export default async function AdminUsersPage({ params }: Props) {
   return (
     <AdminOnly>
       <Suspense fallback={<Skeleton className="h-96" />}>
-        <UsersView />
+        <UsersAdminView />
       </Suspense>
     </AdminOnly>
   );

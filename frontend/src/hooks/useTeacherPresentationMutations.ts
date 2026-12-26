@@ -49,18 +49,6 @@ export function useUploadTeacherPresentation() {
   });
 }
 
-export function useRenameTeacherPresentation() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, title }: { id: string; title: string }) =>
-      getTeacherPresentationsApi().rename(id, title),
-    onSuccess: (item) => {
-      client.setQueryData(teacherPresentationKeys.detail(item.id), item);
-      return client.invalidateQueries({ queryKey: teacherPresentationKeys.list() });
-    },
-  });
-}
-
 /** O'chirish: karta darrov yo'qoladi, xatoda qaytadi. */
 export function useDeleteTeacherPresentation() {
   const client = useQueryClient();

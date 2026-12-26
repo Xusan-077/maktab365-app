@@ -25,11 +25,10 @@ import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
+import { ASIDE_CARD } from "../edit/aside-card";
 import { EditLayout } from "../edit/EditLayout";
 import { FreeTopicSettings } from "./FreeTopicSettings";
 import { ReadinessMeter } from "./ReadinessMeter";
-
-const CARD = "border-border bg-surface flex flex-col gap-3 rounded-xl border p-4";
 
 function TryGame({ topic }: { topic: AdminGameTopic }) {
   const t = useTranslations("admin.games.topic");
@@ -92,7 +91,7 @@ function SourceCard({ topic }: { topic: AdminGameTopic }) {
   const locale = useLocale() as Locale;
   if (!topic.textbook || !topic.chapter_id) return null;
   return (
-    <section aria-labelledby="game-topic-source" className={CARD}>
+    <section aria-labelledby="game-topic-source" className={ASIDE_CARD}>
       <h2 id="game-topic-source" className="font-semibold">
         {t("title")}
       </h2>
@@ -132,7 +131,7 @@ function DangerZone({ topic, onDeleted }: { topic: AdminGameTopic; onDeleted: ()
     },
   });
   return (
-    <section aria-labelledby="game-topic-danger" className={cn(CARD, "border-danger/40")}>
+    <section aria-labelledby="game-topic-danger" className={cn(ASIDE_CARD, "border-danger/40")}>
       <h2 id="game-topic-danger" className="text-danger font-semibold">
         {t("title")}
       </h2>
@@ -200,7 +199,7 @@ export function GameTopicView({ id }: { id: string }) {
   return (
     <EditLayout
       backHref={backHref}
-      backLabel={t("back")}
+      backLabel={t(backHref === ADMIN_ROUTES.games ? "toList" : "back")}
       title={topic.title}
       badge={<TryGame topic={topic} />}
       main={
@@ -217,7 +216,7 @@ export function GameTopicView({ id }: { id: string }) {
       asideLabel={t("settings.title")}
       aside={
         <>
-          <section aria-labelledby="game-topic-readiness" className={CARD}>
+          <section aria-labelledby="game-topic-readiness" className={ASIDE_CARD}>
             <h2 id="game-topic-readiness" className="font-semibold">
               {t("readiness")}
             </h2>

@@ -4,8 +4,6 @@ import type { components } from "@/lib/api/schema";
 
 export type QuizSession = components["schemas"]["QuizSession"];
 export type QuizAnswerResult = components["schemas"]["QuizAnswer"];
-export type QuizQuestion = components["schemas"]["QuestionPublic"];
-
 /** Mavzu testi (faqat kirgan foydalanuvchi): to'g'ri javob serverda tekshiriladi. */
 export const quizApi = {
   /** Faol sessiya bo'lsa o'sha qaytadi (takror chaqirish xavfsiz). */

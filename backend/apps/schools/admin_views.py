@@ -1,4 +1,6 @@
-from django.db.models import Count, ProtectedError
+import re
+
+from django.db.models import Count, ProtectedError, Q
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
@@ -8,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts import audit
+from apps.accounts.models import Role
 from apps.core.permissions import IsRole
 
 from . import services
@@ -35,7 +38,25 @@ class SchoolInUse(APIException):
 
 
 def _schools():
-    return School.objects.select_related("district__region").annotate(students=Count("profiles"))
+    return School.objects.select_related("district__region").annotate(
+        students=Count("profiles"),
+        teachers=Count("profiles", filter=Q(profiles__user__role=Role.TEACHER)),
+    )
+
+
+def _search(text: str) -> Q:
+    """Har so'z mos kelsin: raqam («12», «12-maktab»), maktab nomi, tuman yoki viloyat."""
+    found = Q()
+    # Hudud nomlarida tutuq belgisi — «‘» (Sirg‘ali); klaviaturada odatda «'».
+    for word in re.sub(r"[\'`’ʻʼ]", "‘", text).split():
+        match = Q(name__icontains=word.replace("‘", "'")) | Q(name__icontains=word)
+        for place in ("district", "district__region"):
+            match |= Q(**{f"{place}__name__uz__icontains": word})
+            match |= Q(**{f"{place}__name__ru__icontains": word})
+        if number := re.match(r"[0-9]{1,4}(?![0-9])", word):
+            match |= Q(number=int(number[0]))
+        found &= match
+    return found
 
 
 def _get(pk) -> School:
@@ -55,16 +76,23 @@ class AdminSchoolListView(ListAPIView):
     filter_backends: list = []
 
     def get_queryset(self):
-        schools = _schools().order_by("district_id", "number")
-        district = self.request.query_params.get("district", "")
-        if district.isdecimal():
-            schools = schools.filter(district_id=int(district))
-        return schools
+        params = self.request.query_params
+        schools = _schools().filter(_search(params.get("search", "")))
+        for param, field in (("district", "district_id"), ("region", "district__region_id")):
+            if params.get(param, "").isdecimal():
+                schools = schools.filter(**{field: int(params[param])})
+        first = ["-students"] if params.get("ordering") == "-students" else []
+        return schools.order_by(*first, "district_id", "number")
 
     @extend_schema(
         operation_id="admin_schools_list",
         tags=TAGS,
-        parameters=[OpenApiParameter("district", OpenApiTypes.INT, description="Tuman kodi")],
+        parameters=[
+            OpenApiParameter("district", OpenApiTypes.INT, description="Tuman kodi"),
+            OpenApiParameter("region", OpenApiTypes.INT, description="Viloyat kodi"),
+            OpenApiParameter("search", str, description="Raqam, nom, tuman yoki viloyat"),
+            OpenApiParameter("ordering", str, enum=["-students"]),
+        ],
     )
     def get(self, request, *args, **kwargs):
         return super().get(request, *args, **kwargs)

@@ -11,6 +11,10 @@ export type AdminUserInput = Schemas["UserAdminCreateRequest"];
 export type AdminUserPatch = Schemas["PatchedUserAdminUpdateRequest"];
 export type UserRole = AdminUser["role"];
 export type UserStatus = "active" | "blocked";
+/** Ro'yxat tartibi; standart — yangi qo'shilganlar oldin. */
+export type UserSort = "newest" | "oldest" | "active" | "inactive";
+export type UsersDashboard = Schemas["UsersDashboard"];
+export type UsersDashboardPeriod = 7 | 30 | 90;
 export type AdminChapter = Schemas["Chapter"];
 export type AdminChapterInput = Schemas["ChapterRequest"];
 /** Bo'lim prezentatsiyasi (PDF slaydlar): nom, slaydlar soni, hajm; yo'q bo'lsa `null`. */
@@ -72,6 +76,9 @@ export interface UserListParams {
   search?: string;
   role?: UserRole;
   status?: UserStatus;
+  sort?: UserSort;
+  /** Maktab id (Maktablar sahifasi). */
+  school?: string;
 }
 
 export const PAGE_SIZE = 20;
