@@ -4703,6 +4703,14 @@ paths:
         maktabim, sinfim.'
       parameters:
       - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: query
         name: period
         schema:
           enum:
@@ -9913,6 +9921,10 @@ components:
         count:
           type: integer
           description: Doiradagi barcha o'quvchilar
+        page:
+          type: integer
+        page_size:
+          type: integer
         results:
           type: array
           items:
@@ -9928,6 +9940,8 @@ components:
       - home
       - me
       - missing
+      - page
+      - page_size
       - period
       - results
       - scope

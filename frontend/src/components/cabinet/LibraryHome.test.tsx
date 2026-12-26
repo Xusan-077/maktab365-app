@@ -99,7 +99,7 @@ describe("LibraryHome", () => {
     expect(action.getAttribute("href")).toBe("/textbooks/9/9-sinf-algebra/read?page=12");
   });
 
-  it("o'quvchi bo'limlari tablarda, sonlari bilan; ko'rsatkichlar bloki yo'q", async () => {
+  it("o'quvchida faqat 'Davom ettirish': tablar va ko'rsatkichlar yo'q", async () => {
     api.dashboard.mockResolvedValue(
       dashboard({
         continue: item(book("b1", "Algebra 9"), 3),
@@ -110,17 +110,15 @@ describe("LibraryHome", () => {
     );
     setup();
 
-    const library = await screen.findByTestId("student-library");
-    const tabs = screen.getAllByRole("tab").map((tab) => tab.textContent);
-    expect(tabs).toEqual([`${t.review.title}1`, `${t.goals.title}1`, `${t.saved.title}5`]);
-    expect(library.querySelector("[data-testid='review-list']")).toBeTruthy();
+    expect(await screen.findByTestId("continue-card")).toBeTruthy();
+    expect(screen.queryByRole("tab")).toBeNull();
+    expect(screen.queryByTestId("review-list")).toBeNull();
     expect(screen.queryByTestId("stat-week-opened")).toBeNull();
   });
 
-  it("'Takrorlash kerak' va 'Fanlarim' panellari dashboard javobidan chiziladi", async () => {
-    api.dashboard.mockResolvedValue(
+  it("ustoz: 'Takrorlash kerak' va 'Fanlarim' panellari dashboard javobidan", async () => {
+    api.teacherDashboard.mockResolvedValue(
       dashboard({
-        continue: item(book("b1", "Algebra 9"), 12),
         review: [item(book("b2", "Geometriya 9"), 30)],
         subjects: [
           {
@@ -134,7 +132,7 @@ describe("LibraryHome", () => {
         ],
       }),
     );
-    setup();
+    setup("ustoz");
 
     const review = await screen.findByTestId("review-list");
     expect(review.textContent).toContain("Geometriya 9");

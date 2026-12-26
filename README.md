@@ -53,7 +53,7 @@ Emailni tasdiqlash shart emas (panelda eslatma banneri yo'q). Sozlamalar → «A
 - **Maktabim** — o'z maktabi va o'z sinfi (`scope=school|class`; ustozda faqat maktab).
 - **Bellashuv** — maktablar va hududlar bellashuvi: viloyat → tuman → maktab → sinf → o'quvchilar (`GET /rating/`).
 
-Global va Maktabimda: o'z o'rni va oldingi o'ringa qancha XP qolgani, eng yaxshi uchtalik, eng yaxshi 100 tasi (0 XP ko'rsatilmaydi, lekin o'rin hisoblanadi). Profilda viloyat/tuman, maktab yoki sinf bo'lmasa, tushuntirish va «Profilni to'ldirish» (`/sozlamalar?tahrir=profil` — profil oynasi ochiq) chiqadi.
+Global va Maktabimda: o'z o'rni va oldingi o'ringa qancha XP qolgani, eng yaxshi uchtalik (faqat XP to'plaganlar) va ro'yxatdan o'tgan barcha o'quvchilar, 0 XP bo'lsa ham (100 tadan, «Yana ko'rsatish»). Tumani ko'rsatilmagan o'quvchi faqat O'zbekiston ro'yxatida. Profilda viloyat/tuman, maktab yoki sinf bo'lmasa, tushuntirish va «Profilni to'ldirish» (`/sozlamalar?tahrir=profil` — profil oynasi ochiq) chiqadi.
 
 Bellashuvda: Maktab va sinf balli — eng yaxshi 20 o'quvchi XP yig'indisi, tuman va viloyat — 100 tasi. O'quvchi «Ism F.» va unvon nishoni bilan chiqadi (ism-familiyaga o'xshamagan qiymat — «O'quvchi»). Tasdiq kutayotgan maktab o'quvchisi viloyat va tumanda hisoblanadi, maktab va sinfda emas. Natija 5 daqiqa keshlanadi.
 

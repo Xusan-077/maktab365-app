@@ -226,9 +226,8 @@ test.describe.serial("PDF darsliklar", () => {
     await card.getByRole("link", { name: "Davom ettirish" }).click();
     await expect(page).toHaveURL(/\/read\?page=3$/);
 
-    // Saqlanganlar (bosh sahifa paneli); o'quvchi menyusi `app-nav.ts` bilan bir xil.
+    // O'quvchi menyusi `app-nav.ts` bilan bir xil.
     await page.goto("/uz/student");
-    await expect(page.getByTestId("saved-books")).toContainText(TITLE);
     const menu = page
       .locator("[data-app-sidebar]")
       .getByRole("navigation", { name: "Panel menyusi" });

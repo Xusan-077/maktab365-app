@@ -642,7 +642,6 @@
       "ratingNote": "Kim oldinda?",
       "level": "Daraja",
       "levelNote": "{xp} XP to'plandi",
-      "libraryLabel": "Kutubxonam bo'limlari",
       "myLevel": "Darajam"
     }
   },
@@ -691,7 +690,7 @@
       "tipsTitle": "Tezkor maslahatlar",
       "tips": {
         "search": "Istalgan sahifada Ctrl+K (yoki /) bosib, darsliklarni tez qidiring.",
-        "bookmarks": "Darslikda «Saqlash» tugmasini bosing — u «Saqlanganlar» bo'limida turadi.",
+        "bookmarks": "Darslikda «Saqlash» tugmasini bosing — u akkauntingizda saqlanib qoladi.",
         "progress": "Oxirgi ochilgan sahifa eslab qolinadi: bosh sahifadagi «Davom ettirish» shu betga olib boradi."
       },
       "formTitle": "Bizga yozing",
@@ -5177,6 +5176,7 @@
       "class": "Sinfingiz ko'rsatilmagan. Profilga kiriting, shunda sinfdoshlaringiz bilan bellashasiz."
     },
     "fillProfile": "Profilni to'ldirish",
+    "loadMore": "Yana ko'rsatish",
     "emptyBoard": "Hali hech kim XP to'plamagan. Darslik bo'yicha test yechib, birinchi bo'ling!",
     "startQuiz": "Darsliklarga o'tish",
     "details": {
