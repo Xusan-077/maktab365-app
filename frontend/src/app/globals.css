@@ -2255,8 +2255,9 @@ html[data-reader-open] body {
   }
 }
 
-/* Bosh sahifaga kirish (`components/home/intro.ts`): karusel ekran markazida aylanib kiradi, so'ng
-   o'z joyiga tushadi va matn ko'tariladi. `play` — rasmlar kutilmoqda, `run` — o'ynayapti (3s).
+/* Bosh sahifaga kirish (`components/home/intro.ts`): kitoblar ekran markazida halqa bo'lib bir boshdan
+   teriladi, 100% bo'lgach lentadek o'ngdan karuselga oqib kiradi (`home/ring.ts`).
+   `play` — rasmlar kutilmoqda, `run` — o'ynayapti (5.3s).
    Skript ishlamay qolsa `play` holati 8 soniyadan keyin o'zi ochiladi. */
 .hero-intro-backdrop {
   display: none;
@@ -2271,14 +2272,17 @@ html:is([data-intro="play"], [data-intro="run"]) {
     position: fixed;
     inset: 0;
     z-index: 100;
-    justify-items: center;
-    align-content: start;
-    padding-top: 9vh;
-    background: #0e1830;
-    color: #fff;
-    font-size: clamp(2.25rem, 7vw, 5rem);
+    align-content: space-between;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    background: var(--color-background);
+    line-height: 1;
     font-weight: 500;
     letter-spacing: -0.04em;
+  }
+  .hero-intro-backdrop > [data-intro-count] {
+    justify-self: end;
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-variant-numeric: tabular-nums;
   }
   /* Bosish fonga tushadi: kirish o'tkazib yuboriladi, kitob ochilib ketmaydi. */
   .hero-intro .hero-wall-slot {
@@ -2306,76 +2310,59 @@ html[data-intro="play"] {
   .hero-intro .hero-intro-text > * {
     animation-name: hero-intro-show;
   }
-  .hero-intro-backdrop > span {
-    opacity: 0;
-  }
 }
 html[data-intro="run"] {
   .hero-intro-backdrop {
-    animation: hero-intro-backdrop 3s linear both;
+    animation: hero-intro-backdrop 5.3s linear both;
   }
   .hero-intro-backdrop > span {
-    animation: hero-intro-name 1.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: hero-intro-name 5.3s linear both;
   }
-  .hero-intro .hero-wall-slot {
-    animation: hero-intro-stage 3s linear both;
+  /* Halqa karusel uyasidan baland: kirish paytida kesilmaydi, kartalar chuqurlik bo'yicha tartiblanadi. */
+  .hero-intro {
+    /* Yon tomondan kesiladi: aks holda telefonda sahifa kengayib, halqa ekrandan chiqib ketadi. */
+    overflow: clip visible;
+  }
+  .hero-intro [data-testid="cover-wall"] {
+    overflow: visible;
+    transform-style: preserve-3d;
   }
   .hero-intro .hero-intro-text > * {
     animation: hero-intro-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: 2.1s;
+    animation-delay: 3.75s;
   }
   .hero-intro .hero-intro-text > :nth-child(2) {
-    animation-delay: 2.18s;
+    animation-delay: 3.83s;
   }
   .hero-intro .hero-intro-text > :nth-child(3) {
-    animation-delay: 2.26s;
+    animation-delay: 3.91s;
   }
   .hero-intro .hero-intro-text > :nth-child(4) {
-    animation-delay: 2.34s;
-  }
-}
-@keyframes hero-intro-stage {
-  0% {
-    opacity: 0;
-    transform: translateY(var(--intro-y)) scale(1.9);
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  30% {
-    opacity: 1;
-  }
-  55% {
-    transform: translateY(var(--intro-y)) scale(1.4);
-    animation-timing-function: cubic-bezier(0.65, 0, 0.25, 1);
-  }
-  100% {
-    transform: translateY(0) scale(1);
+    animation-delay: 3.99s;
   }
 }
 @keyframes hero-intro-backdrop {
   0%,
-  58% {
+  64% {
     opacity: 1;
-    animation-timing-function: ease-in-out;
   }
-  90%,
+  74%,
   100% {
     opacity: 0;
     visibility: hidden;
   }
 }
 @keyframes hero-intro-name {
-  0% {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  30%,
-  75% {
+  0%,
+  44% {
     opacity: 1;
     transform: none;
+    animation-timing-function: ease-in;
   }
+  52%,
   100% {
     opacity: 0;
-    transform: translateY(-24px);
+    transform: translateY(-16px);
   }
 }
 @keyframes hero-intro-rise {
