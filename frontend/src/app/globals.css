@@ -2255,39 +2255,143 @@ html[data-reader-open] body {
   }
 }
 
-/* Bosh sahifa halqasi (`components/home/HeroIntro`). `html[data-ring]`: `on` — WebGL bor, `live` — halqa
-   ishlayapti (eski devor yashirin, joyi qoladi); `data-intro`: `skip` | `done` — kirish animatsiyasi
-   yo'q/tugagan, halqa hero'dagi karusel o'rnida sahifa bilan birga suriladi. JS ishlamasa qoplama va
-   yashirin devor 20 soniyadan keyin o'zi ochiladi. */
-.intro-cover {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: var(--color-background);
-  animation: intro-cover-failsafe 0s 20s forwards;
+/* Bosh sahifaga kirish (`components/home/intro.ts`): karusel ekran markazida aylanib kiradi, so'ng
+   o'z joyiga tushadi va matn ko'tariladi. `play` — rasmlar kutilmoqda, `run` — o'ynayapti (3s).
+   Skript ishlamay qolsa `play` holati 8 soniyadan keyin o'zi ochiladi. */
+.hero-intro-backdrop {
+  display: none;
 }
-html[data-intro] .intro-cover {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 1;
-  background: transparent;
+/* Sahifa kirishidagi `.enter` transform'i fonni header ostiga qamab qo'yadi. */
+html[data-intro] .enter:has(.hero-intro) {
   animation: none;
 }
-html[data-ring="on"] .hero-wall-slot > * {
-  visibility: hidden;
-  animation: ring-wall-failsafe 0s 20s forwards;
+html:is([data-intro="play"], [data-intro="run"]) {
+  .hero-intro-backdrop {
+    display: grid;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    justify-items: center;
+    align-content: start;
+    padding-top: 9vh;
+    background: #0e1830;
+    color: #fff;
+    font-size: clamp(2.25rem, 7vw, 5rem);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+  /* Bosish fonga tushadi: kirish o'tkazib yuboriladi, kitob ochilib ketmaydi. */
+  .hero-intro .hero-wall-slot {
+    position: relative;
+    z-index: 101;
+    pointer-events: none;
+  }
 }
-html[data-ring="live"] .hero-wall-slot > * {
-  visibility: hidden;
+/* Hero keldi, lekin devor yo'q (kitoblar yuklanmadi) — fon ham yo'q. */
+html[data-intro]:has(#hero-title):not(:has(.hero-intro)) .hero-intro-backdrop {
+  display: none;
 }
-@keyframes intro-cover-failsafe {
-  to {
+html[data-intro="play"] {
+  .hero-intro-backdrop,
+  .hero-intro .hero-intro-text > * {
+    animation: hero-intro-failsafe 0s 8s forwards;
+  }
+  .hero-intro .hero-wall-slot,
+  .hero-intro .hero-intro-text > * {
+    opacity: 0;
+  }
+  .hero-intro .hero-wall-slot {
+    animation: hero-intro-show 0s 8s forwards;
+  }
+  .hero-intro .hero-intro-text > * {
+    animation-name: hero-intro-show;
+  }
+  .hero-intro-backdrop > span {
+    opacity: 0;
+  }
+}
+html[data-intro="run"] {
+  .hero-intro-backdrop {
+    animation: hero-intro-backdrop 3s linear both;
+  }
+  .hero-intro-backdrop > span {
+    animation: hero-intro-name 1.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .hero-intro .hero-wall-slot {
+    animation: hero-intro-stage 3s linear both;
+  }
+  .hero-intro .hero-intro-text > * {
+    animation: hero-intro-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 2.1s;
+  }
+  .hero-intro .hero-intro-text > :nth-child(2) {
+    animation-delay: 2.18s;
+  }
+  .hero-intro .hero-intro-text > :nth-child(3) {
+    animation-delay: 2.26s;
+  }
+  .hero-intro .hero-intro-text > :nth-child(4) {
+    animation-delay: 2.34s;
+  }
+}
+@keyframes hero-intro-stage {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--intro-y)) scale(1.9);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  30% {
+    opacity: 1;
+  }
+  55% {
+    transform: translateY(var(--intro-y)) scale(1.4);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.25, 1);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes hero-intro-backdrop {
+  0%,
+  58% {
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+  90%,
+  100% {
+    opacity: 0;
     visibility: hidden;
   }
 }
-@keyframes ring-wall-failsafe {
+@keyframes hero-intro-name {
+  0% {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  30%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
+@keyframes hero-intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+@keyframes hero-intro-show {
   to {
-    visibility: visible;
+    opacity: 1;
+  }
+}
+@keyframes hero-intro-failsafe {
+  to {
+    visibility: hidden;
   }
 }
 

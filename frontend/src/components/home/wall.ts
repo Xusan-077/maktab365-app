@@ -21,7 +21,7 @@ export interface WallBook {
 }
 
 /**
- * Devordagi muqovalar: kirish animatsiyasidagi halqa bilan bir xil kitoblar va bir xil tartibda
+ * Devordagi muqovalar: tanlangan kitoblar, berilgan tartibda
  * (`slugs` — `HERO_BOOK_SLUGS`); serverda topilmaganlari tashlanadi, kam bo'lsa ro'yxat takrorlanadi.
  */
 export function wallBooks(books: readonly PdfBook[], slugs: readonly string[]): WallBook[] {

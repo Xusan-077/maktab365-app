@@ -3,6 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { BookCover } from "@/components/site/BookCover";
 import { buttonVariants } from "@/components/ui/Button";
 import type { Locale } from "@/lib/i18n/config";
+import { cn } from "@/lib/utils/cn";
 import { getLocalized } from "@/lib/i18n/localized";
 import { getPathname, Link } from "@/lib/i18n/navigation";
 import { gradePath, pdfBookPath, ROUTES } from "@/lib/utils/routes";
@@ -20,9 +21,12 @@ export function HomeHero({ bookCount, books }: { bookCount: number | null; books
   return (
     <section
       aria-labelledby="hero-title"
-      className="w-full overflow-hidden pt-14 pb-16 sm:pb-20 lg:pt-20 lg:pb-28"
+      className={cn(
+        "w-full overflow-hidden pt-14 pb-16 sm:pb-20 lg:pt-20 lg:pb-28",
+        books.length > 0 && "hero-intro",
+      )}
     >
-      <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 px-4 text-center">
+      <div className="hero-intro-text mx-auto flex max-w-3xl flex-col items-center gap-5 px-4 text-center">
         <h1
           id="hero-title"
           className="text-4xl leading-[1.05] font-medium tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl"
@@ -61,6 +65,7 @@ export function HomeHero({ bookCount, books }: { bookCount: number | null; books
               <li key={grade}>
                 <Link
                   href={gradePath(grade)}
+                  prefetch={false}
                   aria-label={t("grade", { grade })}
                   className="border-border hover:border-primary-600 hover:text-link focus-visible:ring-ring/40 flex size-10 items-center justify-center rounded-full border text-sm font-semibold tabular-nums transition-colors focus-visible:ring-4 focus-visible:outline-none"
                 >
@@ -72,8 +77,9 @@ export function HomeHero({ bookCount, books }: { bookCount: number | null; books
         </nav>
       </div>
       {books.length > 0 && (
-        <div data-ring-slot className="hero-wall-slot">
+        <div className="hero-wall-slot">
           <CurvedWall
+            entrance
             label={tw("label")}
             data-testid="cover-wall"
             className="h-[calc(var(--card)*3.0)] [--card:6.5rem] sm:[--card:8rem] lg:[--card:9.5rem]"
@@ -84,6 +90,7 @@ export function HomeHero({ bookCount, books }: { bookCount: number | null; books
                 <Link
                   key={book.id}
                   href={pdfBookPath(book)}
+                  prefetch={false}
                   aria-hidden={repeated || undefined}
                   tabIndex={repeated ? -1 : undefined}
                   aria-label={tw("open", { title: subject, grade: book.grade })}
