@@ -105,7 +105,6 @@ class MeSerializer(serializers.ModelSerializer):
 
 class ProfileUpdateSerializer(serializers.Serializer):
     display_name = serializers.CharField(max_length=60, required=False)
-    avatar_url = serializers.URLField(max_length=500, required=False, allow_blank=True)
     locale = serializers.ChoiceField(choices=Locale.choices, required=False)
     grade = serializers.IntegerField(min_value=1, max_value=11, required=False, allow_null=True)
     subjects = IdListField(required=False)

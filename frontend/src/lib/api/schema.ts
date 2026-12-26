@@ -5322,7 +5322,6 @@ export interface components {
         };
         PatchedProfileUpdateRequest: {
             display_name?: string;
-            avatar_url?: string;
             locale?: components["schemas"]["LocaleEnum"];
             grade?: number | null;
             subjects?: string[];

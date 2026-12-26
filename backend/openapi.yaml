@@ -11187,13 +11187,6 @@ components:
           type: string
           minLength: 1
           maxLength: 60
-        avatar_url:
-          oneOf:
-          - type: string
-            format: uri
-            maxLength: 500
-          - type: string
-            maxLength: 0
         locale:
           $ref: '#/components/schemas/LocaleEnum'
         grade:
