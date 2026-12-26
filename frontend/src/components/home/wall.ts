@@ -4,9 +4,9 @@ import type { PdfBook } from "@/lib/pdf-books/api";
 const MIN_CARDS = 14;
 
 /** Qo'shni kartalar orasidagi burchak (gradus). */
-const STEP = 16;
+export const STEP = 16;
 /** Devor radiusi (karta eni birligida). */
-const RADIUS = 4.2;
+export const RADIUS = 4.2;
 /** Shu burchakdan narigisi ekrandan tashqarida. */
 const VISIBLE = 70;
 
@@ -46,6 +46,12 @@ export function wallBooks(books: readonly PdfBook[], slugs: readonly string[]): 
   return Array.from({ length }, (_, index) => ranked[index % ranked.length]!);
 }
 
+export interface CardStyle {
+  transform: string;
+  visibility: "visible" | "hidden";
+  opacity: string;
+}
+
 /** Kartaning markazdan uzoqligi (kartalarda), aylana bo'ylab: `[-count/2, count/2)`. */
 export function wallOffset(index: number, position: number, count: number): number {
   const half = count / 2;
@@ -53,7 +59,7 @@ export function wallOffset(index: number, position: number, count: number): numb
 }
 
 /** Egri devordagi o'rin: chetdagi kartalar tomoshabinga yaqin va markazga qaragan. */
-export function wallStyle(offset: number): { transform: string; visibility: "visible" | "hidden" } {
+export function wallStyle(offset: number): CardStyle {
   const angle = offset * STEP;
   const radians = (angle * Math.PI) / 180;
   const x = RADIUS * Math.sin(radians);
@@ -62,5 +68,6 @@ export function wallStyle(offset: number): { transform: string; visibility: "vis
   return {
     transform: `translate3d(${card(x)}, 0, ${card(z)}) rotateY(${(-angle).toFixed(2)}deg)`,
     visibility: Math.abs(angle) > VISIBLE ? "hidden" : "visible",
+    opacity: "1",
   };
 }

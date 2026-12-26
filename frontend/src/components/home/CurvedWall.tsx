@@ -2,13 +2,46 @@
 
 import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { introLead, playIntro } from "./intro";
+import { INTRO_MS, playIntro } from "./intro";
+import { ringFrame, ringOrder, ringPercent, ringShift, ringStyle } from "./ring";
 import { wallOffset, wallStyle } from "./wall";
 
 /** O'z-o'zidan aylanish tezligi (karta/soniya). */
 const DRIFT = 0.22;
 /** Shuncha piksel surilsa — bu bosish emas, aylantirish. */
 const DRAG_SLOP = 6;
+
+/** Kirish: xuddi shu kartalar avval halqa bo'lib teriladi, so'ng lentadek karuselga oqib kiradi. */
+function paintRing(
+  cards: HTMLCollection,
+  position: number,
+  progress: number,
+  lean: { x: number; y: number; toX: number; toY: number },
+) {
+  lean.x += (lean.toX - lean.x) * 0.08;
+  lean.y += (lean.toY - lean.y) * 0.08;
+  const count = cards.length;
+  const width = (cards[0] as HTMLElement).offsetWidth || 1;
+  const screen = document.documentElement;
+  const wall = cards[0]!.parentElement!.getBoundingClientRect();
+  const view = {
+    progress,
+    lean,
+    ...ringFrame(
+      screen.clientWidth / width,
+      screen.clientHeight / width,
+      (wall.top + wall.height / 2) / width,
+    ),
+  };
+  const shift = ringShift(progress, count) - position;
+  for (let index = 0; index < count; index += 1) {
+    const order = ringOrder(index, count);
+    const style = ringStyle(order + shift, order, count, view);
+    Object.assign((cards[index] as HTMLElement).style, style);
+  }
+  const counter = document.querySelector("[data-intro-count]");
+  if (counter) counter.textContent = `${ringPercent(progress)}%`;
+}
 
 /**
  * Egri 3D devor bo'lib aylanadigan qator (bosh sahifa muqovalari va unvonlari): sichqoncha yoki
@@ -35,14 +68,18 @@ export function CurvedWall({
   const stage = useRef<HTMLUListElement>(null);
   const state = useRef({ position: 0, speed: 0, held: false, paused: false, x: 0, moved: 0 });
   const introStart = useRef<number | null>(null);
+  const lean = useRef({ x: 0, y: 0, toX: 0, toY: 0 });
 
   const paint = () => {
     const cards = stage.current?.children;
     if (!cards) return;
     const playing = introStart.current !== null && document.documentElement.dataset.intro === "run";
-    const lead = playing ? introLead(performance.now() - introStart.current!) : 0;
+    if (playing) {
+      const progress = (performance.now() - introStart.current!) / INTRO_MS;
+      return paintRing(cards, state.current.position, progress, lean.current);
+    }
     for (let index = 0; index < cards.length; index += 1) {
-      const style = wallStyle(wallOffset(index, state.current.position + lead, cards.length));
+      const style = wallStyle(wallOffset(index, state.current.position, cards.length));
       Object.assign((cards[index] as HTMLElement).style, style);
     }
   };
@@ -79,9 +116,18 @@ export function CurvedWall({
 
   useEffect(() => {
     if (!entrance || !stage.current) return;
-    return playIntro(stage.current, (startedAt) => {
+    const follow = (event: globalThis.PointerEvent) => {
+      lean.current.toX = event.clientX / window.innerWidth - 0.5;
+      lean.current.toY = event.clientY / window.innerHeight - 0.5;
+    };
+    window.addEventListener("pointermove", follow, { passive: true });
+    const stop = playIntro(stage.current, (startedAt) => {
       introStart.current = startedAt;
     });
+    return () => {
+      window.removeEventListener("pointermove", follow);
+      stop();
+    };
   }, [entrance]);
 
   const cardWidth = () =>
