@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { auth } from "@/auth";
 import { adminHostRedirect } from "@/lib/auth/admin-host";
@@ -14,6 +14,7 @@ import {
   legacyGradeRedirect,
 } from "@/lib/pdf/legacy-redirect";
 import { GRADES } from "@/types/catalog";
+import { isBlockedBot } from "@/lib/seo/blocked-bots";
 import { englishPath } from "@/lib/utils/legacy-paths";
 import { pdfBookPath } from "@/lib/utils/routes";
 
@@ -96,7 +97,7 @@ async function gameTopicCheck(
  * `auth()` o'rami access muddati yaqinlashganda backend tokenlarini yangilaydi va cookie'ni yozadi.
  * Haqiqiy tekshiruv `AccountGate` da.
  */
-export default auth(async (request) => {
+const sessionProxy = auth(async (request) => {
   const { pathname, search, origin } = request.nextUrl;
   const first = pathname.split("/")[1];
   const locale = isLocale(first) ? first : defaultLocale;
@@ -151,6 +152,13 @@ export default auth(async (request) => {
   }
   return intlMiddleware(request);
 });
+
+/** Bloklangan bot `auth()` dan oldin qaytariladi: sessiya, cookie va backend so'rovlari ishlamaydi. */
+export default function proxy(request: NextRequest, context: Parameters<typeof sessionProxy>[1]) {
+  if (isBlockedBot(request.headers.get("user-agent")))
+    return new NextResponse(null, { status: 403 });
+  return sessionProxy(request, context);
+}
 
 export const config = {
   // API, Next.js ichki yo'llari va fayllar (nuqtali yo'llar) tilga bog'lanmaydi

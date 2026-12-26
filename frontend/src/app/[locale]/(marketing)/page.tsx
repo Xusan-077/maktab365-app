@@ -19,6 +19,12 @@ import { buildMetadata, splitKeywords } from "@/lib/seo/metadata";
 import { getAllBooks, getLatestBooks, getSubjects } from "@/lib/pdf-books/server";
 import { ROUTES } from "@/lib/utils/routes";
 
+/**
+ * Tillar layout'dagi `generateStaticParams` da. Nuqtali yo'llar (`/wp-login.php`, `/ads.txt`) proxy'dan
+ * o'tmay shu yerga til sifatida tushadi: `false` bo'lmasa 404 o'rniga 500 ("static to dynamic") chiqadi.
+ */
+export const dynamicParams = false;
+
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
