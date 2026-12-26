@@ -4694,6 +4694,8 @@ export interface components {
             missing: (components["schemas"]["MissingEnum"] | components["schemas"]["NullEnum"]) | null;
             /** @description Doiradagi barcha o'quvchilar */
             count: number;
+            page: number;
+            page_size: number;
             results: components["schemas"]["LeaderRow"][];
             me: components["schemas"]["LeaderStanding"] | null;
             home: components["schemas"]["RatingHome"];
@@ -11548,6 +11550,8 @@ export interface operations {
     rating_leaders: {
         parameters: {
             query?: {
+                page?: number;
+                page_size?: number;
                 /**
                  * @description * `month` - month
                  *     * `all` - all

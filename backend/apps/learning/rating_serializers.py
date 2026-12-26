@@ -124,6 +124,8 @@ class LeadersSerializer(serializers.Serializer):
         choices=MISSING, allow_null=True, help_text="Doira uchun profilda yetishmaydigan ma'lumot"
     )
     count = serializers.IntegerField(help_text="Doiradagi barcha o'quvchilar")
+    page = serializers.IntegerField()
+    page_size = serializers.IntegerField()
     results = LeaderRowSerializer(many=True)
     me = LeaderStandingSerializer(allow_null=True)
     home = RatingHomeSerializer()

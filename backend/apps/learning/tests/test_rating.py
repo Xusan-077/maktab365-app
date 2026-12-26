@@ -156,10 +156,10 @@ def test_pagination_and_validation(school):
 LEADERS = "/api/v1/rating/leaders/"
 
 
-def leaders(user, scope, period="all"):
+def leaders(user, scope, period="all", **params):
     client = APIClient()
     client.force_authenticate(user)
-    response = client.get(LEADERS, {"scope": scope, "period": period})
+    response = client.get(LEADERS, {"scope": scope, "period": period, **params})
     assert response.status_code == 200, response.content
     return response.json()
 
@@ -194,6 +194,30 @@ def test_leaders_scopes_and_my_standing(school):
     assert mine["count"] == 1
     assert mine["results"][0]["is_mine"] is True
     assert mine["me"] == {"rank": 1, "score": 30, "gap": None}
+
+
+def test_leaders_list_every_registered_student(school):
+    me = student(school, xp=30)
+    newcomer = User.objects.create_user(email="new@example.com")
+    Profile.objects.create(user=newcomer, display_name="Yangi Oquvchi")
+
+    country = leaders(newcomer, "country")
+    assert [(row["title"], row["score"], row["rank"]) for row in country["results"]] == [
+        ("Ali V.", 30, 1),
+        ("Yangi O.", 0, 2),
+    ]
+    assert country["results"][1]["area"] is None
+    assert country["me"] == {"rank": 2, "score": 0, "gap": 30}
+    assert leaders(me, "region")["count"] == 1
+
+
+def test_leaders_pages_cover_everyone_once(school):
+    users = [student(school, name=f"Ism{chr(65 + i)} Familiya") for i in range(7)]
+    student(school, name="")
+    pages = [leaders(users[0], "country", page=page, page_size=3) for page in (1, 2, 3)]
+    titles = [row["title"] for page in pages for row in page["results"]]
+    assert titles == [*(f"Ism{chr(65 + i)} F." for i in range(7)), ""]
+    assert [(page["page"], page["count"]) for page in pages] == [(1, 8), (2, 8), (3, 8)]
 
 
 def test_leaders_show_only_public_fields(school):

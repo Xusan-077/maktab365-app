@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import {
   ArrowDownToLine,
   BookOpen,
@@ -64,13 +64,21 @@ export function LeadersBoard({
 }) {
   const t = useTranslations("rating");
   // Doira almashganda tanlov chiplari joyida qoladi, eski ro'yxat xiralashib turadi.
-  const { data, isPending, isError, isPlaceholderData, refetch } = useQuery({
+  const {
+    data,
+    isPending,
+    isPlaceholderData,
+    refetch,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useInfiniteQuery({
     ...ratingQueries.leaders(scope, period),
     placeholderData: keepPreviousData,
   });
 
   if (isPending) return <Skeleton className="h-[28rem] w-full rounded-2xl" />;
-  if (isError || !data) {
+  if (!data) {
     return (
       <EmptyState
         icon={Trophy}
@@ -93,6 +101,16 @@ export function LeadersBoard({
       >
         <Board key={`${data.scope}:${data.period}`} data={data} />
       </div>
+      {hasNextPage && (
+        <Button
+          variant="secondary"
+          onClick={() => void fetchNextPage()}
+          disabled={isFetchingNextPage}
+          className="self-center"
+        >
+          {t("loadMore")}
+        </Button>
+      )}
     </div>
   );
 }
@@ -168,21 +186,6 @@ function Board({ data }: { data: Leaders }) {
   }, [data]);
 
   if (data.missing) return <Missing missing={data.missing} />;
-  if (data.results.length === 0) {
-    return (
-      <EmptyState
-        icon={Trophy}
-        action={
-          <Link href={ROUTES.cabinetTextbooks} className={buttonVariants({ size: "sm" })}>
-            <BookOpen className="size-4" aria-hidden />
-            {t("startQuiz")}
-          </Link>
-        }
-      >
-        {t("emptyBoard")}
-      </EmptyState>
-    );
-  }
 
   const label = (row: LeaderRow) => row.title || t("anonymous");
   const detail = (row: LeaderRow) => {
@@ -196,10 +199,12 @@ function Board({ data }: { data: Leaders }) {
     window.setTimeout(() => setFlash(false), 1600);
   };
   const toggle = (index: number) => setOpen((current) => (current === index ? null : index));
-  const me = data.me;
+  const top = data.results[0]?.score ?? 0;
+  // Hech kimda XP yo'q (masalan, oy boshi): o'rin va shohsupa o'rniga taklif, ro'yxat qoladi.
+  const me = top > 0 ? data.me : null;
   const myScore = me?.score ?? null;
-  const top = data.results[0]!.score;
-  const rest = data.results.slice(3);
+  const podium = data.results.slice(0, 3).filter((row) => row.score > 0);
+  const rest = data.results.slice(podium.length);
 
   return (
     <div className="flex flex-col gap-5">
@@ -215,13 +220,21 @@ function Board({ data }: { data: Leaders }) {
           />
         </div>
       )}
-      <LeaderPodium
-        rows={data.results}
-        label={label}
-        myScore={myScore}
-        open={open}
-        onToggle={toggle}
-      />
+      {podium.length > 0 ? (
+        <LeaderPodium rows={podium} label={label} myScore={myScore} open={open} onToggle={toggle} />
+      ) : (
+        <EmptyState
+          icon={Trophy}
+          action={
+            <Link href={ROUTES.cabinetTextbooks} className={buttonVariants({ size: "sm" })}>
+              <BookOpen className="size-4" aria-hidden />
+              {t("startQuiz")}
+            </Link>
+          }
+        >
+          {t("emptyBoard")}
+        </EmptyState>
+      )}
       {rest.length > 0 && (
         <ol aria-label={t("list")} className="flex flex-col gap-2" data-testid="rating-leaders">
           {rest.map((row, index) => (
@@ -233,8 +246,8 @@ function Board({ data }: { data: Leaders }) {
               detail={detail(row)}
               top={top}
               myScore={myScore}
-              open={open === index + 3}
-              onToggle={() => toggle(index + 3)}
+              open={open === index + podium.length}
+              onToggle={() => toggle(index + podium.length)}
               flash={row.is_mine && flash}
             />
           ))}

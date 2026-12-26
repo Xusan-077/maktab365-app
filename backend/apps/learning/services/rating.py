@@ -1,8 +1,9 @@
 """Reyting: viloyat → tuman → maktab → sinf → o'quvchilar va doiralar bo'yicha o'quvchilar ro'yxati.
 
 Birlik balli — eng yaxshi N o'quvchining XP yig'indisi (katta maktab soni bilan yutmasin).
-Qatnashchi: faol o'quvchi, tumani to'ldirilgan. Maktabi hali tasdiqlanmagan o'quvchi
-viloyat va tuman ballida bor, maktab va sinfda yo'q. Ro'yxatlar qisqa muddat keshlanadi.
+Qatnashchi: har bir faol o'quvchi, 0 XP bo'lsa ham; tumani yo'q o'quvchi faqat O'zbekiston
+ro'yxatida. Maktabi hali tasdiqlanmagan o'quvchi viloyat va tumanda bor, maktab va sinfda yo'q.
+Ro'yxatlar qisqa muddat keshlanadi.
 """
 
 from collections import Counter
@@ -46,7 +47,6 @@ def _scores(period: str, fields: tuple, **filters):
             user__role=Role.STUDENT,
             user__is_active=True,
             user__deleted_at__isnull=True,
-            district__isnull=False,
             **filters,
         )
         .values("user_id", *fields)
@@ -161,44 +161,40 @@ def _leader_filters(scope: str, key) -> dict:
     return {}
 
 
-def leaders(period: str, scope: str, key=None) -> dict:
-    """Doiradagi o'quvchilar: `top` — eng yaxshi 100 tasi «Ism F.» bilan, `scores` — hammasi
-    (o'rin hisoblash uchun faqat id va XP)."""
+def leaders(period: str, scope: str, key=None) -> list[dict]:
+    """Doiradagi barcha o'quvchilar (0 XP ham), «Ism F.» bilan; teng XP'da ismi yo'qlar oxirida."""
 
     def build():
         extra = LEADER_FIELDS[scope]
-        rows = list(_scores(period, ("display_name", *extra), **_leader_filters(scope, key)))
-        top = [
-            {
-                "key": row["user_id"],
-                "score": row["xp"],
-                "title": public_name(row["display_name"]),
-                "sort": (public_name(row["display_name"]), str(row["user_id"])),
-                **{field: row[field] for field in extra},
-            }
-            for row in rows[:TOP_AREA]
-        ]
-        return {"top": _ranked(top), "scores": [(row["user_id"], row["xp"]) for row in rows]}
+        rows = []
+        for row in _scores(period, ("display_name", *extra), **_leader_filters(scope, key)):
+            title = public_name(row["display_name"])
+            rows.append(
+                {
+                    "key": row["user_id"],
+                    "score": row["xp"],
+                    "title": title,
+                    "sort": (not title, title, str(row["user_id"])),
+                    **{field: row[field] for field in extra},
+                }
+            )
+        return _ranked(rows)
 
     name = ":".join(map(str, key)) if isinstance(key, tuple) else key
-    return _cached(f"{period}:leaders:{scope}:{name}", build)
+    return _cached(f"{period}:board:{scope}:{name}", build)
 
 
 def students(period: str, school, grade: int, class_letter: str) -> list[dict]:
-    return leaders(period, CLASS, (school, grade, class_letter))["top"]
+    return leaders(period, CLASS, (school, grade, class_letter))
 
 
-def leader_standing(board: dict, user_id) -> dict | None:
+def leader_standing(rows: list[dict], user_id) -> dict | None:
     """O'rin (teng XP — teng o'rin) va oldingi o'ringa yetish uchun kerakli XP."""
-    mine = next((score for key, score in board["scores"] if key == user_id), None)
+    mine = standing(rows, user_id)
     if mine is None:
         return None
-    higher = [score for _key, score in board["scores"] if score > mine]
-    return {
-        "rank": len(higher) + 1,
-        "score": mine,
-        "gap": min(higher) - mine if higher else None,
-    }
+    higher = [row["score"] for row in rows if row["score"] > mine["score"]]
+    return {**mine, "gap": min(higher) - mine["score"] if higher else None}
 
 
 def standing(rows: list[dict], key) -> dict | None:

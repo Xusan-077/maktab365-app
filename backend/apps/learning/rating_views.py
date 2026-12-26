@@ -227,7 +227,11 @@ class LeadersView(APIView):
     @extend_schema(
         operation_id="rating_leaders",
         tags=["learning"],
-        parameters=[LeadersQuerySerializer],
+        parameters=[
+            LeadersQuerySerializer,
+            OpenApiParameter("page", int),
+            OpenApiParameter("page_size", int),
+        ],
         responses=LeadersSerializer,
     )
     def get(self, request):
@@ -237,20 +241,20 @@ class LeadersView(APIView):
         home = _home(request.user)
         key, missing = _scope_key(scope, home)
         data = {"scope": scope, "period": period, "missing": missing, "home": home}
-        if missing:
-            return Response(LeadersSerializer({**data, "count": 0, "results": [], "me": None}).data)
-        board = rating.leaders(period, scope, key)
-        # 0 XP — hali qatnashmagan: o'rni hisoblanadi, lekin ro'yxatda ko'rsatilmaydi.
-        top = [row for row in board["top"] if row["score"] > 0]
+        board = [] if missing else rating.leaders(period, scope, key)
+        paginator = DefaultPagination()
+        rows = paginator.paginate_queryset(board, request, view=self)
         total_xp = dict(
-            XpEvent.objects.filter(user_id__in=[row["key"] for row in top])
+            XpEvent.objects.filter(user_id__in=[row["key"] for row in rows])
             .values_list("user_id")
             .annotate(total=Sum("amount"))
         )
-        areas = _areas(scope, top)
+        areas = _areas(scope, rows)
         data.update(
-            count=len(board["scores"]),
-            results=[_leader_row(scope, row, request.user.pk, areas, total_xp) for row in top],
+            count=len(board),
+            page=paginator.page.number,
+            page_size=paginator.get_page_size(request),
+            results=[_leader_row(scope, row, request.user.pk, areas, total_xp) for row in rows],
             me=rating.leader_standing(board, request.user.pk),
         )
         return Response(LeadersSerializer(data).data)

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { PdfBookCard } from "@/components/pdf/PdfBookCard";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PAGE_STACK } from "@/components/layout/containers";
@@ -10,6 +10,8 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import { useMe } from "@/hooks/useMe";
+import type { Locale } from "@/lib/i18n/config";
+import { getLocalized } from "@/lib/i18n/localized";
 import { Link } from "@/lib/i18n/navigation";
 import type { Dashboard, TeacherDashboard } from "@/lib/pdf-books/api";
 import { pdfQueries } from "@/lib/pdf-books/queries";
@@ -21,7 +23,6 @@ import { QuickActions } from "./QuickActions";
 import { EmptyText, Panel } from "./Panel";
 import { SavedBooks } from "./SavedBooks";
 import { StudentHero } from "./StudentHero";
-import { StudentLibrary, SubjectsList } from "./StudentLibrary";
 
 const PANEL_LIST_LIMIT = 4;
 
@@ -100,6 +101,35 @@ function ReviewPanel({ data }: { data: Dashboard }) {
   );
 }
 
+function SubjectsList({ data, base }: { data: Dashboard; base: PanelBase }) {
+  const t = useTranslations("library.subjects");
+  const locale = useLocale() as Locale;
+  return (
+    <ul className="flex flex-col gap-4" data-testid="subjects-list">
+      {data.subjects.slice(0, PANEL_LIST_LIMIT).map((subject) => (
+        <li key={subject.slug} className="flex flex-col gap-1.5">
+          <div className="flex items-baseline justify-between gap-3">
+            <Link
+              href={`${catalogPath(base)}?fan=${subject.slug}`}
+              className="font-medium hover:underline"
+            >
+              {getLocalized(subject.title, locale)}
+            </Link>
+            <span className="text-muted text-sm tabular-nums">
+              {t("progress", { read: subject.books_read, total: subject.books_total })}
+            </span>
+          </div>
+          <ProgressBar
+            value={subject.books_read}
+            max={Math.max(subject.books_total, 1)}
+            label={getLocalized(subject.title, locale)}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function SubjectsPanel({ data, base }: { data: Dashboard; base: PanelBase }) {
   const t = useTranslations("library.subjects");
   if (data.subjects.length === 0) return null;
@@ -148,8 +178,8 @@ function GradesPanel({ data, base }: { data: TeacherDashboard; base: PanelBase }
 }
 
 /**
- * Kabinet va ustoz paneli bosh sahifasi: oxirgi ochilgan darslik ("Davom ettirish"), haftalik
- * ko'rsatkichlar, takrorlash kerak kitoblar, fanlarim, rejalar va saqlanganlar. Ma'lumot
+ * Kabinet va ustoz paneli bosh sahifasi: oxirgi ochilgan darslik ("Davom ettirish"); ustozda yana
+ * haftalik ko'rsatkichlar, takrorlash kerak kitoblar, sinflar, rejalar va saqlanganlar. Ma'lumot
  * `me/dashboard/` (ustozda `me/teacher/dashboard/`) so'rovidan keladi.
  */
 export function LibraryHome({ base }: { base: PanelBase }) {
@@ -183,7 +213,7 @@ export function LibraryHome({ base }: { base: PanelBase }) {
       ) : (
         <>
           {latest ? <ContinueCard item={latest} /> : <StartCard base={base} />}
-          {teacher ? (
+          {teacher && (
             <>
               {latest && <Stats data={data} />}
               <div className="grid gap-4 lg:grid-cols-2">
@@ -201,8 +231,6 @@ export function LibraryHome({ base }: { base: PanelBase }) {
                 )}
               </div>
             </>
-          ) : (
-            <StudentLibrary data={data} />
           )}
         </>
       )}

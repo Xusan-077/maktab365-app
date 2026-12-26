@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import { MotionProvider } from "@/components/ui/motion";
 import uz from "@/lib/i18n/messages/uz.json";
+import type * as RatingApi from "@/lib/rating/api";
 import type { LeaderRow, Leaders } from "@/lib/rating/api";
 
 vi.stubGlobal(
@@ -32,18 +33,24 @@ vi.mock("@/lib/i18n/navigation", () => ({
     <a href={href}>{children}</a>
   ),
 }));
-vi.mock("@/lib/rating/api", () => ({
-  ratingQueries: {
-    leaders: (scope: string, period: string) => ({
-      queryKey: ["leaders", scope, period],
-      queryFn: () => state.leaders(scope, period),
-    }),
-    list: (params: unknown) => ({
-      queryKey: ["list", params],
-      queryFn: () => state.list(params),
-    }),
-  },
-}));
+vi.mock("@/lib/rating/api", async (importOriginal) => {
+  const { mergeLeaders, nextLeadersPage } = await importOriginal<typeof RatingApi>();
+  return {
+    ratingQueries: {
+      leaders: (scope: string, period: string) => ({
+        queryKey: ["leaders", scope, period],
+        queryFn: ({ pageParam }: { pageParam: number }) => state.leaders(scope, period, pageParam),
+        initialPageParam: 1,
+        getNextPageParam: nextLeadersPage,
+        select: mergeLeaders,
+      }),
+      list: (params: unknown) => ({
+        queryKey: ["list", params],
+        queryFn: () => state.list(params),
+      }),
+    },
+  };
+});
 
 import { RatingView } from "./RatingView";
 
@@ -76,6 +83,8 @@ const board = (over: Partial<Leaders> = {}): Leaders => ({
   period: "month",
   missing: null,
   count: 40,
+  page: 1,
+  page_size: 100,
   results: [
     row(1, "Ali V.", { area: { uz: "Samarqand viloyati" } }),
     row(2, "Vali A."),
@@ -120,7 +129,7 @@ describe("RatingView", () => {
     expect(podium.textContent).toContain("Ali V.");
     expect(screen.getByTestId("rating-scope-region").textContent).toBe("Toshkent shahri");
     expect(screen.getByTestId("rating-scope-district").textContent).toBe("Chilonzor tumani");
-    expect(state.leaders).toHaveBeenCalledWith("country", "month");
+    expect(state.leaders).toHaveBeenCalledWith("country", "month", 1);
   });
 
   it("o'z o'rni va oldingi o'ringa qancha qolgani; o'zim ro'yxatda belgilanaman", async () => {
@@ -195,10 +204,41 @@ describe("RatingView", () => {
     expect(screen.queryByRole("link", { name: t.fillProfile })).toBeNull();
   });
 
-  it("hech kim XP to'plamagan bo'lsa — birinchi bo'lishga taklif", async () => {
-    state.leaders.mockResolvedValue(board({ results: [], me: { rank: 1, score: 0, gap: null } }));
+  it("hech kim XP to'plamagan bo'lsa — taklif, lekin ro'yxatda hamma bor", async () => {
+    const results = [
+      row(1, "Ali V.", { score: 0 }),
+      row(1, "Vali A.", { score: 0, is_mine: true }),
+    ];
+    state.leaders.mockResolvedValue(board({ results, me: { rank: 1, score: 0, gap: null } }));
     setup();
     expect(await screen.findByText(t.emptyBoard)).toBeTruthy();
+    expect(screen.getByTestId("rating-leaders").children).toHaveLength(2);
+    expect(screen.queryByTestId("rating-podium")).toBeNull();
+    expect(screen.queryByTestId("rating-standing")).toBeNull();
+  });
+
+  it("0 XP o'quvchi shohsupaga chiqmaydi, ro'yxatda ko'rinadi", async () => {
+    state.leaders.mockResolvedValue(
+      board({ results: [row(1, "Ali V."), row(2, "Vali A.", { score: 0 })] }),
+    );
+    setup();
+    expect((await screen.findByTestId("rating-podium")).textContent).not.toContain("Vali A.");
+    const second = screen.getByTestId("rating-leaders").querySelector("button")!;
+    fireEvent.click(second);
+    expect(second.getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("«Yana ko'rsatish» keyingi sahifani ro'yxatga qo'shadi", async () => {
+    state.leaders.mockImplementation(async (_scope, _period, page: number) =>
+      page === 1
+        ? board({ count: 5, page_size: 4 })
+        : board({ count: 5, page_size: 4, page: 2, results: [row(5, "Nodira S.")] }),
+    );
+    setup();
+    fireEvent.click(await screen.findByRole("button", { name: t.loadMore }));
+    expect(await screen.findByText("Nodira S.")).toBeTruthy();
+    expect(screen.getByText("Sardor T.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t.loadMore })).toBeNull();
   });
 
   it("«Bellashuv»: hududlar bosqichma-bosqich, havolalar shu tabda qoladi", async () => {

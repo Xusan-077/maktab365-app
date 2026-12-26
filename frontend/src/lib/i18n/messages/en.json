@@ -642,7 +642,6 @@
       "ratingNote": "Who's ahead?",
       "level": "Level",
       "levelNote": "{xp} XP earned",
-      "libraryLabel": "My library sections",
       "myLevel": "My level"
     }
   },
@@ -691,7 +690,7 @@
       "tipsTitle": "Quick tips",
       "tips": {
         "search": "On any page press Ctrl+K (or /) to quickly search textbooks.",
-        "bookmarks": "Press “Save” on a textbook and it appears under “Saved”.",
+        "bookmarks": "Press “Save” in a textbook — it stays saved in your account.",
         "progress": "Your last opened page is remembered: “Continue” on the home page takes you there."
       },
       "formTitle": "Write to us",
@@ -5177,6 +5176,7 @@
       "class": "Your class isn't set. Add it to your profile to compete with classmates."
     },
     "fillProfile": "Complete profile",
+    "loadMore": "Show more",
     "emptyBoard": "No one has earned XP yet. Solve a textbook quiz and be the first!",
     "startQuiz": "Go to textbooks",
     "details": {
