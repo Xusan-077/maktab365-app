@@ -38,6 +38,14 @@ const MOVED: { source: string; destination: string }[] = [
   { source: `/${LOCALE}/kabinet/xaritam`, destination: "/:locale/student/textbooks" },
   // Alohida aloqa sahifasi yo'q (footer havolasi 404 berardi): murojaat formasi Yordam sahifasida
   { source: `/${LOCALE}/aloqa`, destination: "/:locale/help" },
+  // Kutubxona bo'limi olib tashlandi (2026-12-15), lekin uning sahifalari Google'dan hali bosish oladi:
+  // 404 o'rniga darsliklar katalogiga. Eski o'zbekcha (`/kutubxona`) va undan oldingi (`/kitoblar`) manzillar ham.
+  { source: `/${LOCALE}/library`, destination: "/:locale/textbooks" },
+  { source: `/${LOCALE}/library/:path*`, destination: "/:locale/textbooks" },
+  { source: `/${LOCALE}/kutubxona`, destination: "/:locale/textbooks" },
+  { source: `/${LOCALE}/kutubxona/:path*`, destination: "/:locale/textbooks" },
+  { source: `/${LOCALE}/kitoblar`, destination: "/:locale/textbooks" },
+  { source: `/${LOCALE}/kitoblar/:path*`, destination: "/:locale/textbooks" },
   // "Fanlar" sahifasi olib tashlandi: fanlar katalog filtrida (`?fan=`)
   { source: `/${LOCALE}/fanlar`, destination: "/:locale/textbooks" },
   { source: `/${LOCALE}/fanlar/:subject`, destination: "/:locale/textbooks?fan=:subject" },
