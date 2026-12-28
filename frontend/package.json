@@ -7,7 +7,6 @@
     "dev": "next dev",
     "prebuild": "node scripts/copy-pdfjs-assets.mjs",
     "build": "next build",
-    "vercel-build": "node scripts/copy-pdfjs-assets.mjs && tsx scripts/wait-for-backend.ts && next build",
     "start": "next start",
     "postinstall": "node scripts/copy-pdfjs-assets.mjs",
     "lint": "eslint .",

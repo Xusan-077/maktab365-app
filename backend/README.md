@@ -52,7 +52,7 @@ make types      # frontend/src/lib/api/schema.ts ni yangilaydi
 - **Dev qulayliklari prod'da yopiq.** `prod.py` `OTP_DEV_INBOX` va `CELERY_TASK_ALWAYS_EAGER` ni env'dan qat'i nazar `False` qiladi; `/api/v1/dev/otp/` prod'da 404 (`apps/core/tests/test_prod_settings.py`).
 
 
-## Production: Railway (backend) + Vercel (frontend) + Cloudflare R2 (PDF)
+## Production: Railway (backend) + Cloudflare Workers (frontend) + Cloudflare R2 (PDF)
 
 ### Railway env o'zgaruvchilari (backend)
 
@@ -64,11 +64,11 @@ Majburiy:
 | `SECRET_KEY` | uzun tasodifiy qiymat (kamida 50 belgi) |
 | `ALLOWED_HOSTS` | `api.maktab365.uz` (vergul bilan) |
 | `CSRF_TRUSTED_ORIGINS` | `https://api.maktab365.uz` |
-| `FRONTEND_ORIGINS` | `https://darslik365.uz,https://www.darslik365.uz,https://admin.darslik365.uz,https://darslik365.vercel.app` (CORS, vergul bilan; sxema bilan, oxirida `/` siz) |
+| `FRONTEND_ORIGINS` | `https://darslik365.uz,https://www.darslik365.uz,https://admin.darslik365.uz` (CORS, vergul bilan; sxema bilan, oxirida `/` siz) |
 | `FRONTEND_URL` | `https://maktab365.uz` (email havolalari) |
 | `DATABASE_URL` | Railway Postgres |
 | `REDIS_URL` | Railway Redis (kesh va Celery) |
-| `FORWARDED_IP_SECRET` | Vercel'dagi `BACKEND_FORWARD_SECRET` bilan bir xil, kuchli qiymat |
+| `FORWARDED_IP_SECRET` | Cloudflare'dagi `BACKEND_FORWARD_SECRET` bilan bir xil, kuchli qiymat |
 | `TRUSTED_PROXY_HOPS` | Railway proxy ortida: `1` |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | `create_admin` uchun va shu email/parol bilan login formasidan kirish (env admin, `/admin` ga tushadi); ikkalasi ham bo'sh bo'lsa env orqali kirish o'chiq. Faqat Railway env'da |
 | `AWS_STORAGE_BUCKET_NAME` | R2 bucket nomi |
@@ -91,7 +91,7 @@ Ixtiyoriy (default'lar `.env.example` da):
 Deploy: `railway.json` pre-deploy'da `scripts/predeploy.sh` (`migrate` + `seed_subjects`), web — gunicorn (Dockerfile), worker —
 `railway.worker.json`. Admin env orqali login formasidan kiradi, `create_admin` shart emas. Tartib va to'liq ro'yxat: [`../DEPLOY.md`](../DEPLOY.md).
 
-### Vercel env o'zgaruvchilari (frontend, Root Directory = `frontend`)
+### Cloudflare env o'zgaruvchilari (frontend)
 
 `NEXT_PUBLIC_API_MODE=http`, `API_URL=https://api.maktab365.uz`, `NEXT_PUBLIC_SITE_URL`, `AUTH_SECRET`, `AUTH_URL`,
 `BACKEND_FORWARD_SECRET` (Railway'dagi `FORWARDED_IP_SECRET` bilan bir xil), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
@@ -108,7 +108,7 @@ Deploy: `railway.json` pre-deploy'da `scripts/predeploy.sh` (`migrate` + `seed_s
 ```json
 [
   {
-    "AllowedOrigins": ["https://darslik365.uz", "https://www.darslik365.uz", "https://admin.darslik365.uz", "https://darslik365.vercel.app", "https://*.vercel.app"],
+    "AllowedOrigins": ["https://darslik365.uz", "https://www.darslik365.uz", "https://admin.darslik365.uz"],
     "AllowedMethods": ["GET", "HEAD", "PUT"],
     "AllowedHeaders": ["*"],
     "ExposeHeaders": ["ETag", "Content-Length", "Content-Range", "Accept-Ranges"],

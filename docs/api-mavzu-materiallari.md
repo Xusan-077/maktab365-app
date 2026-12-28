@@ -109,7 +109,7 @@ Staff. Tana bo'sh (`{}`). Javob: `200 { "blocks": [...] }`.
 }
 ```
 
-Rasm URL'lari ommaviy (CDN, `public` storage) yoki uzoq muddatli imzolangan bo'lsin. Frontend ularni `next/image unoptimized` bilan ko'rsatadi, ya'ni Vercel optimizatsiyasidan o'tmaydi.
+Rasm URL'lari ommaviy (CDN, `public` storage) yoki uzoq muddatli imzolangan bo'lsin. Frontend ularni `next/image unoptimized` bilan ko'rsatadi, ya'ni rasm optimizatsiyasidan o'tmaydi.
 
 ### `GET /api/v1/topics/{topic_id}/presentation/`
 

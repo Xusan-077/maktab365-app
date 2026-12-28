@@ -24,8 +24,8 @@ async function fetchBackendHealth(): Promise<{ health: BackendHealth | null; err
 export async function GET() {
   await connection();
   const health = buildHealth({
-    commit: process.env.VERCEL_GIT_COMMIT_SHA,
-    environment: process.env.VERCEL_ENV,
+    commit: process.env.NEXT_PUBLIC_COMMIT_SHA,
+    environment: process.env.NEXT_PUBLIC_DEPLOY_ENV,
     required: REQUIRED_API_REVISION,
     backend: await fetchBackendHealth(),
   });

@@ -1,6 +1,6 @@
 > **Eskirgan:** Kutubxona (`apps/books`, `/kutubxona`, `/admin/kutubxona`, `BOOK_PDF_MAX_BYTES`, `BOOK_OPTIMIZE_*`) olib tashlangan (`books 0010_remove_library`). Quyidagi Kutubxona haqidagi bo'limlar amal qilmaydi; sahifa rasmlari (`pages-worker`) va darsliklar PDF'iga oid qismlar o'z kuchida.
 
-# Kitoblar bo'limini deploy qilish (Railway + Vercel + R2)
+# Kitoblar bo'limini deploy qilish (Railway + Cloudflare)
 
 Umumiy deploy qoidalari: [`DEPLOY.md`](DEPLOY.md). Bu fayl faqat **Kitoblar** (`apps/books`, `/kitoblar`,
 `/admin/kutubxona`) uchun: nimani qayerga qo'yish kerak va nima uchun.
@@ -37,7 +37,7 @@ yangi URL bilan hujjatni qayta ochadi (yoki foydalanuvchi "Qayta urinish" tugmas
 | Xizmat (platforma)  | Nima ishlatadi                                              | Start command                                                             |
 | ------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `backend` (Railway) | `backend/railway.json`                                      | Dockerfile `CMD` (gunicorn). Pre-deploy: `scripts/predeploy.sh` (migrate) |
-| `frontend` (Vercel) | Root Directory = `frontend`                                 | `vercel-build` (backend tayyor bo'lguncha kutadi)                         |
+| `frontend` (Cloudflare Workers) | `frontend/wrangler.jsonc`                       | `npm run cf:build`                                                        |
 | PostgreSQL          | backend                                                     | —                                                                         |
 | R2: `PDF` bucket    | **private** — manba PDF'lar (`book-sources/`)               | —                                                                         |
 | R2: `covers` bucket | **public** + domen — muqovalar (`covers/<kitob>-<id>.webp`) | —                                                                         |
@@ -185,7 +185,7 @@ Ularni alohida ishga tushirish shart emas: backend'ning Railway pre-deploy'i (`s
 1. **R2 CORS** ni yuqoridagicha yangilang (frontend chiqishidan **oldin**, aks holda o'qish oynasi ochilmaydi).
 2. **PR → `main`**: CI yashil bo'lsin (ruff, pytest, `makemigrations --check`, openapi, frontend).
 3. **Backend** deploy (Railway avtomatik): pre-deploy migratsiyalar → health-check `/api/v1/health/`.
-4. **Frontend** (Vercel): production build backend tayyor bo'lguncha kutadi.
+4. **Frontend** (Cloudflare Workers): backend yangi versiyaga chiqqandan keyin.
 5. **Tekshiruv** (pastda).
 
 ## Deploydan keyingi tekshiruv
