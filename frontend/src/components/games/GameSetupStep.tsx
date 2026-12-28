@@ -2,7 +2,7 @@
 
 import { useEffect, useId } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { ArrowRight, Infinity as InfinityIcon, Loader2, Play } from "lucide-react";
+import { ArrowRight, Infinity as InfinityIcon, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { useSound } from "@/hooks/useSound";
@@ -24,6 +24,7 @@ import { partCount } from "@/lib/games/parts";
 import { powerTileCount } from "@/lib/games/power-ups";
 import { cn } from "@/lib/utils/cn";
 import { gameSetupSchema, TEAM_NAME_MAX, type GameSetupValues } from "@/lib/validation/game-setup";
+import { Spinner } from "@/components/ui/Spinner";
 
 const tile =
   "flex h-20 flex-col items-center justify-center gap-1.5 rounded-[20px] border-2 transition-transform duration-150 sm:h-24 focus-visible:ring-4 focus-visible:ring-game-indigo/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35 enabled:hover:-translate-y-[3px] motion-reduce:enabled:hover:translate-y-0";
@@ -251,7 +252,7 @@ export function GameSetupStep({
           className="game-press focus-visible:ring-game-indigo/50 inline-flex h-[58px] items-center justify-center gap-2.5 rounded-[18px] bg-[var(--game)] px-8 text-lg font-extrabold text-white [--press-deep:var(--game-deep)] focus-visible:ring-4 focus-visible:outline-none disabled:opacity-70 max-sm:w-full"
         >
           {pending ? (
-            <Loader2 className="size-5 animate-spin" aria-hidden />
+            <Spinner className="size-5" />
           ) : parts > 1 ? (
             <ArrowRight className="size-5" strokeWidth={2.6} aria-hidden />
           ) : (

@@ -45,7 +45,9 @@ export function Reveal({
   const delay = Math.min(index * STEP, MAX_DELAY);
 
   const hidden = reduced ? { opacity: 0 } : { opacity: 0, y: distance, filter: blur };
-  const shown = reduced ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)" };
+  // Server `prefers-reduced-motion` ni bilmaydi va HTML'ga blur/y yozadi: ular doim nolga qaytariladi,
+  // aks holda shu sozlamali foydalanuvchida matn xira qolib ketadi.
+  const shown = { opacity: 1, y: 0, filter: "blur(0px)" };
 
   return (
     <m.div
@@ -57,6 +59,7 @@ export function Reveal({
           duration: reduced ? 0.4 : large ? 1 : 0.75,
           delay,
           ease: large ? EASE_LARGE : EASE,
+          ...(reduced && { y: { duration: 0 }, filter: { duration: 0 } }),
         }
       }
       {...props}

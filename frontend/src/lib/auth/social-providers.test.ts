@@ -35,6 +35,7 @@ const session = (overrides: Partial<AuthSession["user"]> = {}): AuthSession => (
     email: "ali@example.com",
     email_verified: true,
     role: "student",
+    is_main_admin: false,
     date_joined: "2026-10-20T00:00:00Z",
     profile: {
       display_name: "Ali",

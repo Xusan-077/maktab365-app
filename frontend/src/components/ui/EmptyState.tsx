@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
+import { SeasonDecor } from "@/components/season/SeasonDecor";
 import { cn } from "@/lib/utils/cn";
 
 export interface EmptyStateProps {
@@ -20,8 +21,11 @@ export function EmptyState({ icon: Icon, children, action, className }: EmptySta
         className,
       )}
     >
-      <span className="bg-primary-soft text-link flex size-11 items-center justify-center rounded-full">
-        <Icon className="size-5" aria-hidden />
+      <span className="relative">
+        <span className="bg-primary-soft text-link flex size-11 items-center justify-center rounded-full">
+          <Icon className="size-5" aria-hidden />
+        </span>
+        <SeasonDecor kind="empty" />
       </span>
       <p className="text-muted max-w-sm text-sm text-pretty">{children}</p>
       {action}

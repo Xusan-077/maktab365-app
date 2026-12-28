@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { BookCard } from "@/components/site/BookCard";
 import { BookCardSkeleton } from "@/components/site/BookCardSkeleton";
 import { GroupCard } from "@/components/site/GroupCard";
+import { SeasonDecor } from "@/components/season/SeasonDecor";
 import { buttonVariants } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/reveal";
 import { Section, sectionLinkClass } from "@/components/ui/Section";
@@ -100,7 +101,8 @@ export function TelegramBand() {
   if (!TELEGRAM_BOT_USERNAME) return null;
   return (
     <div className="max-w-site mx-auto w-full px-4 pb-12 sm:px-8 lg:pb-20">
-      <Reveal className="border-border bg-surface flex flex-col items-center gap-6 rounded-2xl border px-6 py-9 text-center shadow-[0_24px_64px_-24px_rgb(0_0_0/0.18)] sm:px-12 sm:py-11 dark:shadow-none">
+      <Reveal className="border-border bg-surface relative flex flex-col items-center gap-6 rounded-2xl border px-6 py-9 text-center shadow-[0_24px_64px_-24px_rgb(0_0_0/0.18)] sm:px-12 sm:py-11 dark:shadow-none">
+        <SeasonDecor kind="card" />
         <div className="flex max-w-[38.75rem] flex-col items-center gap-2">
           <h2 className="text-3xl font-medium tracking-[-0.03em] text-balance sm:text-5xl">
             {t("title")}

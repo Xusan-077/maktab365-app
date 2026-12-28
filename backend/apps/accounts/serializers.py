@@ -87,12 +87,21 @@ class ProfileSerializer(serializers.ModelSerializer):
 
 
 class MeSerializer(serializers.ModelSerializer):
+    is_main_admin = serializers.BooleanField(read_only=True)
     email_verified = serializers.SerializerMethodField()
     profile = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ["id", "email", "email_verified", "role", "date_joined", "profile"]
+        fields = [
+            "id",
+            "email",
+            "email_verified",
+            "role",
+            "is_main_admin",
+            "date_joined",
+            "profile",
+        ]
         read_only_fields = fields
 
     def get_email_verified(self, user) -> bool:

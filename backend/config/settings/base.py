@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "apps.books",
     "apps.presentations",
     "apps.vocabulary",
+    "apps.site_settings",
 ]
 
 MIDDLEWARE = [

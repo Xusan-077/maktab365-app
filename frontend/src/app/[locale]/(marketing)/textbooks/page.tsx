@@ -7,8 +7,7 @@ import { CatalogFilterSheet } from "@/components/catalog/CatalogFilterSheet";
 import { CatalogFilters } from "@/components/catalog/CatalogFilters";
 import { CatalogResults } from "@/components/catalog/CatalogResults";
 import { CatalogResultsSkeleton, CatalogSkeleton } from "@/components/catalog/CatalogSkeleton";
-import { Reveal } from "@/components/ui/reveal";
-import { Breadcrumbs } from "@/components/site/Breadcrumbs";
+import { PageHero } from "@/components/site/PageHero";
 import { SectionJsonLd } from "@/components/seo/SectionJsonLd";
 import { routing } from "@/lib/i18n/routing";
 import { buildMetadata, splitKeywords } from "@/lib/seo/metadata";
@@ -94,15 +93,11 @@ async function CatalogContent({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const filters = parseCatalogFilters(await searchParams);
   const t = await getTranslations({ locale, namespace: "catalogPage" });
-  const tn = await getTranslations({ locale, namespace: "nav" });
 
   return (
     <div className="max-w-site mx-auto flex w-full flex-col gap-8 px-4 py-12 sm:px-8 lg:py-20">
       <SectionJsonLd locale={locale} name={t("title")} path={ROUTES.textbooks} />
-      <Reveal immediate className="flex flex-col gap-3">
-        <Breadcrumbs items={[{ label: tn("home"), href: ROUTES.home }, { label: t("title") }]} />
-        <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">{t("title")}</h1>
-      </Reveal>
+      <PageHero page="textbooks" title={t("title")} lead={t("lead")} />
       <div className="flex items-start gap-8 lg:gap-12">
         <aside aria-label={t("filters")} className="hidden w-[16.25rem] shrink-0 lg:block">
           <CatalogFilters key={catalogFiltersKey(filters)} filters={filters} />

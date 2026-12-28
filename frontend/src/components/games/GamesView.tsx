@@ -1,10 +1,12 @@
 "use client";
 
+import { PageHero } from "@/components/site/PageHero";
 import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Check, Dices, Gamepad2, ListFilter, Search, SearchX, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
+import { SeasonDecor } from "@/components/season/SeasonDecor";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Reveal } from "@/components/ui/reveal";
 import type { GameTopic } from "@/lib/games/api";
@@ -81,7 +83,7 @@ function CheckMark({ on }: { on: boolean }) {
 }
 
 /**
- * `/games`: chapda filtr paneli (1. fan — ro'yxat, 2. sinf — raqamlar; sonlari `facets` dan,
+ * `/games`: chapda filtr paneli (1. fan — ro'yxat, 2. sinf — raqamlar; o'yini yo'qlari `facets` bo'yicha xira,
  * telefonda panel natijalar ustida, fanlar gorizontal aylanadi), o'ngda qidiruv (300 ms) va
  * mavzu kartalari. Hammasi URL'da (`?q=&grade=&subject=`). Kartani bosish — modal, o'yinni
  * foydalanuvchi o'sha yerda tanlaydi.
@@ -146,7 +148,6 @@ export function GamesView({ basePath = ROUTES.games }: { basePath?: string }) {
 
   const facets = useQuery(gameQueries.facets(filters));
   const gradeCounts = new Map((facets.data?.grades ?? []).map((row) => [row.grade, row.count]));
-  const gradeTotal = [...gradeCounts.values()].reduce((sum, count) => sum + count, 0);
   const subjectRows = facets.data?.subjects ?? [];
   // URL'dagi fan ro'yxatda bo'lmasa ham (0 ta) qator ko'rinib, olib tashlanadigan bo'lsin.
   const subjects =
@@ -170,12 +171,6 @@ export function GamesView({ basePath = ROUTES.games }: { basePath?: string }) {
     () => new Map((facets.data?.subjects ?? []).map((row) => [row.slug, row.count])),
     [facets.data],
   );
-  // Jami — fanlar sonlaridan (ko'rinish so'rovi har fandan faqat boshini beradi).
-  const count = facets.data
-    ? filters.subject
-      ? (subjectTotals.get(filters.subject) ?? 0)
-      : Math.max(subjectTotal, items.length)
-    : items.length;
   const failed = topics.isError && !items.length;
   const filtered = Boolean(filters.grade || filters.subject || filters.q);
 
@@ -194,18 +189,13 @@ export function GamesView({ basePath = ROUTES.games }: { basePath?: string }) {
     .join(", ");
 
   return (
-    <div className="font-game text-foreground max-w-site mx-auto flex w-full flex-col gap-7 px-4 pt-8 pb-20 font-semibold sm:px-6 sm:pt-10">
-      <Reveal immediate>
-        <header className="flex flex-wrap items-end justify-between gap-5">
-          <div className="flex max-w-[680px] flex-col gap-3">
-            <h1 className="text-[32px] leading-[1.05] font-medium tracking-[-1.2px] sm:text-[44px] sm:tracking-[-1.5px]">
-              {t("title")}
-            </h1>
-            <p className="text-[17px] leading-normal text-[var(--game-text-2)] sm:text-lg">
-              {t("lead")}
-            </p>
-          </div>
-          {items.length > 1 && (
+    <div className="font-game text-foreground max-w-site mx-auto flex w-full flex-col gap-8 px-4 py-12 font-semibold sm:px-8 lg:py-20">
+      <PageHero
+        page="games"
+        title={t("title")}
+        lead={t("lead")}
+        action={
+          items.length > 1 && (
             <button
               type="button"
               onClick={playRandom}
@@ -222,9 +212,9 @@ export function GamesView({ basePath = ROUTES.games }: { basePath?: string }) {
               />
               {t("random")}
             </button>
-          )}
-        </header>
-      </Reveal>
+          )
+        }
+      />
 
       <Reveal immediate index={1}>
         <section className="flex flex-col gap-3">
@@ -273,7 +263,7 @@ export function GamesView({ basePath = ROUTES.games }: { basePath?: string }) {
             >
               <SubjectRow
                 label={t("subjectAll")}
-                count={subjectTotal}
+                empty={!subjectTotal}
                 selected={!filters.subject}
                 onClick={() => navigate({ ...filters, subject: undefined })}
               />
@@ -284,7 +274,7 @@ export function GamesView({ basePath = ROUTES.games }: { basePath?: string }) {
                     key={row.slug}
                     tone={subjectTone(row.slug)}
                     label={subjectName(row.slug)}
-                    count={row.count}
+                    empty={!row.count}
                     selected={selected}
                     onClick={() =>
                       navigate({ ...filters, subject: selected ? undefined : row.slug })
@@ -310,7 +300,6 @@ export function GamesView({ basePath = ROUTES.games }: { basePath?: string }) {
               className={cn(gradeButton(!filters.grade), "h-11 text-[15px] font-medium")}
             >
               {t("gradeAll")}
-              {facets.data && <> · {gradeTotal}</>}
             </button>
             <div className="grid grid-cols-6 gap-2 lg:grid-cols-4" data-testid="games-grades">
               {/* Sonlar kelguncha hamma sinf (sonsiz) turadi; kelgach o'yini yo'q sinflar yashiriladi. */}
@@ -325,23 +314,15 @@ export function GamesView({ basePath = ROUTES.games }: { basePath?: string }) {
                     key={grade}
                     type="button"
                     aria-pressed={selected}
-                    aria-label={facets.data ? t("gradeOption", { grade, count: n }) : undefined}
+                    aria-label={t("grade", { grade })}
                     onClick={() => navigate({ ...filters, grade: selected ? undefined : grade })}
                     className={cn(
                       gradeButton(selected),
-                      "flex h-[52px] flex-col items-center justify-center",
+                      "flex h-[52px] items-center justify-center",
                       facets.data && !n && !selected && "opacity-45",
                     )}
                   >
                     <span className="text-lg leading-tight font-medium">{grade}</span>
-                    <span
-                      className={cn(
-                        "text-[11px] font-medium",
-                        selected ? "text-white/80" : "text-muted",
-                      )}
-                    >
-                      {facets.data ? n : "\u00a0"}
-                    </span>
                   </button>
                 );
               })}
@@ -418,9 +399,6 @@ export function GamesView({ basePath = ROUTES.games }: { basePath?: string }) {
                     : heading ||
                       (filters.q ? t("resultsFor", { query: filters.q }) : t("allTopics"))}
               </h2>
-              {!topics.isPending && !failed && (
-                <span className="text-muted text-sm">{t("results", { count })}</span>
-              )}
             </div>
             {filtered && (
               <div className="flex flex-wrap items-center gap-2" data-testid="games-active-filters">
@@ -536,16 +514,16 @@ const gradeButton = (selected: boolean) =>
       : "border-border bg-surface text-foreground hover:border-game-indigo",
   );
 
-/** Fan qatori: rangli belgi (bosh harf), nom, son va tanlov doirachasi. */
+/** Fan qatori: rangli belgi (bosh harf), nom va tanlov doirachasi. */
 function SubjectRow({
   label,
-  count,
+  empty,
   selected,
   tone,
   onClick,
 }: {
   label: string;
-  count: number;
+  empty: boolean;
   selected: boolean;
   /** Yo'q — «Barcha fanlar» (brend rangi). */
   tone?: number;
@@ -562,7 +540,7 @@ function SubjectRow({
         selected
           ? "border-[var(--subject)] bg-[var(--subject-soft)]"
           : "border-border hover:bg-subtle lg:border-transparent",
-        !count && !selected && "opacity-45",
+        empty && !selected && "opacity-45",
       )}
     >
       <span
@@ -574,7 +552,6 @@ function SubjectRow({
       <span className="min-w-0 flex-1 text-[15px] font-medium whitespace-nowrap lg:truncate">
         {label}
       </span>
-      <span className="text-muted text-[13px] font-medium tabular-nums">{count}</span>
       <span className="hidden lg:contents">
         <CheckMark on={selected} />
       </span>
@@ -603,13 +580,14 @@ function StateCard({
     >
       <div
         className={cn(
-          "mx-auto mb-[18px] flex size-24 items-center justify-center rounded-2xl",
+          "relative mx-auto mb-[18px] flex size-24 items-center justify-center rounded-2xl",
           tone === "error"
             ? "bg-game-bad-soft text-game-err-dark"
             : "bg-game-banner text-game-indigo",
         )}
       >
         <Icon className="size-11" strokeWidth={2.3} aria-hidden />
+        {tone === "empty" && <SeasonDecor kind="empty" className="-bottom-4 w-80" />}
       </div>
       <h3 className="text-[22px] font-medium">{title}</h3>
       <p className="text-muted mx-auto mt-2 mb-5 max-w-[420px]">{text}</p>

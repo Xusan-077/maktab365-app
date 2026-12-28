@@ -710,83 +710,74 @@
   },
   "aboutPage": {
     "title": "Loyiha haqida",
-    "lead": "darslik365 — 1–11-sinf darsliklari onlayn, bepul, o'quvchi va o'qituvchi uchun.",
-    "points": {
-      "free": {
-        "title": "Hammasi bepul",
-        "text": "Darsliklarni o'qish uchun to'lov yo'q."
-      },
-      "topics": {
-        "title": "Sinf va fan bo'yicha",
-        "text": "Darslik sinf va fan bo'yicha topiladi va sahifa-sahifa o'qiladi; qayerda to'xtaganingiz eslab qolinadi."
-      },
-      "roles": {
-        "title": "O'quvchi va o'qituvchi uchun",
-        "text": "O'quvchi to'xtagan joyidan davom etadi, o'qituvchi kerakli darsliklarni saqlab qo'yadi."
-      },
-      "languages": {
-        "title": "Bir necha tilda",
-        "text": "O'zbek (lotin va kirill), rus va ingliz tillari."
-      }
-    },
-    "cta": "Darsliklarni ko'rish",
-    "pointsTitle": "Qisqacha",
-    "offerTitle": "Platformada nima bor",
-    "offerLead": "O'qish, mustahkamlash va takrorlash uchun kerakli hamma narsa bir joyda.",
+    "lead": "darslik365 — 1–11-sinf darsliklarini internetda bepul o'qish mumkin bo'lgan sayt. Mavzuni mustahkamlash uchun taqdimot va sinf o'yinlari ham bor.",
+    "offerTitle": "Saytda nima bor",
+    "offerLead": "Uchta asosiy bo'lim. Hammasi ro'yxatdan o'tmasdan ochiladi.",
     "offer": {
       "books": {
         "title": "Maktab darsliklari",
-        "text": "1–11-sinf darsliklari sinf va fan bo'yicha; mundarija, qidiruv va oxirgi sahifani eslab qolish."
+        "text": "Sinf va fanni tanlang, darslik shu yerning o'zida ochiladi. Mundarijadan kerakli mavzuga o'tasiz, qaysi betda to'xtaganingiz esda qoladi.",
+        "link": "Darsliklarni ko'rish"
       },
       "presentations": {
-        "title": "Interaktiv taqdimotlar",
-        "text": "Mavzular jonli slaydlarda: grafiklar, formulalar, kartalar va yakuniy test."
+        "title": "Taqdimotlar",
+        "text": "Darslik mavzulari bo'yicha tayyor slaydlar. O'zingiz ko'rib chiqing yoki darsda to'liq ekranda ko'rsating.",
+        "link": "Taqdimotlarni ko'rish"
       },
       "games": {
         "title": "Sinf o'yinlari",
-        "text": "Sirli quti, Omad charhi va Arqon tortish — butun sinf bilan jamoa bo'lib bellashish."
-      },
-      "offline": {
-        "title": "Oflayn o'qish",
-        "text": "Kerakli darslikni qurilmaga saqlab, internetsiz ham ochish mumkin."
+        "text": "Sinfni jamoalarga bo'ling va savollarga javob berib bellashing: Sirli quti, Omad charhi, Arqon tortish. Proyektorda ham qulay.",
+        "link": "O'yinlarni ko'rish"
       }
     },
     "audienceTitle": "Kim uchun",
     "audience": {
       "student": {
         "title": "O'quvchi",
-        "text": "Darsni o'qing, mavzuni test bilan tekshiring va o'yinda mustahkamlang."
+        "text": "Darsni o'qing, mavzuni test bilan tekshiring va o'yinda mustahkamlang.",
+        "link": "Darslik tanlash"
       },
       "teacher": {
         "title": "O'qituvchi",
-        "text": "Darsga tayyor materiallar: taqdimotlar, o'yinlar va o'z savollaringiz bilan o'yin."
+        "text": "Darsga tayyor taqdimot va o'yinlarni oling yoki o'z savollaringizdan o'yin tuzing.",
+        "link": "O'yin tanlash"
       },
       "parent": {
         "title": "Ota-ona",
-        "text": "Farzandingiz o'qiydigan darsliklar bepul, reklamasiz va ro'yxatdan o'tmasdan ochiladi."
+        "text": "Farzandingiz darsliklarni bepul va reklamasiz o'qiydi, ro'yxatdan o'tish shart emas.",
+        "link": "Maxfiylik siyosati"
       }
     },
-    "principlesTitle": "Bizning tamoyillar",
-    "principles": {
-      "noAds": {
-        "title": "Reklamasiz",
-        "text": "Saytda reklama va kuzatuv cookie'lari yo'q — e'tibor faqat o'qishga."
+    "factsTitle": "Bilib qo'ying",
+    "facts": {
+      "free": {
+        "title": "Bepul va reklamasiz",
+        "text": "To'lov ham, reklama ham, kuzatuv cookie'lari ham yo'q."
+      },
+      "languages": {
+        "title": "Uch tilda",
+        "text": "O'zbekcha (lotin va kirill), ruscha va inglizcha."
+      },
+      "offline": {
+        "title": "Internetsiz ham o'qiladi",
+        "text": "Kerakli darslikni oldindan qurilmangizga saqlab qo'ying."
+      },
+      "access": {
+        "title": "Telefon va kompyuterda",
+        "text": "Hech narsa o'rnatmasdan, brauzerda ochiladi."
       },
       "privacy": {
-        "title": "Maxfiylik",
-        "text": "Faqat zarur ma'lumot olinadi va sotilmaydi. Batafsil — Maxfiylik siyosatida."
+        "title": "Ma'lumotingiz sotilmaydi",
+        "text": "Faqat sayt ishlashi uchun zarur ma'lumot olinadi."
       },
       "quality": {
         "title": "Xatolarni tuzatamiz",
-        "text": "Darslikda xato topsangiz, mavzu sahifasidan xabar bering — ko'rib chiqamiz."
-      },
-      "access": {
-        "title": "Hamma uchun ochiq",
-        "text": "Telefonda ham, kompyuterda ham ishlaydi; klaviatura bilan boshqarish mumkin."
+        "text": "Darslikda xato topsangiz, mavzu sahifasidan xabar bering."
       }
     },
     "ctaTitle": "O'qishni boshlang",
     "ctaText": "Ro'yxatdan o'tish shart emas — darslikni tanlang va o'qing.",
+    "cta": "Darsliklarni ko'rish",
     "ctaHelp": "Yordam va aloqa"
   },
   "helpPage": {
@@ -1016,7 +1007,8 @@
       "decks": "Taqdimotlar",
       "vocabulary": "So'zlar bazasi",
       "more": "Yana",
-      "schools": "Maktablar"
+      "schools": "Maktablar",
+      "season": "Dizayn mavsumi"
     },
     "roles": {
       "student": "O'quvchi",
@@ -1128,7 +1120,8 @@
         "vocabulary_word": "so'z",
         "school": "maktab",
         "school_import": "maktablar ro'yxati",
-        "pending_school": "tasdiq kutayotgan maktab"
+        "pending_school": "tasdiq kutayotgan maktab",
+        "site_settings": "sayt dizayni"
       }
     },
     "books": {
@@ -2451,6 +2444,47 @@
         "days": "{count} kun",
         "xp": "{xp} XP"
       }
+    },
+    "season": {
+      "title": "Dizayn mavsumi",
+      "description": "Ochiq saytning ranglari, manzarasi va effektlari. Admin panel, kitob, test va o'yinlar ko'rinishi o'zgarmaydi.",
+      "choose": "Mavsumni tanlang",
+      "choices": {
+        "auto": "Avto",
+        "winter": "Qish",
+        "spring": "Bahor",
+        "summer": "Yoz",
+        "autumn": "Kuz"
+      },
+      "autoNow": "Oyga qarab, hozir: {season}",
+      "months": {
+        "winter": "Dekabr, yanvar, fevral",
+        "spring": "Mart, aprel, may",
+        "summer": "Iyun, iyul, avgust",
+        "autumn": "Sentabr, oktabr, noyabr"
+      },
+      "effects": "Harakatli effekt",
+      "effectsHint": "Bosh sahifada qor, gul barglari, quyosh nuri yoki xazon",
+      "save": "Saqlash",
+      "saved": "Saqlandi",
+      "unsaved": "O'zgarishlar hali saqlanmagan",
+      "delay": "Saqlangan o'zgarish saytda bir daqiqagacha ko'rinadi",
+      "previewTitle": "Namuna: {season}",
+      "themes": {
+        "light": "Yorug' rejim",
+        "dark": "Qorong'i rejim"
+      },
+      "preview": {
+        "brand": "darslik365",
+        "nav": "Darsliklar",
+        "title": "Maktab darsliklari",
+        "text": "1–11-sinf kitoblari bepul",
+        "button": "Kitob izlash",
+        "card": "Algebra, 9-sinf",
+        "cardText": "Onlayn o'qish va yuklab olish",
+        "link": "Kitobni ochish",
+        "footer": "Yordam va aloqa"
+      }
     }
   },
   "pdfBooks": {
@@ -2723,9 +2757,7 @@
       "games": {
         "title": "Darslik mavzulari bo'yicha o'yinlar",
         "lead": "Mavzuni tanlang va sinf bilan interaktiv o'yin o'ynang: Sirli quti, Omad charhi, Arqon tortish.",
-        "questions": "{count} ta savol",
-        "all": "Barcha o'yinlar",
-        "more": "Yana {count} ta mavzu"
+        "all": "Barcha o'yinlar"
       }
     },
     "controls": {
@@ -3307,7 +3339,8 @@
     "emptyGradeTitle": "{grade}-sinf darsliklari tez orada",
     "emptyGradeText": "Bu sinf darsliklari hali yuklanmagan. Boshqa sinfni tanlang yoki keyinroq qaytib keling.",
     "kind": "Turi",
-    "allKinds": "Barchasi"
+    "allKinds": "Barchasi",
+    "lead": "1–11-sinf darsliklari: sinf, fan va til bo'yicha toping va onlayn o'qing. Bepul."
   },
   "topic": {
     "title": "Mavzu",
@@ -3417,7 +3450,6 @@
       "searchPlaceholder": "Mavzu yoki darslik nomini yozing…",
       "clearSearch": "Qidiruvni tozalash",
       "grade": "{grade}-sinf",
-      "results": "{count, plural, =0 {Mavzu topilmadi} other {# ta mavzu}}",
       "empty": "Bu filtrlar bo'yicha o'yinga tayyor mavzu yo'q. Boshqa so'z yoki filtrni sinab ko'ring.",
       "resetFilters": "Filtrlarni tozalash",
       "error": "Mavzularni yuklab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.",
@@ -3436,16 +3468,12 @@
       "gradeAll": "Barcha sinflar",
       "subjectAll": "Barcha fanlar",
       "removeFilter": "Filtrni olib tashlash: {name}",
-      "badge": "{count, plural, other {# ta mavzu}} · 3 ta o'yin",
-      "badgeLoading": "3 ta o'yin",
       "filtersTitle": "Filtrlar",
       "clear": "Tozalash",
       "subjectStep": "1. Fanni tanlang",
-      "gradeStep": "2. Sinfni tanlang",
-      "gradeOption": "{grade}-sinf: {count, plural, other {# ta mavzu}}"
+      "gradeStep": "2. Sinfni tanlang"
     },
     "card": {
-      "questions": "{count} ta savol",
       "play": "O'ynash",
       "freeTopic": "Erkin mavzu",
       "gradeUnit": "sinf",
@@ -3524,7 +3552,7 @@
       "lead": "Mavzuni sinf bilan o'yin orqali mustahkamlang.",
       "unavailable": "Bu mavzuda o'yin uchun savollar hali yetarli emas.",
       "error": "O'yinlar ma'lumotini yuklab bo'lmadi.",
-      "leadTopic": "\"{topic}\" mavzusi bo'yicha · {count} ta savol"
+      "leadTopic": "\"{topic}\" mavzusi bo'yicha"
     },
     "play": {
       "exit": "O'yindan chiqish",
@@ -3695,10 +3723,7 @@
       "metaDescription": "«{topic}» mavzusi bo'yicha {grade}-sinf {subject} uchun {count} ta savolli interaktiv o'yin-test: Sirli quti, Omad charhi, Arqon tortish. Bepul, sinfda jamoa bo'lib o'ynang.",
       "metaDescriptionFree": "«{topic}» mavzusi bo'yicha {grade}-sinf uchun {count} ta savolli interaktiv o'yin-test: Sirli quti, Omad charhi, Arqon tortish. Bepul, sinfda jamoa bo'lib o'ynang.",
       "eyebrow": "{grade}-sinf · interaktiv o'yin",
-      "lead": "Shu mavzu bo'yicha {count} ta savol — uchta o'yindan birini tanlang va sinf bilan jamoa bo'lib o'ynang. Ro'yxatdan o'tish shart emas.",
-      "statQuestions": "{count} ta savol",
-      "statGames": "3 ta o'yin",
-      "statFree": "Bepul",
+      "lead": "O'yinni tanlang va sinf bilan jamoa bo'lib o'ynang. Ro'yxatdan o'tish shart emas.",
       "chooseTitle": "O'yinni tanlang",
       "playGame": "{game} — o'ynash",
       "textbookTitle": "Mavzu darsligi",
@@ -3714,9 +3739,8 @@
     },
     "groups": {
       "freeTitle": "Erkin mavzular",
-      "topics": "{count} ta mavzu",
       "textbook": "Darslik",
-      "showMore": "Yana {count} ta mavzu",
+      "showMore": "Yana ko'rsatish",
       "showLess": "Yig'ish",
       "topicsPartial": "{count}+ ta mavzu",
       "chapter": "Bob"
@@ -3803,8 +3827,6 @@
       "title": "Interaktiv taqdimotlar",
       "description": "1–11-sinf darsliklari mavzulari bo'yicha bepul interaktiv taqdimotlar: grafiklar, formulalar, kartalar va testlar. Sinf va fan bo'yicha toping."
     },
-    "badge": "{count, plural, other {# ta taqdimot}}",
-    "badgeLoading": "Taqdimotlar",
     "title": "Mavzular bo'yicha interaktiv taqdimotlar",
     "lead": "Darsliklardagi mavzular jonli slaydlarda: grafiklarni suring, formulalarni sinang va oxirida testda o'zingizni tekshiring. Bepul, ro'yxatdan o'tmasdan.",
     "filtersLabel": "Filtrlar",

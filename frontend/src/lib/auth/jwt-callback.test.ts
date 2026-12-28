@@ -30,6 +30,7 @@ const me = (overrides: Partial<Me> = {}): Me => ({
   email: "ali@example.com",
   email_verified: true,
   role: "teacher",
+  is_main_admin: false,
   date_joined: "2026-01-01T00:00:00Z",
   profile: {
     display_name: "Ali",

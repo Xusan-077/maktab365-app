@@ -18,7 +18,6 @@ import {
   getBookmarkOverrides,
   invalidateReadingData,
 } from "@/lib/pdf-books/cache";
-import { ReturnToRestorer } from "./ReturnToRestorer";
 import { usePdfGuestStore } from "@/stores/pdf-guest.store";
 
 const USER_QUERY_KEYS = [
@@ -178,7 +177,6 @@ function AuthBridge({ children }: { children: ReactNode }) {
   return (
     <>
       <Suspense fallback={null}>
-        <ReturnToRestorer />
       </Suspense>
       {children}
     </>

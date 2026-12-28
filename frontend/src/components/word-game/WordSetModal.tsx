@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { useQueries } from "@tanstack/react-query";
-import { ArrowLeft, Eye, Loader2, Play, X } from "lucide-react";
+import { ArrowLeft, Eye, Play, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useForm, useWatch } from "react-hook-form";
 import { GameDialog } from "@/components/games/GameDialog";
@@ -25,6 +25,7 @@ import {
 import { useWordGameStore } from "@/stores/word-game.store";
 import { enterFullscreen, leaveFullscreen } from "./fullscreen";
 import { Choice, iconButton, Panel, TeamsPanel } from "./setup-controls";
+import { Spinner } from "@/components/ui/Spinner";
 
 interface Values {
   mode: WordRoundMode;
@@ -237,7 +238,7 @@ export function WordSetModal({
                 className="game-press focus-visible:ring-game-indigo/50 inline-flex h-14 flex-1 items-center justify-center gap-2.5 rounded-[16px] bg-[var(--game)] px-8 text-xl font-extrabold text-white [--press-deep:var(--game-deep)] focus-visible:ring-4 focus-visible:outline-none disabled:opacity-70"
               >
                 {formState.isSubmitting ? (
-                  <Loader2 className="size-6 animate-spin" aria-hidden />
+                  <Spinner className="size-6" />
                 ) : (
                   <Play className="size-6" fill="currentColor" strokeWidth={0} aria-hidden />
                 )}
@@ -277,7 +278,7 @@ function WordTable({
   if (queries.some((query) => query.isPending)) {
     return (
       <div className="flex justify-center p-10" aria-busy>
-        <Loader2 className="size-10 animate-spin text-[var(--game)]" aria-hidden />
+        <Spinner className="size-10 text-[var(--game)]" />
       </div>
     );
   }

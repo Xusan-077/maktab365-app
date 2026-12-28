@@ -1,10 +1,11 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { ImagePlus, Loader2, X } from "lucide-react";
+import { ImagePlus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { getTeacherGamesApi } from "@/lib/teacher-games/api";
+import { Spinner } from "@/components/ui/Spinner";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
@@ -67,11 +68,7 @@ export function ImageField({ label, value, onChange }: Props) {
           disabled={busy}
           onClick={() => input.current?.click()}
         >
-          {busy ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-          ) : (
-            <ImagePlus className="size-4" aria-hidden />
-          )}
+          {busy ? <Spinner className="size-4" /> : <ImagePlus className="size-4" aria-hidden />}
           {value.path ? t("replace") : t("add")}
         </Button>
         {value.path && !busy && (

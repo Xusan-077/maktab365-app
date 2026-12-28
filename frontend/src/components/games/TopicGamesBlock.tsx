@@ -39,10 +39,7 @@ export function TopicGamesBlock({ chapterId }: { chapterId: string }) {
           </h3>
           <p className="text-muted mt-0.5 text-sm">
             {topic.data
-              ? t("topicBlock.leadTopic", {
-                  topic: topic.data.title,
-                  count: topic.data.question_count,
-                })
+              ? t("topicBlock.leadTopic", { topic: topic.data.title })
               : t("topicBlock.lead")}
           </p>
         </div>

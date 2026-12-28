@@ -3278,6 +3278,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/site-settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sayt sozlamalari: tanlangan va hozirgi mavsum */
+        get: operations["site_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Sayt sozlamalarini o'zgartirish (faqat asosiy admin) */
+        patch: operations["site_settings_update"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3771,6 +3789,8 @@ export interface components {
              */
             cover: string;
         };
+        /** @enum {string} */
+        CurrentSeasonEnum: "winter" | "spring" | "summer" | "autumn";
         Dashboard: {
             continue: components["schemas"]["PdfLibraryItem"] | null;
             subjects: components["schemas"]["DashboardSubject"][];
@@ -4787,6 +4807,7 @@ export interface components {
             readonly email: string | null;
             readonly email_verified: boolean;
             readonly role: components["schemas"]["RoleEnum"];
+            readonly is_main_admin: boolean;
             /** Format: date-time */
             readonly date_joined: string;
             readonly profile: components["schemas"]["Profile"];
@@ -5346,6 +5367,10 @@ export interface components {
         };
         PatchedSchoolNameRequest: {
             name?: string;
+        };
+        PatchedSiteSettingsRequest: {
+            season?: components["schemas"]["SeasonEnum"];
+            effects_enabled?: boolean;
         };
         /** @description Slug yaratishda beriladi, keyin o'zgarmaydi (u kitob/fan identifikatorlariga kiradi). */
         PatchedSubjectAdminRequest: {
@@ -6740,6 +6765,15 @@ export interface components {
             number: number;
             name?: string;
         };
+        /**
+         * @description * `auto` - Auto
+         *     * `winter` - Winter
+         *     * `spring` - Spring
+         *     * `summer` - Summer
+         *     * `autumn` - Autumn
+         * @enum {string}
+         */
+        SeasonEnum: "auto" | "winter" | "spring" | "summer" | "autumn";
         SessionFinishRequestRequest: {
             game_type?: string;
             topic?: string | null;
@@ -6777,6 +6811,12 @@ export interface components {
             zero: string;
             /** Positive */
             positive: string;
+        };
+        SiteSettings: {
+            season: components["schemas"]["SeasonEnum"];
+            /** @description Saytda ko'rinadigan mavsum (`auto` bo'lsa Toshkent oyi bo'yicha) */
+            readonly current_season: components["schemas"]["CurrentSeasonEnum"];
+            effects_enabled: boolean;
         };
         /**
          * @description * `title` - title
@@ -13208,6 +13248,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["School"][];
+                };
+            };
+        };
+    };
+    site_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteSettings"];
+                };
+            };
+        };
+    };
+    site_settings_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSiteSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSiteSettingsRequest"];
+                "multipart/form-data": components["schemas"]["PatchedSiteSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteSettings"];
                 };
             };
         };

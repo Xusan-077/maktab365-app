@@ -11,6 +11,7 @@ const ITEMS = [
   { key: "textbooks", href: ROUTES.textbooks },
   { key: "presentations", href: ROUTES.presentations },
   { key: "games", href: ROUTES.games },
+  { key: "about", href: ROUTES.about },
 ] as const;
 
 export interface SiteNavProps {

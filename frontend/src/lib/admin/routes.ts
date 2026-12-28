@@ -11,6 +11,8 @@ export const ADMIN_ROUTES = {
   /** «Kitoblar → Analitika» tabi. */
   stats: `${ROUTES.admin}/books?bolim=analitika`,
   users: `${ROUTES.admin}/users`,
+  /** «Dizayn mavsumi» — faqat asosiy admin. */
+  season: `${ROUTES.admin}/season`,
   messages: `${ROUTES.admin}/messages`,
   games: `${ROUTES.admin}/games`,
   /** «So'z o'yini» so'zlar bazasi. */

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { Loader2, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useTranslations } from "next-intl";
 import { AuthDivider } from "@/components/auth/AuthDivider";
@@ -11,6 +11,7 @@ import { useAuthErrorText } from "@/hooks/useAuthErrorText";
 import { useTelegramLogin } from "@/hooks/useTelegramLogin";
 import { formatCountdown } from "@/lib/auth/telegram-login";
 import { cn } from "@/lib/utils/cn";
+import { Spinner } from "@/components/ui/Spinner";
 
 const telegramButton =
   "bg-telegram inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-[15px] font-semibold text-white transition-[filter,transform] hover:brightness-95 motion-safe:active:scale-[0.98] disabled:opacity-70";
@@ -59,7 +60,7 @@ export function TelegramLoginPanel({
         role="status"
         className={cn("flex flex-col items-center gap-3 py-6 text-center", className)}
       >
-        <Loader2 className="text-telegram size-8 animate-spin" aria-hidden />
+        <Spinner className="text-telegram size-8" />
         <p className="font-medium">{t("confirming")}</p>
       </div>
     );
@@ -70,7 +71,7 @@ export function TelegramLoginPanel({
   const label = (
     <>
       {phase === "starting" || phase === "idle" ? (
-        <Loader2 className="size-5 animate-spin" aria-hidden />
+        <Spinner className="size-5" />
       ) : (
         <TelegramIcon inverted className="size-5" />
       )}

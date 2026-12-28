@@ -68,6 +68,12 @@ Ingliz va rus tili uchun so'z o'yini: `/games` da ikki til kartasi → «O'ynash
 - Test so'zlari (har til va daraja uchun 10 tadan): `docker compose exec backend python manage.py seed_vocabulary`.
 - Yangi bog'liqlik (`openpyxl`) tufayli eski dev stack'da bir marta: `docker compose up -d --build -V backend worker`.
 
+## Mavsumiy dizayn
+
+Ochiq sayt ranglari, manzarasi va bosh sahifadagi effekt mavsumga moslashadi. Admin → «Dizayn mavsumi» (`/admin/season`):
+Avto (Toshkent oyi bo'yicha), Qish, Bahor, Yoz, Kuz va effekt tugmasi. Sahifani faqat asosiy admin (`ADMIN_EMAIL` akkaunti)
+ko'radi va o'zgartiradi; boshqa adminlarga API 403 beradi. API: `GET|PATCH /api/v1/site-settings/`.
+
 ## Telegram Mini App
 
 Botda `/start` → «🚀 Darslik365 ni ochish» → sayt Telegram ichida ochiladi va roliga qarab panelga kiradi (student, teacher, admin — admin domenida). Mavjud `Identity(provider=telegram)` qayta ishlatilgan, yangi migratsiya yo'q. Oqim, himoya va **qo'lda sozlash qadamlari** (Railway `MINI_APP_URL`, `set_telegram_webhook`): [`docs/telegram-mini-app.md`](docs/telegram-mini-app.md). Env: `MINI_APP_URL` (majburiy, https), ixtiyoriy `TELEGRAM_WEBAPP_AUTH_MAX_AGE_SECONDS` (3600), `TELEGRAM_WEBAPP_THROTTLE_RATE` (60/min), `TELEGRAM_LINK_CODE_TTL_SECONDS` (300).

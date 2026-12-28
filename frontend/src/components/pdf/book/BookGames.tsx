@@ -24,7 +24,6 @@ export async function BookGames({
   if (topics.length === 0) return null;
   const t = await getTranslations("pdfBooks.page.games");
   const visible = topics.slice(0, VISIBLE_TOPICS);
-  const rest = topics.length - visible.length;
   return (
     <section aria-labelledby="book-games" data-testid="book-games" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
@@ -41,11 +40,8 @@ export async function BookGames({
               className="border-border hover:bg-subtle flex min-h-14 items-center gap-3 rounded-2xl border px-3.5 py-2.5 transition-colors"
             >
               <Gamepad2 className="text-primary-600 size-5 flex-none" aria-hidden />
-              <span className="flex min-w-0 flex-col">
-                <span className="line-clamp-2 text-sm font-medium break-words">{topic.title}</span>
-                <span className="text-muted text-sm">
-                  {t("questions", { count: topic.question_count })}
-                </span>
+              <span className="line-clamp-2 min-w-0 text-sm font-medium break-words">
+                {topic.title}
               </span>
             </Link>
           </li>
@@ -55,7 +51,7 @@ export async function BookGames({
         href={`${ROUTES.games}?${new URLSearchParams({ grade: String(grade), subject })}`}
         className="text-link self-start font-semibold hover:underline"
       >
-        {rest > 0 ? t("more", { count: rest }) : t("all")} →
+        {t("all")} →
       </Link>
     </section>
   );

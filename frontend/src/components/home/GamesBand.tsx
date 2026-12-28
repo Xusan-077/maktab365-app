@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { SeasonDecor } from "@/components/season/SeasonDecor";
 import { buttonVariants } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
 import { GAME_IDS, GAME_KEYS } from "@/lib/games/config";
@@ -15,7 +16,8 @@ export function GamesBand() {
     <Section id="home-games" centered title={t("title")} description={t("lead")}>
       <ul className="expand flex flex-col gap-4 lg:h-[28rem] lg:flex-row">
         {GAME_IDS.map((id, index) => (
-          <li key={id} data-game={GAME_KEYS[id]} className="min-w-0">
+          <li key={id} data-game={GAME_KEYS[id]} className="relative min-w-0">
+            <SeasonDecor kind="card" className="inset-x-4" />
             <Link
               href={ROUTES.games}
               className="focus-visible:ring-ring/50 group relative flex h-full flex-col gap-4 overflow-hidden rounded-[2rem] bg-(--game) p-3 text-white shadow-sm ring-1 ring-black/5 transition-shadow duration-300 hover:shadow-xl focus-visible:ring-4 focus-visible:outline-none motion-reduce:transition-none"

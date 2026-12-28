@@ -8,3 +8,10 @@ export async function AdminOnly({ children }: { children: ReactNode }) {
   if (identity?.role !== "admin") notFound();
   return children;
 }
+
+/** Faqat asosiy admin uchun sahifa: boshqa adminlarga ham 404. */
+export async function MainAdminOnly({ children }: { children: ReactNode }) {
+  const identity = await fetchStaffIdentity();
+  if (!identity?.isMainAdmin) notFound();
+  return children;
+}

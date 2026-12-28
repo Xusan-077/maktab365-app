@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
+import { SeasonDecor } from "@/components/season/SeasonDecor";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 
@@ -10,12 +11,14 @@ interface InfoCardProps {
   href?: string;
 }
 
-const cardClass = "border-border bg-surface flex h-full flex-col gap-3 rounded-2xl border p-6";
+const cardClass =
+  "border-border bg-surface relative flex h-full flex-col gap-3 rounded-2xl border p-6";
 
 /** Yassi ma'lumot kartasi (ikonka, sarlavha, matn); `href` berilsa butun karta havola. */
 export function InfoCard({ title, text, icon: Icon, href }: InfoCardProps) {
   const body = (
     <>
+      <SeasonDecor kind="card" />
       {Icon && (
         <span className="border-input-border text-primary-600 flex size-10 items-center justify-center rounded-lg border">
           <Icon className="size-5" aria-hidden />

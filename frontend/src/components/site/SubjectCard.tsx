@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { SeasonDecor } from "@/components/season/SeasonDecor";
 import { formatGrades } from "@/lib/admin/grades";
 import { Link } from "@/lib/i18n/navigation";
 import { groupColor } from "@/lib/subject-colors";
@@ -23,10 +24,11 @@ export function SubjectCard({ href, name, group, grades, className }: SubjectCar
     <Link
       href={href}
       className={cn(
-        "border-border bg-surface text-foreground hover:bg-subtle flex items-center gap-3.5 rounded-2xl border p-4 transition-colors",
+        "border-border bg-surface text-foreground hover:bg-subtle relative flex items-center gap-3.5 rounded-2xl border p-4 transition-colors",
         className,
       )}
     >
+      <SeasonDecor kind="card" />
       <span
         aria-hidden
         className={cn(

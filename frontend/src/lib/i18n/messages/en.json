@@ -710,83 +710,74 @@
   },
   "aboutPage": {
     "title": "About the project",
-    "lead": "darslik365 — grade 1–11 textbooks online, free, for students and teachers.",
-    "points": {
-      "free": {
-        "title": "Everything is free",
-        "text": "No payment for reading textbooks."
-      },
-      "topics": {
-        "title": "By grade and subject",
-        "text": "Find a textbook by grade and subject and read it page by page; the page where you stopped is remembered."
-      },
-      "roles": {
-        "title": "For students and teachers",
-        "text": "Students continue where they stopped; teachers save the textbooks they need."
-      },
-      "languages": {
-        "title": "In several languages",
-        "text": "Uzbek (Latin and Cyrillic), Russian and English."
-      }
-    },
-    "cta": "Browse textbooks",
-    "pointsTitle": "In brief",
-    "offerTitle": "What's on the platform",
-    "offerLead": "Everything for reading, practising and revising, in one place.",
+    "lead": "darslik365 is a website where you can read grade 1–11 textbooks online for free. Presentations and classroom games help reinforce each topic.",
+    "offerTitle": "What's on the site",
+    "offerLead": "Three main sections. Everything opens without signing up.",
     "offer": {
       "books": {
         "title": "School textbooks",
-        "text": "Grade 1–11 textbooks by grade and subject, with contents, search and a remembered last page."
+        "text": "Choose a grade and subject and the textbook opens right here. Jump to a topic from the contents; the page where you stopped is remembered.",
+        "link": "Browse textbooks"
       },
       "presentations": {
-        "title": "Interactive presentations",
-        "text": "Topics as live slides: graphs, formulas, cards and a final quiz."
+        "title": "Presentations",
+        "text": "Ready-made slides on textbook topics. Go through them yourself or show them full screen in class.",
+        "link": "Browse presentations"
       },
       "games": {
         "title": "Classroom games",
-        "text": "Mystery Box, Wheel of Fortune and Tug of War — compete in teams with the whole class."
-      },
-      "offline": {
-        "title": "Offline reading",
-        "text": "Save the textbook you need to your device and open it without internet."
+        "text": "Split the class into teams and compete by answering questions: Mystery Box, Wheel of Fortune, Tug of War. Works well on a projector.",
+        "link": "Browse games"
       }
     },
     "audienceTitle": "Who it's for",
     "audience": {
       "student": {
         "title": "Students",
-        "text": "Read the lesson, check the topic with a test and practise in a game."
+        "text": "Read the lesson, check the topic with a test and practise in a game.",
+        "link": "Choose a textbook"
       },
       "teacher": {
         "title": "Teachers",
-        "text": "Lesson-ready materials: presentations, games, and games with your own questions."
+        "text": "Use ready-made presentations and games, or build a game from your own questions.",
+        "link": "Choose a game"
       },
       "parent": {
         "title": "Parents",
-        "text": "Your child's textbooks open free, ad-free and without sign-up."
+        "text": "Your child reads textbooks free and without ads. No sign-up needed.",
+        "link": "Privacy policy"
       }
     },
-    "principlesTitle": "Our principles",
-    "principles": {
-      "noAds": {
-        "title": "No ads",
-        "text": "No advertising or tracking cookies — the focus stays on reading."
+    "factsTitle": "Good to know",
+    "facts": {
+      "free": {
+        "title": "Free and ad-free",
+        "text": "No payment, no advertising, no tracking cookies."
+      },
+      "languages": {
+        "title": "In three languages",
+        "text": "Uzbek (Latin and Cyrillic), Russian and English."
+      },
+      "offline": {
+        "title": "Works offline too",
+        "text": "Save the textbook you need to your device in advance."
+      },
+      "access": {
+        "title": "On phone and computer",
+        "text": "Opens in the browser with nothing to install."
       },
       "privacy": {
-        "title": "Privacy",
-        "text": "We take only the data we need and never sell it. Details are in the Privacy Policy."
+        "title": "We don't sell your data",
+        "text": "We collect only what the site needs to work."
       },
       "quality": {
         "title": "We fix mistakes",
-        "text": "Found an error in a textbook? Report it from the topic page and we will check it."
-      },
-      "access": {
-        "title": "Open to everyone",
-        "text": "Works on phone and computer and can be used with a keyboard."
+        "text": "Found an error in a textbook? Report it from the topic page."
       }
     },
     "ctaTitle": "Start reading",
     "ctaText": "No sign-up needed — pick a textbook and read.",
+    "cta": "Browse textbooks",
     "ctaHelp": "Help & contact"
   },
   "helpPage": {
@@ -1016,7 +1007,8 @@
       "decks": "Presentations",
       "vocabulary": "Word base",
       "more": "More",
-      "schools": "Schools"
+      "schools": "Schools",
+      "season": "Seasonal design"
     },
     "roles": {
       "student": "Student",
@@ -1128,7 +1120,8 @@
         "vocabulary_word": "word",
         "school": "school",
         "school_import": "school list",
-        "pending_school": "school awaiting approval"
+        "pending_school": "school awaiting approval",
+        "site_settings": "site design"
       }
     },
     "books": {
@@ -2451,6 +2444,47 @@
         "days": "{count, plural, one {# day} other {# days}}",
         "xp": "{xp} XP"
       }
+    },
+    "season": {
+      "title": "Seasonal design",
+      "description": "Colours, scenery and effects of the public site. The admin panel, books, tests and games keep their look.",
+      "choose": "Choose a season",
+      "choices": {
+        "auto": "Auto",
+        "winter": "Winter",
+        "spring": "Spring",
+        "summer": "Summer",
+        "autumn": "Autumn"
+      },
+      "autoNow": "By month, now: {season}",
+      "months": {
+        "winter": "December, January, February",
+        "spring": "March, April, May",
+        "summer": "June, July, August",
+        "autumn": "September, October, November"
+      },
+      "effects": "Motion effect",
+      "effectsHint": "Snow, petals, sun rays or falling leaves on the home page",
+      "save": "Save",
+      "saved": "Saved",
+      "unsaved": "Changes are not saved yet",
+      "delay": "A saved change appears on the site within a minute",
+      "previewTitle": "Preview: {season}",
+      "themes": {
+        "light": "Light mode",
+        "dark": "Dark mode"
+      },
+      "preview": {
+        "brand": "darslik365",
+        "nav": "Textbooks",
+        "title": "School textbooks",
+        "text": "Free books for grades 1–11",
+        "button": "Find a book",
+        "card": "Algebra, grade 9",
+        "cardText": "Read online or download",
+        "link": "Open the book",
+        "footer": "Help and contact"
+      }
     }
   },
   "pdfBooks": {
@@ -2723,9 +2757,7 @@
       "games": {
         "title": "Games for this textbook's topics",
         "lead": "Pick a topic and play with the class: Mystery box, Wheel of luck, Tug of war.",
-        "questions": "{count} questions",
-        "all": "All games",
-        "more": "{count} more topics"
+        "all": "All games"
       }
     },
     "controls": {
@@ -3307,7 +3339,8 @@
     "emptyGradeTitle": "Grade {grade} textbooks are coming soon",
     "emptyGradeText": "Textbooks for this grade haven’t been uploaded yet. Pick another grade or check back later.",
     "kind": "Type",
-    "allKinds": "All"
+    "allKinds": "All",
+    "lead": "Textbooks for grades 1–11: find them by grade, subject and language and read online. Free."
   },
   "topic": {
     "title": "Topic",
@@ -3417,7 +3450,6 @@
       "searchPlaceholder": "Type a topic or textbook name…",
       "clearSearch": "Clear search",
       "grade": "Grade {grade}",
-      "results": "{count, plural, =0 {No topics found} one {# topic} other {# topics}}",
       "empty": "No game-ready topics match these filters. Try another word or filter.",
       "resetFilters": "Reset filters",
       "error": "Couldn't load topics. Check your connection and try again.",
@@ -3436,16 +3468,12 @@
       "gradeAll": "All grades",
       "subjectAll": "All subjects",
       "removeFilter": "Remove filter: {name}",
-      "badge": "{count, plural, one {# topic} other {# topics}} · 3 games",
-      "badgeLoading": "3 games",
       "filtersTitle": "Filters",
       "clear": "Clear",
       "subjectStep": "1. Choose a subject",
-      "gradeStep": "2. Choose a grade",
-      "gradeOption": "Grade {grade}: {count, plural, one {# topic} other {# topics}}"
+      "gradeStep": "2. Choose a grade"
     },
     "card": {
-      "questions": "{count} questions",
       "play": "Play",
       "freeTopic": "Standalone topic",
       "gradeUnit": "grade",
@@ -3524,7 +3552,7 @@
       "lead": "Reinforce the topic with your class through a game.",
       "unavailable": "This topic doesn't have enough questions for a game yet.",
       "error": "Couldn't load game details.",
-      "leadTopic": "On “{topic}” · {count} questions"
+      "leadTopic": "On “{topic}”"
     },
     "play": {
       "exit": "Leave game",
@@ -3695,10 +3723,7 @@
       "metaDescription": "Interactive quiz game on “{topic}” for grade {grade} {subject}: {count} questions. Mystery box, Wheel of luck, Tug of war. Free, play in teams in class.",
       "metaDescriptionFree": "Interactive quiz game on “{topic}” for grade {grade}: {count} questions. Mystery box, Wheel of luck, Tug of war. Free, play in teams in class.",
       "eyebrow": "Grade {grade} · interactive game",
-      "lead": "{count} questions on this topic — choose one of three games and play with your class in teams. No sign-up needed.",
-      "statQuestions": "{count} questions",
-      "statGames": "3 games",
-      "statFree": "Free",
+      "lead": "Choose a game and play with your class in teams. No sign-up needed.",
       "chooseTitle": "Choose a game",
       "playGame": "Play {game}",
       "textbookTitle": "Topic textbook",
@@ -3714,9 +3739,8 @@
     },
     "groups": {
       "freeTitle": "Free topics",
-      "topics": "{count, plural, one {# topic} other {# topics}}",
       "textbook": "Textbook",
-      "showMore": "{count, plural, one {# more topic} other {# more topics}}",
+      "showMore": "Show more",
       "showLess": "Show less",
       "topicsPartial": "{count}+ topics",
       "chapter": "Chapter"
@@ -3803,8 +3827,6 @@
       "title": "Interactive presentations",
       "description": "Free interactive presentations for grade 1–11 textbook topics: graphs, formulas, cards and quizzes. Find them by grade and subject."
     },
-    "badge": "{count, plural, one {# presentation} other {# presentations}}",
-    "badgeLoading": "Presentations",
     "title": "Interactive presentations by topic",
     "lead": "Textbook topics on live slides: drag graphs, try formulas and check yourself with a quiz at the end. Free, no sign-up needed.",
     "filtersLabel": "Filters",

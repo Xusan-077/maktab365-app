@@ -1,21 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+
+import { usePathname, useSearchParams } from "next/navigation";
 import { getSession, signIn } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import { Dialog } from "@/components/ui/Dialog";
 import { useAuthErrorText } from "@/hooks/useAuthErrorText";
+import { useCompleteSignIn } from "@/hooks/useCompleteSignIn";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { GOOGLE_PROVIDER } from "@/lib/auth/config";
 import { readLoginModalRequest, withoutLoginModalParams } from "@/lib/auth/login-modal";
-import { saveReturnTo } from "@/lib/auth/return-to";
 import { ROUTES } from "@/lib/utils/routes";
 import { useAuthModalStore } from "@/stores/auth-modal.store";
 import { FormAlert } from "./FormAlert";
 import { GoogleIcon } from "./GoogleIcon";
 import { TelegramLoginPanel } from "./TelegramLoginPanel";
+import { Spinner } from "@/components/ui/Spinner";
 
 const googleButton =
   "border-input-border bg-field text-foreground hover:bg-subtle inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors disabled:opacity-70";
@@ -25,8 +26,8 @@ const googleButton =
  * admin uchun). Tartib: tepada bir qatorda Google va Telegram tugmalari, pastda «yoki QR kod orqali»
  * va QR (boshqa qurilmadagi Telegram). Google — OAuth yo'naltirish, qaytgach `/onboarding` (profili
  * bor bo'lsa proxy panelga o'tkazadi). Mobilda pastki sheet, desktopda markazda 420px karta. Yopilganda
- * ichki holat (va polling) butunlay tashlanadi. Kirgach: onboarding tugamagan bo'lsa `/onboarding`,
- * aks holda kutilgan amal (`onSuccess`) bajariladi.
+ * ichki holat (va polling) butunlay tashlanadi. Kirgach: kutilgan amal (`onSuccess`, profil tayyor
+ * bo'lsa) bajariladi va rol paneliga o'tiladi (`useCompleteSignIn`).
  */
 export function AuthModal() {
   const t = useTranslations("authModal");
@@ -38,27 +39,18 @@ export function AuthModal() {
   const error = useAuthModalStore((state) => state.error);
   const close = useAuthModalStore((state) => state.close);
   const mobile = useMediaQuery("(max-width: 767px)");
-  const router = useRouter();
   const locale = useLocale();
+  const complete = useCompleteSignIn();
 
   const onSignedIn = useCallback(async () => {
     const { onSuccess, returnTo } = useAuthModalStore.getState();
     close();
-    const user = (await getSession())?.user;
-    if (user?.onboarded === false) {
-      if (returnTo) saveReturnTo(returnTo);
-      router.push(`/${locale}${ROUTES.onboarding}`);
-      return;
-    }
-    onSuccess?.();
-    router.refresh();
-  }, [close, router, locale]);
+    if ((await getSession())?.user?.onboarded !== false) onSuccess?.();
+    await complete(returnTo);
+  }, [close, complete]);
 
   const google = () => {
     setGooglePending(true);
-    // OAuth sahifadan chiqarib yuboradi: kirgach qaytish uchun joyni eslab qolamiz.
-    const { returnTo } = useAuthModalStore.getState();
-    saveReturnTo(returnTo ?? `${window.location.pathname}${window.location.search}`);
     void signIn(GOOGLE_PROVIDER, { redirectTo: `/${locale}${ROUTES.onboarding}` });
   };
 
@@ -89,11 +81,7 @@ export function AuthModal() {
                 className={googleButton}
                 data-testid="google-login"
               >
-                {googlePending ? (
-                  <Loader2 className="size-5 animate-spin" aria-hidden />
-                ) : (
-                  <GoogleIcon className="size-5" />
-                )}
+                {googlePending ? <Spinner className="size-5" /> : <GoogleIcon className="size-5" />}
                 <span aria-hidden>{t("google")}</span>
               </button>
             }
@@ -107,13 +95,12 @@ export function AuthModal() {
 
 /**
  * `?kirish=1[&callbackUrl=…][&authError=…]` (proxy, sessiya tugashi, Google xatosi) — kirish oynasini
- * ochadi va parametrlarni URL'dan olib tashlaydi. Kirgach `callbackUrl` ga o'tiladi.
+ * ochadi va parametrlarni URL'dan olib tashlaydi. `callbackUrl` o'z paneli ichida bo'lsa, o'sha ochiladi.
  * `useSearchParams` sababli `<Suspense>` ichida ishlatiladi.
  */
 export function AuthModalUrlOpener() {
   const params = useSearchParams();
   const pathname = usePathname();
-  const router = useRouter();
 
   useEffect(() => {
     const request = readLoginModalRequest(new URLSearchParams(params.toString()));
@@ -127,9 +114,8 @@ export function AuthModalUrlOpener() {
     useAuthModalStore.getState().openModal({
       error: authError,
       returnTo: callbackUrl,
-      onSuccess: callbackUrl ? () => router.push(callbackUrl) : undefined,
     });
-  }, [params, pathname, router]);
+  }, [params, pathname]);
 
   return null;
 }

@@ -46,6 +46,11 @@ export function changesPublicContent(method: string, path: string, status: numbe
   );
 }
 
+/** Dizayn mavsumi saqlandi: ochiq sayt 60 soniyani kutmay yangilanadi (`lib/season/server.ts`). */
+export function changesSiteSettings(method: string, path: string, status: number): boolean {
+  return method === "PATCH" && path === "/api/v1/site-settings/" && status === 200;
+}
+
 /** Brauzerdan BFF'ga: oxirgi `/` siz (Next'ning 308 yo'naltirishisiz). */
 export function toBffUrl(url: string): string {
   const parsed = new URL(url);

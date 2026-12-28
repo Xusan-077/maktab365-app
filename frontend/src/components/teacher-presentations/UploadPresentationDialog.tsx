@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FileUp, Loader2 } from "lucide-react";
+import { FileUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
@@ -11,6 +11,7 @@ import { useUploadTeacherPresentation } from "@/hooks/useTeacherPresentationMuta
 import { useToast } from "@/hooks/useToast";
 import { TEACHER_PRESENTATION_LIMITS } from "@/lib/teacher-presentations/types";
 import { uploadErrorKey } from "./uploadErrors";
+import { Spinner } from "@/components/ui/Spinner";
 
 const titleFromFile = (name: string) =>
   name
@@ -143,7 +144,7 @@ function Body({ onClose }: { onClose: () => void }) {
           {t("cancel")}
         </Button>
         <Button type="submit" disabled={busy}>
-          {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
+          {busy && <Spinner className="size-4" />}
           {busy ? t("uploading") : t("submit")}
         </Button>
       </div>
