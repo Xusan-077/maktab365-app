@@ -6,7 +6,7 @@
 
 | Papka                      | Vazifasi                                                                        |
 | -------------------------- | ------------------------------------------------------------------------------- |
-| `frontend/`                | Next.js (App Router) ilovasi — Vercel'ga deploy (Root Directory = `frontend`).  |
+| `frontend/`                | Next.js (App Router) ilovasi — Cloudflare Workers'ga deploy (`npm run cf:build`).    |
 | `backend/`                 | Django + DRF API (keyingi bosqichda). `backend/openapi.yaml` — API shartnomasi. |
 | `brand/`                   | Logo to'plami (manba fayllar). Saytda `frontend/public/` nusxalari ishlatiladi. |
 | `.github/workflows/ci.yml` | CI: path filter bilan frontend va backend job'lari.                             |

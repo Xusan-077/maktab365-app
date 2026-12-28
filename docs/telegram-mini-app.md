@@ -25,7 +25,7 @@ panelga kiradi (student → `/student`, teacher → `/teacher`, admin → admin 
   Telegram'da cookie birinchi tomon. Telegram Web (iframe) uchun Auth.js cookie'lari `SameSite=None; Secure; Partitioned`
   bo'lishi kerak — hozircha qilinmagan (qaror: faqat mobil/desktop).
 
-## Qo'lda sozlash (BotFather, Railway, Vercel)
+## Qo'lda sozlash (BotFather, Railway, Cloudflare)
 
 1. **BotFather**: mavjud bot (`TELEGRAM_BOT_USERNAME`) bilan ishlaydi. Ixtiyoriy: `/setdomain` Login Widget uchun
    (Sozlamalarda ulash) — Mini App'ga kerak emas. `/mybots → Bot Settings → Menu Button` ni qo'lda emas,
@@ -33,7 +33,7 @@ panelga kiradi (student → `/student`, teacher → `/teacher`, admin → admin 
 2. **Railway (backend) env**: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` (mavjud),
    **yangi**: `MINI_APP_URL=https://darslik365.uz/uz/tg` (https majburiy; kanonik domen + til, qo'shimcha yo'naltirishsiz). Ixtiyoriy: `TELEGRAM_WEBAPP_AUTH_MAX_AGE_SECONDS`,
    `TELEGRAM_LINK_CODE_TTL_SECONDS`, `TELEGRAM_WEBAPP_THROTTLE_RATE` (standart 60/daq; `/tg` har ochilganda kiradi).
-3. **Vercel (frontend) env**: o'zgarish kerak emas (`ADMIN_URL` mavjud bo'lsa shu ishlatiladi).
+3. **Cloudflare (frontend) env**: o'zgarish kerak emas (`ADMIN_URL` mavjud bo'lsa shu ishlatiladi).
 4. Deploy'dan keyin webhook va menu tugmasini o'rnating (predeploy `--auto` buni o'zi ham qiladi):
    `python manage.py set_telegram_webhook https://<backend-domen>` — `setWebhook` + `setChatMenuButton`.
 5. Tekshiruv: botda `/start` → tugma → Mini App ochiladi; ulanmagan akkaunt uchun kod oling va kiriting.

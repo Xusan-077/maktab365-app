@@ -83,7 +83,7 @@ Botda `/start` → «🚀 Darslik365 ni ochish» → sayt Telegram ichida ochila
 Sahifa manzillari inglizcha (`/student`, `/teacher`, `/textbooks`, `…/read`, `/library`). Eski o'zbekcha havolalar `frontend/src/lib/utils/legacy-paths.ts` orqali 308 bilan yo'naltiriladi. Quyidagi matnda eski nomlar uchrasa, yangisi shu jadvalda.
 
 - **To'liq qo'llanma: [`DEPLOY.md`](DEPLOY.md)** — oqim (main = prod, PR → preview), tartib (backend → frontend), env ro'yxati, qo'lda sozlamalar va zaxira.
-- **Vercel:** Project Settings → General → **Root Directory = `frontend`**, Production Branch = `main`. Build buyrug'i avtomatik (`vercel-build`: avval backend tayyorligini kutadi, keyin `next build`).
+- **Cloudflare Workers:** `main` ga push'da Workers Builds (`darslik365`) `frontend/` ni o'zi build va deploy qiladi (`npm run cf:build`, sozlama — `frontend/wrangler.jsonc`).
 - **Railway:** servis Root Directory = `backend`; `backend/railway.json` (web: pre-deploy `migrate` + `seed_subjects`, health-check `/api/v1/health/`) va `backend/railway.worker.json` (Celery).
 - **Tekshiruv:** `GET /api/v1/health/` (backend) va `GET /api/health` (frontend) commit va `api_revision` ni ko'rsatadi; `make deploy-check`.
 - Muhit o'zgaruvchilari `frontend/.env.example` da keltirilgan.
@@ -123,7 +123,7 @@ Sahifa manzillari inglizcha (`/student`, `/teacher`, `/textbooks`, `…/read`, `
 
 **M11 (PDF darsliklar):** admin `/admin/kitoblar` — sinf → fan → nom va PDF (progress bilan yuklash, muqova 1-sahifadan adminning brauzerida pdf.js bilan), tahrirlash, faylni almashtirish, nashr/yashirish (yashirish va o'chirish faqat admin), audit. Ochiq: `/darsliklar` (sinf → fan → kitoblar) va `/darsliklar/<id>?page=N` (sahifa-sahifa o'qish: ◀ ▶, "12 / 240" maydoni, ←/→, mobilda swipe). Backend: `PdfBook` (`apps/content`), `PdfReadProgress` (`apps/learning`); admin `/api/v1/admin/pdf-books/…`, ochiq `/api/v1/pdf-books/…`, `me/pdf-progress/`; mehmon pozitsiyasi `merge-guest-data/` (`pdf_progress`) orqali birlashadi (qoida: `contracts/fixtures/merge-pdf-progress.json`).
 
-- **Saqlash:** prod'da S3-mos (Cloudflare R2): brauzer faylni multipart bilan **to'g'ridan-to'g'ri** R2'ga yuklaydi va imzolangan URL (`PDF_SIGNED_URL_SECONDS`, default 15 daq) bilan Range orqali o'qiydi — baytlar Vercel BFF'dan o'tmaydi (4.5 MB cheklov). Dev'da (`AWS_STORAGE_BUCKET_NAME` bo'sh) fayl backend orqali (`media/`, Range qo'llab-quvvatlanadi, BFF orqali).
+- **Saqlash:** prod'da S3-mos (Cloudflare R2): brauzer faylni multipart bilan **to'g'ridan-to'g'ri** R2'ga yuklaydi va imzolangan URL (`PDF_SIGNED_URL_SECONDS`, default 15 daq) bilan Range orqali o'qiydi — baytlar BFF'dan o'tmaydi. Dev'da (`AWS_STORAGE_BUCKET_NAME` bo'sh) fayl backend orqali (`media/`, Range qo'llab-quvvatlanadi, BFF orqali).
 - **Admin:** `python manage.py create_admin` (`ADMIN_EMAIL`/`ADMIN_PASSWORD` env'dan; bo'sh bo'lsa xato; idempotent). Qiymatlar kodda/Git'da yo'q. Shu juftlik bilan login formasidan ham kiriladi (M13).
 - **Env/R2 CORS:** `backend/.env.example` (PDF_* kalitlari) va `backend/README.md`.
 

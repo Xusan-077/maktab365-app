@@ -29,12 +29,6 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
 ## Google orqali kirish (Auth.js)
 
 Login ixtiyoriy: sayt accountsiz ham ishlaydi. Faqat `/kabinet`, `/ustoz`, `/sozlamalar` sessiya talab qiladi (`src/proxy.ts`).
@@ -51,6 +45,6 @@ Login ixtiyoriy: sayt accountsiz ham ishlaydi. Faqat `/kabinet`, `/ustoz`, `/soz
 
 Rol va profil hozircha mock API orqali brauzer `localStorage` ida saqlanadi (`maktab365-mock-db`); DRF tayyor bo'lganda `HttpApi.saveProfile` / `getMe` yoziladi.
 
-## Deploy (Vercel)
+## Deploy (Cloudflare Workers)
 
-Monorepo: Vercel loyihasida **Root Directory = `frontend`** qilib belgilang. Buyruqlar shu papkada ishlaydi (`npm install`, `npm run dev`, `npm run build`, `npm test`).
+Monorepo: `main` ga push'da Workers Builds shu papkani `npm run cf:build` bilan build qiladi (batafsil: `../DEPLOY.md`). Buyruqlar shu papkada ishlaydi (`npm install`, `npm run dev`, `npm run build`, `npm test`).
