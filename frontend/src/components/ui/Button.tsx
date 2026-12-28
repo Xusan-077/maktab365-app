@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
-import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import { Spinner } from "./Spinner";
 
 export type ButtonVariant =
   | "primary"
@@ -18,7 +18,8 @@ const base =
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800",
+  primary:
+    "season-button relative bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800",
   secondary: "border border-input-border bg-field text-foreground hover:bg-subtle",
   /** `secondary` dan farqi: foni va soyasi yo'q. */
   outline: "border border-border bg-transparent text-foreground hover:bg-subtle",
@@ -73,7 +74,7 @@ export function Button({
       className={buttonVariants({ variant, size, className })}
       {...props}
     >
-      {loading && <Loader2 className="size-4 animate-spin" aria-hidden />}
+      {loading && <Spinner className="size-4" />}
       {children}
     </button>
   );

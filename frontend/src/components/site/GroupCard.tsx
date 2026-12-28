@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
+import { SeasonDecor } from "@/components/season/SeasonDecor";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { Link } from "@/lib/i18n/navigation";
@@ -38,10 +39,11 @@ export function GroupCard({ group, subjects, href, className }: GroupCardProps) 
     <Link
       href={href}
       className={cn(
-        "border-border bg-surface text-foreground hover:bg-subtle flex min-h-[11.875rem] flex-col gap-4 rounded-2xl border p-6 transition-colors",
+        "border-border bg-surface text-foreground hover:bg-subtle relative flex min-h-[11.875rem] flex-col gap-4 rounded-2xl border p-6 transition-colors",
         className,
       )}
     >
+      <SeasonDecor kind="card" />
       <span
         aria-hidden
         className={cn(

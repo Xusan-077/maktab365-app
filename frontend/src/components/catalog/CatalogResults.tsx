@@ -18,6 +18,7 @@ import {
 import { getCatalogPage, getSubjects } from "@/lib/pdf-books/server";
 import { ROUTES } from "@/lib/utils/routes";
 import { CatalogSort } from "./CatalogSort";
+import { SeasonDecor } from "@/components/season/SeasonDecor";
 import { CatalogTopicHits } from "./CatalogTopicHits";
 
 const GRID = "grid grid-cols-2 gap-x-5 gap-y-8 min-[560px]:grid-cols-3 xl:grid-cols-4";
@@ -116,6 +117,7 @@ export async function CatalogResults({
     filters.groups.length === 0;
   const emptyState = (
     <div role="status" className="flex flex-col items-start gap-3 py-8">
+      <SeasonDecor kind="empty" className="static translate-x-0" />
       <h2 className="text-xl font-medium tracking-tight">
         {gradeOnly ? t("emptyGradeTitle", { grade: filters.grade ?? 0 }) : t("emptyTitle")}
       </h2>

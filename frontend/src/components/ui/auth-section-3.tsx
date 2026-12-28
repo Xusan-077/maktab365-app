@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
+import { CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { m } from "framer-motion";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
@@ -11,6 +11,7 @@ import { Logo } from "@/components/layout/Logo";
 import { useAuthErrorText } from "@/hooks/useAuthErrorText";
 import { cn } from "@/lib/utils/cn";
 import { loginSchema, type LoginValues } from "@/lib/validation/auth";
+import { Spinner } from "@/components/ui/Spinner";
 
 const FlutedGlass = dynamic(
   () => import("@paper-design/shaders-react").then((mod) => mod.FlutedGlass),
@@ -178,7 +179,7 @@ export default function AuthSectionThree({
                     </>
                   ) : (
                     <>
-                      {isSubmitting && <Loader2 className="size-4 animate-spin" aria-hidden />}
+                      {isSubmitting && <Spinner className="size-4" />}
                       {t("submit")}
                     </>
                   )}

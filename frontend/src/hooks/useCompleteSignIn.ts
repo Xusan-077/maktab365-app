@@ -3,11 +3,15 @@ import { useRouter } from "next/navigation";
 import { getSession } from "next-auth/react";
 import { useLocale } from "next-intl";
 import { broadcastSessionEvent } from "@/lib/auth/session-sync";
-import { dashboardPath, ROUTES, safeCallbackPath } from "@/lib/utils/routes";
+import { appBaseOfPath, dashboardPath, ROUTES, safeCallbackPath } from "@/lib/utils/routes";
+
+/** `path` (til prefiksisiz) shu rolning panelidami (yoki umumiy sozlamalar). */
+const isOwnPanel = (path: string, role: "student" | "teacher") =>
+  path === ROUTES.settings || appBaseOfPath(path) === appBaseOfPath(dashboardPath(role));
 
 /**
- * Kirish/ro'yxatdan o'tishdan keyingi sahifa: onboarding tugamagan → `/onboarding`,
- * aks holda `callbackUrl` (shu saytniki bo'lsa) yoki rolga mos panel.
+ * Kirishdan keyingi sahifa — doim rolga mos panel (onboarding tugamagan → `/onboarding`).
+ * `callbackUrl` faqat shu panel ichida bo'lsa saqlanadi.
  */
 export function useCompleteSignIn() {
   const router = useRouter();
@@ -18,6 +22,10 @@ export function useCompleteSignIn() {
       const user = (await getSession())?.user;
       broadcastSessionEvent("signed-in");
       const callback = safeCallbackPath(callbackUrl);
+      const role = user?.role ?? "student";
+      const inPanel =
+        callback?.startsWith(`/${locale}/`) &&
+        isOwnPanel(callback.slice(locale.length + 1).split(/[?#]/)[0], role);
       const target =
         user?.staff === "admin"
           ? // Admin faqat admin panelda: boshqa `callbackUrl` e'tiborsiz (proxy baribir qaytaradi).
@@ -26,7 +34,9 @@ export function useCompleteSignIn() {
             : `/${locale}${ROUTES.admin}`
           : user?.onboarded === false
             ? `/${locale}${ROUTES.onboarding}`
-            : (callback ?? `/${locale}${dashboardPath(user?.role ?? "student")}`);
+            : inPanel
+              ? callback!
+              : `/${locale}${dashboardPath(role)}`;
       router.replace(target);
       router.refresh();
     },

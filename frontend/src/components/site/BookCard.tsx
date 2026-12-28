@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { SeasonDecor } from "@/components/season/SeasonDecor";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { Link } from "@/lib/i18n/navigation";
@@ -48,6 +49,7 @@ export function BookCard({ book, priority, sizes, base, showPages }: BookCardPro
         sizes={sizes}
         className="transition-opacity duration-200 group-hover:opacity-90"
       />
+      <SeasonDecor kind="cover" />
       <CoverTags language={languageLabel} year={book.published_year} />
       <BookCoverProgress bookId={book.id} pageCount={book.page_count} />
     </div>

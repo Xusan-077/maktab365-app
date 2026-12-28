@@ -6,11 +6,12 @@ import { NextIntlClientProvider } from "next-intl";
 import uz from "@/lib/i18n/messages/uz.json";
 import { useAuthModalStore } from "@/stores/auth-modal.store";
 
-const { getSession, signIn, push, refresh, session, search } = vi.hoisted(() => ({
+const { getSession, signIn, push, replace, refresh, session, search } = vi.hoisted(() => ({
   search: { value: "" },
   getSession: vi.fn(),
   signIn: vi.fn(),
   push: vi.fn(),
+  replace: vi.fn(),
   refresh: vi.fn(),
   session: { status: "unauthenticated" as "authenticated" | "unauthenticated" | "loading" },
 }));
@@ -21,7 +22,7 @@ vi.mock("next-auth/react", () => ({
   useSession: () => ({ data: null, status: session.status }),
 }));
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push, refresh }),
+  useRouter: () => ({ push, replace, refresh }),
   usePathname: () => "/uz",
   useSearchParams: () => new URLSearchParams(search.value),
 }));
@@ -78,6 +79,7 @@ beforeEach(() => {
   getSession.mockReset();
   signIn.mockReset();
   push.mockReset();
+  replace.mockReset();
   refresh.mockReset();
   useAuthModalStore.setState({
     open: false,
@@ -143,35 +145,55 @@ describe("AuthModal", () => {
     expect(dialog().dataset.placement).toBe("bottom");
   });
 
-  it("kirgach: onboarding tugamagan bo'lsa /onboarding, kutilgan amal bajarilmaydi", async () => {
-    getSession.mockResolvedValue({ user: { onboarded: false } });
-    const onSuccess = vi.fn();
+  async function signInWith(
+    user: object,
+    state: { returnTo?: string; onSuccess?: () => void } = {},
+  ) {
+    getSession.mockResolvedValue({ user });
     renderModal();
-    act(() => useAuthModalStore.getState().openModal({ onSuccess }));
+    act(() => useAuthModalStore.getState().openModal(state));
     await userEvent.click(await screen.findByRole("button", { name: "signed-in" }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/uz/onboarding"));
-    expect(onSuccess).not.toHaveBeenCalled();
+    await waitFor(() => expect(replace).toHaveBeenCalled());
     expect(useAuthModalStore.getState().open).toBe(false);
+    return replace.mock.lastCall?.[0];
+  }
+
+  it("kirgach: onboarding tugamagan bo'lsa /onboarding, kutilgan amal bajarilmaydi", async () => {
+    const onSuccess = vi.fn();
+    expect(await signInWith({ onboarded: false }, { onSuccess })).toBe("/uz/onboarding");
+    expect(onSuccess).not.toHaveBeenCalled();
   });
 
-  it("kirgach: profili bor bo'lsa kutilgan amal bajariladi va oyna yopiladi", async () => {
-    getSession.mockResolvedValue({ user: { onboarded: true } });
+  it.each([
+    [{ role: "student", onboarded: true }, "/uz/student"],
+    [{ role: "teacher", onboarded: true }, "/uz/teacher"],
+    [{ role: "student", staff: "admin", onboarded: true }, "/uz/admin"],
+  ])("kirgach: rol paneliga o'tadi (%o)", async (user, panel) => {
     const onSuccess = vi.fn();
-    renderModal();
-    act(() => useAuthModalStore.getState().openModal({ onSuccess }));
-    await userEvent.click(await screen.findByRole("button", { name: "signed-in" }));
-    await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1));
-    expect(push).not.toHaveBeenCalled();
-    expect(refresh).toHaveBeenCalled();
-    expect(useAuthModalStore.getState().open).toBe(false);
+    expect(await signInWith(user, { onSuccess })).toBe(panel);
+    expect(onSuccess).toHaveBeenCalledTimes(1);
   });
+
+  it("kirgach: o'z paneli ichidagi manzil saqlanadi", async () => {
+    const returnTo = "/uz/student/textbooks?fan=algebra";
+    expect(await signInWith({ role: "student", onboarded: true }, { returnTo })).toBe(returnTo);
+  });
+
+  it.each(["/uz/textbooks/9/algebra/read", "/uz/games", "/uz/teacher"])(
+    "kirgach: paneldan tashqaridagi manzil (%s) e'tiborsiz",
+    async (returnTo) => {
+      expect(await signInWith({ role: "student", onboarded: true }, { returnTo })).toBe(
+        "/uz/student",
+      );
+    },
+  );
 });
 
 describe("AuthModalUrlOpener", () => {
   it("?kirish=1: oynani xato bilan ochadi, parametrlarni olib tashlaydi, kirgach callbackUrl'ga", async () => {
     search.value = "kirish=1&callbackUrl=%2Fuz%2Fstudent&authError=network_error&q=a";
-    const replace = vi.spyOn(window.history, "replaceState");
-    getSession.mockResolvedValue({ user: { onboarded: true } });
+    const replaceState = vi.spyOn(window.history, "replaceState");
+    getSession.mockResolvedValue({ user: { role: "student", onboarded: true } });
     render(
       <NextIntlClientProvider locale="uz" messages={uz}>
         <AuthModal />
@@ -179,11 +201,11 @@ describe("AuthModalUrlOpener", () => {
       </NextIntlClientProvider>,
     );
     expect(await screen.findByRole("alert")).toBeTruthy();
-    expect(replace.mock.lastCall?.[2]).toBe("/uz?q=a");
+    expect(replaceState.mock.lastCall?.[2]).toBe("/uz?q=a");
     expect(useAuthModalStore.getState().returnTo).toBe("/uz/student");
     await userEvent.click(screen.getByRole("button", { name: "signed-in" }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/uz/student"));
-    replace.mockRestore();
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/uz/student"));
+    replaceState.mockRestore();
   });
 
   it("parametrsiz — hech narsa qilmaydi", () => {

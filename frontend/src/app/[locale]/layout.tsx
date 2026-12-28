@@ -6,6 +6,7 @@ import { hasLocale } from "next-intl";
 import { ScopedMessages } from "@/components/layout/ScopedMessages";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AuthModal, AuthModalUrlOpener } from "@/components/auth/AuthModal";
+import { SeasonProvider } from "@/components/season/SeasonProvider";
 import { AuthProvider } from "@/components/layout/AuthProvider";
 import { MiniAppBoot } from "@/components/telegram/MiniAppBoot";
 import { PreferencesProvider } from "@/components/layout/PreferencesProvider";
@@ -16,8 +17,11 @@ import { Toaster } from "@/components/ui/Toast";
 import { routing } from "@/lib/i18n/routing";
 import { OG_IMAGES, SITE_URL } from "@/lib/i18n/seo";
 import { OG_LOCALES, splitKeywords, TITLE_SUFFIX } from "@/lib/seo/metadata";
+import { seasonIcon } from "@/lib/season/icon";
+import { getSiteSeason } from "@/lib/season/server";
 import { PREFERENCES_INIT_SCRIPT } from "@/lib/utils/preferences";
 import "../globals.css";
+import "../seasons.css";
 
 /** Asosiy shrift (redesign): lotin + kirill, 400–800. Inter faqat zaxira (latin-ext/cyrillic-ext). */
 const onest = Onest({
@@ -94,6 +98,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   // Google Search Console / Yandex Webmaster tasdiqlash qiymatlari env'dan (bo'sh bo'lsa teg chiqmaydi).
   const google = process.env.GOOGLE_SITE_VERIFICATION?.trim();
   const yandex = process.env.YANDEX_VERIFICATION?.trim();
+  const { season } = await getSiteSeason();
   return {
     metadataBase: new URL(SITE_URL),
     title: { default: t("title"), template: `%s${TITLE_SUFFIX}` },
@@ -101,6 +106,10 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     keywords: splitKeywords(t("keywords")),
     applicationName: brand("name"),
     manifest: "/manifest.webmanifest",
+    icons: {
+      icon: [{ url: seasonIcon(season), type: "image/svg+xml", sizes: "any" }],
+      apple: "/apple-icon.png",
+    },
     // Sahifa o'z `openGraph`ini bermasa shu ishlatiladi; sahifadagisi to'liq almashtiradi (`buildMetadata`).
     openGraph: {
       type: "website",
@@ -121,10 +130,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  const { season, holiday } = await getSiteSeason();
 
   return (
     <html
       lang={locale}
+      data-season={season}
       className={`${onest.variable} ${inter.variable} ${manrope.variable} ${sourceSerif.variable} ${jakarta.variable} ${nunito.variable} h-full`}
       suppressHydrationWarning
     >
@@ -133,20 +144,22 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
       </head>
       <body className="bg-background text-foreground min-h-full font-sans antialiased">
         <ScopedMessages scope="root">
-          <QueryProvider>
-            <AuthProvider>
-              <PreferencesProvider />
-              <MiniAppBoot />
-              <SkipLink />
-              <ServiceWorkerRegister />
-              {children}
-              <Toaster />
-              <AuthModal />
-              <Suspense>
-                <AuthModalUrlOpener />
-              </Suspense>
-            </AuthProvider>
-          </QueryProvider>
+          <SeasonProvider season={season} holiday={holiday}>
+            <QueryProvider>
+              <AuthProvider>
+                <PreferencesProvider />
+                <MiniAppBoot />
+                <SkipLink />
+                <ServiceWorkerRegister />
+                {children}
+                <Toaster />
+                <AuthModal />
+                <Suspense>
+                  <AuthModalUrlOpener />
+                </Suspense>
+              </AuthProvider>
+            </QueryProvider>
+          </SeasonProvider>
         </ScopedMessages>
       </body>
     </html>

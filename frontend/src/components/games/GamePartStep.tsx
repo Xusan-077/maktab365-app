@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Loader2, Play } from "lucide-react";
+import { Check, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSound } from "@/hooks/useSound";
 import { GAME_KEYS, questionsNeeded, type GameId } from "@/lib/games/config";
 import { partRange } from "@/lib/games/parts";
 import { cn } from "@/lib/utils/cn";
 import { partsKey, useGamePartsStore, usePlayedParts } from "@/stores/game-parts.store";
+import { Spinner } from "@/components/ui/Spinner";
 
 const tile =
   "flex flex-col items-center gap-1 rounded-[16px] border-2 px-3 py-4 text-center transition-[transform,box-shadow] active:translate-y-[2px]";
@@ -107,7 +108,7 @@ export function GamePartStep({
           className="game-press focus-visible:ring-game-indigo/50 inline-flex h-[58px] items-center justify-center gap-2.5 rounded-[18px] bg-[var(--game)] px-8 text-lg font-extrabold text-white [--press-deep:var(--game-deep)] focus-visible:ring-4 focus-visible:outline-none disabled:opacity-70 max-sm:w-full"
         >
           {pending ? (
-            <Loader2 className="size-5 animate-spin" aria-hidden />
+            <Spinner className="size-5" />
           ) : (
             <Play className="size-5" fill="currentColor" strokeWidth={0} aria-hidden />
           )}

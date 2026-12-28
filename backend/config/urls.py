@@ -25,6 +25,7 @@ urlpatterns = [
     path("api/v1/", include("apps.presentations.urls")),
     path("api/v1/", include("apps.vocabulary.urls")),
     path("api/v1/", include("apps.schools.urls")),
+    path("api/v1/", include("apps.site_settings.urls")),
 ]
 
 # Dev: yuklangan fayllar (muqova rasmlari) lokal `media/` dan beriladi; prod'da S3-mos saqlash.

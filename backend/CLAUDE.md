@@ -83,6 +83,10 @@ Bitta Django monolit: Python 3.12 · Django 5.2 · DRF · drf-spectacular · sim
 
 `Region`, `District` — MHOBT seed (`seeds/regions.json`, migratsiya 0002). `School` — admin qo'shadi/import qiladi (`services.save_school`). Ro'yxatda yo'q maktab: `Profile.school_number` bor, `school` bo'sh; maktab paydo bo'lganda bog'lanadi. 30 kunlik qulf — `accounts/services.py` `_apply_school_lock` (profil yozadigan ikkala yo'l shu yerdan o'tadi). `profile.needs_school` — eski foydalanuvchi to'ldirishi kerak.
 
+## `apps/site_settings`
+
+`SiteSettings` — bitta qator (`pk=1`, DB cheklovi): `season` (`auto|winter|spring|summer|autumn`), `effects_enabled`. `GET /site-settings/` ochiq (yozuv yo'q bo'lsa standart qiymat, bazaga yozmaydi), `current_season` — `auto` da `LOCAL_TIME_ZONE` oyi (`services.season_at`). `PATCH` faqat asosiy admin: `User.is_main_admin` = `is_superuser` **va** `is_env_admin` (panelda qo'shilgan har bir admin ham `is_superuser`, shuning uchun u yetmaydi); `/me/` da `is_main_admin`. Audit: `site_settings`.
+
 ## `apps/support`
 
 - `SupportMessage` (UUID pk): `user?` (SET_NULL), `name`, `email`, `kind` (`question|suggestion|bug|content_error`), `message` (10–2000), `page_url`, `topic`, `user_agent`, `status` (`new|in_progress|resolved|spam`), `staff_note` (faqat admin, API'da yo'q).

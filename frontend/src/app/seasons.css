@@ -1,0 +1,663 @@
+/*
+ * Mavsumiy dizayn. `<html data-season>` ni ildiz layout serverda qo'yadi; ranglar admin va kirish
+ * sahifasidan tashqari hamma joyda, dekor esa `SeasonProvider` hududiga qarab chiziladi.
+ * Yuqorida har mavsumning xom qiymatlari (`--s-*`, light va dark), pastda ular dizayn tokenlariga
+ * bog'lanadi. `data-season-preview` — admin'dagi namuna. Kontrast: `lib/season/contrast.test.ts`.
+ * `--s-art-*`: osmon jismi, uzoq tepalik, yaqin tepalik, daraxt, daraxt bezagi, tana.
+ */
+
+[data-season="winter"],
+[data-season-preview="winter"] {
+  --s-soft: #e2eefa;
+  --s-mid: #3f8ccb;
+  --s-main: #1b62a8;
+  --s-main-hover: #144c85;
+  --s-main-active: #103c69;
+  --s-link: #1b62a8;
+  --s-ink: #071a33;
+  --s-muted: #45566e;
+  --s-bg: #f7fbfe;
+  --s-surface: #ffffff;
+  --s-hero: #cfe3f4;
+  --s-footer: #e4f0fa;
+  --s-line: #b7cee2;
+  --s-line-strong: #9bb8d1;
+  --s-accent: #a9def2;
+  --s-accent-hover: #c5e9f7;
+  --s-on-accent: #0a2f45;
+  --s-art-sky: #ffffff;
+  --s-art-far: #b9d5ec;
+  --s-art-near: #9ac2e2;
+  --s-art-tree: #2f6d86;
+  --s-art-bloom: #ffffff;
+  --s-art-trunk: #4f5966;
+  --s-particle: #ffffff;
+}
+[data-season="spring"],
+[data-season-preview="spring"] {
+  --s-soft: #e2f3e4;
+  --s-mid: #3f9d63;
+  --s-main: #1f7a45;
+  --s-main-hover: #176037;
+  --s-main-active: #114a2a;
+  --s-link: #1f7a45;
+  --s-ink: #0c2415;
+  --s-muted: #48604f;
+  --s-bg: #fafdf9;
+  --s-surface: #ffffff;
+  --s-hero: #e6f4e1;
+  --s-footer: #e4f3e0;
+  --s-line: #cde3cc;
+  --s-line-strong: #a9cbac;
+  --s-accent: #f9bfd3;
+  --s-accent-hover: #fcd6e3;
+  --s-on-accent: #571531;
+  --s-art-sky: #fbd3e0;
+  --s-art-far: #c0e2b4;
+  --s-art-near: #98cd8a;
+  --s-art-tree: #f4a6c2;
+  --s-art-bloom: #fde0ea;
+  --s-art-trunk: #6e4c3e;
+  --s-particle: #ef93b4;
+}
+[data-season="summer"],
+[data-season-preview="summer"] {
+  --s-soft: #dcf2f6;
+  --s-mid: #1d93a8;
+  --s-main: #0a7084;
+  --s-main-hover: #085968;
+  --s-main-active: #06464f;
+  --s-link: #0a7084;
+  --s-ink: #06262d;
+  --s-muted: #3f5d63;
+  --s-bg: #fffdf6;
+  --s-surface: #ffffff;
+  --s-hero: #d3eff7;
+  --s-footer: #fff0bd;
+  --s-line: #bcd6d5;
+  --s-line-strong: #a6c3c1;
+  --s-accent: #ffd23f;
+  --s-accent-hover: #ffe07a;
+  --s-on-accent: #453000;
+  --s-art-sky: #ffd23f;
+  --s-art-far: #f8dc7a;
+  --s-art-near: #f1c343;
+  --s-art-tree: #3f9466;
+  --s-art-bloom: #6db583;
+  --s-art-trunk: #75553a;
+  --s-particle: #ffdf70;
+}
+[data-season="autumn"],
+[data-season-preview="autumn"] {
+  --s-soft: #fbe7d3;
+  --s-mid: #d06a24;
+  --s-main: #a8480f;
+  --s-main-hover: #87390b;
+  --s-main-active: #6b2d09;
+  --s-link: #a0440e;
+  --s-ink: #2b170a;
+  --s-muted: #674d3c;
+  --s-bg: #fefaf5;
+  --s-surface: #ffffff;
+  --s-hero: #fce5c8;
+  --s-footer: #f8e4cc;
+  --s-line: #ecd3b8;
+  --s-line-strong: #d6b38e;
+  --s-accent: #f5b342;
+  --s-accent-hover: #f9ca78;
+  --s-on-accent: #42230a;
+  --s-art-sky: #f7c37b;
+  --s-art-far: #eebd84;
+  --s-art-near: #d99350;
+  --s-art-tree: #c9541d;
+  --s-art-bloom: #eb9a2d;
+  --s-art-trunk: #5d3b27;
+  --s-particle: #cf5f1f;
+}
+
+:root[data-theme="dark"][data-season="winter"],
+[data-season-preview="winter"][data-preview-theme="dark"] {
+  --s-soft: #14304d;
+  --s-mid: #4f9ddb;
+  --s-main: #1f6ab4;
+  --s-main-hover: #1b5c9d;
+  --s-main-active: #174e85;
+  --s-link: #97c9f3;
+  --s-ink: #f2f8fd;
+  --s-muted: #a7b8c9;
+  --s-bg: #070d16;
+  --s-surface: #0d1725;
+  --s-hero: #0c1b2d;
+  --s-footer: #0a1523;
+  --s-line: #1d3046;
+  --s-line-strong: #2f4a68;
+  --s-art-sky: #d7e8f5;
+  --s-art-far: #17324e;
+  --s-art-near: #21456a;
+  --s-art-tree: #3b7690;
+  --s-art-bloom: #c9e0f0;
+  --s-art-trunk: #394656;
+  --s-particle: #d7e8f5;
+}
+:root[data-theme="dark"][data-season="spring"],
+[data-season-preview="spring"][data-preview-theme="dark"] {
+  --s-soft: #143521;
+  --s-mid: #4fb377;
+  --s-main: #217f49;
+  --s-main-hover: #1c6d3e;
+  --s-main-active: #175b34;
+  --s-link: #8edbaa;
+  --s-ink: #f3faf4;
+  --s-muted: #a8bbad;
+  --s-bg: #070f0a;
+  --s-surface: #0d1911;
+  --s-hero: #0d2015;
+  --s-footer: #0b1a11;
+  --s-line: #1e3526;
+  --s-line-strong: #31533d;
+  --s-art-sky: #6f3a50;
+  --s-art-far: #173d25;
+  --s-art-near: #215432;
+  --s-art-tree: #c56f90;
+  --s-art-bloom: #eeb1c7;
+  --s-art-trunk: #59443a;
+  --s-particle: #e58fae;
+}
+:root[data-theme="dark"][data-season="summer"],
+[data-season-preview="summer"][data-preview-theme="dark"] {
+  --s-soft: #0f3640;
+  --s-mid: #2ba6bd;
+  --s-main: #0c7589;
+  --s-main-hover: #0a6475;
+  --s-main-active: #085362;
+  --s-link: #7fd6e6;
+  --s-ink: #f4fafb;
+  --s-muted: #a8bbbf;
+  --s-bg: #070f12;
+  --s-surface: #0d1a1e;
+  --s-hero: #0b2229;
+  --s-footer: #1c1908;
+  --s-line: #243539;
+  --s-line-strong: #3b545a;
+  --s-art-sky: #e9b72c;
+  --s-art-far: #4b4115;
+  --s-art-near: #6d5a18;
+  --s-art-tree: #286647;
+  --s-art-bloom: #3f8560;
+  --s-art-trunk: #57432f;
+  --s-particle: #e9b72c;
+}
+:root[data-theme="dark"][data-season="autumn"],
+[data-season-preview="autumn"][data-preview-theme="dark"] {
+  --s-soft: #43230f;
+  --s-mid: #e08040;
+  --s-main: #af4d13;
+  --s-main-hover: #98420f;
+  --s-main-active: #80370c;
+  --s-link: #f6b07a;
+  --s-ink: #fdf7f1;
+  --s-muted: #c5b2a3;
+  --s-bg: #120b06;
+  --s-surface: #1c120b;
+  --s-hero: #25150b;
+  --s-footer: #1e1209;
+  --s-line: #3b2617;
+  --s-line-strong: #5d3e28;
+  --s-art-sky: #8a4d1c;
+  --s-art-far: #47280f;
+  --s-art-near: #653815;
+  --s-art-tree: #a9471a;
+  --s-art-bloom: #d5862a;
+  --s-art-trunk: #6b4a34;
+  --s-particle: #d9762f;
+}
+
+/* `:has` — body, kirish oynasi va toast ham ochiq sayt rangida bo'lsin (ular layout'dan tashqarida). */
+:root[data-season]:has([data-layout]:not([data-layout="admin"], [data-layout="login"])),
+:root[data-season][data-season] [data-layout]:not([data-layout="admin"], [data-layout="login"]),
+[data-season-preview] {
+  --color-primary-50: var(--s-soft);
+  --color-primary-100: var(--s-soft);
+  --color-primary-500: var(--s-mid);
+  --color-primary-600: var(--s-main);
+  --color-primary-700: var(--s-main-hover);
+  --color-primary-800: var(--s-main-active);
+  --color-primary: var(--s-mid);
+  --color-accent: var(--s-accent);
+  --color-accent-200: var(--s-accent-hover);
+  --color-on-accent: var(--s-on-accent);
+
+  --background: var(--s-bg);
+  --surface: var(--s-surface);
+  --field: var(--s-surface);
+  --subtle: color-mix(in srgb, var(--s-main) 7%, var(--s-bg));
+  --surface-2: color-mix(in srgb, var(--s-main) 10%, var(--s-bg));
+  --hero-bg: var(--s-hero);
+  --footer-bg: var(--s-footer);
+  --foreground: var(--s-ink);
+  --navy: var(--s-ink);
+  --muted: var(--s-muted);
+  --faint: var(--s-muted);
+  --placeholder: var(--s-muted);
+  --border: var(--s-line);
+  --input-border: var(--s-line-strong);
+  --ring: var(--s-link);
+  --link: var(--s-link);
+  --primary-soft: var(--s-soft);
+  --primary-soft-foreground: var(--s-link);
+
+  --brand: var(--s-main);
+  --brand-hover: var(--s-main-hover);
+  --brand-panel: var(--s-main);
+  --brand-soft: var(--s-soft);
+  --brand-text: var(--s-link);
+  --brand-ring: var(--s-soft);
+
+  --ds-surface: var(--s-surface);
+  --ds-canvas: var(--subtle);
+  --ds-line: var(--s-line);
+  --ds-line-2: var(--s-line-strong);
+  --ds-ink: var(--s-ink);
+  --ds-ink-2: var(--s-ink);
+  --ds-muted: var(--s-muted);
+  --ds-accent: var(--s-main);
+  --ds-on-accent: #ffffff;
+  --ds-accent-ink: var(--s-link);
+  --ds-accent-tint: var(--s-soft);
+  --ds-accent-wash: var(--subtle);
+  --ds-accent-line: var(--s-line-strong);
+  --ds-deep: var(--s-main-active);
+}
+
+/* Belgi va katta raqamlar: qorong'i fonda to'q `main` o'qilmaydi. */
+:root[data-season]
+  [data-layout]:not([data-layout="admin"], [data-layout="login"])
+  .text-primary-600 {
+  color: var(--s-link);
+}
+
+/* O'qish oynasi fon rejimlarining accent rangi; sepiya o'z rangida qoladi. */
+:root[data-season] [data-book-theme="paper"] {
+  --bk-accent: var(--s-main);
+  --bk-accent-soft: color-mix(in srgb, var(--s-main) 14%, var(--bk-paper));
+}
+:root[data-season] [data-book-theme="night"] {
+  --bk-accent: color-mix(in srgb, var(--s-mid) 60%, #ffffff);
+  --bk-accent-soft: color-mix(in srgb, var(--s-main) 28%, var(--bk-paper));
+}
+
+/* ---- Bosh sahifa effektlari: faqat transform, kutubxonasiz ---- */
+.season-scene {
+  container-type: size;
+}
+.season-particle {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--size);
+  color: var(--s-particle);
+  animation: season-fall var(--time) linear var(--delay) infinite backwards;
+}
+.season-sway {
+  transform-origin: 93% 0;
+}
+.season-sprig {
+  transform-origin: 100% 40%;
+}
+.season-sun-rays {
+  transform-origin: center;
+  animation: season-rays 120s linear infinite;
+}
+@keyframes season-fall {
+  from {
+    transform: translate3d(0, -2rem, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--drift), 50cqh, 0) rotate(var(--turn));
+  }
+  to {
+    transform: translate3d(0, 100cqh, 0) rotate(calc(var(--turn) * 2));
+  }
+}
+@keyframes season-rays {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .season-effects {
+    display: none;
+  }
+}
+@media print {
+  .season-scene {
+    display: none;
+  }
+}
+
+/* ---- Dekor (`components/season/SeasonDecor`): karta, navbar, tugma, logo, footer ---- */
+[data-season="winter"],
+[data-season-preview="winter"] {
+  --s-snow: #edf6fd;
+  --s-snow-edge: #8fb6d8;
+  --s-snow-shade: #bcd8ee;
+  --s-ice: #bfe0f5;
+  --s-shed: var(--s-snow);
+  --s-shed-edge: var(--s-snow-edge);
+  --s-red: #d42f35;
+  --s-red-deep: #a81f28;
+  --s-carrot: #ee7d22;
+  --s-coal: #22303f;
+  --s-bulb-1: #e5383b;
+  --s-bulb-2: #f7b500;
+  --s-bulb-3: #1f9d61;
+  --s-bulb-4: #2b7fdb;
+}
+:root[data-theme="dark"][data-season="winter"],
+[data-season-preview="winter"][data-preview-theme="dark"] {
+  --s-snow: #dbe9f5;
+  --s-snow-edge: #7d9fbd;
+  --s-snow-shade: #a3c2da;
+  --s-ice: #8fb9d8;
+  --s-red: #d83c42;
+  --s-coal: #16202c;
+  --s-bulb-1: #ff5a5f;
+  --s-bulb-2: #ffcb3d;
+  --s-bulb-3: #3ccb85;
+  --s-bulb-4: #5aa9ff;
+}
+
+[data-season="spring"],
+[data-season-preview="spring"] {
+  --s-petal: #fbb9d0;
+  --s-petal-deep: #d9628d;
+  --s-pollen: #f8c435;
+  --s-leaf: #4f9d58;
+  --s-leaf-soft: #7fc06f;
+  --s-twig: #7a5240;
+  --s-tulip-1: #dc3b47;
+  --s-tulip-2: #f4b321;
+  --s-tulip-3: #e4669a;
+  --s-bird: #22345c;
+  --s-bird-belly: #fdf6ee;
+  --s-bird-throat: #b9472d;
+  --s-pot: #30363c;
+  --s-pot-rim: #4b545c;
+  --s-sumalak: #92552a;
+  --s-flame: #ee6f22;
+  --s-steam: #ffffff;
+  --s-shed: var(--s-petal);
+  --s-shed-edge: var(--s-petal-deep);
+}
+:root[data-theme="dark"][data-season="spring"],
+[data-season-preview="spring"][data-preview-theme="dark"] {
+  --s-petal: #f0a3bf;
+  --s-petal-deep: #b9486f;
+  --s-leaf: #58ab63;
+  --s-leaf-soft: #2f7440;
+  --s-twig: #94695a;
+  --s-bird: #7d9ae0;
+  --s-pot: #4a535c;
+  --s-pot-rim: #6a757f;
+  --s-steam: #b9cdbd;
+}
+[data-season="summer"],
+[data-season-preview="summer"] {
+  --s-sun: #ffcf33;
+  --s-sun-ray: #f0980c;
+  --s-sea-far: #86d3e6;
+  --s-sea-near: #3fafca;
+  --s-foam: #f7fdff;
+  --s-sand: #f6dc8c;
+  --s-parasol: #e54c3c;
+  --s-shades: #10262e;
+  --s-shades-edge: #ffffff;
+  --s-shed: var(--s-sun);
+  --s-shed-edge: var(--s-sun-ray);
+}
+:root[data-theme="dark"][data-season="summer"],
+[data-season-preview="summer"][data-preview-theme="dark"] {
+  --s-sea-far: #14566a;
+  --s-sea-near: #1d7990;
+  --s-foam: #c6e6ee;
+  --s-sand: #7a6420;
+  --s-parasol: #cf4639;
+  --s-shades: #04090c;
+  --s-shades-edge: #9fdcea;
+}
+[data-season="autumn"],
+[data-season-preview="autumn"] {
+  --s-leaf-1: #d8551c;
+  --s-leaf-2: #eda425;
+  --s-leaf-3: #a83c14;
+  --s-leaf-vein: #7c2f0c;
+  --s-soil: #dfa668;
+  --s-bell: #f2b930;
+  --s-bell-edge: #9c6a0c;
+  --s-ribbon: #cc2f3b;
+  --s-shed: var(--s-leaf-2);
+  --s-shed-edge: var(--s-leaf-1);
+}
+:root[data-theme="dark"][data-season="autumn"],
+[data-season-preview="autumn"][data-preview-theme="dark"] {
+  --s-soil: #6b3f1a;
+}
+
+.season-decor {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  pointer-events: none;
+}
+.season-snow {
+  overflow: visible;
+  fill: var(--s-snow);
+  filter: drop-shadow(0 2.5px 0 var(--s-snow-shade)) drop-shadow(0 0.75px 0 var(--s-snow-edge))
+    drop-shadow(0 -0.75px 0 var(--s-snow-edge));
+}
+.season-ice {
+  overflow: visible;
+  fill: var(--s-ice);
+  stroke: var(--s-snow-edge);
+  stroke-width: 0.75;
+}
+/* Yonma-yon kartalarda qor bir xil ko'rinmasin. */
+:nth-child(even) > .season-decor > .season-snow,
+:nth-child(even) > * > .season-decor > .season-snow {
+  transform: scaleX(-1);
+}
+.season-shed {
+  position: absolute;
+  top: 0;
+  overflow: visible;
+  fill: var(--s-shed);
+  stroke: var(--s-shed-edge);
+  stroke-width: 1.5;
+  opacity: 0;
+}
+
+:is([data-season="winter"] [data-layout="marketing"], [data-season-preview="winter"])
+  .season-button {
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+  }
+  &::before {
+    inset: -6px 12% auto;
+    width: auto;
+    height: 13px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 13' preserveAspectRatio='none'%3E%3Cpath fill='%23f4fafe' stroke='%238fb6d8' stroke-width='.8' vector-effect='non-scaling-stroke' d='M1 8C6 4 12 5 18 3 28 0 36 1 44 4 54 2 62 5 70 4 82 1 92 4 99 8 96 11 90 8 85 9 79 13 74 9 66 9 58 9 54 12 47 10 40 7 34 10 27 11 20 12 16 8 11 9 7 11 3 11 1 8z'/%3E%3C/svg%3E")
+      center / 100% 100% no-repeat;
+  }
+  &::after {
+    inset: 100% 14% auto;
+    height: 9px;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='9'%3E%3Cpath fill='%23cfe8f8' stroke='%239dbfdc' stroke-width='.6' d='M0 0H6L3 8zM8 0H12L10 5z'/%3E%3C/svg%3E")
+        left top no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='9'%3E%3Cpath fill='%23cfe8f8' stroke='%239dbfdc' stroke-width='.6' d='M18 0H12L15 8zM10 0H6L8 5z'/%3E%3C/svg%3E")
+        right top no-repeat;
+  }
+}
+/* Boshqa mavsumlarda tugma burchagida bitta kichik belgi: gul, quyosh, barg. */
+:is([data-layout="marketing"], [data-season-preview]) .season-button::before {
+  content: "";
+  position: absolute;
+  inset: -7px -5px auto auto;
+  width: 17px;
+  height: 17px;
+  pointer-events: none;
+  background: var(--season-badge) center / contain no-repeat;
+}
+[data-season="spring"],
+[data-season-preview="spring"] {
+  --season-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-11 -11 22 22'%3E%3Cg fill='%23fbb9d0' stroke='%23d9628d' stroke-width='.8'%3E%3Ccircle cy='-5.6' r='4.6'/%3E%3Ccircle cx='5.3' cy='-1.7' r='4.6'/%3E%3Ccircle cx='3.3' cy='4.5' r='4.6'/%3E%3Ccircle cx='-3.3' cy='4.5' r='4.6'/%3E%3Ccircle cx='-5.3' cy='-1.7' r='4.6'/%3E%3C/g%3E%3Ccircle r='2.8' fill='%23f8c435'/%3E%3C/svg%3E");
+}
+[data-season="summer"],
+[data-season-preview="summer"] {
+  --season-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath stroke='%23f0980c' stroke-width='2.4' stroke-linecap='round' d='M0-10.5V10.5M-10.5 0H10.5M-7.4-7.4 7.4 7.4M7.4-7.4-7.4 7.4'/%3E%3Ccircle r='6.4' fill='%23ffcf33' stroke='%23f0980c'/%3E%3C/svg%3E");
+}
+[data-season="autumn"],
+[data-season-preview="autumn"] {
+  --season-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath transform='rotate(22 12 12)' fill='%23eda425' stroke='%23a83c14' stroke-width='.9' d='M12 1l3 6 5-2-1 6 4 3-6 2-1 3-3-1v5h-2v-5l-3 1-1-3-6-2 4-3-1-6 5 2z'/%3E%3C/svg%3E");
+}
+
+.season-wave {
+  position: absolute;
+  inset: 100% 6px auto;
+  height: 8px;
+  background: var(--s-sea-near);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='8'%3E%3Cpath d='M0 0H28V3Q21 10 14 3 7 10 0 3z'/%3E%3C/svg%3E")
+    repeat-x;
+}
+
+@media (max-width: 40rem) {
+  .season-ice,
+  :is([data-season="winter"] [data-layout="marketing"], [data-season-preview="winter"])
+    .season-button::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .season-bulb {
+    animation: season-twinkle 2.4s ease-in-out infinite;
+  }
+  .season-snow-cap,
+  .season-sprig,
+  .season-glide,
+  .season-flutter,
+  .season-turn,
+  .season-button::before {
+    transition: transform 0.45s ease-out;
+  }
+  .season-tide {
+    animation: season-tide 9s ease-in-out infinite alternate;
+  }
+  .season-tide-back {
+    animation-direction: alternate-reverse;
+  }
+  .season-bob {
+    animation: season-bob 5s ease-in-out infinite alternate;
+  }
+  .season-steam {
+    animation: season-steam 3s ease-in-out infinite;
+  }
+  .season-ring {
+    transform-origin: 0 -98px;
+    animation: season-ring 2.4s ease-in-out infinite;
+  }
+  @media (hover: hover) {
+    :hover > .season-decor .season-shed {
+      animation: season-shed 0.9s ease-in both;
+    }
+    :hover > .season-decor .season-snow-cap,
+    .season-button:hover::before {
+      transform: translateY(2px);
+    }
+    :hover > .season-decor .season-sprig {
+      transform: rotate(-3deg);
+    }
+    :hover > .season-decor .season-glide {
+      transform: translate(-2.5rem, 0.25rem);
+    }
+    :hover > .season-decor .season-flutter {
+      transform: translateY(-3px) rotate(-20deg);
+    }
+    :hover > .season-decor .season-turn {
+      transform: rotate(72deg);
+    }
+    :hover > .season-decor .season-sway {
+      animation: season-sway 1.2s ease-in-out;
+    }
+  }
+}
+@keyframes season-shed {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(3.5rem);
+  }
+}
+@keyframes season-tide {
+  to {
+    transform: translateX(-45px);
+  }
+}
+@keyframes season-bob {
+  from {
+    translate: 0 -1.5px;
+  }
+  to {
+    translate: 0 2.5px;
+  }
+}
+@keyframes season-steam {
+  50% {
+    opacity: 0.25;
+    transform: translateY(-4px);
+  }
+}
+@keyframes season-ring {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  12%,
+  36% {
+    transform: rotate(11deg);
+  }
+  24%,
+  48% {
+    transform: rotate(-11deg);
+  }
+}
+@keyframes season-sway {
+  25% {
+    transform: rotate(4deg);
+  }
+  65% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes season-twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media print {
+  .season-decor,
+  [data-season-decor] {
+    display: none;
+  }
+}

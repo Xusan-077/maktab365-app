@@ -6562,6 +6562,46 @@ paths:
                 items:
                   $ref: '#/components/schemas/School'
           description: ''
+  /api/v1/site-settings/:
+    get:
+      operationId: site_settings_retrieve
+      summary: 'Sayt sozlamalari: tanlangan va hozirgi mavsum'
+      tags:
+      - site-settings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteSettings'
+          description: ''
+    patch:
+      operationId: site_settings_update
+      summary: Sayt sozlamalarini o'zgartirish (faqat asosiy admin)
+      tags:
+      - site-settings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSiteSettingsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSiteSettingsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSiteSettingsRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteSettings'
+          description: ''
 components:
   schemas:
     ActionEnum:
@@ -7717,6 +7757,13 @@ components:
           description: Muqova (JPEG/PNG/WebP), katalog kartasida
       required:
       - cover
+    CurrentSeasonEnum:
+      enum:
+      - winter
+      - spring
+      - summer
+      - autumn
+      type: string
     Dashboard:
       type: object
       properties:
@@ -10141,6 +10188,9 @@ components:
           allOf:
           - $ref: '#/components/schemas/RoleEnum'
           readOnly: true
+        is_main_admin:
+          type: boolean
+          readOnly: true
         date_joined:
           type: string
           format: date-time
@@ -10154,6 +10204,7 @@ components:
       - email
       - email_verified
       - id
+      - is_main_admin
       - profile
       - role
     MergeRequestRequest:
@@ -11262,6 +11313,13 @@ components:
         name:
           type: string
           maxLength: 200
+    PatchedSiteSettingsRequest:
+      type: object
+      properties:
+        season:
+          $ref: '#/components/schemas/SeasonEnum'
+        effects_enabled:
+          type: boolean
     PatchedSubjectAdminRequest:
       type: object
       description: Slug yaratishda beriladi, keyin o'zgarmaydi (u kitob/fan identifikatorlariga
@@ -14807,6 +14865,20 @@ components:
       required:
       - district
       - number
+    SeasonEnum:
+      enum:
+      - auto
+      - winter
+      - spring
+      - summer
+      - autumn
+      type: string
+      description: |-
+        * `auto` - Auto
+        * `winter` - Winter
+        * `spring` - Spring
+        * `summer` - Summer
+        * `autumn` - Autumn
     SessionFinishRequestRequest:
       type: object
       properties:
@@ -14906,6 +14978,22 @@ components:
       - positive
       title: SignLabels
       type: object
+    SiteSettings:
+      type: object
+      properties:
+        season:
+          $ref: '#/components/schemas/SeasonEnum'
+        current_season:
+          allOf:
+          - $ref: '#/components/schemas/CurrentSeasonEnum'
+          description: Saytda ko'rinadigan mavsum (`auto` bo'lsa Toshkent oyi bo'yicha)
+          readOnly: true
+        effects_enabled:
+          type: boolean
+      required:
+      - current_season
+      - effects_enabled
+      - season
     SlideBackgroundEnum:
       enum:
       - title

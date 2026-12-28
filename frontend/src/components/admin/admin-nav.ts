@@ -10,6 +10,7 @@ import {
   Presentation,
   School,
   SpellCheck,
+  SunSnow,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -41,6 +42,8 @@ export interface AdminNavItem {
   /** Pathname (til prefiksisiz) shu bo'limga tegishlimi. */
   isActive: (pathname: string) => boolean;
   allowed: (role: StaffRole) => boolean;
+  /** Faqat asosiy admin ko'radi. */
+  mainAdminOnly?: boolean;
   /** Mobil pastki menyuda doim ko'rinadi; qolganlari «Yana» ichida. */
   primary?: boolean;
   /** Bo'limlar (tablar o'rniga); asosiy band faol bo'lganda ko'rinadi. */
@@ -192,6 +195,15 @@ const ITEMS: AdminNavItem[] = [
       },
     ],
   },
+  {
+    key: "season",
+    href: ADMIN_ROUTES.season,
+    icon: SunSnow,
+    isActive: within(ADMIN_ROUTES.season),
+    allowed: canSeeUsers,
+    mainAdminOnly: true,
+  },
 ];
 
-export const adminNavFor = (role: StaffRole) => ITEMS.filter((item) => item.allowed(role));
+export const adminNavFor = (role: StaffRole, isMainAdmin = false) =>
+  ITEMS.filter((item) => item.allowed(role) && (isMainAdmin || !item.mainAdminOnly));

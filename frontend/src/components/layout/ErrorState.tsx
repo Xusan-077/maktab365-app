@@ -2,6 +2,7 @@
 
 import { Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { SeasonDecor } from "@/components/season/SeasonDecor";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { useAppBase } from "@/hooks/useAppBase";
 import { getPathname, Link } from "@/lib/i18n/navigation";
@@ -61,9 +62,10 @@ export function ErrorState({
       {notFound && (
         <p
           aria-hidden
-          className="text-primary-600 text-7xl font-light tracking-[-0.035em] sm:text-8xl"
+          className="text-primary-600 relative text-7xl font-light tracking-[-0.035em] sm:text-8xl"
         >
           {t("notFoundCode")}
+          <SeasonDecor kind="notFound" />
         </p>
       )}
       <div className="flex flex-col gap-2">
@@ -93,7 +95,7 @@ export function ErrorState({
   );
 
   return standalone ? (
-    <main id={MAIN_CONTENT_ID} tabIndex={-1} className="focus:outline-none">
+    <main id={MAIN_CONTENT_ID} tabIndex={-1} data-layout="error" className="focus:outline-none">
       {content}
     </main>
   ) : (

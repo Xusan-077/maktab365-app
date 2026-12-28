@@ -116,15 +116,15 @@ describe("GameTopicGroups", () => {
     );
     show(all.slice(0, 4), { filters: { grade: 5 }, totals: new Map([["matematika", 23]]) });
     expect(screen.getAllByTestId("game-topic-open")).toHaveLength(4);
-    expect(screen.getByText("23 ta mavzu")).toBeTruthy();
+    expect(screen.queryByText("23 ta mavzu")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: /Yana 10 ta mavzu/ }));
+    fireEvent.click(screen.getByRole("button", { name: uz.games.groups.showMore }));
     await waitFor(() => expect(screen.getAllByTestId("game-topic-open")).toHaveLength(10));
     expect(api.topics).toHaveBeenLastCalledWith({ grade: 5, subject: "matematika" }, 1, 10);
 
-    fireEvent.click(screen.getByRole("button", { name: /Yana 10 ta mavzu/ }));
+    fireEvent.click(screen.getByRole("button", { name: uz.games.groups.showMore }));
     await waitFor(() => expect(screen.getAllByTestId("game-topic-open")).toHaveLength(20));
-    fireEvent.click(screen.getByRole("button", { name: /Yana 3 ta mavzu/ }));
+    fireEvent.click(screen.getByRole("button", { name: uz.games.groups.showMore }));
     await waitFor(() => expect(screen.getAllByTestId("game-topic-open")).toHaveLength(23));
 
     fireEvent.click(screen.getByRole("button", { name: uz.games.groups.showLess }));
@@ -157,10 +157,8 @@ describe("GameTopicGroups", () => {
     expect(within(sections[1]).getAllByTestId("game-topic-open")).toHaveLength(1);
   });
 
-  it("savollar soni — ikonka va raqam, to'liq matn title'da", () => {
+  it("mavzu qatorida faqat nom — savollar soni ko'rsatilmaydi", () => {
     show([topic("a")]);
-    const count = screen.getByTitle("12 ta savol");
-    expect(count.textContent).toBe("12");
-    expect(count.querySelector("svg")).toBeTruthy();
+    expect(screen.getByTestId("game-topic-open").textContent).toBe(topic("a").title);
   });
 });

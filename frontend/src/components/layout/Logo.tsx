@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { SeasonDecor } from "@/components/season/SeasonDecor";
 import { useAppBase } from "@/hooks/useAppBase";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
@@ -50,7 +51,7 @@ export function Logo({ variant = "horizontal", height = 32, href, className }: L
   return (
     <Link
       href={href ?? baseHome(base)}
-      className={cn("inline-flex shrink-0 items-center rounded-lg", className)}
+      className={cn("relative inline-flex shrink-0 items-center rounded-lg", className)}
     >
       {dark ? (
         <>
@@ -60,6 +61,7 @@ export function Logo({ variant = "horizontal", height = 32, href, className }: L
       ) : (
         image(asset.light)
       )}
+      <SeasonDecor kind="logo" />
     </Link>
   );
 }

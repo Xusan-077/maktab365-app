@@ -89,7 +89,7 @@ export function BookContents({ bookId, book, contents }: BookContentsProps) {
   };
 
   // Ctrl/⌘+K: shu sahifada mundarija qidiruviga fokus. Qidiruv allaqachon fokusda (yoki dialog
-  // ochiq) bo'lsa — hech narsa qilmaymiz, global qidiruv (`PanelSearch`, window) o'zi ochiladi.
+  // ochiq) bo'lsa — hech narsa qilmaymiz.
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.defaultPrevented || event.altKey || event.shiftKey) return;

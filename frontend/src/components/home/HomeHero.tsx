@@ -22,7 +22,7 @@ export function HomeHero({ bookCount, books }: { bookCount: number | null; books
     <section
       aria-labelledby="hero-title"
       className={cn(
-        "w-full overflow-hidden pt-14 pb-16 sm:pb-20 lg:pt-20 lg:pb-28",
+        "relative w-full overflow-hidden pt-14 pb-16 sm:pb-20 lg:pt-20 lg:pb-28",
         books.length > 0 && "hero-intro",
       )}
     >
@@ -40,7 +40,7 @@ export function HomeHero({ bookCount, books }: { bookCount: number | null; books
           role="search"
           action={action}
           method="get"
-          className="border-input-border bg-field focus-within:ring-ring/40 flex w-full max-w-[34rem] items-center gap-2.5 rounded-full border py-1.5 pr-1.5 pl-5 shadow-[0_24px_48px_-28px_rgb(21_84_209/0.45)] focus-within:ring-4"
+          className="border-input-border bg-field focus-within:ring-ring/40 flex w-full max-w-[34rem] items-center gap-2.5 rounded-full border py-1.5 pr-1.5 pl-5 shadow-[0_24px_48px_-28px_color-mix(in_srgb,var(--color-primary-600)_45%,transparent)] focus-within:ring-4"
         >
           <label htmlFor="hero-q" className="text-muted flex">
             <Search className="size-5" aria-label={t("searchLabel")} role="img" />

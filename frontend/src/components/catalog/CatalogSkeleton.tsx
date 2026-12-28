@@ -1,3 +1,4 @@
+import { SeasonDecor } from "@/components/season/SeasonDecor";
 import { BookCardSkeleton } from "@/components/site/BookCardSkeleton";
 import { Skeleton } from "@/components/ui/Skeleton";
 
@@ -9,6 +10,7 @@ export function CatalogResultsSkeleton() {
     <div aria-busy className="flex min-w-0 flex-1 flex-col gap-6">
       <div className="flex items-center justify-between gap-4">
         <Skeleton className="h-5 w-32" />
+        <SeasonDecor kind="loading" className="text-link size-8" />
         <Skeleton className="h-11 w-52 rounded-lg" />
       </div>
       <div className={GRID}>

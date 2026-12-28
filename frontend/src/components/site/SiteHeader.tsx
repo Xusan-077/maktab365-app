@@ -4,9 +4,9 @@ import { useState } from "react";
 import { Menu } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Logo } from "@/components/layout/Logo";
-import { PanelSearch } from "@/components/layout/PanelSearch";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { UserMenu } from "@/components/layout/UserMenu";
+import { SeasonDecor } from "@/components/season/SeasonDecor";
 import { Dialog } from "@/components/ui/Dialog";
 import { SiteLocaleMenu } from "./SiteLocaleMenu";
 import { SiteNav } from "./SiteNav";
@@ -25,14 +25,14 @@ export function SiteHeader({ showPresentations = true }: { showPresentations?: b
 
   return (
     <header className="present:hidden sticky top-3 z-40 mt-3 px-3 sm:px-6 print:hidden">
-      <div className="max-w-site border-border bg-background/85 supports-[backdrop-filter]:bg-background/70 mx-auto flex items-center gap-3 rounded-md border px-3 py-2.5 backdrop-blur-md sm:px-5 md:gap-3 lg:gap-7">
+      <div className="max-w-site border-border bg-background/85 supports-[backdrop-filter]:bg-background/70 relative mx-auto flex items-center gap-3 rounded-md border px-3 py-2.5 backdrop-blur-md sm:px-5 md:gap-3 lg:gap-7">
+        <SeasonDecor kind="navbar" />
         {/* Telefonda (341–400px) ham "darslik365" yozuvi bilan, kichikroq; juda tor (≤340px) — faqat belgi */}
         <Logo height={30} className="max-[400px]:hidden" />
         <Logo height={24} className="max-[340px]:hidden min-[401px]:hidden" />
         <Logo variant="mark" height={30} className="min-[341px]:hidden" />
-        <SiteNav className="hidden md:block" showPresentations={showPresentations} />
+        <SiteNav className="hidden xl:block" showPresentations={showPresentations} />
         <div className="ml-auto flex items-center gap-2">
-          <PanelSearch variant="icon" />
           <StaffPanelLink />
           <SiteLocaleMenu className="hidden md:block" />
           <ThemeToggle className={`${iconButton} hidden md:inline-flex`} />
@@ -43,7 +43,7 @@ export function SiteHeader({ showPresentations = true }: { showPresentations?: b
             aria-haspopup="dialog"
             aria-expanded={open}
             onClick={() => setOpen(true)}
-            className={`${iconButton} text-foreground inline-flex items-center justify-center md:hidden`}
+            className={`${iconButton} text-foreground inline-flex items-center justify-center xl:hidden`}
           >
             <Menu className="size-5" aria-hidden />
           </button>

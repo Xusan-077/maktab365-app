@@ -12,11 +12,13 @@ import { HERO_BOOK_SLUGS } from "@/lib/hero-covers";
 import { StudentSection } from "@/components/home/StudentSection";
 import { TeacherSection } from "@/components/home/TeacherSection";
 import { JsonLd } from "@/components/pdf/JsonLd";
+import { SeasonScene } from "@/components/season/SeasonScene";
 import { routing } from "@/lib/i18n/routing";
 import { SITE_URL } from "@/lib/i18n/seo";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 import { buildMetadata, splitKeywords } from "@/lib/seo/metadata";
 import { getAllBooks, getLatestBooks, getSubjects } from "@/lib/pdf-books/server";
+import { getSiteSeason } from "@/lib/season/server";
 import { ROUTES } from "@/lib/utils/routes";
 
 /**
@@ -64,10 +66,11 @@ async function HomeContent({ params }: Pick<PageProps<"/[locale]">, "params">) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  const [books, subjects, allBooks] = await Promise.all([
+  const [books, subjects, allBooks, { season, effects }] = await Promise.all([
     settled(getLatestBooks(LATEST_COUNT)),
     settled(getSubjects()),
     settled(getAllBooks()),
+    getSiteSeason(),
   ]);
   const tm = await getTranslations({ locale, namespace: "meta" });
   const brand = await getTranslations({ locale, namespace: "brand" });
@@ -76,10 +79,13 @@ async function HomeContent({ params }: Pick<PageProps<"/[locale]">, "params">) {
     <>
       <JsonLd data={organizationJsonLd(SITE_URL, brand("name"), tm("description"))} />
       <JsonLd data={websiteJsonLd(SITE_URL, locale, brand("name"))} />
-      <HomeHero
-        bookCount={allBooks?.length ?? null}
-        books={wallBooks(allBooks ?? [], HERO_BOOK_SLUGS)}
-      />
+      <div className="relative">
+        <SeasonScene season={season} effects={effects} />
+        <HomeHero
+          bookCount={allBooks?.length ?? null}
+          books={wallBooks(allBooks ?? [], HERO_BOOK_SLUGS)}
+        />
+      </div>
       <GamesBand />
       <StudentSection />
       <TeacherSection />

@@ -8,6 +8,8 @@ import { staffRoleOf, type StaffRole } from "@/lib/auth/tokens";
 export interface StaffIdentity {
   role: StaffRole;
   email: string | null;
+  /** Asosiy admin: faqat u sayt dizaynini o'zgartiradi. */
+  isMainAdmin: boolean;
 }
 
 /**
@@ -27,5 +29,7 @@ export const fetchStaffIdentity = cache(async (): Promise<StaffIdentity | null> 
     });
   }
   const role = staffRoleOf(data.role);
-  return role ? { role, email: data.email ?? null } : null;
+  return role
+    ? { role, email: data.email ?? null, isMainAdmin: data.is_main_admin === true }
+    : null;
 });

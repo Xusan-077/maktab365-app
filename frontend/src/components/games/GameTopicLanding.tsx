@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, CircleHelp, Gamepad2, Play, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Play } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { JsonLd } from "@/components/pdf/JsonLd";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
@@ -55,7 +55,7 @@ export async function GameTopicLanding({ topic, locale }: { topic: GameTopic; lo
       <Reveal immediate>
         <header
           data-subject-tone={subjectTone(topic.subject?.slug)}
-          className="relative grid gap-8 overflow-hidden rounded-[2rem] bg-[var(--subject-soft)] p-6 ring-1 ring-black/5 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-end"
+          className="relative overflow-hidden rounded-[2rem] bg-[var(--subject-soft)] p-6 ring-1 ring-black/5 sm:p-10"
         >
           <span
             aria-hidden
@@ -69,9 +69,7 @@ export async function GameTopicLanding({ topic, locale }: { topic: GameTopic; lo
             <h1 className="max-w-3xl text-3xl leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-5xl">
               {topic.title}
             </h1>
-            <p className="text-muted max-w-prose text-lg">
-              {t("lead", { count: topic.question_count })}
-            </p>
+            <p className="text-muted max-w-prose text-lg">{t("lead")}</p>
             <a
               href="#topic-games"
               className="bg-foreground text-background focus-visible:ring-ring/50 mt-2 inline-flex h-12 w-fit items-center gap-2 rounded-full px-6 font-semibold transition-transform hover:scale-[1.02] focus-visible:ring-4 focus-visible:outline-none motion-reduce:transition-none"
@@ -80,21 +78,6 @@ export async function GameTopicLanding({ topic, locale }: { topic: GameTopic; lo
               {t("chooseTitle")}
             </a>
           </div>
-          <ul className="relative grid grid-cols-3 gap-3 text-center lg:w-96">
-            {[
-              { icon: CircleHelp, text: t("statQuestions", { count: topic.question_count }) },
-              { icon: Gamepad2, text: t("statGames") },
-              { icon: Sparkles, text: t("statFree") },
-            ].map(({ icon: Icon, text }) => (
-              <li
-                key={text}
-                className="bg-surface flex flex-col items-center justify-center gap-2 rounded-2xl px-2 py-4 text-sm font-semibold shadow-sm"
-              >
-                <Icon className="size-5 text-[var(--subject-ink)]" aria-hidden />
-                {text}
-              </li>
-            ))}
-          </ul>
         </header>
       </Reveal>
 
@@ -160,12 +143,9 @@ export async function GameTopicLanding({ topic, locale }: { topic: GameTopic; lo
               <li key={item.id}>
                 <Link
                   href={gameTopicPath(item.slug)}
-                  className="border-border bg-surface hover:bg-subtle focus-visible:ring-ring/50 flex min-h-14 flex-col justify-center rounded-2xl border px-4 py-3 transition-colors focus-visible:ring-4 focus-visible:outline-none"
+                  className="border-border bg-surface hover:bg-subtle focus-visible:ring-ring/50 flex min-h-14 items-center rounded-2xl border px-4 py-3 transition-colors focus-visible:ring-4 focus-visible:outline-none"
                 >
                   <span className="line-clamp-2 font-medium">{item.title}</span>
-                  <span className="text-muted text-sm">
-                    {t("statQuestions", { count: item.question_count })}
-                  </span>
                 </Link>
               </li>
             ))}

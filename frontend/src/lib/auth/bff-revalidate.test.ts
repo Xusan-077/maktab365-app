@@ -42,6 +42,14 @@ describe("BFF: kitob holati o'zgarsa ochiq kesh yangilanadi", () => {
     expect(cache.revalidateTag).toHaveBeenCalledTimes(2);
   });
 
+  it("dizayn mavsumi saqlansa `site-settings` tegi eskiradi, rad etilsa — yo'q", async () => {
+    await call("PATCH", "/api/v1/site-settings", 403);
+    expect(cache.revalidateTag).not.toHaveBeenCalled();
+
+    await call("PATCH", "/api/v1/site-settings", 200);
+    expect(cache.revalidateTag).toHaveBeenCalledExactlyOnceWith("site-settings", { expire: 0 });
+  });
+
   it("rad etilgan yozuv va o'qish so'rovi keshga tegmaydi", async () => {
     await call("PATCH", "/api/v1/admin/pdf-books/b1", 403);
     await call("GET", "/api/v1/admin/pdf-books/b1", 200);

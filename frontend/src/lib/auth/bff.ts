@@ -4,6 +4,7 @@ import { clientInfoFrom, forwardHeaders } from "./backend";
 import {
   bodyLimitFor,
   changesPublicContent,
+  changesSiteSettings,
   declaresTooLargeBody,
   errorResponse,
   isPdfFilePath,
@@ -93,6 +94,9 @@ export async function proxyToBackend(request: Request): Promise<Response> {
 
   if (changesPublicContent(request.method, path, upstream.status)) {
     revalidateTag("pdf-books", { expire: 0 });
+  }
+  if (changesSiteSettings(request.method, path, upstream.status)) {
+    revalidateTag("site-settings", { expire: 0 });
   }
 
   const responseHeaders = new Headers({ "Cache-Control": "no-store" });

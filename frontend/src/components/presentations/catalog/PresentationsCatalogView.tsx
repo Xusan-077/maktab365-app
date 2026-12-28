@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHero } from "@/components/site/PageHero";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Presentation, Search, SearchX, X } from "lucide-react";
@@ -128,18 +129,7 @@ export function PresentationsCatalogView({
 
   return (
     <div className="max-w-site mx-auto flex w-full flex-col gap-8 px-4 py-12 sm:px-8 lg:py-20">
-      <Reveal immediate>
-        <header className="flex flex-col gap-3">
-          <span className="border-input-border text-muted inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold">
-            <Presentation className="size-4" aria-hidden />
-            {facets.data ? t("badge", { count: facets.data.total }) : t("badgeLoading")}
-          </span>
-          <h1 className="text-3xl font-medium tracking-tight text-balance sm:text-4xl">
-            {t("title")}
-          </h1>
-          <p className="text-muted max-w-2xl text-sm text-pretty sm:text-base">{t("lead")}</p>
-        </header>
-      </Reveal>
+      <PageHero page="presentations" title={t("title")} lead={t("lead")} />
 
       <Reveal immediate index={1}>
         <section

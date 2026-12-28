@@ -16,6 +16,7 @@ import { ADMIN_ROUTES } from "@/lib/admin/routes";
 import { ROUTES } from "@/lib/utils/routes";
 import { Link, usePathname, useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
+import { SeasonProvider } from "@/components/season/SeasonProvider";
 import { useAdminIdentity } from "./AdminRoleProvider";
 import { adminNavFor } from "./admin-nav";
 import { Dialog } from "@/components/ui/Dialog";
@@ -54,7 +55,7 @@ function NewBadge({ count, compact = false }: { count: number; compact?: boolean
 function AdminSidebar() {
   const t = useTranslations("admin");
   const pathname = usePathname();
-  const { role } = useAdminIdentity();
+  const { role, isMainAdmin } = useAdminIdentity();
   const params = useSearchParams();
   const newMessages = useNewMessages();
 
@@ -72,7 +73,7 @@ function AdminSidebar() {
         aria-label={t("nav.main")}
         className="flex flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto"
       >
-        {adminNavFor(role).map(({ key, href, icon: Icon, isActive, children }) => {
+        {adminNavFor(role, isMainAdmin).map(({ key, href, icon: Icon, isActive, children }) => {
           const active = isActive(pathname);
           return (
             <div key={key} className="flex flex-col gap-1">
@@ -254,12 +255,12 @@ function AdminMobileNav() {
   const t = useTranslations("admin.nav");
   const pathname = usePathname();
   const params = useSearchParams();
-  const { role } = useAdminIdentity();
+  const { role, isMainAdmin } = useAdminIdentity();
   const newMessages = useNewMessages();
   const [sheet, setSheet] = useState<string | null>(null);
   const close = () => setSheet(null);
 
-  const items = adminNavFor(role);
+  const items = adminNavFor(role, isMainAdmin);
   const primary = items.filter((item) => item.primary);
   const more = items.filter((item) => !item.primary);
   const moreActive = more.some((item) => item.isActive(pathname));
@@ -378,19 +379,21 @@ function AdminMobileNav() {
  */
 export function AdminShell({ children }: { children: ReactNode }) {
   return (
-    <div data-layout="admin" className="flex min-h-dvh">
-      <AdminSidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <AdminTopbar />
-        <main
-          id={MAIN_CONTENT_ID}
-          tabIndex={-1}
-          className="flex w-full flex-1 flex-col gap-8 px-4 py-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] focus:outline-none sm:px-6 lg:py-8 lg:pb-8"
-        >
-          {children}
-        </main>
+    <SeasonProvider season={null}>
+      <div data-layout="admin" className="flex min-h-dvh">
+        <AdminSidebar />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <AdminTopbar />
+          <main
+            id={MAIN_CONTENT_ID}
+            tabIndex={-1}
+            className="flex w-full flex-1 flex-col gap-8 px-4 py-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] focus:outline-none sm:px-6 lg:py-8 lg:pb-8"
+          >
+            {children}
+          </main>
+        </div>
+        <AdminMobileNav />
       </div>
-      <AdminMobileNav />
-    </div>
+    </SeasonProvider>
   );
 }

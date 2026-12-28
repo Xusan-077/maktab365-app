@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { AccountGate } from "@/components/cabinet/AccountGate";
 import { useAppBase } from "@/hooks/useAppBase";
+import { SeasonZone } from "@/components/season/SeasonProvider";
 import { usePathname } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { appBaseOfPath } from "@/lib/utils/routes";
@@ -36,6 +37,9 @@ function ShellFrame({ children }: { children: ReactNode }) {
   );
 }
 
+/** Test ishlash, xatolar ustida mashq va o'yin: bezaksiz. */
+const FOCUS_PATH = /\/(test\/[^/]+|mistakes\/practice|my-games\/[^/]+\/play)$/;
+
 /**
  * Shaxsiy panel qobig'i (kabinet, ustoz, sozlamalar): qo'riqchi, chap sidebar, topbar va mobil tab bar.
  * Marketing header/footer bu yerda yo'q. Rol yo'ldan olinadi (`/student` → o'quvchi, `/teacher` → o'qituvchi);
@@ -48,7 +52,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <AccountGate role={role}>
-      <ShellFrame>{children}</ShellFrame>
+      <SeasonZone zone={FOCUS_PATH.test(pathname) ? "plain" : "states"}>
+        <ShellFrame>{children}</ShellFrame>
+      </SeasonZone>
     </AccountGate>
   );
 }

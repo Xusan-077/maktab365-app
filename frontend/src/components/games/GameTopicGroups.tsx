@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { BookOpen, ChevronDown, CircleHelp, Play, Sparkles } from "lucide-react";
+import { BookOpen, ChevronDown, Play, Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { GAME_SUBJECT_PAGE_SIZE, GAME_TOPICS_PER_SUBJECT, type GameTopic } from "@/lib/games/api";
+import { SeasonDecor } from "@/components/season/SeasonDecor";
+import { GAME_TOPICS_PER_SUBJECT, type GameTopic } from "@/lib/games/api";
 import type { GameFilters } from "@/lib/games/filters";
 import {
   groupTopicsByTextbook,
@@ -38,7 +39,7 @@ function Highlight({ text, query }: { text: string; query?: string }) {
 
 /**
  * Mavzular fan kartalarida: har fandan boshidagi `GAME_TOPICS_PER_SUBJECT` ta mavzu (server shunday
- * beradi), «Yana N ta mavzu» shu fan mavzularini `GAME_SUBJECT_PAGE_SIZE` tadan ochadi. Karta ichida
+ * beradi), «Yana ko'rsatish» shu fan mavzularini qism-qism ochadi. Karta ichida
  * mavzular darsliklar bo'yicha (sinf, darslik nomi va havolasi), darslik ichida — boblar. Qator —
  * mavzu sahifasiga havola (qidiruv tizimlari uchun); oddiy bosishda modal, Ctrl/⌘ bilan — yangi oyna.
  */
@@ -132,10 +133,11 @@ function SubjectCard({
       data-subject-tone={subjectTone(slug)}
       data-testid="game-topic-group"
       data-expanded={expanded || undefined}
-      className="game-anim-up border-border bg-surface flex min-w-0 flex-col overflow-hidden rounded-2xl border-2"
+      className="game-anim-up border-border bg-surface relative flex min-w-0 flex-col rounded-2xl border-2"
       style={{ animationDelay: `${Math.min(index, 7) * 50}ms`, animationFillMode: "both" }}
     >
-      <header className="flex items-center gap-3 bg-[var(--subject-soft)] px-[18px] py-4">
+      <SeasonDecor kind="card" />
+      <header className="flex items-center gap-3 rounded-t-[0.875rem] bg-[var(--subject-soft)] px-[18px] py-4">
         <span aria-hidden className="h-9 w-1.5 flex-none rounded-full bg-[var(--subject)]" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           {filters.grade && (
@@ -154,9 +156,6 @@ function SubjectCard({
             )}
           </h3>
         </div>
-        <span className="bg-surface flex-none rounded-full px-2.5 py-1 text-xs font-medium text-[var(--subject-ink)]">
-          {t("groups.topics", { count: total })}
-        </span>
       </header>
 
       <div className="flex flex-1 flex-col gap-1 px-2 py-2">
@@ -181,13 +180,9 @@ function SubjectCard({
           onClick={hidden > 0 ? showMore : () => setExpanded(false)}
           disabled={loading}
           aria-expanded={hidden <= 0}
-          className="text-game-indigo hover:bg-subtle focus-visible:ring-game-indigo/50 border-border flex items-center justify-center gap-1.5 border-t py-3 text-sm font-medium focus-visible:ring-4 focus-visible:outline-none focus-visible:ring-inset disabled:opacity-60"
+          className="text-game-indigo hover:bg-subtle focus-visible:ring-game-indigo/50 border-border flex items-center justify-center gap-1.5 rounded-b-[0.875rem] border-t py-3 text-sm font-medium focus-visible:ring-4 focus-visible:outline-none focus-visible:ring-inset disabled:opacity-60"
         >
-          {loading
-            ? t("page.loading")
-            : hidden > 0
-              ? t("groups.showMore", { count: Math.min(hidden, GAME_SUBJECT_PAGE_SIZE) })
-              : t("groups.showLess")}
+          {loading ? t("page.loading") : hidden > 0 ? t("groups.showMore") : t("groups.showLess")}
           {!loading && (
             <ChevronDown
               className={cn("size-4 transition-transform", hidden <= 0 && "rotate-180")}
@@ -282,20 +277,6 @@ function ChapterBadge({ label }: { label: string }) {
   );
 }
 
-/** Savollar soni — ikonka va raqam (to'liq matn `title` va qator `aria-label` ida). */
-function QuestionCount({ count }: { count: number }) {
-  const t = useTranslations("games");
-  return (
-    <span
-      title={t("card.questions", { count })}
-      className="bg-subtle flex h-7 flex-none items-center gap-1 rounded-full px-2 text-xs font-medium text-[var(--game-text-2)] tabular-nums"
-    >
-      <CircleHelp className="size-3.5" strokeWidth={2.4} aria-hidden />
-      {count}
-    </span>
-  );
-}
-
 function TopicRow({
   topic,
   query,
@@ -339,7 +320,6 @@ function TopicRow({
       >
         <Highlight text={topic.title} query={query} />
       </span>
-      <QuestionCount count={topic.question_count} />
       <span
         aria-hidden
         className="bg-game-banner text-game-brand-ink group-hover/row:bg-game-indigo flex size-8 flex-none items-center justify-center rounded-full transition-colors group-hover/row:text-white"

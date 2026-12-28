@@ -29,6 +29,12 @@ describe("adminNavFor", () => {
     ]);
   });
 
+  it("«Dizayn mavsumi» faqat asosiy adminga", () => {
+    expect(adminNavFor("admin", true).map((entry) => entry.key)).toContain("season");
+    expect(keys("admin")).not.toContain("season");
+    expect(adminNavFor("editor").map((entry) => entry.key)).not.toContain("season");
+  });
+
   it("«Kitoblar» darslik sahifalarida faol", () => {
     const books = item("books");
     expect(books.href).toBe("/admin/books");

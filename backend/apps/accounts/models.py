@@ -128,6 +128,11 @@ class User(UUIDModel, SoftDeleteModel, AbstractBaseUser, PermissionsMixin):
     def __str__(self) -> str:
         return self.email or str(self.id)
 
+    @property
+    def is_main_admin(self) -> bool:
+        """Asosiy admin: `is_superuser` yetmaydi — panelda qo'shilgan admin ham superuser."""
+        return self.is_superuser and self.is_env_admin
+
     def get_username(self) -> str:
         return self.email or str(self.pk)
 

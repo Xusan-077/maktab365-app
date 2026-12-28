@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getSession, signIn } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
-import { Loader2 } from "lucide-react";
+
 import { Button } from "@/components/ui/Button";
 import { useCompleteSignIn } from "@/hooks/useCompleteSignIn";
 import { TELEGRAM_WEBAPP_PROVIDER } from "@/lib/auth/config";
@@ -16,6 +16,7 @@ import {
 import { loadWebApp, type TelegramWebApp } from "@/lib/telegram/webapp";
 import { ROUTES } from "@/lib/utils/routes";
 import { MiniAppLink, type LinkInput } from "./MiniAppLink";
+import { Spinner } from "@/components/ui/Spinner";
 
 type Phase = "booting" | "working" | "needs_link" | "outside" | "error";
 type Action = "login" | "signup" | "link";
@@ -135,7 +136,7 @@ export function MiniAppEntry({ panel, adminUrl }: Props) {
       className="text-muted flex flex-col items-center gap-3 py-16"
       data-testid="mini-app-loading"
     >
-      <Loader2 className="size-6 animate-spin" aria-hidden />
+      <Spinner className="size-6" />
       <p className="text-sm">{t("loading")}</p>
     </div>
   );
