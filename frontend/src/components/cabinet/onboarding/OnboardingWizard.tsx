@@ -7,6 +7,7 @@ import { Controller, useWatch, type FieldErrors } from "react-hook-form";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useProfileForm, useSubjectOptions } from "@/hooks/useProfileForm";
+import { trackEvent } from "@/lib/analytics/ga";
 import { cn } from "@/lib/utils/cn";
 import type { ProfileFormValues } from "@/lib/validation/profile";
 import type { ProfileDraft } from "@/types/user";
@@ -38,7 +39,14 @@ interface OnboardingWizardProps {
 export function OnboardingWizard({ initial, defaultName }: OnboardingWizardProps) {
   const t = useTranslations("onboarding");
   const subjectOptions = useSubjectOptions();
-  const { form, save, lockedUntil, fieldError } = useProfileForm({ initial, defaultName });
+  const { form, save, lockedUntil, fieldError } = useProfileForm({
+    initial,
+    defaultName,
+    // Oldin o'tganlar faqat maktabini to'ldiradi — bu ro'yxatdan o'tish emas.
+    onSaved: () => {
+      if (!initial?.onboarded) trackEvent("sign_up");
+    },
+  });
   const { errors } = form.formState;
   const role = useWatch({ control: form.control, name: "role" });
   // Oldin o'tganlardan faqat maktab so'raladi: shu qadamdan boshlanadi.

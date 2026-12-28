@@ -11,6 +11,8 @@ import { Button, buttonVariants } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useSound } from "@/hooks/useSound";
+import { useTrackEvent } from "@/hooks/useTrackEvent";
+import { trackEvent } from "@/lib/analytics/ga";
 import { ApiError } from "@/lib/api/types";
 import { retryUnlessClientError } from "@/lib/api/retry";
 import type { Locale } from "@/lib/i18n/config";
@@ -30,11 +32,14 @@ const FIRE_STREAK = 3;
 
 interface Props {
   chapterId: string;
+  grade: number;
+  /** Fan slug'i. */
+  subject: string;
   backHref: string;
 }
 
 /** Mavzu testi: 10 nuqtali yo'l, 3 jon, taymersiz. Yopilsa, sessiya shu joyidan davom etadi. */
-export function QuizView({ chapterId, backHref }: Props) {
+export function QuizView({ chapterId, grade, subject, backHref }: Props) {
   const t = useTranslations("quiz");
   const query = useQuery({ ...quizQueries.session(chapterId), retry: retryUnlessClientError });
   const back = (
@@ -64,6 +69,8 @@ export function QuizView({ chapterId, backHref }: Props) {
     <QuizRun
       key={query.data.id}
       chapterId={chapterId}
+      grade={grade}
+      subject={subject}
       session={query.data}
       back={back}
       onRestart={() => void query.refetch()}
@@ -79,12 +86,16 @@ interface Answered {
 
 function QuizRun({
   chapterId,
+  grade,
+  subject,
   session,
   back,
   onRestart,
   restarting,
 }: {
   chapterId: string;
+  grade: number;
+  subject: string;
   session: QuizSession;
   back: React.ReactNode;
   onRestart: () => void;
@@ -98,6 +109,13 @@ function QuizRun({
   const nextRef = useRef<HTMLButtonElement>(null);
   const question = session.question;
   const live = answered?.result.session ?? session;
+  // Yarmida qolgan testga qaytish — yangi boshlash emas.
+  const fresh = session.status === "active" && session.answers.length === 0;
+  useTrackEvent("test_start", fresh ? session.id : undefined, {
+    grade,
+    subject,
+    topicId: chapterId,
+  });
 
   useEffect(() => {
     if (answered) nextRef.current?.focus();
@@ -109,6 +127,7 @@ function QuizRun({
       setAnswered({ result, chosenId });
       sound.play(result.correct ? "correct" : "wrong");
       if (result.session.status !== "active") {
+        trackEvent("test_finish", { grade, subject, topicId: chapterId });
         void queryClient.invalidateQueries({ queryKey: ["pdf-topic-progress"] });
         void queryClient.invalidateQueries({ queryKey: quizQueries.xp().queryKey });
         void queryClient.invalidateQueries({ queryKey: mistakeQueries.root });

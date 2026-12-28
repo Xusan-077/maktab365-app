@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { getSession } from "next-auth/react";
 import { useLocale } from "next-intl";
+import { trackLogin } from "@/lib/analytics/login";
 import { broadcastSessionEvent } from "@/lib/auth/session-sync";
 import { appBaseOfPath, dashboardPath, ROUTES, safeCallbackPath } from "@/lib/utils/routes";
 
@@ -21,6 +22,7 @@ export function useCompleteSignIn() {
     async (callbackUrl?: string | null) => {
       const user = (await getSession())?.user;
       broadcastSessionEvent("signed-in");
+      trackLogin(user);
       const callback = safeCallbackPath(callbackUrl);
       const role = user?.role ?? "student";
       const inPanel =

@@ -9,6 +9,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { useAuthErrorText } from "@/hooks/useAuthErrorText";
 import { useCompleteSignIn } from "@/hooks/useCompleteSignIn";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { markGoogleLogin } from "@/lib/analytics/login";
 import { GOOGLE_PROVIDER } from "@/lib/auth/config";
 import { readLoginModalRequest, withoutLoginModalParams } from "@/lib/auth/login-modal";
 import { ROUTES } from "@/lib/utils/routes";
@@ -51,6 +52,7 @@ export function AuthModal() {
 
   const google = () => {
     setGooglePending(true);
+    markGoogleLogin();
     void signIn(GOOGLE_PROVIDER, { redirectTo: `/${locale}${ROUTES.onboarding}` });
   };
 

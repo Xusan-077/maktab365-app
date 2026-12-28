@@ -60,6 +60,7 @@ function useRevealOnView(list: React.RefObject<HTMLOListElement | null>) {
 export interface MapRegionSectionProps {
   region: MapRegion;
   book: BookRef;
+  subject: string;
   group: SubjectGroup;
   extras: ReadonlyMap<string, BookMapItem>;
   statuses: ReadonlyMap<string, TopicStatus>;
@@ -71,6 +72,7 @@ export interface MapRegionSectionProps {
 export const MapRegionSection = memo(function MapRegionSection({
   region,
   book,
+  subject,
   group,
   extras,
   statuses,
@@ -147,6 +149,7 @@ export const MapRegionSection = memo(function MapRegionSection({
                 <TopicNode
                   topic={topic}
                   book={book}
+                  subject={subject}
                   group={group}
                   extra={extras.get(topic.id)}
                   status={statusOf(topic)}

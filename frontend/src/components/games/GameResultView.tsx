@@ -5,6 +5,7 @@ import { ArrowRight, RotateCcw, Trophy } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useAuth } from "@/hooks/useAuth";
 import { useSound } from "@/hooks/useSound";
+import { trackEvent } from "@/lib/analytics/ga";
 import { ApiError } from "@/lib/api/types";
 import { getGamesApi } from "@/lib/games/api";
 import { GAME_KEYS, questionsNeeded, TEAM_COLORS } from "@/lib/games/config";
@@ -176,6 +177,11 @@ export function GameResultView({ topicSlug }: { topicSlug: string }) {
         sessionId,
         part: part + 1,
         partCount,
+      });
+      trackEvent("game_start", {
+        grade: topic.grade,
+        subject: topic.subject?.slug,
+        topicId: topic.id,
       });
       router.push(gamePlayPath(topic.slug, game));
     } catch {

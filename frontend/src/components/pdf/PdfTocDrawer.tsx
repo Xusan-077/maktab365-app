@@ -34,6 +34,7 @@ export function PdfTocList({
   chapters,
   page,
   onGo,
+  onPickTopic,
   onOpenSlides,
   onPick,
   scrollOnMount = false,
@@ -41,6 +42,7 @@ export function PdfTocList({
   chapters: readonly TocChapter[];
   page: number;
   onGo: (page: number) => void;
+  onPickTopic?: (topicId: string) => void;
   onOpenSlides?: (chapterId: string, slide: number) => void;
   /** Bo'lim tanlangach (drawer yopilishi uchun). */
   onPick?: () => void;
@@ -84,7 +86,10 @@ export function PdfTocList({
                   aria-current={active ? "location" : undefined}
                   data-testid="pdf-toc-item"
                   data-status={status}
-                  onClick={() => go(item.page)}
+                  onClick={() => {
+                    onPickTopic?.(item.id);
+                    go(item.page);
+                  }}
                   className={cn(
                     "rounded-ds-sm flex min-h-11 min-w-0 flex-1 items-center gap-2.5 px-3 py-2 text-left text-sm transition-colors",
                     item.level === 0 ? "font-semibold" : "text-ds-muted pl-6",
@@ -216,6 +221,8 @@ export interface PdfTocDrawerProps {
   /** O'qish oynasi ochilgandagi saqlangan joy («Davom ettirish» kartasi); yo'q — `null`. */
   resume: number | null;
   onGo: (page: number) => void;
+  /** Mundarijadan bob yoki bo'lim tanlanganda (statistika uchun). */
+  onPickTopic?: (topicId: string) => void;
   /** Prezentatsiyasi bor bo'lim belgisi bosilganda (bo'lim id'si, boshlanadigan slayd). */
   onOpenSlides?: (chapterId: string, slide: number) => void;
   annotations: Annotation[];
@@ -242,6 +249,7 @@ export function PdfTocDrawer({
   total,
   resume,
   onGo,
+  onPickTopic,
   onOpenSlides,
   annotations,
   onPickAnnotation,
@@ -290,6 +298,7 @@ export function PdfTocDrawer({
                           chapters={chapters}
                           page={page}
                           onGo={onGo}
+                          onPickTopic={onPickTopic}
                           onOpenSlides={onOpenSlides}
                           onPick={close}
                           scrollOnMount

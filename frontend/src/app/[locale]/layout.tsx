@@ -7,6 +7,7 @@ import { ScopedMessages } from "@/components/layout/ScopedMessages";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AuthModal, AuthModalUrlOpener } from "@/components/auth/AuthModal";
 import { SeasonProvider } from "@/components/season/SeasonProvider";
+import { Analytics } from "@/components/layout/Analytics";
 import { AuthProvider } from "@/components/layout/AuthProvider";
 import { MiniAppBoot } from "@/components/telegram/MiniAppBoot";
 import { PreferencesProvider } from "@/components/layout/PreferencesProvider";
@@ -161,6 +162,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
             </QueryProvider>
           </SeasonProvider>
         </ScopedMessages>
+        <Analytics />
       </body>
     </html>
   );

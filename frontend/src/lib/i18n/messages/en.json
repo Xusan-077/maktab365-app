@@ -3206,6 +3206,7 @@
   },
   "legal": {
     "terms": {
+      "updatedDate": "2026-12-12",
       "title": "Terms of use",
       "description": "Terms of use for darslik365.",
       "intro": "By using darslik365 you agree to the terms below. Please read them carefully.",
@@ -3249,6 +3250,7 @@
       }
     },
     "privacy": {
+      "updatedDate": "2026-12-28",
       "title": "Privacy policy",
       "description": "How darslik365 handles user data.",
       "intro": "This policy explains how darslik365 collects, uses and protects its users' data. You can use the platform without an account.",
@@ -3267,11 +3269,15 @@
         },
         "cookies": {
           "title": "Cookies and browser storage",
-          "body": "- Session cookie — keeps you signed in (encrypted, not readable by JavaScript).\n- Preferences — language, theme (light/dark) and text size are kept in browser storage.\n- Offline cache — only for textbooks you yourself mark for offline use.\n\nNo advertising or tracking cookies are used."
+          "body": "- Session cookie — keeps you signed in (encrypted, not readable by JavaScript).\n- Preferences — language, theme (light/dark) and text size are kept in browser storage.\n- Offline cache — only for textbooks you yourself mark for offline use.\n- Statistics cookies (_ga) — for Google Analytics, see the next section.\n\nNo advertising cookies are used."
+        },
+        "analytics": {
+          "title": "Statistics (Google Analytics)",
+          "body": "We use Google Analytics 4 to understand how the site is used. It sets _ga cookies and sends Google:\n\n- the addresses and titles of pages you open, your device and browser type, and approximate location (city level);\n- actions: a textbook, topic or presentation was opened, a test was started or finished, a game was started, someone signed up or signed in — only with the grade number, subject and topic identifier.\n\nWe do not send Google your name, email, phone, Telegram ID, school or class letter. Google signals and ad personalisation are turned off. Analytics does not run in the admin panel.\n\nTo opt out, block cookies in your browser or install Google's Analytics opt-out add-on (tools.google.com/dlpage/gaoptout) — the site keeps working fully."
         },
         "sharing": {
           "title": "Who receives your data",
-          "body": "Your data is not sold to third parties. Only the following take part, and only as needed to run the service:\n\n- Google and Telegram — for the sign-in method you choose.\n- Hosting and file-storage providers — to deliver the site and textbook files.\n- Competent public authorities — only where the law requires it."
+          "body": "Your data is not sold to third parties. Only the following take part, and only as needed to run the service:\n\n- Google and Telegram — for the sign-in method you choose.\n- Google Analytics — for site usage statistics (without names or contact details).\n- Hosting and file-storage providers — to deliver the site and textbook files.\n- Competent public authorities — only where the law requires it."
         },
         "retention": {
           "title": "Retention and deletion",
@@ -3296,7 +3302,6 @@
       }
     },
     "updated": "Last updated",
-    "updatedDate": "2026-12-12",
     "toc": "Contents",
     "contactTitle": "Have a question?",
     "contactText": "Send questions about the terms or privacy through the Help & contact page.",

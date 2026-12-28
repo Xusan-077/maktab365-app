@@ -113,6 +113,7 @@ export function TopicMap({
             key={region.id}
             region={region}
             book={bookRef}
+            subject={book.subject}
             group={group}
             extras={extras}
             statuses={statuses}

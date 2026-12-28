@@ -12,6 +12,7 @@ import { Button, buttonVariants } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { trackEvent } from "@/lib/analytics/ga";
 import { retryUnlessClientError } from "@/lib/api/retry";
 import { getGamesApi, type GameQuestion } from "@/lib/games/api";
 import { gameKeys, gameQueries } from "@/lib/games/queries";
@@ -139,6 +140,15 @@ function PracticeTest({ chapterId }: { chapterId: string }) {
     );
   }
   if (!topic.data) return <Unavailable />;
+  const context = {
+    grade: topic.data.grade,
+    subject: topic.data.subject?.slug,
+    topicId: chapterId,
+  };
+  const start = () => {
+    setAttempt((value) => value + 1);
+    trackEvent("test_start", context);
+  };
   if (attempt === 0) {
     const count = Math.min(SELF_TEST_COUNT, topic.data.question_count);
     return (
@@ -146,7 +156,7 @@ function PracticeTest({ chapterId }: { chapterId: string }) {
         title={t("introTitle")}
         lead={t("introLead", { count })}
         action={
-          <Button onClick={() => setAttempt(1)} className={PRIMARY} data-testid="topic-test-start">
+          <Button onClick={start} className={PRIMARY} data-testid="topic-test-start">
             {t("start")}
           </Button>
         }
@@ -158,7 +168,8 @@ function PracticeTest({ chapterId }: { chapterId: string }) {
       key={attempt}
       slug={slug}
       attempt={attempt}
-      onRestart={() => setAttempt((value) => value + 1)}
+      onFinish={() => trackEvent("test_finish", context)}
+      onRestart={start}
     />
   );
 }
@@ -166,10 +177,12 @@ function PracticeTest({ chapterId }: { chapterId: string }) {
 function SelfTestRun({
   slug,
   attempt,
+  onFinish,
   onRestart,
 }: {
   slug: string;
   attempt: number;
+  onFinish: () => void;
   onRestart: () => void;
 }) {
   const t = useTranslations("topic.test");
@@ -206,7 +219,10 @@ function SelfTestRun({
       total={questions.data.questions.length}
       answer={answers.find((item) => item.questionId === question.id) ?? null}
       onAnswer={(answer) => setAnswers((prev) => [...prev, answer])}
-      onNext={() => setIndex((value) => value + 1)}
+      onNext={() => {
+        if (index + 1 === questions.data.questions.length) onFinish();
+        setIndex(index + 1);
+      }}
     />
   );
 }

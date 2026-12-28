@@ -36,6 +36,7 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useReaderProtection } from "@/hooks/useReaderProtection";
 import { ReaderWatermark } from "@/components/reader/ReaderWatermark";
 import { useBookStats } from "@/hooks/useBookStats";
+import { useTrackEvent } from "@/hooks/useTrackEvent";
 import { useFullscreen } from "@/hooks/useFullscreen";
 import { usePdfAnnotations } from "@/hooks/usePdfAnnotations";
 import { usePdfProgress } from "@/hooks/usePdfProgress";
@@ -43,6 +44,7 @@ import { useTopicCompletion } from "@/hooks/useTopicCompletion";
 import { useReaderZoom } from "@/hooks/useReaderZoom";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { useToast } from "@/hooks/useToast";
+import { trackEvent } from "@/lib/analytics/ga";
 import { ApiError } from "@/lib/api/types";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
@@ -309,6 +311,9 @@ export function PdfReader({
   // Admin oldindan ko'rishi statistika va "oxirgi ko'rilganlar"ga yozilmaydi.
   const counted = book.data && !book.data.unverified && !preview;
   useBookStats(counted ? bookId : undefined, page);
+  const grade = book.data?.grade;
+  const subject = book.data?.subject;
+  useTrackEvent("book_open", counted ? bookId : undefined, { grade, subject });
 
   // Boshqa parametrlar (`slides`, `slide`) saqlanadi: sahifa almashganda ko'rgich yopilmaydi.
   // `history.replaceState` — Next router bilan sinxron (`useSearchParams` yangilanadi), lekin RSC
@@ -339,6 +344,11 @@ export function PdfReader({
     [slidesParams.chapterId, book.data],
   );
   const slidesOpen = Boolean(slidesItem);
+  useTrackEvent("presentation_open", counted ? slidesItem?.id : undefined, {
+    grade,
+    subject,
+    topicId: slidesItem?.id,
+  });
   const slideNumber = slidesParams.slide;
   const openSlides = useCallback(
     (chapterId: string, startSlide: number) =>
@@ -408,6 +418,11 @@ export function PdfReader({
   });
   const tocItems = useMemo(() => flattenToc(chapters), [chapters]);
   const currentItem = page !== null ? currentTocItem(tocItems, page) : null;
+  useTrackEvent("topic_open", counted && topicOpen ? currentItem?.id : undefined, {
+    grade,
+    subject,
+    topicId: currentItem?.id,
+  });
   const exercisePage =
     currentItem?.anchors?.find((anchor) => anchor.kind === "exercise")?.page ?? null;
   const openTopic = useCallback((tab: TopicTab) => {
@@ -1145,6 +1160,9 @@ export function PdfReader({
           total={total}
           resume={resumeAt ?? null}
           onGo={goTo}
+          onPickTopic={(topicId) => {
+            if (counted) trackEvent("topic_open", { grade, subject, topicId });
+          }}
           onOpenSlides={openSlides}
           annotations={annotations.items}
           onPickAnnotation={(annotation) => goTo(annotation.page)}

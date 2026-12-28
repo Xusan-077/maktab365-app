@@ -84,6 +84,7 @@ Worker `darslik365`, Workers Builds: papka `frontend`, branch `main`, build `npm
 | `TRUSTED_PROXY_HOPS`                       | `1`                                                                           | `1`                                |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth                                                                  | —                                  |
 | `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME`        | bot username (`@`siz)                                                         | —                                  |
+| `NEXT_PUBLIC_GA_ID`                        | `G-HX5KYZ8Q55` (`wrangler.jsonc`; build'da yoziladi, faqat asosiy domenda)    | —                                  |
 
 Preview deploylar prod ma'lumotiga yozmasligi uchun Preview env'ga **staging backend** (Railway'da alohida _environment_) bering; bo'lmasa Preview'da faqat ko'rish uchun foydalaning.
 

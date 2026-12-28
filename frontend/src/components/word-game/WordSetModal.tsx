@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useForm, useWatch } from "react-hook-form";
 import { GameDialog } from "@/components/games/GameDialog";
 import { useSound } from "@/hooks/useSound";
+import { trackEvent } from "@/lib/analytics/ga";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { useRouter } from "@/lib/i18n/navigation";
@@ -115,6 +116,7 @@ export function WordSetModal({
         return setFailure("empty");
       }
       start(settings, items);
+      trackEvent("game_start");
       router.push(WORD_GAME_PLAY_PATH);
     } catch {
       leaveFullscreen();
