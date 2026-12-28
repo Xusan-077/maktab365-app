@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useFullscreen } from "@/hooks/useFullscreen";
 import { usePresentationStats } from "@/hooks/usePresentationStats";
 import { usePresentationProgress } from "@/hooks/usePresentationProgress";
+import { useTrackEvent } from "@/hooks/useTrackEvent";
 import { Link, usePathname, useRouter } from "@/lib/i18n/navigation";
 import { swipeDirection } from "@/lib/pdf/swipe";
 import { startIndex, summarizeProgress } from "@/lib/presentations/progress";
@@ -65,7 +66,13 @@ export function DeckPlayer({ chapterId, topicTitle, bookTitle, backHref }: DeckP
   const fullscreen = useFullscreen(stageRef);
   const query = useQuery(presentationQueries.topic(chapterId));
   const presentation = query.data ?? null;
-  usePresentationStats(presentation?.status === "published" ? presentation.id : undefined);
+  const publishedId = presentation?.status === "published" ? presentation.id : undefined;
+  usePresentationStats(publishedId);
+  useTrackEvent("presentation_open", publishedId, {
+    grade: presentation?.grade,
+    subject: presentation?.subject,
+    topicId: chapterId,
+  });
   // Interaktiv slaydlar faqat kod shabloni (`template`) da; JSON (PPTX shablonli) taqdimot PDF
   // ko'rinishida ochiladi — uning slaydlari boshqa sxemada.
   const slides = presentation?.source === "template" ? presentation.slides : [];

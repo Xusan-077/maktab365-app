@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { queryKeys } from "@/lib/api/query-keys";
 import { setApiSession } from "@/lib/api/session";
 import { useToast } from "@/hooks/useToast";
+import { settleGoogleLogin } from "@/lib/analytics/login";
 import { onSessionEvent } from "@/lib/auth/session-sync";
 import { PROTECTED_ROUTES, ROUTES } from "@/lib/utils/routes";
 import { clearLegacyStorage } from "@/lib/legacy-storage";
@@ -97,6 +98,10 @@ function AuthBridge({ children }: { children: ReactNode }) {
     }
   }, [status, userId, queryClient]);
 
+  useEffect(() => {
+    if (status !== "loading") settleGoogleLogin(data?.user);
+  }, [status, data]);
+
   // Birinchi kirishdan keyin mehmon ma'lumoti akkauntga qo'shiladi (`merge-guest-data/`; server
   // idempotent, vaqti yangiroq pozitsiya yutadi). Xatoda ma'lumot saqlanadi va internet qaytganda,
   // kutish oralig'i oshib boruvchi taymerda hamda keyingi kirishda qayta uriniladi; muvaffaqiyatda
@@ -176,8 +181,7 @@ function AuthBridge({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <Suspense fallback={null}>
-      </Suspense>
+      <Suspense fallback={null}></Suspense>
       {children}
     </>
   );

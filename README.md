@@ -87,6 +87,7 @@ Sahifa manzillari inglizcha (`/student`, `/teacher`, `/textbooks`, `…/read`, `
 - **Railway:** servis Root Directory = `backend`; `backend/railway.json` (web: pre-deploy `migrate` + `seed_subjects`, health-check `/api/v1/health/`) va `backend/railway.worker.json` (Celery).
 - **Tekshiruv:** `GET /api/v1/health/` (backend) va `GET /api/health` (frontend) commit va `api_revision` ni ko'rsatadi; `make deploy-check`.
 - Muhit o'zgaruvchilari `frontend/.env.example` da keltirilgan.
+- **Google Analytics 4:** `NEXT_PUBLIC_GA_ID` (`frontend/wrangler.jsonc`), faqat production domenida; eventlar va cheklovlar — `frontend/src/lib/analytics/`.
 
 **M2 (foydalanuvchi va profil):** backend `/api/v1/me/*` (profil, onboarding, rol, o'chirish, eksport) va frontend `HttpApi` metodlari tayyor. Auth.js (Google) hali backend tokenlariga ulanmagan — http rejimidagi profil oqimi M3 (JWT) dan keyin to'liq ishlaydi; hozir u backend testlari (`cd backend && uv run pytest`) va mock rejimi bilan qoplangan.
 

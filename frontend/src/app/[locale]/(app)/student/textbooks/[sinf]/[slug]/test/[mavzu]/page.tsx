@@ -50,7 +50,7 @@ export default async function Page({ params }: Props) {
         ]}
       />
       <h1 className="text-ds-ink text-xl font-medium break-words">{topic.title}</h1>
-      <QuizView chapterId={topic.id} backHref={mapHref} />
+      <QuizView chapterId={topic.id} grade={book.grade} subject={book.subject} backHref={mapHref} />
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { usePresentationStats } from "@/hooks/usePresentationStats";
+import { useTrackEvent } from "@/hooks/useTrackEvent";
 import { ApiError } from "@/lib/api/types";
 import { Link } from "@/lib/i18n/navigation";
 import { presentationCatalogQueries } from "@/lib/presentations/catalog-api";
@@ -31,6 +32,11 @@ export function DeckPageView({
   const query = useQuery(presentationCatalogQueries.detail(id));
   const deck = query.data;
   usePresentationStats(deck?.id);
+  useTrackEvent("presentation_open", deck?.id, {
+    grade: deck?.grade,
+    subject: deck?.subject,
+    topicId: deck?.chapter_id,
+  });
 
   if (query.isPending) {
     return (

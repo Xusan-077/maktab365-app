@@ -2,6 +2,7 @@
 
 import { BookOpen, Check, ListChecks, Presentation, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { trackEvent } from "@/lib/analytics/ga";
 import type { MapTopic, TopicStatus } from "@/lib/book-map/map";
 import { Link } from "@/lib/i18n/navigation";
 import type { BookMapItem } from "@/lib/pdf-books/api";
@@ -17,6 +18,7 @@ const SECONDARY = cn(ACTION, "map-action flex-1");
 export interface TopicNodeProps {
   topic: MapTopic;
   book: BookRef;
+  subject: string;
   group: SubjectGroup;
   extra: BookMapItem | undefined;
   status: TopicStatus;
@@ -25,7 +27,16 @@ export interface TopicNodeProps {
 }
 
 /** Mavzu kartasi: fon, nom, holat va uchta harakat (o'qish, taqdimot, test). */
-export function TopicNode({ topic, book, group, extra, status, stars, next }: TopicNodeProps) {
+export function TopicNode({
+  topic,
+  book,
+  subject,
+  group,
+  extra,
+  status,
+  stars,
+  next,
+}: TopicNodeProps) {
   const t = useTranslations("studentMap");
   const hasSlides = extra?.has_presentation || topic.hasSlides;
   const titleId = `topic-${topic.id}`;
@@ -71,6 +82,9 @@ export function TopicNode({ topic, book, group, extra, status, stars, next }: To
         <Link
           href={readerPagePath(book, topic.startPage)}
           className={cn(ACTION, "map-action-primary")}
+          onClick={() =>
+            trackEvent("topic_open", { grade: book.grade, subject, topicId: topic.id })
+          }
         >
           <BookOpen className="size-4 flex-none" aria-hidden />
           {t("read")}

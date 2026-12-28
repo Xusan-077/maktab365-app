@@ -15,6 +15,7 @@ const SECTIONS = {
     "use",
     "device",
     "cookies",
+    "analytics",
     "sharing",
     "retention",
     "rights",
@@ -65,6 +66,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
   const tn = useTranslations("nav");
   const locale = useLocale() as Locale;
   const keys = SECTIONS[kind];
+  const updated = t(`${kind}.updatedDate`);
 
   return (
     <div className="max-w-site mx-auto flex flex-col gap-10 px-4 py-12 sm:px-8 lg:py-20">
@@ -75,8 +77,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
         <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">{t(`${kind}.title`)}</h1>
         <p className="text-muted text-sm leading-relaxed sm:text-base">{t(`${kind}.intro`)}</p>
         <p className="text-faint text-sm">
-          {t("updated")}:{" "}
-          <time dateTime={t("updatedDate")}>{formatDate(t("updatedDate"), locale, "date")}</time>
+          {t("updated")}: <time dateTime={updated}>{formatDate(updated, locale, "date")}</time>
         </p>
       </Reveal>
 

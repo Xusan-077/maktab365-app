@@ -3206,6 +3206,7 @@
   },
   "legal": {
     "terms": {
+      "updatedDate": "2026-12-12",
       "title": "Foydalanish shartlari",
       "description": "darslik365 dan foydalanish shartlari.",
       "intro": "darslik365 dan foydalanish orqali siz quyidagi shartlarga rozilik bildirasiz. Iltimos, ularni diqqat bilan o'qing.",
@@ -3249,6 +3250,7 @@
       }
     },
     "privacy": {
+      "updatedDate": "2026-12-28",
       "title": "Maxfiylik siyosati",
       "description": "darslik365 foydalanuvchi ma'lumotlarini qanday qayta ishlashi haqida.",
       "intro": "Bu siyosat darslik365 foydalanuvchilarining ma'lumotlari qanday yig'ilishi, ishlatilishi va himoyalanishini tushuntiradi. Platformadan akkauntsiz ham foydalanish mumkin.",
@@ -3267,11 +3269,15 @@
         },
         "cookies": {
           "title": "Cookie va brauzer xotirasi",
-          "body": "- Sessiya cookie'si — kirganlik holatini saqlaydi (shifrlangan, JavaScript o'qiy olmaydi).\n- Sozlamalar — til, mavzu (yorug'/qorong'i) va matn hajmi brauzer xotirasida saqlanadi.\n- Oflayn kesh — faqat siz «oflayn» deb belgilagan darsliklar uchun.\n\nReklama va kuzatuv cookie'lari ishlatilmaydi."
+          "body": "- Sessiya cookie'si — kirganlik holatini saqlaydi (shifrlangan, JavaScript o'qiy olmaydi).\n- Sozlamalar — til, mavzu (yorug'/qorong'i) va matn hajmi brauzer xotirasida saqlanadi.\n- Oflayn kesh — faqat siz «oflayn» deb belgilagan darsliklar uchun.\n- Statistika cookie'lari (_ga) — Google Analytics uchun, keyingi bo'limga qarang.\n\nReklama cookie'lari ishlatilmaydi."
+        },
+        "analytics": {
+          "title": "Statistika (Google Analytics)",
+          "body": "Saytdan qanday foydalanilayotganini tushunish uchun Google Analytics 4 ishlatiladi. U _ga cookie'larini qo'yadi va Google'ga quyidagilarni yuboradi:\n\n- ochilgan sahifalar manzili va sarlavhasi, qurilma va brauzer turi, taxminiy joylashuv (shahar darajasida);\n- amallar: darslik, mavzu yoki taqdimot ochildi, test boshlandi yoki tugadi, o'yin boshlandi, ro'yxatdan o'tildi yoki kirildi — faqat sinf raqami, fan va mavzu identifikatori bilan.\n\nBiz Google'ga ism, email, telefon, Telegram ID, maktab yoki sinf harfini yubormaymiz. Google signallari va reklamani shaxsiylashtirish o'chirilgan. Boshqaruv panelida analitika ishlamaydi.\n\nRad etish uchun brauzerda cookie'larni bloklang yoki Google'ning Analytics'ni o'chirish kengaytmasini (tools.google.com/dlpage/gaoptout) o'rnating — sayt to'liq ishlayveradi."
         },
         "sharing": {
           "title": "Ma'lumotlar kimga beriladi",
-          "body": "Ma'lumotlaringiz uchinchi shaxslarga sotilmaydi. Faqat xizmat ishlashi uchun zarur hollarda quyidagilar ishtirok etadi:\n\n- Google va Telegram — siz tanlagan kirish usuli uchun.\n- Hosting va fayl saqlash xizmatlari — sayt va darsliklar fayllarini yetkazish uchun.\n- Vakolatli davlat organlari — faqat qonun talab qilgan hollarda."
+          "body": "Ma'lumotlaringiz uchinchi shaxslarga sotilmaydi. Faqat xizmat ishlashi uchun zarur hollarda quyidagilar ishtirok etadi:\n\n- Google va Telegram — siz tanlagan kirish usuli uchun.\n- Google Analytics — saytdan foydalanish statistikasi uchun (ism va aloqa ma'lumotlarisiz).\n- Hosting va fayl saqlash xizmatlari — sayt va darsliklar fayllarini yetkazish uchun.\n- Vakolatli davlat organlari — faqat qonun talab qilgan hollarda."
         },
         "retention": {
           "title": "Saqlash muddati va o'chirish",
@@ -3296,7 +3302,6 @@
       }
     },
     "updated": "Oxirgi yangilanish",
-    "updatedDate": "2026-12-12",
     "toc": "Mazmuni",
     "contactTitle": "Savolingiz bormi?",
     "contactText": "Shartlar yoki maxfiylik bo'yicha savollaringizni «Yordam va aloqa» sahifasi orqali yuboring.",

@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useSound } from "@/hooks/useSound";
 import type { GameTopic } from "@/lib/games/api";
 import { GAME_IDS, GAME_KEYS, type GameId } from "@/lib/games/config";
+import { trackEvent } from "@/lib/analytics/ga";
 import { loadPartQuestions, openGameSession } from "@/lib/games/parts";
 import { useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
@@ -141,6 +142,11 @@ function ModalBody({
       const questions = await loadPartQuestions(topic, game, questionCount, part);
       const sessionId = await openGameSession(game, topic, status === "authenticated");
       startGame({ game, topic, teamNames, questionCount, questions, sessionId, part, partCount });
+      trackEvent("game_start", {
+        grade: topic.grade,
+        subject: topic.subject?.slug,
+        topicId: topic.id,
+      });
       // Orqaga qaytilganda modal qayta ochilmasin.
       onClose();
       router.push(gamePlayPath(topic.slug, game));
