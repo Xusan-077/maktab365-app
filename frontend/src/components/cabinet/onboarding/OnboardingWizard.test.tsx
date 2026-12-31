@@ -31,6 +31,7 @@ vi.mock("@/lib/pdf-books/queries", () => ({
   },
 }));
 
+import { rememberSignUpRole } from "@/lib/auth/signup-role";
 import { OnboardingWizard } from "./OnboardingWizard";
 
 const t = uz.onboarding;
@@ -63,6 +64,7 @@ const heading = (name: string) => screen.findByRole("heading", { name });
 const card = () => screen.getByTestId("onboarding-card").textContent;
 
 beforeEach(() => {
+  sessionStorage.clear();
   // `Select` (useMediaQuery) uchun: jsdom'da matchMedia yo'q.
   window.matchMedia = ((query: string) => ({
     matches: false,
@@ -116,6 +118,19 @@ describe("OnboardingWizard", () => {
       grade: 7,
       classLetter: "B",
     });
+  });
+
+  it("«Ustoz sifatida kirish» dan kelgan: rol oldindan tanlangan, o'tganlarda e'tiborsiz", async () => {
+    rememberSignUpRole("teacher");
+    setup();
+    const radio = (name: string) =>
+      screen.getByRole("radio", { name: new RegExp(name) }) as HTMLInputElement;
+    expect(radio(t.roleTeacher).checked).toBe(true);
+    cleanup();
+
+    setup({ ...draft, onboarded: true });
+    expect(await screen.findByText(t.schoolText)).toBeTruthy();
+    expect(card()).toContain(t.roleStudent);
   });
 
   it("o'qituvchi: fanlar chip bilan tanlanadi; orqaga qaytganda qiymat saqlanadi", async () => {

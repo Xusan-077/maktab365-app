@@ -10,6 +10,7 @@ import { SeasonDecor } from "@/components/season/SeasonDecor";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Reveal } from "@/components/ui/reveal";
 import type { GameTopic } from "@/lib/games/api";
+import { GAME_KEYS } from "@/lib/games/config";
 import {
   gamesHref,
   GRADES,
@@ -85,11 +86,12 @@ function CheckMark({ on }: { on: boolean }) {
 /**
  * `/games`: chapda filtr paneli (1. fan — ro'yxat, 2. sinf — raqamlar; o'yini yo'qlari `facets` bo'yicha xira,
  * telefonda panel natijalar ustida, fanlar gorizontal aylanadi), o'ngda qidiruv (300 ms) va
- * mavzu kartalari. Hammasi URL'da (`?q=&grade=&subject=`). Kartani bosish — modal, o'yinni
+ * mavzu kartalari. Hammasi URL'da (`?q=&grade=&subject=&game=`). Kartani bosish — modal, o'yinni
  * foydalanuvchi o'sha yerda tanlaydi.
  */
 export function GamesView({ basePath = ROUTES.games }: { basePath?: string }) {
   const t = useTranslations("games.page");
+  const tl = useTranslations("games.list");
   const tw = useTranslations("wordGame");
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -400,8 +402,15 @@ export function GamesView({ basePath = ROUTES.games }: { basePath?: string }) {
                       (filters.q ? t("resultsFor", { query: filters.q }) : t("allTopics"))}
               </h2>
             </div>
-            {filtered && (
+            {(filtered || filters.game) && (
               <div className="flex flex-wrap items-center gap-2" data-testid="games-active-filters">
+                {filters.game && (
+                  <FilterChip
+                    label={tl(`${GAME_KEYS[filters.game]}.name`)}
+                    removeLabel={t("removeFilter", { name: tl(`${GAME_KEYS[filters.game]}.name`) })}
+                    onRemove={() => navigate({ ...filters, game: undefined })}
+                  />
+                )}
                 {filters.q && (
                   <FilterChip
                     label={`«${filters.q}»`}
@@ -501,7 +510,7 @@ export function GamesView({ basePath = ROUTES.games }: { basePath?: string }) {
         </section>
       </div>
 
-      <GameStartModal topic={active} onClose={() => setActive(null)} />
+      <GameStartModal topic={active} initialGame={filters.game} onClose={() => setActive(null)} />
     </div>
   );
 }

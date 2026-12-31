@@ -26,6 +26,13 @@ export interface BookCoverProps {
   className?: string;
 }
 
+/**
+ * Zaxira muqovadagi nom: eng uzun so'z ham bo'linmay bitta qatorga sig'adi. 136 — matn eni (79cqw)
+ * bitta harfning o'rtacha eniga (0.58em) bo'lingani.
+ */
+const titleSize = (title: string, max: string) =>
+  `min(${max}, ${(136 / Math.max(...title.split(/\s+/).map((word) => word.length))).toFixed(1)}cqw)`;
+
 /** Brauzer so'ragan kenglik shundan oshmasa 300px variant yetarli (160px karta @2x = 320). */
 const SMALL_MAX_WIDTH = 320;
 
@@ -69,7 +76,7 @@ export function BookCover({
   return (
     <div
       className={cn(
-        "bg-surface-2 rounded-cover shadow-cover relative aspect-[3/4] w-full overflow-hidden",
+        "bg-surface-2 rounded-cover shadow-cover @container relative aspect-[3/4] w-full overflow-hidden",
         className,
       )}
     >
@@ -78,7 +85,7 @@ export function BookCover({
         style={fallbackStyle}
         className={cn(
           "absolute inset-0 flex flex-col justify-between overflow-hidden",
-          small ? "p-2 pl-3" : "p-4 pl-5",
+          small ? "p-2 pl-3" : "p-[min(1rem,9cqw)] pl-[min(1.25rem,12cqw)]",
         )}
       >
         {/* Bezak: yumshoq doiralar va kitob "umurtqasi" (gradient ustida, matn ostida). */}
@@ -96,18 +103,17 @@ export function BookCover({
         />
         <span
           className={cn(
-            "relative self-start rounded-full bg-black/15 font-bold tracking-[0.08em] uppercase",
+            "relative self-start rounded-full bg-black/15 font-bold tracking-[0.08em] whitespace-nowrap uppercase",
             small ? "px-1.5 py-px text-[0.5rem]" : "px-2.5 py-1 text-xs",
           )}
         >
           {t("grade", { grade })}
         </span>
         <span
+          style={{ fontSize: titleSize(title, small ? "0.75rem" : "1.3125rem") }}
           className={cn(
-            "relative font-extrabold [overflow-wrap:anywhere]",
-            small
-              ? "line-clamp-3 text-xs leading-tight"
-              : "line-clamp-4 text-[1.3125rem] leading-[1.08]",
+            "relative font-extrabold break-words",
+            small ? "line-clamp-3 leading-tight" : "line-clamp-4 leading-[1.08]",
           )}
         >
           {title}

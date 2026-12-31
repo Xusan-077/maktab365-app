@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { ringFrame, ringOrder, ringPercent, ringShift, ringStyle } from "./ring";
+import { ringDistance, ringOrder, ringShift, ringStyle } from "./ring";
 import { wallOffset, wallStyle } from "./wall";
 
 const COUNT = 24;
-const view = (progress: number) => ({ progress, distance: 6, rise: -2, lean: { x: 0, y: 0 } });
+const view = (progress: number) => ({ progress, distance: 6, lean: { x: 0, y: 0 } });
 const place = (order: number, progress: number) => order + ringShift(progress, COUNT);
 const card = (order: number, progress: number) =>
   ringStyle(place(order, progress), order, COUNT, view(progress));
@@ -20,8 +20,6 @@ describe("kirish lentasi", () => {
       expect(entry.progress).toBeGreaterThan(entries[i]!.progress);
       expect(entry.place).toBeCloseTo(entries[0]!.place, 0);
     });
-    expect(ringPercent(0)).toBe(0);
-    expect(ringPercent(entries.at(-1)!.progress + 0.05)).toBe(100);
   });
 
   it("lenta bir tomonga yuradi va sakramaydi", () => {
@@ -39,9 +37,7 @@ describe("kirish lentasi", () => {
       const order = ringOrder(index, count);
       const offset = order + ringShift(1, count);
       const style = ringStyle(offset, order, count, view(1));
-      const [centre, , , x, z, angle, scale] = numbers(
-        style.transform.replace("-0.000", "0.000"),
-      ).slice(1);
+      const [centre, , , x, z, angle, scale] = numbers(style.transform);
       const [wallX, wallZ, wallAngle] = numbers(wall.transform);
       expect(style.opacity).toBe("1.000");
       expect(x).toBeCloseTo(wallX!, 2);
@@ -51,9 +47,8 @@ describe("kirish lentasi", () => {
     }
   });
 
-  it("halqa ekranga sig'adi: torroq bo'lsa uzoqroqda, doim karuseldan tepada", () => {
-    const [phone, desktop] = [ringFrame(3.6, 7.3, 6.2), ringFrame(9, 5, 4.4)];
-    expect(phone.distance).toBeGreaterThan(desktop.distance);
-    expect(Math.max(phone.rise, desktop.rise)).toBeLessThan(-1.5);
+  it("halqa devor o'rniga sig'adi: torroq yoki pastroq bo'lsa uzoqroqda", () => {
+    expect(ringDistance(3.6, 3)).toBeGreaterThan(ringDistance(9, 3));
+    expect(ringDistance(9, 2)).toBeGreaterThan(ringDistance(9, 3));
   });
 });

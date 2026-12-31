@@ -14,13 +14,15 @@ import type { Locale } from "@/lib/i18n/config";
 import { getLocalized } from "@/lib/i18n/localized";
 import { profileSchema, toProfileInput, OTHER_SCHOOL } from "@/lib/validation/profile";
 import type { ProfileFormValues } from "@/lib/validation/profile";
-import type { ProfileDraft, User } from "@/types/user";
+import type { ProfileDraft, User, UserRole } from "@/types/user";
 
 interface UseProfileFormOptions {
   /** Saqlangan qiymatlar; yangi foydalanuvchida `null` bo'lishi mumkin. */
   initial?: ProfileDraft | null;
   /** Profil yo'q bo'lsa ism uchun boshlang'ich qiymat (Google ismi). */
   defaultName?: string;
+  /** Saqlangan roldan ustun turadigan boshlang'ich rol (kirish tugmasidagi tanlov). */
+  role?: UserRole;
   /** Muvaffaqiyatli saqlangandan keyin. */
   onSaved?: (user: User) => void;
 }
@@ -28,10 +30,11 @@ interface UseProfileFormOptions {
 function defaultsFor(
   initial: ProfileDraft | null | undefined,
   defaultName: string,
+  role?: UserRole,
 ): ProfileFormValues {
   const listed = initial?.schoolId;
   return {
-    role: initial?.role ?? "student",
+    role: role ?? initial?.role ?? "student",
     name: initial?.name || defaultName,
     region: initial?.region ? String(initial.region) : "",
     district: initial?.district ? String(initial.district) : "",
@@ -58,7 +61,12 @@ export function useSubjectOptions() {
 }
 
 /** Profil formasining umumiy mantiqi (onboarding va sozlamalar): qiymatlar, tekshiruv, saqlash. */
-export function useProfileForm({ initial, defaultName = "", onSaved }: UseProfileFormOptions) {
+export function useProfileForm({
+  initial,
+  defaultName = "",
+  role,
+  onSaved,
+}: UseProfileFormOptions) {
   const t = useTranslations("onboarding");
   const format = useFormatter();
   const { toast } = useToast();
@@ -67,7 +75,7 @@ export function useProfileForm({ initial, defaultName = "", onSaved }: UseProfil
 
   const form = useForm<ProfileFormValues>({
     resolver: yupResolver(profileSchema) as unknown as Resolver<ProfileFormValues>,
-    defaultValues: defaultsFor(initial, defaultName),
+    defaultValues: defaultsFor(initial, defaultName, role),
   });
   const lockedUntil =
     initial?.lockedUntil && format.dateTime(new Date(initial.lockedUntil), { dateStyle: "long" });

@@ -243,6 +243,9 @@ describe("filters", () => {
     });
     expect(gamesHref({ grade: 5, q: "kasr" })).toBe("/games?q=kasr&grade=5");
     expect(gamesHref({})).toBe("/games");
+    expect(gamesHref({ game: "omad-charhi" })).toBe("/games?game=omad-charhi");
+    expect(parseGameFilters({ game: "omad-charhi" }).game).toBe("omad-charhi");
+    expect(parseGameFilters({ game: "<x>" }).game).toBeUndefined();
   });
 });
 
