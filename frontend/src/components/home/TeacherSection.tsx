@@ -14,7 +14,7 @@ export function TeacherSection() {
       <div className="mx-auto flex max-w-5xl flex-col items-center gap-10">
         <TeacherShowcase />
         <div className="flex flex-wrap items-center justify-center gap-5">
-          <JoinButton join={t("join")} panel={t("panel")} />
+          <JoinButton role="teacher" join={t("join")} panel={t("panel")} />
           <Link href={ROUTES.presentations} className={sectionLinkClass}>
             {t("all")}
           </Link>

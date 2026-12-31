@@ -104,7 +104,7 @@ export function TelegramBand() {
       <Reveal className="border-border bg-surface relative flex flex-col items-center gap-6 rounded-2xl border px-6 py-9 text-center shadow-[0_24px_64px_-24px_rgb(0_0_0/0.18)] sm:px-12 sm:py-11 dark:shadow-none">
         <SeasonDecor kind="card" />
         <div className="flex max-w-[38.75rem] flex-col items-center gap-2">
-          <h2 className="text-3xl font-medium tracking-[-0.03em] text-balance sm:text-5xl">
+          <h2 className="text-[1.75rem] leading-tight font-medium tracking-[-0.03em] text-balance sm:text-5xl sm:leading-none">
             {t("title")}
           </h2>
           <p className="text-muted text-sm leading-relaxed sm:text-base">{t("text")}</p>

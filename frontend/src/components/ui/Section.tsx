@@ -43,7 +43,9 @@ export function Section({
             id={`${id}-title`}
             className={cn(
               "font-medium tracking-tight text-balance",
-              centered ? "text-4xl tracking-[-0.03em] sm:text-5xl" : "text-3xl sm:text-4xl",
+              centered
+                ? "text-[1.75rem] leading-tight tracking-[-0.03em] sm:text-5xl sm:leading-none"
+                : "text-3xl sm:text-4xl",
             )}
           >
             {title}

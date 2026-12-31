@@ -46,7 +46,7 @@ export function StudentSection() {
             </li>
           ))}
         </ul>
-        <JoinButton join={t("join")} panel={t("panel")} />
+        <JoinButton role="student" join={t("join")} panel={t("panel")} />
       </div>
     </Section>
   );

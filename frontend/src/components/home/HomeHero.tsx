@@ -42,7 +42,7 @@ export function HomeHero({ bookCount, books }: { bookCount: number | null; books
           method="get"
           className="border-input-border bg-field focus-within:ring-ring/40 flex w-full max-w-[34rem] items-center gap-2.5 rounded-full border py-1.5 pr-1.5 pl-5 shadow-[0_24px_48px_-28px_color-mix(in_srgb,var(--color-primary-600)_45%,transparent)] focus-within:ring-4"
         >
-          <label htmlFor="hero-q" className="text-muted flex">
+          <label htmlFor="hero-q" className="text-muted flex max-sm:sr-only">
             <Search className="size-5" aria-label={t("searchLabel")} role="img" />
           </label>
           <input
@@ -50,13 +50,18 @@ export function HomeHero({ bookCount, books }: { bookCount: number | null; books
             type="search"
             name="q"
             placeholder={t("searchPlaceholder")}
-            className="placeholder:text-placeholder min-w-0 flex-1 bg-transparent text-base outline-none"
+            className="placeholder:text-placeholder min-w-0 flex-1 bg-transparent text-base outline-none max-[380px]:placeholder:text-sm"
           />
           <button
             type="submit"
-            className={buttonVariants({ size: "lg", className: "rounded-full px-6" })}
+            className={buttonVariants({
+              size: "lg",
+              className: "rounded-full px-6 max-sm:w-12 max-sm:px-0",
+            })}
           >
-            {t("search")}
+            {/* telefonda faqat ikonka: maydondagi namuna matn to'liq sig'adi */}
+            <Search className="size-5 sm:hidden" aria-hidden />
+            <span className="max-sm:sr-only">{t("search")}</span>
           </button>
         </form>
         <nav aria-labelledby="hero-grades" className="flex flex-col items-center gap-2.5">

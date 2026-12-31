@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useProfileForm, useSubjectOptions } from "@/hooks/useProfileForm";
 import { trackEvent } from "@/lib/analytics/ga";
+import { readSignUpRole } from "@/lib/auth/signup-role";
 import { cn } from "@/lib/utils/cn";
 import type { ProfileFormValues } from "@/lib/validation/profile";
 import type { ProfileDraft } from "@/types/user";
@@ -39,9 +40,11 @@ interface OnboardingWizardProps {
 export function OnboardingWizard({ initial, defaultName }: OnboardingWizardProps) {
   const t = useTranslations("onboarding");
   const subjectOptions = useSubjectOptions();
+  const [signUpRole] = useState(readSignUpRole);
   const { form, save, lockedUntil, fieldError } = useProfileForm({
     initial,
     defaultName,
+    role: initial?.onboarded ? undefined : signUpRole,
     // Oldin o'tganlar faqat maktabini to'ldiradi — bu ro'yxatdan o'tish emas.
     onSaved: () => {
       if (!initial?.onboarded) trackEvent("sign_up");
