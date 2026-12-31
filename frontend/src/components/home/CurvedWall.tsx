@@ -3,7 +3,7 @@
 import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { INTRO_MS, playIntro } from "./intro";
-import { ringFrame, ringOrder, ringPercent, ringShift, ringStyle } from "./ring";
+import { ringDistance, ringOrder, ringShift, ringStyle } from "./ring";
 import { wallOffset, wallStyle } from "./wall";
 
 /** O'z-o'zidan aylanish tezligi (karta/soniya). */
@@ -22,25 +22,15 @@ function paintRing(
   lean.y += (lean.toY - lean.y) * 0.08;
   const count = cards.length;
   const width = (cards[0] as HTMLElement).offsetWidth || 1;
-  const screen = document.documentElement;
-  const wall = cards[0]!.parentElement!.getBoundingClientRect();
-  const view = {
-    progress,
-    lean,
-    ...ringFrame(
-      screen.clientWidth / width,
-      screen.clientHeight / width,
-      (wall.top + wall.height / 2) / width,
-    ),
-  };
+  const wall = cards[0]!.parentElement!;
+  const distance = ringDistance(wall.clientWidth / width, wall.clientHeight / width);
+  const view = { progress, lean, distance };
   const shift = ringShift(progress, count) - position;
   for (let index = 0; index < count; index += 1) {
     const order = ringOrder(index, count);
     const style = ringStyle(order + shift, order, count, view);
     Object.assign((cards[index] as HTMLElement).style, style);
   }
-  const counter = document.querySelector("[data-intro-count]");
-  if (counter) counter.textContent = `${ringPercent(progress)}%`;
 }
 
 /**

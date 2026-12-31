@@ -1,5 +1,5 @@
-/** Kirish animatsiyasining davomiyligi; `globals.css` dagi `.hero-intro` keyframe'lari ham shuncha. */
-export const INTRO_MS = 5300;
+/** Kirish animatsiyasining davomiyligi. */
+export const INTRO_MS = 3500;
 const IMAGE_WAIT_MS = 1500;
 
 function imagesReady(stage: HTMLElement) {
@@ -12,33 +12,20 @@ function imagesReady(stage: HTMLElement) {
 }
 
 /**
- * `html[data-intro="play"]` bo'lsa kirishni o'ynatadi: `run` — kitoblar halqa bo'lib teriladi va
- * karuselga oqib kiradi (`ring.ts`), `done` — tugadi. Bosish, tugma yoki scroll kirishni o'tkazib
- * yuboradi.
+ * `html[data-intro="play"]` bo'lsa kirishni o'ynatadi: `run` — kitoblar devor o'rnida halqa bo'lib
+ * teriladi va karuselga oqib kiradi (`ring.ts`), `done` — tugadi. Sahifaning qolgan qismi (sarlavha,
+ * qidiruv, scroll) bu paytda ham ishlayveradi.
  */
 export function playIntro(stage: HTMLElement, onStart: (startedAt: number) => void): () => void {
   const root = document.documentElement;
   if (root.dataset.intro !== "play") return () => {};
 
-  const skips = ["click", "keydown", "wheel", "touchmove"] as const;
   let timer = 0;
   let alive = true;
-  const stop = () => {
-    alive = false;
-    clearTimeout(timer);
-    skips.forEach((type) => window.removeEventListener(type, finish));
-    root.style.overflow = "";
-    root.style.scrollbarGutter = "";
-  };
   const finish = () => {
-    stop();
     root.dataset.intro = "done";
   };
 
-  window.scrollTo(0, 0);
-  root.style.overflow = "hidden";
-  root.style.scrollbarGutter = "stable";
-  skips.forEach((type) => window.addEventListener(type, finish, { passive: true }));
   imagesReady(stage).then(() => {
     if (!alive) return;
     root.dataset.intro = "run";
@@ -46,5 +33,9 @@ export function playIntro(stage: HTMLElement, onStart: (startedAt: number) => vo
     timer = window.setTimeout(finish, INTRO_MS);
   });
   // Boshlanmasdan uzilsa (dev rejimidagi ikki marta ishga tushish) holat "play" da qoladi.
-  return () => (root.dataset.intro === "run" ? finish() : stop());
+  return () => {
+    alive = false;
+    clearTimeout(timer);
+    if (root.dataset.intro === "run") finish();
+  };
 }

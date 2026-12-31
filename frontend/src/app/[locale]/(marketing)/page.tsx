@@ -86,11 +86,11 @@ async function HomeContent({ params }: Pick<PageProps<"/[locale]">, "params">) {
           books={wallBooks(allBooks ?? [], HERO_BOOK_SLUGS)}
         />
       </div>
+      <GroupsSection subjects={subjects} />
+      <LatestSection books={books} />
       <GamesBand />
       <StudentSection />
       <TeacherSection />
-      <GroupsSection subjects={subjects} />
-      <LatestSection books={books} />
       <TelegramBand />
     </>
   );
